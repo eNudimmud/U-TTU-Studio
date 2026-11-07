@@ -25,7 +25,7 @@ Le sélecteur écrit un choix durable sur le projet. Les pas suivants le relisen
 | Image | Qwen Image 2.1, photoréaliste, 1920×1088 | SDXL WAI-Illustrious ; IP-Adapter PLUS à 0,55 si une image de référence est là ; ControlNet `anime_lineart` si un dessin de structure est là |
 | Plan | LTX-2.5 à partir de l’image gardée | Wan 2.2 14B + AniSora à partir de l’image gardée |
 | Finaliser | SeedVR2 sur la prise gardée (image ou vidéo). Le montage entier, en poids ouverts, passe aussi par SeedVR2 | Real-ESRGAN anime sur la prise gardée. Le dessin est agrandi, pas redessiné |
-| Habillage | Fond `#0e0e0c`, texte `#f3f0e8`. Un titre Instrument Serif, le reste en sans. Le pas actif a un filet de 2 px. Pas de lueur, pas de verre | Papier `#e7dcc6`, encre `#1b140f`. Le bouton principal est vermillon. La trame est fine. Le gekiga est dans l’image |
+| Habillage | Fond `#0e0e0c`, texte `#f3f0e8`. Un titre Instrument Serif, le reste en sans. Le pas actif a un filet de 2 px. Les panneaux flottent : flou et ombre douce, sans lueur dorée | Papier `#e7dcc6`, encre `#1b140f`. Le bouton principal est vermillon. Les panneaux flottent, ombre douce. La trame est fine. Le gekiga est dans l’image |
 
 Les noms de modèles restent dans une ligne sous le geste, dite en clair : « référence 0,55 », « traits guidés ». IP-Adapter PLUS et ControlNet `anime_lineart` sont le réglage du tableau, pas des boutons de l’écran.
 
@@ -97,13 +97,13 @@ Mots tenus hors de l’établi, parce qu’ils ont déjà perdu JD : Look, Stand
 
 ## Habillages
 
-- [maquettes/cinema.html](maquettes/cinema.html) — noir, typographie hiérarchisée, filet laiton seulement sur le pas actif. Grain très léger sur l’image.
+- [maquettes/cinema.html](maquettes/cinema.html) — noir, typographie hiérarchisée, filet laiton seulement sur le pas actif. L’image tient le cadre. Les panneaux flottent : flou et ombre douce, sans lueur. Grain très léger sur l’image.
 - [maquettes/anime.html](maquettes/anime.html) — le même outil. Papier ivoire, trame fine, vermillon réservé au bouton principal.
 
-Les captures de cette passe sont dans [captures/v4/](captures/v4/). Celles de [captures/v3/](captures/v3/) restent la preuve des prompts ouverts.
+Les captures de cette passe sont dans [captures/v5/](captures/v5/). Celles de [captures/v4/](captures/v4/) et de [captures/v3/](captures/v3/) restent.
 
 
-Images : fichiers déjà dans `public/`. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
+Images de la v5 : les dix planches validées sont dans `illustrations/`. Les exemples plus anciens de la Promptothèque restent dans `promptotheque/`. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
 
 Captures de la Promptothèque. Chaque image montre une fiche ouverte, avec le prompt réel :
 
