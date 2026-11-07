@@ -70,6 +70,7 @@ const EXACT: Record<string, string> = {
   "Le compte de rendu a refusé la prise. Rien n’a été envoyé.": "runtimeSafe.submitRefused",
   "Crédits insuffisants sur ton compte de rendu.": "runtimeSafe.creditsLow",
   "Ton abonnement de rendu est inactif, ou la file est pleine.": "runtimeSafe.subscriptionInactive",
+  "Ton abonnement Comfy Cloud est inactif, même si des crédits s’affichent. Comfy refuse le rendu tant qu’il n’est pas réactivé.": "runtimeSafe.comfySubscriptionOff",
   "Compte de rendu relié.": "runtime.renderLinked",
   "Compte de rendu relié par clé.": "runtime.renderLinkedKey",
   "Clé Blender tenue sur cet appareil.": "runtime.blenderHeld",

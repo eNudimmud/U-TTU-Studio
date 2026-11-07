@@ -21,6 +21,7 @@ import { StudioHomeProvider } from "./studio-home-context";
 import { TopBar } from "./top-bar";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { FilmPlans } from "./film/film-plans";
+import { LienAbonnement } from "./lien-abonnement";
 
 type Stage = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils";
 
@@ -178,7 +179,7 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
       {ready && section === "outils" && !outil && <StoryboardEntry />}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
-    {notice && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}</p>}
+    {notice && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
     <AssistantPanel />
     {sheet === "credits" && <CreditSheet />}
     {sheet === "connect" && <ConnectSheet />}

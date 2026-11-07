@@ -10,6 +10,7 @@
 import { useAgentDraft } from "./use-agent-draft";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useI18n } from "@/components/i18n/provider";
+import { LienAbonnement } from "./lien-abonnement";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits } from "@/lib/credits";
@@ -316,7 +317,7 @@ function Fold({ step, label, children }: { step: string; label: string; children
 }
 
 export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil: Outil; onResult?(run: ToolRun | null): void; onPreview?(url: string | null): void; onBusy?(busy: { stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null): void }) {
-  const { t } = useI18n();
+  const { t, say } = useI18n();
   const { connected, creating, runOutil, balance, setSheet, outilsFiltre, media } = useStudio();
   const [modelId, setModelId] = useState(asked.id);
   const picked = outilParId(modelId) ?? asked;
@@ -688,7 +689,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     {why && !busy && <p className="u-why" id={whyId} data-tool-why="">{why}</p>}
     {stage && !onBusy && <div id={busyId} data-tool-progress-host=""><ComfyProgress label={t(`barre.fil.stage.${stage.stage}`)} elapsedSec={outilElapsed} typicalSec={typicalFor(typicalKey)} note={t("finaliser.keepOpen")} marker="outil" /></div>}{stage && onBusy && <span id={busyId} className="u-sr-only" role="status">{t(`barre.fil.stage.${stage.stage}`)}</span>}
     {outcome && !outcome.ok && <div className="u-why" role="alert" data-tool-fail="" data-fail-kind={outcome.kind ?? "other"}>
-      <p>{outcome.message}{outcome.intact ? ` ${t("suite.intact")}` : ""}</p>
+      <p>{say(outcome.message)}<LienAbonnement message={outcome.message} />{outcome.intact ? ` ${t("suite.intact")}` : ""}</p>
       {(outcome.reconnect || outcome.retry) && <p className="u-fail-actions">
         {outcome.reconnect && <button type="button" className="u-secondary" data-tool-reconnect="" onClick={() => setSheet("connect")}>{t("recovery.reconnect")}</button>}
         {outcome.retry && <button type="button" className="u-link" data-tool-retry="" onClick={() => { setOutcome(null); press(); }}>{t("recovery.retry")}</button>}

@@ -11,6 +11,7 @@ import { envoiKey, sha256Hex, type UploadMemo } from "../film/envois.ts";
 import { directContentType, readDirectState, sendDirect, type BlobUpload, type DirectState } from "../envoi-direct/client.ts";
 import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
 import { graphVerdict } from "../cinema/workflow-policy.ts";
+import { isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "./subscription-required.ts";
 
 export type RenderAuth =
   | { kind: "key"; key: string }
@@ -269,6 +270,9 @@ export function createRenderClient(options: RenderClientOptions) {
             if (typeof candidate === "string") providerType = candidate;
           }
         } catch { /* An unreadable error body must not hide the HTTP status. */ }
+      }
+      if (isSubscriptionRequiredType(providerType)) {
+        throw new RenderError("subscription", SUBSCRIPTION_REQUIRED_MESSAGE);
       }
       const safeType = /^[a-z][a-z0-9_-]{0,63}$/i.test(providerType) ? providerType.toLowerCase() : "";
       const insufficient = safeType === "insufficient_credits" || safeType === "insufficient_balance";

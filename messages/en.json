@@ -1720,6 +1720,8 @@
     "submitRefused": "Your Comfy account refused the take. Nothing was sent.",
     "creditsLow": "Not enough credits on your Comfy account.",
     "subscriptionInactive": "Your render subscription is inactive, or the queue is full.",
+    "comfySubscriptionOff": "Your Comfy Cloud subscription is inactive, even if credits still show. Comfy refuses the render until it is reactivated.",
+    "reactivateSubscription": "Reactivate the subscription",
     "pendingRunning": "A render is still running in the cloud: {name}. Wait for it to finish before starting another. Nothing is lost, nothing is sent again.",
     "pendingDone": "The previous render is finished: {name}. Save it first with Recover render (in Credits), without a new send.",
     "opInterrupted": "Operation interrupted.",

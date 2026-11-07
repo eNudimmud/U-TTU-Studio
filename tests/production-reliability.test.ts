@@ -8,6 +8,7 @@ import { createProject, loadStudio, writeText, writeBlob, type Shot } from '../s
 import { memoryVault, removeUnreferenced } from '../src/lib/coffre/store.ts';
 import { PENDING_RENDER_KEY, readPending, clearPending, clearTerminalPending, reconcilePendingReceipt, pendingState, recoverableClient, projectVault, type PendingRender } from '../src/lib/render/recovery.ts';
 import { failView, failKind } from '../src/lib/render/fail.ts';
+import { SUBSCRIPTION_REQUIRED_MESSAGE } from '../src/lib/render/subscription-required.ts';
 import { RenderError, type RenderClient } from '../src/lib/render/client.ts';
 import { placeLandedTake } from '../src/lib/render/settle-take.ts';
 
@@ -139,6 +140,16 @@ describe('parcours de production : données et reprise', () => {
     const net = failView(new RenderError('network', 'offline'));
     assert.equal(net.kind, 'network');
     assert.equal(net.retry, true);
+
+    const inactive = failView(new RenderError('subscription', SUBSCRIPTION_REQUIRED_MESSAGE));
+    assert.equal(inactive.kind, 'subscription');
+    assert.equal(inactive.retry, false);
+    assert.equal(inactive.reconnect, false);
+    assert.equal(inactive.message, SUBSCRIPTION_REQUIRED_MESSAGE);
+    assert.equal(inactive.message.includes('HTTP'), false);
+    const queue = failView(new RenderError('subscription', 'file pleine'));
+    assert.equal(queue.retry, true);
+    assert.match(queue.message, /file est pleine/);
   });
 
   it('failView hides raw ffmpeg / VHS extract lines', () => {

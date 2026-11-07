@@ -16,6 +16,7 @@ import { CREATION_TYPES, TopBar, type CreationType } from "./top-bar";
 import { MediaLibrary } from "./media-library";
 import { AssistantPanel } from "./assistant-panel";
 import { ReferenceLibrary } from './reference-library';
+import { LienAbonnement } from "./lien-abonnement";
 
 type Tab = "tout" | CreationType | "notes";
 
@@ -167,7 +168,7 @@ function AtelierFrame() {
         </section>
       </section>
     </main>
-    {notice && <p className="u-toast" role="status">{say(notice)}</p>}
+    {notice && <p className="u-toast" role="status">{say(notice)}<LienAbonnement message={notice} /></p>}
     <AssistantPanel />
     {referencesOpen && <ReferenceLibrary onClose={() => setReferencesOpen(false)} />}
     {sheet === "credits" && <CreditSheet />}

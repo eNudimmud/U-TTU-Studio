@@ -27,6 +27,8 @@ import {
   type Fil, type FilJob, type FilLink, type FilRef, type FilRoute,
 } from "@/lib/barre/thread";
 import { EtEnsuite } from "./et-ensuite";
+import { LienAbonnement } from "./lien-abonnement";
+import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 import { fillBarre } from "./creation-bar";
 import { toggleAssistant } from "./assistant-panel";
 import { MontageButton } from "./montage-button";
@@ -399,7 +401,7 @@ function QuoteExemple({ job }: { job: FilJob }) {
 }
 
 function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
-  const { t } = useI18n();
+  const { t, say } = useI18n();
   const { media, connected, setSheet } = useStudio();
   const [fullscreen, setFullscreen] = useState(false), [reference, setReference] = useState<{ src: string; name: string; path?: string } | null>(null), [shareError, setShareError] = useState('');
   const frameUrls = useRef<string[]>([]);
@@ -478,9 +480,9 @@ function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
       {url && <EtEnsuite source={{ kind: job.sortie, url, name: job.text.slice(0, 60) || name, path: job.path, aspect: job.aspect }} defaultOpen={!(job.route.kind === 'outil' && job.route.creation)} />}
     </div>}
     {(job.status === "error" || job.status === "cancelled" || job.status === "interrupted") && <div className="u-fil-confirm" data-fil-stopped={job.status}>
-      <p>{job.status === "error" ? job.message || t("create.failed") : t(`barre.fil.${job.status}`)}</p>
+      <p>{job.status === "error" ? <>{say(job.message || t("create.failed"))}<LienAbonnement message={job.message ?? ""} /></> : t(`barre.fil.${job.status}`)}</p>
       <div className="u-fil-actions">
-        {job.status !== "interrupted" && <button type="button" className="u-secondary" data-fil-retry="" onClick={() => runner.retry(job.id)}>{t("barre.fil.retry")}</button>}
+        {job.status !== "interrupted" && job.message !== SUBSCRIPTION_REQUIRED_MESSAGE && <button type="button" className="u-secondary" data-fil-retry="" onClick={() => runner.retry(job.id)}>{t("barre.fil.retry")}</button>}
         {job.status === "interrupted" && <a className="u-secondary" href={assetPath("/mon-studio")} data-fil-creations="">{t("barre.fil.toCreations")}</a>}
       </div>
     </div>}

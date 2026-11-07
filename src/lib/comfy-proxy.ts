@@ -16,6 +16,7 @@
 
 import { COMFY_MEDIA_BOOT } from "./comfy-media.ts";
 import { resolveComfyShare, resolveComfyTemplate } from "./comfy-stack.ts";
+import { isSubscriptionRequiredType } from "./render/subscription-required.ts";
 
 export const COMFY_ORIGIN = "https://cloud.comfy.org";
 
@@ -621,24 +622,40 @@ export async function proxyComfy(request: Request, fetchImpl: typeof fetch = fet
     tracePrompt("upstream_network", 502, promptAuth);
     return new Response("Comfy est injoignable.", { status: 502, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
+  let prompt402 = "";
   if (promptSubmission && upstream.status === 402) {
     // Read a clone: the original response still reaches the browser unchanged.
     // Log only an allowlisted provider error code; never raw messages, payloads or credentials.
-    let reason = "unclassified";
-    try {
-      const body: unknown = await upstream.clone().json();
-      if (body && typeof body === "object" && !Array.isArray(body)) {
-        const row = body as Record<string, unknown>;
-        const nested = row.error && typeof row.error === "object" && !Array.isArray(row.error)
-          ? row.error as Record<string, unknown> : null;
-        const candidate = row.error_type ?? row.code ?? nested?.type ?? nested?.code;
-        if (typeof candidate === "string" && /^[a-z][a-z0-9_-]{0,63}$/i.test(candidate)) reason = candidate.toLowerCase();
-      }
-    } catch { /* Keep an unclassified reason when the provider sends no JSON. */ }
-    console.info("[comfy-prompt-402]", JSON.stringify({ id: submissionId, reason }));
+    prompt402 = await prompt402Reason(upstream);
+    console.info("[comfy-prompt-402]", JSON.stringify({ id: submissionId, reason: prompt402 }));
   }
   tracePrompt('upstream_response', upstream.status, promptAuth);
-  return await recoverViewMiss(request, upstream, route.upstream, headers, target.origin, fetchImpl)
+  const response = await recoverViewMiss(request, upstream, route.upstream, headers, target.origin, fetchImpl)
     ?? await streamStorageRedirect(request, upstream, target.origin, fetchImpl)
-    ?? toClientResponse(upstream, target.origin);
+    ?? await toClientResponse(upstream, target.origin);
+  if (prompt402 === "subscription_required") response.headers.set("x-comfy-error-type", "subscription_required");
+  return response;
+}
+
+/** A short code for the log and, for an inactive subscription, a header the browser can trust. */
+async function prompt402Reason(upstream: Response): Promise<string> {
+  const headerType = upstream.headers.get("x-comfy-error-type") ?? "";
+  if (headerType.trim()) return classify402(headerType);
+  try {
+    const body: unknown = await upstream.clone().json();
+    if (body && typeof body === "object" && !Array.isArray(body)) {
+      const row = body as Record<string, unknown>;
+      const nested = row.error && typeof row.error === "object" && !Array.isArray(row.error)
+        ? row.error as Record<string, unknown> : null;
+      const candidate = row.error_type ?? row.code ?? nested?.type ?? nested?.code;
+      if (typeof candidate === "string") return classify402(candidate);
+    }
+  } catch { /* Keep an unclassified reason when the provider sends no JSON. */ }
+  return "unclassified";
+}
+
+function classify402(raw: string): string {
+  if (isSubscriptionRequiredType(raw)) return "subscription_required";
+  if (/^[a-z][a-z0-9_-]{0,63}$/i.test(raw)) return raw.toLowerCase();
+  return "unclassified";
 }

@@ -1720,6 +1720,8 @@
     "submitRefused": "Das Render-Konto hat die Aufnahme abgelehnt. Es wurde nichts gesendet.",
     "creditsLow": "Nicht genug Credits auf deinem Render-Konto.",
     "subscriptionInactive": "Dein Render-Abo ist inaktiv, oder die Warteschlange ist voll.",
+    "comfySubscriptionOff": "Dein Comfy-Cloud-Abo ist inaktiv, auch wenn noch Credits angezeigt werden. Comfy lehnt das Rendern ab, bis es wieder aktiv ist.",
+    "reactivateSubscription": "Abo reaktivieren",
     "pendingRunning": "Ein Render läuft noch in der Cloud: {name}. Warte, bis er fertig ist, bevor du einen neuen startest. Nichts geht verloren, nichts wird erneut gesendet.",
     "pendingDone": "Der vorherige Render ist fertig: {name}. Speichere ihn zuerst mit Render abrufen (unter Credits), ohne neuen Versand.",
     "opInterrupted": "Vorgang unterbrochen.",

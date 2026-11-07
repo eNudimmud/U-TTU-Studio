@@ -20,6 +20,8 @@ import { ligneDuPlan, lireReglages, reglagesChiffres, reglagesVersTake, REGLAGES
 import { assetPath } from "@/lib/site";
 import { useStudio } from "../studio-session";
 import { coutExemple, EXEMPLE_KEY, EXEMPLES_FILM, type Exemple } from "@/lib/film/exemples";
+import { LienAbonnement } from "../lien-abonnement";
+import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 import { FilmChoix, type CarteChoix } from "./film-choix";
 import { FilmExemples } from "./film-exemples";
 import { FilmReglages } from "./film-reglages";
@@ -308,7 +310,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
       </div>
     </div>}
     {failed && !running && <div className="u-film-error" role="alert" data-film-error="">
-      <p>{launched ? t("film2.erreur", { raison: failed }) : failed}</p>
+      <p id={failed === SUBSCRIPTION_REQUIRED_MESSAGE ? "u-film-abonnement" : undefined}>{launched ? t("film2.erreur", { raison: say(failed) }) : say(failed)}<LienAbonnement message={failed} /></p>
       {launched && gardes.length > 0 && <p data-film-garde="">{t("film2.garde", { faits: gardes.map(step => step.nom).join(", "), reste: etapes.map((_, index) => labelEtape(index)).join(", ") })}</p>}
     </div>}
     {vide && <FilmExemples exemples={EXEMPLES_FILM} cout={prixExemple} busy={prepare} onRefaire={exemple => void refaire(exemple)} />}
@@ -316,8 +318,8 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
 
     {!landed && <div className="u-film-dock">
       {priseQuote === null && <p id="u-film-sans-prix" className="u-film-note" data-film-sans-prix="">{t("film2.reglages.sansPrixLong")}</p>}
-      <button type="button" className="u-film-gold" data-film-tourner="" disabled={running || priseQuote === null} aria-describedby={running ? "u-film-running" : priseQuote === null ? "u-film-sans-prix" : undefined} onClick={failed && launched ? () => void go() : ask}>
-        <span>{failed && launched ? t("film2.reessayer") : t("film2.tourner")}</span><span className="u-film-price">· {prix}</span>
+      <button type="button" className="u-film-gold" data-film-tourner="" disabled={running || priseQuote === null || failed === SUBSCRIPTION_REQUIRED_MESSAGE} aria-describedby={failed === SUBSCRIPTION_REQUIRED_MESSAGE ? "u-film-abonnement" : running ? "u-film-running" : priseQuote === null ? "u-film-sans-prix" : undefined} onClick={failed && launched && failed !== SUBSCRIPTION_REQUIRED_MESSAGE ? () => void go() : ask}>
+        <span>{failed && launched && failed !== SUBSCRIPTION_REQUIRED_MESSAGE ? t("film2.reessayer") : t("film2.tourner")}</span><span className="u-film-price">· {prix}</span>
       </button>
     </div>}
 

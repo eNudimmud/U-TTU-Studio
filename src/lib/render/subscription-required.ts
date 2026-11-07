@@ -1,0 +1,14 @@
+// Comfy Cloud can answer 402 with a subscription code while the balance
+// still shows credits. The visitor sentence is fixed: no provider body,
+// no prompt, no key.
+
+/** Codes that mean the Cloud subscription is off. The dotted form is the one the API sends. */
+const SUBSCRIPTION_REQUIRED_TYPES = new Set(["subscription_required", "api.subscription_required"]);
+
+export function isSubscriptionRequiredType(raw: string): boolean {
+  return SUBSCRIPTION_REQUIRED_TYPES.has(raw.trim().toLowerCase());
+}
+
+/** French source line. phrase.ts maps it. The wording stays identical in fail.ts and the screens. */
+export const SUBSCRIPTION_REQUIRED_MESSAGE =
+  "Ton abonnement Comfy Cloud est inactif, même si des crédits s\u2019affichent. Comfy refuse le rendu tant qu\u2019il n\u2019est pas réactivé.";
