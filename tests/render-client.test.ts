@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { BALANCE_URL, RenderError, chargeFromEvents, createRenderClient, executionSeconds, jobStage, videoOutput } from "../src/lib/render/client.ts";
+import { SUBSCRIPTION_REQUIRED_MESSAGE } from "../src/lib/render/subscription-required.ts";
 import { followTake, runTake, type TakeRunEvent } from "../src/lib/render/run.ts";
 
 type Call = { url: string; method: string; headers: Headers; body: unknown };
@@ -131,6 +132,18 @@ describe("client du compte de rendu", () => {
     statuses["/api/prompt"] = json({ error_type: "secret=token-sensitive" }, 402);
     await assert.rejects(() => client.submit({}, "c"), (error: unknown) =>
       error instanceof RenderError && !error.message.includes("token-sensitive"));
+    const inactive = (error: unknown) => error instanceof RenderError
+      && error.code === "subscription"
+      && error.message === SUBSCRIPTION_REQUIRED_MESSAGE
+      && !error.message.includes("api.subscription_required")
+      && !error.message.includes("SECRET")
+      && !error.message.includes("sk-live");
+    statuses["/api/prompt"] = json({ error: { type: "api.subscription_required", message: "SECRET prompt sk-live" } }, 402);
+    await assert.rejects(() => client.submit({}, "c"), inactive);
+    statuses["/api/prompt"] = json({ error_type: "subscription_required" }, 402);
+    await assert.rejects(() => client.submit({}, "c"), inactive);
+    statuses["/api/prompt"] = new Response("{}", { status: 402, headers: { "x-comfy-error-type": "api.subscription_required" } });
+    await assert.rejects(() => client.submit({}, "c"), inactive);
     statuses["/api/prompt"] = new Response("{}", { status: 429 });
     await assert.rejects(() => client.submit({}, "c"), (error: unknown) => error instanceof RenderError && error.code === "subscription");
     statuses["/api/user"] = new Response("{}", { status: 401 });

@@ -468,4 +468,46 @@ describe("Comfy same-origin embed", () => {
     assert.equal(calls[1]?.cookie, "__Host-comfy_session=media");
     assert.equal(calls.some(call => call.url.includes("/api/assets")), false);
   });
+
+  it("turns api.subscription_required into a safe header and does not log the body", async () => {
+    const logs: string[] = [];
+    const original = console.info;
+    console.info = (...args: unknown[]) => { logs.push(args.map(item => String(item)).join(" ")); };
+    try {
+      const secret = "do-not-log-this-prompt sk-secret";
+      const { calls, fetchImpl } = install(new Response(JSON.stringify({
+        error: { type: "api.subscription_required", message: secret },
+      }), { status: 402, headers: { "content-type": "application/json" } }));
+      const response = await proxyComfy(new Request(`${STUDIO}/api/prompt`, {
+        method: "POST", headers: { origin: STUDIO }, body: "{}",
+      }), fetchImpl);
+      assert.equal(response?.status, 402);
+      assert.equal(response?.headers.get("x-comfy-error-type"), "subscription_required");
+      const joined = logs.join("\n");
+      assert.equal(joined.includes(secret), false);
+      assert.equal(joined.includes("api.subscription_required"), false);
+      assert.match(joined, /subscription_required/);
+      assert.equal(calls.length, 1);
+
+      const headerOnly = install(new Response("{}", {
+        status: 402,
+        headers: { "content-type": "application/json", "x-comfy-error-type": "api.subscription_required" },
+      }));
+      const fromHeader = await proxyComfy(new Request(`${STUDIO}/api/prompt`, {
+        method: "POST", headers: { origin: STUDIO }, body: "{}",
+      }), headerOnly.fetchImpl);
+      assert.equal(fromHeader?.headers.get("x-comfy-error-type"), "subscription_required");
+
+      const credits = install(new Response(JSON.stringify({ error_type: "insufficient_credits" }), {
+        status: 402, headers: { "content-type": "application/json" },
+      }));
+      const balance = await proxyComfy(new Request(`${STUDIO}/api/prompt`, {
+        method: "POST", headers: { origin: STUDIO }, body: "{}",
+      }), credits.fetchImpl);
+      assert.equal(balance?.status, 402);
+      assert.equal(balance?.headers.get("x-comfy-error-type"), null);
+    } finally {
+      console.info = original;
+    }
+  });
 });

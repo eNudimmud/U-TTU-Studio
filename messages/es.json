@@ -1720,6 +1720,8 @@
     "submitRefused": "La cuenta de render rechazó la toma. No se envió nada.",
     "creditsLow": "Créditos insuficientes en tu cuenta de render.",
     "subscriptionInactive": "Tu suscripción de render está inactiva, o la cola está llena.",
+    "comfySubscriptionOff": "Tu suscripción de Comfy Cloud está inactiva, aunque se muestren créditos. Comfy rechaza el render hasta que la reactives.",
+    "reactivateSubscription": "Reactivar la suscripción",
     "pendingRunning": "Un render sigue en curso en la nube: {name}. Espera a que termine antes de lanzar otro. No se pierde nada ni se reenvía nada.",
     "pendingDone": "El render anterior ha terminado: {name}. Guárdalo primero con Recuperar el render (en Créditos), sin un nuevo envío.",
     "opInterrupted": "Operación interrumpida.",

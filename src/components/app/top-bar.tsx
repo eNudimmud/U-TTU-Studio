@@ -19,6 +19,8 @@ import { toggleAssistant, useAssistantOpen } from "./assistant-panel";
 import { StudioTabs, useTopHeight } from "./studio-nav";
 import { useStudioHome } from "./studio-home-context";
 import { ProjectChain } from "./project-chain";
+import { LienAbonnement } from "./lien-abonnement";
+import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 
 
 const ICON = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
@@ -231,8 +233,8 @@ function TasksBell() {
         {all.map(task => <li key={task.id} className="u-task" data-task-state={task.state}>
           <strong>{task.plain ? task.label : t(task.label)}</strong>
           <span className="u-task-state">{t(`taches.state.${task.state}`)}</span>
-          {task.reason && <span className="u-task-why">{say(task.reason)}</span>}
-          {(task.state === "failed" || task.state === "interrupted") && <TaskRelaunch task={task} close={close} />}
+          {task.reason && <span className="u-task-why">{say(task.reason)}<LienAbonnement message={task.reason} /></span>}
+          {(task.state === "failed" || task.state === "interrupted") && task.reason !== SUBSCRIPTION_REQUIRED_MESSAGE && <TaskRelaunch task={task} close={close} />}
         </li>)}
       </ul>}
       {tasks.some(task => task.state !== "running") && <button type="button" className="u-link" onClick={() => clearTasks()}>{t("taches.clear")}</button>}
