@@ -1,23 +1,31 @@
 # Architecture UX — un studio, deux univers
 
-Phase 1. Les maquettes sont dans [maquettes/](maquettes/). Elles illustrent Personnage et, au clic, les quatre autres pas. Elles n’envoient rien.
+Phase 1. Les maquettes sont dans [maquettes/](maquettes/). Elles montrent une session en cours. Elles n’envoient rien.
 
 ## L’écran
 
-Une page. Une barre. Un fil.
+Un outil plein écran. L’image de la prise occupe le cadre, bord à bord. Les commandes flottent dessus : verre dépoli, ombre douce, rien n’est collé au bord comme une page.
 
 ```text
-[ marque U*TTU ]     [ Cinéma | Anime ]     [ Uttu · maquette ]
+[ projet ]          [ Que veux-tu créer    ⌘K ]        [ Cinéma | Anime · bibliothèque · Uttu ]
 
-Mon studio                         Que veux-tu créer ?
-  projet en cours                  Personnage › Décor › Plan › Montage › Finaliser
-  autres projets
-                                   [ le geste de ce pas ]    [ Promptothèque ]
+rail d’icônes                                              inspector
+Personnage                                                 modèle, devis, action
+Décor                    L’IMAGE
+Plan                     + une prise en cours de rendu
+Montage
+Finaliser
+
+                    [ 01  02  03  04  ·  05 en cours ]
 ```
 
-Sur un écran étroit, le rail devient le bouton « Mon studio ». La Promptothèque passe sous le geste. Uttu est un panneau, pas une deuxième barre.
+Les cinq noms sont des modes, dans un rail d’icônes. Montage remplace la bande par une timeline (piste image, piste son). Finaliser agit sur la prise gardée.
 
-Le sélecteur change la configuration et l’habillage. Il ne change pas de route. Les deux fichiers HTML existent pour montrer les deux peaux ; le produit aura un seul écran.
+La commande est une barre flottante. ⌘K l’ouvre. La Promptothèque est une grille d’images, ouverte par une icône. Mon studio est une bibliothèque de grandes vignettes, ouverte depuis le nom du projet. Pas de colonne de formulaire, pas de carte latérale permanente, pas de liste de projets dans l’établi.
+
+Sur un écran étroit, le rail passe en bas, l’inspector devient une feuille, la commande reste au-dessus des prises. En paysage court, l’inspector reste à droite et se resserre.
+
+Le sélecteur change la configuration et l’habillage. Il ne change pas de route. Les deux fichiers HTML montrent les deux peaux du même outil.
 
 ## Les deux configurations
 
@@ -34,27 +42,27 @@ Les noms de modèles restent dans une ligne sous le geste, dite en clair : « r�
 
 Les autres modèles ouverts (image rapide, huit angles, lumière, volume, voix, musique, bruitage) vivent dans « Plus d’outils », fermé au départ, rangé sous le pas qui les utilise. Voir l’inventaire.
 
-## Le fil
+## Les modes
 
-| Pas | Geste visible | Ensuite |
+| Mode | Ce que l’écran montre | Geste |
 | --- | --- | --- |
-| Personnage | Décrire, ou partir d’une idée, ou déposer des images | La prise choisie rejoint le projet |
-| Décor | Décrire le lieu, ou partir d’un repérage | Le lieu reste pour les plans |
-| Plan | Poser le personnage dans le décor, décrire le mouvement, tourner | On garde une prise par plan |
-| Montage | Ordre, coupe, voix, musique, bruitage, export MP4 dans le navigateur | Aucun rendu pour l’export local |
-| Finaliser | Améliorer la prise gardée, ou le montage déjà exporté | L’original reste |
+| Personnage | La planche, ou les vues gardées | Décrire, ou partir d’une idée, ou déposer des images |
+| Décor | Le lieu | Décrire, ou partir d’un repérage |
+| Plan | Le personnage dans le lieu | Décrire le mouvement, tourner, garder une prise |
+| Montage | Timeline image et son | Ordre, coupe, voix, musique, export dans le navigateur |
+| Finaliser | La prise gardée | L’agrandir. L’original reste. Rien n’est recréé |
 
-Un pas suivant peut s’ouvrir pour regarder. Son bouton principal s’éteint, avec la raison, tant que le pas d’avant n’a rien donné. Exemple : « Aucune prise gardée. Finaliser agrandit la prise choisie. »
+Un bouton s’éteint, avec la raison écrite à côté, quand le geste ne peut pas partir. Exemple : « Le rendu n’est pas fini. On ne garde pas une prise incomplète. »
 
 ## Promptothèque
 
-Panneau permanent, filtré par l’univers et par le pas. « Choisir une idée » copie le texte dans le champ. Le champ reste modifiable. 58 directions, quatre textes chacune. Aucune fiche sur Finaliser.
+Grille d’images, pas une carte. Filtres Personnage, Décor, Plan. Le texte apparaît au survol. Le choisir le place dans la commande. 58 directions dans le produit, quatre textes chacune. Aucune fiche sur Finaliser.
 
 ## Mon studio
 
-Rail des projets. Le projet en cours est marqué. Ouvrir un projet recharge les cinq pas et l’univers de ce projet.
+Bibliothèque de projets, grandes vignettes, le projet en cours marqué. Ouvrir un projet recharge l’image, les prises et l’univers.
 
-La page `/mon-studio` garde ce que le rail ne peut pas faire sans devenir un second établi : relier le dossier Obsidian, exporter le ZIP, importer un ZIP. Le rail y mène. Les fiches `Projets/<slug>/` ne changent pas de forme dans les premières PR.
+La page `/mon-studio` garde le lien Obsidian, l’export ZIP et l’import. Le navigateur de projets y mène. Les fiches `Projets/<slug>/` ne changent pas de forme dans les premières PR.
 
 ## Carte des routes
 
@@ -96,22 +104,26 @@ Mots tenus hors de l’établi, parce qu’ils ont déjà perdu JD : Look, Stand
 
 ## Habillages
 
-- [maquettes/cinema.html](maquettes/cinema.html) — Obsidian Aureate.
-- [maquettes/anime.html](maquettes/anime.html) — même ergonomie, page dessinée : encre, papier, hachures, cases.
+- [maquettes/cinema.html](maquettes/cinema.html) — noir profond, or dosé, letterbox, grain, panneaux de verre.
+- [maquettes/anime.html](maquettes/anime.html) — le même outil. Papier, cadre tracé à l’encre (turbulence), trame de points, hachures, tampon.
 
-Images : fichiers déjà dans `public/`. Police de titre : Instrument Serif déjà dans `src/app/fonts/`. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
+Images : fichiers déjà dans `public/`. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
 
-Captures de la première vue :
+Captures :
 
 ![Cinéma, 1280×800](captures/cinema-1280x800.png)
 
 ![Cinéma, 390×844](captures/cinema-390x844.png)
 
+![Cinéma, 844×390](captures/cinema-844x390.png)
+
 ![Anime, 1280×800](captures/anime-1280x800.png)
 
 ![Anime, 390×844](captures/anime-390x844.png)
 
-Les quatre fenêtres 390×844, 844×390, 1024×600 et 1280×800 sont la grille de la phase 2. La phase 1 les a vérifiées sur ces maquettes (débordement horizontal nul, cibles cliquables d’au moins 44 px, raison visible sur chaque bouton éteint).
+![Anime, 844×390](captures/anime-844x390.png)
+
+1280×800, 390×844 et 844×390 : débordement horizontal nul, cibles cliquables d’au moins 44 px, raison visible sur chaque bouton éteint qui est à l’écran. 1024×600 tombe dans la même composition que 1280×800.
 
 ## Hors de cet écran, et quand même là
 
