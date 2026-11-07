@@ -539,6 +539,28 @@ html[data-u="anime"] .swatch{background:linear-gradient(165deg, rgba(228,69,74,.
 @media (min-width:961px) and (min-height:521px) and (max-height:640px){
   .app:not([data-view="accueil"]):not([data-view="glossaire"]):not([data-view="studio"]){--chrome:108px}
 }
+.app[data-view="personnage"] .inspector{overflow:hidden}
+.app[data-view="personnage"] .insp-scroll{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.app[data-view="personnage"] .insp-actions{flex:none;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.app[data-view="personnage"] .insp-actions .primary{width:100%;height:auto;line-height:1.25;padding:8px 12px}
+@media (min-width:961px) and (min-height:521px){
+  .app:not([data-view="accueil"]):not([data-view="glossaire"]):not([data-view="studio"]) .inspector > .insp-scroll{flex:1 1 auto;min-height:0;overflow:auto;flex-shrink:1}
+}
+@media (max-width:700px){
+  .app{grid-template-rows:auto minmax(0,1fr) auto auto}
+  .strip:not([hidden]){display:flex;flex-direction:column;grid-row:3;align-items:stretch;gap:4px;overflow:hidden;margin:0 -8px;padding:6px 8px 8px;border-top:1px solid var(--line);background:var(--bg)}
+  .strip .filmrow{flex-direction:column;align-items:stretch;gap:6px;flex:none;width:100%}
+  .strip .fgraph{width:100%;min-width:0}
+  .strip .fgraph button{flex:1 1 0;width:auto;min-width:44px;padding:4px 6px}
+  .strip .filmthumbs{width:100%;min-width:0}
+  .strip .filmthumbs button{flex:1 1 0;width:auto;min-width:44px;padding:4px}
+  .strip .filmthumbs img{height:36px}
+  .tabs{grid-row:4}
+  .app[data-view="plan"] .strip:not([hidden])::before,
+  .app[data-view="montage"] .strip:not([hidden])::before,
+  .app[data-view="finaliser"] .strip:not([hidden])::before,
+  .app[data-view="comparer"] .strip:not([hidden])::before{content:"Ton film";flex:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+}
 </style>
 </head>
 <body>
@@ -1112,13 +1134,13 @@ function renderInspector(){
     const count=Math.min(refs.length,3)+"/3";
     const refHtml=refs.slice(0,3).map((r)=>{const [x,y]=r.pos.split(" ");const body=r.zoom==="100%";return `<figure class="refcell"><span class="refshot${body?" body":""}"><img src="${src(who.img)}" alt="${esc(r.alt)}" style="height:${r.zoom||"220%"};transform:translate(-${x}, -${y})"></span><figcaption>${esc(r.alt)}</figcaption></figure>`}).join("");
     const ghosts=refs.length>=3?"":Array.from({length:3-refs.length},()=>`<span class="gap">Une seule vue</span>`).join("");
-    box.innerHTML=`<p class="kicker">Références ${count}</p><div class="refs">${refHtml}${ghosts}</div>
+    box.innerHTML=`<div class="insp-scroll"><p class="kicker">Références ${count}</p><div class="refs">${refHtml}${ghosts}</div>
       <p class="kicker">Nom</p><h2>${esc(who.name)}</h2>
       <p class="kicker">Description</p><p class="note">${esc(who.note)}</p>
       <label class="field"><span>Force de cohérence <span id="coh-n">${state.coherence}</span> %</span><input id="coh" type="range" min="0" max="100" value="${state.coherence}"></label>
-      <div class="pills"><button type="button" aria-pressed="true">${esc(who.tenue||"Encre")}</button><button type="button" aria-pressed="true">Adulte</button></div>
-      <button type="button" class="primary" id="make-who">Créer le personnage ${f.stillCost}</button>
-      ${refs.length>=3?"":'<button type="button" disabled aria-describedby="why-angles">Angles manquants</button><p class="why" id="why-angles">Deux références manquent. On ne fabrique pas un profil qui n’existe pas.</p>'}`;
+      <div class="pills"><button type="button" aria-pressed="true">${esc(who.tenue||"Encre")}</button><button type="button" aria-pressed="true">Adulte</button></div></div>
+      <div class="insp-actions"><button type="button" class="primary" id="make-who">Créer le personnage ${f.stillCost}</button>
+      ${refs.length>=3?"":'<button type="button" disabled aria-describedby="why-angles">Angles manquants</button><p class="why" id="why-angles">Deux références manquent. On ne fabrique pas un profil qui n’existe pas.</p>'}</div>`;
     return;
   }
   if(state.view==="decor"){

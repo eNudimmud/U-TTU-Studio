@@ -12,7 +12,7 @@ L’accueil n’a pas le rail. Deux images, Cinéma et Anime, puis les cinq pas 
 
 La Promptothèque est un outil à part. On filtre, on ouvre une fiche, on copie. Rien ne se glisse dans un plan.
 
-Sur 390 px de large, le rail devient une barre en bas et l’inspecteur un tiroir. En 844×390, l’inspecteur est aussi un tiroir. En 1024×600, il reste à droite.
+Sur 390 px de large, le rail devient une barre en bas et l’inspecteur un tiroir. La bande « Ton film » reste au-dessus de cette barre. En 844×390, l’inspecteur est aussi un tiroir. En 1024×600, il reste à droite. Le bouton « Créer le personnage » tient en entier dans le panneau, aux quatre formats.
 
 Le sélecteur change la configuration et l’habillage. Il ne change pas de route. Les deux fichiers HTML montrent les deux peaux du même outil.
 
