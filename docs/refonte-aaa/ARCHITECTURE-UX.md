@@ -4,26 +4,13 @@ Phase 1. Les maquettes sont dans [maquettes/](maquettes/). Elles montrent une se
 
 ## L’écran
 
-Un outil plein écran. L’image de la prise occupe le cadre, bord à bord. Les commandes flottent dessus : verre dépoli, ombre douce, rien n’est collé au bord comme une page.
+Un studio, pas un fond d’écran. La barre du haut porte le film, les vues (Accueil, Le film, Comparer, Retouche, Finaliser), la Promptothèque, et le sélecteur Cinéma / Anime. L’accueil tient trois entrées du même poids : la conversation, les outils par famille, les deux univers déjà réglés. Le film en cours est en dessous, en cartes. L’image reste dans un cadre.
 
-```text
-[ projet ]          [ Que veux-tu créer    ⌘K ]        [ Cinéma | Anime · bibliothèque · Uttu ]
+La Promptothèque est une page à part, ouverte depuis la barre ou depuis la bande du haut. Depuis le studio, « À côté » l’ouvre en panneau pour vérifier une fiche ou copier un style. Rien ne se glisse dans un plan.
 
-rail d’icônes                                              inspector
-Personnage                                                 modèle, devis, action
-Décor                    L’IMAGE
-Plan                     + une prise en cours de rendu
-Montage
-Finaliser
+⌘K ramène à la conversation. Mon studio reste le dossier du projet. Pas de liste de projets dans l’écran de travail.
 
-                    [ 01  02  03  04  ·  05 en cours ]
-```
-
-Les cinq noms sont des modes, dans un rail d’icônes. Montage remplace la bande par une timeline (piste image, piste son). Finaliser agit sur la prise gardée.
-
-La commande est une barre flottante. ⌘K l’ouvre. La Promptothèque est une grille d’images, ouverte par une icône. Mon studio est une bibliothèque de grandes vignettes, ouverte depuis le nom du projet. Pas de colonne de formulaire, pas de carte latérale permanente, pas de liste de projets dans l’établi.
-
-Sur un écran étroit, le rail passe en bas, l’inspector devient une feuille, la commande reste au-dessus des prises. En paysage court, l’inspector reste à droite et se resserre.
+Sur un écran étroit, les vues passent sur une ligne qui défile, les familles d’outils se replient, le film devient une bande horizontale. En paysage court, la bande du film se range pour laisser les outils.
 
 Le sélecteur change la configuration et l’habillage. Il ne change pas de route. Les deux fichiers HTML montrent les deux peaux du même outil.
 
@@ -56,7 +43,11 @@ Un bouton s’éteint, avec la raison écrite à côté, quand le geste ne peut 
 
 ## Promptothèque
 
-Grille d’images, pas une carte. Filtres Personnage, Décor, Plan. Le texte apparaît au survol. Le choisir le place dans la commande. 58 directions dans le produit, quatre textes chacune. Aucune fiche sur Finaliser.
+Page de glossaire. On filtre par univers (Cinéma, Anime, les deux) et par famille. 88 fiches : les 58 de `src/lib/sections/styles.ts`, plus 30 propositions dans [promptotheque-nouvelles.ts](promptotheque-nouvelles.ts). Les nouvelles sont marquées « Nouvelle ». Cinq d’entre elles renforcent le gekiga à la plume et passent devant dans Anime : Vagabond, Berserk, Blame!, Junji Ito, Sin City.
+
+Chaque fiche montre le titre, les repères, et un prompt complet en anglais, construit comme `buildStylePrompt` : le plan, le traitement, la palette, le décor, le mouvement, et ce qu’il faut éviter. Le sujet par défaut est celui du produit. Le nom de l’artiste ou de l’œuvre reste un repère : il n’entre pas dans le texte copié. « Copier » prend le bloc entier. « Copier le style seul » prend la palette et le traitement, à ajouter à un prompt qui existe déjà. Les deux boutons font au moins 44 px.
+
+Huit images de [promptotheque/](promptotheque/) servent d’exemple, seulement sur les fiches qui leur correspondent (gekiga, film noir, néon dans la pluie, et quelques autres). Les autres fiches disent « image à venir ». Aucune fiche de style sur Finaliser.
 
 ## Mon studio
 
@@ -109,21 +100,21 @@ Mots tenus hors de l’établi, parce qu’ils ont déjà perdu JD : Look, Stand
 
 Images : fichiers déjà dans `public/`. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
 
-Captures :
+Captures de la Promptothèque. Chaque image montre une fiche ouverte, avec le prompt réel :
 
-![Cinéma, 1280×800](captures/cinema-1280x800.png)
+![Encre au pinceau, nouvelle, Anime](captures/v3/glossaire-encre-pinceau.png)
 
-![Cinéma, 390×844](captures/cinema-390x844.png)
+![Hachures denses, nouvelle, Anime](captures/v3/glossaire-hachures.png)
 
-![Cinéma, 844×390](captures/cinema-844x390.png)
+![Gekiga, direction déjà réglée](captures/v3/glossaire-gekiga.png)
 
-![Anime, 1280×800](captures/anime-1280x800.png)
+![Néon dans la pluie, nouvelle, Cinéma](captures/v3/glossaire-neon-pluie.png)
 
-![Anime, 390×844](captures/anime-390x844.png)
+![Noir, direction déjà réglée](captures/v3/glossaire-film-noir.png)
 
-![Anime, 844×390](captures/anime-844x390.png)
+![Promptothèque, 390 px de large](captures/v3/glossaire-390.png)
 
-1280×800, 390×844 et 844×390 : débordement horizontal nul, cibles cliquables d’au moins 44 px, raison visible sur chaque bouton éteint qui est à l’écran. 1024×600 tombe dans la même composition que 1280×800.
+Les boutons Copier font au moins 44 px. Le nom du repère n’est pas dans le prompt.
 
 ## Hors de cet écran, et quand même là
 
