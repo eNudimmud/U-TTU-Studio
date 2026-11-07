@@ -234,7 +234,9 @@ h2{font-size:22px;line-height:1.15}
 .sheet6 figure{margin:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
 .sheet6 .win{height:calc(100% - 22px);width:auto;max-width:100%;aspect-ratio:var(--vw)/var(--vh)}
 .sheet6 figcaption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c8c2b6;margin-top:4px}
-.refs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.refs{display:flex;gap:8px;align-items:flex-start}
+.refcell{margin:0;min-width:0}
+.refcell figcaption{margin-top:4px;font-size:11px;color:var(--faint);text-align:center}
 .refs .win{width:100%;aspect-ratio:var(--vw)/var(--vh)}
 .refs .soon{min-height:72px;aspect-ratio:1}
 .filmthumbs .win{height:52px;width:auto;aspect-ratio:var(--vw)/var(--vh);flex:none}
@@ -369,6 +371,10 @@ html[data-u="anime"] .lib{
 }
 html[data-u="anime"] .hero-frame::after{background:linear-gradient(90deg, rgba(8,12,24,.12), transparent 12%, transparent 88%, rgba(8,12,24,.1)), linear-gradient(to top, rgba(6,8,16,.34), transparent 22%)}
 .ratio,.thirds,.frustum,.wx{z-index:2}
+.volume{position:absolute;inset:0;z-index:3;pointer-events:none}
+.volume .cone{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.8))}
+.volume .cam{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.92);background:rgba(8,10,14,.84);color:#fff;pointer-events:auto;cursor:grab;touch-action:none;display:grid;place-items:center;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.volume .cam svg{width:22px;height:22px}
 .frustum{width:min(22%,180px);height:42%;opacity:.55}
 .inspector .pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
 .inspector .pills:has(button:nth-child(3)):not(:has(button:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -380,6 +386,7 @@ html[data-u="anime"] .hero-frame::after{background:linear-gradient(90deg, rgba(8
 .solo.sky{background:#d7e8f6}
 .solo img{background:transparent}
 .refs .refshot{position:relative;display:block;height:124px;overflow:hidden;background:#c8beb5}
+.refs .refshot.body{width:76px;height:228px;flex:none}
 html[data-u="anime"] .refs .refshot{background:#d7e8f6}
 .refs .refshot img{position:absolute;left:50%;top:50%;width:auto;height:250%;max-width:none;max-height:none;object-fit:fill}
 .refs .gap{display:grid;place-items:center;min-height:148px;border:1px solid var(--line);color:var(--faint);font-size:11px;text-align:center;padding:6px}
@@ -498,14 +505,21 @@ html[data-u="anime"] .swatch{background:linear-gradient(165deg, rgba(228,69,74,.
   .work{overflow:hidden}
   .stage{overflow:auto}
   .chips{flex-wrap:nowrap;justify-content:flex-start;overflow:auto}
-  .uni,.uni img{height:132px;min-height:132px}
+  .app{row-gap:0}
+  .top{margin-bottom:8px}
+  .stage{padding-bottom:12px}
+  .uni,.uni img{height:90px;min-height:90px}
   .uni-cap{padding:8px 10px;background:linear-gradient(to top, rgba(8,8,10,.9), rgba(8,8,10,.15))}
   .uni-cap strong{font-size:22px}
   .uni-cap small{font-size:11px;margin-top:0}
+  .tools5{gap:6px}
   .tools5 button{padding:8px 10px;gap:2px}
   .tools5 b{font-size:16px;line-height:1.1}
-  .tools5 small{font-size:11px;line-height:1.2}
-  .home{padding-bottom:8px}
+  .tools5 small{display:none}
+  .home{padding-bottom:0;gap:8px}
+  .home-main{gap:6px}
+  .home-main .filmthumbs img{height:44px}
+  .home-main .filmrow{gap:6px}
 }
 @media (min-width:961px) and (min-height:521px){
   .app:not([data-view="glossaire"]):not([data-view="studio"]){position:relative}
@@ -611,7 +625,7 @@ const FILMS = {
     finVid: "≈ 42 crédits estimés pour 5 s",
     hero: "hero",
     cast: [
-      {id:"tech", name:"La technicienne", img:"cast", sheet:true, ground:"studio", pos:"86% 40%", tenue:"Veste grenat", note:"Veste grenat, pantalon de travail, câble. Elle reste sur le fond gris.", refs:[{pos:"87% 42%", zoom:"240%", alt:"Visage"},{pos:"37% 30%", zoom:"200%", alt:"De face"},{pos:"58% 30%", zoom:"200%", alt:"De dos"}]},
+      {id:"tech", name:"La technicienne", img:"cast", sheet:true, ground:"studio", pos:"86% 40%", tenue:"Veste grenat", note:"Veste grenat, pantalon de travail, câble. Elle reste sur le fond gris.", refs:[{pos:"12.5% 50%", zoom:"100%", alt:"Trois quarts"},{pos:"36.7% 50%", zoom:"100%", alt:"De face"},{pos:"59.4% 50%", zoom:"100%", alt:"De dos"}]},
       {id:"maraichere", name:"La maraîchère", img:"farmer", pos:"50% 18%", tenue:"Tablier", note:"Tablier de lin, cagette de tomates. Dans la serre.", refs:[{pos:"50% 16%", alt:"Dans la serre"}]}
     ],
     sets: [{id:"halle", name:"La halle", img:"station"}],
@@ -630,7 +644,7 @@ const FILMS = {
     finVid: "≈ 3 crédits estimés pour 5 s",
     hero: "bike",
     cast: [
-      {id:"coursier", name:"Le coursier", img:"sheet", sheet:true, ground:"sky", pos:"86% 18%", tenue:"Veste jaune", note:"Veste jaune, pantalon bleu, bottes rouges. La planche reste sur le fond bleu.", refs:[{pos:"86% 15%", zoom:"420%", alt:"Visage"},{pos:"12% 32%", zoom:"200%", alt:"De face"},{pos:"46% 32%", zoom:"200%", alt:"Profil"}]},
+      {id:"coursier", name:"Le coursier", img:"sheet", sheet:true, ground:"sky", pos:"86% 18%", tenue:"Veste jaune", note:"Veste jaune, pantalon bleu, bottes rouges. La planche reste sur le fond bleu.", refs:[{pos:"10.6% 50%", zoom:"100%", alt:"De face"},{pos:"46.1% 50%", zoom:"100%", alt:"Profil"},{pos:"63.6% 50%", zoom:"100%", alt:"De dos"}]},
       {id:"cycliste", name:"Le cycliste", img:"bike", pos:"72% 42%", tenue:"Blouson", note:"Blouson rouge, sur le vélo. Le port au crépuscule.", refs:[{pos:"72% 38%", alt:"Sur le vélo"}]}
     ],
     sets: [{id:"port", name:"Le port", img:"harbour"}],
@@ -683,7 +697,9 @@ const state = {
   shot:"s1",
   kept:true,
   painted:false,
-  hour:28,
+  hour: bootU === "anime" ? 78 : 28,
+  camX: bootU === "anime" ? 2 : -8,
+  camZ: 8,
   weather:"Clair",
   volume:true,
   coherence:72,
@@ -754,6 +770,9 @@ function setU(u){
   document.documentElement.dataset.u=u;
   state.gU=u;
   state.shot="s1";
+  state.hour=u==="anime"?78:28;
+  state.camX=u==="anime"?2:-8;
+  state.camZ=8;
   state.who=u==="anime"?"coursier":"tech";
   state.openId=u==="anime"?"gekiga":"human-wonder";
   if(!familiesFor(state.gU).includes(state.gFam))state.gFam="Toutes";
@@ -860,16 +879,62 @@ function renderPersonnage(){
   return `${hero(who.img, who.name, who.pos||"", false)}
     <p class="note">${esc(who.note)}</p>`;
 }
+function projectPoint(x, y, z){
+  const d=92/(z+26);
+  return [50+x*d, 64-y*d];
+}
+function eyeFromPointer(sx, sy){
+  const x=Math.max(14, Math.min(86, sx));
+  const y=Math.max(22, Math.min(54, sy));
+  const d=(64-y)/14;
+  return [(x-50)/d, 92/d-26];
+}
+function coneMarkup(){
+  const eye=[state.camX, 14, state.camZ];
+  const target=[0, 1.5, 42];
+  let fx=target[0]-eye[0], fy=target[1]-eye[1], fz=target[2]-eye[2];
+  const fl=Math.hypot(fx, fy, fz)||1;
+  fx/=fl; fy/=fl; fz/=fl;
+  let rx=fz, ry=0, rz=-fx;
+  const rl=Math.hypot(rx, ry, rz)||1;
+  rx/=rl; ry/=rl; rz/=rl;
+  const ux=ry*fz-rz*fy, uy=rz*fx-rx*fz, uz=rx*fy-ry*fx;
+  const at=(dist, w, h)=>projectPoint(
+    eye[0]+fx*dist+rx*w+ux*h,
+    eye[1]+fy*dist+ry*w+uy*h,
+    eye[2]+fz*dist+rz*w+uz*h
+  );
+  const quad=(pts)=>pts.map((p)=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const near=[[-2.1,-1.3],[2.1,-1.3],[2.1,1.3],[-2.1,1.3]].map(([w,h])=>at(5, w, h));
+  const far=[[-10,-6],[10,-6],[10,6],[-10,6]].map(([w,h])=>at(26, w, h));
+  const face=(pts, fill)=>`<polygon points="${quad(pts)}" fill="${fill}" stroke="rgba(255,255,255,.92)" stroke-width="1.15" vector-effect="non-scaling-stroke"/>`;
+  const lines=[];
+  for(let x=-28;x<=28;x+=8){
+    const a=projectPoint(x, 0, 4), b=projectPoint(x, 0, 58);
+    lines.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(255,255,255,.7)" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
+  }
+  for(let z=8;z<=56;z+=8){
+    const a=projectPoint(-30, 0, z), b=projectPoint(30, 0, z);
+    lines.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(255,255,255,.7)" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
+  }
+  const footA=projectPoint(eye[0], 14, eye[2]);
+  const footB=projectPoint(eye[0], 0, eye[2]);
+  return `<svg class="cone" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join("")}<line x1="${footA[0].toFixed(1)}" y1="${footA[1].toFixed(1)}" x2="${footB[0].toFixed(1)}" y2="${footB[1].toFixed(1)}" stroke="rgba(255,255,255,.85)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>${face(far, "rgba(255,255,255,.08)")}${face([near[0], far[0], far[3], near[3]], "rgba(255,255,255,.12)")}${face([near[1], far[1], far[2], near[2]], "rgba(255,255,255,.12)")}${face([near[3], far[3], far[2], near[2]], "rgba(255,255,255,.08)")}${face([near[0], far[0], far[1], near[1]], "rgba(255,255,255,.18)")}${face(near, "rgba(255,255,255,.34)")}</svg>`;
+}
+function volumeLayer(){
+  if(!state.volume) return "";
+  const p=projectPoint(state.camX, 14, state.camZ);
+  return `<div class="volume" id="volume">${coneMarkup()}<button type="button" class="cam" id="cam" aria-label="Déplacer la caméra" style="left:${p[0].toFixed(1)}%;top:${p[1].toFixed(1)}%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.1l1.2-2h7.4l1.2 2H20v9H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>`;
+}
 function renderDecor(){
   const place=film().sets[0];
   const grade=decorGrade();
   const wx=state.weather==="Pluie"?"rain":state.weather==="Brouillard"?"fog":state.weather==="Neige"?"snow":"";
-  const stroke="rgba(255,255,255,.88)";
   return `<div class="hero-frame"><img src="${src(place.img)}" alt="${esc(place.name)}" style="filter:${grade}">
     ${wx?`<div class="wx ${wx}" aria-hidden="true"></div>`:""}
-    ${state.volume?`<svg class="frustum" viewBox="0 0 100 140" aria-hidden="true"><polygon points="40,36 60,36 74,112 26,112" fill="none" stroke="${stroke}" stroke-width="1.1" opacity=".7"/><circle cx="50" cy="72" r="3.5" fill="none" stroke="${stroke}" stroke-width="1.1" opacity=".7"/></svg>`:""}
+    ${volumeLayer()}
     </div>
-    <p class="note">${state.volume?"Volume de caméra affiché. Le repère est au sol.":"Le volume est masqué."}</p>`;
+    <p class="note">${state.volume?"Volume de caméra affiché. Fais glisser la caméra : le cône suit.":"Le volume est masqué."}</p>`;
 }
 function decorGrade(){
   const h=state.hour;
@@ -1045,7 +1110,7 @@ function renderInspector(){
     const who=f.cast.find((c)=>c.id===state.who)||f.cast[0];
     const refs=who.refs||[];
     const count=Math.min(refs.length,3)+"/3";
-    const refHtml=refs.slice(0,3).map((r)=>{const [x,y]=r.pos.split(" ");return `<span class="refshot"><img src="${src(who.img)}" alt="${esc(r.alt)}" style="height:${r.zoom||"220%"};transform:translate(-${x}, -${y})"></span>`}).join("");
+    const refHtml=refs.slice(0,3).map((r)=>{const [x,y]=r.pos.split(" ");const body=r.zoom==="100%";return `<figure class="refcell"><span class="refshot${body?" body":""}"><img src="${src(who.img)}" alt="${esc(r.alt)}" style="height:${r.zoom||"220%"};transform:translate(-${x}, -${y})"></span><figcaption>${esc(r.alt)}</figcaption></figure>`}).join("");
     const ghosts=refs.length>=3?"":Array.from({length:3-refs.length},()=>`<span class="gap">Une seule vue</span>`).join("");
     box.innerHTML=`<p class="kicker">Références ${count}</p><div class="refs">${refHtml}${ghosts}</div>
       <p class="kicker">Nom</p><h2>${esc(who.name)}</h2>
@@ -1244,7 +1309,28 @@ document.body.addEventListener("input",(ev)=>{
   if(ev.target.id==="detail"||ev.target.id==="sharp"){state[ev.target.id]=Number(ev.target.value);const n=$(ev.target.id+"-n");if(n)n.textContent=String(state[ev.target.id]);const img=document.querySelector(".split .after");if(img)img.style.filter=afterFilter()}
   if(ev.target.id==="consigne"){const b=$("bubble");if(!b)return;const t=ev.target.value.trim();b.textContent=t?"Zone à retoucher : "+t:"Zone à retoucher"}
 });
+function moveCam(e){
+  const box=$("volume"); if(!box) return;
+  const r=box.getBoundingClientRect();
+  const eye=eyeFromPointer((e.clientX-r.left)/r.width*100, (e.clientY-r.top)/r.height*100);
+  state.camX=eye[0]; state.camZ=eye[1];
+  const svg=box.querySelector("svg.cone");
+  if(svg) svg.outerHTML=coneMarkup();
+  const btn=$("cam");
+  const p=projectPoint(state.camX, 14, state.camZ);
+  if(btn){btn.style.left=p[0].toFixed(1)+"%";btn.style.top=p[1].toFixed(1)+"%"}
+}
 document.body.addEventListener("pointerdown",(ev)=>{
+  const cam=ev.target.closest&&ev.target.closest("#cam");
+  if(cam){
+    ev.preventDefault();
+    try{cam.setPointerCapture(ev.pointerId)}catch(e){}
+    const move=(e)=>{if(e.pointerId===ev.pointerId)moveCam(e)};
+    const up=()=>{cam.removeEventListener("pointermove", move);cam.removeEventListener("pointerup", up)};
+    cam.addEventListener("pointermove", move);
+    cam.addEventListener("pointerup", up);
+    return;
+  }
   if(ev.target.id==="paint"){drawing=true;last=null;paintAt(ev)}
   if(ev.target.id==="handle"){state.drag=true}
   if(ev.target.id==="head"||ev.target.closest("#tracks")){

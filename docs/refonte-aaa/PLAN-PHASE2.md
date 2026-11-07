@@ -8,17 +8,17 @@ Ordre : 1, puis 2, puis 3 et 4 (peuvent se suivre de près), puis 5, 6, 7, 8, 9.
 
 ## 1. Dire que l’abonnement Comfy est inactif
 
-**But.** Quand Comfy répond 402 avec `subscription_required`, l’écran dit : « Ton abonnement Comfy est inactif. »
+**But.** Quand Comfy répond 402 avec `subscription_required` ou `api.subscription_required`, l’écran dit, en français, que l’abonnement Comfy Cloud est inactif même si des crédits s’affichent, et donne le lien public pour le réactiver. Jamais le corps brut.
 
 **Aujourd’hui.** `src/lib/render/client.ts` (vers les lignes 257–281) ne traduit pas ce code. Si le type n’est pas dans l’en-tête `x-comfy-error-type` ni dans `error_type` / `code` / `error.type` / `error.code`, la phrase affichée est « La cause exacte n'a pas été transmise ». Le relais (`src/lib/comfy-proxy.ts`, vers 624–638) journalise déjà un code sûr (`[comfy-prompt-402]`) et renvoie le corps tel quel. Il ne pose pas ce code dans un en-tête que le navigateur peut lire. `src/lib/render/fail.ts` laisse passer le message 402 déjà filtré (correctif fusionné, PR #267). Il ne le reformule pas.
 
 **PR.** Lire le code déjà allowlisté. S’il vaut `subscription_required`, message fixe, code d’erreur `subscription`, bouton de relance éteint. Faire porter le même code par un en-tête de réponse sûr, pour le cas où le JSON ne le place pas dans les champs déjà lus. Aucun corps brut, aucune clé, aucun prompt dans le message ni dans le journal.
 
-**Hors de cette PR.** Le 402 « crédits insuffisants » reste la phrase déjà écrite. Rien ne réactive l’abonnement. Aucun appel réel.
+**Hors de cette PR.** Le 402 « crédits insuffisants » reste la phrase déjà écrite. Aucun appel ne réactive l’abonnement : le lien ouvre la page de tarifs déjà utilisée par le studio. Aucun appel réel. La clé Comfy reste dans le navigateur.
 
 **Doublon.** La PR #264 est ouverte. Elle redit le correctif déjà fusionné (#267, avec #263 et #268) : montrer le 402 au lieu de le masquer en échec de cloud. Ne pas l’étendre. Ne pas empiler dessus. À fermer comme doublon, décision de JD.
 
-**Effort.** Petit. **Risque.** Faible, si le test couvre les trois corps : type absent, `insufficient_credits`, `subscription_required`.
+**Effort.** Petit. **Risque.** Faible, si le test couvre les corps : type absent, `insufficient_credits`, `subscription_required`, `api.subscription_required`.
 
 ## 2. Une coquille, les anciennes adresses tiennent
 
@@ -83,6 +83,17 @@ Ordre : 1, puis 2, puis 3 et 4 (peuvent se suivre de près), puis 5, 6, 7, 8, 9.
 - Quatre fenêtres si l’écran change. Preuve dans la PR.
 - Devis « ≈ X crédits estimés ». Bouton éteint avec sa raison. Aucun secret dans le diff ni dans les logs.
 - JD dit oui avant une fusion.
+
+## Décisions de JD
+
+Tranchées pour la suite. La PR 1 n’en code que la phrase d’abonnement.
+
+- Le coffre `uttu-coffre` et le registre des sections restent séparés jusqu’à la PR 9.
+- Les anciennes adresses deviennent des alias qui redirigent (PR 2).
+- StoryWeave reste derrière `STORYBOARD_CLOSED`. Le lien `?storyboard=sw` reste.
+- Les modèles partenaires ne sont pas sur le premier écran. Poids ouverts Comfy seulement.
+- Aucun prix sans un devis Comfy réel. La formule reste « ≈ X crédits estimés ».
+- La PR #264 se ferme : elle répète le correctif déjà fusionné.
 
 ## Ce qui attend une mesure de JD
 

@@ -100,7 +100,9 @@ Mots tenus hors de l’établi, parce qu’ils ont déjà perdu JD : Look, Stand
 - [maquettes/cinema.html](maquettes/cinema.html) — noir, typographie hiérarchisée, filet laiton seulement sur le pas actif. L’image tient le cadre. La barre de commande passe sur l’image, avec un scrim. Les panneaux flottent : flou et ombre douce, sans lueur. Grain très léger sur l’image.
 - [maquettes/anime.html](maquettes/anime.html) — le même outil, en couleur. Nuit bleue, bouton principal rouge plein, sans papier ni trame. Le gekiga reste le préréglage du modèle, sous le libellé « WAI-Illustrious · encre fine ».
 
-Les captures de cette passe sont dans [captures/v6/](captures/v6/). Celles de [captures/v5/](captures/v5/), [captures/v4/](captures/v4/) et de [captures/v3/](captures/v3/) restent.
+Sur Décor, le curseur d’heure suit l’image : la halle est en Jour, le port au soleil couchant est en Soir. Le volume de caméra est un cône en perspective, avec une caméra qu’on fait glisser. Les vignettes de référence du cast montrent le corps entier.
+
+Les captures de cette passe sont dans [captures/v7/](captures/v7/). Celles de [captures/v6/](captures/v6/), [captures/v5/](captures/v5/), [captures/v4/](captures/v4/) et de [captures/v3/](captures/v3/) restent.
 
 
 Images de la v6 : dix nouvelles planches validées remplacent les précédentes dans `illustrations/`. La Promptothèque les reprend quand le sujet colle, sinon une tuile de palette. Les exemples plus anciens restent dans `promptotheque/`. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
