@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="fr" class="cinema">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>U*TTU Studio — Cinéma, maquette</title>
+<style>
+@font-face{font-family:Instrument;src:url("../../../src/app/fonts/InstrumentSerif-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Instrument;src:url("../../../src/app/fonts/InstrumentSerif-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{
+  --bg:#0f0f11;--surface:#17171a;--surface-2:#1b1a17;--line:#26262b;--line-strong:#3a3a41;
+  --fg:#ededf0;--muted:#a0a0ab;--gold:#c9a75b;--on:#17130a;--seal:#c9a75b;
+  --paper:#17171a;--ink:#ededf0;--danger:#ff8577;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.skip{position:absolute;left:12px;top:-60px;background:var(--gold);color:var(--on);padding:12px 16px;min-height:44px;z-index:5}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:650;letter-spacing:-.02em}
+.brand img{width:40px;height:40px;object-fit:contain}
+.brand small{font-weight:500;color:var(--muted)}
+.gold{color:var(--gold)}
+.toggle{display:flex;padding:4px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
+.toggle a{min-height:44px;min-width:108px;display:grid;place-items:center;border-radius:9px;padding:0 14px}
+.toggle a[aria-current="page"]{background:var(--gold);color:var(--on);font-weight:650}
+.tools{display:flex;align-items:center;gap:8px}
+.ghost,.mobile-studio{min-height:44px;border:1px solid var(--line-strong);background:transparent;border-radius:10px;padding:0 14px}
+.badge{color:var(--muted);font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.shell{display:block}
+.rail{display:none}
+main{padding:18px 22px 16px;max-width:1180px;margin:0 auto}
+.kicker{margin:0;color:var(--muted);font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+h1{font:clamp(32px,4vw,46px)/1.05 Instrument,Georgia,serif;font-weight:400;margin:6px 0 8px;letter-spacing:-.02em}
+h1 em{font-style:italic;color:var(--gold)}
+.sub{margin:0;color:var(--muted);max-width:42rem}
+.steps{list-style:none;display:flex;gap:6px;margin:18px 0;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.steps button{min-height:44px;width:100%;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--muted);border-radius:10px;padding:4px 6px;text-align:left}
+.steps li{flex:1;min-width:0}
+.steps button[aria-current="step"]{color:var(--fg)}
+.num{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line-strong);font-size:12px}
+.steps button[aria-current="step"] .num{background:var(--gold);border-color:var(--gold);color:var(--on)}
+.label{font-size:13px;white-space:nowrap}
+.arrow{margin-left:auto;color:#51515a}
+.work{display:grid;gap:16px}
+.editor,.library{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.library{background:var(--surface-2);border-color:#49402c;display:flex;flex-direction:column}
+h2{margin:0 0 6px;font-size:20px;letter-spacing:-.03em}
+.lead,.quiet{color:var(--muted);margin:0}
+label{display:block;margin:16px 0 8px;color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:112px;resize:vertical;padding:12px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);line-height:1.55}
+.settings{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line-strong);border-radius:8px;padding:6px 8px;color:var(--muted);font-size:12px}
+.model{margin:14px 0 0;color:var(--muted);font:12px/1.5 ui-monospace,monospace;white-space:pre-line}
+.primary{margin-top:14px;width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:var(--on);font-weight:650;padding:10px 16px}
+.primary small{font-weight:500;font-size:12px}
+.primary:disabled{background:transparent;color:var(--muted);border-color:var(--line-strong)}
+.why{margin:8px 0 0;font-size:14px}
+.note,.foot{color:var(--muted);font-size:13px;margin:10px 0 0}
+.rail-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.45}
+.project{display:block;margin-top:14px;min-height:44px}
+.project img{width:100%;height:86px;object-fit:cover;border-radius:8px}
+.project strong{display:block;margin-top:8px;font-size:14px}
+.project span{display:block;color:var(--muted);font-size:12px}
+.project.current img{box-shadow:0 0 0 1px var(--gold)}
+dialog a{display:flex;align-items:center;min-height:44px}
+.status{min-height:0;color:var(--gold);font-size:14px;margin:8px 0 0}
+.status:empty{display:none}
+.example{position:relative;height:132px;border-radius:10px;overflow:hidden;margin:12px 0}
+.example img{width:100%;height:100%;object-fit:cover;object-position:18% center}
+.example::before{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,rgba(0,0,0,.78));z-index:1}
+.example span{position:absolute;left:12px;right:12px;bottom:10px;font-size:13px;color:#fff;z-index:2;text-shadow:0 1px 2px #000}
+.lib-kicker{color:var(--gold)}
+.library h2{font-family:Instrument,Georgia,serif;font-weight:400;font-size:28px}
+.library .lead{margin-bottom:4px}
+.library button{width:100%;min-height:44px;border-radius:10px;border:1px solid #6d5b34;background:transparent;color:#e1c888}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.pair img{height:120px;width:100%;object-fit:cover;border-radius:8px}
+.pair figcaption{color:var(--muted);font-size:12px;margin-top:4px}
+figure{margin:0}
+.finish-fig img{width:100%;border-radius:10px;margin:12px 0;max-height:220px;object-fit:cover}
+.timeline{display:grid;grid-template-columns:1.4fr 1fr .6fr;gap:6px;margin:14px 0;height:72px}
+.clip{border-radius:8px;background:linear-gradient(90deg,#3a3428,#26262b);border:1px solid var(--line-strong)}
+.clip.short{opacity:.45}
+.bottom{display:flex;justify-content:space-between;gap:16px;margin-top:14px;color:var(--muted);font-size:13px}
+.bottom b{color:var(--fg);font-weight:550}
+dialog{border:1px solid #49402c;background:var(--surface);color:var(--fg);border-radius:16px;width:min(560px,calc(100% - 24px));padding:20px}
+dialog::backdrop{background:#000a}
+dialog button{width:100%;min-height:44px;margin-top:8px;text-align:left;border-radius:10px;border:1px solid var(--line-strong);background:transparent;padding:10px 12px}
+dialog .close,dialog .primary{text-align:center}
+#uttu-q{min-height:88px}
+@media (min-width:1024px) and (min-height:560px){
+  .shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 64px)}
+  .rail{display:flex;flex-direction:column;gap:8px;padding:22px 16px;border-right:1px solid var(--line)}
+  .mobile-studio{display:none}
+  main{padding:12px 28px 4px}
+  .steps{margin:12px 0;padding-bottom:8px}
+  textarea{min-height:96px}
+  .work{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+}
+@media (max-width:1023px){
+  .badge{display:none}
+}
+@media (max-width:719px){
+  header{height:auto;flex-wrap:wrap;padding:8px 14px}
+  .toggle{order:3;flex:1 1 100%}
+  .toggle a{flex:1}
+  .steps{gap:4px;margin:12px 0 10px;padding-bottom:10px}
+  .label{font-size:11px;white-space:normal;line-height:1.15}
+  .arrow{display:none}
+  .steps button{flex-direction:column;justify-content:center;gap:4px;padding:6px 2px}
+  h1{font-size:30px;margin:4px 0}
+  .sub{font-size:14px}
+  .bottom{flex-direction:column;gap:6px}
+  main{padding:12px 14px 20px}
+  textarea{min-height:88px}
+  .editor,.library{padding:14px}
+  label{margin:10px 0 6px}
+  .primary{margin-top:10px}
+}
+@media (min-width:720px) and (max-width:1023px){
+  .toggle a{min-width:96px;padding:0 12px}
+  .bottom{flex-direction:column;gap:6px}
+}
+@media (max-height:720px) and (min-width:1024px){
+  h1{font-size:30px;margin:2px 0 4px}
+  .sub{display:none}
+  textarea{min-height:72px}
+  .example{height:84px}
+  main{padding:8px 22px 4px}
+  .lead{display:none}
+  .steps{margin:8px 0;padding-bottom:8px}
+  .editor,.library{padding:12px}
+  label{margin:8px 0 4px}
+  .primary{margin-top:8px}
+  .model{margin-top:8px}
+  .foot,.bottom{display:none}
+}
+@media (max-height:520px){
+  header{position:static;height:auto;flex-wrap:nowrap;min-height:48px;padding:2px 12px}
+  .brand img{width:32px;height:32px}
+  .toggle{order:0;flex:0 1 auto}
+  .toggle a{min-width:88px;min-height:44px}
+  main > .kicker,.sub,.foot,.bottom,.lead{display:none}
+  .example{display:none}
+  textarea{height:52px;min-height:0;padding:8px 10px}
+  h1{font-size:20px;margin:0}
+  h2{font-size:16px;margin:0}
+  .steps{margin:4px 0;padding-bottom:4px}
+  .steps button{flex-direction:row;gap:6px;padding:4px 6px}
+  .arrow{display:none}
+  .label{font-size:12px;white-space:nowrap}
+  main{padding:4px 14px 8px}
+  .editor,.library{padding:8px 10px}
+  label{margin:4px 0}
+  .settings{margin-top:6px}
+  .primary{margin-top:6px;min-height:44px}
+  .model{margin:4px 0 0;font-size:11px;line-height:1.35}
+  .note{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header>
+  <a class="brand" href="#contenu"><img src="../../../public/brand/uttu-mark-h64.webp" alt="">U<span class="gold">*</span>TTU <small>Studio</small></a>
+  <nav class="toggle" aria-label="Univers">
+    <a href="cinema.html" aria-current="page">Cinéma</a>
+    <a href="anime.html">Anime</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="mobile-studio" id="open-projects">Mon studio</button>
+    <button type="button" class="ghost" id="open-uttu" aria-label="Demander à Uttu">Uttu</button>
+    <span class="badge">Maquette · aucun rendu lancé</span>
+  </div>
+</header>
+<div class="shell">
+  <aside class="rail">
+    <p class="kicker">Mon studio <span class="gold">/ 02</span></p>
+    <article class="project current">
+      <img src="../../../public/exemples/decor-rue-pluie-640.webp" alt="Rue sous la pluie, exemple du dépôt">
+      <strong>Les heures bleues</strong>
+      <span>Projet en cours · Cinéma</span>
+    </article>
+    <a class="project" href="anime.html">
+      <img src="../../../public/look/anime/char-sheet.webp" alt="Planche d’un personnage en manteau, exemple du dépôt">
+      <strong>Le dernier atelier</strong>
+      <span>Projet · Anime</span>
+    </a>
+    <p class="rail-foot">Personnages, décors et plans au même endroit. Le dossier peut se relier à Obsidian depuis Mon studio.</p>
+  </aside>
+  <main id="contenu">
+    <p class="kicker" id="kicker">Les heures bleues / Nouveau personnage</p>
+    <h1>Que veux-tu <em>créer</em> ?</h1>
+    <p class="sub">Un personnage, un lieu, une histoire. Un pas à la fois.</p>
+    <ol class="steps" aria-label="Étapes du projet"><li><button type="button" data-go="personnage" aria-current="step"><span class="num">1</span><span class="label">Personnage</span><span class="arrow" aria-hidden="true">›</span></button></li><li><button type="button" data-go="decor"><span class="num">2</span><span class="label">Décor</span><span class="arrow" aria-hidden="true">›</span></button></li><li><button type="button" data-go="plan"><span class="num">3</span><span class="label">Plan</span><span class="arrow" aria-hidden="true">›</span></button></li><li><button type="button" data-go="montage"><span class="num">4</span><span class="label">Montage</span><span class="arrow" aria-hidden="true">›</span></button></li><li><button type="button" data-go="finaliser"><span class="num">5</span><span class="label">Finaliser</span></button></li></ol>
+    <div class="work">
+      <div id="editors"><section class="editor" data-panel="personnage" data-kicker="Nouveau personnage" data-example="../../../public/exemples/cast-coursiere-640.webp" data-alt="Coursière en veste technique, tenue couverte, exemple du dépôt" data-caption="La coursière · portrait cinéma" data-filter="Sélection Personnage · Cinéma" data-next="Ensuite : Décor. Le lieu où la scène commence." data-ideas="2" >
+    <h2>Fais entrer ton personnage.</h2>
+    <p class="lead">Décris-le, ou pars d’une idée de la Promptothèque.</p>
+    <label for="prompt-personnage">À quoi ressemble-t-il ?</label><textarea id="prompt-personnage">Portrait d’une coursière, veste technique sombre, cheveux courts, lumière douce de fin de journée, arrière-plan urbain flou, cadrage poitrine, texture naturelle de la peau.</textarea><div class="settings"><span class="chip">Photoréaliste</span><span class="chip">Portrait · 4:5</span><span class="chip">1080p</span></div><p class="model">CINÉMA · Qwen Image 2.1<br>Photoréaliste, 1080p. Une configuration dédiée, sans réglage à chercher.</p>
+    <button type="button" class="primary" data-create><span>Créer le personnage</span><small>≈ 4 crédits estimés</small></button>
+    <p class="note">Tu choisis la prise à garder avant de continuer.</p>
+    <p class="status" data-status role="status"></p>
+    <ul class="ideas" hidden><li><span class="idea-name">01  La coursière</span><span class="idea-text">Portrait d’une coursière, veste technique sombre, cheveux courts, lumière douce de fin de journée, arrière-plan urbain flou, cadrage poitrine, texture naturelle de la peau.</span></li><li><span class="idea-name">02  L’architecte</span><span class="idea-text">Architecte en manteau long dans un atelier lumineux, cadrage en pied, lumière latérale, matières textiles détaillées, palette ambre et bleu ardoise.</span></li></ul>
+  </section>
+<section class="editor" data-panel="decor" data-kicker="Nouveau décor" data-example="../../../public/exemples/decor-rue-pluie-640.webp" data-alt="Rue mouillée, exemple du dépôt" data-caption="La rue sous la pluie · décor cinéma" data-filter="Sélection Décor · Cinéma" data-next="Ensuite : Plan. Le personnage entre dans ce lieu." data-ideas="2" hidden>
+    <h2>Pose le lieu.</h2>
+    <p class="lead">Un lieu, une lumière, une heure. Le personnage viendra après.</p>
+    <label for="prompt-decor">À quoi ressemble l’endroit ?</label><textarea id="prompt-decor">Rue étroite après la pluie, pavés mouillés, façades sombres, une seule fenêtre allumée au premier étage, vapeur au-dessus de la chaussée, cadrage large à hauteur d’œil.</textarea><div class="settings"><span class="chip">Photoréaliste</span><span class="chip">Large · 16:9</span><span class="chip">1080p</span></div><p class="model">CINÉMA · Qwen Image 2.1<br>Photoréaliste, 1080p. Une configuration dédiée, sans réglage à chercher.</p>
+    <button type="button" class="primary" data-create><span>Créer le décor</span><small>≈ 4 crédits estimés</small></button>
+    <p class="note">Le lieu reste dans le projet pour tous les plans.</p>
+    <p class="status" data-status role="status"></p>
+    <ul class="ideas" hidden><li><span class="idea-name">01  La rue</span><span class="idea-text">Rue étroite après la pluie, pavés mouillés, façades sombres, une seule fenêtre allumée au premier étage, vapeur au-dessus de la chaussée, cadrage large à hauteur d’œil.</span></li><li><span class="idea-name">02  Le quai</span><span class="idea-text">Quai de pierre la nuit, eau noire, réverbères espacés, brume basse, cadrage large, aucune enseigne lisible.</span></li></ul>
+  </section>
+<section class="editor" data-panel="plan" data-kicker="Nouveau plan" data-example="../../../public/exemples/cast-coursiere-640.webp" data-alt="Coursière en veste technique, tenue couverte, exemple du dépôt" data-caption="Personnage et lieu, prêts pour le plan" data-filter="Sélection Plan · Cinéma" data-next="Ensuite : Montage. Les prises gardées s’y retrouvent." data-ideas="2" hidden>
+    <h2>Tourne le plan.</h2>
+    <p class="lead">Le personnage et le lieu sont déjà là. Décris le mouvement.</p>
+    <div class="pair"><figure><img src="../../../public/exemples/cast-coursiere-640.webp" alt="Coursière en veste technique, tenue couverte, exemple du dépôt"><figcaption>Personnage</figcaption></figure><figure><img src="../../../public/exemples/decor-rue-pluie-640.webp" alt="Rue mouillée, exemple du dépôt"><figcaption>Lieu</figcaption></figure></div><label for="prompt-plan">Que fait la caméra ?</label><textarea id="prompt-plan">La coursière traverse la rue mouillée, manteau fermé, pas réguliers. La caméra recule lentement en plan moyen. Reflets sur les pavés. Aucun texte à l’image.</textarea><div class="settings"><span class="chip">5 secondes</span><span class="chip">Plan moyen</span><span class="chip">16:9</span></div><p class="model">CINÉMA · le plan part de l’image gardée<br>Mouvement : LTX-2.5. Le personnage et le lieu restent ceux du projet.</p>
+    <button type="button" class="primary" data-create><span>Tourner le plan</span><small>≈ 18 crédits estimés</small></button>
+    <p class="note">Une prise par plan. Tu gardes celle qui convient.</p>
+    <p class="status" data-status role="status"></p>
+    <ul class="ideas" hidden><li><span class="idea-name">01  La traversée</span><span class="idea-text">La coursière traverse la rue mouillée, manteau fermé, pas réguliers. La caméra recule lentement en plan moyen. Reflets sur les pavés. Aucun texte à l’image.</span></li><li><span class="idea-name">02  L’arrêt</span><span class="idea-text">La coursière s’arrête sous la fenêtre allumée, trois-quarts dos, la caméra reste fixe, gouttes visibles sur la veste, fond légèrement flou.</span></li></ul>
+  </section>
+<section class="editor" data-panel="montage" data-kicker="Montage" data-example="../../../public/exemples/decor-rue-pluie-640.webp" data-alt="Rue mouillée, exemple du dépôt" data-caption="Pistes à venir · exemples du dépôt" data-filter="Le montage n’a pas de fiche de style" data-next="Ensuite : Finaliser. Il améliore la prise gardée." data-ideas="0" hidden>
+    <h2>Assemble les prises.</h2>
+    <p class="lead">L’ordre, la coupe, la voix et la musique. L’export se fait dans le navigateur.</p>
+    <div class="timeline" aria-hidden="true"><div class="clip"></div><div class="clip"></div><div class="clip short"></div></div><p class="quiet">Les cases montrent l’emplacement des prises. Aucune n’est encore gardée.</p>
+    <button type="button" class="primary" disabled aria-describedby="why-montage"><span>Exporter le montage</span><small>≈ 0 crédit estimé</small></button><p class="why" id="why-montage">Aucun plan dans le montage. Ajoute d’abord une prise gardée.</p>
+    <p class="note">L’export ne lance pas de rendu.</p>
+    <p class="status" data-status role="status"></p>
+    <ul class="ideas" hidden></ul>
+  </section>
+<section class="editor" data-panel="finaliser" data-kicker="Finaliser" data-example="../../../public/media/accueil/finaliser-avant-apres-640.webp" data-alt="Exemple du dépôt : la même vue, avant et après une amélioration. Ce n’est pas une prise de ce projet." data-caption="Exemple du dépôt · pas une prise de ce projet" data-filter="Finaliser n’utilise pas la Promptothèque" data-next="L’original reste à côté de la version améliorée." data-ideas="0" hidden>
+    <h2>Améliore la prise gardée.</h2>
+    <p class="lead">Plus nette, plus grande. Le mouvement et le son restent. Rien n’est recréé.</p>
+    <figure class="finish-fig"><img src="../../../public/media/accueil/finaliser-avant-apres-640.webp" alt="Exemple du dépôt : la même vue, avant et après une amélioration. Ce n’est pas une prise de ce projet."></figure><p class="model">CINÉMA · SeedVR2<br>Agrandit et rend nette la prise gardée. Le mouvement et le son restent.</p>
+    <button type="button" class="primary" disabled aria-describedby="why-finaliser"><span>Améliorer la prise gardée</span><small>≈ 2 crédits estimés pour une image</small></button><p class="why" id="why-finaliser">Aucune prise gardée. Finaliser agrandit la prise choisie. Il ne la recrée pas.</p>
+    <p class="note">Une vidéo gardée se compte à part : ≈ 42 crédits estimés pour 5 secondes.</p>
+    <p class="status" data-status role="status"></p>
+    <ul class="ideas" hidden></ul>
+  </section></div>
+      <aside class="library" aria-label="Promptothèque">
+        <p class="kicker lib-kicker">Le point de départ</p>
+        <h2>La Promptothèque</h2>
+        <p class="lead">Des idées prêtes à devenir les tiennes.</p>
+        <div class="example"><img id="example" src="../../../public/exemples/cast-coursiere-640.webp" alt="Coursière en veste technique, tenue couverte, exemple du dépôt"><span id="caption">La coursière · portrait cinéma</span></div>
+        <p class="quiet" id="filter">Sélection Personnage · Cinéma<br>Textes visuels, précis, modifiables.</p>
+        <button type="button" id="open-ideas">Choisir une idée</button>
+        <p class="why" id="ideas-why" hidden></p>
+      </aside>
+    </div>
+    <div class="bottom"><span id="next"><b>Ensuite : Décor</b> · le lieu où la scène commence.</span><span>Finaliser améliore la prise gardée. Il ne la recrée pas.</span></div>
+    <p class="foot">Maquette statique, Obsidian Aureate. Dans le studio, Cinéma et Anime seront le même écran. Ici, deux fichiers montrent les deux habillages. Aucun envoi.</p>
+  </main>
+</div>
+<dialog id="ideas"><p class="kicker lib-kicker">Promptothèque</p><h2>Une idée pour commencer</h2><p class="quiet" id="ideas-filter"></p><div id="ideas-list"></div><button type="button" class="close" data-close>Fermer</button></dialog>
+<dialog id="projects"><h2>Mon studio</h2><p><b>Les heures bleues</b><br>Projet en cours · Cinéma</p><p><a href="anime.html">Le dernier atelier · Projet · Anime</a></p><p class="quiet">Le lien vers le dossier Obsidian, l’export et l’import restent sur Mon studio. Cette maquette ne les ouvre pas.</p><button type="button" class="close" data-close>Revenir à la création</button></dialog>
+<dialog id="uttu"><p class="kicker lib-kicker">Uttu</p><h2>Uttu propose. Uttu ne lance rien.</h2><p class="quiet">Sans compte, Uttu peut chiffrer un parcours. Avec le compte Comfy, un message coûte au plus ≈ 0,2 crédit estimé, montré avant le premier envoi.</p><label for="uttu-q">Ta question</label><textarea id="uttu-q">Quel cadrage pour une rue après la pluie, sans texte à l’image ?</textarea><button type="button" disabled aria-describedby="uttu-why">Envoyer à Uttu</button><p class="why" id="uttu-why">Maquette : Uttu ne contacte pas Comfy.</p><button type="button" class="close" data-close>Fermer</button></dialog>
+<script>
+const panels = [...document.querySelectorAll("[data-panel]")];
+const buttons = [...document.querySelectorAll("[data-go]")];
+const example = document.querySelector("#example");
+const caption = document.querySelector("#caption");
+const filter = document.querySelector("#filter");
+const kicker = document.querySelector("#kicker");
+const next = document.querySelector("#next");
+const ideas = document.querySelector("#ideas");
+const list = document.querySelector("#ideas-list");
+const ideasFilter = document.querySelector("#ideas-filter");
+const openIdeas = document.querySelector("#open-ideas");
+const projectName = "Les heures bleues";
+function active(){return panels.find(panel => !panel.hidden)}
+const ideasWhy = document.querySelector("#ideas-why");
+function paint(panel){
+  example.src = panel.dataset.example || example.src;
+  example.alt = panel.dataset.alt || "";
+  caption.textContent = panel.dataset.caption || "";
+  filter.innerHTML = (panel.dataset.filter || "") + "<br>Textes visuels, précis, modifiables.";
+  kicker.textContent = projectName + " / " + (panel.dataset.kicker || "");
+  next.innerHTML = "<b>" + (panel.dataset.next || "") + "</b>";
+  const empty = panel.dataset.ideas === "0";
+  openIdeas.disabled = empty;
+  ideasWhy.hidden = !empty;
+  ideasWhy.textContent = empty ? (panel.dataset.filter || "Aucune idée pour cette étape.") : "";
+  if (empty) openIdeas.setAttribute("aria-describedby","ideas-why");
+  else openIdeas.removeAttribute("aria-describedby");
+}
+function show(id){
+  panels.forEach(panel => { panel.hidden = panel.dataset.panel !== id; });
+  buttons.forEach(button => {
+    const on = button.dataset.go === id;
+    if (on) button.setAttribute("aria-current","step");
+    else button.removeAttribute("aria-current");
+  });
+  paint(active());
+}
+buttons.forEach(button => button.addEventListener("click", () => show(button.dataset.go)));
+document.querySelectorAll("[data-create]").forEach(button => button.addEventListener("click", () => {
+  const status = button.parentElement.querySelector("[data-status]");
+  status.textContent = "Maquette seulement. Aucun envoi vers Comfy, aucun crédit.";
+}));
+function openDialog(dialog){ if (!dialog.open) dialog.showModal(); }
+document.querySelector("#open-uttu").addEventListener("click", () => openDialog(document.querySelector("#uttu")));
+document.querySelector("#open-projects").addEventListener("click", () => openDialog(document.querySelector("#projects")));
+openIdeas.addEventListener("click", () => {
+  const panel = active();
+  if (openIdeas.disabled) return;
+  list.replaceChildren();
+  panel.querySelectorAll(".ideas li").forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.querySelector(".idea-name").textContent;
+    button.addEventListener("click", () => {
+      const area = panel.querySelector("textarea");
+      if (area) area.value = item.querySelector(".idea-text").textContent;
+      ideas.close();
+    });
+    list.append(button);
+  });
+  ideasFilter.textContent = panel.dataset.filter || "";
+  openDialog(ideas);
+});
+document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
+
+</script>
+</body>
+</html>
