@@ -560,7 +560,23 @@ html[data-u="anime"] .swatch{background:linear-gradient(165deg, rgba(228,69,74,.
   .app[data-view="montage"] .strip:not([hidden])::before,
   .app[data-view="finaliser"] .strip:not([hidden])::before,
   .app[data-view="comparer"] .strip:not([hidden])::before{content:"Ton film";flex:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .fiche img,.fiche-img,.basecmp img,.g-card img{height:auto;aspect-ratio:16/9}
+  .app[data-view="glossaire"] .fiche{gap:4px}
+  .app[data-view="glossaire"] .fiche-img,.app[data-view="glossaire"] .basecmp img{height:132px;aspect-ratio:auto;object-fit:cover}
+  .app[data-view="glossaire"] .fiche > .kicker,.app[data-view="glossaire"] .fiche .why{display:none}
+  .app[data-view="glossaire"] .prompt{max-height:72px}
+  .gloss > div:nth-child(2) > h1,.gloss > div:nth-child(2) > .kicker{display:none}
 }
+@media (min-width:701px){
+  .gloss{grid-template-columns:160px minmax(0,1fr) minmax(280px,400px)}
+}
+.g-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.fiche-img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.basecmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.basecmp figure{margin:0;min-width:0}
+.basecmp img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.basecmp figcaption{margin-top:4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.fiche #base-toggle{width:100%}
 </style>
 </head>
 <body>
@@ -735,6 +751,7 @@ const state = {
   gFam:"Toutes",
   gq:"",
   openId: bootU === "anime" ? "gekiga" : "human-wonder",
+  baseCompare: false,
   who: bootU === "anime" ? "coursier" : "tech"
 };
 function $(id){return document.getElementById(id)}
@@ -1014,29 +1031,9 @@ function renderFinal(){
     </div>
     <p class="note">On agrandit et on rend net. On ne recrée pas. L’original reste.</p>`;
 }
-const SHOW = {
-  "wong-saturation":"hero",
-  "practical-dream":"glass",
-  "architectural-tension":"station",
-  "16mm-observation":"bus",
-  "human-wonder":"farmer",
-  "otomo-city":"harbour",
-  "shinkai-atmosphere":"bike",
-  "ghibli-gouache":"kite",
-  "yoshinari-draft":"sheet"
-};
-const BAN = ["neon-pluie","hall-brutaliste","ronin-pluie"];
-function cardFig(r, fiche){
-  const cls = fiche ? ' class="fiche-img"' : "";
-  const alt = fiche ? `Exemple : ${esc(r.title)}` : "";
-  if(SHOW[r.id]) return `<img${cls} src="${src(SHOW[r.id])}" alt="${alt}">`;
-  const img = (r.imgs||[]).find((n)=>!BAN.some((b)=>n.includes(b)));
-  if(img) return `<img${cls} src="${REF}${img}" alt="${alt}">`;
-  const bits = String(r.palette||"").split(",").map((s)=>s.trim()).filter(Boolean);
-  const short = bits[0] && bits[0].length <= 32;
-  const lead = short ? bits[0] : r.family;
-  const rest = (short ? bits.slice(1,3) : bits.slice(0,2)).join(" · ");
-  return `<div class="swatch"><b>${esc(lead)}</b>${rest?`<em>${esc(rest)}</em>`:""}<i></i></div>`;
+function styleSrc(id){return `../promptotheque/web/${id}.webp`}
+function cardFig(r){
+  return `<img src="${styleSrc(r.id)}" alt="">`;
 }
 function renderGlossaire(){
   const fams=familiesFor(state.gU);
@@ -1070,10 +1067,14 @@ function renderGlossaire(){
   </div>`;
 }
 function ficheHtml(r){
-  const fig=cardFig(r,true);
+  const on=state.baseCompare;
+  const fig=on
+    ? `<div class="basecmp"><figure><img src="${styleSrc("_base")}" alt="Scène de base, sans le style"><figcaption>Scène de base</figcaption></figure><figure><img src="${styleSrc(r.id)}" alt="${esc(r.title)}"><figcaption>Ce style</figcaption></figure></div>`
+    : `<img class="fiche-img" src="${styleSrc(r.id)}" alt="${esc(r.title)}">`;
   const badges=`${r.nouvelle?'<span class="badge">Nouvelle</span> ':""}${r.avant?'<span class="badge">Gekiga à la plume</span>':""}`;
   const note=NOTES[r.id]?`<p class="note">${esc(NOTES[r.id])}</p>`:"";
-  return `${fig}<p class="kicker">${r.section==="anime"?"Anime":"Cinéma"} · ${esc(r.family)}</p><p>${badges}</p><h2>${esc(r.title)}</h2>
+  return `${fig}<button type="button" id="base-toggle" aria-pressed="${on}">${on?"Voir le style seul":"Comparer avec la scène de base"}</button>
+    <p class="kicker">${r.section==="anime"?"Anime":"Cinéma"} · ${esc(r.family)}</p><p>${badges}</p><h2>${esc(r.title)}</h2>
     <p class="note"><b>Repères.</b> ${esc(displayRefs(r.refs).join(" · "))}</p>${note}
     <p class="kicker">Texte complet</p><pre class="prompt">${esc(r.prompt)}</pre>
     <div class="prompt-actions"><button type="button" data-copy="full" data-id="${esc(r.id)}">Copier</button><button type="button" data-copy="style" data-id="${esc(r.id)}">Copier le style seul</button></div>
@@ -1250,7 +1251,7 @@ function paintAt(e){
 }
 document.body.addEventListener("click",(ev)=>{
   const view=ev.target.closest("[data-view]");
-  if(view){
+  if(view && view.id!=="app"){
     if(view.dataset.setU){
       state.u=view.dataset.setU;state.gU=state.u;document.documentElement.dataset.u=state.u;
       state.who=state.u==="anime"?"coursier":"tech";state.openId=state.u==="anime"?"gekiga":"human-wonder";state.shot="s1";
@@ -1300,7 +1301,8 @@ document.body.addEventListener("click",(ev)=>{
   const fam=ev.target.closest("[data-fam]");
   if(fam){state.gFam=fam.dataset.fam;renderStage();return}
   const open=ev.target.closest("[data-open]");
-  if(open){state.openId=open.dataset.open;renderStage();return}
+  if(open){state.openId=open.dataset.open;state.baseCompare=false;renderStage();return}
+  if(ev.target.closest("#base-toggle")){state.baseCompare=!state.baseCompare;renderStage();return}
   const copy=ev.target.closest("[data-copy]");
   if(copy){const r=RECIPES.find((x)=>x.id===copy.dataset.id);if(!r)return;const full=copy.dataset.copy==="full";copyText(full?r.prompt:r.styleOnly,full?"Texte copié.":"Style copié. Palette et traitement.");return}
   const shotBtn=ev.target.closest("[data-shot]");

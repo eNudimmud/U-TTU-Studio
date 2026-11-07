@@ -10,7 +10,7 @@ En haut : le logo, l’univers, la commande, Promptothèque, Mon studio, les avi
 
 L’accueil n’a pas le rail. Deux images, Cinéma et Anime, puis les cinq pas en typographie, puis la Promptothèque sur le côté. La bande « Ton film » reste en bas.
 
-La Promptothèque est un outil à part. On filtre, on ouvre une fiche, on copie. Rien ne se glisse dans un plan.
+La Promptothèque est un outil à part. On filtre, on ouvre une fiche, on copie. Rien ne se glisse dans un plan. Chaque direction a sa propre image, la même scène de base passée dans le style.
 
 Sur 390 px de large, le rail devient une barre en bas et l’inspecteur un tiroir. La bande « Ton film » reste au-dessus de cette barre. En 844×390, l’inspecteur est aussi un tiroir. En 1024×600, il reste à droite. Le bouton « Créer le personnage » tient en entier dans le panneau, aux quatre formats.
 
@@ -49,7 +49,7 @@ Page de glossaire. On filtre par univers (Cinéma, Anime, les deux) et par famil
 
 Chaque fiche montre le titre, les repères, et un prompt complet en anglais, construit comme `buildStylePrompt` : le plan, le traitement, la palette, le décor, le mouvement, et ce qu’il faut éviter. Le sujet par défaut est celui du produit. Le nom de l’artiste ou de l’œuvre reste un repère : il n’entre pas dans le texte copié. « Copier » prend le bloc entier. « Copier le style seul » prend la palette et le traitement, à ajouter à un prompt qui existe déjà. Les deux boutons font au moins 44 px.
 
-Huit images de [promptotheque/](promptotheque/) servent d’exemple sur les fiches qui leur correspondent. Les planches de `illustrations/` s’ajoutent quand le sujet colle. Les autres fiches portent une tuile de palette. Aucune fiche de style sur Finaliser.
+Les 88 vignettes viennent de [promptotheque/](promptotheque/), une même scène avec le style appliqué. La maquette affiche les versions web `promptotheque/web/*.webp` (640 px, moins de 200 Ko), pas les JPEG de 1280 px. La grille est l’index. La fiche montre la grande image, le prompt à copier, et « Comparer avec la scène de base » (`_base.webp`). Aucune tuile de palette. Aucune fiche de style sur Finaliser.
 
 ## Mon studio
 
@@ -102,10 +102,9 @@ Mots tenus hors de l’établi, parce qu’ils ont déjà perdu JD : Look, Stand
 
 Sur Décor, le curseur d’heure suit l’image : la halle est en Jour, le port au soleil couchant est en Soir. Le volume de caméra est un cône en perspective, avec une caméra qu’on fait glisser. Les vignettes de référence du cast montrent le corps entier.
 
-Les captures de cette passe sont dans [captures/v7/](captures/v7/). Celles de [captures/v6/](captures/v6/), [captures/v5/](captures/v5/), [captures/v4/](captures/v4/) et de [captures/v3/](captures/v3/) restent.
+Les captures de cette passe sont dans [captures/v8/](captures/v8/) pour la Promptothèque, et dans [captures/v7/](captures/v7/) pour le reste. Celles de [captures/v6/](captures/v6/), [captures/v5/](captures/v5/), [captures/v4/](captures/v4/) et de [captures/v3/](captures/v3/) restent.
 
-
-Images de la v6 : dix nouvelles planches validées remplacent les précédentes dans `illustrations/`. La Promptothèque les reprend quand le sujet colle, sinon une tuile de palette. Les exemples plus anciens restent dans `promptotheque/`. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
+Images de la v6 : dix nouvelles planches validées remplacent les précédentes dans `illustrations/`. Elles servent les films, pas l’index de la Promptothèque. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
 
 Captures de la Promptothèque. Chaque image montre une fiche ouverte, avec le prompt réel :
 
