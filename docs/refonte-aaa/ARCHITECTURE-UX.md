@@ -4,13 +4,15 @@ Phase 1. Les maquettes sont dans [maquettes/](maquettes/). Elles montrent une se
 
 ## L’écran
 
-Un studio, pas un fond d’écran. La barre du haut porte le film, les vues (Accueil, Le film, Comparer, Retouche, Finaliser), la Promptothèque, et le sélecteur Cinéma / Anime. L’accueil tient trois entrées du même poids : la conversation, les outils par famille, les deux univers déjà réglés. Le film en cours est en dessous, en cartes. L’image reste dans un cadre.
+La disposition validée est dans [cible-imagine/STRUCTURE-ECRANS.md](cible-imagine/STRUCTURE-ECRANS.md). Douze écrans, une seule application. Les maquettes cliquables sont [maquettes/cinema.html](maquettes/cinema.html) et [maquettes/anime.html](maquettes/anime.html).
 
-La Promptothèque est une page à part, ouverte depuis la barre ou depuis la bande du haut. Depuis le studio, « À côté » l’ouvre en panneau pour vérifier une fiche ou copier un style. Rien ne se glisse dans un plan.
+En haut : le logo, l’univers, la commande, Promptothèque, Mon studio, les avis, le compte. La commande dit « Que veux-tu créer ? » à l’accueil, « Décris ton plan… » ensuite. À gauche, un seul pas actif : Personnage, Décor, Plan, Montage ou Finaliser. Au centre, l’image. À droite, l’inspecteur : le modèle, les réglages, un seul bouton principal, le devis en « ≈ X crédits estimés ». En bas, la bande des prises du film.
 
-⌘K ramène à la conversation. Mon studio reste le dossier du projet. Pas de liste de projets dans l’écran de travail.
+L’accueil n’a pas le rail. Deux images, Cinéma et Anime, puis les cinq pas en typographie, puis la Promptothèque sur le côté. La bande « Ton film » reste en bas.
 
-Sur un écran étroit, les vues passent sur une ligne qui défile, les familles d’outils se replient, le film devient une bande horizontale. En paysage court, la bande du film se range pour laisser les outils.
+La Promptothèque est un outil à part. On filtre, on ouvre une fiche, on copie. Rien ne se glisse dans un plan.
+
+Sur 390 px de large, le rail devient une barre en bas et l’inspecteur un tiroir. En 844×390, l’inspecteur est aussi un tiroir. En 1024×600, il reste à droite.
 
 Le sélecteur change la configuration et l’habillage. Il ne change pas de route. Les deux fichiers HTML montrent les deux peaux du même outil.
 
@@ -23,11 +25,11 @@ Le sélecteur écrit un choix durable sur le projet. Les pas suivants le relisen
 | Image | Qwen Image 2.1, photoréaliste, 1920×1088 | SDXL WAI-Illustrious ; IP-Adapter PLUS à 0,55 si une image de référence est là ; ControlNet `anime_lineart` si un dessin de structure est là |
 | Plan | LTX-2.5 à partir de l’image gardée | Wan 2.2 14B + AniSora à partir de l’image gardée |
 | Finaliser | SeedVR2 sur la prise gardée (image ou vidéo). Le montage entier, en poids ouverts, passe aussi par SeedVR2 | Real-ESRGAN anime sur la prise gardée. Le dessin est agrandi, pas redessiné |
-| Habillage | Obsidian Aureate : `#0f0f11`, `#17171a`, or `#c9a75b`. Un titre Instrument Serif, le reste en sans. La toile du logo reste dans le logo | Même grille. Papier, encre, hachures, cases. Le titre reste lisible. L’accent est un rouge d’encre, pas l’or |
+| Habillage | Fond `#0e0e0c`, texte `#f3f0e8`. Un titre Instrument Serif, le reste en sans. Le pas actif a un filet de 2 px. Pas de lueur, pas de verre | Papier `#e7dcc6`, encre `#1b140f`. Le bouton principal est vermillon. La trame est fine. Le gekiga est dans l’image |
 
 Les noms de modèles restent dans une ligne sous le geste, dite en clair : « référence 0,55 », « traits guidés ». IP-Adapter PLUS et ControlNet `anime_lineart` sont le réglage du tableau, pas des boutons de l’écran.
 
-Les autres modèles ouverts (image rapide, huit angles, lumière, volume, voix, musique, bruitage) vivent dans « Plus d’outils », fermé au départ, rangé sous le pas qui les utilise. Voir l’inventaire.
+Les autres modèles ouverts (huit angles, lumière, volume, voix, musique) sont dans l’inspecteur du pas qui les utilise. Voir l’inventaire.
 
 ## Les modes
 
@@ -95,8 +97,11 @@ Mots tenus hors de l’établi, parce qu’ils ont déjà perdu JD : Look, Stand
 
 ## Habillages
 
-- [maquettes/cinema.html](maquettes/cinema.html) — noir profond, or dosé, letterbox, grain, panneaux de verre.
-- [maquettes/anime.html](maquettes/anime.html) — le même outil. Papier, cadre tracé à l’encre (turbulence), trame de points, hachures, tampon.
+- [maquettes/cinema.html](maquettes/cinema.html) — noir, typographie hiérarchisée, filet laiton seulement sur le pas actif. Grain très léger sur l’image.
+- [maquettes/anime.html](maquettes/anime.html) — le même outil. Papier ivoire, trame fine, vermillon réservé au bouton principal.
+
+Les captures de cette passe sont dans [captures/v4/](captures/v4/). Celles de [captures/v3/](captures/v3/) restent la preuve des prompts ouverts.
+
 
 Images : fichiers déjà dans `public/`. Le titre de prise utilise Instrument Serif, déjà dans `src/app/fonts/`. L’interface courante est en sans, 11 à 13 px. Ouvrir le fichier depuis le dépôt suffit. Aucune génération.
 
