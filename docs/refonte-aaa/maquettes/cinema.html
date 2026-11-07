@@ -35,13 +35,14 @@ img{max-width:100%;display:block}
 .unisw{display:flex;gap:4px;margin-top:4px}
 .unisw button{min-height:44px;padding:0 10px;font-size:11px;letter-spacing:.12em;color:var(--faint);border-color:transparent}
 .unisw button[aria-pressed="true"]{color:var(--text);border-bottom:2px solid var(--mark);border-radius:0}
-.cmd{display:flex;flex-direction:column;gap:8px;min-width:0}
-.cmd-row{display:flex;gap:8px;align-items:center}
-.cmd input{flex:1;height:44px;border:0;border-bottom:1px solid var(--line);background:transparent;padding:0 4px;outline:none;font-size:16px}
-.app[data-view="accueil"] .cmd input{font-size:34px;height:64px;font-family:var(--serif)}
+.cmd{display:flex;flex-direction:column;gap:8px;min-width:0;align-items:center}
+.cmd-row{display:flex;gap:8px;align-items:center;width:min(720px,100%);border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:0 6px 0 16px}
+.cmd input{flex:1;height:44px;border:0;background:transparent;padding:0 4px;outline:none;font-size:16px;min-width:0}
+.app[data-view="accueil"] .cmd input{font-size:26px;height:52px;font-family:var(--serif)}
 .cmd kbd{font-family:var(--mono);font-size:11px;color:var(--faint);border:1px solid var(--line);padding:4px 6px;border-radius:4px}
-.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow:auto}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow:auto;justify-content:center;width:100%}
 .chips button{border:1px solid var(--line);color:var(--muted);background:transparent;flex:0 0 auto}
+.cmd .why{text-align:center}
 .why{margin:0;color:var(--faint);font-size:12px}
 .account{display:flex;gap:6px;align-items:center}
 .jump{display:none}
@@ -51,7 +52,8 @@ img{max-width:100%;display:block}
 .app[data-view="glossaire"] .work,
 .app[data-view="studio"] .work{grid-template-columns:minmax(0,1fr)}
 .rail{display:flex;flex-direction:column;gap:4px;padding-top:4px;overflow:auto}
-.rail button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 8px;width:100%;text-align:left;border-left:2px solid transparent;border-radius:0;color:var(--muted);line-height:1.15;font-size:13px}
+.rail button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:6px 8px;width:100%;text-align:left;border-left:2px solid transparent;border-radius:0;color:var(--muted);line-height:1.15;font-size:13px}
+.rail svg{width:18px;height:18px;flex:none}
 .rail button small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .rail button[aria-current="page"]{color:var(--text);border-left-color:var(--mark);background:transparent}
 .stage{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -72,6 +74,7 @@ h2{font-size:22px;line-height:1.15}
 .hist rect{fill:var(--faint)}
 .hero-frame{position:relative;flex:1 1 auto;min-height:180px;width:100%;overflow:hidden;background:#050505}
 .hero-frame > img,.hero-frame > .crop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ratio{position:absolute;top:8px;left:8px;z-index:1;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#f3f0e8;background:#14120f;padding:4px 6px}
 .crop{background-size:cover;background-repeat:no-repeat}
 .thirds{position:absolute;inset:0;pointer-events:none;opacity:0}
 .thirds.on{opacity:1}
@@ -84,7 +87,7 @@ h2{font-size:22px;line-height:1.15}
 .transport .time{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .graph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
 .graph button{border-bottom:1px solid var(--line);border-radius:0;padding:0 2px;min-height:44px}
-.strip{display:flex;gap:8px;overflow:auto;padding-bottom:2px;align-items:stretch}
+.strip{display:flex;gap:8px;overflow:auto;padding-bottom:2px;align-items:stretch;background:var(--bg);position:relative;z-index:1}
 .strip-meta{flex:0 0 140px;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .strip-meta b{font-family:var(--serif);font-size:18px;font-weight:400}
 .strip button{padding:4px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;width:148px;flex:none;border:1px solid transparent;color:var(--muted);text-align:left}
@@ -97,22 +100,36 @@ h2{font-size:22px;line-height:1.15}
 .home-main{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .unis{flex:1;min-height:0}
 .uni{height:100%;min-height:0}
-.uni img{flex:1;height:100%;min-height:160px;object-fit:cover}
-.unis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.uni{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);text-align:left;background:#000;overflow:hidden;min-height:44px}
+.uni img{flex:1;height:100%;min-height:0;object-fit:cover}
+.unis{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.uni{position:relative;display:flex;flex-direction:column;padding:0;border:1px solid var(--line);text-align:left;background:#000;overflow:hidden;min-height:0}
 .uni[aria-pressed="true"]{border-color:var(--text)}
-.uni div{padding:12px 14px 14px;background:var(--bg)}
-.uni strong{font-family:var(--serif);font-size:28px;font-weight:400}
-.uni small{display:block;color:var(--muted);margin-top:4px}
-.tools5{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
-.tools5 button{display:flex;flex-direction:column;align-items:flex-start;min-width:0;white-space:normal;border:0;border-radius:0;padding:14px 12px;gap:2px;text-align:left}
+.uni-cap{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:#14120f;color:#f3f0e8}
+.uni-cap strong{font-family:var(--serif);font-size:32px;font-weight:400;color:#f3f0e8;font-style:normal}
+.uni.is-anime .uni-cap strong{font-style:italic}
+.uni-cap small{display:block;color:#c8c2b6;margin-top:2px}
+.tools5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tools5 button{display:flex;flex-direction:column;align-items:flex-start;min-width:0;white-space:normal;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px;gap:4px;text-align:left}
+.tools5 svg{width:18px;height:18px}
 .tools5 b,.tools5 small{display:block;max-width:100%}
 .tools5 b{font-family:var(--serif);font-size:22px;font-weight:400}
 .tools5 small{color:var(--faint);font-size:12px;line-height:1.3}
-.filmband{display:none;gap:8px;overflow:auto}
-.filmband button{flex:0 0 auto;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);border-radius:0;padding:0}
-.filmband img{width:72px;height:40px;object-fit:cover}
-.lib .thumbs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.filmrow{display:flex;gap:12px;align-items:center;min-width:0}
+.fgraph{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.fgraph button{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line)}
+.fgraph img{width:40px;height:36px;object-fit:cover}
+.fgraph b{font-weight:500;font-size:12px}
+.fgraph .link{width:16px;height:1px;background:var(--line)}
+.filmthumbs{display:flex;gap:8px;overflow:auto;min-width:0}
+.filmthumbs button{width:128px;flex:none;padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid transparent;text-align:left}
+.filmthumbs button.on{border-color:var(--text)}
+.filmthumbs img{width:100%;height:52px;object-fit:cover}
+.lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lib-grid button{padding:0;display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}
+.lib-grid img{height:64px;width:100%;object-fit:cover}
+.lib-grid span{font-size:11px;padding:4px 2px 6px;color:var(--muted)}
+.lib-search{display:flex}
+.lib-search input{flex:1;height:44px;border:0;border-bottom:1px solid var(--line);background:transparent;min-width:0}
 .lib .thumbs img,.lib .thumbs .soon{height:52px;width:100%;object-fit:cover;background:var(--panel)}
 .sheet-board{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;min-height:0}
 .sheet-board .big{min-height:280px;background:#111;position:relative}
@@ -167,6 +184,17 @@ h2{font-size:22px;line-height:1.15}
 .fin figure{margin:0;background:#000;position:relative;min-height:220px;overflow:hidden}
 .fin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fin figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.split{position:relative;flex:1;min-height:240px;background:#000;overflow:hidden}
+.split img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.split .bar{position:absolute;top:0;bottom:0;width:2px;background:#f3f0e8;z-index:1}
+.split .cap{position:absolute;bottom:10px;z-index:1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#f3f0e8;background:#14120f;padding:4px 6px}
+.split .cap.l{left:10px}.split .cap.r{right:10px}
+.split input[type="range"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:2;margin:0}
+.ph-bar{position:absolute;top:8px;left:8px;right:8px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph-bar span,.ph-bar button{background:#14120f;color:#f3f0e8}
+.ph-bar span{padding:6px 8px;font-size:12px}
+.wave{width:100%;height:28px;color:var(--muted);display:block}
+.track .clips{overflow:hidden}
 .gloss{display:grid;grid-template-columns:180px minmax(0,1fr) 340px;gap:16px;min-height:0;height:100%}
 .g-cats{overflow:auto;display:flex;flex-direction:column;gap:4px}
 .g-list{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;align-content:start}
@@ -212,9 +240,12 @@ html[data-u="anime"] .rail button[aria-current="page"]{border-left-color:var(--m
   .home{grid-template-columns:1fr}
 }
 @media (max-height:560px) and (min-width:701px){
-  .chips,.graph,.hist,.uni small{display:none}
+  .chips,.graph,.hist,.uni-cap small{display:none}
   .app[data-view="accueil"] .cmd input{font-size:22px;height:44px}
-  .uni img{height:88px}
+  .home{flex:none;height:auto}
+  .home-main{min-height:min-content}
+  .unis{flex:none}
+  .uni,.uni img{height:120px;min-height:120px;flex:none}
   .strip img{height:40px}
   .app{gap:8px;padding:8px}
 }
@@ -234,8 +265,12 @@ html[data-u="anime"] .rail button[aria-current="page"]{border-left-color:var(--m
   .unis,.fin,.cmp,.sheet-board,.projects,.gloss{grid-template-columns:1fr}
   .tools5{grid-template-columns:1fr 1fr}
   .tools5 b{font-size:18px}
-  .home{grid-template-columns:1fr}
-  .filmband{display:flex}
+  .home{display:block;height:auto;flex:none;overflow:visible}
+  .home-main{min-height:min-content;overflow:visible}
+  .unis{display:flex;flex-direction:column;flex:none;gap:8px}
+  .uni,.uni img{height:200px;min-height:200px;flex:none}
+  .filmrow{flex-direction:column;align-items:stretch}
+  .chips{justify-content:flex-start}
   .gloss{display:flex;flex-direction:column;height:auto}
   .fiche{order:-1;flex:0 0 auto;overflow:visible;min-height:240px}
   .fiche img,.fiche-img{height:120px}
@@ -267,7 +302,7 @@ html[data-u="anime"] .rail button[aria-current="page"]{border-left-color:var(--m
         <label class="sr" for="cmd" style="position:absolute;left:-999px">Décris ton plan</label>
         <input id="cmd" type="text" placeholder="Que veux-tu créer ?" autocomplete="off">
         <kbd>⌘K</kbd>
-        <button type="submit" id="go" disabled aria-describedby="why-go">Proposer</button>
+        <button type="submit" id="go" disabled aria-describedby="why-go" aria-label="Proposer">→</button>
       </div>
       <div class="chips" id="chips"></div>
       <p class="why" id="why-go">Écris d’abord ce que tu veux créer.</p>
@@ -400,7 +435,7 @@ const state = {
   volume:true,
   coherence:72,
   res:"1080p",
-  thirds:false,
+  thirds:false,cut:58,detail:30,sharp:20,
   brush:"paint",
   size:20,
   split:50,
@@ -473,64 +508,84 @@ function renderChips(){
   const list=map[state.view]||[];
   $("chips").innerHTML=list.map((c)=>`<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("");
 }
+const ICONS={
+  personnage:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 19c1-3 2.8-4.5 5.5-4.5s4.5 1.5 5.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  decor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18l4-7 3 4 2-3 5 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  plan:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  montage:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 12h16M4 16h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  finaliser:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+};
 function renderRail(){
-  const html=STEPS.map(([id,name])=>`<button type="button" data-view="${id}" aria-current="${state.view===id?"page":"false"}"><small>0${STEPS.findIndex((s)=>s[0]===id)+1}</small>${name}</button>`).join("");
+  const current=state.view==="comparer"?"plan":state.view;
+  const html=STEPS.map(([id,name])=>`<button type="button" data-view="${id}" aria-current="${current===id?"page":"false"}">${ICONS[id]||""}<span>${name}</span></button>`).join("");
   $("rail").innerHTML=html;
-  $("tabs").innerHTML=STEPS.map(([id,name])=>`<button type="button" data-view="${id}" aria-current="${state.view===id?"page":"false"}">${name}</button>`).join("");
+  $("tabs").innerHTML=STEPS.map(([id,name])=>`<button type="button" data-view="${id}" aria-current="${current===id?"page":"false"}">${name}</button>`).join("");
   const solo=["glossaire","studio","accueil"].includes(state.view);
   const tight=matchMedia("(max-width:960px), (max-height:520px)").matches;
   $("open-drawer").hidden=solo||!tight;
   document.querySelectorAll("[data-set-u]").forEach((b)=>b.setAttribute("aria-pressed",b.dataset.setU===state.u?"true":"false"));
   $("uni-label").textContent=state.u==="anime"?"Anime":"Cinéma";
-  $("strip").hidden=state.view==="glossaire"||state.view==="studio";
+  $("strip").hidden=["glossaire","studio","accueil"].includes(state.view);
   $("rail").hidden=solo;
   $("inspector").hidden=solo;
   $("cmd").placeholder=state.view==="accueil"?"Que veux-tu créer ?":"Décris ton plan…";
 }
-function frame(inner, alt){
-  return `<div class="hero-frame">${inner}<div class="thirds${state.thirds?" on":""}" aria-hidden="true"><i class="h h1"></i><i class="h h2"></i><i class="v v1"></i><i class="v v2"></i></div>${state.u==="cinema"?'<div class="grain" aria-hidden="true"></div>':""}</div>`;
+function frame(inner, alt, ratio){
+  return `<div class="hero-frame">${inner}${ratio?'<span class="ratio">1,85:1</span>':""}<div class="thirds${state.thirds?" on":""}" aria-hidden="true"><i class="h h1"></i><i class="h h2"></i><i class="v v1"></i><i class="v v2"></i></div>${state.u==="cinema"?'<div class="grain" aria-hidden="true"></div>':""}</div>`;
 }
-function hero(key, alt, pos){
+function filmBand(f){
+  const who=f.cast[0];
+  const place=f.sets[0];
+  const thumbs=f.shots.map((s)=>`<button type="button" data-shot="${s.id}" data-view="plan" class="${s.id===state.shot?"on":""}"><img src="${src(s.img)}" alt="" style="${s.pos?`object-position:${s.pos}`:""}"><b>${s.n} ${esc(s.title)}</b><span>${s.kept?"Gardée":s.rendering?"En cours "+s.pct+" %":s.time}</span></button>`).join("");
+  return `<div class="filmrow"><div class="fgraph">
+      <button type="button" data-who="${who.id}" data-view="personnage"><img src="${src(who.img)}" alt="" style="${who.pos?`object-position:${who.pos}`:""}"><span><b>${esc(who.name)}</b></span></button>
+      <span class="link" aria-hidden="true"></span>
+      <button type="button" data-view="decor"><img src="${src(place.img)}" alt=""><span><b>${esc(place.name)}</b></span></button>
+      <span class="link" aria-hidden="true"></span>
+      <span class="kicker">${f.shots.length} plans</span>
+    </div><div class="filmthumbs">${thumbs}</div></div>`;
+}
+function hero(key, alt, pos, ratio){
   const image = pos
     ? `<div class="crop" role="img" aria-label="${esc(alt)}" style="background-image:url('${src(key)}');background-position:${pos}"></div>`
     : `<img src="${src(key)}" alt="${esc(alt)}">`;
-  return frame(image, alt);
+  return frame(image, alt, ratio);
 }
 function renderHome(){
   const f=film();
-  const thumbs=["valley","portrait","regard","sabre","ruelle","village"].map((k)=>`<img src="${src(k)}" alt="">`).join("");
-  const band=f.shots.map((s)=>`<button type="button" data-shot="${s.id}" data-view="plan"><img src="${src(s.img)}" alt="" style="${s.pos?`object-position:${s.pos}`:""}"><span>${s.n} ${esc(s.title)}</span></button>`).join("");
+  const samples=[["human-wonder","valley","Émerveillement","cinema"],["roadside-grindhouse","portrait","Americana","cinema"],["gekiga","regard","Gekiga","anime"],["afro-samurai","sabre","Sabre","anime"],["nishimi-urban","ruelle","Ville oblique","anime"]];
+  const mosaic=samples.map(([id,img,label,uni])=>`<button type="button" data-view="glossaire" data-open-id="${id}" data-gu="${uni}"><img src="${src(img)}" alt=""><span>${label}</span></button>`).join("");
   return `<div class="home"><div class="home-main">
       <div class="unis">
-        <button type="button" class="uni" data-set-u="cinema" aria-pressed="${state.u==="cinema"}"><img src="${src("valley")}" alt="Vallée à l’heure bleue"><div><strong>Cinéma</strong><small>Qwen Image 2.1 · Photoréaliste 1080p</small></div></button>
-        <button type="button" class="uni" data-set-u="anime" aria-pressed="${state.u==="anime"}"><img src="${src("regard")}" alt="Visage encré"><div><strong>Anime</strong><small>WAI-Illustrious · encre fine · référence 0,55</small></div></button>
+        <button type="button" class="uni" data-set-u="cinema" aria-pressed="${state.u==="cinema"}"><img src="${src("valley")}" alt="Vallée à l’heure bleue"><span class="uni-cap"><strong>Cinéma</strong><small>Qwen Image 2.1 · Photoréaliste 1080p</small></span></button>
+        <button type="button" class="uni is-anime" data-set-u="anime" aria-pressed="${state.u==="anime"}"><img src="${src("regard")}" alt="Visage encré"><span class="uni-cap"><strong>Anime</strong><small>WAI-Illustrious · encre fine · référence 0,55</small></span></button>
       </div>
-      <div class="tools5">${STEPS.map(([id,name,sub])=>`<button type="button" data-view="${id}"><b>${name}</b><small>${sub}</small></button>`).join("")}</div>
-      <div class="filmband"><span class="kicker">Ton film</span>${band}</div>
+      <div class="tools5">${STEPS.map(([id,name,sub])=>`<button type="button" data-view="${id}">${ICONS[id]||""}<b>${name}</b><small>${sub}</small></button>`).join("")}</div>
+      <p class="kicker">Ton film</p>
+      ${filmBand(f)}
     </div>
     <aside class="lib">
       <p class="kicker">Outil à part</p>
       <h2>Promptothèque</h2>
       <p class="note">88 directions. On consulte, on copie. Rien ne se glisse dans un plan.</p>
-      <div class="thumbs">${thumbs}</div>
-      <button type="button" data-view="glossaire" class="primary" style="margin-top:8px">Ouvrir</button>
+      <div class="lib-grid">${mosaic}</div>
+      <form id="lib-search" class="lib-search"><input id="lib-q" type="search" placeholder="Chercher une direction" aria-label="Chercher dans la Promptothèque"></form>
+      <button type="button" data-view="glossaire" class="primary">Ouvrir</button>
     </aside></div>`;
 }
 function renderPlan(){
   const s=shot();
-  const f=film();
   const blocked=s.rendering||s.kept;
   const why=s.rendering?"Le rendu n’est pas fini. On ne garde pas une prise incomplète.":"Cette prise est déjà gardée.";
-  return `${hero(s.img, s.title, s.pos)}
+  return `${hero(s.img, s.title, s.pos, true)}
     <div class="transport">
       <button type="button" id="play" aria-pressed="false">Lecture</button>
-      <button type="button" data-view="comparer">Comparer</button>
-      <button type="button" id="keep" ${blocked?`disabled aria-describedby="why-keep"`:""}>Garder</button>
+      <button type="button" id="keep" aria-pressed="${s.kept?"true":"false"}" ${blocked?`disabled aria-describedby="why-keep"`:""}>Garder</button>
+      <button type="button" data-view="comparer" aria-pressed="false">Comparer</button>
       <button type="button" id="thirds" aria-pressed="${state.thirds}">Tiers</button>
       <span class="time" id="time">${s.n} · ${s.time}</span>
     </div>
-    <p class="why" id="why-keep" ${blocked?"":"hidden"}>${why}</p>
-    <div class="graph"><span>Le film</span>${f.cast.map((c)=>`<button type="button" data-who="${c.id}" data-view="personnage">${esc(c.name)}</button>`).join("")}${f.sets.map((d)=>`<button type="button" data-view="decor">${esc(d.name)}</button>`).join("")}</div>`;
+    <p class="why" id="why-keep" ${blocked?"":"hidden"}>${why}</p>`;
 }
 function castRow(f){
   return `<div class="castrow">${f.cast.map((c)=>`<button type="button" data-who="${c.id}"><img src="${src(c.img)}" alt="" style="${c.pos?`object-position:${c.pos}`:""}"><span>${esc(c.name)}</span></button>`).join("")}<button type="button" id="new-cast">Nouveau</button></div>`;
@@ -542,7 +597,7 @@ function renderPersonnage(){
     return `<figure class="sheet solo"><img class="contain" src="${src("planche")}" alt="Planche de la veste : quatre poses et quatre visages"></figure>
       <h1>${esc(who.name)}</h1><p class="note">${esc(who.note)} Face, profil, dos et visages sont sur la même planche.</p>${castRow(f)}`;
   }
-  return `${hero(who.img, who.name)}
+  return `${hero(who.img, who.name, "", false)}
     <h1>${esc(who.name)}</h1><p class="note">${esc(who.note)} Une référence sur trois. Les angles qui manquent ne sont pas inventés.</p>${castRow(f)}`;
 }
 function renderDecor(){
@@ -566,31 +621,39 @@ function decorGrade(){
 function renderCompare(){
   const s=film().shots.find((x)=>x.alt)||shot();
   return `<div class="cmp" id="cmp">
-      <div class="ph" id="ph-a"><img id="ret-img" src="${src(s.img)}" alt="Prise A"><canvas id="paint"></canvas><div class="bubble" id="bubble" hidden>Zone à retoucher</div></div>
+      <div class="ph" id="ph-a"><img id="ret-img" src="${src(s.img)}" alt="Prise ${esc(s.n)}"><canvas id="paint"></canvas><div class="bubble" id="bubble" hidden>Zone à retoucher</div><div class="ph-bar"><span>Prise ${esc(s.n)}</span><button type="button" id="keep-a">Garder</button></div></div>
       <button type="button" class="handle" id="handle" aria-label="Séparer les deux prises"></button>
-      <div class="ph"><img src="${src(s.alt)}" alt="Prise B"><div class="bubble">${esc(s.altName)} · autre essai</div></div>
-    </div>
-    <div class="transport">
-      <button type="button" id="keep-a">Garder A</button>
-      <button type="button" id="keep-b">Garder B</button>
-      <span class="time">${esc(s.n)} · ${esc(s.title)}</span>
+      <div class="ph"><img src="${src(s.alt)}" alt="${esc(s.altName)}"><div class="ph-bar"><span>${esc(s.altName)}</span><button type="button" id="keep-b">Garder</button></div></div>
     </div>`;
+}
+function wave(seed){
+  const pts=[];
+  for(let i=0;i<=40;i++)pts.push((i*5)+","+(14+Math.sin(i*0.7+seed)*6+Math.sin(i*0.2)*3).toFixed(1));
+  return `<svg class="wave" viewBox="0 0 200 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
 }
 function renderMontage(){
   const f=film();
-  return `${hero(f.shots[0].img, "Lecteur")}
+  return `${hero(f.shots[0].img, "Lecteur", "", true)}
+    <div class="transport"><button type="button" id="play" aria-pressed="false">Lecture</button><span class="time" id="time">${f.shots[0].n} · ${f.shots[0].time}</span></div>
     <div class="tracks" id="tracks">
-      <div class="track"><span>Vidéo</span><div class="clips"><div class="clip" style="left:4%;width:38%">01 · ${esc(f.shots[0].title)}</div><div class="clip" style="left:44%;width:28%">02</div></div></div>
+      <div class="track"><span>Vidéo</span><div class="clips"><div class="clip" style="left:4%;width:38%">01 · ${esc(f.shots[0].title)}</div><div class="clip" style="left:44%;width:28%">02 · ${esc(f.shots[1].title)}</div></div></div>
       <div class="track"><span>Voix</span><div class="clips"></div></div>
-      <div class="track"><span>Musique</span><div class="clips"><div class="clip" style="left:8%;width:60%;opacity:.7">Ambiance</div></div></div>
+      <div class="track"><span>Musique</span><div class="clips"><div class="clip" style="left:6%;width:70%">${wave(1)}</div></div></div>
       <div class="head" id="head"></div>
     </div>`;
 }
+function afterFilter(){
+  return `contrast(${(1+state.detail/180).toFixed(2)}) saturate(${(1+state.sharp/220).toFixed(2)})`;
+}
 function renderFinal(){
   const s=film().shots.find((x)=>x.kept)||shot();
-  return `<div class="fin">
-      <figure><img src="${src(s.img)}" alt="Avant"><figcaption>Avant · prise gardée</figcaption></figure>
-      <figure><img src="${src(s.img)}" alt="Après" style="filter:contrast(1.08) saturate(1.04)"><figcaption>Après · plus net, même image</figcaption></figure>
+  return `<div class="split">
+      <img src="${src(s.img)}" alt="Avant, prise gardée">
+      <img class="after" src="${src(s.img)}" alt="Après, même image plus nette" style="clip-path:inset(0 ${100-state.cut}% 0 0);filter:${afterFilter()}">
+      <div class="bar" style="left:${state.cut}%"></div>
+      <span class="cap l">${state.res==="2x"?"Deux fois plus grand":"1080p"} · originale</span>
+      <span class="cap r">Plus net · même image</span>
+      <input id="cut" type="range" min="20" max="80" value="${state.cut}" aria-label="Séparer l’avant et l’après">
     </div>
     <p class="note">On agrandit et on rend net. On ne recrée pas. L’original reste.</p>`;
 }
@@ -665,7 +728,9 @@ function renderStage(){
     });
   }
   if(state.view==="comparer")requestAnimationFrame(sizeCanvas);
-  if(state.view==="montage")$("head").style.left=state.play+"%";
+  if(state.view==="montage"){const h=$("head");if(h)h.style.left=state.play+"%"}
+  const lib=$("lib-search");
+  if(lib)lib.addEventListener("submit",(ev)=>{ev.preventDefault();state.gq=($("lib-q").value||"");setView("glossaire")});
 }
 function renderInspector(){
   const f=film();
@@ -719,6 +784,8 @@ function renderInspector(){
   if(state.view==="finaliser"){
     box.innerHTML=`<p class="kicker">Résolution</p>
       <div class="pills"><button type="button" data-res="1080p" aria-pressed="${state.res==="1080p"}">1080p</button><button type="button" data-res="2x" aria-pressed="${state.res==="2x"}">Deux fois plus grand</button></div>
+      <label class="field"><span>Détail <span id="detail-n">${state.detail}</span></span><input id="detail" type="range" min="0" max="100" value="${state.detail}"></label>
+      <label class="field"><span>Netteté <span id="sharp-n">${state.sharp}</span></span><input id="sharp" type="range" min="0" max="100" value="${state.sharp}"></label>
       <p class="note">La prise gardée est agrandie. Elle n’est pas refaite.</p>
       <button type="button" class="primary" id="fin-go">Finaliser ${f.finImg}</button>
       <button type="button" disabled aria-describedby="why-vid">Finaliser la vidéo ${f.finVid}</button>
@@ -738,8 +805,7 @@ function renderInspector(){
 }
 function renderStrip(){
   if($("strip").hidden){$("strip").innerHTML="";return}
-  const f=film();
-  $("strip").innerHTML=`<div class="strip-meta"><span class="kicker">Ton film</span><b>${esc(f.title)}</b></div>`+f.shots.map((s)=>`<button type="button" data-shot="${s.id}" class="${s.id===state.shot?"on":""}"><img src="${src(s.img)}" alt="" style="${s.pos?`object-position:${s.pos}`:""}"><b>${s.n} ${esc(s.title)}</b><span>${s.kept?"Gardée":s.rendering?"En cours "+s.pct+" %":s.time}</span>${s.rendering?'<span class="prog"><i style="width:'+s.pct+'%"></i></span>':""}</button>`).join("");
+  $("strip").innerHTML=filmBand(film());
 }
 function render(){$("app").dataset.view=state.view;renderChips();renderRail();renderStage();renderInspector();renderStrip();syncCmd()}
 function syncCmd(){
@@ -772,6 +838,7 @@ document.body.addEventListener("click",(ev)=>{
       state.u=view.dataset.setU;state.gU=state.u;document.documentElement.dataset.u=state.u;
       state.who=state.u==="anime"?"regard":"veste";state.openId=state.u==="anime"?"gekiga":"human-wonder";state.shot="s1";
     }
+    if(view.dataset.openId){state.openId=view.dataset.openId;if(view.dataset.gu)state.gU=view.dataset.gu;}
     if(view.dataset.who)state.who=view.dataset.who;
     if(view.dataset.shot)state.shot=view.dataset.shot;
     setView(view.dataset.view);return
@@ -834,6 +901,8 @@ document.body.addEventListener("input",(ev)=>{
     const n=$("hour-n");if(n)n.textContent=["Aube","Jour","Soir","Nuit"][state.hour<25?0:state.hour<55?1:state.hour<80?2:3];
   }
   if(ev.target.id==="coh"){state.coherence=Number(ev.target.value);const n=$("coh-n");if(n)n.textContent=String(state.coherence)}
+  if(ev.target.id==="cut"){state.cut=Number(ev.target.value);const img=document.querySelector(".split .after");const bar=document.querySelector(".split .bar");if(img)img.style.clipPath=`inset(0 ${100-state.cut}% 0 0)`;if(bar)bar.style.left=state.cut+"%"}
+  if(ev.target.id==="detail"||ev.target.id==="sharp"){state[ev.target.id]=Number(ev.target.value);const n=$(ev.target.id+"-n");if(n)n.textContent=String(state[ev.target.id]);const img=document.querySelector(".split .after");if(img)img.style.filter=afterFilter()}
   if(ev.target.id==="consigne"){const b=$("bubble");if(!b)return;const t=ev.target.value.trim();b.textContent=t?"Zone à retoucher : "+t:"Zone à retoucher"}
 });
 document.body.addEventListener("pointerdown",(ev)=>{

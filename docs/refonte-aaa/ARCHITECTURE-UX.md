@@ -4,9 +4,9 @@ Phase 1. Les maquettes sont dans [maquettes/](maquettes/). Elles montrent une se
 
 ## L’écran
 
-La disposition validée est dans [cible-imagine/STRUCTURE-ECRANS.md](cible-imagine/STRUCTURE-ECRANS.md). Douze écrans, une seule application. Les maquettes cliquables sont [maquettes/cinema.html](maquettes/cinema.html) et [maquettes/anime.html](maquettes/anime.html).
+La disposition validée est dans [cible-imagine/STRUCTURE-ECRANS.md](cible-imagine/STRUCTURE-ECRANS.md). Les images de [cible-imagine/ecrans/](cible-imagine/ecrans/) montrent ce squelette seulement : on n’en reprend ni les clichés, ni les libellés anglais, ni les erreurs. Douze écrans, une seule application. Les maquettes cliquables sont [maquettes/cinema.html](maquettes/cinema.html) et [maquettes/anime.html](maquettes/anime.html).
 
-En haut : le logo, l’univers, la commande, Promptothèque, Mon studio, les avis, le compte. La commande dit « Que veux-tu créer ? » à l’accueil, « Décris ton plan… » ensuite. À gauche, un seul pas actif : Personnage, Décor, Plan, Montage ou Finaliser. Au centre, l’image. À droite, l’inspecteur : le modèle, les réglages, un seul bouton principal, le devis en « ≈ X crédits estimés ». En bas, la bande des prises du film.
+En haut : le logo, l’univers, la commande, Promptothèque, Mon studio, les avis, le compte. La commande dit « Que veux-tu créer ? » à l’accueil, « Décris ton plan… » ensuite. À gauche, un seul pas actif : Personnage, Décor, Plan, Montage ou Finaliser. Au centre, l’image. À droite, l’inspecteur : le modèle, les réglages, un seul bouton principal, le devis en « ≈ X crédits estimés ». En bas, le graphe du film (un personnage, un lieu, le nombre de plans) et la bande des prises.
 
 L’accueil n’a pas le rail. Deux images, Cinéma et Anime, puis les cinq pas en typographie, puis la Promptothèque sur le côté. La bande « Ton film » reste en bas.
 
