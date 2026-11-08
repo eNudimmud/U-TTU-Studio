@@ -3350,7 +3350,7 @@
     "promptBible": "Zur Bibel hinzufügen",
     "promptBibleDone": "Künstlerische Richtung zur Projektbibel hinzugefügt.",
     "promptUseIn": "Verwenden in {step}",
-    "promptNote": "Originale Rezepte, inspiriert von diesen künstlerischen Referenzen. Passe Motiv und Referenzen an das Projekt an; jedes Modell liest den Prompt auf seine Weise.",
+    "promptNote": "Originale Rezepte, inspiriert von diesen künstlerischen Referenzen. Der kopierte Text ist eine Stilbehandlung und lässt Motiv, Ort, Handlung und Kamera unberührt.",
     "promptFilled": "Die Idee steht im Feld. Nichts wurde gesendet.",
     "promptLock": "Dieser Browser kann die Bibel nicht speichern. Öffne ein aktuelles Chrome oder Safari.",
     "promptBusy": "Ein anderer Tab speichert bereits."

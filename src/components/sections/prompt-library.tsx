@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   STYLE_RECIPES,
   PROMPT_USES,
-  buildStylePrompt,
   searchStyles,
+  styleInstruction,
   type StyleRecipe,
   type PromptUse,
 } from "@/lib/sections/styles";
@@ -85,9 +85,7 @@ export default function PromptLibrary({
     [section],
   );
   const results = searchStyles(section, query, family);
-  const prompt = selected
-    ? buildStylePrompt(selected, use, subject, setting)
-    : "";
+  const prompt = selected ? styleInstruction(selected) : "";
   const universe = t(section === "anime" ? "shell.anime" : "shell.cinema");
   return (
     <section className="ps-library" aria-label={t("shell.promptotheque")}>

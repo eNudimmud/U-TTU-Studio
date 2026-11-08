@@ -1,6 +1,6 @@
 # Promptothèque CINEMA / ANIME
 
-58 directions originales : 25 CINEMA et 33 ANIME. Chacune produit quatre textes distincts : personnage, décor, plan et mouvement, soit 232 variantes de départ. Le sujet reste modifiable. Recherche par référence, titre, matière et famille ; copie, ajout à la bible du projet et application directe dans Cast / Set / Shoot.
+Le catalogue entier est dans `src/lib/sections/styles.ts` (les 58 directions d’origine, plus les ajouts). Le texte copié, affiché et exporté est un traitement de style en anglais : palette, étalonnage, lumière comme traitement, médium, trait, texture, grain, contraste et évitements. Il demande de conserver le sujet, l’identité, le lieu, l’action, les objets, le cadrage et la composition déjà choisis. La scène commune et le mouvement restent des champs réservés à la génération d’illustration : ils ne sont ni affichés, ni copiés, ni exportés. Recherche par référence, titre, matière et famille.
 
 Les noms sont des repères de découverte. Les prompts décrivent des caractéristiques visuelles et ne transmettent pas de nom d’artiste au modèle. Ce sont des interprétations éditoriales, pas des recettes officielles ou une reproduction exhaustive de l’œuvre. Stephen King et Yūji Horii sont notamment des repères narratifs ; Adult Swim et Label 619 couvrent plusieurs auteurs. Les fiches correspondantes annoncent donc une proposition ciblée, pas une signature visuelle uniforme.
 
@@ -24,6 +24,6 @@ Les textes créatifs ne sont pas des extraits de ces pages. Aucune vignette gén
 
 ## Validation
 
-Tests hors ligne : couverture intégrale des références demandées, identifiants uniques, variantes par usage, recherche avec accents, pas de nom d’artiste injecté par la construction du prompt. Aucun rendu payant. La fidélité artistique de chaque modèle à chaque fiche doit être évaluée sur des rendus autorisés avant toute promesse de résultat reproductible.
+Tests hors ligne : couverture intégrale des références demandées, identifiants uniques, variantes d’illustration par usage, texte copiable de style seul pour chaque fiche, recherche avec accents, pas de nom d’artiste injecté par la construction du prompt. Aucun rendu payant. La fidélité artistique de chaque modèle à chaque fiche doit être évaluée sur des rendus autorisés avant toute promesse de résultat reproductible.
 
 La bibliothèque n’offre pas de prompt de style dans Finish : cette étape améliore une prise existante.

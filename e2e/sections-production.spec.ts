@@ -100,6 +100,12 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser
   await expect(page.locator("[data-glossary-status]")).toContainText(/copié|copied/i);
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text.length).toBeGreaterThan(80);
+  expect(text).toContain("Preserve the existing subjects");
+  expect(text).toContain("dusty ochre");
+  expect(text).not.toContain("crowded industrial port");
+  expect(text).not.toContain("patched work jacket");
+  expect(text).not.toContain("35 mm");
+  await expect(page.locator("[data-glossary-entry=industrial-realism] .g-blurb")).not.toContainText(/industrial port|35 mm|handheld/i);
   await page.goto("/studio");
   await expect(page.locator("[data-barre-input]")).toHaveValue(before);
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
