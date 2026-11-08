@@ -2252,6 +2252,8 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 /* Home: a neutral canvas. The visitor's own take is the only picture that can fill it. */
 .u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { width: 100%; max-width: none; margin: 0; background: transparent; }
 .u-home-bleed { position: relative; width: 100%; max-width: none; margin: 0; gap: 16px; }
+/* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
+.u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
 .u-home-float, .u-home-tools { position: relative; }
 .u-home-float { display: grid; gap: 14px; align-content: start; }
 .u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
