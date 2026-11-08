@@ -484,8 +484,8 @@
 .u-examples .u-pair { display: grid; grid-template-columns: 1fr 1fr; }
 .u-examples .u-geste-soon { display: grid; place-items: center; min-height: 44px; padding: 8px; border-left: 1px solid var(--u-line); }
 .u-assets { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.u-assets .u-filter { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; }
-.u-assets .u-filter button { flex: 0 0 auto; }
+.u-assets .u-filter { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; }
+.u-assets .u-filter button { flex: 1 1 auto; box-sizing: border-box; min-width: min(100%, max-content); max-width: 100%; min-height: 44px; white-space: normal; text-align: center; }
 .u-assets-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .u-assets-bar h2, .u-assets-count { margin: 0; }
 .u-assets-count { flex: 1 1 auto; min-width: 0; color: var(--u-muted); font-size: 13px; }
