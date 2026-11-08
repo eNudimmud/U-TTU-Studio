@@ -9,6 +9,7 @@ import {
   type PromptUse,
 } from "@/lib/sections/styles";
 import type { Section } from "@/lib/sections/registry";
+import { assetPath } from "@/lib/site";
 function RecipeDialog({
   title,
   close,
@@ -57,11 +58,13 @@ export default function PromptLibrary({
     "a courier wearing a patched work jacket, carrying a sealed metal case",
   );
   const [message, setMessage] = useState("");
+  const [baseScene, setBaseScene] = useState(false);
   useEffect(() => {
     setSelected(null);
     setFamily("Toutes");
     setQuery("");
     setLimit(12);
+    setBaseScene(false);
   }, [section]);
   const families = useMemo(
     () => [
@@ -122,9 +125,11 @@ export default function PromptLibrary({
               setSelected(style);
               setSetting(style.setting);
               setMessage("");
+              setBaseScene(false);
             }}
             aria-pressed={selected?.id === style.id}
           >
+            <img className="ps-style-shot" src={assetPath(`/promptotheque/web/${style.id}.webp`)} alt="" width={640} height={360} loading="lazy" decoding="async" onError={event => { event.currentTarget.hidden = true; }} />
             <div className="ps-style-index">
               <span>{style.family}</span>
               <small>{String(index + 1).padStart(2, "0")}</small>
@@ -173,6 +178,10 @@ export default function PromptLibrary({
               ).values(),
             ].join(" · ")}
           </p>
+          <figure className="ps-shot-compare">
+            <img src={assetPath(baseScene ? "/promptotheque/web/_base.webp" : `/promptotheque/web/${selected.id}.webp`)} alt="" width={1280} height={720} />
+            <button type="button" aria-pressed={baseScene} onClick={() => setBaseScene(value => !value)}>Comparer avec la scène de base</button>
+          </figure>
           <div className="ps-recipe-uses">
             {(Object.keys(PROMPT_USES) as PromptUse[]).map((u) => (
               <button

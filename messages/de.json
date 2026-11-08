@@ -3322,7 +3322,9 @@
     "anime": "Anime",
     "promptotheque": "Promptothek",
     "closePrompt": "Promptothek schließen",
-    "bibleNeedsProject": "Öffne ein Projekt, bevor du das in die Bibel nimmst."
+    "bibleNeedsProject": "Öffne ein Projekt, bevor du das in die Bibel nimmst.",
+    "promptLead": "Schau nach und kopiere. Nichts geht in den Render.",
+    "openGlossary": "Öffnen"
   },
   "progress": {
     "elapsed": "Verstrichen {time}",

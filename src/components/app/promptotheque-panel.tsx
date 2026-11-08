@@ -6,7 +6,7 @@ import { useI18n } from "@/components/i18n/provider";
 import { idbVault } from "@/lib/coffre/store";
 import { readProduction, writeProduction } from "@/lib/sections/model";
 import type { PromptUse, StyleRecipe } from "@/lib/sections/styles";
-import { useUniverse } from "./universe";
+import { UniverseSwitch, useUniverse } from "./universe";
 import "../sections/studio.css";
 
 const PromptLibrary = dynamic(() => import("../sections/prompt-library"), { ssr: false });
@@ -94,7 +94,8 @@ export function PromptothequePanel() {
       data-prompt-panel=""
       onClick={event => event.stopPropagation()}
     >
-      <button type="button" className="u-shell-btn u-prompt-close" onClick={close} aria-label={t("shell.closePrompt")}>{t("shell.closePrompt")}</button>
+      <button type="button" className="u-shell-btn u-prompt-close" onClick={close} aria-label={t("shell.closePrompt")}>×</button>
+      <UniverseSwitch />
       <PromptLibrary section={active} onUse={onUse} onSave={onSave} />
     </div>
   </div>;

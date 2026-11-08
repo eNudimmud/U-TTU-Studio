@@ -2211,3 +2211,78 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-prompt-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .55); }
 .u-prompt-panel.production-studio { position: relative; min-height: 0; width: min(960px, 100%); max-height: min(860px, calc(100dvh - 24px)); margin: 0; padding: 12px 16px 20px; overflow: auto; border-radius: 16px; border: 1px solid var(--ps-line, var(--line)); }
 .u-prompt-close { position: sticky; top: 0; z-index: 1; margin-left: auto; display: inline-flex; }
+
+/* Home: the picture is the ground. The bar sits on the upper part, the cards float on the lower edge, and the film caption keeps a band of its own. */
+.u-hero-stage { position: relative; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 48px auto; width: 100%; min-width: 0; border-radius: 22px; overflow: hidden; }
+.u-hero-photo, .u-hero-scrim { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 22px; }
+.u-hero-photo { object-fit: cover; object-position: 50% 42%; }
+.u-hero-scrim { background: linear-gradient(180deg, rgba(8, 9, 12, .84) 0%, rgba(8, 9, 12, .2) 46%, rgba(8, 9, 12, .62) 100%); z-index: 1; pointer-events: none; }
+.u-hero-stage > .u-entry-film { grid-column: 1; grid-row: 2; }
+.u-home-overlay { grid-column: 1; grid-row: 1; }
+.u-home-board { grid-column: 1; grid-row: 3; }
+.u-app .u-hero-stage .u-entry-film { position: relative; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: auto; height: auto; min-width: 44px; min-height: 44px; margin: 0 8px 0 auto; padding: 0 4px; border: 0; background: transparent; box-shadow: none; }
+.u-app .u-hero-stage .u-entry-film::after { content: none; }
+.u-app .u-hero-stage .u-entry-film-copy { position: static; text-align: end; }
+.u-app .u-hero-stage .u-entry-film-go { position: static; }
+.u-app .u-hero-stage .u-entry-film-copy strong { color: #f6f3ec; font-size: clamp(18px, 2.2vw, 26px); }
+.u-app .u-hero-stage .u-entry-film-copy span { color: #e4ddd0; }
+.u-home-overlay { z-index: 2; display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px 12px 0; pointer-events: none; }
+.u-home-overlay > * { pointer-events: auto; min-width: 0; }
+.u-home-overlay .u-entry-link { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); }
+.u-home-overlay .u-entry-link img { flex: none; }
+.u-home-overlay .u-entry-link span { flex: 1; min-width: 0; }
+.u-hero-stage .u-barre-title { margin: 0; color: #f6f3ec; font-size: clamp(28px, 4vw, 44px); text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
+.u-hero-stage .u-barre { padding: 8px 10px; gap: 6px; }
+.u-hero-stage .u-barre-field textarea { min-height: 44px; }
+.u-home-board { z-index: 3; align-self: end; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(150px, .72fr); gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0 12px 12px; box-sizing: border-box; }
+.u-home-board .u-sections { display: contents; }
+.u-universe-card, .u-prompt-card { border-radius: 18px; box-shadow: 0 18px 42px rgba(0, 0, 0, .42); }
+button.u-section-door.u-universe-card { position: relative; display: block; width: 100%; min-height: 168px; padding: 0; overflow: hidden; border: 1px solid var(--line-strong); background: var(--surface); }
+button.u-section-door.u-universe-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+button.u-section-door.u-universe-card .u-section-copy { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 2px; padding: 28px 12px 12px; background: linear-gradient(transparent, rgba(8, 9, 12, .9)); }
+button.u-section-door.u-universe-card .u-section-copy strong { color: #f6f3ec; font-size: 22px; }
+button.u-section-door.u-universe-card .u-section-copy span { color: #ddd6c8; font-size: 13px; }
+button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid #f6f3ec; outline-offset: 2px; }
+.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 168px; padding: 14px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 92%, var(--bg)); color: var(--fg); text-align: start; cursor: pointer; }
+.u-prompt-card strong { font: 600 18px/1.15 var(--font-heading); letter-spacing: -.02em; }
+.u-prompt-card > span { color: var(--fg-2); font-size: 13px; line-height: 1.35; }
+.u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
+.u-prompt-panel .u-prompt-close { width: 44px; height: 44px; padding: 0; font-size: 22px; }
+.u-prompt-panel .u-universe { margin: 4px 0 12px; }
+@media (max-width: 700px) {
+  .u-app .u-hero-stage .u-entry-film-copy span { display: none; }
+  .u-home-board { grid-template-columns: 1fr 1fr; }
+  .u-prompt-card { grid-column: 1 / -1; min-height: 56px; flex-direction: row; flex-wrap: nowrap; align-items: center; }
+  .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
+  button.u-section-door.u-universe-card { min-height: 100px; }
+}
+@media (max-height: 700px) {
+  .u-hero-stage { grid-template-rows: auto 44px auto; }
+  .u-hero-stage .u-bubble-agent { display: none; }
+  .u-home-overlay { gap: 4px; padding-top: 8px; }
+  .u-hero-stage .u-barre-title { font-size: 28px; }
+  .u-hero-stage .u-entry-link { padding: 6px 10px; }
+  .u-home-board { padding-bottom: 8px; }
+  button.u-section-door.u-universe-card, .u-prompt-card { min-height: 68px; }
+  button.u-section-door.u-universe-card .u-section-copy { padding: 16px 10px 6px; }
+  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 16px; }
+  .u-prompt-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 10px; }
+  button.u-section-door.u-universe-card .u-section-copy span, .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
+  .u-app .u-hero-stage .u-entry-film-copy span { display: none; }
+  .u-app .u-hero-stage .u-entry-film-copy strong { font-size: 18px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-hero-stage { grid-template-rows: auto 44px auto; }
+  .u-home-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(120px, .7fr); margin-top: 0; }
+  .u-prompt-card { grid-column: auto; min-height: 84px; flex-direction: column; }
+  button.u-section-door.u-universe-card, .u-prompt-card { min-height: 84px; }
+  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 15px; }
+  .u-hero-stage .u-barre-title { font-size: 22px; }
+}
+@media (max-width: 700px) {
+  .u-home-board { padding-bottom: calc(8px + var(--u-tabs-h, 0px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .u-home-board { animation: u-board-in .45s ease both; }
+}
+@keyframes u-board-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
