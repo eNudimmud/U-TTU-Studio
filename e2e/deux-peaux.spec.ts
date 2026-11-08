@@ -44,7 +44,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
     for (const size of SIZES) {
       await page.setViewportSize(size);
       const tight = await page.evaluate(() => {
-        const nodes = [...document.querySelectorAll<HTMLElement>("[data-universe-pick], [data-studio-guide], [data-promptotheque], [data-fil-confirm], .u-primary, .u-prompt-card-go")];
+        const nodes = [...document.querySelectorAll<HTMLElement>("[data-universe-pick], [data-studio-guide], [data-promptotheque], [data-fil-confirm], [data-film-nav-to], .u-primary, .u-prompt-card-go")];
         const small = nodes.filter(node => {
           const box = node.getBoundingClientRect();
           const shown = getComputedStyle(node).display !== "none" && box.width > 0 && box.height > 0;

@@ -2409,10 +2409,15 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
 .u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { border-color: #1c1814; box-shadow: 2px 2px 0 #1c1814; }
 .u-app[data-universe="anime"] .u-primary,
 .u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { border-color: #7d1f1f; }
-/* Steps stay flat ink outlines. An offset shadow clips inside the 48 px row. */
+/* Steps stay flat ink outlines, each a 44 px target. A narrow phone scrolls the row
+   instead of shrinking the pills. */
 .u-app[data-universe="anime"] .u-chain.u-steps { gap: 6px; }
 .u-app[data-universe="anime"] .u-chain.u-steps .u-step {
   border: 1px solid #1c1814;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
   background: transparent;
   box-shadow: none;
   color: var(--fg);
@@ -2424,8 +2429,10 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   box-shadow: none;
 }
 @media (max-width: 480px) and (orientation: portrait) {
-  .u-app[data-universe="anime"] .u-chain.u-steps { gap: 4px; }
-  .u-app[data-universe="anime"] .u-chain.u-steps .u-step { padding: 0 4px; }
+  .u-app[data-universe="anime"] .u-chain.u-steps { height: 56px; gap: 8px; padding-inline: 8px; overflow-x: auto; }
+  .u-app[data-universe="anime"] .u-chain.u-steps .u-step { height: 44px; min-height: 44px; padding: 0 12px; font-size: 14px; }
+  .u-app[data-universe="anime"] .u-chain.u-steps[data-chain-more]::after { background: linear-gradient(90deg, transparent, var(--bg)); }
+  .u-app[data-universe="anime"] .u-chain.u-steps[data-chain-more]::before { color: var(--fg); }
 }
 /* The prompt bar's offset sits outside the field. The quote stays below it, on the paper. */
 .u-app[data-universe="anime"] .u-home-glass { padding-bottom: 8px; }
