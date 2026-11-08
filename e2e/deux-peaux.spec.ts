@@ -65,12 +65,12 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
     for (const size of SIZES) {
       await page.setViewportSize(size);
       const tight = await page.evaluate(() => {
-        const nodes = [...document.querySelectorAll<HTMLElement>("[data-universe-pick], [data-studio-guide], [data-promptotheque], [data-fil-confirm], [data-film-nav-to], .u-primary, .u-prompt-card-go")];
+        const nodes = [...document.querySelectorAll<HTMLElement>("[data-section], [data-studio-guide], [data-promptotheque], [data-fil-confirm], [data-film-nav-to], .u-primary, .u-prompt-card-go")];
         const small = nodes.filter(node => {
           const box = node.getBoundingClientRect();
           const shown = getComputedStyle(node).display !== "none" && box.width > 0 && box.height > 0;
           return shown && (box.width < 44 || box.height < 44);
-        }).map(node => node.getAttribute("data-universe-pick") || node.getAttribute("data-studio-guide") || node.className);
+        }).map(node => node.getAttribute("data-section") || node.getAttribute("data-studio-guide") || node.getAttribute("data-promptotheque") || node.className);
         return { small, overflow: document.documentElement.scrollWidth - innerWidth };
       });
       expect(tight.small, `${universe} ${size.width}×${size.height}`).toEqual([]);
@@ -81,10 +81,12 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
   for (const universe of ["cinema", "anime"] as const) {
     await page.goto(`/studio?u=${universe}`);
     await expect(page.locator(".u-app")).toHaveAttribute("data-universe", universe);
-    await expect(page.locator("[data-section=cinema]")).toContainText("Regard photographique");
+    await expect(page.locator("[data-section=cinema]")).toContainText("Mêmes cinq étapes · modèles pour le réel");
     await expect(page.locator("[data-section=cinema]")).not.toContainText(/\bCGI\b/);
     await expect(page.locator("[data-section=cinema]")).not.toContainText("LTX-2.5");
-    await expect(page.locator("[data-section=anime]")).toContainText("les mêmes cinq étapes");
+    await expect(page.locator("[data-section=anime]")).toContainText("Mêmes cinq étapes · modèles pour l’animation");
+    await expect(page.locator("[data-section=anime]")).not.toContainText("ANIME Studio");
+    await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
     await expect(page.locator("[data-entry-link]")).toBeVisible();
   }
   await expect(page.locator("body")).not.toContainText(/\bAAA\b/);
@@ -214,7 +216,6 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       await settled(page);
       await expect(page.locator(".u-app")).toHaveAttribute("data-universe", universe);
       await expect(page.locator(`[data-section=${universe}]`)).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator(`[data-universe-pick=${universe}]`)).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator("[data-entry-link]")).toHaveCount(1);
       shapes.push(await page.evaluate(studioShape));
       const geometry = await page.evaluate(homeGeometry);

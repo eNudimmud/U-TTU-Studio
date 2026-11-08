@@ -3347,7 +3347,7 @@
     "needText": "Schreibe, was entstehen soll, bevor du sendest.",
     "opening": "Die Leiste öffnet sich noch.",
     "sending": "Wird gesendet.",
-    "about": "etwa {credits} Credits",
+    "about": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "styleOn": "Stil hinzugefügt. Dein Text bleibt, wie du ihn geschrieben hast.",
     "styleClear": "Stil entfernen"
   },
@@ -3891,11 +3891,11 @@
     "label": "Bereich wählen",
     "cinema": {
       "name": "Kino",
-      "line": "Fotografischer Look, in fünf Schritten."
+      "line": "Gleiche fünf Schritte · Modelle für Realfilm"
     },
     "anime": {
-      "name": "ANIME Studio",
-      "line": "Stilisierter Look, dieselben fünf Schritte."
+      "name": "Anime",
+      "line": "Gleiche fünf Schritte · Modelle für Animation"
     }
   }
 }

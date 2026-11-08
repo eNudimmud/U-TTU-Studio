@@ -53,7 +53,7 @@ test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) 
     await expect(page).not.toHaveURL(/step=/);
     await expect(page).not.toHaveURL(/#personnage/);
     await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
-    await expect(page.locator("[data-universe-pick=anime]")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-section=anime]")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("[data-barre]")).toBeVisible();
   }
   await page.goto("/anime/bible?source=shared");
@@ -63,19 +63,28 @@ test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) 
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "lora");
 });
 
-test("la coquille montre le sélecteur, le fil et la Promptothèque, sans Film dans la barre", async ({ page }) => {
+test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est dans l’en-tête, sans Film dans la barre", async ({ page }) => {
   await page.goto("/studio");
   await expect(page.locator("[data-film-nav-to]")).toHaveCount(5);
   await expect(page.locator("[data-top-film]")).toHaveCount(0);
   await expect(page.locator("[data-tab=film]")).toHaveCount(0);
-  await expect(page.locator("[data-shell-row]")).toBeVisible();
-  await expect(page.locator("[data-promptotheque]")).toBeVisible();
+  await expect(page.locator("[data-shell-row]")).toHaveCount(0);
+  await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
+  await expect(page.locator("[data-topbar] [data-promptotheque]")).toBeVisible();
+  await expect(page.locator("[data-tabs] [data-promptotheque]")).toHaveCount(0);
+  await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-section=anime]").click();
-  await expect(page).toHaveURL(/u=anime/);
-  await expect(page).toHaveURL(/#personnage$/);
+  await expect(page).toHaveURL(/[?&]u=anime(?:&|$|#)/);
+  await expect(page).not.toHaveURL(/#personnage$/);
   await expect(page).not.toHaveURL(/\/studio\/anime/);
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "lora");
-  await expect(page.locator("[data-universe-pick=anime]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
+  await expect(page.locator(".u-app")).toHaveAttribute("data-universe", "anime");
+  await expect(page.locator("[data-section=anime]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "false");
+  await page.locator("[data-section=cinema]").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/[?&]u=cinema(?:&|$|#)/);
+  await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/studio/cinema/prompts");
   await expect(page).toHaveURL(/\/glossary\?u=cinema$/);
@@ -141,9 +150,10 @@ test("la coquille tient aux quatre tailles", async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/studio");
     await expect(page.locator("[data-promptotheque]")).toBeVisible();
-    await expect(page.locator("[data-universe-pick=cinema]")).toBeVisible();
+    await expect(page.locator("[data-section=cinema]")).toBeVisible();
+    await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
     const probe = await page.evaluate(() => {
-      const controls = [...document.querySelectorAll<HTMLElement>("[data-shell-row] button, [data-shell-row] a, [data-film-nav-to], [data-tabs] a")]
+      const controls = [...document.querySelectorAll<HTMLElement>("[data-promptotheque], [data-studio-guide], [data-section], [data-film-nav-to], [data-tabs] a")]
         .filter(el => el.getClientRects().length > 0);
       return {
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,

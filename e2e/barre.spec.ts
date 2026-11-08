@@ -8,7 +8,7 @@ test("bulle : Image par défaut, menu Photos Audio Référence et réglages dans
   const bar=page.locator("[data-barre]");
   await expect(bar).toHaveAttribute("data-mode","image");
   await expect(bar.locator("textarea")).toHaveCount(1);
-  await expect(page.locator("[data-barre-route]")).toContainText("environ 2 crédits");
+  await expect(page.locator("[data-barre-route]")).toContainText("≈ 2 crédits estimés · Image");
   await expect(page.locator("[data-barre-route]")).toContainText("Image");
   await bar.locator("[data-barre-plus]").click();
   await expect(bar.locator("[data-barre-attach]")).toHaveCount(3);

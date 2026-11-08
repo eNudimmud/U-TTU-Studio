@@ -3347,7 +3347,7 @@
     "needText": "Write what to create before sending.",
     "opening": "The bar is still opening.",
     "sending": "Sending.",
-    "about": "about {credits} credits",
+    "about": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
     "styleOn": "Style added. Your text stays as you wrote it.",
     "styleClear": "Remove style"
   },
@@ -3891,11 +3891,11 @@
     "label": "Choose a section",
     "cinema": {
       "name": "Cinema",
-      "line": "Photographic look, in five steps."
+      "line": "Same five steps · models tuned for live action"
     },
     "anime": {
-      "name": "ANIME Studio",
-      "line": "Stylised look, same five steps."
+      "name": "Anime",
+      "line": "Same five steps · models tuned for animation"
     }
   }
 }

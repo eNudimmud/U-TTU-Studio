@@ -2465,3 +2465,24 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-app[data-universe="anime"] .u-film-result video,
 .u-app[data-universe="anime"] .u-home-canvas[data-home-canvas="work"],
 .u-app[data-universe="anime"] .u-home-canvas [data-home-work] { background-color: var(--canvas); background-image: none; }
+
+/* The two cards are the only universe selector on the home. One quiet line says what the choice changes:
+   the dedicated models, never the five steps. The line never takes more than two lines. */
+.u-home-board button.u-section-door.u-universe-card .u-section-copy span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font: 400 13px/1.35 var(--font-body); overflow-wrap: normal; hyphens: none; }
+@media (max-width: 767px) and (orientation: portrait) {
+  /* Side by side on a phone: a small thumb beside the title, the line under both across the card. */
+  .u-home-board button.u-section-door.u-universe-card { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 6px; min-height: 44px; padding: 12px; }
+  .u-home-board button.u-section-door.u-universe-card img { width: 32px; height: 32px; border-radius: 8px; }
+  .u-home-board button.u-section-door.u-universe-card .u-section-copy { display: contents; }
+  .u-home-board button.u-section-door.u-universe-card .u-section-copy strong { font-size: 15px; line-height: 1.2; }
+  .u-home-board button.u-section-door.u-universe-card .u-section-copy span { grid-column: 1 / -1; font-size: 12px; line-height: 1.35; }
+  /* Guide and the prompt library share the bar with credits and Uttu: the web mark stays, its name yields. */
+  .u-topbar:has([data-studio-guide]) .u-mark .brand-name { display: none; }
+}
+/* A phone on its side: the header links (prompt library, Guide on the home, Uttu) float at the end of the 48 px chain.
+   The chain ends before them, so its menu button sits beside them, never under them. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-app .u-chain.u-steps { padding-right: 216px; }
+  .u-app[data-studio="outils"] .u-chain.u-steps,
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-right: 276px; }
+}
