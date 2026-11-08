@@ -1384,13 +1384,13 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-stage.u-desk .u-head h1 { font-size: 34px; }
 }
 
-/* Phones: bottom bar Accueil · Créer · Film · Mes créations, above the home indicator. */
+/* Phones: bottom bar Studio · Mes créations · Guide, above the home indicator. */
 @media (max-width: 767px) {
   .u-barre-settings-wrap { max-width: 48px; }
   .u-barre-settings-pill { max-width: 48px; padding: 0; justify-content: center; gap: 0; }
   .u-barre-settings-pill span { display: none; }
   :root { --u-tabs-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
+  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
   .u-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 4px 2px; border-radius: 10px; color: var(--fg-2); font: 500 12px/1.15 var(--font-body); text-align: center; overflow-wrap: anywhere; }
   .u-tabs a span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .u-tabs a[aria-current="page"] { color: var(--fg); background: var(--surface); }
@@ -2195,3 +2195,19 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-section-copy strong { font: 600 16px/1.2 var(--font-heading); letter-spacing: -.01em; }
 .u-section-copy span { color: var(--fg-2); font-size: 13px; }
 @media (min-width: 560px) { .u-sections { grid-template-columns: 1fr 1fr; grid-auto-flow: column; } }
+button.u-section-door { width: 100%; border: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+button.u-section-door[aria-pressed="true"] { background: var(--surface); }
+
+/* Universe and the prompt library, under the five steps. Hidden on the plan so that first screen stays within its action budget. */
+.u-shell-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 6px 12px 8px; background: var(--bg); }
+.u-universe { display: flex; flex-wrap: wrap; gap: 8px; }
+.u-shell-btn { min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+.u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--fg); color: var(--fg); }
+.u-app[data-studio="prise"] .u-shell-row { display: none; }
+/* A phone on its side already fills 390 px with the chain and the stage. The row stays on the tools home. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-app:not([data-studio="outils"]) .u-shell-row { display: none; }
+}
+.u-prompt-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .55); }
+.u-prompt-panel.production-studio { position: relative; min-height: 0; width: min(960px, 100%); max-height: min(860px, calc(100dvh - 24px)); margin: 0; padding: 12px 16px 20px; overflow: auto; border-radius: 16px; border: 1px solid var(--ps-line, var(--line)); }
+.u-prompt-close { position: sticky; top: 0; z-index: 1; margin-left: auto; display: inline-flex; }

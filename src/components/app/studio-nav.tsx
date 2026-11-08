@@ -4,8 +4,8 @@
 // - from 768 px, a left rail: search, the five tool families with their counts, « Repérer un lieu »,
 //   « Réaliser un film », « Mes créations », and the « Propulsé par ComfyUI » badge. Icons only up
 //   to 1279 px, icons and names from 1280 px.
-// - below 768 px, a bottom bar: Accueil · Créer · Film · Mes créations. The account menu and the
-//   drawer stay in the top bar.
+// - below 768 px, a bottom bar: Studio · Mes créations · Guide. The account menu and the
+//   drawer stay in the top bar. Film left this bar; the five steps are the chain.
 
 import { useEffect, useMemo } from "react";
 import { assetPath } from "@/lib/site";
@@ -137,12 +137,11 @@ export function StudioRail({ place, onSearch }: { place: Place; onSearch(): void
   </aside>;
 }
 
-export function StudioTabs({ place, filmHref }: { place: Place; filmHref: string }) {
+export function StudioTabs({ place }: { place: Place }) {
   const { t } = useI18n();
   const home = useStudioHome();
   const tabs: { id: string; href: string; label: string; full?: string; icon: Parameters<typeof FamilyIcon>[0]["fam"]; on: boolean }[] = [
     { id: "creer", href: home, label: t("chrome.studio"), icon: "home", on: place === "creer" },
-    { id: "film", href: filmHref, label: t("top.film"), icon: "film", on: place === "realiser" || place === "montage" || place === "finish" },
     { id: "creations", href: "/mon-studio", label: t("chrome.mine"), full: t("chrome.mine"), icon: "creations", on: place === "creations" },
     { id: "guide", href: "/guide", label: t("chrome.guide"), icon: "guide", on: false },
   ];

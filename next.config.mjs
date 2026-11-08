@@ -15,7 +15,7 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   allowedDevOrigins: ["terminal.local", "127.0.0.1", "localhost"],
-  devIndicators: { position: "top-right" },
+  devIndicators: false,
   basePath,
   images: { formats: ["image/avif", "image/webp"] },
   transpilePackages: ["three", "maplibre-gl"],

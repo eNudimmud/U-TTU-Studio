@@ -5,8 +5,8 @@
 // side. Progressive disclosure, not a nav bar: two quiet cards, not a row of chips.
 
 import { useI18n } from "@/components/i18n/provider";
-import { assetPath } from "@/lib/site";
 import { STUDIO_SECTIONS, type SectionId } from "@/lib/studio-sections";
+import { chooseUniverse, useUniverse } from "./universe";
 
 const ICON = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
@@ -18,13 +18,14 @@ function SectionIcon({ id }: { id: SectionId }) {
 /** The studio home's one additive entry: two doors, Cinema and Anime. */
 export function SectionSwitch() {
   const { t } = useI18n();
+  const { active } = useUniverse();
   return <nav className="u-sections" aria-label={t("doors.label")}>
-    {STUDIO_SECTIONS.map(section => <a key={section.id} className="u-section-door" href={assetPath(section.href)} data-section={section.id}>
+    {STUDIO_SECTIONS.map(section => <button key={section.id} type="button" className="u-section-door" data-section={section.id} aria-pressed={active === section.id} onClick={() => chooseUniverse(section.id, "personnage")}>
       <span className="u-section-icon" aria-hidden="true"><SectionIcon id={section.id} /></span>
       <span className="u-section-copy">
         <strong>{t(`doors.${section.i18nKey}.name`)}</strong>
         <span>{t(`doors.${section.i18nKey}.line`)}</span>
       </span>
-    </a>)}
+    </button>)}
   </nav>;
 }

@@ -1,7 +1,10 @@
 import { notFound, redirect } from "next/navigation";
-import { isSection, sectionPath } from "@/lib/sections/registry";
-export default async function Page({ params }: { params: Promise<{ section: string }> }) {
+import type { LegacySearch } from "@/lib/sections/redirect";
+import { shellAlias } from "@/lib/studio-alias";
+
+export default async function Page({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<LegacySearch> }) {
   const { section } = await params;
-  if (!isSection(section)) notFound();
-  redirect(sectionPath(section, "cast"));
+  const dest = shellAlias(section, null, await searchParams);
+  if (!dest) notFound();
+  redirect(dest);
 }
