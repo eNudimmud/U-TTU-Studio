@@ -2096,7 +2096,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-app .u-chain.u-steps::-webkit-scrollbar { display: none; }
 .u-step-pair { display: inline-flex; align-items: center; gap: 2px; flex: none; }
 .u-app .u-chain.u-steps .u-step { flex: none; width: auto; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-2); font: 500 14px/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; }
-.u-step i { font: 500 10px/1 var(--font-mono); font-style: normal; color: var(--fg-3); }
+.u-step i { font: 500 12px/1 var(--font-mono); font-style: normal; color: var(--fg-3); }
 .u-step[aria-current="page"] { color: var(--fg); background: var(--surface-2); }
 .u-step[aria-current="page"] i { color: var(--accent); }
 .u-step-arrow { color: var(--fg-3); font-size: 12px; flex: none; }
@@ -2107,7 +2107,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-step-mini, .u-step-tail, .u-step-look-label { display: none; }
 .u-step-proj { flex: none; margin-right: 6px; }
 .u-step-proj .u-proj-label { display: none; }
-.u-step-proj .u-proj-toggle { min-height: 44px; min-width: 44px; max-width: 160px; }
+.u-step-proj .u-proj-toggle { min-height: 44px; min-width: 44px; max-width: 160px; border-radius: var(--radius-pill); }
 .u-top-guide { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; color: var(--fg-2); text-decoration: none; white-space: nowrap; }
 .u-uttu-face { gap: 8px; padding: 0 12px 0 4px; border-radius: 999px; }
 .u-guide-link { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 0; background: none; color: var(--fg-2); font: 500 14px/1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
@@ -2185,42 +2185,19 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-step-proj { margin-right: 2px; }
   .u-step-proj .u-proj-toggle { max-width: 96px; padding: 2px 6px; }
 }
-/* A 390 px phone was hiding 5 FINALISER past the edge, with the scrollbar turned off.
-   The five words share the row, and a fade plus chevron appears only while more remains. */
+/* A 390 px phone keeps the five steps on the page grid. The row scrolls if a long project name needs it. */
 @media (max-width: 480px) and (orientation: portrait) {
-  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 2px; scroll-padding-inline: 28px; }
+  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 16px; scroll-padding-inline: 28px; }
   .u-step-proj { flex: 0 0 auto; margin-right: 0; }
-  .u-step-proj .u-proj-toggle { position: relative; width: 44px; max-width: 44px; min-width: 44px; padding: 0; justify-content: center; }
-  .u-chain .u-proj-label, .u-chain .u-project-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .u-step-proj .u-proj-toggle { position: relative; width: auto; max-width: 148px; min-width: 44px; height: 44px; padding: 0 12px; border-radius: var(--radius-pill); }
+  .u-chain .u-proj-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .u-chain .u-project-name { position: static; width: auto; height: auto; margin: 0; overflow: hidden; font: 500 14px/1 var(--font-body); color: var(--fg-2); text-overflow: ellipsis; }
   .u-step-pair { flex: 0 0 auto; min-width: 0; }
-  .u-app .u-chain.u-steps .u-step { width: auto; min-width: 44px; padding: 0 5px; gap: 3px; font-size: 11px; letter-spacing: 0; justify-content: center; }
+  .u-app .u-chain.u-steps .u-step { width: auto; min-width: 44px; height: 44px; padding: 0 8px; gap: 4px; font-size: 14px; letter-spacing: 0; justify-content: center; }
+  .u-chain .u-dd-caret { display: none; }
   .u-app .u-chain.u-steps .u-step span { overflow: visible; text-overflow: clip; }
-  .u-chain.u-steps[data-chain-more]::after {
-    content: "";
-    position: sticky;
-    right: 0;
-    flex: none;
-    width: 36px;
-    align-self: stretch;
-    margin-left: -28px;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(8, 9, 12, .92));
-  }
-  .u-chain.u-steps[data-chain-more]::before {
-    content: "›";
-    position: sticky;
-    right: 2px;
-    z-index: 1;
-    flex: none;
-    width: 22px;
-    margin-left: -22px;
-    align-self: center;
-    color: #f6f3ec;
-    font-size: 18px;
-    line-height: 1;
-    text-align: center;
-    pointer-events: none;
-  }
+  .u-chain.u-steps[data-chain-more]::before,
+  .u-chain.u-steps[data-chain-more]::after { content: none; }
 }
 
 /* SectionSwitch: the studio's one door into Cinema and Anime. Whitespace over boxes: a single
@@ -2237,10 +2214,10 @@ button.u-section-door { width: 100%; border: 0; font: inherit; color: inherit; t
 button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 
 /* Universe and the prompt library, under the five steps. Hidden on the plan so that first screen stays within its action budget. */
-.u-shell-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 6px 12px 8px; background: var(--bg); }
+.u-shell-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 0; background: var(--bg); }
 .u-universe { display: flex; flex-wrap: wrap; gap: 8px; }
 .u-shell-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; text-decoration: none; cursor: pointer; }
-.u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--fg); color: var(--fg); }
+.u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--accent); color: var(--fg); box-shadow: none; outline: none; }
 .u-app[data-studio="prise"] .u-shell-row { display: none; }
 /* A phone on its side already fills 390 px with the chain and the stage. The row stays on the tools home. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -2252,57 +2229,79 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 /* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
 .u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
 .u-home-float, .u-home-tools { position: relative; }
-.u-home-float { display: grid; gap: 14px; align-content: start; }
-.u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
+.u-home-float { display: grid; gap: 16px; align-content: start; }
+.u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; }
 .u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(28px, 4vw, 48px); }
+.u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(32px, 3vw, 40px); line-height: 1.1; }
 /* The stage is the page itself. A bordered panel here would put a second frame around the bar. */
-.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: min(48vh, 480px); border: 0; background: transparent; }
+.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 0; background: transparent; }
 .u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background: transparent; }
 .u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { padding: 0; }
 .u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border: 0; border-radius: 12px; background: transparent; }
 .u-home-stage:has([data-home-canvas="work"]) .u-fil-media { display: none; }
-.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 4px 0 12px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
-.u-connect-chip img { flex: none; }
-.u-connect-chip .u-secondary { min-height: 44px; border-radius: 999px; padding: 0 14px; }
+.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 16px; min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+.u-connect-chip img { flex: none; width: 16px; height: 16px; filter: brightness(0) invert(1); }
+.u-connect-chip .u-secondary { width: auto; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--fg); font: 500 14px/1 var(--font-body); }
 .u-home-glass {
   position: relative;
   display: flex;
   flex-direction: column;
   flex: none;
-  width: min(760px, calc(100% - 24px));
-  margin: 0 auto 16px;
-  border-radius: 22px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-2);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
 }
 .u-home-glass .u-barre { flex: none; }
-.u-home-glass .u-barre { margin: 0; padding: 10px 12px; border: 0; border-radius: 22px; background: transparent; box-shadow: none; }
-.u-home-glass .u-barre-field textarea { min-height: 44px; }
-.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: 45px; min-width: 45px; min-height: 45px; margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); overflow: visible; color: var(--fg); box-sizing: border-box; }
+.u-home-glass .u-barre { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.u-home-glass .u-fil { gap: 12px; }
+.u-home-glass .u-fil-head { min-height: 44px; align-items: center; }
+.u-home-glass .u-label,
+.u-home-glass .u-fil-who,
+.u-home-glass .u-fil-mode { color: var(--fg-2); font: 500 12px/1.3 var(--font-body); font-variant-caps: all-small-caps; letter-spacing: .04em; text-transform: none; }
+.u-home-glass .u-fil-cost { color: var(--fg-2); font: 400 12px/1.3 var(--font-mono); font-variant-caps: normal; letter-spacing: 0; text-transform: none; }
+.u-home-glass .u-fil-user,
+.u-home-glass .u-fil-job,
+.u-home-glass .u-fil-agent,
+.u-home-glass .u-fil-note { max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-nested); box-shadow: none; }
+.u-home-glass .u-fil-job,
+.u-home-glass .u-fil-agent,
+.u-home-glass .u-fil-note { width: 100%; }
+.u-home-glass .u-fil-user { width: auto; }
+.u-home-glass .u-fil-new,
+.u-home-glass .u-fil-actions .u-primary,
+.u-home-glass .u-fil-actions .u-secondary { border-radius: var(--radius-pill); font: 500 14px/1 var(--font-body); }
+.u-home-glass .u-fil-new { border: 1px solid var(--line); background: transparent; }
+.u-home-glass:has(.u-fil) .u-barre { margin-top: 16px; padding-top: 0; border-top: 1px solid var(--line); }
+.u-home-glass .u-barre-field textarea { min-height: 44px; padding-inline: 0; font-size: 16px; }
+.u-home-glass .u-barre-route { margin: 8px 0 0; padding: 0; color: var(--fg-2); font: 400 12px/1.4 var(--font-mono); }
+.u-home-glass .u-barre-route strong { color: inherit; font: inherit; }
+.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); box-shadow: none; overflow: visible; color: var(--fg); box-sizing: border-box; }
 .u-app .u-home-bleed .u-entry-film::after { content: none; }
 .u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
-.u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font-size: 15px; }
-.u-app .u-home-bleed .u-entry-film-copy span { color: var(--fg-2); font-size: 12px; }
-.u-app .u-home-bleed .u-entry-film-go { position: static; width: 36px; height: 36px; border-color: var(--line-strong); background: var(--surface); color: var(--fg); }
-.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, .7fr); gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0; }
+.u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font: 500 14px/1.2 var(--font-body); }
+.u-app .u-home-bleed .u-entry-film-copy span { color: var(--fg-2); font: 400 12px/1.3 var(--font-body); }
+.u-app .u-home-bleed .u-entry-film-go { position: static; display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: var(--fg); }
+.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, .7fr); gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .u-home-board .u-sections { display: contents; }
-.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: 0 14px 36px rgba(0, 0, 0, .32); }
-button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 12px; overflow: visible; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); }
+.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: none; }
+button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; overflow: visible; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
 button.u-section-door.u-universe-card img { position: static; flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 button.u-section-door.u-universe-card .u-section-copy { position: static; display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; background: none; }
 button.u-section-door.u-universe-card .u-section-copy strong { color: var(--fg); font-size: 16px; line-height: 1.25; }
-button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font-size: 13px; line-height: 1.3; }
-button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 2px; }
-.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; min-height: 72px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--fg); text-align: start; cursor: pointer; }
-.u-prompt-card strong { font: 600 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
-.u-prompt-card > span { color: var(--fg-2); font-size: 13px; line-height: 1.35; }
+button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font: 400 14px/1.3 var(--font-body); }
+button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; border: 1px solid var(--accent); background: var(--surface-2); box-shadow: none; }
+.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; min-height: 72px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--fg); text-align: start; cursor: pointer; }
+.u-prompt-card strong { font: 600 16px/1.25 var(--font-body); letter-spacing: 0; }
+.u-prompt-card > span { color: var(--fg-2); font: 400 14px/1.35 var(--font-body); }
 .u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
 /* The card paints every span grey. This rule wins, so Open stays a real action. */
 .u-prompt-card > .u-prompt-card-go { background: var(--fg); color: var(--bg); opacity: 1; }
-.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 14px 36px rgba(0, 0, 0, .28); }
-.u-home-tools .u-outil-card { box-shadow: 0 8px 20px rgba(0, 0, 0, .22); }
+.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+.u-home-tools .u-outil-card { box-shadow: none; border: 1px solid var(--line); }
 @media (max-width: 700px) {
   .u-home-top { align-items: flex-start; flex-direction: column; }
   .u-home-actions { width: 100%; justify-content: space-between; }
@@ -2314,7 +2313,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
   button.u-section-door.u-universe-card { min-height: 72px; align-items: flex-start; }
   button.u-section-door.u-universe-card img { width: 44px; height: 44px; }
-  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 15px; }
+  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 16px; }
 }
 @media (max-height: 700px) {
   .u-home-bleed .u-bubble-agent { display: none; }
@@ -2335,8 +2334,10 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-prompt-card { grid-column: auto; min-height: 56px; }
   .u-home-stage { min-height: 0; }
   .u-home-canvas { min-height: 0; padding: 8px; }
-  .u-home-bleed .u-barre-title { font-size: 22px; line-height: 1.1; }
-  .u-home-glass .u-barre { padding: 6px 10px; }
+  .u-home-bleed .u-barre-title { font-size: 20px; line-height: 1.15; }
+  .u-home-glass { padding: 8px; }
+  .u-home-glass .u-barre { padding: 0; }
+  .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; padding-top: 8px; }
   /* A quote on a short phone must keep the steps, the title and Start in one screen.
      The shell row repeats the doors already in the side column, so it yields. */
   .u-app:has([data-barre-home][data-threaded]) .u-shell-row { display: none; }
@@ -2357,24 +2358,47 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
   .u-home-tools { animation-delay: .08s; }
   .u-universe-card, .u-prompt-card, .u-home-tools .u-outil-card { transition: transform .22s ease, box-shadow .22s ease; }
-  .u-universe-card:hover, .u-prompt-card:hover, .u-home-tools .u-outil-card:hover { transform: translateY(-3px); box-shadow: 0 22px 48px rgba(0, 0, 0, .46); }
+  .u-universe-card:hover, .u-prompt-card:hover, .u-home-tools .u-outil-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
 }
 @media (prefers-reduced-motion: reduce) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: none; }
 }
 /* A phone quote used to land under the fixed tabs: the empty canvas kept 120 px. Once a thread
-   is open and the canvas has no take, that reserved gap yields so the agreement stays above the tabs. */
+   is open and the canvas has no take, that reserved gap yields so the agreement stays above the tabs.
+   The same 8 px rhythm keeps the composer’s credit line above the tab bar. */
 @media (max-width: 767px) {
   .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
   .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
 }
+@media (max-width: 767px) and (orientation: portrait) {
+  .u-shell-row { padding-block: 0; }
+  .u-barre-home[data-threaded] .u-home-float,
+  .u-barre-home[data-threaded] .u-home-top,
+  .u-barre-home[data-threaded] .u-fil { gap: 8px; }
+  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 4px; }
+  .u-barre-home[data-threaded] .u-home-glass { padding: 12px; }
+  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; }
+  .u-barre-home[data-threaded] .u-barre { gap: 8px; }
+  .u-barre-home[data-threaded] .u-fil-job,
+  .u-barre-home[data-threaded] .u-fil-user { padding: 8px 12px; }
+  .u-barre-home[data-threaded] .u-fil-confirm { gap: 8px; }
+  .u-barre-home[data-threaded] .u-barre-route { margin-top: 4px; }
+}
 @keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+/* An empty canvas used to reserve up to half the screen, so the cards fell below the fold. */
+.u-home-stage:has([data-home-canvas="empty"]) { min-height: 0; }
+.u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
+.u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 16px; }
+@media (min-width: 800px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 28px; }
+}
+@media (min-width: 1024px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 24px; }
+}
+
 /* Anime keeps the studio's shapes. These rules only recolour marks that are painted white or yellow,
-   keep every step at 44 px, and sit a take on flat paper instead of the dark checker.
-   The quote sits on the same negative margin as Cinema. The ink border is dark enough to cut it,
-   so the glass keeps a little padding under the line. Cinema's glass is untouched. */
-.u-app[data-universe="anime"] .u-home-glass { padding-bottom: 8px; }
+   keep every step at 44 px, and sit a take on flat paper instead of the dark checker. */
 .u-app[data-universe="anime"] .brand-mark { filter: brightness(0); }
 .u-app[data-universe="anime"] .u-connect-chip img { filter: brightness(0); }
 .u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { background: var(--accent); color: var(--on-accent); }

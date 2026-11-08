@@ -43,7 +43,12 @@ describe("two skins, one studio", () => {
     assert.doesNotMatch(css, /background-image:\s*url\(/);
     assert.doesNotMatch(home, /2px 2px 0/);
     assert.match(home, /\.u-prompt-card > \.u-prompt-card-go \{[^}]*opacity: 1/);
-    assert.match(home, /\.u-app\[data-universe="anime"\] \.u-home-glass \{[^}]*padding-bottom: 8px/);
+    assert.match(css, /--radius-panel: 20px/);
+    assert.match(css, /--radius-card: 14px/);
+    assert.match(css, /--radius-nested: 10px/);
+    assert.match(home, /\.u-home-glass \{[^}]*padding: 16px/);
+    assert.match(home, /button\.u-section-door\.u-universe-card\[aria-pressed="true"\] \{[^}]*border: 1px solid var\(--accent\)/);
+    assert.doesNotMatch(home, /\.u-app\[data-universe="anime"\] \.u-home-glass \{[^}]*padding-bottom: 8px/);
     assert.match(home, /\.u-chain\.u-steps \.u-step \{[^}]*min-height: 44px/);
   });
 

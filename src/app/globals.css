@@ -30,9 +30,13 @@
   --danger: #ff8577;
   --hover: rgba(255, 255, 255, .05);
   --selected: rgba(255, 255, 255, .08);
-  --radius-card: 12px;
+  --radius-pill: 999px;
+  --radius-panel: 20px;
+  --radius-card: 14px;
+  --radius-nested: 10px;
   --radius-control: 10px;
   --radius-thumb: 8px;
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, .16);
   --ease: cubic-bezier(.2, .8, .2, 1);
   /* Legacy names, kept so older selectors read the new palette. */
   --panel: var(--surface-2);

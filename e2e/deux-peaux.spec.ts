@@ -59,7 +59,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       expect(skin.openBg).toBe("rgb(196, 55, 55)");
     }
     const quotePad = await page.locator(".u-home-glass").evaluate(node => getComputedStyle(node).paddingBottom);
-    expect(quotePad).toBe(universe === "anime" ? "8px" : "0px");
+    expect(quotePad).toBe("16px");
     expect(skin.canvas).toBe("none");
     expect(skin.openOpacity).toBe("1");
     expect(skin.overflow).toBeLessThanOrEqual(1);
@@ -120,6 +120,44 @@ function studioShape() {
   };
 }
 
+/** Shared geometry: one inset, one selected border, credits on the composer edge. */
+function homeGeometry() {
+  const rect = (selector: string) => document.querySelector(selector)?.getBoundingClientRect() ?? null;
+  const glass = rect(".u-home-glass");
+  const field = rect(".u-barre-field textarea");
+  const route = rect(".u-barre-route");
+  const title = rect("#u-title");
+  const chain = document.querySelector(".u-chain.u-steps");
+  const board = rect(".u-home-board");
+  const pressed = document.querySelector("button.u-section-door.u-universe-card[aria-pressed='true']");
+  const card = pressed ? getComputedStyle(pressed) : null;
+  const step = rect(".u-chain.u-steps .u-step");
+  const connect = document.querySelector(".u-connect-chip .u-secondary");
+  const app = document.querySelector(".u-app");
+  const probe = document.createElement("span");
+  probe.style.color = "var(--accent)";
+  app?.append(probe);
+  const accent = getComputedStyle(probe).color;
+  probe.remove();
+  const chainBox = chain?.getBoundingClientRect();
+  const inset = (node: DOMRect | null) => {
+    if (!node || !glass) return true;
+    return Math.round(node.left) >= Math.round(glass.left) + 12 && Math.round(node.right) <= Math.round(glass.right) - 12;
+  };
+  return {
+    pad: glass ? getComputedStyle(document.querySelector(".u-home-glass")!).paddingTop : "",
+    routeDelta: field && route ? Math.round(route.left - field.left) : 0,
+    edge: title && glass && board ? Math.round(Math.max(title.left, glass.left, board.left) - Math.min(title.left, glass.left, board.left)) : 99,
+    chainDelta: title && chain && chainBox ? Math.round(chainBox.left + parseFloat(getComputedStyle(chain).paddingLeft) - title.left) : 99,
+    outline: card?.outlineStyle ?? "",
+    border: card?.borderTopWidth ?? "",
+    accentBorder: card ? card.borderTopColor === accent : false,
+    stepH: step?.height ?? 0,
+    connectBorder: connect ? getComputedStyle(connect).borderTopWidth : "",
+    nested: inset(rect(".u-fil-head")) && inset(rect(".u-fil-job")) && inset(rect(".u-fil-user")) && inset(rect(".u-fil-new")),
+  };
+}
+
 async function settled(page: Page) {
   await page.waitForLoadState("load");
   await page.waitForFunction(() => {
@@ -146,6 +184,16 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       await expect(page.locator(`[data-universe-pick=${universe}]`)).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator("[data-entry-link]")).toHaveCount(1);
       shapes.push(await page.evaluate(studioShape));
+      const geometry = await page.evaluate(homeGeometry);
+      expect(geometry.pad, universe).toBe("16px");
+      expect(geometry.routeDelta, universe).toBe(0);
+      expect(geometry.edge, universe).toBeLessThanOrEqual(1);
+      expect(Math.abs(geometry.chainDelta), universe).toBeLessThanOrEqual(1);
+      expect(geometry.outline, universe).toBe("none");
+      expect(geometry.border, universe).toBe("1px");
+      expect(geometry.accentBorder, universe).toBe(true);
+      expect(geometry.stepH, universe).toBeGreaterThanOrEqual(44);
+      expect(geometry.connectBorder, universe).toBe("0px");
     }
     expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
   }
@@ -165,6 +213,10 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       await page.locator("[data-barre-send]").click();
       await expect(page.locator("[data-fil-confirm]")).toBeVisible();
       shapes.push(await page.evaluate(studioShape));
+      const geometry = await page.evaluate(homeGeometry);
+      expect(geometry.routeDelta, universe).toBe(0);
+      expect(geometry.nested, universe).toBe(true);
+      expect(geometry.outline, universe).toBe("none");
     }
     expect(shapes[1], `quote ${size.width}×${size.height}`).toEqual(shapes[0]);
   }
