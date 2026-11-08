@@ -27,10 +27,13 @@ export function shellAlias(section: string, step: string | null, search: LegacyS
     if (Array.isArray(value)) for (const item of value) params.append(key, item);
     else if (value !== undefined) params.append(key, value);
   }
+  if (step === "prompts") {
+    params.set("u", section);
+    return `/glossary?${params.toString()}`;
+  }
   params.set("u", section);
   const hashStep = step && isStep(step) ? STEP_HASH[step] : "personnage";
   params.set("step", tool ? "outils" : hashStep);
-  if (step === "prompts") params.set("promptotheque", "1");
   if (step === "bible") params.set("bible", "1");
   const hash = tool ? `#outils/${tool}` : `#${hashStep}`;
   return `/studio?${params.toString()}${hash}`;

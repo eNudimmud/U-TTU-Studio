@@ -10,6 +10,8 @@ import {
 } from "@/lib/sections/styles";
 import type { Section } from "@/lib/sections/registry";
 import { assetPath } from "@/lib/site";
+import { useI18n } from "@/components/i18n/provider";
+
 function RecipeDialog({
   title,
   close,
@@ -39,6 +41,7 @@ function RecipeDialog({
     </dialog>
   );
 }
+
 export default function PromptLibrary({
   section,
   onUse,
@@ -48,6 +51,7 @@ export default function PromptLibrary({
   onUse: (style: StyleRecipe, use: PromptUse, prompt: string) => void;
   onSave: (text: string) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState(""),
     [family, setFamily] = useState("Toutes"),
     [limit, setLimit] = useState(12);
@@ -66,6 +70,11 @@ export default function PromptLibrary({
     setLimit(12);
     setBaseScene(false);
   }, [section]);
+  const label = (kind: PromptUse) =>
+    kind === "motion" ? t("shell.promptMotion")
+    : kind === "cast" ? t("nav.character")
+    : kind === "set" ? t("nav.scene")
+    : t("nav.take");
   const families = useMemo(
     () => [
       "Toutes",
@@ -79,14 +88,15 @@ export default function PromptLibrary({
   const prompt = selected
     ? buildStylePrompt(selected, use, subject, setting)
     : "";
+  const universe = t(section === "anime" ? "shell.anime" : "shell.cinema");
   return (
-    <section className="ps-library" aria-label="Promptothèque artistique">
+    <section className="ps-library" aria-label={t("shell.promptotheque")}>
       <div className="ps-library-search">
         <label>
-          Rechercher un style, un artiste, une matière
+          {t("shell.promptSearch")}
           <input
             type="search"
-            placeholder="Gekiga, VHS, Gondry, papier, Arcane…"
+            placeholder={t("shell.promptSearchPh")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -95,7 +105,7 @@ export default function PromptLibrary({
           />
         </label>
         <label>
-          Famille
+          {t("shell.promptFamily")}
           <select
             value={family}
             onChange={(e) => {
@@ -104,17 +114,16 @@ export default function PromptLibrary({
             }}
           >
             {families.map((f) => (
-              <option key={f}>{f}</option>
+              <option key={f} value={f}>{f === "Toutes" ? t("shell.promptAll") : f}</option>
             ))}
           </select>
         </label>
       </div>
       <div className="ps-section-title">
         <h2>
-          {results.length} direction{results.length === 1 ? "" : "s"} artistique
-          {results.length === 1 ? "" : "s"}
+          {t(results.length === 1 ? "shell.promptCountOne" : "shell.promptCount", { n: String(results.length) })}
         </h2>
-        <span>Personnage · décor · plan · mouvement</span>
+        <span>{(Object.keys(PROMPT_USES) as PromptUse[]).map(label).join(" · ")}</span>
       </div>
       <div className="ps-style-grid">
         {results.slice(0, limit).map((style, index) => (
@@ -135,9 +144,9 @@ export default function PromptLibrary({
               <small>{String(index + 1).padStart(2, "0")}</small>
             </div>
             <h3>{style.title}</h3>
-            <p>{style.references[0]}</p>
+            <p>{style.family}</p>
             <div className="ps-style-bottom">
-              <span>Explorer la recette</span>
+              <span>{t("shell.promptExplore")}</span>
               <span>→</span>
             </div>
           </button>
@@ -145,13 +154,12 @@ export default function PromptLibrary({
       </div>
       {!results.length && (
         <p className="ps-note">
-          Aucune fiche pour cette recherche dans {section.toUpperCase()}. Essaie
-          un autre mot ou change d’univers.
+          {t("shell.promptEmpty", { section: universe })}
         </p>
       )}
       {results.length > limit && (
         <button className="ps-more" onClick={() => setLimit((n) => n + 12)}>
-          Afficher les {Math.min(12, results.length - limit)} suivantes
+          {t("shell.promptMore", { n: String(Math.min(12, results.length - limit)) })}
         </button>
       )}
       {selected && (
@@ -159,19 +167,19 @@ export default function PromptLibrary({
           <div className="ps-dialog-head">
             <div>
               <p className="ps-eyebrow">
-                {selected.family.toUpperCase()} · {section.toUpperCase()}
+                {selected.family.toUpperCase()} · {universe}
               </p>
               <h2>{selected.title}</h2>
             </div>
             <button
-              aria-label="Fermer la recette"
+              aria-label={t("shell.promptCloseRecipe")}
               onClick={() => setSelected(null)}
             >
               ×
             </button>
           </div>
           <p className="ps-recipe-refs">
-            Repères :{" "}
+            {t("shell.promptRefs")}:{" "}
             {[
               ...new Map(
                 selected.references.map((r) => [r.toLocaleLowerCase(), r]),
@@ -180,7 +188,7 @@ export default function PromptLibrary({
           </p>
           <figure className="ps-shot-compare">
             <img src={assetPath(baseScene ? "/promptotheque/web/_base.webp" : `/promptotheque/web/${selected.id}.webp`)} alt="" width={1280} height={720} />
-            <button type="button" aria-pressed={baseScene} onClick={() => setBaseScene(value => !value)}>Comparer avec la scène de base</button>
+            <button type="button" aria-pressed={baseScene} onClick={() => setBaseScene(value => !value)}>{t("shell.promptCompare")}</button>
           </figure>
           <div className="ps-recipe-uses">
             {(Object.keys(PROMPT_USES) as PromptUse[]).map((u) => (
@@ -189,13 +197,13 @@ export default function PromptLibrary({
                 onClick={() => setUse(u)}
                 aria-pressed={use === u}
               >
-                {PROMPT_USES[u]}
+                {label(u)}
               </button>
             ))}
           </div>
           {use !== "set" && use !== "motion" && (
             <label>
-              Sujet à mettre en scène · en anglais
+              {t("shell.promptSubject")}
               <input
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
@@ -204,7 +212,7 @@ export default function PromptLibrary({
           )}
           {(use === "set" || use === "shoot") && (
             <label>
-              Lieu de ton projet · en anglais
+              {t("shell.promptPlace")}
               <input
                 value={setting}
                 onChange={(e) => setSetting(e.target.value)}
@@ -212,7 +220,7 @@ export default function PromptLibrary({
             </label>
           )}
           <label>
-            Prompt prêt à utiliser · anglais
+            {t("shell.promptReady")}
             <textarea readOnly rows={10} value={prompt} />
           </label>
           <div className="ps-actions">
@@ -220,49 +228,37 @@ export default function PromptLibrary({
               onClick={() =>
                 void navigator.clipboard
                   .writeText(prompt)
-                  .then(() => setMessage("Prompt copié."))
+                  .then(() => setMessage(t("shell.promptCopied")))
                   .catch(() =>
-                    setMessage("Sélectionne le texte pour le copier."),
+                    setMessage(t("shell.promptCopyFail")),
                   )
               }
             >
-              Copier le prompt
+              {t("shell.promptCopy")}
             </button>
             <button
               onClick={() =>
                 void onSave(`${selected.title}\n\n${prompt}`)
                   .then(() =>
-                    setMessage(
-                      "Direction artistique ajoutée à la bible du projet.",
-                    ),
+                    setMessage(t("shell.promptBibleDone")),
                   )
                   .catch((e) => setMessage(e.message))
               }
             >
-              Ajouter à la bible
+              {t("shell.promptBible")}
             </button>
             <button
               className="ps-primary"
               onClick={() => onUse(selected, use, prompt)}
             >
-              Utiliser dans{" "}
-              {use === "motion"
-                ? "Shoot"
-                : use === "cast"
-                  ? "Cast"
-                  : use === "set"
-                    ? "Set"
-                    : "Shoot"}{" "}
-              →
+              {t("shell.promptUseIn", { step: label(use) })}
             </button>
           </div>
           {message && <p role="status">{message}</p>}
         </RecipeDialog>
       )}
       <p className="ps-editor-note">
-        Recettes originales inspirées de ces repères artistiques. Adapte le
-        sujet et les références au projet ; chaque modèle interprète le prompt à
-        sa manière.
+        {t("shell.promptNote")}
       </p>
     </section>
   );

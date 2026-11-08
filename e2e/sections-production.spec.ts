@@ -68,8 +68,43 @@ test("la coquille montre le sélecteur, le fil et la Promptothèque, sans Film d
   await expect(page.locator("[data-universe-pick=anime]")).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/studio/cinema/prompts");
-  await expect(page.getByRole("dialog", { name: "Promptothèque" })).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "Promptothèque" }).getByRole("searchbox")).toBeVisible();
+  await expect(page).toHaveURL(/\/glossary\?u=cinema$/);
+  const glossary = page.locator("[data-glossary]");
+  await expect(glossary).toBeVisible();
+  await expect(glossary.getByRole("searchbox")).toBeVisible();
+  await expect(glossary.locator("[data-glossary-family]")).toBeVisible();
+  await expect(glossary.locator("[data-universe-pick=cinema]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+  await expect(page.locator("[data-barre-input]")).toHaveCount(0);
+});
+
+test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/studio#finaliser");
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "finaliser");
+  await expect(page.locator("[data-promptotheque]")).toBeVisible();
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+
+  await page.goto("/studio");
+  await expect(page.locator("[data-barre-input]")).toBeEditable();
+  const before = await page.locator("[data-barre-input]").inputValue();
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+  await page.locator("[data-prompt-card]").click();
+  await expect(page).toHaveURL(/\/glossary\?u=cinema/);
+  await expect(page.locator("[data-barre-input]")).toHaveCount(0);
+  const copy = page.locator("[data-glossary-copy]").first();
+  const box = await copy.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await copy.click();
+  await expect(page.locator("[data-glossary-status]")).toContainText(/copié|copied/i);
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.length).toBeGreaterThan(80);
+  await page.goto("/studio");
+  await expect(page.locator("[data-barre-input]")).toHaveValue(before);
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+  await expect(page.locator("[data-home-canvas=empty]")).toHaveCount(1);
+  await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
 });
 
 test("la coquille tient aux quatre tailles", async ({ page }) => {
@@ -79,7 +114,7 @@ test("la coquille tient aux quatre tailles", async ({ page }) => {
     await expect(page.locator("[data-promptotheque]")).toBeVisible();
     await expect(page.locator("[data-universe-pick=cinema]")).toBeVisible();
     const probe = await page.evaluate(() => {
-      const controls = [...document.querySelectorAll<HTMLElement>("[data-shell-row] button, [data-film-nav-to], [data-tabs] a")]
+      const controls = [...document.querySelectorAll<HTMLElement>("[data-shell-row] button, [data-shell-row] a, [data-film-nav-to], [data-tabs] a")]
         .filter(el => el.getClientRects().length > 0);
       return {
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,

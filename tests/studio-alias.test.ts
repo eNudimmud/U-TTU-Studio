@@ -15,7 +15,7 @@ test("cinema and anime routes land on the shell step and keep the project", () =
 });
 
 test("prompts open the library, a qualified tool opens #outils, and the link context stays", () => {
-  assert.equal(shellAlias("cinema", "prompts", { source: "shared" }), "/studio?source=shared&u=cinema&step=personnage&promptotheque=1#personnage");
+  assert.equal(shellAlias("cinema", "prompts", { source: "shared" }), "/glossary?source=shared&u=cinema");
   assert.equal(shellAlias("anime", "bible", { source: "shared" }), "/studio?source=shared&u=anime&step=personnage&bible=1#personnage");
   assert.equal(
     shellAlias("cinema", "cast", { project: "atelier" }, "ret-detourer"),
