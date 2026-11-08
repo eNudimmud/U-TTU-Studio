@@ -2110,6 +2110,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-step-proj .u-proj-toggle { min-height: 44px; min-width: 44px; max-width: 160px; }
 .u-top-guide { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; color: var(--fg-2); text-decoration: none; white-space: nowrap; }
 .u-uttu-face { gap: 8px; padding: 0 12px 0 4px; border-radius: 999px; }
+.u-guide-link { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 0; background: none; color: var(--fg-2); font: 500 14px/1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .u-uttu-face img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 52% 30%; }
 .u-finish { display: grid; gap: 16px; max-width: 880px; margin: 0 auto; padding: 8px 0 32px; }
 .u-finish-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -2137,6 +2138,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-top .u-uttu { min-width: 44px; min-height: 44px; }
   .u-tabs { display: none; }
   .u-app .u-chain.u-steps { position: sticky; top: 0; height: 48px; border-top: 0; padding-right: 52px; }
+  .u-app[data-studio="outils"] .u-chain.u-steps { padding-right: 124px; }
   .u-step-mini { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
   .u-step-mini .brand-mark { width: 26px; height: auto; }
   .u-step-proj, .u-step i, .u-step-arrow, .u-step-look-label { display: none; }
@@ -2333,6 +2335,21 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-home-canvas { min-height: 0; padding: 8px; }
   .u-home-bleed .u-barre-title { font-size: 22px; line-height: 1.1; }
   .u-home-glass .u-barre { padding: 6px 10px; }
+  /* A quote on a short phone must keep the steps, the title and Start in one screen.
+     The shell row repeats the doors already in the side column, so it yields. */
+  .u-app:has([data-barre-home][data-threaded]) .u-shell-row { display: none; }
+  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 4px; }
+  .u-barre-home[data-threaded] .u-home-bleed { gap: 4px; }
+  .u-barre-home[data-threaded] .u-home-float { gap: 4px; }
+  .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
+  .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { display: none; }
+  .u-barre-home[data-threaded] .u-home-glass { margin-bottom: 0; }
+  .u-barre-home[data-threaded] .u-fil,
+  .u-barre-home[data-threaded] .u-fil-list,
+  .u-barre-home[data-threaded] .u-fil-confirm { gap: 4px; }
+  .u-barre-home[data-threaded] .u-fil-job,
+  .u-barre-home[data-threaded] .u-fil-user { padding: 6px 10px; gap: 4px; }
+  .u-barre-home[data-threaded] .u-home-bleed .u-barre-title { font-size: 20px; line-height: 1.15; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
@@ -2343,9 +2360,8 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
 @media (prefers-reduced-motion: reduce) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: none; }
 }
-/* A phone quote used to land under the fixed tabs: the guide shares the shell row, so that row
-   wraps, and the empty canvas kept its 120px. Once a thread is open and the canvas has no take,
-   that reserved gap yields so the agreement stays above the tabs. */
+/* A phone quote used to land under the fixed tabs: the empty canvas kept 120 px. Once a thread
+   is open and the canvas has no take, that reserved gap yields so the agreement stays above the tabs. */
 @media (max-width: 767px) {
   .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
   .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
