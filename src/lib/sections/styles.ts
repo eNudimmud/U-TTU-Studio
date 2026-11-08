@@ -749,7 +749,7 @@ export const PROMPT_USES: Record<PromptUse, string> = {
 };
 /** Copy, display and export text. Style only: the illustration scene stays out. */
 export const STYLE_PRESERVE =
-  "Preserve the existing subjects, identities, setting, action, objects, camera, framing and composition. Do not add people, props, places, actions, story events or a different camera. Apply only this palette, color grade, lighting treatment, medium, line, texture, grain, contrast and rendering. Do not change the scene's time of day, weather, or the direction of its light.";
+  "Preserve the existing subjects, identities, setting, action and objects. Do not add or remove people, props, places or story events. Apply this palette, color grade, light treatment, medium, line, texture, grain, contrast and rendering. Lighting or framing may shift only where the style requires it.";
 
 export function styleInstruction(style: StyleRecipe): string {
   return `${style.treatment.trim()}\n\nPalette: ${style.palette}.\n\n${STYLE_PRESERVE}\n\nAvoid: ${style.avoid}. No captions, logos or watermark.`;

@@ -119,7 +119,7 @@ test("every copyable prompt is style only and covers the whole catalogue", () =>
     assert.ok(!copy.includes(style.setting), `${style.id} setting`);
     assert.ok(!copy.includes(style.movement), `${style.id} movement`);
     for (const bit of bannedScene) assert.ok(!copy.includes(bit), `${style.id} ${bit}`);
-    assert.match(copy, /Preserve the existing subjects, identities, setting, action, objects, camera, framing and composition/);
+    assert.match(copy, /Preserve the existing subjects, identities, setting, action and objects/);
     assert.ok(copy.includes(`Palette: ${style.palette}.`), style.id);
     assert.ok(copy.includes(`Avoid: ${style.avoid}.`), style.id);
     assert.doesNotMatch(copy, /in the style of/i, style.id);
