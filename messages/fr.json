@@ -3345,6 +3345,8 @@
     "promptCopied": "Prompt copié.",
     "promptCopyFail": "Sélectionne le texte pour le copier.",
     "promptCopy": "Copier le prompt",
+    "glossaryCopy": "Copier",
+    "glossaryBack": "Retour au studio",
     "promptBible": "Ajouter à la bible",
     "promptBibleDone": "Direction artistique ajoutée à la bible du projet.",
     "promptUseIn": "Utiliser dans {step}",

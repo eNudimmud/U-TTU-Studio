@@ -88,10 +88,10 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
   }, [ready, loadedFor, scope, mode, text, settings, refs, photos, audio, t]);
   useEffect(() => {
     const fill = (e: Event) => {
-      const d = (e as CustomEvent<{ mode: BarreMode; text: string; refs?: string[]; resolved?: BarreRef[]; focus?: boolean }>).detail; if (!d) return;
+      const d = (e as CustomEvent<{ mode: BarreMode; text: string; refs?: string[]; resolved?: BarreRef[] }>).detail; if (!d) return;
       if (d.mode === 'agent') { writeHandoff(sessionStorage, AGENT_HANDOFF_KEY, d.text); toggleAssistant(true); requestAnimationFrame(() => window.dispatchEvent(new Event(AGENT_HANDOFF_EVENT))); return; }
       setMode(d.mode); setText(d.text); setPhotos([]); setRefs((d.resolved ?? all.filter(r => d.refs?.includes(r.id))).slice(0, CREATION_REFERENCES_MAX));
-      if (d.focus !== false) requestAnimationFrame(() => document.getElementById(inputId)?.focus());
+      requestAnimationFrame(() => document.getElementById(inputId)?.focus());
     }; window.addEventListener('u-ttu-barre-fill', fill); return () => window.removeEventListener('u-ttu-barre-fill', fill);
   }, [all, inputId]);
   useEffect(() => {

@@ -19,7 +19,7 @@ import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { SectionSwitch } from "./section-switch";
-import { PromptothequePanel, setPromptOpen, usePromptOpen } from "./promptotheque-panel";
+import { useUniverse } from "./universe";
 
 
 const noSubscribe = () => () => {};
@@ -112,6 +112,7 @@ export function StudioHome() {
 /** The home: title, the creation bar and its thread, then the film door and every ready tool. */
 export function BarreHome({ tous = false, family = null, early = false }: { tous?: boolean; family?: string | null; early?: boolean } = {}) {
   const { t } = useI18n();
+  const { active } = useUniverse();
   const { connected, setSheet, media } = useStudio();
   // F14 · The home is in the server HTML, where no saved link is known: the server and the hydrating
   // client both show « Relier mon compte », then the client's answer. A linked visitor never sees it
@@ -119,7 +120,6 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const askLink = hydrated ? !connected : true;
   const runner = useFil();
-  const promptOpen = usePromptOpen();
   const threaded = runner.fil.messages.length > 0;
   const work = lastTake(runner.fil.messages, media);
   useEffect(() => {
@@ -165,13 +165,12 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
       </div>
       <div className="u-home-board">
         <SectionSwitch />
-        <button type="button" className="u-prompt-card" data-prompt-card="" aria-expanded={promptOpen} onClick={() => setPromptOpen(!promptOpen)}>
+        <a className="u-prompt-card" data-prompt-card="" href={assetPath(`/glossary?u=${active}`)}>
           <strong>{t("shell.promptotheque")}</strong>
           <span>{t("shell.promptLead")}</span>
-          <span className="u-prompt-card-go">{promptOpen ? t("shell.closePrompt") : t("shell.openGlossary")}</span>
-        </button>
+          <span className="u-prompt-card-go">{t("shell.openGlossary")}</span>
+        </a>
       </div>
-      <PromptothequePanel step={null} />
     </div>
     <div className="u-home-tools">
       <CreationTools />

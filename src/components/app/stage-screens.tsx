@@ -3,7 +3,7 @@
 import { useAgentDraft } from "./use-agent-draft";
 import { OutilsStrip } from "./outils-hub";
 import { ConnectLink } from "./connect-link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { EXEMPLES_CAST, EXEMPLES_DECOR, exampleText, type ExempleItem } from "@/lib/creation/exemples";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { creationAllowed, spendAllowed } from "@/lib/creation/quotes";
@@ -187,16 +187,6 @@ export function CastStage({ onDecor }: { onDecor(): void }) {
     const texte = gesteParId("cast-texte");
     if (!touched && refs.length === 0 && text.trim() && texte && gesteOuvert(texte) && gesteVisible(texte, prefs)) setGesteIdState("cast-texte");
   }
-  const describeRef = useRef(describe);
-  describeRef.current = describe;
-  useEffect(() => {
-    const fill = (event: Event) => {
-      const detail = (event as CustomEvent<{ use?: string; text?: string }>).detail;
-      if (detail?.use === "cast" && typeof detail.text === "string") describeRef.current(detail.text);
-    };
-    window.addEventListener("u-ttu-stage-fill", fill);
-    return () => window.removeEventListener("u-ttu-stage-fill", fill);
-  }, []);
   const [name, setName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [refs, setRefs] = useState<LocalRef[]>([]);
@@ -355,16 +345,6 @@ export function DecorStage({ onPrise }: { onPrise(): void }) {
     setPrompt(text);
     if (!touched && refs.length === 0 && text.trim() && texteRow()) setGesteIdState("decor-texte");
   }
-  const describeRef = useRef(describe);
-  describeRef.current = describe;
-  useEffect(() => {
-    const fill = (event: Event) => {
-      const detail = (event as CustomEvent<{ use?: string; text?: string }>).detail;
-      if (detail?.use === "set" && typeof detail.text === "string") describeRef.current(detail.text);
-    };
-    window.addEventListener("u-ttu-stage-fill", fill);
-    return () => window.removeEventListener("u-ttu-stage-fill", fill);
-  }, []);
   /** One tap on a suggestion fills the décor and opens the single confirmation when it can be paid. */
   function suggest(text: string) {
     const texte = refs.length === 0 ? texteRow() : null;

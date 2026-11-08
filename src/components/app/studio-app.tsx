@@ -22,7 +22,6 @@ import { TopBar } from "./top-bar";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { FilmPlans } from "./film/film-plans";
 import { LienAbonnement } from "./lien-abonnement";
-import { PromptothequePanel } from "./promptotheque-panel";
 
 type Stage = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils";
 
@@ -178,8 +177,6 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}
       {!ready && section === "outils" && !outil && <StudioSplash early />}
       {ready && section === "outils" && !outil && <StoryboardEntry />}
-      {/* The tools home renders its own library, under the cards. Finish never receives one. */}
-      {section !== "outils" && section !== "finaliser" && <PromptothequePanel step={section} />}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
     {notice && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}

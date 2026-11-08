@@ -46,23 +46,17 @@ export default function PromptLibrary({
   section,
   onUse,
   onSave,
-  onPick,
-  useFor,
 }: {
   section: Section;
   onUse: (style: StyleRecipe, use: PromptUse, prompt: string) => void;
   onSave: (text: string) => Promise<void>;
-  /** Choosing a card writes that step's text into the field. The recipe stays open. */
-  onPick?: (style: StyleRecipe, use: PromptUse, prompt: string) => void;
-  /** The step the screen is on. The four texts stay available inside the recipe. */
-  useFor?: PromptUse;
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState(""),
     [family, setFamily] = useState("Toutes"),
     [limit, setLimit] = useState(12);
   const [selected, setSelected] = useState<StyleRecipe | null>(null),
-    [use, setUse] = useState<PromptUse>(useFor ?? "shoot");
+    [use, setUse] = useState<PromptUse>("shoot");
   const [setting, setSetting] = useState("");
   const [subject, setSubject] = useState(
     "a courier wearing a patched work jacket, carrying a sealed metal case",
@@ -76,9 +70,6 @@ export default function PromptLibrary({
     setLimit(12);
     setBaseScene(false);
   }, [section]);
-  useEffect(() => {
-    if (useFor) setUse(useFor);
-  }, [useFor]);
   const label = (kind: PromptUse) =>
     kind === "motion" ? t("shell.promptMotion")
     : kind === "cast" ? t("nav.character")
@@ -144,7 +135,6 @@ export default function PromptLibrary({
               setSetting(style.setting);
               setMessage("");
               setBaseScene(false);
-              onPick?.(style, use, buildStylePrompt(style, use, subject, style.setting));
             }}
             aria-pressed={selected?.id === style.id}
           >
@@ -154,7 +144,7 @@ export default function PromptLibrary({
               <small>{String(index + 1).padStart(2, "0")}</small>
             </div>
             <h3>{style.title}</h3>
-            <p>{style.references[0]}</p>
+            <p>{style.family}</p>
             <div className="ps-style-bottom">
               <span>{t("shell.promptExplore")}</span>
               <span>→</span>

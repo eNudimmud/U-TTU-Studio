@@ -1,21 +1,18 @@
 "use client";
 
 import { useI18n } from "@/components/i18n/provider";
-import { setPromptOpen, usePromptOpen } from "./promptotheque-panel";
-import { UniverseSwitch, UniverseSync } from "./universe";
+import { assetPath } from "@/lib/site";
+import { UniverseSwitch, UniverseSync, useUniverse } from "./universe";
 
-/** Universe and the prompt library, on the shell, under the five steps. Finish does not receive the library. */
-export function ShellRow({ step = null }: { step?: string | null }) {
+/** Universe, then the door into the prompt library. The library is its own page on every step. */
+export function ShellRow() {
   const { t } = useI18n();
-  const open = usePromptOpen();
-  const finish = step === "finaliser";
+  const { active } = useUniverse();
   return <>
     <UniverseSync />
     <div className="u-shell-row" data-shell-row="">
       <UniverseSwitch />
-      {!finish && <button type="button" className="u-shell-btn" data-promptotheque="" aria-expanded={open} onClick={() => setPromptOpen(!open)}>
-        {t("shell.promptotheque")}
-      </button>}
+      <a className="u-shell-btn" data-promptotheque="" href={assetPath(`/glossary?u=${active}`)}>{t("shell.promptotheque")}</a>
     </div>
   </>;
 }

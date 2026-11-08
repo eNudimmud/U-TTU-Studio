@@ -80,6 +80,13 @@ test("each recipe supplies distinct stage prompts, not artist-name commands", ()
     assert.match(prompts[3], /Preserve the source image/);
   }
 });
+test("titles and families are English labels", () => {
+  const french = /[éèêëàâäùûüôöîïçœæ]/i;
+  for (const style of STYLE_RECIPES) {
+    assert.doesNotMatch(style.title, french, style.id);
+    assert.doesNotMatch(style.family, french, `${style.id} ${style.family}`);
+  }
+});
 test("accent-insensitive search and section boundaries work", () => {
   assert.equal(searchStyles("anime", "gekiga")[0].id, "gekiga");
   assert.equal(searchStyles("anime", "Yūji Horii")[0].id, "horii-storybook");

@@ -68,35 +68,43 @@ test("la coquille montre le sélecteur, le fil et la Promptothèque, sans Film d
   await expect(page.locator("[data-universe-pick=anime]")).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/studio/cinema/prompts");
-  const library = page.locator("[data-prompt-panel]");
-  await expect(library).toBeVisible();
-  await expect(library.getByRole("searchbox")).toBeVisible();
-  await expect(library).toHaveAttribute("aria-label", "Promptothèque");
-  await expect(page.locator(".u-prompt-scrim")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/glossary\?u=cinema$/);
+  const glossary = page.locator("[data-glossary]");
+  await expect(glossary).toBeVisible();
+  await expect(glossary.getByRole("searchbox")).toBeVisible();
+  await expect(glossary.locator("[data-glossary-family]")).toBeVisible();
+  await expect(glossary.locator("[data-universe-pick=cinema]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+  await expect(page.locator("[data-barre-input]")).toHaveCount(0);
 });
 
-test("choisir une direction remplit le champ, et Finaliser n’a pas la Promptothèque", async ({ page }) => {
-  await page.goto("/studio?promptotheque=1");
-  const library = page.locator("[data-prompt-panel]");
-  await expect(library).toBeVisible();
-  await expect(page.locator("[data-barre-input]")).toBeEditable();
-  const step = library.locator("[data-prompt-step=cast]");
-  await expect(step).toHaveAttribute("aria-pressed", "true");
-  const box = await step.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-  await library.locator(".ps-style-card").first().click();
-  await expect(page.locator("[data-barre-input]")).toHaveValue(/Character study/);
-  await page.locator("dialog.ps-recipe .ps-primary").click();
-  await expect(library).toHaveCount(0);
-  await expect(page.locator("[data-barre-input]")).toHaveValue(/Character study/);
-  await expect(page.locator("[data-home-canvas=empty]")).toHaveCount(1);
-  await expect(page.locator("[data-home-work]")).toHaveCount(0);
-  await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
-
-  await page.goto("/studio?promptotheque=1#finaliser");
+test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/studio#finaliser");
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "finaliser");
-  await expect(page.locator("[data-promptotheque]")).toHaveCount(0);
+  await expect(page.locator("[data-promptotheque]")).toBeVisible();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+
+  await page.goto("/studio");
+  await expect(page.locator("[data-barre-input]")).toBeEditable();
+  const before = await page.locator("[data-barre-input]").inputValue();
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+  await page.locator("[data-prompt-card]").click();
+  await expect(page).toHaveURL(/\/glossary\?u=cinema/);
+  await expect(page.locator("[data-barre-input]")).toHaveCount(0);
+  const copy = page.locator("[data-glossary-copy]").first();
+  const box = await copy.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await copy.click();
+  await expect(page.locator("[data-glossary-status]")).toContainText(/copié|copied/i);
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.length).toBeGreaterThan(80);
+  await page.goto("/studio");
+  await expect(page.locator("[data-barre-input]")).toHaveValue(before);
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
+  await expect(page.locator("[data-home-canvas=empty]")).toHaveCount(1);
+  await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
 });
 
 test("la coquille tient aux quatre tailles", async ({ page }) => {
@@ -106,7 +114,7 @@ test("la coquille tient aux quatre tailles", async ({ page }) => {
     await expect(page.locator("[data-promptotheque]")).toBeVisible();
     await expect(page.locator("[data-universe-pick=cinema]")).toBeVisible();
     const probe = await page.evaluate(() => {
-      const controls = [...document.querySelectorAll<HTMLElement>("[data-shell-row] button, [data-film-nav-to], [data-tabs] a")]
+      const controls = [...document.querySelectorAll<HTMLElement>("[data-shell-row] button, [data-shell-row] a, [data-film-nav-to], [data-tabs] a")]
         .filter(el => el.getClientRects().length > 0);
       return {
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
