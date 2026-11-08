@@ -22,7 +22,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       const ground = getComputedStyle(el, "::before");
       const canvas = document.querySelector(".u-home-canvas");
       const canvasStyle = canvas ? getComputedStyle(canvas) : null;
-      const open = document.querySelector(".u-prompt-card-go");
+      const open = document.querySelector("[data-home-tools]");
       const openStyle = open ? getComputedStyle(open) : null;
       const read = (name: string) => style.getPropertyValue(name).trim();
       return {
@@ -49,20 +49,19 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       expect(skin.accent).toBe("#c9a75b");
       expect(skin.onAccent).toBe("#17130a");
       expect(skin.ground).toBe("none");
-      expect(skin.openBg).toBe("rgb(237, 237, 240)");
     } else {
       expect(skin.bg).toBe("#f4efe4");
       expect(skin.accent).toBe("#c43737");
       expect(skin.lineStrong).toBe("#1c1814");
       expect(skin.ground).toContain("radial-gradient");
       expect(skin.ground).not.toMatch(/url\(/);
-      expect(skin.openBg).toBe("rgb(196, 55, 55)");
     }
     const quotePad = await page.locator(".u-home-glass").evaluate(node => getComputedStyle(node).paddingBottom);
     expect(quotePad).toBe("16px");
     expect(skin.canvas).toBe("none");
-    expect(skin.openOpacity).toBe("1");
     expect(skin.overflow).toBeLessThanOrEqual(1);
+    await expect(page.locator("[data-prompt-card]")).toHaveCount(0);
+    await expect(page.locator("[data-home-tools]")).toBeVisible();
     for (const size of SIZES) {
       await page.setViewportSize(size);
       const tight = await page.evaluate(() => {
@@ -82,7 +81,8 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
   for (const universe of ["cinema", "anime"] as const) {
     await page.goto(`/studio?u=${universe}`);
     await expect(page.locator(".u-app")).toHaveAttribute("data-universe", universe);
-    await expect(page.locator("[data-section=cinema]")).toContainText("CGI photoréaliste");
+    await expect(page.locator("[data-section=cinema]")).toContainText("Regard photographique");
+    await expect(page.locator("[data-section=cinema]")).not.toContainText(/\bCGI\b/);
     await expect(page.locator("[data-section=cinema]")).not.toContainText("LTX-2.5");
     await expect(page.locator("[data-section=anime]")).toContainText("les mêmes cinq étapes");
     await expect(page.locator("[data-entry-link]")).toBeVisible();
@@ -232,13 +232,25 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
         expect(geometry.chainInset, universe).toBeGreaterThanOrEqual(15);
         expect(geometry.shellGap, universe).toBeGreaterThanOrEqual(8);
       }
-      expect(geometry.lead.size, universe).toBe("12px");
-      expect(geometry.lead.weight, universe).toBe("600");
-      expect(geometry.lead.track, universe).toBeGreaterThan(0.5);
-      expect(geometry.lead.family, universe).toBe(geometry.lead.body);
       expect(geometry.film.opacity, universe).toBeGreaterThan(0);
       expect(geometry.film.inView, universe).toBe(true);
       expect(geometry.film.h, universe).toBeGreaterThanOrEqual(44);
+      await page.locator("[data-home-tools]").click();
+      const lead = await page.evaluate(() => {
+        const node = document.querySelector(".u-home-tools .eyebrow");
+        const probe = document.createElement("span");
+        probe.style.fontFamily = "var(--font-body)";
+        document.querySelector(".u-app")?.append(probe);
+        const body = getComputedStyle(probe).fontFamily;
+        probe.remove();
+        if (!node) return { size: "", family: "", track: 0, weight: "", body };
+        const style = getComputedStyle(node);
+        return { size: style.fontSize, family: style.fontFamily, track: parseFloat(style.letterSpacing), weight: style.fontWeight, body };
+      });
+      expect(lead.size, universe).toBe("12px");
+      expect(lead.weight, universe).toBe("600");
+      expect(lead.track, universe).toBeGreaterThan(0.5);
+      expect(lead.family, universe).toBe(lead.body);
     }
     expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
   }

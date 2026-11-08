@@ -118,6 +118,7 @@
 .u-secondary:hover:not(:disabled) { background: var(--hover); }
 .u-secondary:disabled { opacity: .45; }
 .u-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--link); font-size: 14px; text-decoration: none; }
+.u-finish-edit { min-width: 44px; padding: 8px 12px; justify-content: center; }
 .u-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .u-muted { color: var(--u-muted); }
 .u-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
@@ -1387,6 +1388,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 
 /* Phones: bottom bar Studio · Mes créations · Guide, above the home indicator. */
 @media (max-width: 767px) {
+  .u-top-nav { display: none; }
+  .u-tile-scroll > .u-tile { flex-basis: calc(100% - 16px); }
   .u-barre-settings-wrap { max-width: 48px; }
   .u-barre-settings-pill { max-width: 48px; padding: 0; justify-content: center; gap: 0; }
   .u-barre-settings-pill span { display: none; }
@@ -1502,6 +1505,9 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-entry-film-go { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--control); border-radius: 999px; background: rgba(15, 15, 17, .6); }
 .u-app .u-entry-film:hover { background: var(--surface); border-color: var(--control); }
 
+.u-home-tools-open { width: auto; min-width: 44px; margin: 8px 16px 0; }
+.u-barre-style { display: grid; gap: 8px; }
+.u-barre-style .u-secondary { width: auto; min-width: 44px; }
 .u-entry .u-outils-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px; }
 .u-entry .u-outils-search { flex: 1 1 260px; max-width: 480px; }
 .u-outils-family { display: grid; gap: 8px; min-width: 0; }
@@ -1515,6 +1521,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-outils-row > * { scroll-snap-align: start; }
 .u-outils-row[data-all] { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); overflow: visible; }
 @media (min-width: 768px) { .u-outils-row { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } .u-outils-row[data-all] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+/* The track's 100% is the row's content box. With 16 px of end padding and a 12 px gap, 2 px leaves a 6 px peek, inside the card's 8 px text padding. */
+@media (max-width: 767px) { .u-outils-row:not([data-all]) { grid-auto-columns: calc(100% - 2px); } }
 @media (min-width: 1920px) { .u-outils-row { grid-auto-columns: 256px; } }
 
 .u-app .u-outil-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
@@ -2288,14 +2296,14 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font: 500 14px/1.2 var(--font-body); }
 .u-app .u-home-bleed .u-entry-film-copy span { color: var(--fg-2); font: 400 12px/1.3 var(--font-body); }
 .u-app .u-home-bleed .u-entry-film-go { position: static; display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: var(--fg); }
-.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, .7fr); gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0; }
+.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .u-home-board .u-sections { display: contents; }
 .u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: none; }
-button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; overflow: visible; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 72px; padding: 12px 16px; overflow: visible; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
 button.u-section-door.u-universe-card img { position: static; flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 button.u-section-door.u-universe-card .u-section-copy { position: static; display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; background: none; }
 button.u-section-door.u-universe-card .u-section-copy strong { color: var(--fg); font-size: 16px; line-height: 1.25; }
-button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font: 400 14px/1.3 var(--font-body); }
+button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font: 400 14px/1.3 var(--font-body); overflow-wrap: break-word; }
 button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; border: 1px solid var(--accent); background: var(--surface-2); box-shadow: none; }
 .u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; min-height: 72px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--fg); text-align: start; cursor: pointer; }
 .u-prompt-card strong { font: 600 16px/1.25 var(--font-body); letter-spacing: 0; }

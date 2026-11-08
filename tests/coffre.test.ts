@@ -174,9 +174,9 @@ describe("coffre en markdown", () => {
     const { createZip } = await import("../src/lib/zip.ts");
     const archive = createZip(await coffreEntries(store), new Date(2026, 9, 3, 12, 0, 0));
     const files = readZip(archive).map(entry => entry.name);
-    assert.ok(files.includes("U-TTU-Studio/Projets/atelier/Cast/canon.md"));
+    assert.ok(files.includes("U-TTU-Studio/Projets/my-film/Cast/canon.md"));
     assert.ok(files.includes("U-TTU-Studio/MOC.md"));
-    assert.ok(files.includes("U-TTU-Studio/Projets/atelier/Moteurs/moteur-references.md"));
+    assert.ok(files.includes("U-TTU-Studio/Projets/my-film/Moteurs/moteur-references.md"));
     const moteur = new TextDecoder().decode(readZip(archive).find(entry => entry.name.endsWith("Moteurs/moteur-references.md"))?.data ?? new Uint8Array());
     assert.match(moteur, /type: "moteur"/);
     assert.doesNotMatch(moteur, /class_type|SaveLoRA|LoadImage/);
@@ -240,6 +240,7 @@ describe("coffre en markdown", () => {
     assert.doesNotMatch((await home.get("Projets/atelier/_MOC.md"))?.text ?? "", /la-serre/);
 
     const away = memoryVault();
+    await createProject(away, "Atelier");
     await writeScene(away, { id: "la-serre", name: "La serre", note: "verre", stills: [], previz: null, previzFile: null, camera: null, frames: [], render: null, shot: null, views: [] });
     await writeBlob(away, elsewhere.video, new Blob(["mp4-la"]));
     await writeBlob(away, elsewhere.poster!, new Blob(["jpg-la"]));

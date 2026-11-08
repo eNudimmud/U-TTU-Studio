@@ -45,7 +45,7 @@ test('contrat vidéo LTX simulé : confirmation renouvelée, reçu, reprise et a
   await expect(card).toHaveCount(1);
   await card.getByRole('button').first().click();
   await page.locator('.u-asset-detail').getByRole('button', { name: 'Ajouter au montage', exact: true }).click();
-  await expect(page).toHaveURL(/\/studio\/legacy\?project=atelier#montage$/);
+  await expect(page).toHaveURL(/\/studio\/legacy\?project=my-film#montage$/);
   await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]')).toHaveCount(1);
   // Nav badge flips once the cut is filled; vault write is awaited in montage-stage.
   await expect(page.getByRole('button', { name: /MONTAGE/ })).not.toContainText('Vide');
@@ -117,7 +117,7 @@ test('contrat simulé : identifier un envoi ambigu ne crée jamais un autre rend
   await expect(page.getByRole('navigation').getByRole('button', { name: 'CAST' })).toContainText('Prêt');
   await page.evaluate(async key => {
     const account = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))), byte => byte.toString(16).padStart(2, '0')).join('');
-    localStorage.setItem('u-ttu-operation', JSON.stringify({ version: 1, kind: 'cast', project: 'atelier', id: 'recovered-cast', name: 'Portrait récupéré', prompt: 'Test de récupération', at: '2026-10-16T00:00:00Z', account, refs: [], template: 'image_flux3_klein_t2i', quote: 4, balanceBefore: 100, jobId: null }));
+    localStorage.setItem('u-ttu-operation', JSON.stringify({ version: 1, kind: 'cast', project: 'my-film', id: 'recovered-cast', name: 'Portrait récupéré', prompt: 'Test de récupération', at: '2026-10-16T00:00:00Z', account, refs: [], template: 'image_flux3_klein_t2i', quote: 4, balanceBefore: 100, jobId: null }));
   }, key);
   await page.reload();
   await page.locator('header .u-credit').click();

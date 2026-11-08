@@ -55,7 +55,7 @@ export const GUIDE_LINES: Record<GuideMoment, string> = {
   "lora-running": "J’apprends ce personnage. C’est long : reviens plus tard.",
   "lora-done": "Le personnage est dans mon studio. Choisis-le dans La prise.",
   "sphere-empty": "Tes prises viendront se poser ici.",
-  "project-name": "Atelier est écrit. Un geste crée le projet.",
+  "project-name": "My film is the name. One gesture creates the project.",
 };
 
 export const GUIDE_KEY = "u-ttu-guide";

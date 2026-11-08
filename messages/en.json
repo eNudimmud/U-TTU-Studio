@@ -952,7 +952,8 @@
     "engine": {
       "ltx": "LTX · Simple motion",
       "h3": "MiniMax H3 · Up to nine pictures"
-    }
+    },
+    "next": "Next"
   },
   "create": {
     "castLead": "Create your character, then reuse them.",
@@ -1707,7 +1708,7 @@
     "videoFrame": "A frame of the video cannot be read.",
     "audioTrack": "An audio track is unreadable. Fix it before exporting.",
     "videoMissing": "A video of the edit is missing.",
-    "videoUnreadable": "A video is unreadable.",
+    "videoUnreadable": "Video unreadable ({status}).",
     "twoVersions": "Two different versions of {name}. Sync is paused to keep both versions. Export my studio before reconciling them.",
     "sentNoReceipt": "Render {job} was sent, but its receipt could not be saved. Keep this ID and check your disk space. Do not restart the generation.",
     "encodeMaster": "This browser cannot write the H.264 master file. Export the edit first (it works on this phone), or run Finish again from an up-to-date browser.",
@@ -1735,7 +1736,43 @@
     "launchCancelled": "Launch cancelled in the studio. Nothing was sent.",
     "comfyNotConnected": "Comfy account not connected.",
     "requestRefused": "Request refused.",
-    "pathRefused": "Path refused."
+    "pathRefused": "Path refused.",
+    "http402Credits": "Comfy reports too few credits for this request. Check that the connected render account is the one showing your credits.",
+    "http402Unknown": "Comfy refused the request (HTTP 402). The exact cause was not sent; a lack of credits is not confirmed.",
+    "http402Typed": "Comfy refused the request (HTTP 402, type: {type}). This is not a confirmed lack of credits.",
+    "renderSilent": "Your Comfy account is not responding.",
+    "renderRefusedLogin": "Your Comfy account refused the connection. Sign in again.",
+    "renderUnreadable": "Unreadable answer from your Comfy account.",
+    "photoNoName": "The photo was sent without a name.",
+    "sessionInvalid": "Comfy session invalid. Sign in again.",
+    "renderRefusedTake": "Your Comfy account refused the take.",
+    "accountMissing": "Comfy account not found.",
+    "notOpenWeights": "This workflow is not open weights.",
+    "balanceUnreadShort": "Balance unreadable on this account.",
+    "balanceUnreadTiny": "Balance unreadable.",
+    "photoRefused": "Photo refused ({status}).",
+    "statusUnreadable": "Status unreadable ({status}).",
+    "takeUnreadable": "Take unreadable ({status}).",
+    "renderCancelledBeforeSend": "Render cancelled before it was sent.",
+    "trackStoppedRender": "Tracking stopped on this device. The render continues at Comfy; recover the result later from the media library.",
+    "renderTooLong": "The render is taking longer than allowed.",
+    "renderCancelledCloud": "The render was cancelled in the cloud.",
+    "renderNoSound": "The render finished, but no sound came out.",
+    "graphNoSingleFile": "The graph does not name a single final file.",
+    "renderNoImage": "The render finished, but no image came out.",
+    "renderEmptyFile": "The render is empty, unreadable, or corrupt. It was not added to the project.",
+    "renderNoMesh": "The render finished, but no 3D model came out.",
+    "renderNoVideo": "The render finished, but no video came out.",
+    "framingNeedsLtx": "Locked framing needs both controls and the LTX engine.",
+    "framingIncomplete": "The framing controls are incomplete.",
+    "takeCancelledBeforeSend": "Take cancelled before it was sent.",
+    "sendInterrupted": "Send interrupted before submission.",
+    "trackStoppedTake": "Tracking stopped on this device. The take continues at Comfy; recover the result later (Recover the render, or the media library).",
+    "takeTooLong": "The take is taking longer than allowed.",
+    "takeCancelledCloud": "The take was cancelled in the cloud.",
+    "takeFailed": "The take did not finish.",
+    "renderNotFiled": "The render did not finish. Nothing was filed.",
+    "refsMax": "This engine accepts at most {n} reference images. Reduce the references before generating."
   },
   "p0": {
     "importCast": "Import a character",
@@ -2208,7 +2245,7 @@
       },
       "img-360": {
         "title": "360° panorama",
-        "line": "A whole place as an equirectangular image."
+        "line": "A whole place, as one wrapped picture."
       },
       "img-croquis": {
         "title": "Sketch to image",
@@ -2701,7 +2738,8 @@
     },
     "film": "Make a film",
     "filmLine": "Character, place, shot, then the edit.",
-    "uttuAlt": "Uttu, the studio's character"
+    "uttuAlt": "Uttu, the studio's character",
+    "tools": "Tools"
   },
   "agent": {
     "noProject": "Choose a project",
@@ -2862,7 +2900,8 @@
     "guidance": "Choose a project. Select media before checking or classifying; enter at least one classification field. Actions wait for synchronization to finish.",
     "lead": "Your Comfy creations, organized by project.",
     "helpTitle": "How does it work?",
-    "cloud": "cloud"
+    "cloud": "cloud",
+    "selectFirst": "Select a file first."
   },
   "demoNames": {
     "demo-coursiere": "The courier",
@@ -3304,7 +3343,13 @@
       "toit": {
         "title": "A roof at daybreak"
       }
-    }
+    },
+    "needText": "Write what to create before sending.",
+    "opening": "The bar is still opening.",
+    "sending": "Sending.",
+    "about": "about {credits} credits",
+    "styleOn": "Style added. Your text stays as you wrote it.",
+    "styleClear": "Remove style"
   },
   "shell": {
     "source": "Source",
@@ -3328,7 +3373,7 @@
     "promptStep": "Step",
     "promptMotion": "Motion",
     "promptSearch": "Search a style, an artist, a material",
-    "promptSearchPh": "Gekiga, VHS, Gondry, paper, Arcane…",
+    "promptSearchPh": "a material, a mood, a reference",
     "promptFamily": "Family",
     "promptAll": "All",
     "promptCount": "{n} artistic directions",
@@ -3353,7 +3398,8 @@
     "promptNote": "Original recipes inspired by these artistic references. The copied text is a style treatment and leaves the existing subject, place, action and camera untouched.",
     "promptFilled": "The idea is in the field. Nothing has been sent.",
     "promptLock": "This browser cannot save the bible. Open a current Chrome or Safari.",
-    "promptBusy": "Another tab is already saving."
+    "promptBusy": "Another tab is already saving.",
+    "useInBar": "Use in the bar"
   },
   "progress": {
     "elapsed": "Elapsed {time}",
@@ -3821,7 +3867,7 @@
     "storyweave": "StoryWeave",
     "look": "ANIME Studio",
     "lookStandard": "Cinema",
-    "lookAnime": "Anime 2.5D",
+    "lookAnime": "Anime",
     "openGuide": "Open the Guide",
     "nextFinish": "Next: Finish — sharpen the kept takes",
     "finishLead": "Sharper and larger. Nothing is regenerated.",
@@ -3838,13 +3884,14 @@
     "places": "Places",
     "trackVoice": "Voice",
     "trackMusic": "Music",
-    "trackText": "Text"
+    "trackText": "Text",
+    "finishEdit": "Edit the film"
   },
   "doors": {
     "label": "Choose a section",
     "cinema": {
       "name": "Cinema",
-      "line": "Photoreal CGI, in five steps."
+      "line": "Photographic look, in five steps."
     },
     "anime": {
       "name": "ANIME Studio",

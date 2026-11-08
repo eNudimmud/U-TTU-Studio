@@ -8,7 +8,8 @@ test("bulle : Image par défaut, menu Photos Audio Référence et réglages dans
   const bar=page.locator("[data-barre]");
   await expect(bar).toHaveAttribute("data-mode","image");
   await expect(bar.locator("textarea")).toHaveCount(1);
-  await expect(page.locator("[data-barre-cost]")).toContainText("crédits estimés");
+  await expect(page.locator("[data-barre-route]")).toContainText("environ 2 crédits");
+  await expect(page.locator("[data-barre-route]")).toContainText("Image");
   await bar.locator("[data-barre-plus]").click();
   await expect(bar.locator("[data-barre-attach]")).toHaveCount(3);
   await expect(bar.locator("[data-barre-attach=son]")).toContainText("Audio");
@@ -59,6 +60,8 @@ test("barre : « Tous les outils » descend aux outils de la même page, la barr
   // The « Pars d’un exemple » gallery (and its link) left the home on 29.10: the tools sit right under the bar.
   await page.goto("/studio/legacy");
   await expect(page.locator("[data-ex-galerie], [data-ex-strip], [data-barre-all-link]")).toHaveCount(0);
+  await expect(page.locator("[data-barre-home] [data-outil]")).toHaveCount(0);
+  await page.locator("[data-home-tools]").click();
   await expect(page.locator("[data-barre-home] [data-outil]").first()).toBeVisible();
   await page.goto("/studio/legacy#outils/tous");
   await expect(page).toHaveURL(/#outils\/tous$/);

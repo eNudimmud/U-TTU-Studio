@@ -97,6 +97,7 @@ button.u-film-chip { cursor: pointer; }
 /* Exemples (PR 4): one card per view, the next one peeks; its button shows once swiped in. */
 .u-film-exemples { display: grid; gap: 8px; }
 .u-film-ex-list { display: grid; grid-auto-flow: column; grid-auto-columns: 88%; gap: 10px; margin: 0; padding: 0 0 4px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+@media (max-width: 767px) { .u-film-ex-list { grid-auto-columns: calc(100% - 18px); } }
 .u-film-ex-list:focus-visible { outline: 2px solid var(--accent, #d9b15c); outline-offset: 2px; }
 .u-film-ex { scroll-snap-align: start; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--u-line-strong, #2a2a2e); border-radius: 14px; background: var(--u-ink, #121214); }
 .u-film-ex-media { display: grid; grid-template-columns: 64px auto minmax(0, 1fr); align-items: center; gap: 6px; }

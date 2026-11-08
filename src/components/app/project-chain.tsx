@@ -50,6 +50,7 @@ export function ProjectChain({
     watch.observe(el);
     return () => { el.removeEventListener("scroll", check); watch.disconnect(); };
   }, []);
+  const nextId = CHAIN.find(item => !ready?.[item.id])?.id;
   const go = (id: (typeof CHAIN)[number]["id"]) => {
     if (onStep) { onStep(id); return; }
     window.location.assign(assetPath(`${home}#${TAB_HASH[id]}`));
@@ -61,7 +62,7 @@ export function ProjectChain({
       {index > 0 && <span className="u-step-arrow" aria-hidden="true">›</span>}
       <button type="button" className="u-step" data-film-nav-to={item.id} data-state={ready?.[item.id] ? "pret" : "vide"} aria-current={step === item.id ? "page" : undefined} onClick={() => go(item.id)}>
         <i>{index + 1}</i><span>{t(item.key)}</span>
-        <small className="sr-only">{t(ready?.[item.id] ? "stage.ready" : "stage.empty")}</small>
+        {(ready?.[item.id] || item.id === nextId) && <small className="sr-only">{t(ready?.[item.id] ? "stage.ready" : "stage.next")}</small>}
       </button>
     </span>)}
     <span className="u-step-div" aria-hidden="true" />

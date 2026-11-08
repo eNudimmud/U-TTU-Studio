@@ -5,7 +5,7 @@
 .g-lead { max-width: 62ch; margin: 0 0 16px; color: var(--fg-2); }
 .g-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 0 0 16px; }
 .g-universe { display: flex; flex-wrap: wrap; gap: 8px; }
-.g-universe button, .g-more, .g-copy { box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+.g-universe button, .g-more, .g-copy, .g-use { box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
 .g-universe button[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
 .g-tools label { display: grid; gap: 4px; flex: 1 1 220px; min-width: min(100%, 220px); color: var(--fg-2); font-size: 13px; }
 .g-tools input, .g-tools select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
@@ -15,6 +15,7 @@
 .g-shot { position: relative; }
 .g-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-2); }
 .g-copy { position: absolute; top: 8px; right: 8px; background: var(--bg); }
+.g-use { justify-self: start; }
 .g-body { display: grid; gap: 8px; padding: 12px 14px 14px; }
 .g-family { color: var(--fg-2); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .g-card h2 { font-size: 20px; line-height: 1.2; }

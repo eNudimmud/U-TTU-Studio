@@ -101,7 +101,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <LangMenu />
         <button type="button" className="u-credit" onClick={() => setSheet("credits")} aria-label={t("sheet.walletAria", { render: renderAria })} aria-busy={creditsLoading || undefined}>
           <span className="u-tool-full">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("sheet.walletTitle")}</span>
-          <span className="u-tool-short">{connected && balance ? formatCredits(balance.credits) : creditsLoading ? "…" : t("stage.creditsShort")}</span>
+          <span className="u-tool-short">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("stage.creditsShort")}</span>
         </button>
         {place === "creer" && <a className="u-guide-link" data-studio-guide="" href={assetPath("/guide")} aria-label={t("chrome.openGuide")}>{t("chrome.guide")}</a>}
         <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(!assistantOpen)}>
