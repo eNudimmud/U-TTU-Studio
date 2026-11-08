@@ -149,6 +149,12 @@ function homeGeometry() {
     routeDelta: field && route ? Math.round(route.left - field.left) : 0,
     edge: title && glass && board ? Math.round(Math.max(title.left, glass.left, board.left) - Math.min(title.left, glass.left, board.left)) : 99,
     chainDelta: title && chain && chainBox ? Math.round(chainBox.left + parseFloat(getComputedStyle(chain).paddingLeft) - title.left) : 99,
+    shellDelta: (() => {
+      const chip = document.querySelector(".u-shell-btn");
+      if (!chip || !title) return 0;
+      const box = chip.getBoundingClientRect();
+      return box.width > 0 ? Math.round(box.left - title.left) : 0;
+    })(),
     outline: card?.outlineStyle ?? "",
     border: card?.borderTopWidth ?? "",
     accentBorder: card ? card.borderTopColor === accent : false,
@@ -189,6 +195,7 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       expect(geometry.routeDelta, universe).toBe(0);
       expect(geometry.edge, universe).toBeLessThanOrEqual(1);
       expect(Math.abs(geometry.chainDelta), universe).toBeLessThanOrEqual(1);
+      expect(Math.abs(geometry.shellDelta), universe).toBeLessThanOrEqual(1);
       expect(geometry.outline, universe).toBe("none");
       expect(geometry.border, universe).toBe("1px");
       expect(geometry.accentBorder, universe).toBe(true);
@@ -217,6 +224,24 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       expect(geometry.routeDelta, universe).toBe(0);
       expect(geometry.nested, universe).toBe(true);
       expect(geometry.outline, universe).toBe("none");
+      const type = await page.evaluate(() => {
+        const label = document.querySelector(".u-home-glass .u-label");
+        const cost = document.querySelector(".u-fil-cost");
+        const route = document.querySelector(".u-barre-route");
+        const limit = document.querySelector(".u-bubble-limit");
+        const read = (node: Element | null) => node ? getComputedStyle(node).fontFamily : "";
+        const size = (node: Element | null) => node ? parseFloat(getComputedStyle(node).fontSize) : 0;
+        return {
+          label: size(label),
+          costFamily: read(cost),
+          routeFamily: read(route),
+          limitFamily: read(limit),
+          labelFamily: read(label),
+        };
+      });
+      expect(type.label, universe).toBeGreaterThanOrEqual(12);
+      expect(type.costFamily, universe).toBe(type.labelFamily);
+      expect(type.routeFamily, universe).toBe(type.limitFamily);
     }
     expect(shapes[1], `quote ${size.width}×${size.height}`).toEqual(shapes[0]);
   }

@@ -2261,8 +2261,8 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-glass .u-fil-head { min-height: 44px; align-items: center; }
 .u-home-glass .u-label,
 .u-home-glass .u-fil-who,
-.u-home-glass .u-fil-mode { color: var(--fg-2); font: 500 12px/1.3 var(--font-body); font-variant-caps: all-small-caps; letter-spacing: .04em; text-transform: none; }
-.u-home-glass .u-fil-cost { color: var(--fg-2); font: 400 12px/1.3 var(--font-mono); font-variant-caps: normal; letter-spacing: 0; text-transform: none; }
+.u-home-glass .u-fil-mode { color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
+.u-home-glass .u-fil-cost { color: var(--fg-2); font: 500 12px/1.35 var(--font-body); font-variant-caps: normal; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
 .u-home-glass .u-fil-user,
 .u-home-glass .u-fil-job,
 .u-home-glass .u-fil-agent,
@@ -2277,8 +2277,11 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-glass .u-fil-new { border: 1px solid var(--line); background: transparent; }
 .u-home-glass:has(.u-fil) .u-barre { margin-top: 16px; padding-top: 0; border-top: 1px solid var(--line); }
 .u-home-glass .u-barre-field textarea { min-height: 44px; padding-inline: 0; font-size: 16px; }
-.u-home-glass .u-barre-route { margin: 8px 0 0; padding: 0; color: var(--fg-2); font: 400 12px/1.4 var(--font-mono); }
-.u-home-glass .u-barre-route strong { color: inherit; font: inherit; }
+.u-home-glass .u-bubble-limit,
+.u-home-glass .u-barre-route,
+.u-home-glass .u-barre-route strong { margin: 0; padding: 0; color: var(--fg-2); font: 500 12px/1.4 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+.u-home-glass .u-bubble-limit { margin-top: 8px; }
+.u-home-glass .u-barre-route { margin-top: 4px; }
 .u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); box-shadow: none; overflow: visible; color: var(--fg); box-sizing: border-box; }
 .u-app .u-home-bleed .u-entry-film::after { content: none; }
 .u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
@@ -2334,10 +2337,10 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-prompt-card { grid-column: auto; min-height: 56px; }
   .u-home-stage { min-height: 0; }
   .u-home-canvas { min-height: 0; padding: 8px; }
-  .u-home-bleed .u-barre-title { font-size: 20px; line-height: 1.15; }
+  .u-home-bleed .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
   .u-home-glass { padding: 8px; }
   .u-home-glass .u-barre { padding: 0; }
-  .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; padding-top: 8px; }
+  .u-home-glass:has(.u-fil) .u-barre { margin-top: 4px; padding-top: 0; }
   /* A quote on a short phone must keep the steps, the title and Start in one screen.
      The shell row repeats the doors already in the side column, so it yields. */
   .u-app:has([data-barre-home][data-threaded]) .u-shell-row { display: none; }
@@ -2352,7 +2355,12 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-barre-home[data-threaded] .u-fil-confirm { gap: 4px; }
   .u-barre-home[data-threaded] .u-fil-job,
   .u-barre-home[data-threaded] .u-fil-user { padding: 6px 10px; gap: 4px; }
-  .u-barre-home[data-threaded] .u-home-bleed .u-barre-title { font-size: 20px; line-height: 1.15; }
+  .u-barre-home[data-threaded] .u-fil-confirm { gap: 4px; }
+  .u-barre-home[data-threaded] .u-fil-head { min-height: 0; }
+  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
+  .u-barre-home[data-threaded] .u-barre { gap: 4px; }
+  .u-barre-home[data-threaded] .u-barre-route,
+  .u-barre-home[data-threaded] .u-bubble-limit { margin-top: 2px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
@@ -2389,12 +2397,35 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 /* An empty canvas used to reserve up to half the screen, so the cards fell below the fold. */
 .u-home-stage:has([data-home-canvas="empty"]) { min-height: 0; }
 .u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
-.u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 16px; }
+/* Header, steps, selector, title, panel and cards share one inset. */
+.u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { padding-inline: 16px; }
+.u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 16px; padding-right: 16px; }
 @media (min-width: 800px) {
-  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 28px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { padding-left: 28px; padding-right: 28px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { padding-inline: 28px; min-height: 56px; align-items: center; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { height: 56px; padding-left: 28px; align-items: center; }
 }
-@media (min-width: 1024px) {
-  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 24px; }
+@media (min-width: 800px) and (min-height: 501px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-right: 28px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { height: 48px; }
+  .u-barre-home[data-threaded] .u-home-glass { padding: 0 8px 4px; }
+  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 0; }
+}
+@media (max-height: 700px) and (min-height: 501px) {
+  .u-barre-home.u-home-bleed[data-threaded] { padding-top: 0; }
+  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { font-size: 24px; line-height: 1.15; }
+  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 8px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps,
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { height: 48px; min-height: 48px; }
+  .u-barre-home[data-threaded] .u-home-glass { padding: 8px; }
+  .u-barre-home[data-threaded] .u-home-float,
+  .u-barre-home[data-threaded] .u-fil { gap: 8px; }
+  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; padding-top: 0; }
+  .u-barre-home[data-threaded] .u-fil-job,
+  .u-barre-home[data-threaded] .u-fil-user { padding: 8px 12px; }
 }
 
 /* Anime keeps the studio's shapes. These rules only recolour marks that are painted white or yellow,
