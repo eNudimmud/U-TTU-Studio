@@ -4,7 +4,7 @@ import { useI18n } from "@/components/i18n/provider";
 import { assetPath } from "@/lib/site";
 import { UniverseSwitch, UniverseSync, useUniverse } from "./universe";
 
-/** Universe, then the door into the prompt library. The library is its own page on every step. */
+/** Universe, then the door into the prompt library. The guide is a text link by Uttu, not a chip here. */
 export function ShellRow() {
   const { t } = useI18n();
   const { active } = useUniverse();

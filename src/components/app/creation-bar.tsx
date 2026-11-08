@@ -175,7 +175,6 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
       <p className="u-bubble-limit" id={attachmentsId}>{busy ? t('namedRefs.saving') : t('bubble.referenceCount', { n: attached.length, max: CREATION_REFERENCES_MAX })} · {settings.format} · ≈ {bubbleResolutionLabel(mode, settings.resolution)} ({size.width}×{size.height}){all.some(a => a.path) && <> · <span data-bubble-mention-hint="">{t('bubble.mentionHint')}</span></>}</p>
     </form>
     <p className="u-barre-route" id={routeId} data-barre-route={here?.route ?? bubbleTool(mode, attached.length, Boolean(currentAudio))}>{cost && <strong data-barre-cost="">{cost}{unconfirmed && <> ({t('bubble.priceUnconfirmed')})</>} · </strong>}{t(mode === 'image' ? engine === 'nano' ? 'bubble.imageEngineNano' : engine === 'qwen' ? 'bubble.imageEngineQwen' : engine === 'flux2' ? 'bubble.imageEngineFlux2' : 'bubble.imageEngine' : attached.length || currentAudio ? 'bubble.referenceVideoEngine' : 'bubble.textVideoEngine')}</p>
-    <button type="button" className="u-text-button u-bubble-agent" data-barre-mode="agent" onClick={() => toggleAssistant(true)}>{t('bubble.askUttu')}</button>
     {error && <p role="alert">{error}</p>}
     {sheet && <ReferenceLibrary onClose={() => setSheet(false)} onPick={pickReference} onUnpick={r => setRefs(a => a.filter(x => x.id !== r.id || x.kind !== r.category))} atLimit={full} selected={selected.map(r => `${r.kind}:${r.id}`)} />}
   </>;

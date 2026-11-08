@@ -1,26 +1,17 @@
 "use client";
 
-// The same Grok-style conversation as the studio home: composer, thread, quotes.
-// On CINEMA/ANIME it stays in the page flow and opens Outils on /studio, not under /legacy.
+// Cinema and Anime used to mount a second composer under the steps. The studio bubble is the one
+// send field. This dock keeps the thread in the page flow and does not mount another one.
 
-import { CreationBar } from "@/components/app/creation-bar";
 import { BarreFil, useFil } from "@/components/app/barre-fil";
-import { AssistantPanel } from "@/components/app/assistant-panel";
-import { ConnectSheet } from "@/components/app/studio-frames";
-import { StudioProvider, useStudio } from "@/components/app/studio-session";
+import { StudioProvider } from "@/components/app/studio-session";
 import "@/components/app/app.css";
 
 function Dock() {
   const runner = useFil();
-  const { sheet } = useStudio();
-  return <>
-    <section className="u-conversation-dock" data-conversation-dock="" data-threaded={runner.fil.messages.length ? "" : undefined} aria-label="Conversation">
-      <BarreFil runner={runner} />
-      <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
-    </section>
-    <AssistantPanel />
-    {sheet === "connect" && <ConnectSheet />}
-  </>;
+  return <section className="u-conversation-dock" data-conversation-dock="" data-threaded={runner.fil.messages.length ? "" : undefined} aria-label="Conversation">
+    <BarreFil runner={runner} />
+  </section>;
 }
 
 export default function ConversationDock() {
