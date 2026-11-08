@@ -34,7 +34,7 @@ Agent : partir de `llm_qwen3vl_text_gen`, confirmer le fichier conversationnel 8
 
 La découverte/validation des nœuds doit rester sans soumission. Les appels de génération même textuelle sont payants : JD exécute sur la preview après accord de tranche. Une capacité publiée dans le catalogue ne prouve ni disponibilité sur le compte ni fiabilité du profil.
 
-## Recherche AAA ciblée
+## Recherche de plateau ciblée
 
 | Domaine | Solution et avantage concret | Limites / qualification requise | Horizon |
 | --- | --- | --- | --- |
