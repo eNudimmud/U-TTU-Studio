@@ -98,7 +98,6 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <button type="button" className="u-top-icon u-top-search" data-top-search="" aria-label={t("top.searchAria")} onClick={() => setPalette(true)}>
           <SearchIcon /><span className="u-tool-label">{t("top.search")}</span><kbd className="u-kbd">Ctrl K</kbd>
         </button>
-        <a className="u-top-guide" href={assetPath("/guide")} data-top-guide="">{t("chrome.guide")} <span aria-hidden="true">↗</span></a>
         <LangMenu />
         <button type="button" className="u-credit" onClick={() => setSheet("credits")} aria-label={t("sheet.walletAria", { render: renderAria })} aria-busy={creditsLoading || undefined}>
           <span className="u-tool-full">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("sheet.walletTitle")}</span>
@@ -110,7 +109,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <button type="button" className="u-top-icon u-burger" data-top-burger="" aria-expanded={drawer} aria-controls="u-drawer" aria-label={t("chrome.menuAria")} onClick={() => setDrawer(true)}><MenuIcon /></button>
       </div>
     </header>
-    <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} uttuOpen={assistantOpen} onUttu={() => toggleAssistant(!assistantOpen)} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
+    <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
     <ShellRow />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
       <aside id="u-drawer" className="u-drawer" data-drawer="" role="dialog" aria-modal="true" aria-label={t("top.menu")} onClick={event => event.stopPropagation()}>
@@ -120,12 +119,10 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         </div>
         <nav aria-label={t("top.nav")} className="u-drawer-nav">
           <MainNav place={place} onPick={() => setDrawer(false)} />
-          <a className="u-top-guide" href={assetPath("/guide")} data-top-guide="" onClick={() => setDrawer(false)}>{t("chrome.guide")} ↗</a>
         </nav>
         <div className="u-drawer-foot">
           <TasksBell />
           <button type="button" className="u-secondary" data-drawer-search="" onClick={() => { setDrawer(false); setPalette(true); }}>{t("top.search")}</button>
-          <button type="button" className="u-secondary" data-drawer-assistant="" onClick={() => { setDrawer(false); toggleAssistant(true); }}>{t("uttu.title")}</button>
           <LanguageSwitcher />
         </div>
       </aside>

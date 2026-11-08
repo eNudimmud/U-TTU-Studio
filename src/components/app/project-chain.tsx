@@ -26,16 +26,12 @@ export function ProjectChain({
   step,
   onStep,
   onMenu,
-  onUttu,
-  uttuOpen,
   project,
   ready,
 }: {
   step?: string | null;
   onStep?(tab: Tab): void;
   onMenu?(): void;
-  onUttu?(): void;
-  uttuOpen?: boolean;
   project?: ReactNode;
   /** Filled stages. The word stays in the button (the reliability contract) without a second control. */
   ready?: Partial<Record<ChainId, boolean>>;
@@ -73,9 +69,6 @@ export function ProjectChain({
     {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath("/storyboard?storyboard=sw")} data-chain-weave="open">{t("chrome.storyweave")}</a>}
     <span className="u-step-tail">
       <button type="button" className="u-top-icon" data-chain-menu="" aria-label={t("chrome.menuAria")} onClick={onMenu}><MenuIcon /></button>
-      <button type="button" className="u-uttu u-uttu-face" data-chain-uttu="" aria-expanded={uttuOpen ? true : false} aria-label={t("uttu.openAria")} onClick={onUttu}>
-        <img src={assetPath("/images/uttu-portrait.webp")} alt="" width={34} height={34} />
-      </button>
     </span>
   </nav>;
 }

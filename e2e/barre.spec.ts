@@ -49,7 +49,8 @@ test("outil Animer : le résultat vidéo part au montage depuis la page outil", 
 
 test("bulle : accès direct à l’agent Uttu unique", async ({ page }) => {
   await page.goto("/studio/legacy");
-  await page.locator("[data-barre-mode=agent]").click();
+  await expect(page.locator("[data-barre-mode=agent], [data-chain-uttu]")).toHaveCount(0);
+  await page.locator("[data-top-uttu]").click();
   await expect(page.locator("[data-assistant-panel]")).toBeVisible();
   await expect(page.locator("[data-fil-agent]")).toHaveCount(0);
 });

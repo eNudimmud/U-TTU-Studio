@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The bottom bar is Studio, Mes créations and Guide. Film left that bar: the chain opens the plan.
+// The bottom bar is Studio and My studio. The guide is a link on the workbench, not a tab.
+// Film left that bar: the chain opens the plan.
 // An old « Créer » link still lands on the studio, and « ← Tous les outils » does not trap Back.
 
 const current = (page: Page) => page.locator("[data-tabs] a[aria-current=page]");
@@ -8,14 +9,15 @@ const current = (page: Page) => page.locator("[data-tabs] a[aria-current=page]")
 test.describe("barre du bas et retours", () => {
   test.beforeEach(({}, info) => { test.skip(info.project.name !== "mobile", "bottom bar is the phone layout"); });
 
-  test("trois onglets, et la chaîne ouvre le plan", async ({ page }) => {
+  test("deux onglets, et la chaîne ouvre le plan", async ({ page }) => {
     await page.goto("/studio/legacy");
     const tabs = page.locator("[data-tabs] a");
-    await expect(tabs).toHaveCount(3);
+    await expect(tabs).toHaveCount(2);
+    await expect(page.locator("[data-tab=guide]")).toHaveCount(0);
     await expect(page.locator("[data-tab=film]")).toHaveCount(0);
     await expect(page.locator("[data-top-film]")).toHaveCount(0);
     const hrefs = await tabs.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href));
-    expect(new Set(hrefs).size).toBe(3);
+    expect(new Set(hrefs).size).toBe(2);
     for (const id of ["creer", "creations"]) {
       await page.locator(`[data-tabs] a[data-tab=${id}]`).click();
       await expect(current(page)).toHaveAttribute("data-tab", id);

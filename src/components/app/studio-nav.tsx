@@ -143,7 +143,6 @@ export function StudioTabs({ place }: { place: Place }) {
   const tabs: { id: string; href: string; label: string; full?: string; icon: Parameters<typeof FamilyIcon>[0]["fam"]; on: boolean }[] = [
     { id: "creer", href: home, label: t("chrome.studio"), icon: "home", on: place === "creer" },
     { id: "creations", href: "/mon-studio", label: t("chrome.mine"), full: t("chrome.mine"), icon: "creations", on: place === "creations" },
-    { id: "guide", href: "/guide", label: t("chrome.guide"), icon: "guide", on: false },
   ];
   return <nav className="u-tabs" aria-label={t("top.nav")} data-tabs="">
     {tabs.map(tab => <a key={tab.id} href={assetPath(tab.href)} data-tab={tab.id} aria-label={tab.full} aria-current={tab.on ? "page" : undefined}>
