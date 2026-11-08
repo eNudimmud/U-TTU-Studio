@@ -177,6 +177,16 @@ function homeGeometry() {
       return { size: style.fontSize, family: style.fontFamily, track: parseFloat(style.letterSpacing), weight: style.fontWeight, body };
     })(),
     connectBorder: connect ? getComputedStyle(connect).borderTopWidth : "",
+    film: (() => {
+      const node = document.querySelector("[data-entry-film]");
+      if (!node) return { opacity: 0, inView: false, h: 0 };
+      const style = getComputedStyle(node);
+      const box = node.getBoundingClientRect();
+      const opacity = Number(style.opacity);
+      const shown = style.display !== "none" && style.visibility !== "hidden" && opacity > 0 && box.width > 0 && box.height > 0;
+      const inView = shown && box.top >= 0 && box.left >= 0 && box.bottom <= window.innerHeight && box.right <= window.innerWidth;
+      return { opacity, inView, h: Math.round(box.height) };
+    })(),
     nested: inset(rect(".u-fil-head")) && inset(rect(".u-fil-job")) && inset(rect(".u-fil-user")) && inset(rect(".u-fil-new")),
   };
 }
@@ -226,6 +236,9 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       expect(geometry.lead.weight, universe).toBe("600");
       expect(geometry.lead.track, universe).toBeGreaterThan(0.5);
       expect(geometry.lead.family, universe).toBe(geometry.lead.body);
+      expect(geometry.film.opacity, universe).toBeGreaterThan(0);
+      expect(geometry.film.inView, universe).toBe(true);
+      expect(geometry.film.h, universe).toBeGreaterThanOrEqual(44);
     }
     expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
   }
@@ -237,6 +250,7 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
   for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(size);
     const shapes = [];
+    const films = [];
     for (const universe of ["cinema", "anime"] as const) {
       await page.goto(`/studio?u=${universe}`);
       await settled(page);
@@ -246,6 +260,10 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       await expect(page.locator("[data-fil-confirm]")).toBeVisible();
       shapes.push(await page.evaluate(studioShape));
       const geometry = await page.evaluate(homeGeometry);
+      expect(geometry.film.opacity, `${universe} ${size.width}`).toBeGreaterThan(0);
+      expect(geometry.film.inView, `${universe} ${size.width}`).toBe(true);
+      expect(geometry.film.h, universe).toBeGreaterThanOrEqual(44);
+      films.push(geometry.film);
       expect(geometry.routeDelta, universe).toBe(0);
       expect(geometry.nested, universe).toBe(true);
       expect(geometry.outline, universe).toBe("none");
@@ -269,5 +287,6 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       expect(type.routeFamily, universe).toBe(type.limitFamily);
     }
     expect(shapes[1], `quote ${size.width}×${size.height}`).toEqual(shapes[0]);
+    expect(films[1], `quote film door ${size.width}×${size.height}`).toEqual(films[0]);
   }
 });

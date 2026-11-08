@@ -2282,7 +2282,7 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-glass .u-barre-route strong { margin: 0; padding: 0; color: var(--fg-2); font: 500 12px/1.4 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
 .u-home-glass .u-bubble-limit { margin-top: 8px; }
 .u-home-glass .u-barre-route { margin-top: 4px; }
-.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); box-shadow: none; overflow: visible; color: var(--fg); box-sizing: border-box; }
+.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); box-shadow: none; overflow: visible; color: var(--fg); box-sizing: border-box; animation: none; opacity: 1; }
 .u-app .u-home-bleed .u-entry-film::after { content: none; }
 .u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
 .u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font: 500 14px/1.2 var(--font-body); }
