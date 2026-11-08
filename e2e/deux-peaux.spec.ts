@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { simulateComfy } from "./helpers/simulate-comfy";
 
 // Two skins, one DOM. Comfy is never called. The render ground stays a flat colour.
 
@@ -57,6 +58,8 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       expect(skin.ground).not.toMatch(/url\(/);
       expect(skin.openBg).toBe("rgb(196, 55, 55)");
     }
+    const quotePad = await page.locator(".u-home-glass").evaluate(node => getComputedStyle(node).paddingBottom);
+    expect(quotePad).toBe(universe === "anime" ? "8px" : "0px");
     expect(skin.canvas).toBe("none");
     expect(skin.openOpacity).toBe("1");
     expect(skin.overflow).toBeLessThanOrEqual(1);
@@ -76,12 +79,93 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
     }
   }
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/studio?u=cinema");
-  await expect(page.locator("[data-section=cinema]")).toContainText("CGI photoréaliste");
-  await expect(page.locator("[data-section=cinema]")).not.toContainText("LTX-2.5");
-  await page.goto("/studio?u=anime");
-  await expect(page.locator(".u-app")).toHaveAttribute("data-universe", "anime");
-  await expect(page.locator("[data-section=anime]")).toContainText("AniSora");
-  await expect(page.locator("[data-section=anime]")).toContainText("Real-ESRGAN");
+  for (const universe of ["cinema", "anime"] as const) {
+    await page.goto(`/studio?u=${universe}`);
+    await expect(page.locator(".u-app")).toHaveAttribute("data-universe", universe);
+    await expect(page.locator("[data-section=cinema]")).toContainText("CGI photoréaliste");
+    await expect(page.locator("[data-section=cinema]")).not.toContainText("LTX-2.5");
+    await expect(page.locator("[data-section=anime]")).toContainText("les mêmes cinq étapes");
+    await expect(page.locator("[data-entry-link]")).toBeVisible();
+  }
   await expect(page.locator("body")).not.toContainText(/\bAAA\b/);
+});
+
+/** Visible structure of the studio. Model names and the active skin are the only allowed differences. */
+function studioShape() {
+  const model = /\b(?:LTX-2\.[35]|SeedVR2|Wan 2\.2|AniSora|Real-ESRGAN(?: anime)?|Klein|FLUX(?:\.3)?(?: Klein)?|Qwen(?:-Edit)?|MiniMax(?: H3)?|FastH3)\b/g;
+  const norm = (value: string) => value.replace(/\s+/g, " ").trim().replace(model, "MODEL");
+  const rows: string[] = [];
+  const root = document.querySelector(".u-app");
+  const walk = (el: Element) => {
+    for (const child of el.children) {
+      if (child.classList.contains("u-outil-thumb")) {
+        rows.push("thumb");
+        continue;
+      }
+      const shown = getComputedStyle(child).display !== "none" && getComputedStyle(child).visibility !== "hidden" ? "v" : "h";
+      const own = [...child.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent ?? "").join("");
+      const data = [...child.attributes]
+        .filter(attr => attr.name.startsWith("data-") && attr.name !== "data-universe")
+        .map(attr => `${attr.name}${attr.value ? `=${attr.value}` : ""}`)
+        .sort()
+        .join(" ");
+      rows.push([shown, child.tagName.toLowerCase(), child.getAttribute("role") ?? "", norm(child.getAttribute("aria-label") ?? ""), data, norm(own)].join("|"));
+      walk(child);
+    }
+  };
+  if (root) walk(root);
+  return {
+    rows,
+    tools: [...document.querySelectorAll("[data-outil]")].map(node => node.getAttribute("data-outil")),
+  };
+}
+
+async function settled(page: Page) {
+  await page.waitForLoadState("load");
+  await page.waitForFunction(() => {
+    if (document.querySelector("[data-splash], [data-early]")) return false;
+    const option = document.querySelector(".u-lang option");
+    if (!option) return false;
+    const langReady = window.innerWidth < 800 ? option.textContent === "FR" : option.textContent === "Français";
+    const credits = [...document.querySelectorAll("button")].find(node => (node.getAttribute("aria-label") ?? "").includes("crédit"));
+    return langReady && Boolean(credits) && !(credits?.getAttribute("aria-label") ?? "").includes("lecture");
+  });
+}
+
+test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "the test sets every window itself");
+  test.setTimeout(120_000);
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    const shapes = [];
+    for (const universe of ["cinema", "anime"] as const) {
+      await page.goto(`/studio?u=${universe}`);
+      await settled(page);
+      await expect(page.locator(".u-app")).toHaveAttribute("data-universe", universe);
+      await expect(page.locator(`[data-section=${universe}]`)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(`[data-universe-pick=${universe}]`)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("[data-entry-link]")).toHaveCount(1);
+      shapes.push(await page.evaluate(studioShape));
+    }
+    expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
+  }
+
+  await simulateComfy(page);
+  await page.addInitScript(() => {
+    for (const key of Object.keys(localStorage)) if (key.startsWith("u-ttu-barre-fil")) localStorage.removeItem(key);
+  });
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    const shapes = [];
+    for (const universe of ["cinema", "anime"] as const) {
+      await page.goto(`/studio?u=${universe}`);
+      await settled(page);
+      await expect(page.locator("[data-entry-link]")).toHaveCount(0);
+      await page.locator("[data-barre-input]").fill("A quiet quay in the rain, morning light");
+      await page.locator("[data-barre-send]").click();
+      await expect(page.locator("[data-fil-confirm]")).toBeVisible();
+      shapes.push(await page.evaluate(studioShape));
+    }
+    expect(shapes[1], `quote ${size.width}×${size.height}`).toEqual(shapes[0]);
+  }
 });
