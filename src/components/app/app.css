@@ -2245,9 +2245,13 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 @media (max-height: 500px) and (orientation: landscape) {
   .u-app:not([data-studio="outils"]) .u-shell-row { display: none; }
 }
-.u-prompt-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .55); }
-.u-prompt-panel.production-studio { position: relative; min-height: 0; width: min(960px, 100%); max-height: min(860px, calc(100dvh - 24px)); margin: 0; padding: 12px 16px 20px; overflow: auto; border-radius: 16px; border: 1px solid var(--ps-line, var(--line)); }
+/* In the page, under the step it belongs to. A scrim here would put a second frame over the canvas. */
+.u-prompt-panel.production-studio { position: relative; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; margin: 0; padding: 12px 16px 20px; overflow: visible; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
 .u-prompt-close { position: sticky; top: 0; z-index: 1; margin-left: auto; display: inline-flex; }
+.u-prompt-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.u-prompt-steps button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+.u-prompt-steps button[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
+.u-prompt-filled { margin: 0 0 12px; color: var(--fg-2); }
 
 /* Home: a neutral canvas. The visitor's own take is the only picture that can fill it. */
 .u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { width: 100%; max-width: none; margin: 0; background: transparent; }
@@ -2335,6 +2339,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-home-top, .u-home-stage { grid-column: 1; }
   .u-home-top { align-items: center; }
   .u-home-board { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr; align-self: start; }
+  .u-home-float > .u-prompt-panel { grid-column: 1 / -1; }
   .u-prompt-card { grid-column: auto; min-height: 56px; }
   .u-home-stage { min-height: 0; }
   .u-home-canvas { min-height: 0; padding: 8px; }

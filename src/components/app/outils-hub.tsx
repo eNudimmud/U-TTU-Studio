@@ -34,6 +34,7 @@ import { MeshViewer } from "./mesh-viewer";
 import { MontageButton } from "./montage-button";
 import { resolveStudioHandoff } from "@/lib/agent/handoff";
 import { BarreHome, CardThumb, openStudioTool } from "./studio-entry";
+import { PromptothequePanel } from "./promptotheque-panel";
 import { ALL_TOOLS_ID } from "./creation-bar";
 import { ToolShell, ToolStage, type StageView } from "./tool-shell";
 import { REFS_HANDOFF_KEY, isRefsHandoff, takeHandoff } from "@/lib/barre/model";
@@ -113,13 +114,13 @@ export function OutilsStrip({ onglet, open = false }: { onglet: Onglet; open?: b
 
 /** `early`: the studio is still opening (F14), only the home is asked for then. */
 export function OutilsHub({ tool, early = false }: { tool: string | null; early?: boolean }) {
-  if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
+  if (tool === REPERAGE_ID) return <><ReperageTool onBack={() => backToTools(null)} /><PromptothequePanel step={null} /></>;
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
   const outil = tool ? outilParId(tool) : null;
   if (!outil || outil.bientot) return <BarreHome early={early} />;
   const head = intentDe(outil.id);
-  return <OutilWork key={head} outil={outil} head={head} />;
+  return <><OutilWork key={head} outil={outil} head={head} /><PromptothequePanel step={null} /></>;
 }
 
 /** Hub tools that use the shared coque (PR B): Retoucher family + Finaliser with before/after slider. */

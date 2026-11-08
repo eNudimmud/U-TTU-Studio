@@ -111,7 +111,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
       </div>
     </header>
     <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} uttuOpen={assistantOpen} onUttu={() => toggleAssistant(!assistantOpen)} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
-    <ShellRow />
+    <ShellRow step={step ?? null} />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
       <aside id="u-drawer" className="u-drawer" data-drawer="" role="dialog" aria-modal="true" aria-label={t("top.menu")} onClick={event => event.stopPropagation()}>
         <div className="u-drawer-head">

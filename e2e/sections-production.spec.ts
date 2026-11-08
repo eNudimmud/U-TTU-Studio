@@ -68,8 +68,35 @@ test("la coquille montre le sélecteur, le fil et la Promptothèque, sans Film d
   await expect(page.locator("[data-universe-pick=anime]")).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/studio/cinema/prompts");
-  await expect(page.getByRole("dialog", { name: "Promptothèque" })).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "Promptothèque" }).getByRole("searchbox")).toBeVisible();
+  const library = page.locator("[data-prompt-panel]");
+  await expect(library).toBeVisible();
+  await expect(library.getByRole("searchbox")).toBeVisible();
+  await expect(library).toHaveAttribute("aria-label", "Promptothèque");
+  await expect(page.locator(".u-prompt-scrim")).toHaveCount(0);
+});
+
+test("choisir une direction remplit le champ, et Finaliser n’a pas la Promptothèque", async ({ page }) => {
+  await page.goto("/studio?promptotheque=1");
+  const library = page.locator("[data-prompt-panel]");
+  await expect(library).toBeVisible();
+  await expect(page.locator("[data-barre-input]")).toBeEditable();
+  const step = library.locator("[data-prompt-step=cast]");
+  await expect(step).toHaveAttribute("aria-pressed", "true");
+  const box = await step.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await library.locator(".ps-style-card").first().click();
+  await expect(page.locator("[data-barre-input]")).toHaveValue(/Character study/);
+  await page.locator("dialog.ps-recipe .ps-primary").click();
+  await expect(library).toHaveCount(0);
+  await expect(page.locator("[data-barre-input]")).toHaveValue(/Character study/);
+  await expect(page.locator("[data-home-canvas=empty]")).toHaveCount(1);
+  await expect(page.locator("[data-home-work]")).toHaveCount(0);
+  await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
+
+  await page.goto("/studio?promptotheque=1#finaliser");
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "finaliser");
+  await expect(page.locator("[data-promptotheque]")).toHaveCount(0);
+  await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
 });
 
 test("la coquille tient aux quatre tailles", async ({ page }) => {

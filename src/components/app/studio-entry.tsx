@@ -19,7 +19,7 @@ import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { SectionSwitch } from "./section-switch";
-import { setPromptOpen } from "./promptotheque-panel";
+import { PromptothequePanel, setPromptOpen, usePromptOpen } from "./promptotheque-panel";
 
 
 const noSubscribe = () => () => {};
@@ -119,6 +119,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const askLink = hydrated ? !connected : true;
   const runner = useFil();
+  const promptOpen = usePromptOpen();
   const threaded = runner.fil.messages.length > 0;
   const work = lastTake(runner.fil.messages, media);
   useEffect(() => {
@@ -164,12 +165,13 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
       </div>
       <div className="u-home-board">
         <SectionSwitch />
-        <button type="button" className="u-prompt-card" data-prompt-card="" onClick={() => setPromptOpen(true)}>
+        <button type="button" className="u-prompt-card" data-prompt-card="" aria-expanded={promptOpen} onClick={() => setPromptOpen(!promptOpen)}>
           <strong>{t("shell.promptotheque")}</strong>
           <span>{t("shell.promptLead")}</span>
-          <span className="u-prompt-card-go">{t("shell.openGlossary")}</span>
+          <span className="u-prompt-card-go">{promptOpen ? t("shell.closePrompt") : t("shell.openGlossary")}</span>
         </button>
       </div>
+      <PromptothequePanel step={null} />
     </div>
     <div className="u-home-tools">
       <CreationTools />
