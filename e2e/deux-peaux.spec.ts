@@ -159,6 +159,23 @@ function homeGeometry() {
     border: card?.borderTopWidth ?? "",
     accentBorder: card ? card.borderTopColor === accent : false,
     stepH: step?.height ?? 0,
+    chainInset: chainBox ? Math.round(window.innerWidth - chainBox.right) : 0,
+    shellGap: (() => {
+      const chip = document.querySelector(".u-shell-btn");
+      if (!chip || !chainBox || chip.getBoundingClientRect().width === 0) return 16;
+      return Math.round(chip.getBoundingClientRect().top - chainBox.bottom);
+    })(),
+    lead: (() => {
+      const lead = document.querySelector(".u-home-tools .eyebrow");
+      const probe = document.createElement("span");
+      probe.style.fontFamily = "var(--font-body)";
+      document.querySelector(".u-app")?.append(probe);
+      const body = getComputedStyle(probe).fontFamily;
+      probe.remove();
+      if (!lead) return { size: "", family: "", track: 0, weight: "", body };
+      const style = getComputedStyle(lead);
+      return { size: style.fontSize, family: style.fontFamily, track: parseFloat(style.letterSpacing), weight: style.fontWeight, body };
+    })(),
     connectBorder: connect ? getComputedStyle(connect).borderTopWidth : "",
     nested: inset(rect(".u-fil-head")) && inset(rect(".u-fil-job")) && inset(rect(".u-fil-user")) && inset(rect(".u-fil-new")),
   };
@@ -201,6 +218,14 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       expect(geometry.accentBorder, universe).toBe(true);
       expect(geometry.stepH, universe).toBeGreaterThanOrEqual(44);
       expect(geometry.connectBorder, universe).toBe("0px");
+      if (size.width <= 480) {
+        expect(geometry.chainInset, universe).toBeGreaterThanOrEqual(15);
+        expect(geometry.shellGap, universe).toBeGreaterThanOrEqual(8);
+      }
+      expect(geometry.lead.size, universe).toBe("12px");
+      expect(geometry.lead.weight, universe).toBe("600");
+      expect(geometry.lead.track, universe).toBeGreaterThan(0.5);
+      expect(geometry.lead.family, universe).toBe(geometry.lead.body);
     }
     expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
   }

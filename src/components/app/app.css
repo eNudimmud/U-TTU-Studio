@@ -2304,6 +2304,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 /* The card paints every span grey. This rule wins, so Open stays a real action. */
 .u-prompt-card > .u-prompt-card-go { background: var(--fg); color: var(--bg); opacity: 1; }
 .u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+.u-home-tools .eyebrow { margin: 0; color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
 .u-home-tools .u-outil-card { box-shadow: none; border: 1px solid var(--line); }
 @media (max-width: 700px) {
   .u-home-top { align-items: flex-start; flex-direction: column; }
@@ -2379,7 +2380,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
 }
 @media (max-width: 767px) and (orientation: portrait) {
-  .u-shell-row { padding-block: 0; }
+  .u-shell-row { padding-block: 8px; }
   .u-barre-home[data-threaded] .u-home-float,
   .u-barre-home[data-threaded] .u-home-top,
   .u-barre-home[data-threaded] .u-fil { gap: 8px; }
@@ -2394,9 +2395,10 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 }
 @keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* An empty canvas used to reserve up to half the screen, so the cards fell below the fold. */
+/* An empty canvas used to reserve up to half the screen, so the cards fell below the fold.
+   It keeps one grid step so the home still has a canvas to land on. */
 .u-home-stage:has([data-home-canvas="empty"]) { min-height: 0; }
-.u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
+.u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 8px; padding: 0; }
 /* Header, steps, selector, title, panel and cards share one inset. */
 .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { padding-inline: 16px; }
 .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 16px; padding-right: 16px; }
@@ -2413,6 +2415,20 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { height: 48px; }
   .u-barre-home[data-threaded] .u-home-glass { padding: 0 8px 4px; }
   .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 0; }
+}
+/* A 390 px phone: the steps scroll inside the page inset, and the selector sits a grid step under them. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps {
+    box-sizing: border-box; width: calc(100% - 32px); margin-inline: 16px; padding-inline: 0;
+  }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps .u-step { padding-inline: 4px; gap: 4px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-step-proj .u-proj-toggle { padding-inline: 8px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps[data-chain-more] {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+  }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row,
+  .u-app:has([data-barre-home][data-threaded]) .u-shell-row { padding-top: 16px; padding-bottom: 8px; }
 }
 @media (max-height: 700px) and (min-height: 501px) {
   .u-barre-home.u-home-bleed[data-threaded] { padding-top: 0; }
