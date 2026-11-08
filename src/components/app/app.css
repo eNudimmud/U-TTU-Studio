@@ -2371,7 +2371,10 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
 @keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Anime keeps the studio's shapes. These rules only recolour marks that are painted white or yellow,
-   keep every step at 44 px, and sit a take on flat paper instead of the dark checker. */
+   keep every step at 44 px, and sit a take on flat paper instead of the dark checker.
+   The quote sits on the same negative margin as Cinema. The ink border is dark enough to cut it,
+   so the glass keeps a little padding under the line. Cinema's glass is untouched. */
+.u-app[data-universe="anime"] .u-home-glass { padding-bottom: 8px; }
 .u-app[data-universe="anime"] .brand-mark { filter: brightness(0); }
 .u-app[data-universe="anime"] .u-connect-chip img { filter: brightness(0); }
 .u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { background: var(--accent); color: var(--on-accent); }
