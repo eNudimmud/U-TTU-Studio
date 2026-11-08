@@ -126,7 +126,7 @@ Rules for the edit: never show keys, balances or account pages; Uttu only from h
 | C5 | Social post #OpenSourceHiggsfield | ❌ drafts ready | JD |
 | C6 | Live link | ✅ prod routes answer 200 (2 Nov, 20:25 Zurich) | — |
 | C7 | Landing placeholders « to record on the English UI » (Edit timeline, 3D staging loop, character swap) | ⚠ visible on prod | JD: captures |
-| C8 | Tool count shown (33 open-weights mode vs 44 with partners) | ⚠ `NEXT_PUBLIC_OPEN_WEIGHTS_MODE` is on by default; set `off` on Vercel to show partner tools | JD (Vercel) |
+| C8 | Tool count shown on the home | ✅ the home, the rail and search list the 33 open-weight tools; partner cards stay off that list | — |
 | C9 | No unlicensed IP in the video | ⚠ keep R43 out | JD |
 | C10 | « This is my only submission » | ⚠ do not submit Higgsfield-reperage separately | JD |
 | C11 | StoryWeave as default `/storyboard` | open — it stays behind `?storyboard=sw` until JD says yes | JD |

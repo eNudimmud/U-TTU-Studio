@@ -47,16 +47,11 @@ export function prefsFilm2(prefs: StudioPrefs, openWeightsMode: boolean = OPEN_W
 }
 
 /**
- * What the tool catalogue (Outils, rail, search, home count) filters on: only the explicit
- * « Open weights only » / « Nano Banana » choices kept on this device. The account switch
- * « services partenaires » drives FILM's own choices and never shrinks the catalogue (the rail once
- * read 44 on the first paint, then 33 once a device flag was read: 11 partner tools hidden).
- * Every partner tool still shows its « ≈ X crédits estimés » and asks before spending.
+ * The home, the rail and search list open-weight tools only. Partner nodes stay off that
+ * list even when the build flag is off, so the studio does not announce the full catalogue.
  */
-export function filtreOutils(prefs: Pick<StudioPrefs, "openWeightsOnly" | "nanoBanana">, openWeightsMode: boolean = OPEN_WEIGHTS_MODE): FiltreGestes {
-  // Open-weights mode is a build constant: the first paint and every later paint list the same tools.
-  if (openWeightsMode) return { openWeightsOnly: true, nanoBanana: false };
-  return { openWeightsOnly: prefs.openWeightsOnly, nanoBanana: prefs.nanoBanana };
+export function filtreOutils(_prefs: Pick<StudioPrefs, "openWeightsOnly" | "nanoBanana">, _openWeightsMode: boolean = OPEN_WEIGHTS_MODE): FiltreGestes {
+  return { openWeightsOnly: true, nanoBanana: false };
 }
 
 /** What the session derives from the stored prefs: the generation prefs (open weights unless partner

@@ -1,7 +1,7 @@
 "use client";
 
 import { useAgentDraft } from "./use-agent-draft";
-import { OutilsStrip } from "./outils-hub";
+import { StepTools } from "./step-tools";
 import { ConnectLink } from "./connect-link";
 import { useEffect, useState, type ReactNode } from "react";
 import { EXEMPLES_CAST, EXEMPLES_DECOR, exampleText, type ExempleItem } from "@/lib/creation/exemples";
@@ -307,7 +307,7 @@ export function CastStage({ onDecor }: { onDecor(): void }) {
       {preview && <div className="u-result-frame" data-ratio="3/4">
         <img src={preview} alt="" />
       </div>}
-      <OutilsStrip onglet="cast" />
+      <StepTools step="cast" />
     </div>
     <div className="u-create-bar">
       {ask && amount !== null && high !== null ? <CreateConfirm title={t("create.confirmTitle")} amount={amount} high={high} row={row} name={name} prompt={prompt} refs={mapped} onCancel={() => setAsk(false)} onYes={() => void confirm()} /> : importedReady ? <>
@@ -472,7 +472,7 @@ export function DecorStage({ onPrise }: { onPrise(): void }) {
       {(apres || preview) && <div className="u-result-frame">
         <img src={apres || preview} alt="" />
       </div>}
-      <OutilsStrip onglet="decor" />
+      <StepTools step="set" />
     </div>
     <div className="u-create-bar">
       {ask && amount !== null && high !== null ? <CreateConfirm title={t("create.confirmTitle")} amount={amount} high={high} row={row} name={name} prompt={prompt} refs={mapped} onCancel={() => setAsk(false)} onYes={() => void confirm()} /> : <>

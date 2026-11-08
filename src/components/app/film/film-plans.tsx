@@ -23,6 +23,7 @@ import { coutExemple, EXEMPLE_KEY, EXEMPLES_FILM, type Exemple } from "@/lib/fil
 import { LienAbonnement } from "../lien-abonnement";
 import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 import { FilmChoix, type CarteChoix } from "./film-choix";
+import { StepTools } from "../step-tools";
 import { FilmExemples } from "./film-exemples";
 import { FilmReglages } from "./film-reglages";
 import "./film-plans.css";
@@ -275,7 +276,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
     <h1 id="u-title" tabIndex={-1} className="u-film-title"><span className="u-film-stage">{t("film2.title")}</span> <span>{t("film2.planN", { n: String(numero) })}</span></h1>
     <div ref={carte} className="u-film-card" data-rempli={rempli ? "" : undefined}>
       <label className="sr-only" htmlFor="u-film-phrase">{t("film2.phrase")}</label>
-      <textarea id="u-film-phrase" ref={field} className="u-film-phrase" data-film-phrase="" rows={2} maxLength={240} value={phrase} placeholder={t("film2.phrasePh")} onChange={event => write(event.target.value)} disabled={running} />
+      <textarea id="u-film-phrase" ref={field} className="u-film-phrase" data-film-phrase="" rows={2} maxLength={240} value={phrase} placeholder={t("film2.phrasePh")} onChange={event => write(event.target.value)} disabled={running} aria-describedby={running ? "u-film-running" : undefined} />
       <div className="u-film-slots">
         <button type="button" className="u-film-slot" data-film-qui="" data-nouveau={plan.qui.some(who => who.nouveau) ? "" : undefined} aria-haspopup="dialog" onClick={() => setOuvert("qui")} disabled={running} aria-describedby={running ? "u-film-running" : undefined}>
           {(() => { const card = castCard(plan.qui[0]?.id ?? null); const src = card ? thumb(card.sheet ?? card.photos[0], card.preview) : ""; return src ? <img src={src} alt="" width={44} height={44} /> : <span className="u-film-slot-ph" aria-hidden="true">?</span>; })()}
@@ -334,6 +335,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
       onClose={() => setOuvert(null)}
       onBibliotheque={() => { setOuvert(null); if (ouvert === "qui") goCast(); else goDecor(); }}
     />}
+    <StepTools step="shoot" />
     {asking && <div className="u-film-sheet-back" onClick={() => setAsking(false)}>
       <div className="u-film-sheet" role="dialog" aria-modal="true" aria-labelledby="u-film-confirm-title" data-film-confirm="" onClick={event => event.stopPropagation()} onKeyDown={event => { if (event.key === "Escape") setAsking(false); }}>
         <h2 id="u-film-confirm-title">{t("film2.confirmTitle")}</h2>

@@ -21,6 +21,7 @@ import { useStudio } from "../studio-session";
 import { useAgentDraft } from "../use-agent-draft";
 import { appendAgentMedia, localMediaDuration, type TimedResource } from "@/lib/agent/montage";
 import "./film-montage.css";
+import { StepTools } from "../step-tools";
 
 const BULLE_KEY = "u-ttu-film2-montage-bulle";
 const SPEEDS = [0.5, 1, 2] as const;
@@ -406,6 +407,7 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
       </div>
     </div>
 
+    <StepTools step="edit" />
     {error && <p className="u-film-error" role="alert" data-fm-error="">{error}</p>}
 
     {sheet && <div className="u-film-sheet-back" onClick={() => { if (sortie.phase !== "run") setSheet(false); }}>
