@@ -30,9 +30,13 @@
   --danger: #ff8577;
   --hover: rgba(255, 255, 255, .05);
   --selected: rgba(255, 255, 255, .08);
-  --radius-card: 12px;
+  --radius-pill: 999px;
+  --radius-panel: 20px;
+  --radius-card: 14px;
+  --radius-nested: 10px;
   --radius-control: 10px;
   --radius-thumb: 8px;
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, .16);
   --ease: cubic-bezier(.2, .8, .2, 1);
   /* Legacy names, kept so older selectors read the new palette. */
   --panel: var(--surface-2);
@@ -47,6 +51,35 @@
   --font-title: var(--font-instrument), Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: dark;
+}
+
+/* Anime is the same studio with a paper surface and a hanko accent.
+   Borders stay 1 px; only their colour becomes ink. */
+.u-app[data-universe="anime"],
+.g-page[data-universe="anime"] {
+  --bg: #f4efe4;
+  --surface: #fbf7ee;
+  --surface-2: #efe6d4;
+  --surface-3: #e4d9c2;
+  --line: #3d3832;
+  --line-strong: #1c1814;
+  --control: #5c5348;
+  --fg: #1c1814;
+  --fg-2: #4a433a;
+  --accent: #c43737;
+  --accent-hover: #a52e2e;
+  --on-accent: #fff8f3;
+  --link: var(--accent);
+  --canvas: #e7e0d2;
+  --hover: rgba(28, 24, 20, .06);
+  --selected: rgba(196, 55, 55, .12);
+  color-scheme: light;
+}
+.u-app[data-universe="anime"]::before,
+.g-page[data-universe="anime"] {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(28, 24, 20, .035) 0.45px, transparent 0.55px);
+  background-size: 4px 4px;
 }
 
 * { box-sizing: border-box; }
