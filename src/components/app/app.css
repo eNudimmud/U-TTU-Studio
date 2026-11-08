@@ -2204,6 +2204,10 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-shell-btn { min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
 .u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--fg); color: var(--fg); }
 .u-app[data-studio="prise"] .u-shell-row { display: none; }
+/* A phone on its side already fills 390 px with the chain and the stage. The row stays on the tools home. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-app:not([data-studio="outils"]) .u-shell-row { display: none; }
+}
 .u-prompt-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .55); }
 .u-prompt-panel.production-studio { position: relative; min-height: 0; width: min(960px, 100%); max-height: min(860px, calc(100dvh - 24px)); margin: 0; padding: 12px 16px 20px; overflow: auto; border-radius: 16px; border: 1px solid var(--ps-line, var(--line)); }
 .u-prompt-close { position: sticky; top: 0; z-index: 1; margin-left: auto; display: inline-flex; }
