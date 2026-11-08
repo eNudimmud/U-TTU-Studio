@@ -5,18 +5,21 @@
 // row per family (the same list as the rail and search).
 
 import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
-import { STUDIO_HERO, THUMB_SIZES } from "@/lib/studio-hero";
+import { lastTake } from "@/lib/barre/thread";
+import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
 import { FAMILLES, cherche, familleVitrine, intentDe, outilRow, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
 import { MAQUETTE_HASH, MAQUETTE_ID, REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
 import { assetPath } from "@/lib/site";
+import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { SectionSwitch } from "./section-switch";
+import { setPromptOpen } from "./promptotheque-panel";
 
 
 const noSubscribe = () => () => {};
@@ -40,9 +43,24 @@ export function openMaquette() {
 
 export function goFilm() {
   // Refonte FILM: the film door opens the plan card (PRISE), CAST and DÉCOR open from Qui and Où.
-  const hash = "#prise";
+  goHash("prise");
+}
+
+function goHash(tab: Tab) {
+  const hash = `#${TAB_HASH[tab]}`;
   if (window.location.hash !== hash) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
+function FilmDoor() {
+  const { t } = useI18n();
+  return <button type="button" className="u-entry-film" data-entry-film="" onClick={goFilm}>
+    <span className="u-entry-film-copy">
+      <strong>{t("entry.film")}</strong>
+      <span>{t("entry.filmLine")}</span>
+    </span>
+    <span className="u-entry-film-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+  </button>;
 }
 
 function titre(t: (key: string) => string, id: string) {
@@ -74,14 +92,6 @@ function CreationTools() {
   const maquette = !needle || cherche(`${t(`outils.t.${MAQUETTE_ID}.title`)} ${t(`outils.t.${MAQUETTE_ID}.line`)} ${t("outils.fam.3d")}`, query);
   const total = shown.length + (scout ? 1 : 0) + (maquette ? 1 : 0);
   return <>
-    <button type="button" className="u-entry-film" data-entry-film="" onClick={goFilm}>
-      <img src={STUDIO_HERO.src} srcSet={STUDIO_HERO.srcSet} sizes={STUDIO_HERO.sizes} alt="" width={1600} height={900} loading="eager" fetchPriority="high" decoding="async" data-entry-hero="" />
-      <span className="u-entry-film-copy">
-        <strong>{t("entry.film")}</strong>
-        <span>{t("entry.filmLine")}</span>
-      </span>
-      <span className="u-entry-film-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-    </button>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <p className="eyebrow">{t("outils.entryLead", { n: String(cards.length + OUTILS_HORS_CATALOGUE) })}</p>
       <label className="u-field u-outils-search" htmlFor={searchId}>
@@ -102,7 +112,7 @@ export function StudioHome() {
 /** The home: title, the creation bar and its thread, then the film door and every ready tool. */
 export function BarreHome({ tous = false, family = null, early = false }: { tous?: boolean; family?: string | null; early?: boolean } = {}) {
   const { t } = useI18n();
-  const { connected, setSheet } = useStudio();
+  const { connected, setSheet, media } = useStudio();
   // F14 · The home is in the server HTML, where no saved link is known: the server and the hydrating
   // client both show « Relier mon compte », then the client's answer. A linked visitor never sees it
   // flash: the boot script's data-u-linked hides it until then (app.css).
@@ -110,6 +120,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   const askLink = hydrated ? !connected : true;
   const runner = useFil();
   const threaded = runner.fil.messages.length > 0;
+  const work = lastTake(runner.fil.messages, media);
   useEffect(() => {
     if (family) { requestAnimationFrame(() => scrollToFamily(family)); return; }
     if (!tous) { requestAnimationFrame(() => scrollToFamily()); return; }
@@ -117,7 +128,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   }, [tous, family]);
 
   return <section
-    className="u-entry u-barre-home"
+    className="u-entry u-barre-home u-home-bleed"
     data-studio-entry=""
     data-barre-home=""
     data-barre-v2=""
@@ -129,16 +140,40 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     aria-busy={early || undefined}
     aria-labelledby="u-title"
   >
-    {askLink && <p className="u-entry-link" data-entry-link="">
-      <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
-      <span>{t("entry.linkTitle")}</span>
-      <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
-    </p>}
-    <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
-    <BarreFil runner={runner} />
-    <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
-    <SectionSwitch />
-    <CreationTools />
+    <div className="u-home-float">
+      <div className="u-home-top">
+        <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
+        <div className="u-home-actions">
+          {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
+            <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
+            <span className="sr-only">{t("entry.linkTitle")}</span>
+            <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
+          </p>}
+          <FilmDoor />
+        </div>
+      </div>
+      <div className="u-home-stage" data-home-stage="">
+        <div className="u-home-canvas" data-home-canvas={work ? "work" : "empty"}>
+          {work?.kind === "image" && <img src={work.src} alt={work.alt} data-home-work="" />}
+          {work?.kind === "video" && <video src={work.src} aria-label={work.alt} data-home-work="" controls playsInline muted loop preload="metadata" />}
+        </div>
+        <div className="u-home-glass">
+          <BarreFil runner={runner} />
+          <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
+        </div>
+      </div>
+      <div className="u-home-board">
+        <SectionSwitch />
+        <button type="button" className="u-prompt-card" data-prompt-card="" onClick={() => setPromptOpen(true)}>
+          <strong>{t("shell.promptotheque")}</strong>
+          <span>{t("shell.promptLead")}</span>
+          <span className="u-prompt-card-go">{t("shell.openGlossary")}</span>
+        </button>
+      </div>
+    </div>
+    <div className="u-home-tools">
+      <CreationTools />
+    </div>
   </section>;
 }
 

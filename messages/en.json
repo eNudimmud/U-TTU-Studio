@@ -3322,7 +3322,9 @@
     "anime": "Anime",
     "promptotheque": "Prompt library",
     "closePrompt": "Close the prompt library",
-    "bibleNeedsProject": "Open a project before adding this to the bible."
+    "bibleNeedsProject": "Open a project before adding this to the bible.",
+    "promptLead": "Browse and copy. Nothing is sent to render.",
+    "openGlossary": "Open"
   },
   "progress": {
     "elapsed": "Elapsed {time}",

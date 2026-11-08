@@ -2184,6 +2184,43 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-step-proj { margin-right: 2px; }
   .u-step-proj .u-proj-toggle { max-width: 96px; padding: 2px 6px; }
 }
+/* A 390 px phone was hiding 5 FINALISER past the edge, with the scrollbar turned off.
+   The five words share the row, and a fade plus chevron appears only while more remains. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 2px; scroll-padding-inline: 28px; }
+  .u-step-proj { flex: 0 0 auto; margin-right: 0; }
+  .u-step-proj .u-proj-toggle { position: relative; width: 44px; max-width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .u-chain .u-proj-label, .u-chain .u-project-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .u-step-pair { flex: 0 0 auto; min-width: 0; }
+  .u-app .u-chain.u-steps .u-step { width: auto; min-width: 44px; padding: 0 5px; gap: 3px; font-size: 11px; letter-spacing: 0; justify-content: center; }
+  .u-app .u-chain.u-steps .u-step span { overflow: visible; text-overflow: clip; }
+  .u-chain.u-steps[data-chain-more]::after {
+    content: "";
+    position: sticky;
+    right: 0;
+    flex: none;
+    width: 36px;
+    align-self: stretch;
+    margin-left: -28px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(8, 9, 12, .92));
+  }
+  .u-chain.u-steps[data-chain-more]::before {
+    content: "›";
+    position: sticky;
+    right: 2px;
+    z-index: 1;
+    flex: none;
+    width: 22px;
+    margin-left: -22px;
+    align-self: center;
+    color: #f6f3ec;
+    font-size: 18px;
+    line-height: 1;
+    text-align: center;
+    pointer-events: none;
+  }
+}
 
 /* SectionSwitch: the studio's one door into Cinema and Anime. Whitespace over boxes: a single
    hairline divider between two quiet rows, gold only on the icon. */
@@ -2211,3 +2248,106 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-prompt-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .55); }
 .u-prompt-panel.production-studio { position: relative; min-height: 0; width: min(960px, 100%); max-height: min(860px, calc(100dvh - 24px)); margin: 0; padding: 12px 16px 20px; overflow: auto; border-radius: 16px; border: 1px solid var(--ps-line, var(--line)); }
 .u-prompt-close { position: sticky; top: 0; z-index: 1; margin-left: auto; display: inline-flex; }
+
+/* Home: a neutral canvas. The visitor's own take is the only picture that can fill it. */
+.u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { width: 100%; max-width: none; margin: 0; background: transparent; }
+.u-home-bleed { position: relative; width: 100%; max-width: none; margin: 0; gap: 16px; }
+/* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
+.u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
+.u-home-float, .u-home-tools { position: relative; }
+.u-home-float { display: grid; gap: 14px; align-content: start; }
+.u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
+.u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(28px, 4vw, 48px); }
+/* The stage is the page itself. A bordered panel here would put a second frame around the bar. */
+.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: min(48vh, 480px); border: 0; background: transparent; }
+.u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background: transparent; }
+.u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { padding: 0; }
+.u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border: 0; border-radius: 12px; background: transparent; }
+.u-home-stage:has([data-home-canvas="work"]) .u-fil-media { display: none; }
+.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 4px 0 12px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
+.u-connect-chip img { flex: none; }
+.u-connect-chip .u-secondary { min-height: 44px; border-radius: 999px; padding: 0 14px; }
+.u-home-glass {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: min(760px, calc(100% - 24px));
+  margin: 0 auto 16px;
+  border-radius: 22px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+}
+.u-home-glass .u-barre { flex: none; }
+.u-home-glass .u-barre { margin: 0; padding: 10px 12px; border: 0; border-radius: 22px; background: transparent; box-shadow: none; }
+.u-home-glass .u-barre-field textarea { min-height: 44px; }
+.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: 45px; min-width: 45px; min-height: 45px; margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); overflow: visible; color: var(--fg); box-sizing: border-box; }
+.u-app .u-home-bleed .u-entry-film::after { content: none; }
+.u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
+.u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font-size: 15px; }
+.u-app .u-home-bleed .u-entry-film-copy span { color: var(--fg-2); font-size: 12px; }
+.u-app .u-home-bleed .u-entry-film-go { position: static; width: 36px; height: 36px; border-color: var(--line-strong); background: var(--surface); color: var(--fg); }
+.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, .7fr); gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0; }
+.u-home-board .u-sections { display: contents; }
+.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: 0 14px 36px rgba(0, 0, 0, .32); }
+button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 12px; overflow: visible; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); }
+button.u-section-door.u-universe-card img { position: static; flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+button.u-section-door.u-universe-card .u-section-copy { position: static; display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; background: none; }
+button.u-section-door.u-universe-card .u-section-copy strong { color: var(--fg); font-size: 16px; line-height: 1.25; }
+button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font-size: 13px; line-height: 1.3; }
+button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 2px; }
+.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; min-height: 72px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--fg); text-align: start; cursor: pointer; }
+.u-prompt-card strong { font: 600 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+.u-prompt-card > span { color: var(--fg-2); font-size: 13px; line-height: 1.35; }
+.u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
+.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 14px 36px rgba(0, 0, 0, .28); }
+.u-home-tools .u-outil-card { box-shadow: 0 8px 20px rgba(0, 0, 0, .22); }
+.u-prompt-panel .u-prompt-close { width: 44px; height: 44px; padding: 0; font-size: 22px; }
+.u-prompt-panel .u-universe { margin: 4px 0 12px; }
+@media (max-width: 700px) {
+  .u-home-top { align-items: flex-start; flex-direction: column; }
+  .u-home-actions { width: 100%; justify-content: space-between; }
+  .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
+  .u-home-stage { min-height: 340px; }
+  .u-home-canvas { min-height: 120px; padding: 16px; }
+  .u-home-board { grid-template-columns: 1fr 1fr; padding-bottom: calc(8px + var(--u-tabs-h, 0px)); }
+  .u-prompt-card { grid-column: 1 / -1; min-height: 64px; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
+  .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
+  button.u-section-door.u-universe-card { min-height: 72px; align-items: flex-start; }
+  button.u-section-door.u-universe-card img { width: 44px; height: 44px; }
+  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 15px; }
+}
+@media (max-height: 700px) {
+  .u-home-bleed .u-bubble-agent { display: none; }
+  .u-home-float { gap: 8px; }
+  .u-home-bleed .u-barre-title { font-size: 26px; }
+  .u-home-stage { min-height: 220px; }
+  .u-home-canvas { min-height: 72px; padding: 12px; }
+  .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
+  button.u-section-door.u-universe-card .u-section-copy span, .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
+  .u-prompt-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 10px; min-height: 64px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-home-bleed { gap: 8px; }
+  .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); gap: 6px; }
+  .u-home-top, .u-home-stage { grid-column: 1; }
+  .u-home-top { align-items: center; }
+  .u-home-board { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr; align-self: start; }
+  .u-prompt-card { grid-column: auto; min-height: 56px; }
+  .u-home-stage { min-height: 0; }
+  .u-home-canvas { min-height: 0; padding: 8px; }
+  .u-home-bleed .u-barre-title { font-size: 22px; line-height: 1.1; }
+  .u-home-glass .u-barre { padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
+  .u-home-tools { animation-delay: .08s; }
+  .u-universe-card, .u-prompt-card, .u-home-tools .u-outil-card { transition: transform .22s ease, box-shadow .22s ease; }
+  .u-universe-card:hover, .u-prompt-card:hover, .u-home-tools .u-outil-card:hover { transform: translateY(-3px); box-shadow: 0 22px 48px rgba(0, 0, 0, .46); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: none; }
+}
+@keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

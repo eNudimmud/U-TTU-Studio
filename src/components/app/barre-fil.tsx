@@ -341,6 +341,13 @@ export function BarreFil({ runner }: { runner: FilRunner }) {
     const last = list.current?.lastElementChild as HTMLElement | null;
     // On CINEMA/ANIME the same thread sits in the page flow. Scrolling it would hide the five steps.
     if (last?.closest("[data-conversation-dock]")) return;
+    // On the home the take is already the canvas. Keep the page still and only roll the thread.
+    const stage = last?.closest("[data-home-stage]");
+    if (last && stage) {
+      const scroller = last.closest(".u-fil");
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      return;
+    }
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     last?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
   }, [beat, count]);

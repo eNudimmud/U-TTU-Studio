@@ -89,6 +89,25 @@ export function findJob(fil: Fil, id: string): FilJob | null {
 }
 
 /** The newest finished result, the one « anime-la » points to. */
+export interface HomeTake { kind: "image" | "video"; src: string; alt: string }
+
+/** The visitor's own last finished take. A missing file stays blank: no stock picture fills the canvas. */
+export function lastTake(messages: FilMessage[], media: Record<string, string> = {}): HomeTake | null {
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (!message || message.role !== "job" || message.status !== "done") continue;
+    const url = message.url || (message.path ? media[message.path] ?? "" : "");
+    if (message.sortie === "video") {
+      const poster = message.poster ? (message.poster.startsWith("Projets/") ? media[message.poster] ?? "" : message.poster) : "";
+      if (poster) return { kind: "image", src: poster, alt: message.text };
+      if (url) return { kind: "video", src: url, alt: message.text };
+      continue;
+    }
+    if (url) return { kind: "image", src: url, alt: message.text };
+  }
+  return null;
+}
+
 export function lastResult(fil: Fil): FilJob | null {
   for (let i = fil.messages.length - 1; i >= 0; i -= 1) {
     const m = fil.messages[i];

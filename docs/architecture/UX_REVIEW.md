@@ -6,7 +6,7 @@
 
 ## Périmètre validé
 
-Faire évoluer le storyboard existant : plans visuels au centre, conversation Uttu contextuelle, références et historique à la demande. Garder le papier/or, les routes et les quatre domaines CAST · DÉCOR · PRISE · MONTAGE. Aucun nouveau menu « moteur AAA » ou panneau permanent par compétence.
+Faire évoluer le storyboard existant : plans visuels au centre, conversation Uttu contextuelle, références et historique à la demande. Garder le papier/or, les routes et les quatre domaines CAST · DÉCOR · PRISE · MONTAGE. Aucun nouveau menu de moteur, ni panneau permanent par compétence.
 
 | Zone | Visible | Interaction |
 | --- | --- | --- |

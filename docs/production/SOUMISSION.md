@@ -83,7 +83,7 @@ What it shows: a character given by name and a few pictures stays herself — fa
 | Continue / animate a take | `video_minimax_h3_i2v`, `_i2v_continuation` | quote shown before launch | after a take |
 | Character swap | open workflow on MiniMax H3 | quote at launch | **Soon** (landing only, not wired) |
 
-Existing H3 takes made in U*TTU Studio by JD (paid, already spent, usable in the video): `clip-aaa/v9/gen/{H1_v2_tisseuse_U6,H2_invitation_U4,K1_levres_U5,K2_quai,K3_v2_softerror_U3,K4_asari_U7}_H3.mp4` (720p, 5.17 s) and their 1080p upscales `clip-aaa/v11/up/UP_{H1,H2,K1,K2,K3,K4}.mp4` on the agent box. Source refs are Uttu's official refs U3–U7.
+Existing H3 takes made in U*TTU Studio by JD (paid, already spent, usable in the video): `v9/gen/{H1_v2_tisseuse_U6,H2_invitation_U4,K1_levres_U5,K2_quai,K3_v2_softerror_U3,K4_asari_U7}_H3.mp4` (720p, 5.17 s) and their 1080p upscales `v11/up/UP_{H1,H2,K1,K2,K3,K4}.mp4` on the agent box. Source refs are Uttu's official refs U3–U7.
 
 The studio names « MiniMax H3 » on every label of these templates (checked by `tests/open-weights.test.ts`).
 

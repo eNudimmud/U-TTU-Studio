@@ -1,28 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { STORYBOARD_CLOSED } from '../src/app/storyboard/closed';
 
-// F4 · The /studio/legacy entry picture is its LCP: preloaded with the HTML at high priority, loaded eagerly,
-// and fetched in the width the screen needs (no 1600 px file on a phone, no @2x thumbnails at 1–2×).
-test('/studio/legacy preloads its entry picture and serves sized images', async ({ page, request }, info) => {
+// The studio home is a neutral canvas. It does not preload a stock wallpaper. Tool thumbs stay sized.
+test('/studio/legacy does not preload a stock wallpaper, and tool thumbs stay sized', async ({ page, request }) => {
   const html = await (await request.get('/studio/legacy')).text();
-  const link = (html.match(/<link[^>]*decor-quai-nuit[^>]*>/) ?? [''])[0];
-  expect(link, 'preload link in the server HTML').toContain('rel="preload"');
-  expect(link).toMatch(/fetchPriority="high"|fetchpriority="high"/i);
-  expect(link).toMatch(/imageSrcSet="[^"]*640w[^"]*960w/i);
-  // A ?step for another stage does not preload it.
+  expect(html).not.toMatch(/<link[^>]*decor-quai-nuit/);
+  expect(html).not.toMatch(/data-entry-hero/);
   expect(await (await request.get('/studio/legacy?step=prise')).text()).not.toMatch(/<link[^>]*decor-quai-nuit/);
 
   await page.goto('/studio/legacy');
-  const hero = page.locator('[data-entry-hero]');
-  await expect(hero).toBeVisible({ timeout: 20_000 });
-  await expect(hero).toHaveAttribute('loading', 'eager');
-  await expect(hero).toHaveAttribute('fetchpriority', 'high');
-  await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
-  const { src, css, dpr } = await hero.evaluate((img: HTMLImageElement) => ({ src: img.currentSrc, css: img.getBoundingClientRect().width, dpr: devicePixelRatio }));
-  const file = Number(/-(\d+)\.webp$/.exec(src)?.[1] ?? 1600);
-  // Big enough to stay sharp, never the 1600 px master when a smaller file covers the screen.
-  expect(file).toBeGreaterThanOrEqual(Math.min(1600, Math.round(css * dpr * 0.6)));
-  if (css * dpr <= 960) expect(src, `${info.project.name}: ${css}px × ${dpr}`).not.toMatch(/decor-quai-nuit\.webp$/);
+  await expect(page.locator('[data-entry-hero]')).toHaveCount(0);
+  await expect(page.locator('[data-home-canvas="empty"]')).toBeVisible();
+  await expect(page.locator('[data-home-canvas] img')).toHaveCount(0);
 
   const thumbs = page.locator('.u-outil-thumb img');
   await expect(thumbs.first()).toBeVisible();

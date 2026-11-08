@@ -1,6 +1,7 @@
 // Original visual recipes. Reference names are discovery labels, never hidden model tokens.
 // Sources and scope are documented in docs/production/prompt-library.md.
 import type { Section } from "./registry.ts";
+import { NOUVELLES_RECIPES } from "./styles-more.ts";
 export type PromptUse = "cast" | "set" | "shoot" | "motion";
 export interface StyleRecipe {
   id: string;
@@ -734,6 +735,7 @@ export const STYLE_RECIPES: StyleRecipe[] = [
     "Small deliberate pose changes, gentle settling and restrained frame-by-frame texture variation.",
     "smooth CGI skin, excessive tilt-shift, unstable background geometry",
   ),
+  ...NOUVELLES_RECIPES,
 ];
 
 export const PROMPT_USES: Record<PromptUse, string> = {
