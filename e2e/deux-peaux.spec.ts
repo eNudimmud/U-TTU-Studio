@@ -34,10 +34,9 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       };
     });
     expect(skin.accent).toBe(universe === "anime" ? "#c43737" : "#c9a75b");
-    expect(skin.bg).toBe(universe === "anime" ? "#f4efe4" : "#100e0c");
+    expect(skin.bg).toBe(universe === "anime" ? "#f4efe4" : "#0c0a08");
     expect(skin.ground).not.toMatch(/url\(/);
-    if (universe === "cinema") expect(skin.ground).toBe("none");
-    else expect(skin.ground).toContain("radial-gradient");
+    expect(skin.ground).toContain("radial-gradient");
     expect(skin.canvas).toBe("none");
     expect(skin.openOpacity).toBe("1");
     expect(skin.openBg).toBe(universe === "anime" ? "rgb(196, 55, 55)" : "rgb(201, 167, 91)");
