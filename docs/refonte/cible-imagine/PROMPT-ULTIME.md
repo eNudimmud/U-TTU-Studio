@@ -1,4 +1,4 @@
-# U*TTU Studio — prompt ultime AAA (design 2027)
+# U*TTU Studio — prompt ultime (design 2027)
 
 Ultra high-fidelity UI design of U*TTU Studio, a 2027 native desktop creative app for making films from a single idea. Award-level product design (Apple Design Award, top Dribbble shot), flat crisp screenshot, 16:9.
 

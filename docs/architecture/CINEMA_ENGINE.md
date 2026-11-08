@@ -1,4 +1,4 @@
-# Cinema Engine — décisions AAA et tranche P0
+# Cinema Engine — décisions de plateau et tranche P0
 
 Spécification Astra du 1er novembre 2026, synchronisée sur `main` **77094dd29ab3f176ac53145c465c4699f8d886f8**. Documentation seulement. Aucun changement d'interface, merge ou test payant n'est autorisé par sa publication.
 
@@ -8,7 +8,7 @@ Spécification Astra du 1er novembre 2026, synchronisée sur `main` **77094dd29a
 
 Le suivi reste dans [#216](https://github.com/eNudimmud/U-TTU-Studio/issues/216). Réutiliser les documents Cursor : [ETAT-TECHNIQUE et DEMO-P0, PR #215](https://github.com/eNudimmud/U-TTU-Studio/pull/215), [SOUMISSION, PR #219](https://github.com/eNudimmud/U-TTU-Studio/pull/219). Ils restent sur leurs branches tant que JD n'a pas approuvé leur merge. Ne pas créer un deuxième scénario, dossier de soumission ou tableau d'avancement concurrent.
 
-Ce dossier ajoute [les contrats](CONTRACTS.md), [la stratégie workflows](CINEMA_WORKFLOWS.md), [les lots exécutables](../implementation/CINEMA_LOTS.md) et [le design U1](UX_REVIEW.md). Ce n'est pas une copie prétendument retrouvée du « Plan AAA » historique.
+Ce dossier ajoute [les contrats](CONTRACTS.md), [la stratégie workflows](CINEMA_WORKFLOWS.md), [les lots exécutables](../implementation/CINEMA_LOTS.md) et [le design U1](UX_REVIEW.md). Ce n'est pas une copie prétendument retrouvée du plan de plateau historique.
 
 | Acquis vérifié sur GitHub | Conséquence |
 | --- | --- |
@@ -21,7 +21,7 @@ Ce dossier ajoute [les contrats](CONTRACTS.md), [la stratégie workflows](CINEMA
 
 Cursor rapporte 856/857 tests sur ce main, 0 échec et typecheck vert, dans #216. Astra n'a pas réexécuté cette suite. La première revue Astra avait passé 42 tests ciblés sur l'ancien main `0e4d6a5` : ce résultat historique ne valide pas les nouveaux commits. Les mesures Lighthouse de #221 sont des médianes de laboratoire sur trois runs, pas des données terrain : `/storyboard` 4,95 → 2,87 s, `/studio` 6,21 → 4,27 s. Ne pas relancer un audit complet.
 
-L'état technique de #215 restitue l'audit et les 859 tests ; les mesures récentes sont dans #221. Le document source exact du Plan AAA et la revue exhaustive du 31 octobre ne sont pas attachés dans les fichiers examinés : Cursor peut les lier dans #216, sans bloquer les lots ni passer par JD.
+L'état technique de #215 restitue l'audit et les 859 tests ; les mesures récentes sont dans #221. Le document source exact du plan de plateau et la revue exhaustive du 31 octobre ne sont pas attachés dans les fichiers examinés : Cursor peut les lier dans #216, sans bloquer les lots ni passer par JD.
 
 ## Les trois écarts qui restent
 
@@ -124,7 +124,7 @@ Journaliser operation ID, projet, plan, révision, graph digest, job ID, états 
 | P0 avant mardi | Agent → trois plans → workflow natif → résultat correctement associé → export | Lots CE0–CE5, refs/droits/compositions approuvés, répétition réelle dans DEMO-P0 |
 | P1 | Historique complet, variantes comparées, montage conversationnel, contrôles spatiaux, bibliothèque qualifiée | Migrations restaurables, pas d'orphelins, benchmark par tâche |
 | P2 | Son, coupes au rythme, guides narratifs, compositing, sous-titres, export master | Alignement temporel, fidélité et compatibilité mesurés |
-| AAA durable | Continuité inter-séquences, permissions de production, collaboration et coût prévisible | Assets/versioning, évaluation de qualité, audit des opérations et droits |
+| Long cours | Continuité inter-séquences, permissions de production, collaboration et coût prévisible | Assets/versioning, évaluation de qualité, audit des opérations et droits |
 
 Gel mardi 3 novembre 10:00 Zurich ; dossier prêt 16:00 ; échéance officielle 18:00 (09:00 PT). La candidature initiale a déjà été déclarée soumise par JD le 30 octobre : **préparer une mise à jour de cette candidature, pas une seconde soumission**. Vérifier le mécanisme d'édition avant toute publication. Garder le clip et la capture existants intacts ; une nouvelle version éventuelle est distincte.
 
