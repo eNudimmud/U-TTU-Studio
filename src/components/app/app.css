@@ -2257,7 +2257,7 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
 .u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(28px, 4vw, 48px); }
-.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: min(48vh, 480px); max-height: calc(100dvh - 230px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: min(48vh, 480px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background: transparent; }
 .u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border-radius: 12px; }
 .u-home-stage:has([data-home-canvas="work"]) .u-fil-media { display: none; }
@@ -2276,12 +2276,10 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
   background: var(--surface-2);
   box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
 }
-.u-home-glass:has(.u-fil) { max-height: min(220px, 42%); }
-.u-home-glass .u-fil { min-height: 0; overflow: auto; }
 .u-home-glass .u-barre { flex: none; }
 .u-home-glass .u-barre { margin: 0; padding: 10px 12px; border: 0; border-radius: 22px; background: transparent; box-shadow: none; }
 .u-home-glass .u-barre-field textarea { min-height: 44px; }
-.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); overflow: visible; color: var(--fg); }
+.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: 45px; min-width: 45px; min-height: 45px; margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); overflow: visible; color: var(--fg); box-sizing: border-box; }
 .u-app .u-home-bleed .u-entry-film::after { content: none; }
 .u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
 .u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font-size: 15px; }
