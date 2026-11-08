@@ -20,7 +20,7 @@ export function SectionSwitch() {
   const { active } = useUniverse();
   return <nav className="u-sections" aria-label={t("doors.label")}>
     {STUDIO_SECTIONS.map(section => <button key={section.id} type="button" className="u-section-door u-universe-card" data-section={section.id} aria-pressed={active === section.id} onClick={() => chooseUniverse(section.id, "personnage")}>
-      <img src={assetPath(CARD_IMAGE[section.id])} alt="" width={1280} height={720} />
+      <img src={assetPath(CARD_IMAGE[section.id])} alt="" width={112} height={63} loading="lazy" decoding="async" />
       <span className="u-section-copy">
         <strong>{t(`doors.${section.i18nKey}.name`)}</strong>
         <span>{t(`doors.${section.i18nKey}.line`)}</span>

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // F14 · /studio/legacy paints its home from the server HTML: the title, the creation bar and the film door
-// (the LCP picture) do not wait for the scripts or the local studio. A stage address still opens
-// behind the splash, and a saved link never flashes « Relier mon compte ». Nothing is sent, 0 credit.
+// do not wait for the scripts or the local studio. The canvas is empty until the visitor has a take.
+// A stage address still opens behind the splash, and a saved link never flashes « Relier mon compte ». Nothing is sent, 0 credit.
 
 const COPY = {
   fr: { title: "Qu’est-ce qu’on tourne ?", film: "Réaliser un film" },
@@ -25,9 +25,8 @@ for (const [locale, copy] of Object.entries(COPY)) {
     const door = page.locator("[data-entry-film]");
     await expect(door).toBeVisible();
     await expect(door).toContainText(copy.film);
-    const hero = page.locator("[data-entry-hero]");
-    await expect(hero).toHaveAttribute("fetchpriority", "high");
-    await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(page.locator("[data-home-canvas='empty']")).toBeVisible();
+    await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
     await expect(page.locator("[data-splash]").filter({ visible: true })).toHaveCount(0);
     const box = (await door.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
@@ -51,17 +50,17 @@ test("a saved link never shows « Relier mon compte » on the early home", async
 
 test("the same home stays once the studio is ready: no second mount, the film door works", async ({ page }) => {
   await page.addInitScript(() => {
-    // Tag the hero as soon as the server HTML has it; a remount would lose the tag.
+    // Tag the home as soon as the server HTML has it; a remount would lose the tag.
     new MutationObserver((_, obs) => {
-      const img = document.querySelector("[data-entry-hero]");
-      if (img) { img.setAttribute("data-first", ""); obs.disconnect(); }
+      const home = document.querySelector("[data-barre-home]");
+      if (home) { home.setAttribute("data-first", ""); obs.disconnect(); }
     }).observe(document, { childList: true, subtree: true });
   });
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(String(error)));
   await page.goto("/studio/legacy");
   await expect(page.locator("[data-barre-home]:not([data-early])")).toBeVisible();
-  await expect(page.locator("[data-entry-hero][data-first]")).toHaveCount(1);
+  await expect(page.locator("[data-barre-home][data-first]:not([data-early])")).toHaveCount(1);
   await expect(page.locator("[data-splash]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.getAttributeNames().filter(name => name.startsWith("data-u-")))).toEqual([]);
   await page.locator("[data-entry-film]").click();

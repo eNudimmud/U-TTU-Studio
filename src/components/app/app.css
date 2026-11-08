@@ -2249,105 +2249,95 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-prompt-panel.production-studio { position: relative; min-height: 0; width: min(960px, 100%); max-height: min(860px, calc(100dvh - 24px)); margin: 0; padding: 12px 16px 20px; overflow: auto; border-radius: 16px; border: 1px solid var(--ps-line, var(--line)); }
 .u-prompt-close { position: sticky; top: 0; z-index: 1; margin-left: auto; display: inline-flex; }
 
-/* Home: the quay fills the viewport. The bar, the cards and the tools float on it. */
+/* Home: a neutral canvas. The visitor's own take is the only picture that can fill it. */
 .u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { width: 100%; max-width: none; margin: 0; background: transparent; }
-.u-app[data-studio="outils"]:has(.u-home-bleed) .u-top,
-.u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps,
-.u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row {
-  background: rgba(8, 9, 12, .38);
-  backdrop-filter: blur(18px) saturate(1.08);
-  -webkit-backdrop-filter: blur(18px) saturate(1.08);
-  border-color: rgba(243, 240, 232, .12);
-}
 .u-home-bleed { position: relative; width: 100%; max-width: none; margin: 0; gap: 16px; }
-.u-home-bleed .u-hero-photo,
-.u-home-bleed .u-hero-scrim { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; pointer-events: none; }
-.u-home-bleed .u-hero-photo { object-fit: cover; object-position: 50% 42%; }
-.u-home-bleed .u-hero-scrim { background: linear-gradient(180deg, rgba(8, 9, 12, .55) 0%, rgba(8, 9, 12, .08) 30%, rgba(8, 9, 12, .04) 62%, rgba(8, 9, 12, .4) 100%); }
 .u-home-float, .u-home-tools { position: relative; }
 .u-home-float { display: grid; gap: 14px; align-content: start; }
 .u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
 .u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.u-home-bleed .u-barre-title { margin: 0; color: #f6f3ec; font-size: clamp(28px, 4vw, 52px); text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
-.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 4px 0 12px; min-height: 44px; border-radius: 999px; border: 1px solid rgba(243, 240, 232, .18); background: rgba(14, 14, 12, .55); box-shadow: 0 10px 28px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .06); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(28px, 4vw, 48px); }
+.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: min(48vh, 480px); max-height: calc(100dvh - 230px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background: transparent; }
+.u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border-radius: 12px; }
+.u-home-stage:has([data-home-canvas="work"]) .u-fil-media { display: none; }
+.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 4px 0 12px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
 .u-connect-chip img { flex: none; }
 .u-connect-chip .u-secondary { min-height: 44px; border-radius: 999px; padding: 0 14px; }
 .u-home-glass {
   position: relative;
-  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: min(760px, calc(100% - 24px));
+  margin: 0 auto 16px;
   border-radius: 22px;
-  border: 1px solid rgba(243, 240, 232, .14);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, .4);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
 }
-/* The blur lives on the plate, not the bar: a filter on the bar would trap the attach menu under the cards. */
-.u-home-glass::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: rgba(16, 16, 18, .62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
-  backdrop-filter: blur(18px) saturate(1.12);
-  -webkit-backdrop-filter: blur(18px) saturate(1.12);
-}
+.u-home-glass:has(.u-fil) { max-height: min(220px, 42%); }
+.u-home-glass .u-fil { min-height: 0; overflow: auto; }
+.u-home-glass .u-barre { flex: none; }
 .u-home-glass .u-barre { margin: 0; padding: 10px 12px; border: 0; border-radius: 22px; background: transparent; box-shadow: none; }
 .u-home-glass .u-barre-field textarea { min-height: 44px; }
-.u-home-glass .u-barre-route, .u-home-glass .u-bubble-limit { color: #e7e1d6; }
-.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0 6px 0 14px; border: 1px solid rgba(243, 240, 232, .18); border-radius: 999px; background: rgba(14, 14, 12, .55); box-shadow: 0 10px 28px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .06); overflow: visible; color: #f6f3ec; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); overflow: visible; color: var(--fg); }
 .u-app .u-home-bleed .u-entry-film::after { content: none; }
 .u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
-.u-app .u-home-bleed .u-entry-film-copy strong { color: #f6f3ec; font-size: 15px; }
-.u-app .u-home-bleed .u-entry-film-copy span { color: #e4ddd0; font-size: 12px; }
-.u-app .u-home-bleed .u-entry-film-go { position: static; width: 36px; height: 36px; border-color: rgba(243, 240, 232, .2); background: rgba(255, 255, 255, .08); color: #f6f3ec; }
-.u-home-board { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(180px, .8fr); gap: 14px; width: 100%; min-width: 0; margin: 0; padding: 0; }
+.u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font-size: 15px; }
+.u-app .u-home-bleed .u-entry-film-copy span { color: var(--fg-2); font-size: 12px; }
+.u-app .u-home-bleed .u-entry-film-go { position: static; width: 36px; height: 36px; border-color: var(--line-strong); background: var(--surface); color: var(--fg); }
+.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, .7fr); gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .u-home-board .u-sections { display: contents; }
-.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: 0 18px 46px rgba(0, 0, 0, .42); }
-button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; min-height: 196px; padding: 0; overflow: hidden; border: 1px solid rgba(243, 240, 232, .16); border-radius: 18px; background: #0c0c0e; }
-button.u-section-door.u-universe-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-button.u-section-door.u-universe-card .u-section-copy { position: relative; z-index: 1; display: grid; gap: 2px; margin-top: auto; padding: 36px 14px 12px; background: linear-gradient(transparent, rgba(8, 9, 12, .88)); }
-button.u-section-door.u-universe-card .u-section-copy strong { color: #f6f3ec; font-size: 26px; line-height: 1.12; }
-button.u-section-door.u-universe-card .u-section-copy span { color: #ddd6c8; font-size: 13px; line-height: 1.3; }
-button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid #f6f3ec; outline-offset: 2px; }
-.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 8px; min-width: 0; min-height: 196px; padding: 16px; border: 1px solid rgba(243, 240, 232, .14); border-radius: 18px; background: rgba(16, 16, 18, .62); color: #f6f3ec; text-align: start; cursor: pointer; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.u-prompt-card strong { font: 600 20px/1.15 var(--font-heading); letter-spacing: -.02em; }
-.u-prompt-card > span { color: #ddd6c8; font-size: 13px; line-height: 1.35; }
-.u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #f6f3ec; color: #14120f; font-weight: 600; }
-.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: 22px; border: 1px solid rgba(243, 240, 232, .12); background: rgba(12, 12, 14, .62); backdrop-filter: blur(18px) saturate(1.08); -webkit-backdrop-filter: blur(18px) saturate(1.08); }
-.u-home-tools .u-outil-card { background: rgba(22, 22, 24, .72); box-shadow: 0 10px 24px rgba(0, 0, 0, .28); }
+.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: 0 14px 36px rgba(0, 0, 0, .32); }
+button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 12px; overflow: visible; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); }
+button.u-section-door.u-universe-card img { position: static; flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+button.u-section-door.u-universe-card .u-section-copy { position: static; display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; background: none; }
+button.u-section-door.u-universe-card .u-section-copy strong { color: var(--fg); font-size: 16px; line-height: 1.25; }
+button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font-size: 13px; line-height: 1.3; }
+button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 2px; }
+.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; min-height: 72px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--fg); text-align: start; cursor: pointer; }
+.u-prompt-card strong { font: 600 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+.u-prompt-card > span { color: var(--fg-2); font-size: 13px; line-height: 1.35; }
+.u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
+.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 14px 36px rgba(0, 0, 0, .28); }
+.u-home-tools .u-outil-card { box-shadow: 0 8px 20px rgba(0, 0, 0, .22); }
 .u-prompt-panel .u-prompt-close { width: 44px; height: 44px; padding: 0; font-size: 22px; }
 .u-prompt-panel .u-universe { margin: 4px 0 12px; }
 @media (max-width: 700px) {
   .u-home-top { align-items: flex-start; flex-direction: column; }
   .u-home-actions { width: 100%; justify-content: space-between; }
   .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
-  .u-home-board { grid-template-columns: 1fr 1fr; }
+  .u-home-stage { min-height: 340px; }
+  .u-home-canvas { min-height: 120px; padding: 16px; }
+  .u-home-board { grid-template-columns: 1fr 1fr; padding-bottom: calc(8px + var(--u-tabs-h, 0px)); }
   .u-prompt-card { grid-column: 1 / -1; min-height: 64px; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
   .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
-  button.u-section-door.u-universe-card { min-height: 168px; }
-  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 20px; }
-  .u-home-board { padding-bottom: calc(8px + var(--u-tabs-h, 0px)); }
+  button.u-section-door.u-universe-card { min-height: 72px; align-items: flex-start; }
+  button.u-section-door.u-universe-card img { width: 44px; height: 44px; }
+  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 15px; }
 }
 @media (max-height: 700px) {
   .u-home-bleed .u-bubble-agent { display: none; }
   .u-home-float { gap: 8px; }
   .u-home-bleed .u-barre-title { font-size: 26px; }
+  .u-home-stage { min-height: 220px; }
+  .u-home-canvas { min-height: 72px; padding: 12px; }
   .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
-  button.u-section-door.u-universe-card, .u-prompt-card { min-height: 112px; }
-  button.u-section-door.u-universe-card .u-section-copy { padding: 22px 10px 8px; }
-  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 18px; }
   button.u-section-door.u-universe-card .u-section-copy span, .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
-  .u-prompt-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 10px; }
+  .u-prompt-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 10px; min-height: 64px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .u-home-float { grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr); gap: 10px; }
-  .u-home-top { grid-column: 1 / -1; }
-  .u-home-glass { grid-column: 1; }
-  .u-home-board { grid-column: 2; grid-template-columns: 1fr 1fr; align-self: stretch; }
-  .u-prompt-card { grid-column: 1 / -1; min-height: 56px; }
-  button.u-section-door.u-universe-card { min-height: 96px; }
-  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 16px; }
-  .u-home-bleed .u-barre-title { font-size: 22px; }
+  .u-home-bleed { gap: 8px; }
+  .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); gap: 6px; }
+  .u-home-top, .u-home-stage { grid-column: 1; }
+  .u-home-top { align-items: center; }
+  .u-home-board { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr; align-self: start; }
+  .u-prompt-card { grid-column: auto; min-height: 56px; }
+  .u-home-stage { min-height: 0; }
+  .u-home-canvas { min-height: 0; padding: 8px; }
+  .u-home-bleed .u-barre-title { font-size: 22px; line-height: 1.1; }
+  .u-home-glass .u-barre { padding: 6px 10px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }

@@ -5,7 +5,8 @@
 // row per family (the same list as the rail and search).
 
 import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
-import { STUDIO_HERO, THUMB_SIZES } from "@/lib/studio-hero";
+import { lastTake } from "@/lib/barre/thread";
+import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
@@ -111,7 +112,7 @@ export function StudioHome() {
 /** The home: title, the creation bar and its thread, then the film door and every ready tool. */
 export function BarreHome({ tous = false, family = null, early = false }: { tous?: boolean; family?: string | null; early?: boolean } = {}) {
   const { t } = useI18n();
-  const { connected, setSheet } = useStudio();
+  const { connected, setSheet, media } = useStudio();
   // F14 · The home is in the server HTML, where no saved link is known: the server and the hydrating
   // client both show « Relier mon compte », then the client's answer. A linked visitor never sees it
   // flash: the boot script's data-u-linked hides it until then (app.css).
@@ -119,6 +120,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   const askLink = hydrated ? !connected : true;
   const runner = useFil();
   const threaded = runner.fil.messages.length > 0;
+  const work = lastTake(runner.fil.messages, media);
   useEffect(() => {
     if (family) { requestAnimationFrame(() => scrollToFamily(family)); return; }
     if (!tous) { requestAnimationFrame(() => scrollToFamily()); return; }
@@ -138,8 +140,6 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     aria-busy={early || undefined}
     aria-labelledby="u-title"
   >
-    <img className="u-hero-photo" src={STUDIO_HERO.src} srcSet={STUDIO_HERO.srcSet} sizes={STUDIO_HERO.sizes} alt="" width={1600} height={900} loading="eager" fetchPriority="high" decoding="async" data-entry-hero="" />
-    <span className="u-hero-scrim" aria-hidden="true" />
     <div className="u-home-float">
       <div className="u-home-top">
         <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
@@ -152,9 +152,15 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
           <FilmDoor />
         </div>
       </div>
-      <div className="u-home-glass">
-        <BarreFil runner={runner} />
-        <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
+      <div className="u-home-stage" data-home-stage="">
+        <div className="u-home-canvas" data-home-canvas={work ? "work" : "empty"}>
+          {work?.kind === "image" && <img src={work.src} alt={work.alt} data-home-work="" />}
+          {work?.kind === "video" && <video src={work.src} aria-label={work.alt} data-home-work="" controls playsInline muted loop preload="metadata" />}
+        </div>
+        <div className="u-home-glass">
+          <BarreFil runner={runner} />
+          <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
+        </div>
       </div>
       <div className="u-home-board">
         <SectionSwitch />
