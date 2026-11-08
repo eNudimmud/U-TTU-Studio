@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   STYLE_RECIPES,
   PROMPT_USES,
-  buildStylePrompt,
   searchStyles,
+  styleInstruction,
   type StyleRecipe,
   type PromptUse,
 } from "@/lib/sections/styles";
@@ -57,10 +57,6 @@ export default function PromptLibrary({
     [limit, setLimit] = useState(12);
   const [selected, setSelected] = useState<StyleRecipe | null>(null),
     [use, setUse] = useState<PromptUse>("shoot");
-  const [setting, setSetting] = useState("");
-  const [subject, setSubject] = useState(
-    "a courier wearing a patched work jacket, carrying a sealed metal case",
-  );
   const [message, setMessage] = useState("");
   const [baseScene, setBaseScene] = useState(false);
   useEffect(() => {
@@ -85,9 +81,7 @@ export default function PromptLibrary({
     [section],
   );
   const results = searchStyles(section, query, family);
-  const prompt = selected
-    ? buildStylePrompt(selected, use, subject, setting)
-    : "";
+  const prompt = selected ? styleInstruction(selected) : "";
   const universe = t(section === "anime" ? "shell.anime" : "shell.cinema");
   return (
     <section className="ps-library" aria-label={t("shell.promptotheque")}>
@@ -132,7 +126,6 @@ export default function PromptLibrary({
             className={`ps-style-card ${selected?.id === style.id ? "selected" : ""}`}
             onClick={() => {
               setSelected(style);
-              setSetting(style.setting);
               setMessage("");
               setBaseScene(false);
             }}
@@ -201,24 +194,6 @@ export default function PromptLibrary({
               </button>
             ))}
           </div>
-          {use !== "set" && use !== "motion" && (
-            <label>
-              {t("shell.promptSubject")}
-              <input
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-              />
-            </label>
-          )}
-          {(use === "set" || use === "shoot") && (
-            <label>
-              {t("shell.promptPlace")}
-              <input
-                value={setting}
-                onChange={(e) => setSetting(e.target.value)}
-              />
-            </label>
-          )}
           <label>
             {t("shell.promptReady")}
             <textarea readOnly rows={10} value={prompt} />

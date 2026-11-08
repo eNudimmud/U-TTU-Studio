@@ -3350,7 +3350,7 @@
     "promptBible": "Add to the bible",
     "promptBibleDone": "Artistic direction added to the project bible.",
     "promptUseIn": "Use in {step}",
-    "promptNote": "Original recipes inspired by these artistic references. Adapt the subject and the references to the project; each model reads the prompt in its own way.",
+    "promptNote": "Original recipes inspired by these artistic references. The copied text is a style treatment and leaves the existing subject, place, action and camera untouched.",
     "promptFilled": "The idea is in the field. Nothing has been sent.",
     "promptLock": "This browser cannot save the bible. Open a current Chrome or Safari.",
     "promptBusy": "Another tab is already saving."

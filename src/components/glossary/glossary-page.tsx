@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { buildStylePrompt, searchStyles, STYLE_RECIPES, type StyleRecipe } from "@/lib/sections/styles";
+import { searchStyles, STYLE_RECIPES, styleInstruction, type StyleRecipe } from "@/lib/sections/styles";
 import type { Section } from "@/lib/sections/registry";
 import { assetPath } from "@/lib/site";
 import "./glossary.css";
@@ -35,7 +35,7 @@ export function GlossaryPage({ initial }: { initial: Section }) {
   }
 
   async function copy(style: StyleRecipe) {
-    const prompt = buildStylePrompt(style, "shoot");
+    const prompt = styleInstruction(style);
     try {
       await navigator.clipboard.writeText(prompt);
       setFailed(false);

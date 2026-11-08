@@ -3350,7 +3350,7 @@
     "promptBible": "Añadir a la biblia",
     "promptBibleDone": "Dirección artística añadida a la biblia del proyecto.",
     "promptUseIn": "Usar en {step}",
-    "promptNote": "Recetas originales inspiradas en estas referencias artísticas. Adapta el sujeto y las referencias al proyecto; cada modelo interpreta el prompt a su manera.",
+    "promptNote": "Recetas originales inspiradas en estas referencias artísticas. El texto copiado es un tratamiento de estilo y deja intactos el sujeto, el lugar, la acción y la cámara.",
     "promptFilled": "La idea está en el campo. No se ha enviado nada.",
     "promptLock": "Este navegador no puede guardar la biblia. Abre un Chrome o Safari actual.",
     "promptBusy": "Otra pestaña ya está guardando."
