@@ -53,17 +53,13 @@ function goHash(tab: Tab) {
 
 function FilmDoor() {
   const { t } = useI18n();
-  return <>
-    <img className="u-hero-photo" src={STUDIO_HERO.src} srcSet={STUDIO_HERO.srcSet} sizes={STUDIO_HERO.sizes} alt="" width={1600} height={900} loading="eager" fetchPriority="high" decoding="async" data-entry-hero="" />
-    <span className="u-hero-scrim" aria-hidden="true" />
-    <button type="button" className="u-entry-film" data-entry-film="" onClick={goFilm}>
-      <span className="u-entry-film-copy">
-        <strong>{t("entry.film")}</strong>
-        <span>{t("entry.filmLine")}</span>
-      </span>
-      <span className="u-entry-film-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-    </button>
-  </>;
+  return <button type="button" className="u-entry-film" data-entry-film="" onClick={goFilm}>
+    <span className="u-entry-film-copy">
+      <strong>{t("entry.film")}</strong>
+      <span>{t("entry.filmLine")}</span>
+    </span>
+    <span className="u-entry-film-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+  </button>;
 }
 
 function titre(t: (key: string) => string, id: string) {
@@ -130,7 +126,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   }, [tous, family]);
 
   return <section
-    className="u-entry u-barre-home"
+    className="u-entry u-barre-home u-home-bleed"
     data-studio-entry=""
     data-barre-home=""
     data-barre-v2=""
@@ -142,15 +138,21 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     aria-busy={early || undefined}
     aria-labelledby="u-title"
   >
-    <div className="u-hero-stage">
-      <FilmDoor />
-      <div className="u-home-overlay">
-        {askLink && <p className="u-entry-link" data-entry-link="">
-          <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
-          <span>{t("entry.linkTitle")}</span>
-          <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
-        </p>}
+    <img className="u-hero-photo" src={STUDIO_HERO.src} srcSet={STUDIO_HERO.srcSet} sizes={STUDIO_HERO.sizes} alt="" width={1600} height={900} loading="eager" fetchPriority="high" decoding="async" data-entry-hero="" />
+    <span className="u-hero-scrim" aria-hidden="true" />
+    <div className="u-home-float">
+      <div className="u-home-top">
         <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
+        <div className="u-home-actions">
+          {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
+            <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
+            <span className="sr-only">{t("entry.linkTitle")}</span>
+            <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
+          </p>}
+          <FilmDoor />
+        </div>
+      </div>
+      <div className="u-home-glass">
         <BarreFil runner={runner} />
         <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
       </div>
@@ -163,7 +165,9 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
         </button>
       </div>
     </div>
-    <CreationTools />
+    <div className="u-home-tools">
+      <CreationTools />
+    </div>
   </section>;
 }
 

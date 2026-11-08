@@ -9,8 +9,8 @@ export const STUDIO_HERO = {
     `${assetPath("/exemples/decor-quai-nuit-960.webp")} 960w`,
     `${assetPath("/exemples/decor-quai-nuit.webp")} 1600w`,
   ].join(", "),
-  // Measured: full width minus the gutters up to ~1000 px, then capped at 918 px.
-  sizes: "(max-width: 1000px) calc(100vw - 32px), 920px",
+  // The picture fills the viewport behind the home, so the browser picks by the screen width.
+  sizes: "100vw",
 } as const;
 
 /** Tool card thumbnails: drawn 154–240 CSS px wide, so the 1280 px file is only for very dense screens. */

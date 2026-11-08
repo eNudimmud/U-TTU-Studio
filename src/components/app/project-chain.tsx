@@ -8,7 +8,7 @@ import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { BrandMark } from "@/components/brand";
 import { useStudioHome } from "./studio-home-context";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export const CHAIN: { id: "lora" | "scene" | "prise" | "montage" | "finaliser"; key: "nav.character" | "nav.scene" | "nav.take" | "nav.edit" | "nav.finish" }[] = [
   { id: "lora", key: "nav.character" },
@@ -42,11 +42,23 @@ export function ProjectChain({
 }) {
   const { t } = useI18n();
   const home = useStudioHome();
+  const nav = useRef<HTMLElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const check = () => setMore(el.scrollWidth - el.clientWidth > 8 && el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const watch = new ResizeObserver(check);
+    watch.observe(el);
+    return () => { el.removeEventListener("scroll", check); watch.disconnect(); };
+  }, []);
   const go = (id: (typeof CHAIN)[number]["id"]) => {
     if (onStep) { onStep(id); return; }
     window.location.assign(assetPath(`${home}#${TAB_HASH[id]}`));
   };
-  return <nav className="u-chain u-steps" aria-label={t("nav.chain")} data-film-nav="">
+  return <nav className="u-chain u-steps" aria-label={t("nav.chain")} data-film-nav="" data-chain-more={more ? "" : undefined} ref={nav}>
     <a className="u-step-mini" href={assetPath("/")} aria-label={t("landing.home")}><BrandMark desktop={56} /></a>
     {project && <span className="u-step-proj">{project}</span>}
     {CHAIN.map((item, index) => <span key={item.id} className="u-step-pair">
