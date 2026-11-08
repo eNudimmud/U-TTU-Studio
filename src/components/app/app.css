@@ -2343,4 +2343,11 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
 @media (prefers-reduced-motion: reduce) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: none; }
 }
+/* A phone quote used to land under the fixed tabs: the guide shares the shell row, so that row
+   wraps, and the empty canvas kept its 120px. Once a thread is open and the canvas has no take,
+   that reserved gap yields so the agreement stays above the tabs. */
+@media (max-width: 767px) {
+  .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
+  .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
+}
 @keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
