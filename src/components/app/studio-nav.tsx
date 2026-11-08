@@ -1,9 +1,10 @@
 "use client";
 
 // The studio's persistent way around, on every studio page:
-// - from 768 px, a left rail: search, the five tool families with their counts, « Repérer un lieu »,
-//   « Réaliser un film », « Mes créations », and the « Propulsé par ComfyUI » badge. Icons only up
-//   to 1279 px, icons and names from 1280 px.
+// - the project rail lists the vault folders (uttu-coffre). Names stay readable from 768 px;
+//   below that they wrap in a row. Linking Obsidian, export and import stay on /mon-studio.
+// - from 768 px, StudioRail (unmounted) still describes the old tool rail: search, the five families,
+//   « Repérer un lieu », « Réaliser un film », « Mes créations ». The top bar replaced that rail.
 // - below 768 px, a bottom bar: Studio · Mes créations · Guide. The account menu and the
 //   drawer stay in the top bar. Film left this bar; the five steps are the chain.
 
@@ -99,6 +100,27 @@ function useCounts() {
     counts["3d"] += OUTILS_HORS_CATALOGUE; // « Maquette 3D et cadrage » and « Repérer un lieu » sit in the 3D row.
     return counts;
   }, [outilsFiltre]);
+}
+
+const FOLDER = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+
+/** Vault projects (uttu-coffre) in the studio rail. The section register stays a separate memory. */
+export function StudioProjectRail() {
+  const { t } = useI18n();
+  const { studio, selectProject } = useStudio();
+  return <aside className="u-rail u-rail-folder" aria-label={t("atelier.projects")} data-rail-projects="">
+    <p className="u-rail-folder-label eyebrow">{t("atelier.projects")}</p>
+    {studio.projects.length === 0
+      ? <p className="u-rail-empty" data-rail-empty="">{t("projects.railEmpty")}</p>
+      : <ul role="list" className="u-rail-list">
+          {studio.projects.map(project => <li key={project.slug}>
+            <button type="button" className="u-rail-item u-rail-project" data-rail-project={project.slug} aria-current={studio.project === project.slug ? "true" : undefined} aria-label={t("projects.openAria", { name: project.name })} onClick={() => void selectProject(project.slug)}>
+              <svg {...FOLDER}><path d="M3.5 7.5h6l2 2h9v9.5a1.5 1.5 0 0 1-1.5 1.5h-14a1.5 1.5 0 0 1-1.5-1.5z" /><path d="M3.5 7.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2" /></svg>
+              <span className="u-rail-project-name">{project.name}</span>
+            </button>
+          </li>)}
+        </ul>}
+  </aside>;
 }
 
 export function StudioRail({ place, onSearch }: { place: Place; onSearch(): void }) {

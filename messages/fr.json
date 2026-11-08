@@ -2600,7 +2600,9 @@
     "placeholder": "Nom du projet",
     "create": "Créer le projet",
     "needName": "Donne un nom au projet.",
-    "vault": "Obsidian et export"
+    "vault": "Obsidian et export",
+    "railEmpty": "Pas encore de projet.",
+    "openAria": "Ouvrir le projet {name}"
   },
   "taches": {
     "title": "Tâches récentes",

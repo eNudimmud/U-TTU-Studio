@@ -16,7 +16,7 @@ import { Brand } from "@/components/brand";
 import type { Tab } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
 import { toggleAssistant, useAssistantOpen } from "./assistant-panel";
-import { StudioTabs, useTopHeight } from "./studio-nav";
+import { StudioProjectRail, StudioTabs, useTopHeight } from "./studio-nav";
 import { useStudioHome } from "./studio-home-context";
 import { ProjectChain } from "./project-chain";
 import { ShellRow } from "./shell-row";
@@ -110,6 +110,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <button type="button" className="u-top-icon u-burger" data-top-burger="" aria-expanded={drawer} aria-controls="u-drawer" aria-label={t("chrome.menuAria")} onClick={() => setDrawer(true)}><MenuIcon /></button>
       </div>
     </header>
+    <StudioProjectRail />
     <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} uttuOpen={assistantOpen} onUttu={() => toggleAssistant(!assistantOpen)} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
     <ShellRow />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
