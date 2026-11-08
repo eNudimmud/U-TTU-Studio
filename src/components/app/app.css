@@ -28,7 +28,7 @@
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
-.u-app::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bg); }
+.u-app::before { content: ""; position: fixed; inset: 0; z-index: -1; background-color: var(--bg); background-image: none; }
 .u-app :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 .u-app :where(button, input, textarea) { font: inherit; color: inherit; }
 .u-app :where(button) { cursor: pointer; }
@@ -1052,7 +1052,7 @@
 .u-suite-go:disabled { background: var(--surface-2); border-color: var(--u-line-strong); color: var(--fg-2); opacity: 1; }
 .u-suite-prise { min-height: 44px; }
 .u-suite-done { display: grid; gap: 8px; }
-.u-suite-done img, .u-suite-done video { width: 100%; max-height: 320px; object-fit: contain; border-radius: var(--radius-thumb); border: 1px solid var(--u-line); background: repeating-conic-gradient(#202024 0% 25%, #18181b 0% 50%) 50% / 16px 16px; }
+.u-suite-done img, .u-suite-done video { width: 100%; max-height: 320px; object-fit: contain; border-radius: var(--radius-thumb); border: 1px solid var(--u-line); background-color: var(--canvas); background-image: none; }
 .u-suite .u-final-confirm { min-height: 44px; }
 @media (max-width: 420px) { .u-suite-menu { grid-template-columns: 1fr; } }
 .u-suite-file { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; max-width: 100%; }
@@ -2241,6 +2241,8 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-universe { display: flex; flex-wrap: wrap; gap: 8px; }
 .u-shell-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; text-decoration: none; cursor: pointer; }
 .u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--fg); color: var(--fg); }
+.u-app[data-universe="anime"] .u-shell-btn[aria-pressed="true"],
+.u-app[data-universe="anime"] .u-step[aria-current="page"] { border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 .u-app[data-studio="prise"] .u-shell-row { display: none; }
 /* A phone on its side already fills 390 px with the chain and the stage. The row stays on the tools home. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -2258,9 +2260,10 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(28px, 4vw, 48px); }
 /* The stage is the page itself. A bordered panel here would put a second frame around the bar. */
 .u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: min(48vh, 480px); border: 0; background: transparent; }
-.u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background: transparent; }
+.u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background-color: transparent; background-image: none; }
 .u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { padding: 0; }
-.u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border: 0; border-radius: 12px; background: transparent; }
+.u-home-canvas[data-home-canvas="work"] { background-color: var(--canvas); }
+.u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border: 0; border-radius: 12px; background-color: var(--canvas); background-image: none; }
 .u-home-stage:has([data-home-canvas="work"]) .u-fil-media { display: none; }
 .u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 4px 0 12px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
 .u-connect-chip img { flex: none; }

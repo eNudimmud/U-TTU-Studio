@@ -3844,11 +3844,11 @@
     "label": "Elige una sección",
     "cinema": {
       "name": "Cine",
-      "line": "CGI fotorrealista, en cinco pasos."
+      "line": "Fotorrealista · LTX-2.5 · SeedVR2."
     },
     "anime": {
       "name": "ANIME Studio",
-      "line": "Estilo ilustrado, los mismos cinco pasos."
+      "line": "Wan 2.2 + AniSora · Real-ESRGAN."
     }
   }
 }

@@ -47,6 +47,30 @@
   --font-title: var(--font-instrument), Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: dark;
+  /* Flat ground behind a visitor's own take. Never a picture, never the logo canvas. */
+  --canvas: #12110f;
+}
+
+/* Anime is the second skin of the same studio: blue night, one red primary.
+   Fine ink is the model setting, not a paper or a texture. */
+.u-app[data-universe="anime"],
+.g-page[data-universe="anime"] {
+  --bg: #10141c;
+  --surface: #171d2a;
+  --surface-2: #1e2638;
+  --surface-3: #283248;
+  --line: #334058;
+  --line-strong: #46556e;
+  --control: #7d8ba3;
+  --fg: #f6f3ec;
+  --fg-2: #b7c0d0;
+  --accent: #e4454a;
+  --accent-hover: #ef5a5e;
+  --on-accent: #fff7f5;
+  --link: #f6f3ec;
+  --canvas: #0c1018;
+  --hover: rgba(255, 255, 255, .06);
+  --selected: rgba(228, 69, 74, .16);
 }
 
 * { box-sizing: border-box; }

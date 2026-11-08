@@ -19,6 +19,7 @@ import { StudioSplash } from "./splash";
 import { BOOT_MARKS } from "@/lib/studio-boot";
 import { StudioHomeProvider } from "./studio-home-context";
 import { TopBar } from "./top-bar";
+import { useUniverse } from "./universe";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { FilmPlans } from "./film/film-plans";
 import { LienAbonnement } from "./lien-abonnement";
@@ -160,7 +161,8 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
   }, [ready]);
 
   const place = section === "montage" ? "montage" : section === "finaliser" ? "finish" : section === "outils" ? "creer" : "realiser";
-  return <FormatProvider><div className="u-app" data-studio={section}>
+  const { active: universe } = useUniverse();
+  return <FormatProvider><div className="u-app" data-studio={section} data-universe={universe}>
     <TopBar place={place} step={section === "outils" ? null : section} onStep={go} cutReady={cutReady} />
     <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || switching} data-switching={switching ? "" : undefined}>
       {ready && <RenduSuivi />}
