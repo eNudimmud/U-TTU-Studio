@@ -168,6 +168,8 @@ describe("galerie CAST et DÉCOR", () => {
     assert.doesNotMatch(stage, /images\/decors\/\$\{preset/);
     const css = read("src/components/app/app.css");
     assert.match(css, /\.u-modes button, \.u-suggest button, \.u-card-actions button, \.u-gallery button, \.u-filter button \{ min-height: 44px; \}/);
+    assert.match(css, /\.u-assets \.u-filter \{[^}]*flex-wrap: wrap/);
+    assert.doesNotMatch(css, /\.u-assets \.u-filter \{[^}]*overflow-x: auto/);
     assert.match(css, /\.u-primary, \.u-secondary \{[^}]*min-height: 54px/);
     assert.match(read("src/components/app/atelier-page.tsx"), /atelier\.linkFolder/);
     assert.match(read("src/components/app/atelier-page.tsx"), /studio\.memory/);

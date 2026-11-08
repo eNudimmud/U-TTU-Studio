@@ -12,6 +12,7 @@ import { chooseEdit } from "@/lib/montage/from-takes";
 import { useProjectLook } from "@/components/look/use-look";
 import { sourceFile } from "@/lib/suite/media";
 import { useStudio } from "../studio-session";
+import { StepTools } from "../step-tools";
 
 export function FilmFinish({ onEdit }: { onEdit(): void }) {
   const { t } = useI18n();
@@ -75,6 +76,7 @@ export function FilmFinish({ onEdit }: { onEdit(): void }) {
         : <button type="button" className="u-film-gold" data-finish-confirm="" onClick={() => void confirm()}>{t("chrome.finishConfirm")}</button>}
     </div>}
     {note && <p role="status" data-finish-note="">{note}</p>}
+    <StepTools step="finish" />
   </section>;
 }
 

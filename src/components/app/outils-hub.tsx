@@ -14,7 +14,7 @@ import { LienAbonnement } from "./lien-abonnement";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits } from "@/lib/credits";
-import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, outilsPublicsOnglet, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
+import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
 import { failView } from "@/lib/render/fail";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/graphs";
 import { videoFacts } from "@/lib/render/prepare-upload";
@@ -28,12 +28,11 @@ import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { audioSeconds, lastFrame, mediaSize, sourceFile, typeFromName, videoSeconds } from "@/lib/suite/media";
 import { CADRES, CADRES_VIDEO, VIDEO_CADRE_TAILLE, cadreDefaut, isCadre, videoCadre, type Cadre } from "@/lib/outils/cadre";
 import { ELARGIR_BANDES, type Elargir } from "@/lib/suite/graphs";
-import type { Onglet } from "@/lib/workflows/registre";
 import { EtEnsuite, SOURCE_KEY, type HandedSource } from "./et-ensuite";
 import { MeshViewer } from "./mesh-viewer";
 import { MontageButton } from "./montage-button";
 import { resolveStudioHandoff } from "@/lib/agent/handoff";
-import { BarreHome, CardThumb, openStudioTool } from "./studio-entry";
+import { BarreHome, openStudioTool } from "./studio-entry";
 import { ALL_TOOLS_ID } from "./creation-bar";
 import { ToolShell, ToolStage, type StageView } from "./tool-shell";
 import { REFS_HANDOFF_KEY, isRefsHandoff, takeHandoff } from "@/lib/barre/model";
@@ -81,34 +80,6 @@ const NAMED_MODELS = new Set(["vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-a
 
 function nomModele(t: (key: string) => string, id: string) {
   return NAMED_MODELS.has(id) ? t(`outils.modelName.${id}`) : t(`outils.t.${id}.title`);
-}
-
-export function OutilCard({ outil }: { outil: Outil }) {
-  const { t } = useI18n();
-  return <button type="button" className="u-outil-card" data-outil={outil.id} data-etat="pret" onClick={() => openTool(outil.id)}>
-    <CardThumb id={outil.id} fam={familleVitrine(outil)} />
-    <span className="u-outil-name">{titreCarte(t, outil.id)}</span>
-    <span className="u-outil-line">{ligneCarte(t, outil.id)}</span>
-  </button>;
-}
-
-/** One tab's own tools, from the same public cards, folded so the tab stays short. */
-export function OutilsStrip({ onglet, open = false }: { onglet: Onglet; open?: boolean }) {
-  const { t } = useI18n();
-  const { outilsFiltre } = useStudio();
-  const [opened, setOpened] = useState(open);
-  const list = outilsPublicsOnglet(onglet, outilsFiltre);
-  const panelId = useId();
-  if (list.length === 0) return null;
-  return <div className="u-outils-strip" data-outils-onglet={onglet}>
-    <button type="button" className="u-fold-head" aria-expanded={opened} aria-controls={panelId} onClick={() => setOpened(value => !value)}>
-      <span>{t("outils.tabTools")}</span><span className="u-small">{t("outils.count", { n: String(list.length) })}</span>
-    </button>
-    <div id={panelId} className="u-outils-strip-body" hidden={!opened}>
-      <div className="u-outils-grid">{list.map(item => <OutilCard key={item.id} outil={item} />)}</div>
-      <button type="button" className="u-secondary" data-outils-all="" onClick={() => openTool(ALL_TOOLS_ID)}>{t("outils.seeAll")}</button>
-    </div>
-  </div>;
 }
 
 /** `early`: the studio is still opening (F14), only the home is asked for then. */

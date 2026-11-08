@@ -2,8 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { simulateComfy } from "./helpers/simulate-comfy";
 import { openToolsHub } from "./helpers/top-bar";
 import { NOMBRE_OUTILS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
-import { OPEN_WEIGHTS_MODE } from "../src/lib/open-weights";
-
 // « Outils » : the hub, one panel for every tool, results with « Et ensuite ? » open.
 // Comfy is simulated: nothing leaves, nothing is spent, nothing is cancelled.
 
@@ -28,14 +26,14 @@ test("hub : un clic depuis la barre du haut, une carte par intention, recherche,
   await expect(hub.locator("[data-outil=vid-wan]")).toContainText("Animer une image");
   for (const card of (await hub.locator("button[data-outil]").all()).slice(0, 6)) expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await hub.locator("[data-outils-search]").fill("detourer");
-  // Image cut-out (BiRefNet, open) and video cut-out (partner node, hidden in open-weights mode).
-  await expect(hub.locator("[data-outil]")).toHaveCount(OPEN_WEIGHTS_MODE ? 1 : 2);
+  // Image cut-out stays. The partner video cut-out stays off the list.
+  await expect(hub.locator("[data-outil]")).toHaveCount(1);
 
   await page.goto("/studio/legacy#personnage");
   await openToolsHub(page);
   await expect(page).toHaveURL(/#outils\/tous$/);
   await page.locator("[data-film-nav-to=scene]").click();
-  const strip = page.locator("[data-outils-onglet=decor]");
+  const strip = page.locator("[data-step-tools=set]");
   await expect(strip).toHaveCount(1);
   await expect(strip.locator("> button")).toHaveAttribute("aria-expanded", "false");
 });
