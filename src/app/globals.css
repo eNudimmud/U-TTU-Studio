@@ -51,26 +51,53 @@
   --canvas: #12110f;
 }
 
-/* Anime is the second skin of the same studio: blue night, one red primary.
-   Fine ink is the model setting, not a paper or a texture. */
+/* Cinema: the same shell, in a warm near-black. Gold stays on the primary and the one title word. */
+.u-app[data-universe="cinema"],
+.g-page[data-universe="cinema"] {
+  --bg: #100e0c;
+  --surface: #1b1714;
+  --surface-2: #261f1a;
+  --surface-3: #322820;
+  --line: #3a322a;
+  --line-strong: #4d4338;
+  --control: #8a7b68;
+  --fg: #f4efe6;
+  --fg-2: #b7ab9c;
+  --accent: #c9a75b;
+  --accent-hover: #d6b66e;
+  --on-accent: #1a140c;
+  --link: #c9a75b;
+  --canvas: #16130f;
+  --hover: rgba(255, 248, 236, .05);
+  --selected: rgba(201, 167, 91, .14);
+}
+
+/* Anime: cream paper, black ink, one red hanko. The paper tooth is a dot grid, never a picture.
+   The visitor's take still sits on the flat --canvas. */
 .u-app[data-universe="anime"],
 .g-page[data-universe="anime"] {
-  --bg: #10141c;
-  --surface: #171d2a;
-  --surface-2: #1e2638;
-  --surface-3: #283248;
-  --line: #334058;
-  --line-strong: #46556e;
-  --control: #7d8ba3;
-  --fg: #f6f3ec;
-  --fg-2: #b7c0d0;
-  --accent: #e4454a;
-  --accent-hover: #ef5a5e;
-  --on-accent: #fff7f5;
-  --link: #f6f3ec;
-  --canvas: #0c1018;
-  --hover: rgba(255, 255, 255, .06);
-  --selected: rgba(228, 69, 74, .16);
+  --bg: #f4efe4;
+  --surface: #fbf7ee;
+  --surface-2: #efe6d4;
+  --surface-3: #e4d9c2;
+  --line: #1c1814;
+  --line-strong: #1c1814;
+  --control: #5c5348;
+  --fg: #1c1814;
+  --fg-2: #4a433a;
+  --accent: #c43737;
+  --accent-hover: #a52e2e;
+  --on-accent: #fff8f3;
+  --link: #8e2424;
+  --canvas: #e7e0d2;
+  --hover: rgba(28, 24, 20, .06);
+  --selected: rgba(196, 55, 55, .14);
+  color-scheme: light;
+}
+.u-app[data-universe="anime"]::before {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(28, 24, 20, .05) 0.55px, transparent 0.6px);
+  background-size: 5px 5px;
 }
 
 * { box-sizing: border-box; }

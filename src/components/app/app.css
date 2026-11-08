@@ -2242,7 +2242,7 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-shell-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; text-decoration: none; cursor: pointer; }
 .u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--fg); color: var(--fg); }
 .u-app[data-universe="anime"] .u-shell-btn[aria-pressed="true"],
-.u-app[data-universe="anime"] .u-step[aria-current="page"] { border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+.u-app[data-universe="anime"] .u-step[aria-current="page"] { color: var(--bg); background: var(--fg); border-color: var(--fg); box-shadow: 2px 2px 0 var(--accent); }
 .u-app[data-studio="prise"] .u-shell-row { display: none; }
 /* A phone on its side already fills 390 px with the chain and the stage. The row stays on the tools home. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -2302,6 +2302,8 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
 .u-prompt-card strong { font: 600 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
 .u-prompt-card > span { color: var(--fg-2); font-size: 13px; line-height: 1.35; }
 .u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
+/* The card paints every span grey. This Open control is a real action, so it keeps the accent. */
+.u-prompt-card > .u-prompt-card-go { background: var(--accent); color: var(--on-accent); opacity: 1; border: 1px solid var(--accent); }
 .u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 14px 36px rgba(0, 0, 0, .28); }
 .u-home-tools .u-outil-card { box-shadow: 0 8px 20px rgba(0, 0, 0, .22); }
 @media (max-width: 700px) {
@@ -2370,3 +2372,34 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
 }
 @keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Art direction only. Same shell: cinema is warm and quiet, anime is paper and ink. */
+.u-app[data-universe="cinema"] .u-universe-card,
+.u-app[data-universe="cinema"] .u-prompt-card,
+.u-app[data-universe="cinema"] .u-home-tools,
+.u-app[data-universe="cinema"] .u-home-tools .u-outil-card,
+.u-app[data-universe="cinema"] .u-home-glass,
+.u-app[data-universe="cinema"] .u-connect-chip,
+.u-app[data-universe="cinema"] .u-entry-film { box-shadow: none; }
+.u-app[data-universe="cinema"] .u-create-bar { background: rgba(16, 14, 12, .97); }
+.u-app[data-universe="anime"] .u-shell-btn,
+.u-app[data-universe="anime"] .u-step,
+.u-app[data-universe="anime"] .u-universe-card,
+.u-app[data-universe="anime"] .u-prompt-card,
+.u-app[data-universe="anime"] .u-home-tools,
+.u-app[data-universe="anime"] .u-home-glass,
+.u-app[data-universe="anime"] .u-connect-chip,
+.u-app[data-universe="anime"] .u-entry-film,
+.u-app[data-universe="anime"] .u-barre,
+.u-app[data-universe="anime"] .u-primary,
+.u-app[data-universe="anime"] .u-secondary,
+.u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { border-color: #1c1814; box-shadow: 2px 2px 0 #1c1814; }
+.u-app[data-universe="anime"] .u-primary,
+.u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { border-color: #7d1f1f; }
+.u-app[data-universe="anime"] .u-create-bar { background: var(--surface); color: var(--fg); border-color: #1c1814; }
+.u-app[data-universe] .u-universe-card:hover,
+.u-app[data-universe] .u-prompt-card:hover,
+.u-app[data-universe] .u-home-tools .u-outil-card:hover { transform: none; box-shadow: none; }
+.u-app[data-universe="anime"] .u-universe-card:hover,
+.u-app[data-universe="anime"] .u-prompt-card:hover,
+.u-app[data-universe="anime"] .u-home-tools .u-outil-card:hover { box-shadow: 3px 3px 0 #1c1814; }

@@ -21,21 +21,31 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       const ground = getComputedStyle(el, "::before");
       const canvas = document.querySelector(".u-home-canvas");
       const canvasStyle = canvas ? getComputedStyle(canvas) : null;
+      const open = document.querySelector(".u-prompt-card-go");
+      const openStyle = open ? getComputedStyle(open) : null;
       return {
         accent: style.getPropertyValue("--accent").trim(),
+        bg: style.getPropertyValue("--bg").trim(),
         ground: ground.backgroundImage,
         canvas: canvasStyle?.backgroundImage ?? "none",
+        openBg: openStyle?.backgroundColor ?? "",
+        openOpacity: openStyle?.opacity ?? "",
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    expect(skin.accent).toBe(universe === "anime" ? "#e4454a" : "#c9a75b");
-    expect(skin.ground).toBe("none");
+    expect(skin.accent).toBe(universe === "anime" ? "#c43737" : "#c9a75b");
+    expect(skin.bg).toBe(universe === "anime" ? "#f4efe4" : "#100e0c");
+    expect(skin.ground).not.toMatch(/url\(/);
+    if (universe === "cinema") expect(skin.ground).toBe("none");
+    else expect(skin.ground).toContain("radial-gradient");
     expect(skin.canvas).toBe("none");
+    expect(skin.openOpacity).toBe("1");
+    expect(skin.openBg).toBe(universe === "anime" ? "rgb(196, 55, 55)" : "rgb(201, 167, 91)");
     expect(skin.overflow).toBeLessThanOrEqual(1);
     for (const size of SIZES) {
       await page.setViewportSize(size);
       const tight = await page.evaluate(() => {
-        const nodes = [...document.querySelectorAll<HTMLElement>("[data-universe-pick], [data-studio-guide], [data-promptotheque], [data-fil-confirm], .u-primary")];
+        const nodes = [...document.querySelectorAll<HTMLElement>("[data-universe-pick], [data-studio-guide], [data-promptotheque], [data-fil-confirm], .u-primary, .u-prompt-card-go")];
         const small = nodes.filter(node => {
           const box = node.getBoundingClientRect();
           const shown = getComputedStyle(node).display !== "none" && box.width > 0 && box.height > 0;

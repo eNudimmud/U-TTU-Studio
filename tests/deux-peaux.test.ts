@@ -13,11 +13,15 @@ describe("two skins, one studio", () => {
   it("puts the universe on the same shell", () => {
     assert.match(app, /data-universe=\{universe\}/);
     assert.match(css, /\.u-app\[data-universe="anime"\]/);
-    assert.match(css, /--accent: #e4454a/);
+    assert.match(css, /--bg: #100e0c/);
+    assert.match(css, /--bg: #f4efe4/);
+    assert.match(css, /--accent: #c43737/);
     assert.match(css, /--canvas: #12110f/);
-    assert.match(css, /--canvas: #0c1018/);
+    assert.match(css, /--canvas: #16130f/);
+    assert.match(css, /--canvas: #e7e0d2/);
     assert.doesNotMatch(css, /background-image:\s*url\(/);
     assert.match(home, /\.u-app::before \{[^}]*background-image: none/);
+    assert.match(home, /\.u-prompt-card > \.u-prompt-card-go \{[^}]*opacity: 1/);
     assert.doesNotMatch(home, /repeating-conic-gradient/);
   });
 
