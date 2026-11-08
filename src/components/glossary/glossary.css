@@ -1,5 +1,5 @@
-/* The prompt library is its own page: the same skin as the studio, no picture behind the list. */
-.g-page { box-sizing: border-box; width: 100%; max-width: 1280px; min-height: 100dvh; margin: 0 auto; padding: 16px 16px 48px; background-color: var(--bg); background-image: none; color: var(--fg); }
+/* The prompt library is its own page: a dark canvas, no picture behind the list. */
+.g-page { box-sizing: border-box; width: 100%; max-width: 1280px; min-height: 100dvh; margin: 0 auto; padding: 16px 16px 48px; background: var(--bg); color: var(--fg); }
 .g-back { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin: 0 0 12px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); }
 .g-page h1 { font-size: clamp(40px, 6vw, 64px); margin: 0 0 8px; }
 .g-lead { max-width: 62ch; margin: 0 0 16px; color: var(--fg-2); }
@@ -7,13 +7,6 @@
 .g-universe { display: flex; flex-wrap: wrap; gap: 8px; }
 .g-universe button, .g-more, .g-copy { box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
 .g-universe button[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
-.g-page[data-universe="cinema"] { background-color: #0c0a08; background-image: radial-gradient(rgba(255, 214, 160, .05) 0.45px, transparent 0.55px), radial-gradient(rgba(0, 0, 0, .4) 0.4px, transparent 0.55px); background-size: 3px 3px, 7px 7px; background-position: 0 0, 2px 3px; }
-.g-page[data-universe="anime"] { background-image: radial-gradient(rgba(28, 24, 20, .05) 0.55px, transparent 0.6px); background-size: 5px 5px; }
-.g-page[data-universe="anime"] .g-universe button,
-.g-page[data-universe="anime"] .g-card,
-.g-page[data-universe="anime"] .g-more,
-.g-page[data-universe="anime"] .g-copy { border-color: var(--line); box-shadow: 2px 2px 0 #1c1814; }
-.g-page[data-universe="anime"] .g-universe button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .g-tools label { display: grid; gap: 4px; flex: 1 1 220px; min-width: min(100%, 220px); color: var(--fg-2); font-size: 13px; }
 .g-tools input, .g-tools select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .g-count { margin: 0 0 12px; color: var(--fg-2); }

@@ -23,9 +23,15 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       const canvasStyle = canvas ? getComputedStyle(canvas) : null;
       const open = document.querySelector(".u-prompt-card-go");
       const openStyle = open ? getComputedStyle(open) : null;
+      const read = (name: string) => style.getPropertyValue(name).trim();
       return {
-        accent: style.getPropertyValue("--accent").trim(),
-        bg: style.getPropertyValue("--bg").trim(),
+        accent: read("--accent"),
+        bg: read("--bg"),
+        surface: read("--surface"),
+        line: read("--line"),
+        lineStrong: read("--line-strong"),
+        fg: read("--fg"),
+        onAccent: read("--on-accent"),
         ground: ground.backgroundImage,
         canvas: canvasStyle?.backgroundImage ?? "none",
         openBg: openStyle?.backgroundColor ?? "",
@@ -33,13 +39,26 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    expect(skin.accent).toBe(universe === "anime" ? "#c43737" : "#c9a75b");
-    expect(skin.bg).toBe(universe === "anime" ? "#f4efe4" : "#0c0a08");
-    expect(skin.ground).not.toMatch(/url\(/);
-    expect(skin.ground).toContain("radial-gradient");
+    if (universe === "cinema") {
+      expect(skin.bg).toBe("#0f0f11");
+      expect(skin.surface).toBe("#17171a");
+      expect(skin.line).toBe("#26262b");
+      expect(skin.lineStrong).toBe("#3a3a41");
+      expect(skin.fg).toBe("#ededf0");
+      expect(skin.accent).toBe("#c9a75b");
+      expect(skin.onAccent).toBe("#17130a");
+      expect(skin.ground).toBe("none");
+      expect(skin.openBg).toBe("rgb(237, 237, 240)");
+    } else {
+      expect(skin.bg).toBe("#f4efe4");
+      expect(skin.accent).toBe("#c43737");
+      expect(skin.lineStrong).toBe("#1c1814");
+      expect(skin.ground).toContain("radial-gradient");
+      expect(skin.ground).not.toMatch(/url\(/);
+      expect(skin.openBg).toBe("rgb(196, 55, 55)");
+    }
     expect(skin.canvas).toBe("none");
     expect(skin.openOpacity).toBe("1");
-    expect(skin.openBg).toBe(universe === "anime" ? "rgb(196, 55, 55)" : "rgb(201, 167, 91)");
     expect(skin.overflow).toBeLessThanOrEqual(1);
     for (const size of SIZES) {
       await page.setViewportSize(size);
@@ -58,8 +77,8 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/studio?u=cinema");
-  await expect(page.locator("[data-section=cinema]")).toContainText("LTX-2.5");
-  await expect(page.locator("[data-section=cinema]")).toContainText("SeedVR2");
+  await expect(page.locator("[data-section=cinema]")).toContainText("CGI photoréaliste");
+  await expect(page.locator("[data-section=cinema]")).not.toContainText("LTX-2.5");
   await page.goto("/studio?u=anime");
   await expect(page.locator(".u-app")).toHaveAttribute("data-universe", "anime");
   await expect(page.locator("[data-section=anime]")).toContainText("AniSora");

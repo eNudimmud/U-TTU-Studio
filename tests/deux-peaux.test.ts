@@ -8,24 +8,42 @@ import { consulterLook, resolveLook } from "../src/lib/look/resolve.ts";
 const app = readFileSync(new URL("../src/components/app/studio-app.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 const home = readFileSync(new URL("../src/components/app/app.css", import.meta.url), "utf8");
+const glossary = readFileSync(new URL("../src/components/glossary/glossary.css", import.meta.url), "utf8");
+
+/* Tokens of the studio at f54a8cd, the base of this branch. Cinema must keep them. */
+const CINEMA = {
+  "--bg": "#0f0f11",
+  "--surface": "#17171a",
+  "--surface-2": "#1f1f23",
+  "--surface-3": "#26262b",
+  "--line": "#26262b",
+  "--line-strong": "#3a3a41",
+  "--control": "#6a6a74",
+  "--fg": "#ededf0",
+  "--fg-2": "#a0a0ab",
+  "--accent": "#c9a75b",
+  "--accent-hover": "#d6b66e",
+  "--on-accent": "#17130a",
+  "--link": "var(--accent)",
+} as const;
 
 describe("two skins, one studio", () => {
-  it("puts the universe on the same shell", () => {
+  it("keeps cinema on the base tokens and paints only anime", () => {
+    const root = css.slice(css.indexOf(":root {"), css.indexOf("/* Anime"));
+    for (const [name, value] of Object.entries(CINEMA)) {
+      assert.match(root, new RegExp(`${name}: ${value.replace(/[()]/g, "\\$&")}`));
+    }
+    assert.doesNotMatch(root, /--canvas:/);
+    assert.doesNotMatch(`${css}\n${home}\n${glossary}`, /data-universe="cinema"/);
     assert.match(app, /data-universe=\{universe\}/);
     assert.match(css, /\.u-app\[data-universe="anime"\]/);
-    assert.match(css, /--bg: #0c0a08/);
     assert.match(css, /--bg: #f4efe4/);
     assert.match(css, /--accent: #c43737/);
-    assert.match(css, /--canvas: #12110f/);
-    assert.match(css, /--canvas: #18140f/);
-    assert.match(css, /--canvas: #e7e0d2/);
-    assert.match(css, /radial-gradient\(rgba\(255, 214, 160/);
-    assert.match(home, /\.u-app\[data-universe="anime"\] \.brand-mark \{ filter: brightness\(0\)/);
-    assert.match(home, /\.u-chain\.u-steps \.u-step \{\s*border: 1px solid #1c1814;/);
+    assert.match(css, /--line-strong: #1c1814/);
     assert.doesNotMatch(css, /background-image:\s*url\(/);
-    assert.match(home, /\.u-app::before \{[^}]*background-image: none/);
+    assert.doesNotMatch(home, /2px 2px 0/);
     assert.match(home, /\.u-prompt-card > \.u-prompt-card-go \{[^}]*opacity: 1/);
-    assert.doesNotMatch(home, /repeating-conic-gradient/);
+    assert.match(home, /\.u-chain\.u-steps \.u-step \{[^}]*min-height: 44px/);
   });
 
   it("keeps each skin on its own models", () => {

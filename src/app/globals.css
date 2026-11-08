@@ -47,52 +47,17 @@
   --font-title: var(--font-instrument), Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: dark;
-  /* Flat ground behind a visitor's own take. Never a picture, never the logo canvas. */
-  --canvas: #12110f;
 }
 
-/* Cinema: warm near-black, lifted brown surfaces, hairline borders.
-   Gold stays on the primary and the one title word. The grain is a dot field, never a picture. */
-.u-app[data-universe="cinema"],
-.g-page[data-universe="cinema"] {
-  --bg: #0c0a08;
-  --surface: #211912;
-  --surface-2: #2a2018;
-  --surface-3: #35281e;
-  --line: rgba(247, 230, 204, .10);
-  --line-strong: rgba(247, 230, 204, .18);
-  --control: #8d7b66;
-  --fg: #f7f0e6;
-  --fg-2: #cbbba6;
-  --fg-3: #8d7d6b;
-  --accent: #c9a75b;
-  --accent-hover: #d6b66e;
-  --on-accent: #1a140c;
-  --link: #c9a75b;
-  --canvas: #18140f;
-  --hover: rgba(255, 236, 210, .05);
-  --selected: rgba(201, 167, 91, .12);
-}
-.u-app[data-universe="cinema"]::before,
-.g-page[data-universe="cinema"] {
-  background-color: #0c0a08;
-  background-image:
-    radial-gradient(rgba(255, 214, 160, .05) 0.45px, transparent 0.55px),
-    radial-gradient(rgba(0, 0, 0, .4) 0.4px, transparent 0.55px);
-  background-size: 3px 3px, 7px 7px;
-  background-position: 0 0, 2px 3px;
-}
-.u-app[data-universe="cinema"] .u-display { letter-spacing: -.03em; }
-
-/* Anime: cream paper, black ink, one red hanko. The paper tooth is a dot grid, never a picture.
-   The visitor's take still sits on the flat --canvas. */
+/* Anime is the same studio with a paper surface and a hanko accent.
+   Borders stay 1 px; only their colour becomes ink. */
 .u-app[data-universe="anime"],
 .g-page[data-universe="anime"] {
   --bg: #f4efe4;
   --surface: #fbf7ee;
   --surface-2: #efe6d4;
   --surface-3: #e4d9c2;
-  --line: #1c1814;
+  --line: #3d3832;
   --line-strong: #1c1814;
   --control: #5c5348;
   --fg: #1c1814;
@@ -100,16 +65,17 @@
   --accent: #c43737;
   --accent-hover: #a52e2e;
   --on-accent: #fff8f3;
-  --link: #8e2424;
+  --link: var(--accent);
   --canvas: #e7e0d2;
   --hover: rgba(28, 24, 20, .06);
-  --selected: rgba(196, 55, 55, .14);
+  --selected: rgba(196, 55, 55, .12);
   color-scheme: light;
 }
-.u-app[data-universe="anime"]::before {
+.u-app[data-universe="anime"]::before,
+.g-page[data-universe="anime"] {
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(28, 24, 20, .05) 0.55px, transparent 0.6px);
-  background-size: 5px 5px;
+  background-image: radial-gradient(rgba(28, 24, 20, .035) 0.45px, transparent 0.55px);
+  background-size: 4px 4px;
 }
 
 * { box-sizing: border-box; }
