@@ -1,8 +1,8 @@
 "use client";
 
 // One top bar for every studio page:
-// logo · Accueil · Créer ▾ · Film ▾ · Mes créations ▾ | search · account and credits · language menu.
-// The project switcher lives only in Film. Below 1024 px the same items live in one drawer.
+// logo · Studio · Mes créations | search · account and credits · language menu.
+// The five steps and the universe live under it. Below 1024 px the same items live in one drawer.
 // The rail (from 768 px) and the bottom bar (phones) come with it: see studio-nav.tsx.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -13,12 +13,13 @@ import { cherche, familleVitrine, outilsPublics } from "@/lib/outils/catalogue";
 import { clearTasks, listTasks, subscribeTasks, type Task } from "@/lib/tasks";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { Brand } from "@/components/brand";
-import { resumeTab, TAB_HASH, type Tab } from "@/lib/studio-route";
+import type { Tab } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
 import { toggleAssistant, useAssistantOpen } from "./assistant-panel";
 import { StudioTabs, useTopHeight } from "./studio-nav";
 import { useStudioHome } from "./studio-home-context";
 import { ProjectChain } from "./project-chain";
+import { ShellRow } from "./shell-row";
 import { LienAbonnement } from "./lien-abonnement";
 import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 
@@ -33,8 +34,6 @@ export type Place = "accueil" | "creer" | "realiser" | "montage" | "finish" | "c
 
 export const CREATION_TYPES = ["images", "videos", "3d", "sons", "personnages", "lieux", "prises"] as const;
 export type CreationType = (typeof CREATION_TYPES)[number];
-
-const FILM_PLACE: Place[] = ["realiser", "montage", "finish"];
 
 /** Closes a popover on Escape and on a press outside `root`. */
 function useDismiss(open: boolean, close: () => void, root: React.RefObject<HTMLElement | null>) {
@@ -61,12 +60,6 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
   const castReady = cast.some(card => own(card.id) && Boolean(card.sheet || card.preview || card.photos.length));
   const decorReady = decor.some(card => own(card.id) && Boolean(card.sheet || card.preview));
   const assistantOpen = useAssistantOpen();
-  const lookReady = cast.some(card => Boolean(card.sheet || card.preview || card.photos.length));
-  const hasScene = decor.some(card => Boolean(card.sheet || card.preview || card.geste === "repere"));
-  const home = useStudioHome();
-  const resumeHref = `${home}#${TAB_HASH[resumeTab({ lookReady, hasScene })]}`;
-  const here = step && ["lora", "scene", "prise", "montage", "finaliser"].includes(step) ? `${home}#${TAB_HASH[step as Tab]}` : null;
-  const filmHref = here ?? resumeHref;
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   useTopHeight();
@@ -99,7 +92,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <Brand className="u-mark" href={assetPath("/")} />
       </div>
       <nav className="u-top-nav" aria-label={t("top.nav")}>
-        <MainNav place={place} filmHref={filmHref} />
+        <MainNav place={place} />
       </nav>
       <div className="u-top-tools">
         <button type="button" className="u-top-icon u-top-search" data-top-search="" aria-label={t("top.searchAria")} onClick={() => setPalette(true)}>
@@ -118,6 +111,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
       </div>
     </header>
     <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} uttuOpen={assistantOpen} onUttu={() => toggleAssistant(!assistantOpen)} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
+    <ShellRow />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
       <aside id="u-drawer" className="u-drawer" data-drawer="" role="dialog" aria-modal="true" aria-label={t("top.menu")} onClick={event => event.stopPropagation()}>
         <div className="u-drawer-head">
@@ -125,7 +119,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
           <button type="button" className="u-top-icon" aria-label={t("top.close")} onClick={() => setDrawer(false)}><CloseIcon /></button>
         </div>
         <nav aria-label={t("top.nav")} className="u-drawer-nav">
-          <MainNav place={place} filmHref={filmHref} onPick={() => setDrawer(false)} />
+          <MainNav place={place} onPick={() => setDrawer(false)} />
           <a className="u-top-guide" href={assetPath("/guide")} data-top-guide="" onClick={() => setDrawer(false)}>{t("chrome.guide")} ↗</a>
         </nav>
         <div className="u-drawer-foot">
@@ -136,18 +130,16 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         </div>
       </aside>
     </div>}
-    <StudioTabs place={place} filmHref={filmHref} />
+    <StudioTabs place={place} />
     {palette && <SearchPalette onClose={() => setPalette(false)} />}
   </>;
 }
 
-function MainNav({ place, filmHref, onPick }: { place: Place; filmHref: string; onPick?(): void }) {
+function MainNav({ place, onPick }: { place: Place; onPick?(): void }) {
   const { t } = useI18n();
   const home = useStudioHome();
-  const film = FILM_PLACE.includes(place);
   return <ul className="u-top-links" role="list">
     <li><a href={assetPath(home)} onClick={onPick} data-top-studio="" aria-current={place === "creer" ? "page" : undefined}>{t("chrome.studio")}</a></li>
-    <li><a href={assetPath(filmHref)} onClick={onPick} data-top-film="" aria-current={film ? "page" : undefined}>{t("top.film")}</a></li>
     <li><a href={assetPath("/mon-studio")} onClick={onPick} data-top-creations="" aria-current={place === "creations" ? "page" : undefined}>{t("chrome.mine")}</a></li>
   </ul>;
 }

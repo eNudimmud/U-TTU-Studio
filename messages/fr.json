@@ -3316,7 +3316,13 @@
     "removeSlot": "Retirer {name}",
     "slider": "Curseur",
     "dropSource": "Ta source s’affiche ici",
-    "dropSourceLead": "Joins une photo, ou pars d’un exemple."
+    "dropSourceLead": "Joins une photo, ou pars d’un exemple.",
+    "universe": "Univers",
+    "cinema": "Cinéma",
+    "anime": "Anime",
+    "promptotheque": "Promptothèque",
+    "closePrompt": "Fermer la Promptothèque",
+    "bibleNeedsProject": "Ouvre un projet pour l’ajouter à la bible."
   },
   "progress": {
     "elapsed": "Écoulé {time}",

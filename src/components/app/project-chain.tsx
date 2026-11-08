@@ -1,14 +1,12 @@
 "use client";
 
-// One project chain on every studio page: Cast › Set › Shoot › Edit › Finish | Look | StoryWeave.
+// One project chain on every studio page: the five steps, then StoryWeave when it is open.
 
 import { STORYBOARD_CLOSED } from "@/app/storyboard/closed";
 import { useI18n } from "@/components/i18n/provider";
-import { useProjectLook } from "@/components/look/use-look";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { BrandMark } from "@/components/brand";
-import { SectionPill, type StudioSectionId } from "./section-pill";
 import { useStudioHome } from "./studio-home-context";
 import type { ReactNode } from "react";
 
@@ -44,9 +42,6 @@ export function ProjectChain({
 }) {
   const { t } = useI18n();
   const home = useStudioHome();
-  const { doc } = useProjectLook();
-  const anime = doc.look?.kind === "anime25d";
-  const section: StudioSectionId = anime ? "anime" : "cinema";
   const go = (id: (typeof CHAIN)[number]["id"]) => {
     if (onStep) { onStep(id); return; }
     window.location.assign(assetPath(`${home}#${TAB_HASH[id]}`));
@@ -62,10 +57,6 @@ export function ProjectChain({
       </button>
     </span>)}
     <span className="u-step-div" aria-hidden="true" />
-    <SectionPill active={section} sections={{
-      cinema: { href: "/studio/cgi", label: t("chrome.lookStandard") },
-      anime: { href: "/anime", label: t("chrome.look") },
-    }} />
     {/* A closed StoryWeave is not a step: the landing announces it, the bar stays for working. */}
     {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath("/storyboard?storyboard=sw")} data-chain-weave="open">{t("chrome.storyweave")}</a>}
     <span className="u-step-tail">
