@@ -45,4 +45,13 @@ describe("home: one universe selector", () => {
     const cards = read("src/components/app/section-switch.tsx");
     assert.match(cards, /aria-pressed=\{active === section\.id\} onClick=\{\(\) => chooseUniverse\(section\.id\)\}/);
   });
+
+  it("keeps one rhythm and keeps fields above the phone create bar", () => {
+    const css = read("src/components/app/app.css");
+    assert.match(css, /@media \(max-width: 700px\) \{\n  \.u-home-board \{ padding-bottom: 0; \}/);
+    assert.match(css, /\.u-desk \{ padding-bottom: calc\(var\(--u-create-reserve, 150px\) \+ 16px\); \}/);
+    assert.match(css, /margin-right: var\(--u-top-reach, 276px\); padding-right: 8px;/);
+    assert.match(read("src/components/app/studio-app.tsx"), /\.u-montage-bar, \.u-desk \.u-create-bar"/);
+    assert.match(read("src/components/app/studio-nav.tsx"), /--u-top-reach/);
+  });
 });

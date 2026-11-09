@@ -20,6 +20,7 @@ import { BOOT_MARKS } from "@/lib/studio-boot";
 import { StudioHomeProvider } from "./studio-home-context";
 import { TopBar } from "./top-bar";
 import { useUniverse } from "./universe";
+import { useCreateBarReserve } from "./create-bar-reserve";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { FilmPlans } from "./film/film-plans";
 import { LienAbonnement } from "./lien-abonnement";
@@ -110,8 +111,8 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
       const visibleTop = viewport ? viewport.offsetTop : 0;
       const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
       // Bars that stay on screen: the header, the chain (bottom on a phone held upright,
-      // top in MONTAGE, landscape and large screens) and the MONTAGE bar.
-      const bars = [...document.querySelectorAll<HTMLElement>(".u-top, .u-tabs, .u-chain, .u-montage-bar")]
+      // top in MONTAGE, landscape and large screens), the MONTAGE bar and the phone's create bar.
+      const bars = [...document.querySelectorAll<HTMLElement>(".u-top, .u-tabs, .u-chain, .u-montage-bar, .u-desk .u-create-bar")]
         .filter(bar => !bar.contains(el) && ["fixed", "sticky"].includes(getComputedStyle(bar).position))
         .map(bar => bar.getBoundingClientRect())
         .map(box => ({ top: box.top, bottom: box.bottom }));
@@ -160,6 +161,7 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
     if (ready) for (const mark of BOOT_MARKS) document.documentElement.removeAttribute(mark);
   }, [ready]);
 
+  useCreateBarReserve();
   const place = section === "montage" ? "montage" : section === "finaliser" ? "finish" : section === "outils" ? "creer" : "realiser";
   const { active: universe } = useUniverse();
   return <FormatProvider><div className="u-app" data-studio={section} data-universe={universe}>

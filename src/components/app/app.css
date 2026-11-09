@@ -2482,7 +2482,40 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 /* A phone on its side: the header links (prompt library, Guide on the home, Uttu) float at the end of the 48 px chain.
    The chain ends before them, so its menu button sits beside them, never under them. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .u-app .u-chain.u-steps { padding-right: 216px; }
+  .u-app .u-chain.u-steps,
   .u-app[data-studio="outils"] .u-chain.u-steps,
-  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-right: 276px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { box-sizing: border-box; width: auto; margin-right: var(--u-top-reach, 276px); padding-right: 8px; }
+  /* The header carries on the row's rule, so the line under the steps still spans the window. */
+  .u-app .u-top { box-sizing: border-box; border-bottom: 1px solid var(--line-strong); background: var(--bg); }
+  /* The longest step names (German) still fit beside the header links, menu button included. */
+  .u-app .u-chain.u-steps .u-step { padding-inline: 7px; min-width: 44px; justify-content: center; }
+  .u-app .u-chain.u-steps .u-step-div { margin-inline: 4px; }
+}
+
+/* One rhythm on the home: the cards sit 16 px above Tools on a phone too. The page already keeps its end above the tabs. */
+@media (max-width: 700px) {
+  .u-home-board { padding-bottom: 0; }
+}
+/* A short desktop window (1024×600): the title sits one grid step under the five steps, like the bar above the cards. */
+@media (min-width: 800px) and (max-height: 700px) and (min-height: 501px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { padding-top: 8px; }
+  .u-barre-home.u-home-bleed { padding-top: 0; }
+}
+/* The universe pills on a step page share the page inset. */
+.u-app:not([data-studio="outils"]) .u-shell-row { padding-inline: 16px; }
+/* Phone: the create bar is fixed above the tabs. The page reserves its real height, so every field,
+   its focus ring and the end of the page scroll above it. */
+@media (max-width: 799px) {
+  .u-desk { padding-bottom: calc(var(--u-create-reserve, 150px) + 16px); }
+  html { scroll-padding-bottom: calc(var(--u-create-reserve, 0px) + 12px); }
+}
+@media (min-width: 768px) {
+  .u-app:not([data-studio="outils"]) .u-shell-row { padding-inline: 12px; }
+}
+/* Cast and Set on a phone have no tab bar: the create bar sits on the bottom edge, with no strip of page under it. */
+@media (max-width: 767px) {
+  .u-app:is([data-studio="lora"], [data-studio="scene"]) .u-desk .u-create-bar { bottom: var(--u-safe); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-app:is([data-studio="lora"], [data-studio="scene"]) .u-desk .u-create-bar { bottom: var(--u-safe); }
 }
