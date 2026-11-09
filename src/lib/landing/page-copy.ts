@@ -57,7 +57,7 @@ export interface LandingCopy {
 
 const en: LandingCopy = {
   readGuide: "Read the Guide",
-  heroLead: "Cast, Set, Shoot, Edit, Finish — the same pipeline for Cinema and Anime. Only the models change, and Anime’s material.",
+  heroLead: "Cast, Set, Shoot, Edit, Finish — the same five steps for Cinema and Anime. Only the models change: live action or animation.",
   stepsTitle: "Cast, Set, Shoot, Edit, Finish.",
   stepsLead: "Cinema and Anime use these five steps, in this order.",
   steps: [
@@ -77,7 +77,7 @@ const en: LandingCopy = {
   cinemaImage: "/exemples/decor-quai-nuit.webp",
   cinemaAlt: "A cobbled quay at night, the Cinema look",
   animeName: "Anime",
-  animeBody: "A stylised look. The same five steps, with models chosen for animation, plus Anime’s own material and accent.",
+  animeBody: "A stylised look. The same five steps, with models chosen for animation.",
   animeGo: "Open Anime",
   animeHref: "/studio?u=anime",
   animeImage: "/look/anime/hero-key.webp",
@@ -111,7 +111,7 @@ const step = (index: number, patch: Pick<LandingStep, "name" | "body" | "go" | "
 
 const fr = tr(en, {
   readGuide: "Lire le guide",
-  heroLead: "Cast, Décor, Prise, Montage, Finaliser — le même parcours pour le cinéma et l’anime. Seuls les modèles changent, et la matière de l’anime.",
+  heroLead: "Cast, Décor, Prise, Montage, Finaliser — les mêmes cinq étapes pour le cinéma et l’anime. Seuls les modèles changent : prise de vues réelles ou animation.",
   stepsTitle: "Cast, Décor, Prise, Montage, Finaliser.",
   stepsLead: "Le cinéma et l’anime utilisent ces cinq étapes, dans cet ordre.",
   steps: [
@@ -129,7 +129,7 @@ const fr = tr(en, {
   cinemaGo: "Ouvrir Cinéma",
   cinemaAlt: "Un quai pavé, de nuit, le regard Cinéma",
   animeName: "Anime",
-  animeBody: "Un regard stylisé. Les mêmes cinq étapes, avec des modèles choisis pour l’animation, plus la matière et l’accent propres à l’anime.",
+  animeBody: "Un regard stylisé. Les mêmes cinq étapes, avec des modèles choisis pour l’animation.",
   animeGo: "Ouvrir Anime",
   animeAlt: "Une image clé peinte, le regard Anime",
   libraryEyebrow: "Promptothèque",
@@ -154,7 +154,7 @@ const fr = tr(en, {
 
 const de = tr(en, {
   readGuide: "Guide lesen",
-  heroLead: "Besetzung, Kulisse, Take, Schnitt, Finalisieren — derselbe Weg für Kino und Anime. Nur die Modelle ändern sich, und die Materie von Anime.",
+  heroLead: "Besetzung, Kulisse, Take, Schnitt, Finalisieren — dieselben fünf Schritte für Kino und Anime. Nur die Modelle ändern sich: Realfilm oder Animation.",
   stepsTitle: "Besetzung, Kulisse, Take, Schnitt, Finalisieren.",
   stepsLead: "Kino und Anime nutzen diese fünf Schritte, in dieser Reihenfolge.",
   steps: [
@@ -172,7 +172,7 @@ const de = tr(en, {
   cinemaGo: "Kino öffnen",
   cinemaAlt: "Ein gepflasterter Kai bei Nacht, der Kino-Blick",
   animeName: "Anime",
-  animeBody: "Ein stilisierter Blick. Dieselben fünf Schritte, mit Modellen für Animation, plus Animes eigene Materie und Akzent.",
+  animeBody: "Ein stilisierter Blick. Dieselben fünf Schritte, mit Modellen für Animation.",
   animeGo: "Anime öffnen",
   animeAlt: "Ein gemaltes Schlüsselbild, der Anime-Blick",
   libraryEyebrow: "Promptothek",
@@ -197,7 +197,7 @@ const de = tr(en, {
 
 const es = tr(en, {
   readGuide: "Leer la guía",
-  heroLead: "Reparto, Decorado, Toma, Montaje, Finalizar — el mismo recorrido para cine y anime. Solo cambian los modelos, y la materia del anime.",
+  heroLead: "Reparto, Decorado, Toma, Montaje, Finalizar — los mismos cinco pasos para cine y anime. Solo cambian los modelos: imagen real o animación.",
   stepsTitle: "Reparto, Decorado, Toma, Montaje, Finalizar.",
   stepsLead: "Cine y anime usan estos cinco pasos, en este orden.",
   steps: [
@@ -215,7 +215,7 @@ const es = tr(en, {
   cinemaGo: "Abrir Cine",
   cinemaAlt: "Un muelle empedrado de noche, la mirada Cine",
   animeName: "Anime",
-  animeBody: "Una mirada estilizada. Los mismos cinco pasos, con modelos elegidos para animación, más la materia y el acento propios del anime.",
+  animeBody: "Una mirada estilizada. Los mismos cinco pasos, con modelos elegidos para animación.",
   animeGo: "Abrir Anime",
   animeAlt: "Un fotograma clave pintado, la mirada Anime",
   libraryEyebrow: "Promptoteca",

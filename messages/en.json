@@ -44,7 +44,7 @@
   "accueil": {
     "kicker": "Open source · MIT · on ComfyUI",
     "h1": "One <em>studio</em> for Cinema and Anime.",
-    "sub": "Cinema and Anime share Cast, Set, Shoot, Edit and Finish. Only the models change, and Anime’s material.",
+    "sub": "Cinema and Anime share Cast, Set, Shoot, Edit and Finish. Only the models change: live action or animation.",
     "sub2": "{n} open-weight tools on your own Comfy account, with a quote before every credit.",
     "caps": {
       "0": "A character",

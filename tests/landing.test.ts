@@ -39,6 +39,8 @@ describe("accueil", () => {
     assert.doesNotMatch(`${page}\n${home}`, JARGON);
     assert.match(page, /HomeLanding/);
     assert.match(css, /prefers-reduced-motion: reduce/);
+    assert.match(css, /max-height: 520px[\s\S]*\.ln-lead \{ display: block/);
+    assert.doesNotMatch(css, /max-height: 520px[\s\S]*\.ln-lead, \.ln-fine \{ display: none/);
     assert.equal(existsSync("public/images/accueil/uttu-quai-1920.webp"), true);
     assert.equal(existsSync("public/look/anime/hero-key.webp"), true);
     assert.equal(existsSync("public/exemples/decor-quai-nuit.webp"), true);
@@ -55,6 +57,9 @@ describe("accueil", () => {
       assert.match(accueil.sub2, /\{n\}/, lang);
       assert.match(meta.description, /\{n\}/, lang);
       assert.doesNotMatch(`${accueil.h1} ${accueil.sub} ${accueil.sub2} ${meta.description}`, /3D staging|mise en scène 3D|3D-Inszenierung|puesta en escena 3D/, lang);
+      assert.doesNotMatch(`${accueil.sub} ${copy.heroLead} ${copy.animeBody}`, /Anime.?s material|matière de l.?anime|Materie von Anime|materia del anime|own material and accent|matière et l.?accent|eigene Materie|materia y el acento|\bpipeline\b/i, lang);
+      assert.match(copy.heroLead, /five steps|cinq étapes|fünf Schritte|cinco pasos/i, lang);
+      assert.match(`${copy.heroLead} ${copy.cinemaBody} ${copy.animeBody}`, /live action|prise de vues réelles|Realfilm|imagen real|animation|Animation|animación/i, lang);
       assert.match(landing.readGuide, /Guide|guide|guía/i, lang);
       assert.doesNotMatch(landing.readGuide, /gratuit|free|kostenlos|gratis|0 cr/i, lang);
       assert.equal(copy.steps.length, 5, lang);

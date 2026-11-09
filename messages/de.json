@@ -44,7 +44,7 @@
   "accueil": {
     "kicker": "Open Source · MIT · auf ComfyUI",
     "h1": "Dein <em>Studio</em> für Kino und Anime.",
-    "sub": "Kino und Anime teilen Besetzung, Kulisse, Take, Schnitt und Finalisieren. Nur die Modelle ändern sich, und die Materie von Anime.",
+    "sub": "Kino und Anime teilen Besetzung, Kulisse, Take, Schnitt und Finalisieren. Nur die Modelle ändern sich: Realfilm oder Animation.",
     "sub2": "{n} Werkzeuge mit offenen Gewichten auf deinem eigenen Comfy-Konto, mit einer Kalkulation vor jedem Credit.",
     "caps": {
       "0": "Eine Figur",

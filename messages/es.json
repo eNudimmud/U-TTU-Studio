@@ -44,7 +44,7 @@
   "accueil": {
     "kicker": "Código abierto · MIT · en ComfyUI",
     "h1": "Tu <em>estudio</em> para cine y anime.",
-    "sub": "Cine y anime comparten Reparto, Decorado, Toma, Montaje y Finalizar. Solo cambian los modelos, y la materia del anime.",
+    "sub": "Cine y anime comparten Reparto, Decorado, Toma, Montaje y Finalizar. Solo cambian los modelos: imagen real o animación.",
     "sub2": "{n} herramientas de pesos abiertos en tu propia cuenta de Comfy, con un presupuesto antes de cada crédito.",
     "caps": {
       "0": "Un personaje",

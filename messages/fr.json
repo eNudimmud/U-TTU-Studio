@@ -44,7 +44,7 @@
   "accueil": {
     "kicker": "Open source · MIT · sur ComfyUI",
     "h1": "Un <em>studio</em> pour le cinéma et l’anime.",
-    "sub": "Le cinéma et l’anime partagent Cast, Décor, Prise, Montage et Finaliser. Seuls les modèles changent, et la matière de l’anime.",
+    "sub": "Le cinéma et l’anime partagent Cast, Décor, Prise, Montage et Finaliser. Seuls les modèles changent : prise de vues réelles ou animation.",
     "sub2": "{n} outils à poids ouverts sur ton propre compte Comfy, avec un devis avant chaque crédit.",
     "caps": {
       "0": "Un personnage",
