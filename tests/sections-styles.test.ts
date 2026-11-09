@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   STYLE_RECIPES,
-  buildStylePrompt,
   searchStyles,
   styleInstruction,
 } from "../src/lib/sections/styles.ts";
+import { buildStylePrompt, styleIllustrations } from "../scripts/style-illustrations.ts";
 const required = [
   "Neill Blomkamp",
   "Lana Wachowski",
@@ -71,7 +71,7 @@ test("all requested reference names and media have a searchable original recipe"
 test("each recipe supplies distinct stage prompts, not artist-name commands", () => {
   for (const style of STYLE_RECIPES) {
     const prompts = (["cast", "set", "shoot", "motion"] as const).map((use) =>
-      buildStylePrompt(style, use, "an original masked courier"),
+      buildStylePrompt(style.id, use, "an original masked courier"),
     );
     assert.equal(new Set(prompts).size, 4);
     for (const p of prompts) {
@@ -116,8 +116,9 @@ test("every copyable prompt is style only and covers the whole catalogue", () =>
     bodies.add(style.treatment);
     assert.ok(style.treatment.length > 80, style.id);
     assert.ok(copy.length > 150, style.id);
-    assert.ok(!copy.includes(style.setting), `${style.id} setting`);
-    assert.ok(!copy.includes(style.movement), `${style.id} movement`);
+    const scene = styleIllustrations()[style.id]!;
+    assert.ok(!copy.includes(scene.setting), `${style.id} setting`);
+    assert.ok(!copy.includes(scene.movement), `${style.id} movement`);
     for (const bit of bannedScene) assert.ok(!copy.includes(bit), `${style.id} ${bit}`);
     assert.match(copy, /Preserve the existing subjects, identities, setting, action and objects/);
     assert.ok(copy.includes(`Palette: ${style.palette}.`), style.id);
@@ -133,7 +134,7 @@ test("every copyable prompt is style only and covers the whole catalogue", () =>
       const hit = `${style.title}\n${style.treatment}\n${style.avoid}`.match(pattern);
       assert.equal(hit, null, `${style.id} ${name} ${hit?.[0] ?? ""}`);
     }
-    assert.ok(!copy.startsWith(style.setting), style.id);
+    assert.ok(!copy.startsWith(scene.setting), style.id);
   }
   assert.equal(bodies.size, STYLE_RECIPES.length);
   const glossary = readFileSync("src/components/glossary/glossary-page.tsx", "utf8");
