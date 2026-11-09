@@ -2,6 +2,7 @@
 
 import { NextIntlClientProvider, useTranslations, type AbstractIntlMessages } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { setCreditLocale } from "@/lib/credits";
 import { loadCatalog } from "@/lib/i18n/catalog";
 import { dateLocale, htmlLang, LOCALE_COOKIE, LOCALE_STORAGE, type Locale, readLocaleValue } from "@/lib/i18n/config";
 import { phrase } from "@/lib/i18n/phrase";
@@ -21,6 +22,7 @@ function persist(locale: Locale) {
 
 export function LocaleProvider({ initial, messages, children }: { initial: Locale; messages: AbstractIntlMessages; children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(initial);
+  setCreditLocale(locale);
   const [catalog, setCatalog] = useState<AbstractIntlMessages>(messages);
   const setLocale = useCallback((next: Locale) => {
     const locale = readLocaleValue(next);

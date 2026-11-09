@@ -1,6 +1,6 @@
 import { permanentRedirect } from "next/navigation";
-import { withSearchParams, type LegacySearch } from "@/lib/sections/redirect";
+import { studioHome, type LegacySearch } from "@/lib/sections/redirect";
 
 export default async function Page({ searchParams }: { searchParams: Promise<LegacySearch> }) {
-  permanentRedirect(withSearchParams("/studio/anime/cast", await searchParams));
+  permanentRedirect(studioHome("anime", await searchParams));
 }

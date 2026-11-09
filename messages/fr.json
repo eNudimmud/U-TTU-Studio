@@ -952,7 +952,8 @@
     "engine": {
       "ltx": "LTX · Mouvement simple",
       "h3": "MiniMax H3 · Jusqu’à neuf images"
-    }
+    },
+    "next": "Étape suivante"
   },
   "create": {
     "castLead": "Crée ton personnage, puis réutilise-le.",
@@ -1707,7 +1708,7 @@
     "videoFrame": "Une image de la vidéo ne peut pas être lue.",
     "audioTrack": "Une piste son est illisible. Corrige-la avant l’export.",
     "videoMissing": "Une vidéo du montage manque.",
-    "videoUnreadable": "Une vidéo est illisible.",
+    "videoUnreadable": "Vidéo illisible ({status}).",
     "twoVersions": "Deux versions différentes de {name}. La synchronisation est suspendue pour conserver les deux versions. Exporte le coffre avant de les rapprocher.",
     "sentNoReceipt": "Le rendu {job} a été envoyé, mais son reçu n’a pas pu être sauvegardé. Conserve cet identifiant et vérifie ton espace disque. Ne relance pas la génération.",
     "encodeMaster": "Ce navigateur ne peut pas écrire le fichier maître H.264. Exporte d’abord le montage (il marche sur ce téléphone), ou relance Finaliser depuis un navigateur à jour.",
@@ -1735,7 +1736,43 @@
     "launchCancelled": "Lancement annulé dans le studio. Rien n’est parti.",
     "comfyNotConnected": "Compte de rendu non connecté.",
     "requestRefused": "Requête refusée.",
-    "pathRefused": "Chemin refusé."
+    "pathRefused": "Chemin refusé.",
+    "http402Credits": "Comfy signale un solde insuffisant pour cette requête. Vérifie que le compte de rendu connecté est celui qui affiche tes crédits.",
+    "http402Unknown": "Comfy a refusé la requête (HTTP 402). La cause exacte n'a pas été transmise ; un manque de crédits n'est pas confirmé.",
+    "http402Typed": "Comfy a refusé la requête (HTTP 402, type : {type}). Ce n'est pas un solde insuffisant confirmé.",
+    "renderSilent": "Le compte de rendu ne répond pas.",
+    "renderRefusedLogin": "Le compte de rendu refuse la connexion. Reconnecte-toi.",
+    "renderUnreadable": "Réponse illisible du compte de rendu.",
+    "photoNoName": "Photo envoyée sans nom.",
+    "sessionInvalid": "Session Comfy invalide. Reconnecte-toi.",
+    "renderRefusedTake": "Le compte de rendu a refusé la prise.",
+    "accountMissing": "Compte de rendu introuvable.",
+    "notOpenWeights": "Ce workflow n'est pas open weights.",
+    "balanceUnreadShort": "Solde illisible sur ce compte.",
+    "balanceUnreadTiny": "Solde illisible.",
+    "photoRefused": "Photo refusée ({status}).",
+    "statusUnreadable": "Statut illisible ({status}).",
+    "takeUnreadable": "Prise illisible ({status}).",
+    "renderCancelledBeforeSend": "Rendu annulé avant l’envoi.",
+    "trackStoppedRender": "Suivi arrêté sur cet appareil. Le rendu continue chez Comfy ; son résultat se récupère plus tard depuis la médiathèque.",
+    "renderTooLong": "Le rendu dépasse la durée permise.",
+    "renderCancelledCloud": "Le rendu a été annulé dans le cloud.",
+    "renderNoSound": "Le rendu est fini, mais aucun son n’est sorti.",
+    "graphNoSingleFile": "Le graphe ne désigne pas un fichier final unique.",
+    "renderNoImage": "Le rendu est fini, mais aucune image n’est sortie.",
+    "renderEmptyFile": "Le rendu est vide, illisible ou corrompu. Il n’a pas été ajouté au projet.",
+    "renderNoMesh": "Le rendu est fini, mais aucun modèle 3D n’est sorti.",
+    "renderNoVideo": "Le rendu est fini, mais aucune vidéo n’est sortie.",
+    "framingNeedsLtx": "Le cadrage gardé demande ses deux contrôles et le moteur LTX.",
+    "framingIncomplete": "Les contrôles de cadrage sont incomplets.",
+    "takeCancelledBeforeSend": "Prise annulée avant l’envoi.",
+    "sendInterrupted": "Envoi interrompu avant la soumission.",
+    "trackStoppedTake": "Suivi arrêté sur cet appareil. La prise continue chez Comfy ; son résultat se récupère plus tard (Récupérer le rendu, ou la médiathèque).",
+    "takeTooLong": "La prise dépasse la durée permise.",
+    "takeCancelledCloud": "La prise a été annulée dans le cloud.",
+    "takeFailed": "La prise n’a pas abouti.",
+    "renderNotFiled": "Le rendu n’a pas abouti. Rien n’a été rangé.",
+    "refsMax": "Ce moteur accepte au plus {n} images de référence. Réduis les références avant de générer."
   },
   "p0": {
     "importCast": "Importer un personnage",
@@ -2208,7 +2245,7 @@
       },
       "img-360": {
         "title": "Panorama 360°",
-        "line": "Un lieu entier en image équirectangulaire."
+        "line": "Un lieu entier, en une image enveloppante."
       },
       "img-croquis": {
         "title": "Du croquis à l’image",
@@ -2701,7 +2738,8 @@
     },
     "film": "Réaliser un film",
     "filmLine": "Personnage, lieu, plan, puis montage.",
-    "uttuAlt": "Uttu, le personnage du studio"
+    "uttuAlt": "Uttu, le personnage du studio",
+    "tools": "Outils"
   },
   "agent": {
     "noProject": "Choisir un projet",
@@ -2862,7 +2900,8 @@
     "guidance": "Choisis un projet. Sélectionne les médias avant de vérifier ou classer ; renseigne au moins un champ de classement. Les actions attendent la fin de la synchronisation.",
     "lead": "Tes créations Comfy, rangées par projet.",
     "helpTitle": "Comment ça marche ?",
-    "cloud": "cloud"
+    "cloud": "cloud",
+    "selectFirst": "Choisis d’abord un fichier."
   },
   "demoNames": {
     "demo-coursiere": "La coursière",
@@ -3304,7 +3343,13 @@
       "toit": {
         "title": "Un toit au lever du jour"
       }
-    }
+    },
+    "needText": "Écris ce qu’il faut créer avant d’envoyer.",
+    "opening": "La barre s’ouvre encore.",
+    "sending": "Envoi.",
+    "about": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
+    "styleOn": "Style ajouté. Ton texte reste tel que tu l’as écrit.",
+    "styleClear": "Retirer le style"
   },
   "shell": {
     "source": "Source",
@@ -3328,7 +3373,7 @@
     "promptStep": "Pas",
     "promptMotion": "Mouvement",
     "promptSearch": "Rechercher un style, un artiste, une matière",
-    "promptSearchPh": "Gekiga, VHS, Gondry, papier, Arcane…",
+    "promptSearchPh": "une matière, une ambiance, une référence",
     "promptFamily": "Famille",
     "promptAll": "Toutes",
     "promptCount": "{n} directions artistiques",
@@ -3353,7 +3398,8 @@
     "promptNote": "Recettes originales inspirées de ces repères artistiques. Le texte copié est un traitement de style et laisse intacts le sujet, le lieu, l’action et le cadrage déjà choisis.",
     "promptFilled": "L’idée est dans le champ. Rien n’est parti.",
     "promptLock": "Ce navigateur ne permet pas d’enregistrer la bible. Ouvre Chrome ou Safari à jour.",
-    "promptBusy": "Une opération est déjà en cours dans un autre onglet."
+    "promptBusy": "Une opération est déjà en cours dans un autre onglet.",
+    "useInBar": "Utiliser dans la barre"
   },
   "progress": {
     "elapsed": "Écoulé {time}",
@@ -3821,7 +3867,7 @@
     "storyweave": "StoryWeave",
     "look": "ANIME Studio",
     "lookStandard": "Cinéma",
-    "lookAnime": "Anime 2.5D",
+    "lookAnime": "Anime",
     "openGuide": "Ouvrir le guide",
     "nextFinish": "Ensuite : Finaliser — rendre les prises gardées plus nettes",
     "finishLead": "Plus net et plus grand. Rien n’est régénéré.",
@@ -3838,17 +3884,18 @@
     "places": "Lieux",
     "trackVoice": "Voix",
     "trackMusic": "Musique",
-    "trackText": "Texte"
+    "trackText": "Texte",
+    "finishEdit": "Ouvrir le montage"
   },
   "doors": {
     "label": "Choisir une section",
     "cinema": {
       "name": "Cinéma",
-      "line": "CGI photoréaliste, en cinq étapes."
+      "line": "Mêmes cinq étapes · modèles pour le réel"
     },
     "anime": {
-      "name": "ANIME Studio",
-      "line": "Style illustré, les mêmes cinq étapes."
+      "name": "Anime",
+      "line": "Mêmes cinq étapes · modèles pour l’animation"
     }
   }
 }

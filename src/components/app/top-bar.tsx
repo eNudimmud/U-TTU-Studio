@@ -19,7 +19,7 @@ import { toggleAssistant, useAssistantOpen } from "./assistant-panel";
 import { StudioTabs, useTopHeight } from "./studio-nav";
 import { useStudioHome } from "./studio-home-context";
 import { ProjectChain } from "./project-chain";
-import { ShellRow } from "./shell-row";
+import { PromptLibraryLink, ShellRow } from "./shell-row";
 import { LienAbonnement } from "./lien-abonnement";
 import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 
@@ -101,9 +101,10 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <LangMenu />
         <button type="button" className="u-credit" onClick={() => setSheet("credits")} aria-label={t("sheet.walletAria", { render: renderAria })} aria-busy={creditsLoading || undefined}>
           <span className="u-tool-full">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("sheet.walletTitle")}</span>
-          <span className="u-tool-short">{connected && balance ? formatCredits(balance.credits) : creditsLoading ? "…" : t("stage.creditsShort")}</span>
+          <span className="u-tool-short">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("stage.creditsShort")}</span>
         </button>
         {place === "creer" && <a className="u-guide-link" data-studio-guide="" href={assetPath("/guide")} aria-label={t("chrome.openGuide")}>{t("chrome.guide")}</a>}
+        <PromptLibraryLink />
         <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(!assistantOpen)}>
           <img src={assetPath("/images/uttu-portrait.webp")} alt="" width={36} height={36} /><span className="u-uttu-name">{t("chrome.uttu")}</span>
         </button>
@@ -111,7 +112,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
       </div>
     </header>
     <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
-    <ShellRow />
+    <ShellRow home={place === "creer"} />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
       <aside id="u-drawer" className="u-drawer" data-drawer="" role="dialog" aria-modal="true" aria-label={t("top.menu")} onClick={event => event.stopPropagation()}>
         <div className="u-drawer-head">

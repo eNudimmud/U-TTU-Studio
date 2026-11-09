@@ -30,6 +30,8 @@ export function MediaLibrary({ compact = false, initialQuery = '', proposedSeque
     setSequence(proposedSequence);
     setSelected((session.catalog?.assets ?? []).filter(a => a.localPath && selectedPaths.includes(a.localPath)).map(a => a.id));
   }, [proposedSequence, selectionKey, session.catalog]);
+  const verifyId = useId();
+  const verifyWhy = !selected.length ? t('media.selectFirst') : busy ? t('media.busy') : '';
   const matches = searchMedia(assets, query).filter(a => kind === 'all' || a.kind === kind);
   const found = /derni[eè]re?|latest/i.test(query) ? matches.slice(0, 1) : matches;
   async function work(fn: () => Promise<unknown>) {
@@ -54,7 +56,8 @@ export function MediaLibrary({ compact = false, initialQuery = '', proposedSeque
     <div className="u-agent-actions">
       <button type="button" className="u-secondary" data-media-sync="" aria-describedby={guidanceId} disabled={busy || !session.studio.project} onClick={() => void work(() => session.syncMedia())}>{t('media.sync')}</button>
       {Object.values(session.catalog?.sync ?? {}).some(c => c.hasMore) && <button type="button" className="u-secondary" aria-describedby={guidanceId} disabled={busy} onClick={() => void work(() => session.syncMedia(true))}>{t('media.more')}</button>}
-      <button type="button" className="u-secondary" aria-describedby={guidanceId} disabled={busy || !selected.length} onClick={() => void work(() => session.verifyMedia(selected))}>{t('media.verify')}</button>
+      <button type="button" className="u-secondary" data-media-verify="" aria-describedby={verifyWhy ? verifyId : guidanceId} disabled={busy || !selected.length} onClick={() => void work(() => session.verifyMedia(selected))}>{t('media.verify')}</button>
+      {verifyWhy && <p id={verifyId} className="u-small" data-media-verify-why="">{verifyWhy}</p>}
     </div>
     <div className="u-agent-actions">
       <input type="search" aria-label={t('media.search')} placeholder={t('media.search')} value={query} onChange={e => setQuery(e.target.value)} data-media-search="" />

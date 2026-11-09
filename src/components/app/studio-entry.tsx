@@ -19,7 +19,6 @@ import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { SectionSwitch } from "./section-switch";
-import { useUniverse } from "./universe";
 
 
 const noSubscribe = () => () => {};
@@ -112,7 +111,6 @@ export function StudioHome() {
 /** The home: title, the creation bar and its thread, then the film door and every ready tool. */
 export function BarreHome({ tous = false, family = null, early = false }: { tous?: boolean; family?: string | null; early?: boolean } = {}) {
   const { t } = useI18n();
-  const { active } = useUniverse();
   const { connected, setSheet, media } = useStudio();
   // F14 · The home is in the server HTML, where no saved link is known: the server and the hydrating
   // client both show « Relier mon compte », then the client's answer. A linked visitor never sees it
@@ -165,17 +163,21 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
       </div>
       <div className="u-home-board">
         <SectionSwitch />
-        <a className="u-prompt-card" data-prompt-card="" href={assetPath(`/glossary?u=${active}`)}>
-          <strong>{t("shell.promptotheque")}</strong>
-          <span>{t("shell.promptLead")}</span>
-          <span className="u-prompt-card-go">{t("shell.openGlossary")}</span>
-        </a>
       </div>
     </div>
-    <div className="u-home-tools">
-      <CreationTools />
-    </div>
+    <HomeTools open={tous || Boolean(family)} />
   </section>;
+}
+
+/** One door for the catalogue. A family or “all tools” address opens it. */
+function HomeTools({ open }: { open: boolean }) {
+  const { t } = useI18n();
+  const [shown, setShown] = useState(open);
+  useEffect(() => { if (open) setShown(true); }, [open]);
+  return <div className="u-home-tools">
+    <button type="button" className="u-secondary u-home-tools-open" data-home-tools="" aria-expanded={shown} onClick={() => setShown(value => !value)}>{t("entry.tools")}</button>
+    {shown && <CreationTools />}
+  </div>;
 }
 
 function Family({ fam, items, scout, maquette }: { fam: Famille; items: Outil[]; scout: boolean; maquette: boolean }) {

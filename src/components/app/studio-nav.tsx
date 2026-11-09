@@ -83,11 +83,18 @@ export function useTopHeight() {
     const bar = document.querySelector<HTMLElement>(".u-top");
     if (!bar) return;
     const root = document.documentElement;
-    const set = () => root.style.setProperty("--u-top-h", `${Math.round(bar.getBoundingClientRect().height)}px`);
+    // --u-top-reach: how far the header reaches in from the right edge. On a phone held sideways the
+    // header floats at the end of the steps row, and the row stops short of it.
+    const set = () => {
+      const box = bar.getBoundingClientRect();
+      root.style.setProperty("--u-top-h", `${Math.round(box.height)}px`);
+      root.style.setProperty("--u-top-reach", `${Math.max(0, Math.round(window.innerWidth - box.left))}px`);
+    };
     set();
     const watch = new ResizeObserver(set);
     watch.observe(bar);
-    return () => watch.disconnect();
+    window.addEventListener("resize", set);
+    return () => { watch.disconnect(); window.removeEventListener("resize", set); };
   }, []);
 }
 

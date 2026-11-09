@@ -9,8 +9,18 @@ export const CREDITS_PER_USD = COMFY_CLOUD.creditsPerUsd;
 /** Comfy reports balances in US cents even where the field says micros. */
 export const centsToCredits = (cents: number) => Math.round((cents * CREDITS_PER_USD) / 100);
 
-const group = new Intl.NumberFormat("fr-CH", { maximumFractionDigits: 0 });
-export const formatCredits = (value: number) => group.format(Math.round(value));
+const CREDIT_LOCALE: Record<string, string> = { en: "en-US", fr: "fr-CH", de: "de-DE", es: "es-ES" };
+let creditLocale = "en-US";
+
+/** Group credit amounts with the studio language. English is the default. */
+export function setCreditLocale(locale: string): void {
+  creditLocale = CREDIT_LOCALE[locale] ?? (locale || "en-US");
+}
+
+export function formatCredits(value: number, locale?: string): string {
+  const tag = locale ? (CREDIT_LOCALE[locale] ?? locale) : creditLocale;
+  return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(Math.round(value));
+}
 
 /** Comfy Cloud bills rtx_pro_6000 at $0.001295 a GPU second (≈ 0.2732 credit), the rate of every billed measure. */
 export const BILLED_CREDITS_PER_GPU_SECOND = 0.001295 * CREDITS_PER_USD;
@@ -57,11 +67,11 @@ export function costClaim(profile: string, records: readonly CostRecord[]): Cost
 
 export type RunGate = { allowed: boolean; tone: "ok" | "warn" | "block"; line: string };
 
-const day = new Intl.DateTimeFormat("fr-CH", { day: "numeric", month: "short" });
+const dayFormat = () => new Intl.DateTimeFormat(creditLocale, { day: "numeric", month: "short" });
 
 /** What a measured claim stands on, in the words the studio shows. */
 export function claimBasis(claim: Extract<CostClaim, { state: "measured" }>): string {
-  return claim.runs > 1 ? `la plus chère de tes ${Math.min(claim.runs, 3)} dernières prises à ce réglage` : `ta prise du ${day.format(new Date(claim.at))} à ce réglage`;
+  return claim.runs > 1 ? `la plus chère de tes ${Math.min(claim.runs, 3)} dernières prises à ce réglage` : `ta prise du ${dayFormat().format(new Date(claim.at))} à ce réglage`;
 }
 
 export function runGate(balance: Balance | null, claim: CostClaim): RunGate {

@@ -14,7 +14,7 @@ if (process.env.GITHUB_PAGES === "true") {
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
-  allowedDevOrigins: ["terminal.local", "127.0.0.1", "localhost"],
+  allowedDevOrigins: ["terminal.local", "127.0.0.1", "localhost", "uttu-studio.test"],
   devIndicators: false,
   basePath,
   images: { formats: ["image/avif", "image/webp"] },

@@ -44,6 +44,9 @@ test.describe("barre du bas et retours", () => {
       await page.goto("/mon-studio");
       await page.locator("[data-tabs] a[data-tab=creer]").click();
       await expect(current(page)).toHaveAttribute("data-tab", "creer");
+      // The catalogue sits behind one control on the home. Opening it is not a new address.
+      await page.locator("[data-home-tools]").click();
+      await expect(page.locator(card).first()).toBeVisible();
       await page.locator(card).first().click();
       await expect(page.locator("[data-outils-back]")).toBeVisible();
       await page.locator("[data-outils-back]").click();

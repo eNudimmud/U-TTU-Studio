@@ -65,7 +65,7 @@ export function FilmFinish({ onEdit }: { onEdit(): void }) {
       <h1 id="u-title" tabIndex={-1}>{t("nav.finish")}</h1>
       <p>{t("chrome.finishLead")}</p>
     </header>
-    {!edit || edit.video.length === 0 ? <p className="u-film-note" data-finish-empty="">{t("chrome.finishEmpty")} <button type="button" className="u-link" onClick={onEdit}>{t("nav.edit")}</button></p>
+    {!edit || edit.video.length === 0 ? <p className="u-film-note" data-finish-empty="">{t("chrome.finishEmpty")} <button type="button" className="u-link u-finish-edit" onClick={onEdit}>{t("chrome.finishEdit")}</button></p>
       : <ul className="u-finish-list" role="list">
         {edit.video.map((item, index) => <FinishRow key={item.id} clip={item} index={index} anime={anime} on={item.id === picked} onPick={() => { setPicked(item.id); setAsk(false); setNote(""); }} />)}
       </ul>}

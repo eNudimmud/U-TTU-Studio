@@ -14,12 +14,12 @@ const CARD_IMAGE = {
   anime: "/studio/anime-hero.webp",
 } as const;
 
-/** The studio home's one additive entry: two doors, Cinema and Anime. */
+/** The studio home's only universe selector: two cards, Cinema and Anime. Choosing one swaps the models, never the five steps, and stays on the home. */
 export function SectionSwitch() {
   const { t } = useI18n();
   const { active } = useUniverse();
   return <nav className="u-sections" aria-label={t("doors.label")}>
-    {STUDIO_SECTIONS.map(section => <button key={section.id} type="button" className="u-section-door u-universe-card" data-section={section.id} aria-pressed={active === section.id} onClick={() => chooseUniverse(section.id, "personnage")}>
+    {STUDIO_SECTIONS.map(section => <button key={section.id} type="button" className="u-section-door u-universe-card" data-section={section.id} aria-pressed={active === section.id} onClick={() => chooseUniverse(section.id)}>
       <img src={assetPath(CARD_IMAGE[section.id])} alt="" width={112} height={63} loading="lazy" decoding="async" />
       <span className="u-section-copy">
         <strong>{t(`doors.${section.i18nKey}.name`)}</strong>

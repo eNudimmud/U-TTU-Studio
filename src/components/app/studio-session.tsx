@@ -996,6 +996,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       setNotice(t("create.needCeiling"));
       return false;
     }
+    if (!fresh) { setNotice(t("runtime.balanceUnreadable")); return false; }
     const slug = await ensureActiveProject(store());
     const vault = projectVault(store(), slug);
     const held = studioRef.current ?? await loadStudio(vault);
@@ -1085,6 +1086,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       setNotice(t("create.needCeiling"));
       return false;
     }
+    if (!fresh) { setNotice(t("runtime.balanceUnreadable")); return false; }
     const slug = await ensureActiveProject(store());
     const vault = projectVault(store(), slug);
     const held = studioRef.current ?? await loadStudio(vault);
@@ -1173,6 +1175,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       setNotice(t("create.needCeiling"));
       return null;
     }
+    if (!fresh) { setNotice(t("runtime.balanceUnreadable")); return null; }
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1212,6 +1215,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!client) return { ok: false, message: t("create.needLink") };
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.ceiling)) return { ok: false, message: t("create.needCeiling") };
+    if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
     setCreating(true);
     try {
       const slug = input.project;
@@ -1219,7 +1223,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const at = new Date().toISOString();
       const id = `${finalFileId(input.name, input.choice.resolution, new Date(at))}-${crypto.randomUUID().slice(0, 8)}`;
       const template = open ? "utility_seedvr2_3b_int8_upscale_video" : "RTXVideoSuperResolution";
-      const receipt: PendingRender = { version: 1, kind: "final", project: slug, id, name: `${input.name} — final ${open ? "1080p" : input.choice.resolution}`, prompt: JSON.stringify({ seconds: input.seconds, ratio: input.ratio, choice: input.choice, open, fluidifier: Boolean(input.fluidifier) }), at, account: await fingerprint(), refs: [], template, quote: quote.credits, balanceBefore: fresh!.credits, jobId: null };
+      const receipt: PendingRender = { version: 1, kind: "final", project: slug, id, name: `${input.name} — final ${open ? "1080p" : input.choice.resolution}`, prompt: JSON.stringify({ seconds: input.seconds, ratio: input.ratio, choice: input.choice, open, fluidifier: Boolean(input.fluidifier) }), at, account: await fingerprint(), refs: [], template, quote: quote.credits, balanceBefore: fresh.credits, jobId: null };
       input.onStage("envoi");
       const file = await client.upload(input.video, "uttu-montage.mp4", { kind: "video", keepQuality: true } satisfies UploadNeed);
       const graph = open
@@ -1269,6 +1273,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!client) return { ok: false, message: t("create.needLink") };
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, row.high)) return { ok: false, message: t("create.needCeiling") };
+    if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1287,7 +1292,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         names[slot.slot] = await client.upload(file, `${id}-${slot.slot}.${ext}`, needForTemplate(row.template, kindOf(file.type)));
       }
       const graph = videoGesteGraph({ geste, files: names, prompt: input.prompt, aspect: input.aspect, seed: randomSeed() });
-      const receipt: PendingRender = { version: 1, kind: "video", geste, project: slug, id, name: t(`gestes.${row.clef}.title`), prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: row.credits, balanceBefore: fresh!.credits, jobId: null };
+      const receipt: PendingRender = { version: 1, kind: "video", geste, project: slug, id, name: t(`gestes.${row.clef}.title`), prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: row.credits, balanceBefore: fresh.credits, jobId: null };
       const outputNode = noeudSortie(graph, receipt.template);
       const jobId = await recoverableClient(client, localStorage, { ...receipt, outputNode }).submit(graph, crypto.randomUUID());
       const notePath = `Projets/${slug}/Assets/${id}.md`;
@@ -1329,6 +1334,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!client) return { ok: false, message: t("create.needLink") };
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, row.high)) return { ok: false, message: t("create.needCeiling") };
+    if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1339,7 +1345,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const source = `Projets/${slug}/Assets/${id}-input.${extensionFor(input.file.type)}`;
       await writeBlob(vault, source, input.file);
       const refs = [source];
-      const receipt: PendingRender = { version: 1, kind: "mesh", geste: row.id, project: slug, id, name, prompt: "", at, account: await fingerprint(), refs, template: row.template, quote: row.credits, balanceBefore: fresh!.credits, jobId: null };
+      const receipt: PendingRender = { version: 1, kind: "mesh", geste: row.id, project: slug, id, name, prompt: "", at, account: await fingerprint(), refs, template: row.template, quote: row.credits, balanceBefore: fresh.credits, jobId: null };
       input.onStage("envoi");
       const ext = input.file.name.includes(".") ? input.file.name.slice(input.file.name.lastIndexOf(".")) : ".png";
       const image = await client.upload(input.file, `${id}${ext}`);
@@ -1379,6 +1385,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!client) return { ok: false, message: t("create.needLink") };
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
+    if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1406,7 +1413,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const graph = suiteGraph({ geste, files: { source, audio }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds });
       const still = SUITE_SORTIE[geste] === "image";
       const outputNode = noeudSortie(graph, row.template);
-      const receipt: PendingRender = { version: 1, kind: still ? "image" : "video", geste, project: slug, id, name, prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: quote.credits, balanceBefore: fresh!.credits, jobId: null, outputNode };
+      const receipt: PendingRender = { version: 1, kind: still ? "image" : "video", geste, project: slug, id, name, prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: quote.credits, balanceBefore: fresh.credits, jobId: null, outputNode };
       const jobId = await recoverableClient(client, localStorage, receipt).submit(graph, crypto.randomUUID());
       const ext = still ? "png" : "mp4";
       const path = `Projets/${slug}/Assets/${id}.${ext}`;
@@ -1470,6 +1477,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!client) return { ok: false, message: t("create.needLink") };
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
+    if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1506,7 +1514,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const kind: PendingRender["kind"] = sortie === "audio" ? "son" : sortie;
       // The final save node by id (registry), never « the first video »: Comfy lists the source clip too.
       const outputNode = noeudSortie(graph, creation ? undefined : row.template);
-      const receipt: PendingRender = { version: 1, kind, geste: row.id, project: slug, id, name, prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: quote.credits, balanceBefore: fresh!.credits, jobId: null, outputNode };
+      const receipt: PendingRender = { version: 1, kind, geste: row.id, project: slug, id, name, prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: quote.credits, balanceBefore: fresh.credits, jobId: null, outputNode };
       const jobId = await recoverableClient(client, localStorage, receipt).submit(graph, crypto.randomUUID());
       input.onSubmitted?.({ jobId, assetId: id, project: slug });
       let notePath = "";

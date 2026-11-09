@@ -4,7 +4,7 @@
 import { withFrontmatter } from "./markdown.ts";
 
 export const ACTIVE_FILE = ".uttu/projet.json";
-export const DEFAULT_PROJECT_NAME = "Atelier";
+export const DEFAULT_PROJECT_NAME = "My film";
 
 export interface ProjectCard {
   slug: string;
