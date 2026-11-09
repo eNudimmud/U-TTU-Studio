@@ -104,6 +104,7 @@ export function useStoryboards() {
 
   const records = useMemo(() => quotesToRecords(vault.quotes), [vault.quotes]);
   const prixPrise = useCallback((settings: TakeSettings) => quoteCredits(resolveTakeQuote(takeProfile(settings), records)), [records]);
+  const quotePrise = useCallback((settings: TakeSettings) => resolveTakeQuote(takeProfile(settings), records), [records]);
   const ctxDevis = useMemo<ContexteDevis>(() => ({ prixPrise, creation: { personnage: quoteForCast("texte").credits, lieu: quoteForDecor("texte").credits } }), [prixPrise]);
 
   const libelles = useMemo<LibellesMd>(() => ({
@@ -188,7 +189,7 @@ export function useStoryboards() {
 
   const liste = useMemo(() => Object.values(boards).sort((a, b) => b.majLe.localeCompare(a.majLe)), [boards]);
 
-  return { boards, liste, illisibles, charge, echecEcriture, conflits, registre, setRegistre, prixPrise, ctxDevis, sauver, priseDuPlan, markdownDe };
+  return { boards, liste, illisibles, charge, echecEcriture, conflits, registre, setRegistre, prixPrise, quotePrise, ctxDevis, sauver, priseDuPlan, markdownDe };
 }
 
 export type Storyboards = ReturnType<typeof useStoryboards>;

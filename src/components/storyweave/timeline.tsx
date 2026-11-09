@@ -8,16 +8,17 @@ import { buildTimeline, packClips, shotRows, timelineDuration, TRACKS, type SwCl
 import { Icon, ICON } from "./icons";
 
 export function Timeline({
-  sb, edit, filmed, locked, onOpenShot, onTrim, onReorder, onSplit, onDelete, onAddText,
+  sb, edit, filmed, locked, clipUrl, onOpenShot, onTrim, onReorder, onSplit, onDelete, onAddText,
 }: {
   sb: Storyboard | null;
   edit: SwEdit;
   filmed: ReadonlySet<string>;
   locked: ReadonlySet<string>;
+  clipUrl?: (clip: SwClip) => string;
   onOpenShot: (shotId: string) => void;
   onTrim: (shotId: string, duration: number) => void;
   onReorder: (from: number, to: number) => void;
-  onSplit: (shotId: string) => void;
+  onSplit: (shotId: string, at: number) => void;
   onDelete: (clip: SwClip) => void;
   onAddText: (at: number) => void;
 }) {
@@ -33,6 +34,8 @@ export function Timeline({
   const [full, setFull] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<{ from: number; to: number } | null>(null);
+  const heard = useRef<HTMLAudioElement | null>(null);
+  const heardUrl = useRef("");
 
   useEffect(() => {
     const root = wrap.current?.closest(".sw-app");
@@ -57,11 +60,26 @@ export function Timeline({
     return () => cancelAnimationFrame(frame);
   }, [playing, total]);
 
+  useEffect(() => {
+    if (!playing) { heard.current?.pause(); heardUrl.current = ""; return; }
+    const clip = clips.find(item => clipUrl?.(item) && playhead >= item.start && playhead < item.start + item.duration);
+    const url = clip ? clipUrl?.(clip) ?? "" : "";
+    if (!url || url === heardUrl.current) return;
+    heardUrl.current = url;
+    const audio = heard.current ?? new Audio();
+    heard.current = audio;
+    audio.src = url;
+    audio.currentTime = Math.max(0, playhead - (clip?.start ?? 0));
+    void audio.play().catch(() => undefined);
+  }, [playing, playhead, clips, clipUrl]);
+
   const width = Math.max(total * pps, 280);
   const left = (seconds: number) => seconds * pps;
   const selectedClip = clips.find(clip => clip.id === selected) ?? null;
   const video = clips.filter(clip => clip.track === "video");
   const shotAt = rows.findIndex(row => playhead >= row.start && playhead < row.start + row.duration);
+  const selectedRow = rows.find(row => row.plan.id === selectedClip?.shotId);
+  const canSplit = Boolean(selectedRow && selectedClip?.track === "video" && !edit.cuts[selectedRow.plan.id] && playhead > selectedRow.start + 0.5 && playhead < selectedRow.start + selectedRow.duration - 0.5);
 
   const jump = (dir: -1 | 1) => {
     const index = Math.min(rows.length - 1, Math.max(0, shotAt < 0 ? 0 : shotAt + dir));
@@ -71,7 +89,7 @@ export function Timeline({
   return <div className="sw-tl" ref={wrap} aria-label={t("storyweave.timeline")} data-sw-tracks="4">
     <div className="sw-bar">
       <div>
-        <button type="button" className="sw-ib" aria-label={t("storyweave.split")} aria-describedby="sw-tl-why" disabled={!selectedClip || selectedClip.track !== "video" || !selectedClip.shotId} onClick={() => selectedClip?.shotId && onSplit(selectedClip.shotId)}><Icon d={ICON.cut} /></button>
+        <button type="button" className="sw-ib" aria-label={t("storyweave.split")} aria-describedby="sw-tl-why" disabled={!canSplit} onClick={() => selectedClip?.shotId && onSplit(selectedClip.shotId, playhead)}><Icon d={ICON.cut} /></button>
         <button type="button" className="sw-ib" aria-label={t("storyweave.addText")} onClick={() => onAddText(playhead)}><Icon d={ICON.text} /></button>
         <button type="button" className="sw-ib" aria-label={t("storyweave.delete")} aria-describedby="sw-tl-why" disabled={!selectedClip} data-sw-delete="" onClick={() => selectedClip && onDelete(selectedClip)}><Icon d={ICON.del} /></button>
       </div>
@@ -83,7 +101,7 @@ export function Timeline({
       </div>
       <button type="button" className="sw-ib" aria-label={t("storyweave.full")} onClick={() => setFull(value => !value)}><Icon d={ICON.full} /></button>
     </div>
-    <p id="sw-tl-why" className="sw-sr">{t("storyweave.needSelection")}</p>
+    <p id="sw-tl-why" className="sw-why" role="status">{!selectedClip ? t("storyweave.needSelection") : canSplit ? "" : t("storyweave.splitNeed")}</p>
     <div className="sw-lanes">
       <div className="sw-heads" aria-hidden="true">
         <span />
@@ -107,6 +125,7 @@ export function Timeline({
               onClick={() => { setSelected(clip.id); if (clip.shotId) onOpenShot(clip.shotId); }}
               onPointerDown={event => {
                 if (clip.track !== "video" || index < 0) return;
+                const lane = event.currentTarget.parentElement;
                 const startX = event.clientX;
                 let hold = false;
                 let target = index;
@@ -114,7 +133,7 @@ export function Timeline({
                 const move = (ev: PointerEvent) => {
                   if (!hold && Math.abs(ev.clientX - startX) > 8) window.clearTimeout(timer);
                   if (!hold) return;
-                  const box = (event.currentTarget as HTMLElement).parentElement?.getBoundingClientRect();
+                  const box = lane?.getBoundingClientRect();
                   if (!box) return;
                   const x = ev.clientX - box.left;
                   target = video.findIndex(item => x >= left(item.start) && x < left(item.start) + Math.max(left(item.duration), 44));

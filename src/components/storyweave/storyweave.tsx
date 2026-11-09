@@ -10,16 +10,20 @@ import { shotRevisionOf, storyboardRevisionOf } from "@/lib/cinema/context";
 import { cinemaMetaPath, parseMeta } from "@/lib/cinema/journal";
 import type { EditableShotField, Operation, Scope } from "@/lib/cinema/types";
 import { exportMp4 } from "@/lib/montage/encode";
-import type { Edit, VideoClip } from "@/lib/montage/edit";
 import { majPlan, tousLesPlans, trouverPlan, type PlanSB, type RefPlan, type Storyboard } from "@/lib/storyboard/storyboard";
+import { reglagesDuPlan } from "@/lib/storyboard/devis";
 import type { ContexteEcriture } from "@/lib/storyboard/ecrire";
+import { buildCut } from "@/lib/storyweave/cut";
+import { filmFacts } from "@/lib/storyweave/film-gate";
 import {
-  acceptResync, addText, audioDrift, editPath, emptySwEdit, freezeAudio, hideClip, locksPath, parseSwEdit,
-  quotableDuration, shotRows, swEditJson, trimShot, type SwClip, type SwEdit,
+  acceptResync, addText, audioDrift, boardInOrder, buildTimeline, editPath, emptySwEdit, freezeAudio, hideClip, locksPath, readSwEdit,
+  quotableDuration, shotRows, splitShot, swEditJson, trimShot, type SwClip, type SwEdit,
 } from "@/lib/storyweave/timeline";
-import { archiveOperation, duplicateOperation, finishOperation, lockFields, parseLocks, patchOperation, reorderOperation } from "@/lib/storyweave/journal";
-import { parseVersions, publishVersion, versionsJson, versionsPath, type SwVersion } from "@/lib/storyweave/versions";
+import { archiveOperation, finishOperation, lockFields, parseLocks, patchOperation, reorderOperation } from "@/lib/storyweave/journal";
+import { chatJson, chatPath, parseChat, publishVersion, readChat, parseVersions, versionsJson, versionsPath, type SwChatLine, type SwVersion } from "@/lib/storyweave/versions";
 import { useStudio } from "../app/studio-session";
+import { UniverseSwitch, UniverseSync } from "../app/universe";
+import type { ToolRequest } from "./sound-desk";
 import { useRefPicture } from "../storyboard/storyboard-ui";
 import type { Storyboards } from "../storyboard/use-storyboards";
 import { Conversation, type ChatItem } from "./conversation";
@@ -30,6 +34,13 @@ import { useStoryweaveTurn } from "./use-turn";
 import "./storyweave.css";
 
 const LOCALES = ["en", "fr", "de", "es"] as const;
+
+async function fileFrom(url: string, name: string): Promise<File> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(name);
+  const blob = await response.blob();
+  return new File([blob], name, { type: blob.type || "application/octet-stream" });
+}
 let messageId = 0;
 const mid = () => `m${messageId += 1}`;
 
@@ -60,8 +71,17 @@ export function StoryWeave({
   const [items, setItems] = useState<ChatItem[]>([]);
   const [lang, setLang] = useState(false);
   const [clock, setClock] = useState(0);
+  const [filmNote, setFilmNote] = useState("");
+  const [filmArmed, setFilmArmed] = useState<string | null>(null);
+  const [toolBusy, setToolBusy] = useState(false);
+  const [banner, setBanner] = useState("");
   const undos = useRef(new Map<string, { operationId: string | null; edit: SwEdit }>());
   const dismissed = useRef("");
+  const held = useRef({ edit: false, chat: false, versions: false });
+  const loaded = useRef<string | null>(null);
+  const chatBoard = useRef<string | null>(null);
+  const editRef = useRef(edit);
+  editRef.current = edit;
 
   const filmed = useMemo(() => new Set((sb ? tousLesPlans(sb) : []).filter(plan => data.priseDuPlan(plan)).map(plan => plan.id)), [sb, data]);
 
@@ -79,26 +99,70 @@ export function StoryWeave({
   void clock;
 
   useEffect(() => {
-    if (!sb) { setEdit(emptySwEdit()); setLocks({}); setVersions([]); return; }
+    if (!sb) {
+      chatBoard.current = null;
+      setEdit(emptySwEdit()); setLocks({}); setVersions([]); setItems([]); loaded.current = null;
+      return;
+    }
+    const boardId = sb.id;
+    const switching = chatBoard.current !== null && chatBoard.current !== boardId;
+    chatBoard.current = boardId;
     let gone = false;
+    loaded.current = null;
     void (async () => {
-      const [editRaw, lockRaw, versionRaw] = await Promise.all([
-        studio.readProjectFile(editPath(sb.id)),
-        studio.readProjectFile(locksPath(sb.id)),
-        studio.readProjectFile(versionsPath(sb.id)),
+      const [editRaw, lockRaw, versionRaw, chatRaw] = await Promise.all([
+        studio.readProjectFile(editPath(boardId)),
+        studio.readProjectFile(locksPath(boardId)),
+        studio.readProjectFile(versionsPath(boardId)),
+        studio.readProjectFile(chatPath(boardId)),
       ]);
       if (gone) return;
-      setEdit(parseSwEdit(editRaw));
+      const editRead = readSwEdit(editRaw);
+      const versionRead = parseVersions(versionRaw);
+      const chatRead = readChat(chatRaw);
+      held.current = { edit: editRead === null, chat: chatRead === null, versions: versionRead === null };
+      if (editRead === null || versionRead === null || chatRead === null) setBanner(t("storyweave.corruptFile"));
+      else setBanner("");
+      if (editRead) setEdit(editRead);
       setLocks(parseLocks(lockRaw));
-      setVersions(parseVersions(versionRaw));
+      if (versionRead) setVersions(versionRead);
+      // An empty file must not wipe lines the visitor already sent while the read was in flight.
+      // Switching boards replaces the thread. A saved thread fills an empty screen.
+      if (chatRead) {
+        const restored = chatRead.map(line => ({ id: line.id, kind: line.role, text: line.text, refs: line.refs }));
+        setItems(current => {
+          if (switching || current.length === 0) return restored;
+          const seen = new Set(current.map(item => item.id));
+          const older = restored.filter(item => !seen.has(item.id));
+          return [...older, ...current].slice(-40);
+        });
+      }
+      loaded.current = boardId;
     })();
     return () => { gone = true; };
   }, [sb?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const persistEdit = (next: SwEdit) => {
     setEdit(next);
-    if (sb) void studio.writeProjectFile(editPath(sb.id), swEditJson(next));
+    if (sb && !held.current.edit) void studio.writeProjectFile(editPath(sb.id), swEditJson(next));
   };
+
+  const chatLines = (list: ChatItem[]): SwChatLine[] => parseChat(list.flatMap(item => item.kind === "you" || item.kind === "uttu" ? [{ id: item.id, role: item.kind, text: item.text, refs: item.kind === "you" ? item.refs ?? [] : [] }] : []));
+
+  useEffect(() => {
+    if (!sb || loaded.current !== sb.id || held.current.chat) return;
+    void studio.writeProjectFile(chatPath(sb.id), chatJson(chatLines(items)));
+  }, [items, sb?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (studio.run.phase === "error") setFilmNote(studio.run.message);
+  }, [studio.run]);
+
+  useEffect(() => {
+    const host = window as Window & { __uttuStoryweave?: { exportMp4: typeof exportMp4; buildCut: typeof buildCut } };
+    host.__uttuStoryweave = { exportMp4, buildCut };
+    return () => { delete host.__uttuStoryweave; };
+  }, []);
 
   const scopeOf = (): Scope | null => sb && studio.studio.project ? { projectId: studio.studio.project, storyboardId: sb.id } : null;
 
@@ -185,19 +249,17 @@ export function StoryWeave({
       const scope = scopeOf();
       if (!meta || !scope) return;
       const ok = await commit([reorderOperation(scope, storyboardRevisionOf(meta), ids)], t("storyweave.youReorder"), frozen);
-      if (ok) propose(sb, frozen);
+      if (ok) propose(boardInOrder(sb, ids), frozen);
     })();
   };
 
-  const onSplit = (id: string) => {
+  const onSplit = (id: string, at: number) => {
     if (!sb) return;
-    const index = tousLesPlans(sb).findIndex(plan => plan.id === id) + 1;
-    void (async () => {
-      const meta = await metaOf();
-      const scope = scopeOf();
-      if (!meta || !scope) return;
-      await commit([duplicateOperation(scope, id, shotRevisionOf(meta, id))], t("storyweave.youSplit", { n: String(index) }), edit);
-    })();
+    const row = shotRows(sb, edit).find(item => item.plan.id === id);
+    const next = row ? splitShot(edit, id, at, row.start, row.duration) : null;
+    if (!next) { say({ id: mid(), kind: "log", text: t("storyweave.splitNeed") }); return; }
+    persistEdit(next);
+    say({ id: mid(), kind: "log", text: t("storyweave.splitDone", { time: String(Math.round(at * 10) / 10) }) });
   };
 
   const onDelete = (clip: SwClip) => {
@@ -239,28 +301,39 @@ export function StoryWeave({
 
   const onExport = async () => {
     if (!sb) { say({ id: mid(), kind: "log", text: t("storyweave.exportEmpty") }); return; }
-    const video: VideoClip[] = shotRows(sb, edit).flatMap(row => {
+    const rows = shotRows(sb, edit);
+    const video: Record<string, { url: string; seconds: number; kind: "image" | "video" }> = {};
+    for (const row of rows) {
       const hit = data.priseDuPlan(row.plan);
-      const source = href(hit?.take?.video) || href(hit?.take?.poster) || picture(row.plan.refs.find(ref => ref.role === "ou") ?? row.plan.refs[0] ?? { role: "ou", nom: "", id: null });
-      if (!source) return [];
-      const clip: VideoClip = {
-        id: row.plan.id, kind: hit?.take?.video ? "video" : "image", source, label: row.plan.titre || row.plan.id,
-        media: row.duration, start: 0, end: row.duration, takeId: hit?.prise.id ?? null,
-      };
-      return [clip];
-    });
-    if (!video.length) { say({ id: mid(), kind: "log", text: t("storyweave.exportEmpty") }); return; }
-    const cut: Edit = { id: sb.id, name: sb.titre || "edit", video, audio: [] };
+      const videoUrl = href(hit?.take?.video);
+      const imageUrl = videoUrl ? "" : href(hit?.take?.poster) || picture(row.plan.refs.find(ref => ref.role === "ou") ?? row.plan.refs[0] ?? { role: "ou", nom: "", id: null });
+      if (videoUrl) video[row.plan.id] = { url: videoUrl, seconds: row.duration, kind: "video" };
+      else if (imageUrl) video[row.plan.id] = { url: imageUrl, seconds: row.duration, kind: "image" };
+    }
+    const clips = buildTimeline(sb, edit, filmed);
+    const audio: Record<string, { url: string; seconds: number; kind: "audio" }> = {};
+    for (const [id, path] of Object.entries(edit.sources)) {
+      const url = href(path);
+      const clip = clips.find(item => item.id === id);
+      if (url) audio[id] = { url, seconds: clip?.duration ?? 1, kind: "audio" };
+    }
+    if (!rows.length) { say({ id: mid(), kind: "log", text: t("storyweave.exportEmpty") }); return; }
+    const built = buildCut(sb, edit, { video, audio });
     try {
-      const blob = await exportMp4({ edit: cut, urlOf: source => source, vertical: sb.format === "portrait", onProgress: () => undefined });
+      const warnings: string[] = [];
+      const blob = await exportMp4({
+        edit: built.edit, captions: built.captions, urlOf: source => source, vertical: sb.format === "portrait",
+        onProgress: () => undefined, onWarning: message => warnings.push(message),
+      });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = `${sb.titre || "edit"}.mp4`;
       link.click();
-      URL.revokeObjectURL(link.href);
-      say({ id: mid(), kind: "log", text: t("storyweave.exportDone") });
-    } catch {
-      say({ id: mid(), kind: "log", text: t("storyweave.exportFail") });
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+      const left = [...built.missing, ...warnings];
+      say({ id: mid(), kind: "log", text: left.length ? t("storyweave.exportWarn", { detail: left.join(", ") }) : t("storyweave.exportDone") });
+    } catch (error) {
+      say({ id: mid(), kind: "log", text: error instanceof Error ? error.message : t("storyweave.exportFail") });
     }
   };
 
@@ -315,10 +388,67 @@ export function StoryWeave({
   };
 
   const onPublish = () => {
-    if (!sb) return;
-    const next = publishVersion(versions, sb, new Date().toISOString());
+    if (!sb || held.current.versions) { setBanner(t("storyweave.corruptFile")); return; }
+    const next = publishVersion(versions, sb, new Date().toISOString(), { edit, chat: chatLines(items) });
     setVersions(next);
     void studio.writeProjectFile(versionsPath(sb.id), versionsJson(next));
+  };
+
+  const onFilm = async (id: string) => {
+    if (!sb) return;
+    if (filmArmed === id) { setFilmArmed(null); onStart([id]); return; }
+    const plan = tousLesPlans(sb).find(item => item.id === id);
+    if (!plan) return;
+    const facts = filmFacts(await studio.refreshBalance(), data.quotePrise(reglagesDuPlan(plan)));
+    if (!facts.allowed || facts.block) {
+      const key = facts.block === "low" ? "storyweave.filmLow" : facts.block === "empty" ? "storyweave.filmEmpty" : facts.block === "unmeasured" ? "storyweave.filmUnmeasured" : "storyweave.filmUnreadable";
+      setFilmArmed(null);
+      setFilmNote(t(key, { high: String(facts.ceiling ?? "") }));
+      return;
+    }
+    setFilmArmed(id);
+    setFilmNote(t("storyweave.filmReview"));
+  };
+
+  const onRunTool = async (request: ToolRequest) => {
+    if (toolBusy || request.binding.state !== "pret") return;
+    setToolBusy(true);
+    try {
+      const plan = sb && shotId ? tousLesPlans(sb).find(item => item.id === shotId) ?? null : null;
+      const hit = plan ? data.priseDuPlan(plan) : null;
+      const imageUrl = plan ? picture(plan.refs.find(ref => ref.role === "ou") ?? plan.refs[0] ?? { role: "ou", nom: "", id: null }) : "";
+      const videoUrl = href(hit?.take?.video);
+      const images: File[] = [];
+      if (request.binding.needs.image && imageUrl) images.push(await fileFrom(imageUrl, "picture.png"));
+      if (request.binding.needs.image2 && images.length === 1 && imageUrl) images.push(await fileFrom(imageUrl, "picture-2.png"));
+      const video = request.binding.needs.video && videoUrl ? await fileFrom(videoUrl, "clip.mp4") : undefined;
+      const outcome = await studio.runOutil({
+        outil: request.binding.id,
+        images,
+        video,
+        audio: request.audio,
+        prompt: request.prompt || plan?.dialogue.texte || plan?.action || "",
+        confirmed: true,
+        consent: request.consent,
+        seconds: plan?.duree,
+        onStage: () => undefined,
+      });
+      if (!outcome.ok) { say({ id: mid(), kind: "log", text: outcome.message || t("storyweave.toolFail", { message: "" }) }); return; }
+      if (request.cueId) {
+        const current = editRef.current;
+        const extras = (outcome.extras ?? []).map(item => item.path);
+        persistEdit({
+          ...current,
+          sources: { ...current.sources, [request.cueId]: outcome.path },
+          bundles: extras.length ? { ...current.bundles, [request.cueId]: extras } : current.bundles,
+        });
+      }
+      say({ id: mid(), kind: "log", text: t("storyweave.toolSaved", { name: request.binding.id }) });
+    } catch (error) {
+      say({ id: mid(), kind: "log", text: t("storyweave.toolFail", { message: error instanceof Error ? error.message : "" }) });
+    } finally {
+      setToolBusy(false);
+    }
   };
 
   const latest = versions.at(-1);
@@ -330,8 +460,8 @@ export function StoryWeave({
   return <div className="sw-app" data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-focus={focus ? "panel" : "split"} data-quoting={turn.line ? "true" : "false"}>
     <header className="sw-top">
       <div className="sw-brand"><b>U<i>*</i>TTU</b><span>{sb?.titre || t("storyweave.untitled")}</span></div>
-      {/* TODO(storyweave): render AnimeLookPill here when that component is exported. storyboard-u11.tsx stays untouched. */}
-      <span data-sw-anime-slot="" className="sw-sr" />
+      <UniverseSync />
+      <span className="sw-universe" data-sw-universe=""><UniverseSwitch /></span>
       <span className="sw-sp" />
       <span className="sw-lang">
         <button type="button" className="sw-txt" aria-label={t("storyweave.lang")} aria-expanded={lang} onClick={() => setLang(open => !open)}>{locale.toUpperCase()}</button>
@@ -347,9 +477,24 @@ export function StoryWeave({
         onAcceptName={turn.acceptName} onConfirm={() => void turn.confirm()} onDismiss={turn.dismiss} onStop={turn.stop}
         onOpen={openView}
         onSend={(text, files) => {
-          const note = files.length ? `${text}\n${files.map(file => file.name).join(", ")}` : text;
-          say({ id: mid(), kind: "you", text: note });
-          void turn.send(note);
+          void (async () => {
+            const refs: string[] = [];
+            for (const file of files) {
+              try {
+                const stored = await studio.storeCreationInput(file);
+                refs.push(stored.path);
+                if (file.type.startsWith("image/")) {
+                  const name = file.name.replace(/\.[^.]+$/, "").slice(0, 48) || "reference";
+                  await studio.saveReference({ name, description: text.slice(0, 200), category: "objet", images: [{ path: stored.path }] });
+                }
+              } catch (error) {
+                say({ id: mid(), kind: "log", text: t("storyweave.toolFail", { message: error instanceof Error ? error.message : file.name }) });
+              }
+            }
+            if (refs.length) say({ id: mid(), kind: "log", text: t("storyweave.attached", { name: refs.map(path => path.split("/").pop()).join(", ") }) });
+            say({ id: mid(), kind: "you", text, refs });
+            void turn.send(text);
+          })();
         }}
       />
       <Panel
@@ -357,14 +502,28 @@ export function StoryWeave({
         pictureOf={(ref: RefPlan) => picture(ref)} filesFor={filesFor}
         missingPicture={plan => plan.refs.some(ref => (ref.role === "qui" || ref.role === "ou") && !picture(ref))}
         locked={id => (locks[id]?.length ?? 0) > 0} filming={filming}
+        filmNote={filmNote} filmArmed={filmArmed === shotId} toolBusy={toolBusy}
         onView={openView} onShot={openShot} onElement={item => { setElement(item); openView("element"); }}
         onClose={() => setPanel(false)} onLayout={() => setFocus(value => !value)}
-        onPublish={onPublish} onRestore={version => { if (sb) void data.sauver({ ...version.board, id: sb.id, creeLe: sb.creeLe }); }}
-        onExport={() => void onExport()} onLock={onLock} onEngine={onEngine} onFilm={id => onStart([id])} onFinish={id => void onFinish(id)}
+        onPublish={onPublish} onRestore={version => {
+          if (!sb) return;
+          void data.sauver({ ...version.board, id: sb.id, creeLe: sb.creeLe });
+          if (!held.current.edit) persistEdit(version.edit);
+          if (!held.current.chat) setItems(version.chat.map(line => ({ id: line.id, kind: line.role, text: line.text, refs: line.refs })));
+        }}
+        onExport={() => void onExport()} onLock={onLock} onEngine={onEngine} onFilm={id => void onFilm(id)} onFinish={id => void onFinish(id)}
         onKeep={onKeep} onRewrite={id => { const index = sb ? tousLesPlans(sb).findIndex(plan => plan.id === id) + 1 : 0; void turn.send(t("storyweave.rewriteAsk", { n: String(index) })); }}
-        onLine={onLine}
+        onLine={onLine} onRunTool={request => void onRunTool(request)}
       />
     </div>
-    <Timeline sb={sb} edit={edit} filmed={filmed} locked={new Set(Object.keys(locks))} onOpenShot={openShot} onTrim={onTrim} onReorder={onReorder} onSplit={onSplit} onDelete={onDelete} onAddText={at => persistEdit(addText(edit, at, sb?.titre || t("storyweave.text"), `t${Date.now().toString(36)}`))} />
+    {banner && <p className="sw-alert" role="alert" data-sw-corrupt="">{banner}</p>}
+    <Timeline sb={sb} edit={edit} filmed={filmed} locked={new Set(Object.keys(locks))} clipUrl={clip => {
+      if (!sb) return "";
+      if (clip.track === "voice" || clip.track === "music" || clip.id.startsWith("sound:")) return href(edit.sources[clip.id]);
+      if (clip.track !== "video" || !clip.shotId) return "";
+      const plan = tousLesPlans(sb).find(item => item.id === clip.shotId);
+      const hit = plan ? data.priseDuPlan(plan) : null;
+      return href(hit?.take?.video || hit?.take?.poster);
+    }} onOpenShot={openShot} onTrim={onTrim} onReorder={onReorder} onSplit={onSplit} onDelete={onDelete} onAddText={at => persistEdit(addText(edit, at, sb?.titre || t("storyweave.text"), `t${Date.now().toString(36)}`))} />
   </div>;
 }

@@ -18,6 +18,7 @@ import { STORYBOARD_CLOSED, storyboardHeld } from "../closed";
 
 const STORYBOARD_DESCRIPTION = "Tell the story. Uttu writes a storyboard you can watch. Nothing is filmed until you approve.";
 const HOLDING_DESCRIPTION = "StoryWeave is coming. Boards you already made stay where they are. Nothing is deleted or migrated.";
+const SW_DESCRIPTION = "Talk with Uttu, shape the board, and keep picture, voice, music and text on one timeline. Nothing is posted publicly.";
 
 function askedStoryboard(search: Record<string, string | string[] | undefined>): string | undefined {
   const value = search.storyboard;
@@ -42,9 +43,20 @@ const OPEN_META: Metadata = {
   twitter: { title: "Storyboard · U*TTU Studio", description: STORYBOARD_DESCRIPTION },
 };
 
+function storyweaveMeta(): Metadata {
+  return {
+    title: "StoryWeave · U*TTU Studio",
+    description: SW_DESCRIPTION,
+    robots: { index: false, follow: false },
+    openGraph: { title: "StoryWeave · U*TTU Studio", description: SW_DESCRIPTION },
+    twitter: { title: "StoryWeave · U*TTU Studio", description: SW_DESCRIPTION },
+  };
+}
+
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const asked = askedStoryboard(await searchParams);
-  return asked === "sw" || storyboardHeld(asked) ? holdingMeta() : OPEN_META;
+  if (asked === "sw") return storyweaveMeta();
+  return storyboardHeld(asked) ? holdingMeta() : OPEN_META;
 }
 
 export async function generateViewport({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Viewport> {

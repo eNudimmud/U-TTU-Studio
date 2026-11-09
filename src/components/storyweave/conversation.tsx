@@ -5,17 +5,24 @@ import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
 import { assetPath } from "@/lib/site";
 import type { NameProposal } from "@/lib/storyboard/u11-agent";
-import type { CostLine } from "@/lib/storyweave/cost";
+import type { ShownCost } from "@/lib/storyweave/cost";
 import { Icon, ICON } from "./icons";
 import type { TurnPhase } from "./use-turn";
 
 export type ChatItem =
-  | { id: string; kind: "you"; text: string }
+  | { id: string; kind: "you"; text: string; refs?: string[] }
   | { id: string; kind: "uttu"; text: string }
   | { id: string; kind: "log"; text: string; onUndo?: () => void }
   | { id: string; kind: "resync"; text: string; onAccept: () => void; onLater: () => void };
 
 const STEPS = ["read", "library", "writing", "fitting", "quote"] as const;
+
+function quoteText(t: (key: string, values?: Record<string, string>) => string, quote: ShownCost): string {
+  if (quote.kind === "before-launch") return t("storyweave.beforeLaunch");
+  if (quote.kind === "ceiling") return t("storyweave.ceilingLine", { n: formatCredits(quote.credits) });
+  if (quote.kind === "measured" || quote.kind === "billed") return t("storyweave.billedLine", { n: formatCredits(quote.credits), high: formatCredits(quote.ceiling) });
+  return t("storyweave.estimatedLine", { n: formatCredits(quote.credits), high: formatCredits(quote.ceiling) });
+}
 
 function stepState(current: TurnPhase["step"], step: (typeof STEPS)[number]): "done" | "now" | "next" {
   const at = STEPS.indexOf(current);
@@ -32,7 +39,7 @@ export function Conversation({
   phase: TurnPhase | null;
   elapsed: number;
   counts: { shots: number; library: number };
-  quote: CostLine | null;
+  quote: ShownCost | null;
   proposals: NameProposal[];
   onAcceptName: (proposal: NameProposal) => void;
   onConfirm: () => void;
@@ -97,7 +104,7 @@ export function Conversation({
     <div className="sw-hist" ref={scroller}>
       <div className="sw-hist-in">
         {items.map(item => {
-          if (item.kind === "you") return <div key={item.id} className="sw-you">{item.text}</div>;
+          if (item.kind === "you") return <div key={item.id} className="sw-you">{item.text}{item.refs?.length ? <small className="sw-faint"> {item.refs.map(path => path.split("/").pop()).join(", ")}</small> : null}</div>;
           if (item.kind === "uttu") return <div key={item.id} className="sw-u"><img className="sw-face" src={assetPath("/brand/uttu-mark-h48.png")} alt="" /><div>
             <p>{item.text}</p>
             <div className="sw-acts">
@@ -124,7 +131,7 @@ export function Conversation({
             </ul>
             {quote && <div className="sw-quote" data-sw-quote="">
               <p>{t("storyweave.quoteLead")}</p>
-              <p className="sw-mono" data-sw-agent-cost="">{quote.kind === "estimated" ? t("storyboard.md.credits", { n: formatCredits(quote.credits) }) : t("storyweave.beforeLaunch")}</p>
+              <p className="sw-mono" data-sw-agent-cost="">{quoteText(t, quote)}</p>
               <div className="sw-go">
                 <button type="button" className="sw-primary" data-sw-quote-go="" onClick={onConfirm}>{t("storyweave.quoteGo")}</button>
                 <button type="button" className="sw-txt" onClick={onDismiss}>{t("storyweave.notNow")}</button>
@@ -145,9 +152,9 @@ export function Conversation({
         <input value={text} placeholder={t("storyweave.ask")} aria-label={t("storyweave.ask")} data-sw-ask="" onChange={event => setText(event.target.value)} />
         <button type="button" className="sw-ib" aria-label={t("storyweave.dictate")} onClick={dictate}><Icon d={ICON.mic} /></button>
         {phase && !phase.sent && <button type="button" className="sw-stop" data-sw-stop="" aria-label={t("storyweave.stop")} onClick={onStop}><i />{t("storyweave.stop")}</button>}
-        {!phase && <button type="submit" className="sw-ib" aria-label={t("storyweave.send")} data-sw-send=""><Icon d={ICON.send} /></button>}
+        {!phase && <button type="submit" className="sw-ib" aria-label={t("storyweave.send")} data-sw-send="" disabled={!text.trim()} aria-describedby="sw-send-why"><Icon d={ICON.send} /></button>}
       </form>
-      <p className="sw-note">{dictateNote || t("storyweave.stopNote")}</p>
+      <p id="sw-send-why" className="sw-note">{dictateNote || (!text.trim() && !phase ? t("storyweave.sendNeed") : t("storyweave.stopNote"))}</p>
     </div></div>
   </div>;
 }

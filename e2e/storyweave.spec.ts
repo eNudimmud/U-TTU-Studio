@@ -120,9 +120,10 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
   await page.locator("[data-sw-send]").click();
   await expect(page.locator(".sw-you")).toHaveCount(1);
   await expect(page.locator("[data-sw-quote]")).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator("[data-sw-agent-cost]")).toContainText(/credits estimated|price shown before launch/i);
+  await expect(page.locator("[data-sw-agent-cost]")).toContainText(/ceiling|credits/i);
   await page.locator("[data-sw-quote-go]").click();
   await expect(page.locator("[data-sw-shot='1']")).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator(".sw-u").last()).toContainText(/stores 5 s/);
   await page.locator("[data-sw-open-panel]").click();
   await shot(page, "panel");
 
@@ -146,11 +147,14 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.locator("[data-sw-script]").click();
   await expect(page.locator("[data-sw-scene='1']")).toContainText("Morning can wait.");
-  await expect(page.locator("[data-sw-rewrite]").first()).toContainText(/credits estimated|price shown before launch/i);
+  await expect(page.locator("[data-sw-rewrite]").first()).toContainText(/ceiling/i);
   await shot(page, "script");
   await page.locator("[data-sw-back]").click();
   await page.locator("[data-sw-audio]").click();
-  await expect(page.locator("[data-sw-record]")).toContainText(/price shown before launch|prix indiqué/i);
+  await expect(page.locator("[data-sw-proposal='son-voix-ouverte']").first()).toContainText(/reference recording/i);
+  await expect(page.locator("[data-sw-record]")).toBeDisabled();
+  await expect(page.locator("[data-sw-tool='son-musique-ouverte']")).toHaveAttribute("data-sw-tool-state", "pret");
+  await expect(page.locator("[data-sw-tool='son-voix']")).toHaveAttribute("data-sw-tool-state", "masque");
   await shot(page, "audio");
   await page.locator("[data-sw-back]").click();
   await page.locator("[data-sw-shot='2']").click();

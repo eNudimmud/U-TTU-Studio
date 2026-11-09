@@ -24,6 +24,14 @@ export interface SwEdit {
   music: { at: number; duration: number } | false | null;
   texts: SwText[];
   hidden: string[];
+  /** First-segment length of a shot that was split at the playhead. */
+  cuts: Record<string, number>;
+  /** Vault path of a sound, keyed by clip id. */
+  sources: Record<string, string>;
+  /** Other files that belong with that sound. */
+  bundles: Record<string, string[]>;
+  /** Linear gain, 0 to 1. Absent means full level. */
+  volume: Record<string, number>;
 }
 
 export interface SwClip {
@@ -49,7 +57,7 @@ const MIN_TRIM = 0.5;
 const MAX_TRIM = 60;
 
 export function emptySwEdit(): SwEdit {
-  return { trim: {}, voiceAt: {}, music: null, texts: [], hidden: [] };
+  return { trim: {}, voiceAt: {}, music: null, texts: [], hidden: [], cuts: {}, sources: {}, bundles: {}, volume: {} };
 }
 
 function num(value: unknown): number | null {
@@ -89,7 +97,42 @@ export function parseSwEdit(raw: string | null | undefined): SwEdit {
     return [{ id: item.id.slice(0, 40), at, duration, label: String(item.label ?? "").slice(0, 80) }];
   });
   const hidden = (Array.isArray(data.hidden) ? data.hidden : []).filter((item): item is string => typeof item === "string").slice(0, 200);
-  return { trim, voiceAt, music, texts, hidden };
+  const cuts: Record<string, number> = {};
+  if (data.cuts && typeof data.cuts === "object") {
+    for (const [key, value] of Object.entries(data.cuts)) {
+      const n = num(value);
+      if (n !== null) cuts[key] = n;
+    }
+  }
+  const sources: Record<string, string> = {};
+  if (data.sources && typeof data.sources === "object") {
+    for (const [key, value] of Object.entries(data.sources)) {
+      if (typeof value === "string" && value.startsWith("Projets/")) sources[key] = value.slice(0, 240);
+    }
+  }
+  const bundles: Record<string, string[]> = {};
+  if (data.bundles && typeof data.bundles === "object") {
+    for (const [key, value] of Object.entries(data.bundles)) {
+      if (!Array.isArray(value)) continue;
+      const paths = value.filter((item): item is string => typeof item === "string" && item.startsWith("Projets/")).slice(0, 12);
+      if (paths.length) bundles[key] = paths;
+    }
+  }
+  const volume: Record<string, number> = {};
+  if (data.volume && typeof data.volume === "object") {
+    for (const [key, value] of Object.entries(data.volume)) {
+      const n = num(value);
+      if (n !== null) volume[key] = Math.min(1, Math.max(0, n));
+    }
+  }
+  return { trim, voiceAt, music, texts, hidden, cuts, sources, bundles, volume };
+}
+
+/** Missing or blank is an empty edit. Invalid JSON is corrupt and must not be rewritten. */
+export function readSwEdit(raw: string | null | undefined): SwEdit | null {
+  if (raw == null || raw.trim() === "") return emptySwEdit();
+  try { JSON.parse(raw); } catch { return null; }
+  return parseSwEdit(raw);
 }
 
 export function swEditJson(edit: SwEdit): string {
@@ -136,10 +179,24 @@ export function buildTimeline(sb: Storyboard, edit: SwEdit, filmed: ReadonlySet<
   const hidden = new Set(edit.hidden);
   const clips: SwClip[] = [];
   for (const row of rows) {
-    clips.push({
-      id: `video:${row.plan.id}`, track: "video", shotId: row.plan.id, label: row.plan.titre || row.plan.action,
-      start: row.start, duration: row.duration, filmed: filmed.has(row.plan.id), kind: "shot",
-    });
+    const cutAt = edit.cuts[row.plan.id];
+    const split = typeof cutAt === "number" && cutAt >= MIN_TRIM && row.duration - cutAt >= MIN_TRIM;
+    if (!split) {
+      clips.push({
+        id: `video:${row.plan.id}`, track: "video", shotId: row.plan.id, label: row.plan.titre || row.plan.action,
+        start: row.start, duration: row.duration, filmed: filmed.has(row.plan.id), kind: "shot",
+      });
+    } else {
+      const first = round1(cutAt);
+      clips.push({
+        id: `video:${row.plan.id}`, track: "video", shotId: row.plan.id, label: row.plan.titre || row.plan.action,
+        start: row.start, duration: first, filmed: filmed.has(row.plan.id), kind: "shot",
+      });
+      clips.push({
+        id: `video:${row.plan.id}:b`, track: "video", shotId: row.plan.id, label: row.plan.titre || row.plan.action,
+        start: round1(row.start + first), duration: round1(row.duration - first), filmed: filmed.has(row.plan.id), kind: "shot",
+      });
+    }
     const line = row.plan.dialogue.texte.trim();
     const spoken = row.plan.dialogue.type === "voixoff" || row.plan.dialogue.type === "replique";
     const voiceId = `voice:${row.plan.id}`;
@@ -285,6 +342,26 @@ export function hideClip(edit: SwEdit, id: string): SwEdit {
 
 export function addText(edit: SwEdit, at: number, label: string, id: string): SwEdit {
   return { ...edit, texts: [...edit.texts, { id, at: Math.max(0, round1(at)), duration: 3, label: label.slice(0, 80) }] };
+}
+
+/** The board with shots in `shotIds` order. Used to measure drift after a move. It is not saved by itself. */
+export function boardInOrder(sb: Storyboard, shotIds: readonly string[]): Storyboard {
+  const plans = tousLesPlans(sb);
+  const byId = new Map(plans.map(plan => [plan.id, plan]));
+  if (shotIds.length !== plans.length || new Set(shotIds).size !== shotIds.length || shotIds.some(id => !byId.has(id))) return sb;
+  let cursor = 0;
+  return {
+    ...sb,
+    sequences: sb.sequences.map(seq => ({ ...seq, plans: seq.plans.map(() => byId.get(shotIds[cursor++])!) })),
+  };
+}
+
+/** Cut the selected shot at the playhead. The playhead has to sit inside the clip, clear of both edges. */
+export function splitShot(edit: SwEdit, shotId: string, at: number, start: number, duration: number): SwEdit | null {
+  if (edit.cuts[shotId] !== undefined) return null;
+  const local = round1(at - start);
+  if (local < MIN_TRIM || duration - local < MIN_TRIM) return null;
+  return { ...edit, cuts: { ...edit.cuts, [shotId]: local } };
 }
 
 export function moveClip(edit: SwEdit, clip: SwClip, at: number): SwEdit {

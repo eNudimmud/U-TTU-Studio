@@ -4,10 +4,15 @@ import { storyboardSwActif } from "../src/lib/storyboard/storyweave.ts";
 import { costLine } from "../src/lib/storyweave/cost.ts";
 import { archiveOperation, duplicateOperation, lockFields, parseLocks, reorderOperation } from "../src/lib/storyweave/journal.ts";
 import { cuesOf, scenesOf } from "../src/lib/storyweave/script.ts";
+import { buildCut } from "../src/lib/storyweave/cut.ts";
+import { filmFacts, filmLabel } from "../src/lib/storyweave/film-gate.ts";
+import { agentCost } from "../src/lib/storyweave/cost.ts";
+import { resolveTakeQuote } from "../src/lib/render/billed-quote.ts";
+import { durationHolds } from "../src/lib/storyboard/u11-agent.ts";
 import {
-  acceptResync, audioDrift, buildTimeline, emptySwEdit, freezeAudio, packClips, quotableDuration, shotSpan, TRACKS, trimShot,
+  acceptResync, audioDrift, boardInOrder, buildTimeline, emptySwEdit, freezeAudio, packClips, quotableDuration, readSwEdit, shotSpan, splitShot, TRACKS, trimShot,
 } from "../src/lib/storyweave/timeline.ts";
-import { parseVersions, publishVersion } from "../src/lib/storyweave/versions.ts";
+import { parseVersions, publishVersion, readChat } from "../src/lib/storyweave/versions.ts";
 import { zipNames, zipStore } from "../src/lib/storyweave/zip.ts";
 import { dialogueVide, planVide, storyboardVide, type Storyboard } from "../src/lib/storyboard/storyboard.ts";
 
@@ -80,8 +85,16 @@ test("a published version has no public address", () => {
   assert.equal("url" in (versions[0] as object), false);
   const raw = JSON.stringify(versions);
   assert.equal(raw.includes("http"), false);
-  assert.equal(parseVersions(raw)[0]?.board.titre, "Night walk");
-  assert.equal(parseVersions("{").length, 0);
+  assert.equal(parseVersions(raw)?.[0]?.board.titre, "Night walk");
+  assert.equal(parseVersions("{"), null);
+  assert.equal(parseVersions("")?.length, 0);
+  assert.equal(parseVersions("{\"board\":1}"), null);
+  assert.equal(readSwEdit("{"), null);
+  assert.equal(readChat("{"), null);
+  const legacy = parseVersions(JSON.stringify([{ id: "v1", name: "1", savedAt: "2026-11-02T03:34:00.000Z", board: sb }]));
+  assert.equal(legacy?.[0]?.board.titre, "Night walk");
+  assert.equal(legacy?.[0]?.chat.length, 0);
+  assert.deepEqual(legacy?.[0]?.edit.sources, {});
 });
 
 test("journal operations stay inside the cinema kinds", () => {
@@ -102,4 +115,61 @@ test("a zip groups the files of one element", () => {
   assert.deepEqual(zipNames(archive), ["sheet.webp", "view.webp"]);
   assert.equal(archive[0], 0x50);
   assert.equal(archive[1], 0x4b);
+});
+
+test("a move is measured on the board after the move, and a split cuts the shot", () => {
+  const sb = board();
+  const frozen = freezeAudio(sb, emptySwEdit(), new Set());
+  assert.equal(audioDrift(sb, frozen, new Set()).length, 0);
+  const moved = boardInOrder(sb, ["shot-b", "shot-a"]);
+  const drift = audioDrift(moved, frozen, new Set());
+  assert.equal(drift.some(item => item.id === "voice:shot-a" && item.from === 0 && item.to === 8), true);
+  assert.equal(drift.some(item => item.id === "voice:shot-b"), true);
+  const kept = frozen;
+  assert.equal(audioDrift(sb, kept, new Set()).length, 0);
+  const synced = acceptResync(frozen);
+  assert.equal(audioDrift(moved, synced, new Set()).length, 0);
+  const row = { start: 0, duration: 10 };
+  assert.equal(splitShot(emptySwEdit(), "shot-a", 0.2, row.start, row.duration), null);
+  const cut = splitShot(emptySwEdit(), "shot-a", 4, row.start, row.duration);
+  assert.equal(cut?.cuts["shot-a"], 4);
+  const clips = buildTimeline(sb, cut!, new Set()).filter(item => item.shotId === "shot-a" && item.track === "video");
+  assert.equal(clips.length, 2);
+  assert.equal(clips[0]?.duration, 4);
+  assert.equal(clips[1]?.start, 4);
+});
+
+test("the export carries picture, voice, music and text, and a refused balance is not a success", () => {
+  const sb = board();
+  const edit = emptySwEdit();
+  edit.sources = { "voice:shot-a": "Projets/atelier/Assets/voice.wav", music: "Projets/atelier/Assets/bed.wav" };
+  edit.volume = { "voice:shot-a": 0.5 };
+  const built = buildCut(sb, edit, {
+    video: { "shot-a": { url: "blob:picture", seconds: 10, kind: "image" } },
+    audio: {
+      "voice:shot-a": { url: "blob:voice", seconds: 3, kind: "audio" },
+      music: { url: "blob:music", seconds: 18, kind: "audio" },
+    },
+  });
+  assert.equal(built.edit.video.length > 0, true);
+  assert.equal(built.edit.audio.some(clip => clip.track === "voix" && clip.at === 0 && clip.volume === 0.5), true);
+  assert.equal(built.edit.audio.some(clip => clip.track === "musique"), true);
+  assert.equal(built.captions.some(item => item.text === "Morning can wait."), true);
+  assert.equal(built.missing.includes("Gate"), true);
+  const quote = resolveTakeQuote("h3-4pas-5s-horizontal", []);
+  const label = filmLabel(quote);
+  assert.equal(label.kind, "billed");
+  if (label.kind === "billed") {
+    assert.equal(label.credits, 4);
+    assert.equal(label.ceiling, 6);
+  }
+  assert.equal(filmFacts(null, quote).block, "unreadable");
+  assert.equal(filmFacts({ credits: 0, readAt: 0 }, quote).block, "empty");
+  assert.equal(filmFacts({ credits: 1, readAt: 0 }, quote).block, "low");
+  assert.equal(filmFacts({ credits: 20, readAt: 0 }, quote).allowed, true);
+  assert.deepEqual(agentCost({ estimatedCredits: null, uncertaintyCredits: null, basis: "unavailable" }, 3), { kind: "ceiling", credits: 3 });
+  const before = board();
+  const after = board();
+  after.sequences[0]!.plans[0]!.duree = 5;
+  assert.deepEqual(durationHolds(before, after), [{ shot: "Street", from: 10, to: 5 }]);
 });
