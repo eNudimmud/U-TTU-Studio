@@ -1508,13 +1508,15 @@
     "photosAdded": "Photo ajoutée aux références.",
     "photosBusy": "Chargement des photos.",
     "cadrage": {
-      "large": "Plan large",
+      "large": "Plan d'ensemble",
+      "moyen": "Plan rapproché taille",
+      "rapproche": "Plan rapproché poitrine",
       "americain": "Plan américain",
-      "moyen": "Plan moyen",
       "gros": "Gros plan",
       "tgp": "Très gros plan",
       "plongee": "Plongée",
-      "contre": "Contre-plongée"
+      "contre": "Contre-plongée",
+      "epaule": "Plan par-dessus l'épaule"
     }
   },
   "finaliser": {
@@ -3756,7 +3758,7 @@
         "phrase": "Comme dans ma phrase",
         "phraseSous": "Le studio suit ce que tu as écrit",
         "fixe": "Ne bouge pas",
-        "fixeSous": "Plan posé, comme sur un pied",
+        "fixeSous": "Posé, comme sur un pied",
         "suit": "Suit le personnage",
         "suitSous": "La caméra marche avec lui",
         "approche": "S’approche",

@@ -1508,13 +1508,15 @@
     "photosAdded": "Foto zu den Referenzen gelegt.",
     "photosBusy": "Fotos werden geladen.",
     "cadrage": {
-      "large": "Weitaufnahme",
+      "large": "Totale",
+      "moyen": "Halbnahe",
+      "rapproche": "Nahe",
       "americain": "Amerikanische Einstellung",
-      "moyen": "Halbtotale",
-      "gros": "Nahaufnahme",
-      "tgp": "Großaufnahme",
+      "gros": "Großaufnahme",
+      "tgp": "Detail",
       "plongee": "Aufsicht",
-      "contre": "Untersicht"
+      "contre": "Untersicht",
+      "epaule": "Over-Shoulder"
     }
   },
   "finaliser": {

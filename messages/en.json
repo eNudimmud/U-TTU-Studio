@@ -1509,12 +1509,14 @@
     "photosBusy": "Loading photos.",
     "cadrage": {
       "large": "Wide shot",
-      "americain": "Medium-long shot",
       "moyen": "Medium shot",
+      "rapproche": "Medium close-up",
+      "americain": "Cowboy shot",
       "gros": "Close-up",
       "tgp": "Extreme close-up",
-      "plongee": "High angle",
-      "contre": "Low angle"
+      "plongee": "High-angle shot",
+      "contre": "Low-angle shot",
+      "epaule": "Over-the-shoulder shot"
     }
   },
   "finaliser": {
@@ -3756,7 +3758,7 @@
         "phrase": "As in my sentence",
         "phraseSous": "The studio follows what you wrote",
         "fixe": "Stays still",
-        "fixeSous": "Steady shot, as on a tripod",
+        "fixeSous": "Steady, as on a tripod",
         "suit": "Follows the character",
         "suitSous": "The camera moves with them",
         "approche": "Moves closer",

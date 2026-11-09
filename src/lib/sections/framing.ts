@@ -107,7 +107,7 @@ export const FRAMING_CARDS: FramingCard[] = [
   {
     id: "extreme-close-up",
     family: "shot-size",
-    terms: T("Extreme close-up (ECU · XCU)", "Très gros plan", "Detail · ganz groß (Italienische Einstellung for the eyes)", "Primerísimo primer plano"),
+    terms: T("Extreme close-up (ECU · XCU)", "Très gros plan", "Detail · ganz groß (Italienische für die Augen)", "Primerísimo primer plano"),
     aliases: [],
     prompt: "Extreme close-up: the main subject's eyes span the full frame width, the top edge just above the eyebrows, the bottom edge at the bridge of the nose; nothing else visible. On an object, one small detail fills the frame.",
     variants: [],

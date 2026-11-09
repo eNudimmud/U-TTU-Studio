@@ -1509,12 +1509,14 @@
     "photosBusy": "Cargando fotos.",
     "cadrage": {
       "large": "Plano general",
-      "americain": "Plano americano",
       "moyen": "Plano medio",
+      "rapproche": "Plano medio corto",
+      "americain": "Plano americano",
       "gros": "Primer plano",
       "tgp": "Primerísimo primer plano",
       "plongee": "Picado",
-      "contre": "Contrapicado"
+      "contre": "Contrapicado",
+      "epaule": "Plano sobre el hombro"
     }
   },
   "finaliser": {
@@ -3756,7 +3758,7 @@
         "phrase": "Como en mi frase",
         "phraseSous": "El estudio sigue lo que escribiste",
         "fixe": "No se mueve",
-        "fixeSous": "Plano fijo, como en un trípode",
+        "fixeSous": "Quieta, como en un trípode",
         "suit": "Sigue al personaje",
         "suitSous": "La cámara va con él",
         "approche": "Se acerca",
