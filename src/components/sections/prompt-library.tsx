@@ -239,6 +239,7 @@ export default function PromptLibrary({
                   {bar ? t("shell.useInBar") : t("shell.promptUseIn", { step: shotLabel(shotUse) })}
                 </button>
               </div>
+              {bar && <p className="fr-status" data-framing-bar-hint="">{t("framing.barHint")}</p>}
               {message && <p role="status" className="fr-status">{message}</p>}
             </>;
           }}

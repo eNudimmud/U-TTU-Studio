@@ -4,6 +4,7 @@ import { FRAMING_CARDS, type FramingCard, type FramingTerms } from "../sections/
 import type { Locale } from "../i18n/config.ts";
 import type { Cadrage, CameraMove } from "./copy.ts";
 import type { Camera } from "../film/registre.ts";
+import type { Cadrage as StoryboardCadrage } from "../storyboard/storyboard.ts";
 
 type Source = { card: string; alias?: string };
 
@@ -65,4 +66,28 @@ export function cameraMoveLabel(move: CameraMove, locale: Locale): string {
 
 export function filmCameraTerm(camera: Camera, locale: Locale): string {
   return shortTerm(termsOf(FILM_CAMERA_FRAMING[camera])[locale]);
+}
+
+/** One name of a term by position (« Insert · detail shot », 1 → « Detail shot »), capitalised. */
+function namePart(term: string, index: number): string {
+  const parts = term.replace(/\s*\([^)]*\)/g, "").split(" · ").map(part => part.trim()).filter(Boolean);
+  const name = parts[index] ?? parts[0]!;
+  return name.charAt(0).toLocaleUpperCase() + name.slice(1);
+}
+
+/**
+ * The storyboard's four shot chips, read from the same cards. The model still receives
+ * storyboard/prompt.ts (« Wide shot. », « Medium shot. », « Close-up. », « Detail shot. »).
+ * `detail` is an Insert card; its chip uses the card's « detail shot » name where the language has one.
+ */
+export const STORYBOARD_FRAMING: Record<StoryboardCadrage, Source & { part?: Partial<Record<Locale, number>> }> = {
+  large: { card: "wide-shot" },
+  moyen: { card: "medium-shot" },
+  serre: { card: "close-up" },
+  detail: { card: "insert", part: { en: 1, fr: 1, de: 1 } },
+};
+
+export function storyboardCadrageLabel(cadrage: StoryboardCadrage, locale: Locale): string {
+  const source = STORYBOARD_FRAMING[cadrage];
+  return namePart(termsOf(source)[locale], source.part?.[locale] ?? 0);
 }

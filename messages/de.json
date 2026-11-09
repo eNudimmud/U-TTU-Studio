@@ -3495,7 +3495,8 @@
       "dolly-zoom": "Fahrt und Zoom gegenläufig: das Motiv behält seine Größe, der Hintergrund dehnt sich oder schrumpft.",
       "handheld": "Auf der Schulter oder in der Hand geführt; ein leichtes, organisches Wackeln.",
       "long-take": "Eine ganze Szene in einer ununterbrochenen Einstellung, ohne Schnitt."
-    }
+    },
+    "barHint": "In der Leiste kommen nur die Kamerawörter dazu. Kopieren behält die ganze Zeile, um ein vorhandenes Bild zu bearbeiten."
   },
   "namedRefs": {
     "title": "Referenzen",

@@ -132,9 +132,9 @@
       "framing": "Bildausschnitt",
       "cadrage": {
         "large": "Totale",
-        "moyen": "Halbnah",
-        "serre": "Nah",
-        "detail": "Detail"
+        "moyen": "Halbnahe",
+        "serre": "Großaufnahme",
+        "detail": "Detailaufnahme"
       },
       "camera": "Kamera",
       "cam": {

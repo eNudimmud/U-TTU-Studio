@@ -3495,7 +3495,8 @@
       "dolly-zoom": "Travelling et zoom en sens inverse : le sujet garde sa taille, l’arrière-plan s’étire ou se resserre.",
       "handheld": "Tenue à l’épaule ou à la main ; un léger tremblé organique.",
       "long-take": "Toute une scène en un seul plan continu, sans coupe."
-    }
+    },
+    "barHint": "Dans la barre, seuls les mots de caméra sont ajoutés. Copier garde la ligne complète, pour retoucher une image existante."
   },
   "namedRefs": {
     "title": "Références",

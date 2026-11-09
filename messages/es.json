@@ -3495,7 +3495,8 @@
       "dolly-zoom": "Travelling y zoom en sentido contrario: el sujeto conserva su tamaño mientras el fondo se estira o se encoge.",
       "handheld": "Llevada al hombro o en mano; un ligero temblor orgánico.",
       "long-take": "Toda una escena en un solo plano continuo, sin corte."
-    }
+    },
+    "barHint": "En la barra solo se añaden las palabras de cámara. Copiar conserva la línea completa, para editar una imagen que ya tienes."
   },
   "namedRefs": {
     "title": "Referencias",

@@ -3495,7 +3495,8 @@
       "dolly-zoom": "Dolly and zoom in opposite directions: the subject keeps its size while the background stretches or shrinks.",
       "handheld": "Operated on the shoulder or in hand; a small organic shake.",
       "long-take": "A whole scene in one unbroken shot, no cut."
-    }
+    },
+    "barHint": "In the bar, only the camera words are added. Copy keeps the full line, for editing an image you already have."
   },
   "namedRefs": {
     "title": "References",
