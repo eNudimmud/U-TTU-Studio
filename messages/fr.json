@@ -2170,7 +2170,8 @@
       "sujet": "un portrait",
       "lumiere": "une image dont prendre la lumière",
       "personnage": "un personnage",
-      "lieu": "un lieu"
+      "lieu": "un lieu",
+      "audio2": "la voix à prendre"
     },
     "prompt": "Consigne",
     "refs": "Références",
@@ -2538,7 +2539,8 @@
       "vid-h3-refs": "Construit sur MiniMax H3",
       "vid-fasth3": "FastH3, construit sur MiniMax H3",
       "vid-multi": "Construit sur MiniMax H3",
-      "vid-prolonger": "Construit sur MiniMax H3"
+      "vid-prolonger": "Construit sur MiniMax H3",
+      "vid-h3-audio": "Construit sur MiniMax H3"
     },
     "modelGone": "Ce modèle n’est pas disponible aujourd’hui sur ton compte de rendu. Rien n’est parti : la carte revient à son modèle par défaut.",
     "confirmTitle": "Lancer ce rendu ?",
@@ -2555,7 +2557,9 @@
       "sujet": "Portrait",
       "lumiere": "Lumière à copier",
       "personnage": "Personnage",
-      "lieu": "Lieu"
+      "lieu": "Lieu",
+      "performance": "Enregistrement à redire",
+      "voix": "Voix à prendre"
     },
     "costWait": "durée en cours de lecture…",
     "camera": {

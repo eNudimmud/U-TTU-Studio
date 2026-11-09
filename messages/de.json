@@ -2170,7 +2170,8 @@
       "sujet": "ein Porträt",
       "lumiere": "ein Bild, dessen Licht übernommen wird",
       "personnage": "eine Figur",
-      "lieu": "einen Ort"
+      "lieu": "einen Ort",
+      "audio2": "die Stimme, die übernommen wird"
     },
     "prompt": "Anweisung",
     "refs": "Referenzen",
@@ -2538,7 +2539,8 @@
       "vid-h3-refs": "Basiert auf MiniMax H3",
       "vid-fasth3": "FastH3, basiert auf MiniMax H3",
       "vid-multi": "Basiert auf MiniMax H3",
-      "vid-prolonger": "Basiert auf MiniMax H3"
+      "vid-prolonger": "Basiert auf MiniMax H3",
+      "vid-h3-audio": "Basiert auf MiniMax H3"
     },
     "modelGone": "Dieses Modell ist heute auf deinem Render-Konto nicht verfügbar. Nichts wurde gesendet: Die Karte nutzt wieder ihr Standardmodell.",
     "confirmTitle": "Dieses Rendering starten?",
@@ -2555,7 +2557,9 @@
       "sujet": "Porträt",
       "lumiere": "Licht zum Übernehmen",
       "personnage": "Figur",
-      "lieu": "Ort"
+      "lieu": "Ort",
+      "performance": "Aufnahme zum Neusprechen",
+      "voix": "Zielstimme"
     },
     "costWait": "Dauer wird gelesen…",
     "camera": {

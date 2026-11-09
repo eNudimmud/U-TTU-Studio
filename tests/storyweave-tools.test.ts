@@ -6,7 +6,7 @@ import { filtreOutils, type StudioPrefs } from "../src/lib/studio-prefs.ts";
 import { proposeAudio, studioToolBindings, type ToolHave } from "../src/lib/storyweave/studio-tools.ts";
 
 const prefs: StudioPrefs = { openWeightsOnly: false, nanoBanana: true, partenaires: true, engine: "h3", engineManual: false };
-const none: ToolHave = { text: false, image: false, image2: false, video: false, audio: false, consent: false };
+const none: ToolHave = { text: false, image: false, image2: false, video: false, audio: false, audio2: false, consent: false };
 
 test("StoryWeave maps every studio tool once, through the studio filter", () => {
   const filters = filtreOutils(prefs);
@@ -33,7 +33,11 @@ test("sound tools keep their real roles, and a text-only voice is not run", () =
   assert.equal(role("son-bruitage")?.audioRole, "effect");
   assert.equal(role("son-bruitage-video")?.audioRole, "effect");
   assert.equal(role("son-separer")?.audioRole, "process");
-  assert.equal(role("son-clone")?.state, "bientot");
+  assert.equal(role("son-clone")?.state, "pret");
+  assert.equal(role("son-clone")?.basis, "estimated");
+  assert.deepEqual(role("son-clone")?.needs, { text: false, image: false, image2: false, video: false, audio: true, audio2: true, consent: true });
+  assert.equal(role("vid-h3-audio")?.state, "pret");
+  assert.equal(role("vid-h3-audio")?.audioRole, "align");
   assert.equal(role("son-transcrire")?.state, "bientot");
   assert.equal(role("vid-parler")?.audioRole, "align");
   assert.equal(role("vid-levres")?.audioRole, "align");

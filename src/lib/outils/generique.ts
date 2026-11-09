@@ -18,6 +18,8 @@ export interface OutilFiles {
   images?: readonly string[];
   video?: string;
   audio?: string;
+  /** The voice a recording takes on (Changer de voix). */
+  audio2?: string;
 }
 
 /** Novice camera choices for the one-angle tool (CameraAngle: h 0–360, v −30…60, zoom 0–10). */
@@ -57,6 +59,7 @@ interface Spec {
   images?: readonly At[];
   video?: At;
   audio?: At;
+  audio2?: At;
   prompt?: readonly At[];
   seed?: readonly At[];
   save: At;
@@ -121,6 +124,7 @@ export const GENERIQUE: Readonly<Record<string, Spec>> = {
   api_hunyuan3d_image_to_model: { images: [["1", "image"]], seed: [["2", "seed"]], save: ["13", "filename_prefix"] },
   api_meshy7_1_image_to_model: { images: [["8", "image"]], seed: [["13", "seed"]], save: ["17", "filename_prefix"] },
   "audio-chatterbox_tts_multilingual": { audio: ["2", "audio"], prompt: [["1", "text"]], seed: [["1", "seed"]], save: ["3", "filename_prefix"], needsText: true },
+  "audio-chatterbox_vc": { audio: ["3", "audio"], audio2: ["2", "audio"], seed: [["1", "seed"]], save: ["4", "filename_prefix"] },
   api_elevenlabs_v4_text_to_dialogue: {
     seed: [["218", "seed"]], save: ["220", "filename_prefix"], needsText: true,
     patch(graph, prompt) {
@@ -284,6 +288,7 @@ export function generiqueGraph(input: GeneriqueInput): ApiGraph {
   });
   if (spec.video) put(graph, spec.video, safeName(input.files.video, "Vidéo"));
   if (spec.audio) put(graph, spec.audio, safeName(input.files.audio, "Audio"));
+  if (spec.audio2) put(graph, spec.audio2, safeName(input.files.audio2, "Voix"));
   for (const at of spec.prompt ?? []) put(graph, at, prompt);
   const seed = seedOf(input.seed);
   for (const at of spec.seed ?? []) put(graph, at, seed);

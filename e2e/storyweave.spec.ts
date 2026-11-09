@@ -6,7 +6,7 @@ import { simulateComfy } from "./helpers/film2-comfy";
 // StoryWeave is the shell behind ?storyboard=sw. The agent is mocked. No paid POST leaves the test,
 // and nothing calls a job-cancel route.
 
-const OUT = "/opt/cursor/artifacts/storyweave";
+const OUT = process.env.SW_CAPTURES || "/opt/cursor/artifacts/storyweave";
 const SIZES = [
   { width: 390, height: 844 },
   { width: 844, height: 390 },
@@ -90,6 +90,22 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
   await expect(page.locator("[data-storyboard-gate='closed']")).toBeVisible({ timeout: 60_000 });
   await expect(page.locator("[data-storyweave]")).toHaveCount(0);
   await expect(page.locator("[data-u11]")).toHaveCount(0);
+  // The holding page: title, promise and the way back fit on the first screen, in both universes.
+  for (const universe of ["cinema", "anime"] as const) {
+    await page.goto(`/storyboard?u=${universe}`);
+    await expect(page.locator("[data-storyboard-gate='closed']")).toBeVisible({ timeout: 60_000 });
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      const back = await page.locator("[data-storyboard-back]").boundingBox();
+      const title = await page.locator("[data-storyboard-holding] h1").boundingBox();
+      expect(back && back.y + back.height <= size.height, `holding button in view ${size.width}x${size.height}`).toBe(true);
+      expect(back && back.height >= 44, "holding button height").toBe(true);
+      expect(title && title.y >= 0 && title.y < size.height, "holding title in view").toBe(true);
+      expect(await overflow(page), `holding overflow ${size.width}x${size.height}`).toBeLessThanOrEqual(1);
+      await shot(page, `${universe}-holding`);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   await page.evaluate(async () => {
     const entries = [{ path: ".uttu/projet.json", text: "{\"actif\":\"atelier\"}\n" }, { path: "Projets/atelier/_MOC.md", text: "# Atelier\n" }];
@@ -125,6 +141,7 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
   await expect(page.locator("[data-sw-shot='1']")).toBeVisible({ timeout: 40_000 });
   await expect(page.locator(".sw-u").last()).toContainText(/stores 5 s/);
   await page.locator("[data-sw-open-panel]").click();
+  await page.waitForTimeout(900);
   await shot(page, "panel");
 
   for (const size of SIZES) {
@@ -138,13 +155,44 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
         const type = (node as HTMLInputElement).type;
         return { box, type, label: (node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 40) };
       })
-      .filter(item => item.type !== "file" && item.box.width > 0 && Math.min(item.box.width, item.box.height) < 43)
+      .filter(item => item.type !== "file" && item.type !== "checkbox" && item.box.width > 0 && Math.round(Math.min(item.box.width, item.box.height)) < 44)
       .map(item => `${item.label} ${Math.round(item.box.width)}x${Math.round(item.box.height)}`));
     expect(small, `targets ${size.width}x${size.height}`).toEqual([]);
+    // Short clips keep a comfortable margin above the 44 px floor.
+    const clipWidths = await page.locator("[data-sw-clip]").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
+    expect(Math.min(...clipWidths), `clip width ${size.width}x${size.height}`).toBeGreaterThanOrEqual(48);
     await shot(page, "board");
   }
 
   await page.setViewportSize({ width: 1280, height: 800 });
+  // A plain request for a studio tool becomes a card: shared catalogue, estimate, two presses, never sent here.
+  await ask.fill("Add some soft piano music under the ending");
+  await page.locator("[data-sw-send]").click();
+  const card = page.locator("[data-sw-tool-card='son-musique-ouverte']");
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-sw-tool-cost]")).toContainText(/≈ \d+ credits estimated.* · ceiling \d+/);
+  await card.locator("[data-sw-tool-go]").click();
+  await expect(card.locator("[data-sw-tool-go]")).toContainText(/Confirm .*≈ \d+ credits estimated/);
+  await shot(page, "tool-card");
+  await card.getByRole("button", { name: "Not now" }).click();
+  await expect(card).toHaveCount(0);
+  await expect(page.locator("[data-sw-thinking]")).toHaveCount(0);
+  await ask.fill("Change the voice of Kai");
+  await page.locator("[data-sw-send]").click();
+  const clone = page.locator("[data-sw-tool-card='son-clone']");
+  await expect(clone.locator("[data-sw-tool-go]")).toBeDisabled();
+  await expect(clone.locator("[data-sw-tool-cost]")).toContainText(/Needs .*recording.*voice to take on/i);
+  await clone.getByRole("button", { name: "Not now" }).click();
+  // The viewer: the shot under the playhead as the hero.
+  await page.locator("[data-sw-full]").click();
+  await expect(page.locator("[data-sw-viewer]")).toBeVisible();
+  await shot(page, "viewer");
+  await page.locator("[data-sw-full]").click();
+  await expect(page.locator("[data-sw-viewer]")).toHaveCount(0);
+  await page.locator("[data-sw-export]").click();
+  await expect(page.locator("[data-sw-export-zip]")).toBeVisible();
+  await page.locator("[data-sw-export]").click();
+  await expect(page.locator("[data-sw-person='Kai']")).toBeVisible();
   await page.locator("[data-sw-script]").click();
   await expect(page.locator("[data-sw-scene='1']")).toContainText("Morning can wait.");
   await expect(page.locator("[data-sw-rewrite]").first()).toContainText(/ceiling/i);
@@ -159,8 +207,16 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
   await page.locator("[data-sw-back]").click();
   await page.locator("[data-sw-shot='2']").click();
   await expect(page.locator("[data-sw-film]")).toBeVisible();
+  await expect(page.locator("[data-sw-film]")).toContainText(/credits estimated|ceiling|price shown/);
+  const shotTools = page.locator("[data-sw-tools='shot']");
+  await expect(shotTools).toBeVisible();
+  await shotTools.locator("summary").click();
+  await expect(shotTools.locator("[data-sw-tool='vid-h3-audio']")).toHaveAttribute("data-sw-tool-state", "pret");
+  await expect(shotTools.locator("[data-sw-tool='son-clone']")).toHaveAttribute("data-sw-tool-state", "pret");
+  await expect(shotTools.locator("[data-sw-tool='son-transcrire']")).toHaveAttribute("data-sw-tool-state", "bientot");
+  await shotTools.locator("summary").click();
   await shot(page, "shot");
-  await expect(page.locator(".sw-you")).toHaveCount(1);
+  await expect(page.locator(".sw-you")).toHaveCount(3);
   await expect(page.locator(".sw-chip")).toHaveCount(2);
   const posted = agent.answers.size;
   await ask.fill("Leave this thought.");
@@ -170,5 +226,64 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
   await expect(page.locator("[data-sw-thinking]")).toHaveCount(0);
   expect(agent.answers.size, "stop before the quote does not post").toBe(posted);
   expect(agent.cancels, "stop never cancels a job").toEqual([]);
+  expect(agent.posts).toEqual([]);
+
+  // Give both shots a picture, as a studio tool would (frame:<shotId> in the edit), from the studio's
+  // own public example stills: the captures then show the picture as the hero. Nothing is generated.
+  const boardUrl = new URL(page.url());
+  await page.evaluate(async () => {
+    const id = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() ?? "");
+    const db = await new Promise<IDBDatabase>((resolve, reject) => { const open = indexedDB.open("uttu-coffre", 1); open.onsuccess = () => resolve(open.result); open.onerror = () => reject(open.error); });
+    const get = (path: string) => new Promise<{ text?: string } | undefined>(resolve => { const req = db.transaction("files").objectStore("files").get(path); req.onsuccess = () => resolve(req.result); });
+    const board = JSON.parse((await get(`Projets/atelier/.uttu/sb-${id}.json`))?.text ?? "{}");
+    const shots = (board.sequences ?? []).flatMap((seq: { plans: { id: string }[] }) => seq.plans.map(plan => plan.id));
+    const edit = JSON.parse((await get(`Projets/atelier/.uttu/sw-edit-${id}.json`))?.text || "{}");
+    edit.sources = edit.sources ?? {};
+    const pictures = ["/exemples/apres-decor-texte-640.webp", "/exemples/apres-decor-photo-640.webp"];
+    const rows: { path: string; blob?: Blob; text?: string; updatedAt: number }[] = [];
+    for (const [index, shotId] of shots.slice(0, 2).entries()) {
+      const blob = await (await fetch(pictures[index]!)).blob();
+      const path = `Projets/atelier/Assets/sw-frame-${index + 1}.webp`;
+      rows.push({ path, blob, updatedAt: Date.now() });
+      edit.sources[`frame:${shotId}`] = path;
+    }
+    rows.push({ path: `Projets/atelier/.uttu/sw-edit-${id}.json`, text: `${JSON.stringify(edit)}\n`, updatedAt: Date.now() });
+    await new Promise<void>((resolve, reject) => { const tx = db.transaction("files", "readwrite"); for (const row of rows) tx.objectStore("files").put(row); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
+    db.close();
+  });
+  // Same board, same state, in both universes: only the material and the accent change.
+  for (const universe of ["cinema", "anime"] as const) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    boardUrl.searchParams.set("storyboard", "sw");
+    boardUrl.searchParams.set("u", universe);
+    await page.goto(`${boardUrl.pathname}${boardUrl.search}`);
+    await expect(page.locator(`[data-storyweave][data-ready='true'][data-universe='${universe}']`)).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("[data-sw-shot='1']")).toBeVisible({ timeout: 30_000 });
+    // The conversation on a phone, panel closed, as in Director's first view.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".sw-app[data-panel='closed']")).toBeVisible();
+    await page.waitForTimeout(600);
+    await shot(page, `${universe}-conversation`);
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      const open = page.locator("[data-sw-open-panel]");
+      if (await open.isVisible() && await page.locator(".sw-app[data-panel='closed']").count()) await open.click();
+      await expect(page.locator("[data-sw-shot='1']")).toBeVisible();
+      await page.waitForTimeout(900); // the panel sheet finishes sliding in
+      expect(await overflow(page), `${universe} overflow ${size.width}x${size.height}`).toBeLessThanOrEqual(1);
+      await shot(page, `${universe}-board`);
+    }
+    await expect(page.locator("[data-sw-shot='1'] img")).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.locator("[data-sw-shot='2']").click();
+    await expect(page.locator("[data-sw-film]")).toBeVisible();
+    await page.waitForTimeout(400);
+    await shot(page, `${universe}-shot`);
+    await page.locator("[data-sw-full]").click();
+    await expect(page.locator("[data-sw-viewer='image']")).toBeVisible();
+    await shot(page, `${universe}-viewer`);
+    await page.locator("[data-sw-full]").click();
+  }
+  expect(agent.cancels).toEqual([]);
   expect(agent.posts).toEqual([]);
 });

@@ -15,6 +15,15 @@ export interface SwText {
   label: string;
 }
 
+/** A sound a studio tool made outside a cue (music, an effect, a re-said line). Its file is sources[id]. */
+export interface SwSound {
+  id: string;
+  track: "voice" | "music";
+  at: number;
+  duration: number;
+  label: string;
+}
+
 export interface SwEdit {
   /** Timeline length of a shot, when it is not the storyboard duration. */
   trim: Record<string, number>;
@@ -32,6 +41,8 @@ export interface SwEdit {
   bundles: Record<string, string[]>;
   /** Linear gain, 0 to 1. Absent means full level. */
   volume: Record<string, number>;
+  /** Tool sounds placed on the voice or music track. */
+  sounds: SwSound[];
 }
 
 export interface SwClip {
@@ -57,7 +68,7 @@ const MIN_TRIM = 0.5;
 const MAX_TRIM = 60;
 
 export function emptySwEdit(): SwEdit {
-  return { trim: {}, voiceAt: {}, music: null, texts: [], hidden: [], cuts: {}, sources: {}, bundles: {}, volume: {} };
+  return { trim: {}, voiceAt: {}, music: null, texts: [], hidden: [], cuts: {}, sources: {}, bundles: {}, volume: {}, sounds: [] };
 }
 
 function num(value: unknown): number | null {
@@ -125,7 +136,15 @@ export function parseSwEdit(raw: string | null | undefined): SwEdit {
       if (n !== null) volume[key] = Math.min(1, Math.max(0, n));
     }
   }
-  return { trim, voiceAt, music, texts, hidden, cuts, sources, bundles, volume };
+  const sounds = (Array.isArray(data.sounds) ? data.sounds : []).flatMap(item => {
+    if (!item || typeof item.id !== "string" || !item.id.startsWith("sound:")) return [];
+    const at = num(item.at);
+    const duration = num(item.duration);
+    if (at === null || duration === null || duration <= 0) return [];
+    const track = item.track === "voice" ? "voice" as const : "music" as const;
+    return [{ id: item.id.slice(0, 60), track, at: Math.max(0, at), duration: Math.min(MAX_TRIM * 10, duration), label: String(item.label ?? "").slice(0, 80) }];
+  }).slice(0, 60);
+  return { trim, voiceAt, music, texts, hidden, cuts, sources, bundles, volume, sounds };
 }
 
 /** Missing or blank is an empty edit. Invalid JSON is corrupt and must not be rewritten. */
@@ -223,6 +242,10 @@ export function buildTimeline(sb: Storyboard, edit: SwEdit, filmed: ReadonlySet<
       id: "title", track: "text", shotId: rows[0]?.plan.id ?? null, label: sb.titre, start: 0,
       duration: Math.min(8, rows[0]?.duration ?? 4), filmed: false, kind: "title",
     });
+  }
+  for (const sound of edit.sounds ?? []) {
+    if (hidden.has(sound.id) || !edit.sources[sound.id]) continue;
+    clips.push({ id: sound.id, track: sound.track, shotId: null, label: sound.label, start: sound.at, duration: sound.duration, filmed: false, kind: sound.track === "voice" ? "dialogue" : "music" });
   }
   for (const text of edit.texts) {
     if (hidden.has(text.id) || text.duration <= 0) continue;
@@ -372,4 +395,20 @@ export function moveClip(edit: SwEdit, clip: SwClip, at: number): SwEdit {
     return { ...edit, texts: edit.texts.map(item => item.id === clip.id ? { ...item, at: start } : item) };
   }
   return edit;
+}
+
+/** Shortest clip width on screen, with room above the 44 px target floor. */
+export const CLIP_MIN_PX = 56;
+const PPS_BASE = 36;
+const PPS_MAX = 112;
+
+/**
+ * Pixels per second. The timeline zooms in until its shortest clip is CLIP_MIN_PX wide, so a short
+ * clip is drawn at its real length instead of being stretched over the next one. Only a clip
+ * shorter than CLIP_MIN_PX / PPS_MAX (0.5 s) still needs the packing floor.
+ */
+export function timelineScale(clips: readonly Pick<SwClip, "duration">[]): number {
+  const shortest = clips.reduce((min, clip) => clip.duration > 0 ? Math.min(min, clip.duration) : min, Infinity);
+  if (!Number.isFinite(shortest)) return PPS_BASE;
+  return Math.round(Math.min(PPS_MAX, Math.max(PPS_BASE, CLIP_MIN_PX / shortest)));
 }

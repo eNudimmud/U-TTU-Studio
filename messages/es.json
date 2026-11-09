@@ -2170,7 +2170,8 @@
       "sujet": "un retrato",
       "lumiere": "una imagen de la que tomar la luz",
       "personnage": "un personaje",
-      "lieu": "un lugar"
+      "lieu": "un lugar",
+      "audio2": "la voz que adopta"
     },
     "prompt": "Consigna",
     "refs": "Referencias",
@@ -2538,7 +2539,8 @@
       "vid-h3-refs": "Basado en MiniMax H3",
       "vid-fasth3": "FastH3, basado en MiniMax H3",
       "vid-multi": "Basado en MiniMax H3",
-      "vid-prolonger": "Basado en MiniMax H3"
+      "vid-prolonger": "Basado en MiniMax H3",
+      "vid-h3-audio": "Basado en MiniMax H3"
     },
     "modelGone": "Este modelo no está disponible hoy en tu cuenta de render. No se envió nada: la tarjeta vuelve a su modelo por defecto.",
     "confirmTitle": "¿Lanzar este render?",
@@ -2555,7 +2557,9 @@
       "sujet": "Retrato",
       "lumiere": "Luz que copiar",
       "personnage": "Personaje",
-      "lieu": "Lugar"
+      "lieu": "Lugar",
+      "performance": "Grabación que se vuelve a decir",
+      "voix": "Voz que adopta"
     },
     "costWait": "leyendo la duración…",
     "camera": {

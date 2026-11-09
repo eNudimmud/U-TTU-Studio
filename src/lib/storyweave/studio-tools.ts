@@ -38,7 +38,7 @@ const ROLE: Record<string, AudioRole> = {
   "vid-h3-audio": "align",
 };
 
-export type Need = "text" | "image" | "image2" | "video" | "audio" | "consent";
+export type Need = "text" | "image" | "image2" | "video" | "audio" | "audio2" | "consent";
 
 export interface ToolHave {
   text: boolean;
@@ -46,6 +46,7 @@ export interface ToolHave {
   image2: boolean;
   video: boolean;
   audio: boolean;
+  audio2: boolean;
   consent: boolean;
 }
 
@@ -54,6 +55,8 @@ export interface ToolBinding {
   family: Outil["famille"];
   template: string;
   audioRole: AudioRole | null;
+  /** What the tool writes: StoryWeave places it on the timeline from this. */
+  output: Outil["sortie"];
   state: Etat["kind"];
   reason: string | null;
   /** mesure is a billed figure. hypothese is an estimate. Anything else is not a price. */
@@ -73,6 +76,7 @@ function needsOf(outil: Outil): Record<Need, boolean> {
     image2: outil.entrees.includes("image2"),
     video: outil.entrees.includes("video"),
     audio: outil.entrees.includes("audio"),
+    audio2: outil.entrees.includes("audio2"),
     consent: Boolean(outil.consentement),
   };
 }
@@ -98,6 +102,7 @@ export function studioToolBindings(filters: FiltreGestes = { openWeightsOnly: tr
       family: outil.famille,
       template: outil.template,
       audioRole: ROLE[outil.id] ?? null,
+      output: outil.sortie,
       state: etat.kind,
       reason: etat.kind === "pret" ? null : etat.raison,
       ...price,

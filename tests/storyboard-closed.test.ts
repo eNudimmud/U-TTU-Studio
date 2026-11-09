@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { STORYBOARD_CLOSED, storyboardDoor, storyboardHeld } from "../src/app/storyboard/closed.ts";
+import { STORYBOARD_CLOSED, storyboardDoor, storyboardHeld, storyboardMount, storyweaveHref } from "../src/app/storyboard/closed.ts";
 
 const LANGS = ["en", "fr", "de", "es"] as const;
 const load = (lang: string) => JSON.parse(readFileSync(`messages/storyboard/${lang}.json`, "utf8")).storyboard as {
@@ -26,9 +26,25 @@ test("the storyboard gate is one constant, and sw is the only bypass", () => {
   const page = readFileSync("src/app/storyboard/[[...id]]/page.tsx", "utf8");
   const body = page.slice(page.indexOf("export default"));
   const gate = body.indexOf('if (asked === "sw")');
-  const held = body.indexOf("if (storyboardHeld(asked))");
+  const held = body.indexOf('if (mount === "holding")');
   assert.ok(gate >= 0 && held > gate, "sw is decided before the closed holding page");
   assert.equal(page.includes("storyboard-u11"), false);
+});
+
+test("opening the gate mounts StoryWeave on /storyboard, never the old board by default", () => {
+  assert.equal(storyboardMount("sw"), "storyweave");
+  assert.equal(storyboardMount(undefined), "holding");
+  assert.equal(storyboardMount("legacy"), "holding");
+  assert.equal(storyboardMount(undefined, false), "storyweave");
+  assert.equal(storyboardMount("u11", false), "storyweave");
+  assert.equal(storyboardMount("sw", false), "storyweave");
+  assert.equal(storyboardMount("legacy", false), "legacy");
+  assert.equal(storyweaveHref(), "/storyboard?storyboard=sw");
+  assert.equal(storyweaveHref(false), "/storyboard");
+  // The three public doors already point at /storyboard (holding page while closed, StoryWeave once open).
+  assert.match(readFileSync("src/components/landing/home.tsx", "utf8"), /href=\{assetPath\("\/storyboard"\)\}/);
+  assert.match(readFileSync("src/components/app/creation-bar.tsx", "utf8"), /'\/storyboard'\)/);
+  assert.match(readFileSync("src/components/app/project-chain.tsx", "utf8"), /storyweaveHref\(\)/);
 });
 
 test("holding copy in EN, FR, DE and ES names Uttu, the new board, and safe boards — no date, price, or Mira", () => {

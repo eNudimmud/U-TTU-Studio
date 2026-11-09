@@ -31,9 +31,9 @@ describe("hub Outils", () => {
     for (const famille of FAMILLES) assert.ok(OUTILS.some(item => dansFamille(item, famille)), famille);
   });
 
-  it("wires 60 cards and says « bientôt » with a reason for the other 9", () => {
-    assert.equal(wired.length, 60);
-    assert.equal(soon.length, 9);
+  it("wires 62 cards and says « bientôt » with a reason for the other 7", () => {
+    assert.equal(wired.length, 62);
+    assert.equal(soon.length, 7);
     for (const item of soon) assert.ok(item.bientot, item.id);
     for (const item of wired) {
       const row = outilRow(item)!;
@@ -104,9 +104,9 @@ describe("hub Outils", () => {
     }
   });
 
-  it("publishes one card per intent and hides the nine unwired tools", () => {
+  it("publishes one card per intent and hides the seven unwired tools", () => {
     const cards = outilsPublics();
-    assert.equal(cards.length, 42);
+    assert.equal(cards.length, 44);
     const ids = cards.map(item => item.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(cards.length < OUTILS.length);
@@ -147,5 +147,29 @@ describe("hub Outils", () => {
         assert.doesNotMatch(reason, /flux|qwen|kling|seedance|hunyuan|tripo|meshy|chatterbox|eleven|grok|wan|ltx|minimax|vidu|bria|sync/i, reason);
       }
     }
+  });
+});
+
+describe("Changer de voix and Vidéo sur un son are wired from their official templates", () => {
+  it("son-clone sends the recording to node 3 and the voice to node 2, one save node", async () => {
+    const { outilGraph } = await import("../src/lib/outils/graphs.ts");
+    const outil = OUTILS.find(item => item.id === "son-clone")!;
+    const graph = outilGraph(outil, { files: { audio: "rec.wav", audio2: "voice.wav" }, prompt: "", seed: 7 });
+    assert.equal(graph["3"].inputs.audio, "rec.wav");
+    assert.equal(graph["2"].inputs.audio, "voice.wav");
+    assert.deepEqual(graph["1"].inputs.input_audio, ["5", 0]);
+    assert.deepEqual(graph["1"].inputs.target_voice, ["2", 0]);
+    assert.equal(graph["4"].inputs.filename_prefix, "audio/uttu-son-clone");
+    assert.throws(() => outilGraph(outil, { files: { audio: "rec.wav" }, prompt: "", seed: 7 }));
+  });
+  it("vid-h3-audio is the H3 take with the sound as reference audio", async () => {
+    const { outilGraph } = await import("../src/lib/outils/graphs.ts");
+    const outil = OUTILS.find(item => item.id === "vid-h3-audio")!;
+    const graph = outilGraph(outil, { files: { images: ["a.png"], audio: "line.wav" }, prompt: "She answers.", seed: 7 });
+    const h3 = Object.values(graph).find(node => node.class_type === "MiniMaxH3ReferenceToVideo")!;
+    assert.deepEqual(h3.inputs["ref_audios.ref_audio_0"], ["reference_audio", 0]);
+    assert.equal(graph.reference_audio.inputs.audio, "line.wav");
+    assert.match(JSON.stringify(graph), /Use <Audio 1> exactly as it is/);
+    assert.throws(() => outilGraph(outil, { files: { images: ["a.png"] }, prompt: "x", seed: 7 }));
   });
 });

@@ -2,7 +2,7 @@
 
 // One project chain on every studio page: the five steps, then StoryWeave when it is open.
 
-import { STORYBOARD_CLOSED } from "@/app/storyboard/closed";
+import { STORYBOARD_CLOSED, storyweaveHref } from "@/app/storyboard/closed";
 import { useI18n } from "@/components/i18n/provider";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
@@ -67,7 +67,7 @@ export function ProjectChain({
     </span>)}
     <span className="u-step-div" aria-hidden="true" />
     {/* A closed StoryWeave is not a step: the landing announces it, the bar stays for working. */}
-    {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath("/storyboard?storyboard=sw")} data-chain-weave="open">{t("chrome.storyweave")}</a>}
+    {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath(storyweaveHref())} data-chain-weave="open">{t("chrome.storyweave")}</a>}
     <span className="u-step-tail">
       <button type="button" className="u-top-icon" data-chain-menu="" aria-label={t("chrome.menuAria")} onClick={onMenu}><MenuIcon /></button>
     </span>

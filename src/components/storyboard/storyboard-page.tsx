@@ -281,7 +281,9 @@ export function StoryboardPage({ initialId, print, initialU11 = false, initialSw
 
   if (sw && !print) {
     return <>
-      <StoryWeave sb={sb} data={data} known={known} aller={aller} onStart={lancer} filming={Boolean(file)} seed={ideeInitiale} ready={studio.ready && data.charge} />
+      <StoryWeave sb={sb} data={data} known={known} aller={aller} onStart={lancer} filming={Boolean(file)} seed={ideeInitiale} ready={studio.ready && data.charge}
+        // Stop waiting: no next shot, and this device stops following the take. The Comfy job is never cancelled.
+        onStopWaiting={() => { stopApres(); studio.cancelRun(); lance.current = null; setFile(null); }} />
       {dark && <div className="u-app sb-dark">{dark}</div>}
     </>;
   }

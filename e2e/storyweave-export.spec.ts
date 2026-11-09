@@ -5,6 +5,8 @@ import { writeFileSync } from "node:fs";
 // The real encoder, in this browser, with a generated picture and a generated tone.
 // No Comfy call. The bytes are inspected after the run.
 
+const EXPORT_FILE = `${process.env.SW_CAPTURES || "/opt/cursor/artifacts"}/storyweave-export.mp4`;
+
 test("StoryWeave export writes a picture, a tone and a caption", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one browser");
   test.setTimeout(120_000);
@@ -85,7 +87,7 @@ test("StoryWeave export writes a picture, a tone and a caption", async ({ page }
   expect(bytes.audio).toBeGreaterThanOrEqual(2);
   expect(bytes.captions).toBeGreaterThan(0);
   const file = Buffer.from(bytes.base64, "base64");
-  writeFileSync("/opt/cursor/artifacts/storyweave-export.mp4", file);
+  writeFileSync(EXPORT_FILE, file);
   const mediabunny = await import("mediabunny");
   const input = new mediabunny.Input({ source: new mediabunny.BufferSource(file), formats: mediabunny.ALL_FORMATS });
   try {
@@ -106,20 +108,20 @@ test("StoryWeave export writes a picture, a tone and a caption", async ({ page }
   } finally {
     input.dispose();
   }
-  const probed = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,start_time,width,height", "-of", "json", "/opt/cursor/artifacts/storyweave-export.mp4"], { encoding: "utf8" });
+  const probed = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,start_time,width,height", "-of", "json", EXPORT_FILE], { encoding: "utf8" });
   const media = JSON.parse(probed) as { format: { duration: string }; streams: { codec_type: string; codec_name: string; start_time: string; width?: number; height?: number }[] };
   expect(Number(media.format.duration)).toBeGreaterThan(1.5);
   expect(Number(media.format.duration)).toBeLessThan(3);
   expect(media.streams.map(stream => stream.codec_type).sort()).toEqual(["audio", "video"]);
   for (const stream of media.streams) expect(Number(stream.start_time)).toBeLessThan(0.2);
-  const loud = spawnSync("ffmpeg", ["-hide_banner", "-i", "/opt/cursor/artifacts/storyweave-export.mp4", "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8" });
+  const loud = spawnSync("ffmpeg", ["-hide_banner", "-i", EXPORT_FILE, "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8" });
   const loudText = `${loud.stdout}\n${loud.stderr}`;
   const mean = /mean_volume:\s*(-?\d+(?:\.\d+)?) dB/.exec(loudText)?.[1];
   expect(Number(mean), loudText).toBeGreaterThan(-40);
   const picture = media.streams.find(stream => stream.codec_type === "video");
   const width = picture?.width ?? 0;
   const height = picture?.height ?? 0;
-  const frame = execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-ss", "0.4", "-i", "/opt/cursor/artifacts/storyweave-export.mp4", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"], { maxBuffer: 8_000_000 });
+  const frame = execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-ss", "0.4", "-i", EXPORT_FILE, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"], { maxBuffer: 8_000_000 });
   expect(frame.length).toBe(width * height * 3);
   let light = 0;
   for (let y = height - 70; y < height - 28; y += 1) {

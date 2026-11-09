@@ -22,7 +22,7 @@
   display: grid;
   grid-template-rows: var(--hdr) minmax(0, 1fr) auto;
   overflow: hidden;
-  background: radial-gradient(120% 60% at 50% -10%, #1c1b20 0%, var(--bg) 60%) fixed;
+  background: var(--bg);
   color: var(--fg);
   color-scheme: dark;
   font: 15px/1.65 var(--font-body), system-ui, sans-serif;
@@ -52,12 +52,12 @@
   color: var(--fg-2); font-size: 14px;
 }
 .sw-txt:hover { background: var(--lift); color: var(--fg); }
-.sw-primary {
-  min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--accent); color: var(--on-accent);
+.sw-app .sw-primary {
+  min-height: 48px; padding: 6px 20px; flex-wrap: wrap; text-align: center; line-height: 1.3; border-radius: 14px; background: var(--accent); color: var(--on-accent);
   font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
 }
-.sw-primary small { font: 500 12px var(--font-mono), ui-monospace, monospace; opacity: 0.8; }
-.sw-primary:disabled { opacity: 0.45; cursor: default; }
+.sw-app .sw-primary small { font: 500 12px var(--font-mono), ui-monospace, monospace; opacity: 0.8; }
+.sw-app .sw-primary:disabled { opacity: 0.45; cursor: default; }
 .sw-i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 .sw-top { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -141,11 +141,13 @@
 .sw-fold summary .sw-n { color: var(--fg-3); font-size: 13px; }
 .sw-fold summary .sw-chev { margin-left: auto; color: var(--fg-3); transition: transform 0.2s; }
 .sw-fold[open] summary .sw-chev { transform: rotate(90deg); }
-.sw-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 4px 0 22px; }
-.sw-person { text-align: left; min-height: 44px; min-width: 0; }
-.sw-person img, .sw-person .sw-ph { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; display: grid; place-items: center; background: #222; }
-.sw-person b { display: block; font-weight: 500; font-size: 14px; margin-top: 8px; }
-.sw-person small { display: block; color: var(--fg-3); font-size: 12px; line-height: 1.4; }
+/* Cast, places and props read as a list, as in Director: a small picture, the name, one line about it. */
+.sw-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 4px 0 22px; }
+.sw-person { display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; min-height: 60px; min-width: 0; padding: 4px 6px; margin: 0 -6px; border-radius: 10px; }
+.sw-person:hover { background: var(--lift); }
+.sw-person img, .sw-person .sw-ph { grid-row: 1 / span 2; width: 52px; height: 52px; object-fit: cover; border-radius: 10px; display: grid; place-items: center; background: #222; font-size: 13px; }
+.sw-person b { display: block; font-weight: 500; font-size: 14px; align-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-person small { display: block; color: var(--fg-3); font-size: 12px; line-height: 1.4; align-self: start; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sw-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; padding: 4px 0 22px; }
 .sw-shot { text-align: left; min-height: 44px; min-width: 0; }
 .sw-shot .sw-im { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; background: #222; }
@@ -187,7 +189,7 @@
 .sw-quiet { margin-top: 26px; font-size: 13.5px; color: var(--fg-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 
 .sw-hero { border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; position: relative; background: #222; }
-.sw-hero img, .sw-hero .sw-ph { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; }
+.sw-hero img, .sw-hero video, .sw-hero .sw-ph { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; }
 .sw-hero .sw-badge { position: absolute; left: 12px; bottom: 10px; font: 11px var(--font-mono), ui-monospace, monospace; color: rgba(255, 255, 255, 0.7); letter-spacing: 0.06em; }
 .sw-facts { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hair); }
 .sw-facts li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--hair); font-size: 14.5px; }
@@ -239,10 +241,10 @@
 .sw-hd::after { content: ""; width: 3px; height: 18px; border-radius: 1px; background: var(--accent); }
 .sw-hd.is-l { left: 0; justify-content: start; } .sw-hd.is-r { right: 0; justify-content: end; }
 .sw-clip.is-t span { position: absolute; inset: 0; display: block; line-height: 44px; padding: 0 8px; font-size: 11px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sw-ph {
+.sw-playhead {
   position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--fg); z-index: 3; pointer-events: none;
 }
-.sw-ph::before { content: ""; position: absolute; top: 0; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--fg); }
+.sw-playhead::before { content: ""; position: absolute; top: 0; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--fg); }
 .sw-tip {
   position: absolute; z-index: 4; top: -2px; font: 11px var(--font-mono), ui-monospace, monospace; color: var(--on-accent);
   background: var(--accent); padding: 2px 7px; border-radius: 6px; white-space: nowrap;
@@ -258,7 +260,6 @@
   .sw-panel::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--hair-2); }
   .sw-p-head { padding-top: 16px; }
   .sw-p-body { padding: 18px 18px 40px; }
-  .sw-people { gap: 12px; }
   .sw-show-wide { display: none; }
 }
 @media (min-width: 760px) {
@@ -300,3 +301,74 @@
 .sw-app[data-full="true"] .sw-stage { display: none; }
 .sw-app[data-quoting="true"] .sw-confirm .sw-primary { background: var(--lift-2); color: var(--fg); }
 .sw-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+
+/* Viewer: the current shot's take or frame, as the hero on a neutral canvas (full-screen mode). */
+.sw-app[data-full="true"] .sw-tl { grid-row: 2 / 4; display: flex; flex-direction: column; min-height: 0; }
+.sw-view { flex: 1 1 auto; min-height: 0; margin: 0; position: relative; display: grid; place-items: center; background: var(--bg-2); overflow: hidden; }
+.sw-view img, .sw-view video { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.sw-view figcaption { position: absolute; left: 16px; bottom: 12px; font-size: 12px; color: var(--fg-2); background: rgba(0, 0, 0, 0.45); padding: 4px 10px; border-radius: 8px; }
+.sw-ruler { cursor: pointer; }
+
+/* Waiting on a render or a tool. Stop waiting frees the screen; the Comfy job is never cancelled. */
+.sw-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--lift); font-size: 14px; }
+.sw-wait small { flex-basis: 100%; font-size: 12px; line-height: 1.4; }
+.sw-refs { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0 8px; }
+.sw-refs .sw-txt { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.sw-viewcount { font-size: 12px; }
+.sw-u .sw-confirm { margin-top: 0; padding: 16px 16px 14px; }
+.sw-u .sw-confirm h3 { font-size: 21px; }
+
+/* Anime: the same StoryWeave, same layout, copy and states. Only the material (paper, ink) and the
+   hanko accent change, matching the studio's Anime surface. */
+.sw-app[data-universe="anime"] {
+  --bg: #f4efe4;
+  --bg-2: #ebe3d3;
+  --lift: rgba(28, 24, 20, 0.045);
+  --lift-2: rgba(28, 24, 20, 0.08);
+  --hair: rgba(28, 24, 20, 0.12);
+  --hair-2: rgba(28, 24, 20, 0.2);
+  --fg: #1c1814;
+  --fg-2: #4a433a;
+  --fg-3: #6f665a;
+  --accent: #c43737;
+  --accent-soft: rgba(196, 55, 55, 0.12);
+  --on-accent: #fff8f3;
+  /* Studio tokens the shared controls (universe switch) read. */
+  --surface: #fbf7ee;
+  --surface-2: #efe6d4;
+  --line: rgba(28, 24, 20, 0.22);
+  --line-strong: #1c1814;
+  color-scheme: light;
+}
+.sw-app[data-universe="anime"] .sw-menu { background: #fbf7ee; box-shadow: 0 16px 40px rgba(28, 24, 20, 0.18); }
+.sw-app[data-universe="anime"] .sw-tl { background: rgba(251, 247, 238, 0.85); }
+.sw-app[data-universe="anime"] .sw-confirm { background: linear-gradient(180deg, rgba(196, 55, 55, 0.06), rgba(28, 24, 20, 0.02)); }
+.sw-app[data-universe="anime"] .sw-hero, .sw-app[data-universe="anime"] .sw-view { background: #e4d9c2; }
+.sw-app[data-universe="anime"] .sw-clip.is-frame .sw-frame { color: rgba(28, 24, 20, 0.75); }
+/* Over a still (filmstrip), the label stays light and lifted in both universes. */
+.sw-app[data-universe] .sw-clip.is-frame:has(img) .sw-frame { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.sw-app[data-universe="anime"] .sw-chip { background: rgba(28, 24, 20, 0.06); border-color: rgba(28, 24, 20, 0.18); }
+.sw-app[data-universe="anime"] .sw-chip:hover { background: rgba(28, 24, 20, 0.1); }
+.sw-app[data-universe="anime"] .sw-person img, .sw-app[data-universe="anime"] .sw-person .sw-ph,
+.sw-app[data-universe="anime"] .sw-shot .sw-im { background: #e4d9c2; }
+.sw-app[data-universe="anime"] .sw-st.is-frame { border-color: rgba(28, 24, 20, 0.6); }
+.sw-app[data-universe="anime"] .sw-panel { background: #f6f0e3; }
+.sw-app[data-universe="anime"] .sw-alert { background: #fbf7ee; }
+.sw-u .sw-confirm .sw-go .sw-primary { flex: 1 1 100%; }
+
+/* A phone on its side (844×390): the panel sits beside the chat, as on a laptop, and the four tracks
+   scroll inside a shorter timeline so the conversation keeps room above it. */
+@media (max-height: 520px) and (min-width: 760px) {
+  .sw-stage { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+  .sw-panel {
+    position: relative; left: auto; right: auto; bottom: auto; max-height: none; height: auto; z-index: auto;
+    border-radius: 0; box-shadow: none; transform: none; transition: none; background: var(--bg-2);
+    border-left: 1px solid var(--hair);
+  }
+  .sw-lanes { max-height: 104px; overflow-y: auto; }
+  .sw-why { display: none; }
+}
+
+/* A phone held upright: the panel button keeps its icon (and its name for screen readers) so the bar fits. */
+@media (max-width: 480px) { .sw-top .sw-open-name { display: none; } .sw-top [data-sw-open-panel] { min-width: 44px; justify-content: center; } }

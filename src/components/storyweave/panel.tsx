@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
 import { formatClock } from "@/lib/montage/edit";
@@ -16,7 +16,7 @@ import type { SwVersion } from "@/lib/storyweave/versions";
 import { zipStore } from "@/lib/storyweave/zip";
 import { useStudio } from "../app/studio-session";
 import { Icon, ICON } from "./icons";
-import { SoundDesk, type ToolRequest } from "./sound-desk";
+import { priceText, ShotTools, SoundDesk, type ToolRequest } from "./sound-desk";
 import type { Storyboards } from "../storyboard/use-storyboards";
 
 export type SwView = "overview" | "script" | "audio" | "shot" | "element";
@@ -26,12 +26,7 @@ function words(text: string): string {
   return text.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
 }
 
-function costText(t: (key: string, values?: Record<string, string>) => string, cost: ShownCost) {
-  if (cost.kind === "before-launch") return t("storyweave.beforeLaunch");
-  if (cost.kind === "ceiling") return t("storyweave.ceilingLine", { n: formatCredits(cost.credits) });
-  if (cost.kind === "estimated") return t("storyweave.estimatedLine", { n: formatCredits(cost.credits), high: formatCredits(cost.ceiling) });
-  return t("storyweave.billedLine", { n: formatCredits(cost.credits), high: formatCredits(cost.ceiling) });
-}
+const costText = priceText;
 
 async function saveZip(name: string, files: { name: string; url: string }[]): Promise<{ ok: true } | { ok: false; missing: string[] }> {
   if (!files.length) return { ok: false, missing: [name] };
@@ -57,7 +52,7 @@ async function saveZip(name: string, files: { name: string; url: string }[]): Pr
 }
 
 export function Panel({
-  sb, data, edit, view, shotId, element, versions, savedLabel, pictureOf, filesFor, missingPicture, locked, filming,
+  sb, data, edit, view, shotId, element, versions, savedLabel, pictureOf, filesFor, shotPicture, shotVideo, missingPicture, locked, filming,
   filmNote, filmArmed, toolBusy, onView, onShot, onElement, onClose, onLayout, onPublish, onRestore, onExport, onLock, onEngine, onFilm, onFinish, onKeep, onRewrite, onLine, onRunTool,
 }: {
   sb: Storyboard | null;
@@ -70,6 +65,9 @@ export function Panel({
   savedLabel: string;
   pictureOf: (ref: RefPlan) => string;
   filesFor: (kind: SwElement["kind"], name: string) => { name: string; url: string }[];
+  /** A shot's still and video, with a tool's result for it first. */
+  shotPicture: (plan: PlanSB) => string;
+  shotVideo: (plan: PlanSB) => string;
   missingPicture: (plan: PlanSB) => boolean;
   locked: (shotId: string) => boolean;
   filming: boolean;
@@ -98,6 +96,9 @@ export function Panel({
   const href = (path: string | null | undefined) => !path ? "" : path.startsWith("blob:") || path.startsWith("http") ? path : (media[path] ?? "");
   const [menu, setMenu] = useState<null | "version" | "export" | "engine">(null);
   const [emptyZip, setEmptyZip] = useState("");
+  const body = useRef<HTMLDivElement>(null);
+  // A new view opens at its top: the shot's picture first, not where the last list was scrolled.
+  useEffect(() => { body.current?.scrollTo({ top: 0 }); }, [view, shotId, element?.name]);
   const plans = sb ? tousLesPlans(sb) : [];
   const rows = sb ? shotRows(sb, edit) : [];
   const scenes = sb ? scenesOf(sb, edit) : [];
@@ -108,7 +109,11 @@ export function Panel({
   const filmed = plans.filter(plan => data.priseDuPlan(plan)).length;
   const total = rows.reduce((sum, row) => sum + row.duration, 0);
   const latest = versions.at(-1);
-  const people = unique(plans.flatMap(plan => plan.refs.filter(ref => ref.role === "qui")));
+  // Speakers count as cast even before a card or picture is bound to their name.
+  const people = unique(plans.flatMap(plan => [
+    ...plan.refs.filter(ref => ref.role === "qui"),
+    ...(plan.dialogue.qui?.trim() ? [{ role: "qui" as const, nom: plan.dialogue.qui.trim(), id: null }] : []),
+  ]));
   const places = unique(plans.flatMap(plan => plan.refs.filter(ref => ref.role === "ou")));
   const props = unique(plans.flatMap(plan => plan.refs.filter(ref => ref.role === "objet")));
   const shot = plans.find(plan => plan.id === shotId) ?? null;
@@ -118,6 +123,14 @@ export function Panel({
     const saved = await saveZip(name, files);
     setEmptyZip(saved.ok ? "" : t("storyweave.zipMissing", { names: saved.missing.join(", ") }));
   };
+
+  const allFiles = () => [
+    ...people.flatMap(ref => filesFor("cast", ref.nom)),
+    ...places.flatMap(ref => filesFor("place", ref.nom)),
+    ...props.flatMap(ref => filesFor("prop", ref.nom)),
+    ...plans.flatMap(plan => shotFiles(plan, data, href)),
+    ...Object.entries(edit.sources).flatMap(([id, path]) => [path, ...(edit.bundles[id] ?? [])].map((item, index) => ({ name: `${id.replace(/[:]/g, "-")}-${index + 1}`, url: href(item) }))),
+  ].filter(file => file.url);
 
   const cueFiles = (id: string, label: string) => {
     const paths = [edit.sources[id], ...(edit.bundles[id] ?? [])].filter((path): path is string => Boolean(path));
@@ -143,12 +156,13 @@ export function Panel({
         <button type="button" className="sw-txt" aria-label={t("storyweave.export")} data-sw-export="" onClick={() => setMenu(current => current === "export" ? null : "export")}><Icon d={ICON.export} />{t("storyweave.export")}<Icon d={ICON.down} size={14} /></button>
         {menu === "export" && <span className="sw-menu" role="menu">
           <button type="button" data-sw-export-go="" onClick={() => { setMenu(null); onExport(); }}>{t("storyweave.exportVideo")}</button>
+          <button type="button" data-sw-export-zip="" onClick={() => { setMenu(null); void download(sb?.titre || "storyweave", allFiles()); }}>{t("storyweave.exportZip")}</button>
         </span>}
       </span>
       <button type="button" className="sw-ib sw-show-narrow" aria-label={t("storyweave.backChat")} onClick={onClose}><Icon d={ICON.chat} /></button>
       <button type="button" className="sw-ib" aria-label={t("storyweave.layout")} onClick={onLayout}><Icon d={ICON.panel} /></button>
     </div>
-    <div className="sw-p-body">
+    <div className="sw-p-body" ref={body}>
       {view === "overview" && <>
         <h1>{sb?.titre || t("storyweave.untitled")}</h1>
         <div className="sw-stats">{t("storyweave.stats", { shots: String(plans.length), time: formatClock(total), filmed: String(filmed) })}</div>
@@ -161,10 +175,10 @@ export function Panel({
         </section>
         <section className="sw-blk" style={{ marginTop: 14 }}>
           <Group title={t("storyweave.cast")} count={people.length} open onDownload={() => void download("cast", people.flatMap(ref => filesFor("cast", ref.nom)))}>
-            <div className="sw-people">{people.map(ref => <button key={ref.nom} type="button" className="sw-person" onClick={() => onElement({ kind: "cast", name: ref.nom, files: filesFor("cast", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{words(ref.description ?? "")}</small></button>)}</div>
+            <div className="sw-people">{people.map(ref => <button key={ref.nom} type="button" className="sw-person" data-sw-person={ref.nom} onClick={() => onElement({ kind: "cast", name: ref.nom, files: filesFor("cast", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{pictureOf(ref) ? words(ref.description ?? "") : t("storyweave.uncast")}</small></button>)}</div>
           </Group>
           <Group title={t("storyweave.places")} count={places.length} onDownload={() => void download("places", places.flatMap(ref => filesFor("place", ref.nom)))}>
-            <div className="sw-people">{places.map(ref => <button key={ref.nom} type="button" className="sw-person" onClick={() => onElement({ kind: "place", name: ref.nom, files: filesFor("place", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{words(ref.description ?? "")}</small></button>)}</div>
+            <div className="sw-people">{places.map(ref => <button key={ref.nom} type="button" className="sw-person" data-sw-place={ref.nom} onClick={() => onElement({ kind: "place", name: ref.nom, files: filesFor("place", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{pictureOf(ref) ? words(ref.description ?? "") : t("storyweave.uncast")}</small></button>)}</div>
           </Group>
           <Group title={t("storyweave.props")} count={props.length} onDownload={() => void download("props", props.flatMap(ref => filesFor("prop", ref.nom)))}>
             <div className="sw-people">{props.map(ref => <button key={ref.nom} type="button" className="sw-person" onClick={() => onElement({ kind: "prop", name: ref.nom, files: filesFor("prop", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{words(ref.description ?? "")}</small></button>)}</div>
@@ -172,7 +186,7 @@ export function Panel({
           <Group title={t("storyweave.shots")} count={plans.length} open onDownload={() => void download("shots", plans.flatMap(plan => shotFiles(plan, data, href)))}>
             <div className="sw-legend"><span><i />{t("storyweave.filmed")}</span><span><i className="is-fr" />{t("storyweave.still")}</span></div>
             <div className="sw-shots">{rows.map(row => {
-              const src = pictureOf(row.plan.refs.find(ref => ref.role === "ou") ?? row.plan.refs[0] ?? { role: "ou", nom: "", id: null });
+              const src = shotPicture(row.plan);
               const done = Boolean(data.priseDuPlan(row.plan));
               return <button key={row.plan.id} type="button" className="sw-shot" data-sw-shot={row.index + 1} onClick={() => onShot(row.plan.id)}>
                 <span className="sw-im">{src ? <img src={src} alt="" /> : <span className="sw-ph" />}<span className={`sw-st${done ? "" : " is-frame"}`} />{locked(row.plan.id) && <span className="sw-lk"><Icon d={ICON.lock} size={15} /></span>}</span>
@@ -220,7 +234,7 @@ export function Panel({
         <div className="sw-quiet">{t("storyweave.waiting", { n: String(cues.filter(cue => !cue.recorded && (cue.group === "narration" || cue.group === "dialogue")).length) })}</div>
         <SoundDesk cues={cues} busy={toolBusy} onRun={onRunTool} />
       </>}
-      {view === "shot" && shot && scene && <ShotSheet plan={shot} scene={scene} data={data} locked={locked(shot.id)} missing={missingPicture(shot)} filming={filming} filmNote={filmNote} filmArmed={filmArmed} picture={pictureOf(shot.refs.find(ref => ref.role === "ou") ?? shot.refs[0] ?? { role: "ou", nom: "", id: null })}
+      {view === "shot" && shot && scene && <ShotSheet plan={shot} scene={scene} data={data} locked={locked(shot.id)} missing={missingPicture(shot)} filming={filming} filmNote={filmNote} filmArmed={filmArmed} picture={shotPicture(shot)} video={shotVideo(shot)} toolBusy={toolBusy} onRunTool={onRunTool}
         engineOpen={menu === "engine"} onEngineOpen={() => setMenu(current => current === "engine" ? null : "engine")} onEngine={rendu => { setMenu(null); onEngine(shot.id, rendu); }}
         onBack={() => onView("overview")} onLock={on => onLock(shot.id, on)} onFilm={() => onFilm(shot.id)} onFinish={() => onFinish(shot.id)} onDownload={() => void download(shot.titre || "shot", shotFiles(shot, data, href))} />}
       {view === "element" && element && <>
@@ -273,7 +287,7 @@ function playUrl(url: string) {
   void audio.play().catch(() => undefined);
 }
 
-function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, filmArmed, picture, engineOpen, onEngineOpen, onEngine, onBack, onLock, onFilm, onFinish, onDownload }: {
+function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, filmArmed, picture, video, toolBusy, onRunTool, engineOpen, onEngineOpen, onEngine, onBack, onLock, onFilm, onFinish, onDownload }: {
   plan: PlanSB;
   scene: ReturnType<typeof scenesOf>[number];
   data: Storyboards;
@@ -283,6 +297,9 @@ function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, film
   filmNote: string;
   filmArmed: boolean;
   picture: string;
+  video: string;
+  toolBusy: boolean;
+  onRunTool: (request: ToolRequest) => void;
   engineOpen: boolean;
   onEngineOpen: () => void;
   onEngine: (rendu: "fidele" | "rapide") => void;
@@ -294,6 +311,7 @@ function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, film
 }) {
   const { t } = useI18n();
   const [askFinish, setAskFinish] = useState(false);
+  const [again, setAgain] = useState(false);
   const take = data.priseDuPlan(plan);
   const devis = devisPlan(plan, data.ctxDevis);
   const price = filmLabel(data.quotePrise(reglagesDuPlan(plan)));
@@ -303,17 +321,20 @@ function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, film
   const filmed = Boolean(take);
   return <>
     <div className="sw-back"><button type="button" className="sw-txt" onClick={onBack}><Icon d={ICON.back} />{t("storyweave.shots")}</button></div>
-    <div className="sw-hero">{picture ? <img src={picture} alt="" /> : <span className="sw-ph" />}{!filmed && <span className="sw-badge">{t("storyweave.stillBadge")}</span>}</div>
+    <div className="sw-hero">{video ? <video src={video} poster={picture || undefined} controls playsInline preload="metadata" /> : picture ? <img src={picture} alt="" /> : <span className="sw-ph" />}{!filmed && !video && <span className="sw-badge">{t("storyweave.stillBadge")}</span>}</div>
     <h2 style={{ marginTop: 18 }}>{plan.titre || t("storyweave.untitled")}</h2>
     <div className="sw-stats">{t("storyweave.shotMeta", { n: String(scene.index), range: `${formatClock(scene.start)}–${formatClock(scene.end)}`, seconds: String(scene.end - scene.start), framing: [scene.cadrage ? t(`storyboard.sheet.cadrage.${scene.cadrage}`) : "", scene.camera ? t(`storyboard.sheet.cam.${scene.camera}`) : ""].filter(Boolean).join(", ") })}</div>
-    {!filmed && <div className="sw-confirm" role="group" aria-label={t("storyweave.filmTitle", { n: String(scene.index) })}>
+    {filmed && !again && <button type="button" className="sw-txt" data-sw-again="" aria-describedby="sw-again-why" disabled={filming} onClick={() => setAgain(true)}>{t("storyweave.anotherTake")}</button>}
+    {filmed && !again && <p id="sw-again-why" className="sw-fine">{filming ? t("storyweave.waitingRender") : t("storyweave.anotherTakeNote")}</p>}
+    {(!filmed || again) && <div className="sw-confirm" role="group" aria-label={t("storyweave.filmTitle", { n: String(scene.index) })}>
       <h3>{t("storyweave.filmTitle", { n: String(scene.index) })}</h3>
       <p className="sw-q">{t("storyweave.filmMeta", { engine, seconds: String(plan.duree), ratio: plan.format === "portrait" ? "9:16" : "16:9" })}</p>
       <div className="sw-go">
         <button type="button" className="sw-primary" data-sw-film="" aria-describedby="sw-film-why" disabled={missing || devis.total === null || filming} onClick={onFilm}>{filmArmed ? t("storyweave.filmConfirm", { high: formatCredits(price.kind === "ceiling" ? price.credits : price.kind === "before-launch" ? 0 : price.ceiling) }) : t("storyweave.filmGo", { n: String(scene.index) })} <small>{costText(t, price)}</small></button>
-        <button type="button" className="sw-txt" onClick={onBack}>{t("storyweave.notNow")}</button>
+        <button type="button" className="sw-txt" onClick={() => { if (again) setAgain(false); else onBack(); }}>{t("storyweave.notNow")}</button>
       </div>
-      <p id="sw-film-why" className="sw-fine" data-sw-ref-missing={missing ? "" : undefined}>{filmNote || (missing ? t("storyboard.cinema.errors.REFERENCE_MISSING") : devis.total === null ? t("storyweave.beforeLaunch") : t("storyweave.filmFine"))}</p>
+      {again && <p className="sw-fine">{t("storyweave.anotherTakeNote")}</p>}
+      <p id="sw-film-why" className="sw-fine" data-sw-ref-missing={missing ? "" : undefined}>{filmNote || (filming ? t("storyweave.waitingRender") : missing ? t("storyboard.cinema.errors.REFERENCE_MISSING") : devis.total === null ? t("storyweave.beforeLaunch") : t("storyweave.filmFine"))}</p>
     </div>}
     <ul className="sw-facts">
       <li><span className="sw-k">{t("storyweave.engine")}</span><span className="sw-v">{engine}</span><button type="button" className="sw-txt" aria-expanded={engineOpen} onClick={onEngineOpen}>{t("storyweave.change")}</button></li>
@@ -331,6 +352,7 @@ function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, film
         <button type="button" className="sw-txt" onClick={() => setAskFinish(false)}>{t("storyweave.notNow")}</button>
       </div>
     </div>}
+    <ShotTools shotId={plan.id} prompt={plan.dialogue.texte || plan.action} picture={Boolean(picture)} take={Boolean(video)} busy={toolBusy} onRun={onRunTool} />
     <button type="button" className="sw-txt" onClick={onDownload}>{t("storyweave.download", { name: plan.titre || t("storyweave.shots") })}</button>
   </>;
 }

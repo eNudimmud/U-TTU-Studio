@@ -7,10 +7,10 @@
 export const OUTILS_HORS_CATALOGUE = 2;
 
 /** Every tool, partner models included (build with NEXT_PUBLIC_OPEN_WEIGHTS_MODE=off). */
-export const NOMBRE_OUTILS_TOUS = 44;
+export const NOMBRE_OUTILS_TOUS = 46;
 
 /** Open-weights mode (default build): partner-node tools are hidden. */
-export const NOMBRE_OUTILS_OPEN_WEIGHTS = 33;
+export const NOMBRE_OUTILS_OPEN_WEIGHTS = 35;
 
 /** Total shown by the studio rail and the home page: open-weight tools only. */
 export const NOMBRE_OUTILS = NOMBRE_OUTILS_OPEN_WEIGHTS;

@@ -392,6 +392,8 @@ export interface OutilRun {
   onSubmitted?(receipt: { jobId: string; assetId: string; project: string }): void;
   video?: File;
   audio?: File;
+  /** Changer de voix: the voice the recording takes on. */
+  audio2?: File;
   prompt: string;
   confirmed: boolean;
   aspect?: "horizontal" | "vertical";
@@ -1473,7 +1475,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (outil.paire && !input.images[1]?.type.startsWith("image/")) return { ok: false, message: t("videoGeste.needFiles") };
     if (outil.entrees.includes("video") && !input.video?.type.startsWith("video/")) return { ok: false, message: t("videoGeste.needFiles") };
     if (outil.entrees.includes("audio") && !input.audio?.type.startsWith("audio/")) return { ok: false, message: t("videoGeste.needFiles") };
-    if (outil.consentement && input.audio && !input.consent) return { ok: false, message: t("outils.needConsent") };
+    if (outil.entrees.includes("audio2") && !input.audio2?.type.startsWith("audio/")) return { ok: false, message: t("videoGeste.needFiles") };
+    if (outil.consentement && (input.audio || input.audio2) && !input.consent) return { ok: false, message: t("outils.needConsent") };
     if (!client) return { ok: false, message: t("create.needLink") };
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
@@ -1506,7 +1509,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       for (const [index, file] of input.images.entries()) images.push(await send(file, `image-${index + 1}`));
       const video = input.video ? await send(input.video, "video") : undefined;
       const audio = input.audio ? await send(input.audio, "son") : undefined;
-      const built = creation ? bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : outilGraph(outil, { files: { images, video, audio }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
+      const audio2 = input.audio2 && outil.entrees.includes("audio2") ? await send(input.audio2, "voix") : undefined;
+      const built = creation ? bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : outilGraph(outil, { files: { images, video, audio, audio2 }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
       const animeGraph = input.animeFinish && video ? grapheFinition({ video, prefix: "video/uttu-anime-finish" }) : null;
       if (animeGraph && Object.values(animeGraph).some(node => /KSampler|SamplerCustom|EmptyLatent|WanImageToVideo/.test(node.class_type))) return { ok: false, message: t("finaliser.noQuote") };
       const graph = animeGraph ?? built;

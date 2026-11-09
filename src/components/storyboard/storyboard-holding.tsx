@@ -33,12 +33,25 @@ function Title({ title, gold }: { title: string; gold: string }) {
   return <>{title.slice(0, at)}<em>{gold}</em>{title.slice(at + gold.length)}</>;
 }
 
-/** Dark, quiet door while the storyboard is closed. No board, no prompt, no migration. */
+/** Quiet door while the storyboard is closed: Uttu's portrait as the hero on a neutral canvas. No board, no prompt, no migration. */
 export function StoryboardHolding({ copy, gate }: { copy: HoldCopy; gate: "closed" | "sw" }) {
   const portrait = assetPath("/images/uttu-portrait.webp");
   const portraitLarge = assetPath("/images/uttu-portrait-960.webp");
   return <main id="contenu" className="sw-hold" data-storyboard-holding="" data-storyboard-gate={gate} tabIndex={-1}>
     <div className="sw-hold-grid">
+      <figure className="sw-hold-portrait">
+        {/* Official portrait already in the repo. Never generated, never renamed. */}
+        <img
+          src={portrait}
+          srcSet={`${portrait} 600w, ${portraitLarge} 960w`}
+          sizes="(max-height: 520px) and (orientation: landscape) 140px, (max-width: 760px) 150px, 300px"
+          width={600}
+          height={900}
+          alt={copy.alt}
+          data-uttu-portrait=""
+          decoding="async"
+        />
+      </figure>
       <div className="sw-hold-copy">
         <p className="eyebrow sw-hold-eyebrow">{copy.eyebrow}</p>
         <h1><Title title={copy.title} gold={copy.gold} /></h1>
@@ -49,19 +62,6 @@ export function StoryboardHolding({ copy, gate }: { copy: HoldCopy; gate: "close
           <a className="sw-hold-home" href={assetPath("/")} data-storyboard-home="">{copy.home}</a>
         </div>
       </div>
-      <figure className="sw-hold-portrait">
-        {/* Official portrait already in the repo. Never generated, never renamed. */}
-        <img
-          src={portrait}
-          srcSet={`${portrait} 600w, ${portraitLarge} 960w`}
-          sizes="(max-height: 520px) and (orientation: landscape) 120px, (max-width: 760px) 220px, 260px"
-          width={600}
-          height={900}
-          alt={copy.alt}
-          data-uttu-portrait=""
-          decoding="async"
-        />
-      </figure>
     </div>
   </main>;
 }

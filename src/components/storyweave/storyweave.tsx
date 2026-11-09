@@ -1,7 +1,8 @@
 "use client";
 
 // StoryWeave shell. It renders the U1.1 board, the cinema journal and the montage export.
-// It does not cancel a Comfy job. ?storyboard=sw is the only address that mounts it.
+// It does not cancel a Comfy job: "Stop waiting" only frees this screen. Plain requests that need a
+// studio tool reach the whole shared catalogue (studioToolBindings) and run through studio.runOutil.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
@@ -10,6 +11,7 @@ import { shotRevisionOf, storyboardRevisionOf } from "@/lib/cinema/context";
 import { cinemaMetaPath, parseMeta } from "@/lib/cinema/journal";
 import type { EditableShotField, Operation, Scope } from "@/lib/cinema/types";
 import { exportMp4 } from "@/lib/montage/encode";
+import { formatClock } from "@/lib/montage/edit";
 import { majPlan, tousLesPlans, trouverPlan, type PlanSB, type RefPlan, type Storyboard } from "@/lib/storyboard/storyboard";
 import { reglagesDuPlan } from "@/lib/storyboard/devis";
 import type { ContexteEcriture } from "@/lib/storyboard/ecrire";
@@ -19,11 +21,16 @@ import {
   acceptResync, addText, audioDrift, boardInOrder, buildTimeline, editPath, emptySwEdit, freezeAudio, hideClip, locksPath, readSwEdit,
   quotableDuration, shotRows, splitShot, swEditJson, trimShot, type SwClip, type SwEdit,
 } from "@/lib/storyweave/timeline";
+import { studioToolBindings, type ToolHave } from "@/lib/storyweave/studio-tools";
+import { toolForRequest } from "@/lib/storyweave/tool-intent";
+import { isSoundSource, placeToolOutput, shotOverride } from "@/lib/storyweave/tool-output";
+import { audioSeconds } from "@/lib/suite/media";
+import { filtreOutils } from "@/lib/studio-prefs";
 import { archiveOperation, finishOperation, lockFields, parseLocks, patchOperation, reorderOperation } from "@/lib/storyweave/journal";
 import { chatJson, chatPath, parseChat, publishVersion, readChat, parseVersions, versionsJson, versionsPath, type SwChatLine, type SwVersion } from "@/lib/storyweave/versions";
 import { useStudio } from "../app/studio-session";
-import { UniverseSwitch, UniverseSync } from "../app/universe";
-import type { ToolRequest } from "./sound-desk";
+import { UniverseSwitch, UniverseSync, useUniverse } from "../app/universe";
+import { confirmText, toolReason, type ToolRequest } from "./sound-desk";
 import { useRefPicture } from "../storyboard/storyboard-ui";
 import type { Storyboards } from "../storyboard/use-storyboards";
 import { Conversation, type ChatItem } from "./conversation";
@@ -45,7 +52,7 @@ let messageId = 0;
 const mid = () => `m${messageId += 1}`;
 
 export function StoryWeave({
-  sb, data, known, aller, onStart,   filming, seed = "", ready = false,
+  sb, data, known, aller, onStart, filming, seed = "", ready = false, onStopWaiting,
 }: {
   sb: Storyboard | null;
   data: Storyboards;
@@ -55,10 +62,13 @@ export function StoryWeave({
   filming: boolean;
   seed?: string;
   ready?: boolean;
+  /** Stop following the take in flight. The Comfy job keeps running and is billed. */
+  onStopWaiting?: () => void;
 }) {
   const { t } = useI18n();
   const { locale, setLocale } = useLocaleSwitch();
   const studio = useStudio();
+  const universe = useUniverse().active;
   const picture = useRefPicture();
   const [view, setView] = useState<SwView>("overview");
   const [panel, setPanel] = useState(false);
@@ -75,6 +85,9 @@ export function StoryWeave({
   const [filmArmed, setFilmArmed] = useState<string | null>(null);
   const [toolBusy, setToolBusy] = useState(false);
   const [banner, setBanner] = useState("");
+  const [toolWait, setToolWait] = useState<{ token: number; name: string } | null>(null);
+  const toolToken = useRef(0);
+  const playhead = useRef(0);
   const undos = useRef(new Map<string, { operationId: string | null; edit: SwEdit }>());
   const dismissed = useRef("");
   const held = useRef({ edit: false, chat: false, versions: false });
@@ -304,15 +317,15 @@ export function StoryWeave({
     const rows = shotRows(sb, edit);
     const video: Record<string, { url: string; seconds: number; kind: "image" | "video" }> = {};
     for (const row of rows) {
-      const hit = data.priseDuPlan(row.plan);
-      const videoUrl = href(hit?.take?.video);
-      const imageUrl = videoUrl ? "" : href(hit?.take?.poster) || picture(row.plan.refs.find(ref => ref.role === "ou") ?? row.plan.refs[0] ?? { role: "ou", nom: "", id: null });
+      const videoUrl = shotTake(row.plan);
+      const imageUrl = videoUrl ? "" : shotFrame(row.plan);
       if (videoUrl) video[row.plan.id] = { url: videoUrl, seconds: row.duration, kind: "video" };
       else if (imageUrl) video[row.plan.id] = { url: imageUrl, seconds: row.duration, kind: "image" };
     }
     const clips = buildTimeline(sb, edit, filmed);
     const audio: Record<string, { url: string; seconds: number; kind: "audio" }> = {};
     for (const [id, path] of Object.entries(edit.sources)) {
+      if (!isSoundSource(id)) continue;
       const url = href(path);
       const clip = clips.find(item => item.id === id);
       if (url) audio[id] = { url, seconds: clip?.duration ?? 1, kind: "audio" };
@@ -410,16 +423,30 @@ export function StoryWeave({
     setFilmNote(t("storyweave.filmReview"));
   };
 
+  const planById = (id: string | null | undefined) => sb && id ? tousLesPlans(sb).find(item => item.id === id) ?? null : null;
+  const refPicture = (plan: PlanSB) => picture(plan.refs.find(ref => ref.role === "ou") ?? plan.refs[0] ?? { role: "ou", nom: "", id: null });
+  /** A shot's video: a tool's take for it, else the filmed take. */
+  const shotTake = (plan: PlanSB) => href(shotOverride(edit, plan.id).take) || href(data.priseDuPlan(plan)?.take?.video);
+  /** A shot's still: a tool's picture for it, else the take poster, else its place reference. */
+  const shotFrame = (plan: PlanSB) => href(shotOverride(edit, plan.id).frame) || href(data.priseDuPlan(plan)?.take?.poster) || refPicture(plan);
+
+  const toolName = (id: string) => t(`outils.t.${id}.title`);
+
   const onRunTool = async (request: ToolRequest) => {
     if (toolBusy || request.binding.state !== "pret") return;
+    const token = toolToken.current += 1;
+    const name = toolName(request.binding.id);
     setToolBusy(true);
+    setToolWait({ token, name });
     try {
-      const plan = sb && shotId ? tousLesPlans(sb).find(item => item.id === shotId) ?? null : null;
-      const hit = plan ? data.priseDuPlan(plan) : null;
-      const imageUrl = plan ? picture(plan.refs.find(ref => ref.role === "ou") ?? plan.refs[0] ?? { role: "ou", nom: "", id: null }) : "";
-      const videoUrl = href(hit?.take?.video);
+      const plan = planById(request.shotId ?? shotId);
+      const imageUrl = plan ? shotFrame(plan) : "";
+      const videoUrl = plan ? shotTake(plan) : "";
       const images: File[] = [];
-      if (request.binding.needs.image && imageUrl) images.push(await fileFrom(imageUrl, "picture.png"));
+      if (request.binding.needs.image) {
+        if (request.image) images.push(request.image);
+        else if (imageUrl) images.push(await fileFrom(imageUrl, "picture.png"));
+      }
       if (request.binding.needs.image2 && images.length === 1 && imageUrl) images.push(await fileFrom(imageUrl, "picture-2.png"));
       const video = request.binding.needs.video && videoUrl ? await fileFrom(videoUrl, "clip.mp4") : undefined;
       const outcome = await studio.runOutil({
@@ -427,28 +454,83 @@ export function StoryWeave({
         images,
         video,
         audio: request.audio,
+        audio2: request.audio2,
         prompt: request.prompt || plan?.dialogue.texte || plan?.action || "",
         confirmed: true,
         consent: request.consent,
         seconds: plan?.duree,
         onStage: () => undefined,
       });
+      // The visitor stopped waiting: the file is in Tasks and the project assets, not placed here.
+      if (toolToken.current !== token) return;
       if (!outcome.ok) { say({ id: mid(), kind: "log", text: outcome.message || t("storyweave.toolFail", { message: "" }) }); return; }
-      if (request.cueId) {
-        const current = editRef.current;
-        const extras = (outcome.extras ?? []).map(item => item.path);
-        persistEdit({
-          ...current,
-          sources: { ...current.sources, [request.cueId]: outcome.path },
-          bundles: extras.length ? { ...current.bundles, [request.cueId]: extras } : current.bundles,
-        });
-      }
-      say({ id: mid(), kind: "log", text: t("storyweave.toolSaved", { name: request.binding.id }) });
+      const output = request.binding.output;
+      const seconds = output === "audio" ? await audioSeconds(outcome.url) ?? plan?.duree ?? 4 : plan?.duree ?? 4;
+      const at = request.cueId ? 0 : playhead.current;
+      const track = request.binding.audioRole === "music" || request.binding.audioRole === "effect" ? "music" : "voice";
+      const { edit: next, placed } = placeToolOutput(editRef.current, {
+        output, path: outcome.path, extras: (outcome.extras ?? []).map(item => item.path), cueId: request.cueId, shotId: plan?.id ?? null,
+        track, at, seconds, label: request.prompt.slice(0, 60) || name, soundId: `sound:${Date.now().toString(36)}`,
+      });
+      const index = plan && sb ? tousLesPlans(sb).findIndex(item => item.id === plan.id) + 1 : 0;
+      if (placed.where !== "assets") persistEdit(next);
+      const text = placed.where === "cue" ? t("storyweave.toolSaved", { name })
+        : placed.where === "sound" ? t("storyweave.toolPlacedSound", { name, track: t(`storyweave.track.${placed.track}`), time: formatClock(at) })
+          : placed.where === "take" ? t("storyweave.toolPlacedTake", { name, n: String(index) })
+            : placed.where === "frame" ? t("storyweave.toolPlacedFrame", { name, n: String(index) })
+              : t("storyweave.toolPlacedAssets", { name });
+      say({ id: mid(), kind: "log", text });
     } catch (error) {
-      say({ id: mid(), kind: "log", text: t("storyweave.toolFail", { message: error instanceof Error ? error.message : "" }) });
+      if (toolToken.current === token) say({ id: mid(), kind: "log", text: t("storyweave.toolFail", { message: error instanceof Error ? error.message : "" }) });
     } finally {
-      setToolBusy(false);
+      if (toolToken.current === token) { setToolBusy(false); setToolWait(null); }
     }
+  };
+
+  const stopWaitingTool = () => {
+    toolToken.current += 1;
+    setToolBusy(false);
+    setToolWait(null);
+    say({ id: mid(), kind: "log", text: t("storyweave.stoppedWaiting") });
+  };
+
+  /** A plain request that names a studio tool becomes a card to confirm. Story text goes to the board. */
+  const proposeTool = (text: string, files: File[]): boolean => {
+    if (!sb) return false;
+    const plan = planById(shotId);
+    const take = plan ? shotTake(plan) : "";
+    const frame = plan ? shotFrame(plan) : "";
+    const bindings = studioToolBindings(filtreOutils(studio.prefs));
+    const intent = toolForRequest(text, bindings, Boolean(take));
+    const binding = intent ? bindings.find(item => item.id === intent.toolId) : null;
+    if (!intent || !binding) return false;
+    const image = files.find(file => file.type.startsWith("image/"));
+    const sounds = files.filter(file => file.type.startsWith("audio/"));
+    const index = plan ? tousLesPlans(sb).findIndex(item => item.id === plan.id) + 1 : 0;
+    const have: ToolHave = {
+      text: true, image: Boolean(image || frame), image2: Boolean(image || frame), video: Boolean(take),
+      audio: sounds.length > 0, audio2: sounds.length > 1, consent: true,
+    };
+    const uses = [t("storyweave.toolUsesWords")];
+    if (binding.needs.image) uses.push(image ? t("storyweave.toolUsesFile", { name: image.name }) : frame ? t("storyweave.toolUsesPicture", { n: String(index) }) : "");
+    if (binding.needs.video && take) uses.push(t("storyweave.toolUsesTake", { n: String(index) }));
+    if (binding.needs.audio && sounds[0]) uses.push(sounds[0].name);
+    if (binding.needs.audio2 && sounds[1]) uses.push(sounds[1].name);
+    const reason = toolReason(t, binding, have);
+    const id = mid();
+    say({
+      id, kind: "tool", toolId: binding.id, title: toolName(binding.id),
+      uses: t("storyweave.toolUses", { list: uses.filter(Boolean).join(", ") }),
+      reason: reason.blocked && binding.state === "pret" ? `${reason.text} ${t("storyweave.toolPick")}` : reason.text,
+      blocked: reason.blocked,
+      consent: binding.needs.consent ? t("storyweave.toolMissing", { need: t("storyweave.toolNeedConsent") }) : null,
+      run: t("storyweave.toolRun", { name: toolName(binding.id) }),
+      confirm: confirmText(t, binding),
+      onRun: consent => void onRunTool({ cueId: null, shotId: plan?.id ?? null, binding, prompt: text, image, audio: sounds[0], audio2: sounds[1], consent }),
+      onBoard: () => void turn.send(text),
+      onLater: () => undefined,
+    });
+    return true;
   };
 
   const latest = versions.at(-1);
@@ -457,7 +539,7 @@ export function StoryWeave({
   const online = studio.connected && !!studio.studio.project;
   const libraryCount = known.cast.length + known.decor.length;
 
-  return <div className="sw-app" data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-focus={focus ? "panel" : "split"} data-quoting={turn.line ? "true" : "false"}>
+  return <div className="sw-app" data-universe={universe} data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-focus={focus ? "panel" : "split"} data-quoting={turn.line ? "true" : "false"}>
     <header className="sw-top">
       <div className="sw-brand"><b>U<i>*</i>TTU</b><span>{sb?.titre || t("storyweave.untitled")}</span></div>
       <UniverseSync />
@@ -467,7 +549,7 @@ export function StoryWeave({
         <button type="button" className="sw-txt" aria-label={t("storyweave.lang")} aria-expanded={lang} onClick={() => setLang(open => !open)}>{locale.toUpperCase()}</button>
         {lang && <span className="sw-menu" role="menu">{LOCALES.map(code => <button key={code} type="button" role="menuitemradio" aria-checked={locale === code} onClick={() => { setLocale(code); setLang(false); }}>{code.toUpperCase()}</button>)}</span>}
       </span>
-      <button type="button" className="sw-txt sw-show-narrow" data-sw-open-panel="" onClick={() => { setPanel(true); setView("overview"); }}><Icon d={ICON.panel} />{t("storyweave.panel")}</button>
+      <button type="button" className="sw-txt sw-show-narrow" data-sw-open-panel="" aria-label={t("storyweave.panel")} onClick={() => { setPanel(true); setView("overview"); }}><Icon d={ICON.panel} /><span className="sw-open-name">{t("storyweave.panel")}</span></button>
       <a className="sw-ib sw-show-wide" href={assetPath("/studio")} aria-label={t("storyboard.studio")}><Icon d={ICON.back} /></a>
     </header>
     <div className="sw-stage">
@@ -476,6 +558,10 @@ export function StoryWeave({
         quote={turn.line} proposals={turn.proposals} seed={seed}
         onAcceptName={turn.acceptName} onConfirm={() => void turn.confirm()} onDismiss={turn.dismiss} onStop={turn.stop}
         onOpen={openView}
+        toolBusy={toolBusy}
+        waiting={toolWait ? { text: t("storyweave.toolRunning", { name: toolWait.name }), onStop: stopWaitingTool }
+          : filming && onStopWaiting ? { text: t("storyweave.waitingRender"), onStop: () => { onStopWaiting(); say({ id: mid(), kind: "log", text: t("storyweave.stoppedWaiting") }); } }
+            : null}
         onSend={(text, files) => {
           void (async () => {
             const refs: string[] = [];
@@ -493,13 +579,14 @@ export function StoryWeave({
             }
             if (refs.length) say({ id: mid(), kind: "log", text: t("storyweave.attached", { name: refs.map(path => path.split("/").pop()).join(", ") }) });
             say({ id: mid(), kind: "you", text, refs });
+            if (proposeTool(text, files)) return;
             void turn.send(text);
           })();
         }}
       />
       <Panel
         sb={sb} data={data} edit={edit} view={view} shotId={shotId} element={element} versions={versions} savedLabel={savedLabel}
-        pictureOf={(ref: RefPlan) => picture(ref)} filesFor={filesFor}
+        pictureOf={(ref: RefPlan) => picture(ref)} filesFor={filesFor} shotPicture={shotFrame} shotVideo={shotTake}
         missingPicture={plan => plan.refs.some(ref => (ref.role === "qui" || ref.role === "ou") && !picture(ref))}
         locked={id => (locks[id]?.length ?? 0) > 0} filming={filming}
         filmNote={filmNote} filmArmed={filmArmed === shotId} toolBusy={toolBusy}
@@ -521,9 +608,15 @@ export function StoryWeave({
       if (!sb) return "";
       if (clip.track === "voice" || clip.track === "music" || clip.id.startsWith("sound:")) return href(edit.sources[clip.id]);
       if (clip.track !== "video" || !clip.shotId) return "";
-      const plan = tousLesPlans(sb).find(item => item.id === clip.shotId);
-      const hit = plan ? data.priseDuPlan(plan) : null;
-      return href(hit?.take?.video || hit?.take?.poster);
-    }} onOpenShot={openShot} onTrim={onTrim} onReorder={onReorder} onSplit={onSplit} onDelete={onDelete} onAddText={at => persistEdit(addText(edit, at, sb?.titre || t("storyweave.text"), `t${Date.now().toString(36)}`))} />
+      const plan = planById(clip.shotId);
+      return plan ? shotTake(plan) || shotFrame(plan) : "";
+    }} frameOf={id => {
+      const plan = planById(id);
+      if (!plan) return null;
+      const take = shotTake(plan);
+      if (take) return { kind: "video", url: take };
+      const frame = shotFrame(plan);
+      return frame ? { kind: "image", url: frame } : null;
+    }} thumbOf={id => { const plan = planById(id); return plan ? shotFrame(plan) : ""; }} playheadRef={playhead} onOpenShot={openShot} onTrim={onTrim} onReorder={onReorder} onSplit={onSplit} onDelete={onDelete} onAddText={at => persistEdit(addText(edit, at, sb?.titre || t("storyweave.text"), `t${Date.now().toString(36)}`))} />
   </div>;
 }

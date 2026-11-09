@@ -2170,7 +2170,8 @@
       "sujet": "a portrait",
       "lumiere": "a picture to take the light from",
       "personnage": "a character",
-      "lieu": "a place"
+      "lieu": "a place",
+      "audio2": "the voice to take on"
     },
     "prompt": "Prompt",
     "refs": "References",
@@ -2538,7 +2539,8 @@
       "vid-h3-refs": "Built on MiniMax H3",
       "vid-fasth3": "FastH3, built on MiniMax H3",
       "vid-multi": "Built on MiniMax H3",
-      "vid-prolonger": "Built on MiniMax H3"
+      "vid-prolonger": "Built on MiniMax H3",
+      "vid-h3-audio": "Built on MiniMax H3"
     },
     "modelGone": "This model is not available on your Comfy account today. Nothing was sent: the card is back on its default model.",
     "confirmTitle": "Run this render?",
@@ -2555,7 +2557,9 @@
       "sujet": "Portrait",
       "lumiere": "Light to copy",
       "personnage": "Character",
-      "lieu": "Place"
+      "lieu": "Place",
+      "performance": "Recording to re-say",
+      "voix": "Voice to take on"
     },
     "costWait": "reading duration…",
     "camera": {

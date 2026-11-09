@@ -9,11 +9,12 @@ import { STORYBOARD_COOKIE, storyboardActif } from "@/lib/storyboard/drapeau";
 import { loadStoryboardCatalog } from "@/lib/storyboard/catalogue";
 import { storyboardU11Actif } from "@/lib/storyboard/u11";
 import { requestLocale } from "@/lib/i18n/server";
-import { STORYBOARD_CLOSED, storyboardHeld } from "../closed";
+import { storyboardHeld, storyboardMount } from "../closed";
 
 // /storyboard, /storyboard/<id>, /storyboard/<id>/print.
 // Until StoryWeave ships, STORYBOARD_CLOSED in ../closed.ts shows a holding page.
-// Flip that one constant to false to restore the board. `?storyboard=sw` is the only bypass.
+// Flip that one constant to false to open StoryWeave on /storyboard (storyboardMount). The old board
+// then answers only ?storyboard=legacy. `?storyboard=sw` is StoryWeave in both states.
 // `?storyboard=0` (or its cookie) still answers 404. Nothing here deletes or migrates a board.
 
 const STORYBOARD_DESCRIPTION = "Tell the story. Uttu writes a storyboard you can watch. Nothing is filmed until you approve.";
@@ -55,13 +56,14 @@ function storyweaveMeta(): Metadata {
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const asked = askedStoryboard(await searchParams);
-  if (asked === "sw") return storyweaveMeta();
-  return storyboardHeld(asked) ? holdingMeta() : OPEN_META;
+  const mount = storyboardMount(asked);
+  if (mount === "storyweave") return storyweaveMeta();
+  return mount === "holding" ? holdingMeta() : OPEN_META;
 }
 
 export async function generateViewport({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Viewport> {
   const asked = askedStoryboard(await searchParams);
-  if (asked === "sw" || storyboardHeld(asked)) return { colorScheme: "dark", themeColor: "#0f0f11" };
+  if (storyboardMount(asked) !== "legacy" || storyboardHeld(asked)) return { colorScheme: "dark", themeColor: "#0f0f11" };
   const u11 = storyboardU11Actif(asked ? `?storyboard=${encodeURIComponent(asked)}` : "", null);
   return u11 ? { colorScheme: "dark", themeColor: "#0f0f11" } : { colorScheme: "light", themeColor: "#f7f4ee" };
 }
@@ -77,9 +79,12 @@ export default async function StoryboardPage({ params, searchParams }: {
   if (id.length > 2 || (mode !== null && mode !== "print") || (board !== null && !/^[a-z0-9-]{1,80}$/.test(board))) notFound();
   const locale = await requestLocale();
   const messages = await loadStoryboardCatalog(locale);
-  // The only open door. A previous `?storyboard=0` cookie does not close it.
+  const mount = storyboardMount(asked);
+  // `?storyboard=sw` is always StoryWeave. A previous `?storyboard=0` cookie does not close it.
   if (asked === "sw") return <StoryWeaveSlot copy={holdCopy(messages)} id={board} print={mode === "print"} />;
   if (!storyboardActif(query, jar.get(STORYBOARD_COOKIE)?.value)) notFound();
-  if (storyboardHeld(asked)) return <HoldingShell><StoryboardHolding copy={holdCopy(messages)} gate="closed" /></HoldingShell>;
+  if (mount === "holding") return <HoldingShell><StoryboardHolding copy={holdCopy(messages)} gate="closed" /></HoldingShell>;
+  // Gate open: /storyboard is StoryWeave. The old board only on ?storyboard=legacy.
+  if (mount === "storyweave") return <StoryWeaveSlot copy={holdCopy(messages)} id={board} print={mode === "print"} />;
   return <StoryboardApp id={board} print={mode === "print"} u11={storyboardU11Actif(query, null)} initial={{ locale, messages }} />;
 }
