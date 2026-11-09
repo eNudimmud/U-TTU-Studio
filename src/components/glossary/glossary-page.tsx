@@ -118,7 +118,7 @@ export function GlossaryPage({ initial, category = "framing", from = null }: { i
     {framing && <div className="g-grid" data-framing-grid="">
       {shots.slice(0, limit).map(card => <article key={card.id} className="g-card fr-hover" data-glossary-entry={card.id} data-framing-card={card.id}>
         <div className="g-shot">
-          <FramingShot card={card} toggle={card.image.kind === "pair"} />
+          <FramingShot card={card} />
           <button type="button" className="g-copy" data-glossary-copy={card.id} onClick={() => void copyShot(card)}>{t("shell.glossaryCopy")}</button>
         </div>
         <div className="g-body">

@@ -90,7 +90,14 @@ function illustrationTexts(): string[] {
   ].filter((t): t is string => typeof t === "string" && t.trim().length > 30);
   assert.ok(out.length > 100, "illustration sources found");
   // A 40-character slice from the middle is enough to catch a copy or a rewrap.
-  return out.map(t => t.length <= 40 ? t : t.slice(Math.floor(t.length / 2) - 20, Math.floor(t.length / 2) + 20));
+  const slices = out.map(t => t.length <= 40 ? t : t.slice(Math.floor(t.length / 2) - 20, Math.floor(t.length / 2) + 20));
+  // The video prompts share camera wording with the copy prompts on purpose, so for them the slice
+  // starts at a word of the reference scene: that is the part that must never reach the browser.
+  const clips = JSON.parse(read("docs/framing/motion-manifest.json")) as { clips: { attempts: { prompt: string }[] }[] };
+  for (const prompt of clips.clips.flatMap(c => c.attempts.map(a => a.prompt))) {
+    for (const m of prompt.matchAll(/\b(woman|man|cart|arch|lake|boots|workbenches|windows)\b/g)) slices.push(prompt.slice(Math.max(0, m.index - 12), m.index + 28));
+  }
+  return slices;
 }
 
 function walk(dir: string, pick: (path: string) => boolean): string[] {

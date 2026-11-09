@@ -9,38 +9,68 @@ import "./framing.css";
 /** English first (the default), then the other studio languages. */
 const TERM_ORDER = ["en", "fr", "de", "es"] as const;
 
-/** The picture of a framing card: one still, a start → end pair, or a text panel. */
-export function FramingShot({ card, toggle = false }: { card: FramingCard; toggle?: boolean }) {
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A camera move as a short muted loop: it plays only while on screen, never under reduced motion unless asked. */
+function FramingClip({ card, image }: { card: FramingCard; image: Extract<FramingCard["image"], { kind: "clip" }> }) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const [end, setEnd] = useState(false);
-  if (card.image.kind === "text") {
-    return <div className="fr-shot fr-shot-text" data-framing-shot="text">
-      <span className="fr-text-term">{card.terms[locale]}</span>
-      <span className="fr-text-note">{t("framing.textOnly")}</span>
-    </div>;
-  }
-  if (card.image.kind === "single") {
-    return <div className="fr-shot" data-framing-shot="single">
-      <img src={assetPath(card.image.src)} alt="" width={800} height={450} loading="lazy" decoding="async" />
-    </div>;
-  }
-  return <div className="fr-shot fr-shot-pair" data-framing-shot="pair" data-end={end ? "" : undefined}>
-    <img className="fr-start" src={assetPath(card.image.start)} alt="" width={800} height={450} loading="lazy" decoding="async" />
-    <img className="fr-end" src={assetPath(card.image.end)} alt="" width={800} height={450} loading="lazy" decoding="async" />
-    <span className="fr-pair-steps" aria-hidden="true">
-      <span className="fr-step-start">{t("framing.start")}</span>
-      <span>→</span>
-      <span className="fr-step-end">{t("framing.end")}</span>
-    </span>
-    <span className="fr-pair-note">{t("framing.pairNote")}</span>
-    {toggle && <button
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  // null: follow the screen (autoplay in view); true / false: the viewer chose.
+  const [choice, setChoice] = useState<boolean | null>(null);
+  useEffect(() => {
+    const video = ref.current!;
+    const run = (on: boolean) => {
+      if (on) void video.play().catch(() => setPlaying(false));
+      else video.pause();
+    };
+    if (choice === false) { run(false); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      run(entry.isIntersecting && (choice === true || !reducedMotion()));
+    }, { threshold: 0.5 });
+    observer.observe(video);
+    return () => { observer.disconnect(); video.pause(); };
+  }, [choice]);
+  return <div className="fr-shot fr-shot-clip" data-framing-shot="clip" data-playing={playing ? "" : undefined}>
+    <video
+      ref={ref}
+      poster={assetPath(image.poster)}
+      width={768}
+      height={432}
+      muted
+      loop
+      playsInline
+      preload="none"
+      disablePictureInPicture
+      onPlay={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+      aria-hidden="true"
+      tabIndex={-1}
+    >
+      <source src={assetPath(image.webm)} type="video/webm" />
+      <source src={assetPath(image.mp4)} type="video/mp4" />
+    </video>
+    <span className="fr-clip-tag" aria-hidden="true">{t("framing.clipTag")}</span>
+    <button
       type="button"
-      className="fr-pair-toggle"
-      data-framing-toggle=""
-      aria-pressed={end}
-      onClick={() => setEnd(value => !value)}
-    >{t(end ? "framing.showStart" : "framing.showEnd")}</button>}
+      className="fr-clip-toggle"
+      data-framing-play=""
+      aria-label={t(playing ? "framing.pause" : "framing.play", { term: card.terms[locale].split(" · ")[0] })}
+      onClick={() => setChoice(!playing)}
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        {playing ? <path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /> : <path d="M8 5v14l11-7z" fill="currentColor" />}
+      </svg>
+    </button>
+  </div>;
+}
+
+/** The picture of a framing card: one still, or a short loop for a move. */
+export function FramingShot({ card }: { card: FramingCard }) {
+  if (card.image.kind === "clip") return <FramingClip card={card} image={card.image} />;
+  return <div className="fr-shot" data-framing-shot="single">
+    <img src={assetPath(card.image.src)} alt="" width={800} height={450} loading="lazy" decoding="async" />
   </div>;
 }
 
@@ -96,7 +126,7 @@ export function FramingDetail({ card, close, children }: { card: FramingCard; cl
       <button type="button" className="fr-close" aria-label={t("framing.close")} onClick={close}>×</button>
     </div>
     <p className="fr-def">{t(`framing.def.${card.id}`)}</p>
-    <FramingShot card={card} toggle />
+    <FramingShot card={card} />
     <section className="fr-terms" aria-label={t("framing.terms")}>
       <h3>{t("framing.terms")}</h3>
       <dl data-framing-terms="">

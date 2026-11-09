@@ -1,5 +1,5 @@
 // Framing · shots captures, in both skins at the four checked sizes:
-// the /glossary framing tab and a card detail, and the prompt library opened over the studio from the
+// the /glossary framing tab, the moving examples (frozen at 2 s) and a card detail, and the prompt library opened over the studio from the
 // top-bar link (same state in both skins: the bar holds one sentence, then a pan card goes to the bar).
 // Usage: node scripts/captures-framing.mjs [baseUrl] [all|studio|glossary]
 import { chromium } from "@playwright/test";
@@ -20,7 +20,7 @@ function audit() {
   const inScope = node => !top || top.contains(node) || node.closest("dialog[open]");
   const doc = document.scrollingElement;
   if (doc.scrollWidth > window.innerWidth + 1) issues.push(`page scrolls sideways (${doc.scrollWidth} > ${window.innerWidth})`);
-  for (const node of document.querySelectorAll("h2, h3, .g-family, .g-blurb, .fr-pair-note, .fr-pair-steps, .fr-terms dd, .fr-variant-picks button, .fr-actions button, .g-universe button, .fr-shelf button, .fr-text-term, .ps-style-card h3")) {
+  for (const node of document.querySelectorAll("h2, h3, .g-family, .g-blurb, .fr-clip-tag, .fr-terms dd, .fr-variant-picks button, .fr-actions button, .g-universe button, .fr-shelf button, .ps-style-card h3")) {
     const box = node.getBoundingClientRect();
     if (!box.width || !inScope(node)) continue;
     if (node.scrollWidth > node.clientWidth + 2 && getComputedStyle(node).overflow !== "hidden") issues.push(`text overflows: ${node.className || node.tagName} "${node.textContent.trim().slice(0, 40)}"`);
@@ -38,8 +38,17 @@ function audit() {
   return issues;
 }
 
+// Moving examples are frozen at the same instant before each capture, so both skins show the same state.
+async function freezeClips(page) {
+  await page.evaluate(() => Promise.all([...document.querySelectorAll("video")].filter(v => v.getBoundingClientRect().top < innerHeight).map(v => new Promise(resolve => {
+    const seek = () => { v.pause(); v.currentTime = 2; v.addEventListener("seeked", resolve, { once: true }); setTimeout(resolve, 4000); };
+    if (v.readyState >= 1) seek(); else { v.preload = "auto"; v.addEventListener("loadedmetadata", seek, { once: true }); v.load(); setTimeout(resolve, 6000); }
+  }))));
+}
+
 async function shot(page, name) {
   await page.waitForTimeout(400);
+  await freezeClips(page);
   await page.evaluate(() => Promise.all([...document.images].filter(img => img.getBoundingClientRect().top < innerHeight * 2).map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; }))));
   await page.screenshot({ path: `${out}/${name}.jpg`, type: "jpeg", quality: 80 });
   const issues = await page.evaluate(audit);
@@ -55,8 +64,11 @@ for (const skin of ["cinema", "anime"]) for (const [width, height] of sizes) {
   await page.locator("[data-glossary-live]").waitFor({ state: "attached" });
   await shot(page, `glossary-framing-${tag}`);
   await page.locator("[data-glossary-search]").fill("dolly");
-  await shot(page, `glossary-search-pair-${tag}`);
+  await shot(page, `glossary-search-motion-${tag}`);
   await page.locator("[data-glossary-search]").fill("");
+  await page.locator("[data-glossary-family]").selectOption("movement");
+  await page.waitForTimeout(1200);
+  await shot(page, `glossary-movement-${tag}`);
   await page.locator("[data-framing-open=tracking]").scrollIntoViewIfNeeded().catch(() => {});
   await page.locator("[data-glossary-family]").selectOption("movement");
   await page.locator("[data-framing-open=tracking]").click();

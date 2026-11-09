@@ -11,12 +11,10 @@ test("the glossary opens on Framing · shots; search by alias in any language; d
 
   await page.locator("[data-glossary-search]").fill("Reißschwenk");
   await expect(page.locator("[data-framing-card]")).toHaveCount(1);
-  await expect(page.locator("[data-framing-card=pan] [data-framing-shot=pair]")).toBeVisible();
-  const toggle = page.locator("[data-framing-card=pan] [data-framing-toggle]");
+  await expect(page.locator("[data-framing-card=pan] [data-framing-shot=clip]")).toBeVisible();
+  const toggle = page.locator("[data-framing-card=pan] [data-framing-play]");
   const box = await toggle.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
   await page.locator("[data-glossary-search]").fill("plano máster");
   await expect(page.locator("[data-framing-card=wide-shot]")).toBeVisible();

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import {
   FRAMING_CARDS,
   FRAMING_FAMILIES,
@@ -36,7 +36,8 @@ test("every term, alias, variant, family and definition is filled in all four la
   }
   const keys = (code: (typeof LOCALES)[number]) => Object.keys(catalogs[code].framing).sort();
   for (const code of LOCALES) assert.deepEqual(keys(code), keys("en"), code);
-  for (const code of LOCALES) assert.match(String(catalogs[code].framing.pairNote), /\S/);
+  for (const code of LOCALES) for (const key of ["clipTag", "play", "pause"]) assert.match(String(catalogs[code].framing[key]), /\S/, `${code} ${key}`);
+  for (const code of LOCALES) for (const key of ["play", "pause"]) assert.match(String(catalogs[code].framing[key]), /\{term\}/, `${code} ${key}`);
 });
 
 test("every image exists, and no image is orphaned", () => {
@@ -46,10 +47,28 @@ test("every image exists, and no image is orphaned", () => {
       assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), src);
       used.add(src.split("/").pop()!);
     }
-    if (card.image.kind === "text") assert.ok(["handheld", "long-take"].includes(card.id), card.id);
   }
   assert.deepEqual(readdirSync(new URL("../public/promptotheque/framing/", import.meta.url)).sort(), [...used].sort());
-  for (const card of FRAMING_CARDS.filter(card => card.family === "movement" && card.image.kind !== "text")) assert.equal(card.image.kind, "pair", card.id);
+});
+
+test("every card has an example; a camera move or a focus pull is a short muted loop, a framing a still", () => {
+  const moving = FRAMING_CARDS.filter(card => card.image.kind === "clip").map(card => card.id).sort();
+  assert.deepEqual(moving, [...FRAMING_CARDS.filter(card => card.family === "movement").map(card => card.id), "rack-focus"].sort());
+  assert.equal(moving.length, 10);
+  for (const card of FRAMING_CARDS) {
+    if (card.image.kind !== "clip") continue;
+    const { mp4, webm, poster } = card.image;
+    assert.ok(mp4.endsWith(`/${card.id}.mp4`) && webm.endsWith(`/${card.id}.webm`) && poster.endsWith(`/${card.id}-poster.webp`), card.id);
+    for (const src of [mp4, webm]) {
+      const size = statSync(new URL(`../public${src}`, import.meta.url)).size;
+      assert.ok(size > 20_000 && size < 1_100_000, `${src} ${size} bytes`);
+    }
+  }
+  const part = read("src/components/framing/framing-parts.tsx");
+  for (const attr of ["muted", "loop", "playsInline", 'preload="none"', "poster=", "IntersectionObserver", "prefers-reduced-motion", 'type="video/webm"', 'type="video/mp4"']) assert.ok(part.includes(attr), attr);
+  const manifest = JSON.parse(read("docs/framing/motion-manifest.json")) as { clips: { card: string; attempts: { verdict: string }[] }[] };
+  assert.deepEqual(manifest.clips.map(clip => clip.card).sort(), moving);
+  for (const clip of manifest.clips) assert.equal(clip.attempts.filter(a => a.verdict === "kept").length, 1, clip.card);
 });
 
 test("copy prompts describe only the camera, never the reference scene", () => {
