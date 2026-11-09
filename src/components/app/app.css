@@ -2519,3 +2519,5 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 @media (max-height: 500px) and (orientation: landscape) {
   .u-app:is([data-studio="lora"], [data-studio="scene"]) .u-desk .u-create-bar { bottom: var(--u-safe); }
 }
+/* Shoot keeps its action budget for the plan and its example. The reference library lives on the home and other steps, not in the shooting screen. */
+.u-app[data-studio="prise"] .u-library-link { display: none; }
