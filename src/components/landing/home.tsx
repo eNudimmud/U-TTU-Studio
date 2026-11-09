@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
-import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { assetPath, contactEmail, sourceRepo } from "@/lib/site";
 import { landingCopy } from "@/lib/landing/page-copy";
 import { LegacyStudioHash } from "./legacy-hash";
@@ -67,7 +66,7 @@ export function HomeLanding() {
           <ol className="ln-steps">
             {copy.steps.map((step, index) => <li key={step.id}>
               <a href={assetPath(step.href)}>
-                <div className="ln-im">{step.image ? <img src={assetPath(step.image)} alt={step.alt} /> : <span className="ln-ph">{step.placeholder}</span>}</div>
+                <div className="ln-im"><img src={assetPath(step.image)} alt={step.alt} /></div>
                 <span className="ln-n">0{index + 1}</span>
                 <b>{step.name}</b>
                 <p>{step.body}</p>
@@ -77,47 +76,32 @@ export function HomeLanding() {
           </ol>
         </section>
 
-        <section id="anime" className="ln-split">
-          <div>
-            <img src={assetPath("/look/anime/hero-key.webp")} alt="" />
-            <div className="ln-strip">
-              <img src={assetPath("/look/anime/shot-1-wide.webp")} alt="" />
-              <img src={assetPath("/look/anime/shot-2-medium.webp")} alt="" />
-              <img src={assetPath("/look/anime/shot-3-closeup.webp")} alt="" />
-            </div>
-          </div>
-          <div>
-            <p className="eyebrow">{copy.animeLook}</p>
-            <h2>{copy.animeTitle}</h2>
-            <p className="ln-lead">{copy.animeBody}</p>
-            <ul>{copy.animePoints.map(point => <li key={point}>{point}</li>)}</ul>
-            <p className="ln-fine">{copy.animeCost}</p>
-            <div className="ln-ctas">
-              <a className="hv-btn hv-glass" href={assetPath("/anime")}>{copy.animeLook}</a>
-              <a className="ln-go" href={assetPath("/anime/bible")}>{copy.animeBible}</a>
-            </div>
+        <section id="looks">
+          <p className="eyebrow">{copy.looksEyebrow}</p>
+          <h2>{copy.looksTitle}</h2>
+          <p className="ln-lead">{copy.looksLead}</p>
+          <div className="ln-pair">
+            <article data-look="cinema">
+              <img src={assetPath(copy.cinemaImage)} alt={copy.cinemaAlt} />
+              <h3>{copy.cinemaName}</h3>
+              <p>{copy.cinemaBody}</p>
+              <a className="ln-go" href={assetPath(copy.cinemaHref)}>{copy.cinemaGo}</a>
+            </article>
+            <article data-look="anime">
+              <img src={assetPath(copy.animeImage)} alt={copy.animeAlt} />
+              <h3>{copy.animeName}</h3>
+              <p>{copy.animeBody}</p>
+              <a className="ln-go" href={assetPath(copy.animeHref)}>{copy.animeGo}</a>
+            </article>
           </div>
         </section>
 
-        <section id="h3" className="ln-split">
-          <div>
-            <img src={assetPath("/exemples/vignettes/vid-h3-refs@2x.webp")} alt="" />
-            <div className="ln-strip">
-              <img src={assetPath("/exemples/vignettes/vid-multi@2x.webp")} alt="" />
-              <img src={assetPath("/exemples/vignettes/vid-prolonger@2x.webp")} alt="" />
-            </div>
-          </div>
-          <div>
-            <p className="eyebrow">{copy.h3Badge}</p>
-            <h2>{copy.h3Title}</h2>
-            <p className="ln-lead">{copy.h3Body}</p>
-            <ul className="ln-feat">
-              {copy.h3.map(item => <li key={item.name} data-soon={item.soon ? "" : undefined} data-partner={item.partner ? "" : undefined}>
-                {item.href && !item.soon && !(item.partner && OPEN_WEIGHTS_MODE)
-                  ? <a href={assetPath(item.href)}><b>{item.name}</b><span>{item.body}</span><small>{item.cost}</small></a>
-                  : <div><b>{item.name} {item.soon && <span className="ln-soon">{copy.soonWord}</span>}</b><span>{item.body}{item.partner && OPEN_WEIGHTS_MODE ? ` ${copy.partnerSwapHidden}` : ""}</span><small>{item.cost}</small></div>}
-              </li>)}
-            </ul>
+        <section id="library">
+          <p className="eyebrow">{copy.libraryEyebrow}</p>
+          <h2>{copy.libraryTitle}</h2>
+          <p className="ln-lead">{copy.libraryBody}</p>
+          <div className="ln-ctas">
+            <a className="hv-btn hv-glass" href={assetPath("/glossary")} data-prompt-library="">{copy.libraryGo}</a>
           </div>
         </section>
 

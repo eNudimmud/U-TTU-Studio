@@ -7,7 +7,7 @@
   "skip": "Aller au contenu",
   "meta": {
     "title": "U*TTU Studio — Studio de cinéma IA open source sur ComfyUI",
-    "description": "Écris ce que tu veux tourner, image ou vidéo : {n} outils ComfyUI, références nommées, mise en scène 3D et montage. Open source (MIT), devis avant chaque crédit, rendus sur ton compte Comfy."
+    "description": "Le cinéma et l’anime partagent cinq étapes : Cast, Décor, Prise, Montage, Finaliser. {n} outils à poids ouverts sur ton compte Comfy, un devis avant chaque crédit."
   },
   "nav": {
     "character": "CAST",
@@ -43,9 +43,9 @@
   },
   "accueil": {
     "kicker": "Open source · MIT · sur ComfyUI",
-    "h1": "Ton <em>studio de cinéma</em> IA, open source, sur ComfyUI.",
-    "sub": "Écris ce que tu veux tourner, en image ou en vidéo, avec tes personnages et tes lieux. Puis repère, mets en scène en 3D, tourne et monte ton film.",
-    "sub2": "{n} outils ComfyUI sur ton propre compte Comfy, avec un devis avant chaque crédit.",
+    "h1": "Un <em>studio</em> pour le cinéma et l’anime.",
+    "sub": "Le cinéma et l’anime partagent Cast, Décor, Prise, Montage et Finaliser. Seuls les modèles changent, et la matière de l’anime.",
+    "sub2": "{n} outils à poids ouverts sur ton propre compte Comfy, avec un devis avant chaque crédit.",
     "caps": {
       "0": "Un personnage",
       "1": "Un gros plan",
@@ -68,7 +68,7 @@
     "g3": "Un vrai lieu, vu du ciel.",
     "g3Alt": "Village du Jura et son abbaye romane à l’aube, dans la brume",
     "fine": "Images d’inspiration, créées pour cette page.",
-    "flowTitle": "Réaliser un film, en 5 étapes",
+    "flowTitle": "Les mêmes cinq étapes",
     "flow": {
       "cast": {
         "name": "CAST",

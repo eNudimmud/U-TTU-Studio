@@ -7,7 +7,7 @@
   "skip": "Zum Inhalt",
   "meta": {
     "title": "U*TTU Studio — Open-Source-KI-Filmstudio auf ComfyUI",
-    "description": "Schreib, was du drehen willst, Bild oder Video: {n} ComfyUI-Werkzeuge, benannte Referenzen, 3D-Inszenierung und Schnitt. Open Source (MIT), eine Kalkulation vor jedem Credit, Renders auf deinem eigenen Comfy-Konto."
+    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge mit offenen Gewichten auf deinem Comfy-Konto, eine Kalkulation vor jedem Credit."
   },
   "nav": {
     "character": "Besetzung",
@@ -43,9 +43,9 @@
   },
   "accueil": {
     "kicker": "Open Source · MIT · auf ComfyUI",
-    "h1": "Dein KI-<em>Filmstudio</em>, Open Source, auf ComfyUI.",
-    "sub": "Schreib, was du drehen willst, als Bild oder Video, mit deinen Figuren und Orten. Dann erkunde, inszeniere in 3D, dreh und schneide deinen Film.",
-    "sub2": "{n} ComfyUI-Werkzeuge auf deinem eigenen Comfy-Konto, mit einer Kalkulation vor jedem Credit.",
+    "h1": "Dein <em>Studio</em> für Kino und Anime.",
+    "sub": "Kino und Anime teilen Besetzung, Kulisse, Take, Schnitt und Finalisieren. Nur die Modelle ändern sich, und die Materie von Anime.",
+    "sub2": "{n} Werkzeuge mit offenen Gewichten auf deinem eigenen Comfy-Konto, mit einer Kalkulation vor jedem Credit.",
     "caps": {
       "0": "Eine Figur",
       "1": "Eine Nahaufnahme",
@@ -68,7 +68,7 @@
     "g3": "Ein echter Ort, von oben gesehen.",
     "g3Alt": "Ein Juradorf mit seiner romanischen Abtei im Morgengrauen, im Nebel",
     "fine": "Inspirationsbilder, für diese Seite erstellt.",
-    "flowTitle": "Einen Film machen, in 5 Schritten",
+    "flowTitle": "Dieselben fünf Schritte",
     "flow": {
       "cast": {
         "name": "BESETZUNG",

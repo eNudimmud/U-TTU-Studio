@@ -25,6 +25,11 @@
 .ln-go { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
 .ln-ph { padding: 16px; color: var(--fg-3); font: 12px var(--font-mono); text-align: center; }
 .ln-split, .ln-duo, .ln-models { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.ln-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px; }
+.ln-pair article { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.ln-pair img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
+.ln-pair h3 { margin: 4px 0 0; }
+.ln-pair p { margin: 0; color: var(--fg-2); font-size: 15px; }
 .ln-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .ln-strip img, .ln-strip .ln-ph { aspect-ratio: 16/9; border-radius: 10px; }
 .ln-feat { list-style: none; padding: 0; margin: 18px 0 0; }
@@ -52,7 +57,7 @@
 .ln-licence { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fg-2); font-size: 14px; max-width: 80ch; }
 @media (max-width: 900px) {
   .ln-hide { display: none; }
-  .ln-steps, .ln-split, .ln-duo, .ln-models { grid-template-columns: 1fr; }
+  .ln-steps, .ln-split, .ln-duo, .ln-models, .ln-pair { grid-template-columns: 1fr; }
   .ln-hero { min-height: 100svh; }
 }
 /* Phone portrait: Uttu sits in a sharp 4:5 band above the title instead of a blown-up landscape cover. */
