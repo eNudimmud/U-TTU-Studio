@@ -92,7 +92,9 @@ test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est da
   await expect(glossary).toBeVisible();
   await expect(glossary.getByRole("searchbox")).toBeVisible();
   await expect(glossary.locator("[data-glossary-family]")).toBeVisible();
-  await expect(glossary.locator("[data-universe-pick=cinema]")).toHaveAttribute("aria-pressed", "true");
+  await expect(glossary.locator("[data-glossary-cat]").first()).toHaveAttribute("data-glossary-cat", "framing");
+  await expect(glossary.locator("[data-glossary-cat=framing]")).toHaveAttribute("aria-pressed", "true");
+  await expect(glossary).toHaveAttribute("data-universe", "cinema");
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
   await expect(page.locator("[data-barre-input]")).toHaveCount(0);
 });
@@ -113,11 +115,16 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser
   await expect(page.locator("[data-barre-send]")).toBeEnabled();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
   await expect(page.locator("[data-prompt-card]")).toHaveCount(0);
+  // A plain click opens the library over the studio; its « full page » link is the glossary.
   await page.locator("[data-promptotheque]").click();
+  await expect(page.locator("[data-library-sheet]")).toBeVisible();
+  await page.locator("[data-library-sheet-full]").click();
   await expect(page).toHaveURL(/\/glossary\?/);
   await expect(page).toHaveURL(/[?&]u=cinema(?:&|$)/);
   await expect(page).toHaveURL(/from=/);
   await expect(page.locator("[data-barre-input]")).toHaveCount(0);
+  await page.locator("[data-glossary-cat=cinema]").click();
+  await expect(page).toHaveURL(/[?&]cat=cinema(?:&|$)/);
   const copy = page.locator("[data-glossary-copy]").first();
   const box = await copy.boundingBox();
   expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
@@ -135,7 +142,9 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser
   await page.locator("[data-glossary-back]").click();
   await expect(page.locator("[data-barre-input]")).toHaveValue(before);
   await page.locator("[data-promptotheque]").click();
+  await page.locator("[data-library-sheet-full]").click();
   await expect(page.locator("[data-glossary-live]")).toBeAttached();
+  await page.locator("[data-glossary-cat=cinema]").click();
   await page.locator("[data-glossary-use=industrial-realism]").click();
   await expect(page.locator("[data-barre-input]")).toHaveValue(before);
   await expect(page.locator("[data-barre-style]")).toBeVisible();

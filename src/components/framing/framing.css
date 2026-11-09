@@ -1,0 +1,42 @@
+/* Framing · shots: the same parts in the glossary and the studio panel, in both skins.
+   Only the skin variables (surface, line, accent) differ between Cinema and Anime. */
+.fr-shot { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--surface-2); }
+.fr-shot img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.fr-shot video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.fr-clip-tag { position: absolute; left: 8px; bottom: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; line-height: 20px; pointer-events: none; }
+.fr-clip-toggle { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; cursor: pointer; }
+.fr-clip-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fr-arrow { flex: none; color: var(--accent); }
+
+.fr-dialog { box-sizing: border-box; width: min(760px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: 20px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); }
+.fr-dialog::backdrop { background: rgba(10, 10, 10, .6); backdrop-filter: blur(4px); }
+.fr-dialog-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.fr-dialog-head h2 { margin: 4px 0 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.1; overflow-wrap: anywhere; }
+.fr-eyebrow { margin: 0; color: var(--fg-2); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.fr-close { flex: none; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font-size: 22px; cursor: pointer; }
+.fr-def { margin: 10px 0 14px; color: var(--fg-2); }
+.fr-dialog .fr-shot { border-radius: 8px; }
+.fr-terms h3, .fr-variants h3 { margin: 16px 0 8px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
+.fr-terms dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; }
+.fr-terms dl > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.fr-terms dt { color: var(--fg-2); font-size: 11px; letter-spacing: .06em; }
+.fr-terms dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.fr-aliases { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fr-aliases li { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+.fr-aliases b { color: var(--fg-2); font-size: 11px; font-weight: 500; }
+.fr-variant-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-variant-picks button, .fr-actions button { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; font-size: 14px; cursor: pointer; }
+.fr-variant-picks button[aria-pressed="true"], .fr-actions button[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
+.fr-actions .fr-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent, #fff); }
+.fr-ready { display: grid; gap: 6px; margin: 16px 0 10px; color: var(--fg-2); font-size: 13px; }
+.fr-ready textarea { width: 100%; padding: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 13px; line-height: 1.45; resize: vertical; }
+.fr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-status { margin: 10px 0 0; color: var(--fg); font-size: 14px; }
+.fr-note { margin: 12px 0 0; color: var(--fg-2); font-size: 13px; }
+@media (max-width: 480px) { .fr-dialog { padding: 14px; } }
+@media (max-height: 500px) { .fr-dialog { max-height: calc(100dvh - 8px); padding: 12px 16px; } }
+.fr-shelf { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.fr-shelf button { min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--ps-line, var(--line)); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.fr-shelf button[aria-pressed="true"] { border-color: var(--ps-ink, var(--fg)); background: var(--ps-ink, var(--fg)); color: var(--ps-bg, var(--bg)); }
+.fr-dialog .fr-actions + .fr-actions { margin-top: 8px; }
+.fr-uses { padding-top: 8px; border-top: 1px solid var(--line); margin-top: 12px; }

@@ -131,10 +131,10 @@
       "suggestOther": "Proposer d’autres répliques",
       "framing": "Cadrage",
       "cadrage": {
-        "large": "Large",
-        "moyen": "Moyen",
-        "serre": "Serré",
-        "detail": "Détail"
+        "large": "Plan d'ensemble",
+        "moyen": "Plan rapproché taille",
+        "serre": "Gros plan",
+        "detail": "Plan de détail"
       },
       "camera": "Caméra",
       "cam": {
