@@ -27,11 +27,11 @@ For each clip, I looked at six frames from start to end (`captures/motion-strip-
 | pan | v1 ✗, v2 ✓ | v1: the arch stays centred while the near benches slide in. That is a truck, not a pan. v2: near and far objects slide out together and the window wall swings in, so the camera rotates in place. |
 | tilt | ✓ | From the face down to the boots. The horizon climbs out of the frame, so this is rotation, not a pedestal. |
 | push-in | ✓ | Wide to MCU. The near subject grows much faster than the far arch and the side benches leave the frame: real travel, not a zoom. |
-| tracking | ✓ | The subjects keep their size while the arch and windows slide past behind them. |
+| tracking | redone 9 Nov | JD's review: the man and the cart skated across the floor. 3 new Grok Imagine videos either had the man walking off or kept the pair in frame with slipping soles. It is now a deterministic sideways truck built from the base still and an Imagine clean plate: the subjects stand still, only the camera slides. Parallax comes from the hall's geometry. Soles and wheels stay locked to the planks (within 1 px over 120 px of travel). |
 | crane | ✓ | Rises from eye level to high above, tilting down; the floor opens up below. |
 | arc | ✓ | Orbits from three-quarter to profile; the background swings round while she stays centred. |
 | dolly-zoom | ✓ | Head and boots stay at the same height in every frame while the arch, lake and second subject grow. |
-| rack-focus | ✓ | The frame stays locked and the focus moves from the foreground wheel to the subject in about 3 s. |
+| rack-focus | redone 9 Nov | JD's review: not clear enough. It is now a deterministic focus pull built from an all-sharp Imagine still and its clean plate. The frame is locked; the wheel goes from tack sharp to very soft (24 px bokeh) while the subject goes from soft (13 px) to sharp, over 2.6 s. Disk blur on separate layers gives no ghosting. |
 | handheld | v1 ✗, v2 ✓ | v1 is almost static (about 0 px of shake). v2 has irregular jitter and small reframing, like an unstabilised shoulder camera. The shake is subtle. |
 | long-take | ✓ | One 8 s move with no cut, through the space and around the second subject. A loop cannot show length, so the card shows continuity. |
 

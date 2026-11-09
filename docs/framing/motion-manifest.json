@@ -72,9 +72,48 @@
           "duration_s": 5,
           "resolution": "480p",
           "prompt": "Lateral tracking shot. The camera travels sideways on a track, parallel to the two people, at constant distance; both people keep the same size in frame while the background (arch, windows, walls) slides past behind them with strong parallax. The people stand still. Smooth, steady, no cuts, no text.",
-          "verdict": "kept",
-          "note": "Both people keep their size while the arch slides out left and the window wall passes behind them.",
+          "verdict": "replaced",
+          "note": "Both people keep their size while the arch slides out left and the window wall passes behind them. Replaced on JD's review (9 Nov, 15:58): the man and the cart skate across the floor (feet and wheels still while the floor slides under them).",
           "last_frame": "public/promptotheque/framing/tracking-end.webp (removed)"
+        },
+        {
+          "attempt": "tracking-v2",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Lateral truck shot. The camera slides smoothly sideways to the right on a dolly track, parallel to the scene, at a constant distance, without turning. The two people and the cart are completely frozen like statues: nobody walks, no feet move, the cart does not roll, they stay exactly where they stand on the floor. Only the camera moves. Clear parallax: the people and cart in the middle ground pass across the frame faster than the far arch, lake and mountains, which drift slowly. Same daylight, photorealistic, one continuous shot, no text.",
+          "verdict": "rejected",
+          "note": "The man walks off pushing the cart across the frame: subjects not static."
+        },
+        {
+          "attempt": "tracking-v3",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 4,
+          "resolution": "720p",
+          "prompt": "Frozen-time tableau: time is stopped, the woman and the man are motionless like wax figures, holding exactly the same pose for the whole clip; the cart and suitcases are fixed to the floor. The camera alone glides slowly sideways to the left on a straight dolly track, keeping the same distance and direction, never turning. Parallax: the people and the cart shift across the frame more than the distant arch, lake and mountains. No walking, no stepping, no rolling wheels, no gestures. Photorealistic, same daylight, one continuous shot, no text.",
+          "verdict": "rejected",
+          "note": "Subjects stay in place in the frame while the background slides: an orbit, and the soles slip against the planks."
+        },
+        {
+          "attempt": "tracking-v4",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Pure sideways truck to the right, the camera pointing straight ahead the whole time and never turning to follow anyone. Because the camera slides right, the two people and the cart drift steadily toward the left edge of the frame and the woman exits the frame on the left, while the distant arch, lake and mountains move left only slightly and much more slowly. The woman and the man stand completely still in place like statues, feet planted, the cart does not move or roll. No walking. Photorealistic, same daylight, one continuous shot, no text.",
+          "verdict": "rejected",
+          "note": "Same as v3: the model keeps the pair framed instead of letting them pass; tracked soles drift about 30 px against the floor beside them."
+        },
+        {
+          "attempt": "tracking-v5..v8",
+          "mode": "deterministic 2.5D truck (scripts/framing-motion/truck.py)",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "plate": "docs/framing/motion-sources/tracking-plate.jpg",
+          "prompt": "Edit this exact photograph: remove the two people, the woman's bag, the wooden hand cart and its suitcases completely, and fill those areas with what would be behind them (the empty plank floor, the benches and walls of the hall). Keep everything else pixel-identical: the hall, the arch, the lake, the mountains, the windows, the workbenches, the floorboards, the light, the framing and the camera position must not change at all. An empty hall. No text, logos, watermark.",
+          "verdict": "kept",
+          "note": "Grok Imagine still (the shared base) + its Grok Imagine clean plate (empty hall). Subjects are cut out where the plate differs, the hall moves with physically derived parallax for a sideways camera: disparity = T/Z for the floor, both side walls, the ceiling and the end wall (vanishing point measured on the floorboards at 505,317), almost none for the lake through the arch. Each subject moves rigidly at the depth of its ground contact (soles, wheels); its contact shadow moves with the floor row by row. Measured over the move: soles and the planks beside them stay within 1 px of each other over 120 px of travel; arch opening 1.5 px; end wall 30 px. v5-v7 were tuning passes (contact line, travel, arch edge, matte fringe)."
         }
       ]
     },
@@ -134,9 +173,18 @@
           "duration_s": 5,
           "resolution": "480p",
           "prompt": "Rack focus on a locked-off camera. The camera does not move at all, framing identical. Only the focus shifts smoothly: the cart wheel and suitcase in the foreground go from sharp to soft blur while the woman in the middle ground goes from blurred to sharp. She stands still. No cuts, no text.",
-          "verdict": "kept",
-          "note": "Locked frame; measured sharpness: foreground wheel 35 → 8, subject 21 → 285 (Laplacian variance), monotonic over about 3 s.",
+          "verdict": "replaced",
+          "note": "Locked frame; measured sharpness: foreground wheel 35 → 8, subject 21 → 285 (Laplacian variance), monotonic over about 3 s. Replaced on JD's review (9 Nov, 15:58): the foreground is never really sharp and the change is too weak to read.",
           "last_frame": "public/promptotheque/framing/rack-focus-end.webp (removed)"
+        },
+        {
+          "attempt": "rack-focus-v2",
+          "mode": "deterministic focus pull (scripts/framing-motion/rack.py)",
+          "first_frame": "docs/framing/motion-sources/rack-focus-allsharp.jpg",
+          "plate": "docs/framing/motion-sources/rack-focus-plate.jpg",
+          "prompt": "Re-photograph this exact frame with deep focus: same camera position, same framing, same lens. The large wooden cart wheel and suitcase in the left foreground are tack sharp with crisp wood grain and leather detail, AND the woman standing in the middle ground is also fully sharp, AND the arch, lake and mountains are sharp too. Everything in focus from front to back, small aperture, no blur anywhere. Same people, objects, hall and daylight; nothing added or removed. No text, logos, watermark. || Edit this exact photograph: remove the wooden cart, its big wheel and the suitcase in the left foreground completely, and fill that area with what would be behind them (the plank floor continuing, the stone wall and timber posts of the hall). Keep everything else pixel-identical: the woman, her bag, the arch, the lake, the mountains, the floor, the light, the framing and the camera position must not change at all. Everything stays in sharp focus. No text, logos, watermark.",
+          "verdict": "kept",
+          "note": "One Grok Imagine still with everything sharp + its Grok Imagine clean plate (cart removed). The cart is matted where the plate differs; the frame never moves. Real-lens model: disk (bokeh) blur on premultiplied colour and alpha for the foreground, disk blur on the plate behind, so no ghosting and no halo. Hold 0.7 s with the wheel tack sharp and the subject soft (13 px), 2.6 s eased pull, then the wheel very soft (24 px) and the subject sharp."
         }
       ]
     },
@@ -206,5 +254,10 @@
       ],
       "outcome": "The existing image stays: it already shows the sharp band across the subjects and blurred top and bottom; the miniature feel is modest. Flagged."
     }
-  ]
+  ],
+  "generations_round2": {
+    "videos": 3,
+    "images": 3,
+    "note": "9 Nov fix round: tracking v2-v4 rejected (Imagine video), then built from 2 Imagine stills; rack focus built from 2 Imagine stills (the all-sharp frame and its plate)."
+  }
 }
