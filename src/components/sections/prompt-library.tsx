@@ -9,8 +9,13 @@ import {
   type PromptUse,
 } from "@/lib/sections/styles";
 import type { Section } from "@/lib/sections/registry";
+import { FRAMING_FAMILIES, framingInstruction, isFramingFamily, searchFraming, type FramingCard, type FramingFamily, type FramingUse } from "@/lib/sections/framing";
 import { assetPath } from "@/lib/site";
-import { useI18n } from "@/components/i18n/provider";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { FramingDetail, FramingShot } from "@/components/framing/framing-parts";
+
+const ALL = "all";
+type Shelf = "framing" | "styles";
 
 function RecipeDialog({
   title,
@@ -48,12 +53,16 @@ export default function PromptLibrary({
   onSave,
 }: {
   section: Section;
-  onUse: (style: StyleRecipe, use: PromptUse, prompt: string) => void;
+  onUse: (card: { title: string }, use: PromptUse, prompt: string) => void;
   onSave: (text: string) => Promise<void>;
 }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
+  const [shelf, setShelf] = useState<Shelf>("framing");
+  const [shot, setShot] = useState<FramingCard | null>(null);
+  const [shotUse, setShotUse] = useState<FramingUse>("shoot");
   const [query, setQuery] = useState(""),
-    [family, setFamily] = useState("Toutes"),
+    [family, setFamily] = useState(ALL),
     [limit, setLimit] = useState(12);
   const [selected, setSelected] = useState<StyleRecipe | null>(null),
     [use, setUse] = useState<PromptUse>("shoot");
@@ -61,7 +70,8 @@ export default function PromptLibrary({
   const [baseScene, setBaseScene] = useState(false);
   useEffect(() => {
     setSelected(null);
-    setFamily("Toutes");
+    setShot(null);
+    setFamily(ALL);
     setQuery("");
     setLimit(12);
     setBaseScene(false);
@@ -73,24 +83,40 @@ export default function PromptLibrary({
     : t("nav.take");
   const families = useMemo(
     () => [
-      "Toutes",
+      ALL,
       ...new Set(
         STYLE_RECIPES.filter((s) => s.section === section).map((s) => s.family),
       ),
     ],
     [section],
   );
-  const results = searchStyles(section, query, family);
+  const framing = shelf === "framing";
+  const results = framing ? [] : searchStyles(section, query, family === ALL ? "Toutes" : family);
+  const shots = framing ? searchFraming(query, isFramingFamily(family) ? family : ALL) : [];
+  const count = framing ? shots.length : results.length;
   const prompt = selected ? styleInstruction(selected) : "";
   const universe = t(section === "anime" ? "shell.anime" : "shell.cinema");
+  const pickShelf = (next: Shelf) => {
+    setShelf(next);
+    setFamily(ALL);
+    setQuery("");
+    setLimit(12);
+    setSelected(null);
+    setShot(null);
+  };
+  const shotLabel = (kind: FramingUse) => t(kind === "motion" ? "framing.useMotion" : "framing.usePlan");
   return (
-    <section className="ps-library" aria-label={t("shell.promptotheque")}>
+    <section className="ps-library" aria-label={t("shell.promptotheque")} data-prompt-library-shelf={shelf}>
+      <div className="ps-library-shelf fr-shelf" role="group" aria-label={t("framing.category")}>
+        <button type="button" data-library-shelf="framing" aria-pressed={framing} onClick={() => pickShelf("framing")}>{t("framing.tab")}</button>
+        <button type="button" data-library-shelf="styles" aria-pressed={!framing} onClick={() => pickShelf("styles")}>{t("framing.styles", { universe })}</button>
+      </div>
       <div className="ps-library-search">
         <label>
-          {t("shell.promptSearch")}
+          {t(framing ? "framing.search" : "shell.promptSearch")}
           <input
             type="search"
-            placeholder={t("shell.promptSearchPh")}
+            placeholder={t(framing ? "framing.searchPh" : "shell.promptSearchPh")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -107,19 +133,47 @@ export default function PromptLibrary({
               setLimit(12);
             }}
           >
-            {families.map((f) => (
-              <option key={f} value={f}>{f === "Toutes" ? t("shell.promptAll") : f}</option>
-            ))}
+            {framing
+              ? [ALL, ...FRAMING_FAMILIES].map((f) => (
+                <option key={f} value={f}>{f === ALL ? t("shell.promptAll") : t(`framing.family.${f as FramingFamily}`)}</option>
+              ))
+              : families.map((f) => (
+                <option key={f} value={f}>{f === ALL ? t("shell.promptAll") : f}</option>
+              ))}
           </select>
         </label>
       </div>
       <div className="ps-section-title">
         <h2>
-          {t(results.length === 1 ? "shell.promptCountOne" : "shell.promptCount", { n: String(results.length) })}
+          {t(framing ? (count === 1 ? "framing.countOne" : "framing.count") : (count === 1 ? "shell.promptCountOne" : "shell.promptCount"), { n: String(count) })}
         </h2>
-        <span>{(Object.keys(PROMPT_USES) as PromptUse[]).map(label).join(" · ")}</span>
+        <span>{framing ? t("framing.uses") : (Object.keys(PROMPT_USES) as PromptUse[]).map(label).join(" · ")}</span>
       </div>
-      <div className="ps-style-grid">
+      {framing && <div className="ps-style-grid" data-framing-grid="">
+        {shots.slice(0, limit).map((card, index) => (
+          <button
+            key={card.id}
+            type="button"
+            className={`ps-style-card fr-hover ${shot?.id === card.id ? "selected" : ""}`}
+            data-framing-card={card.id}
+            onClick={() => { setShot(card); setShotUse(card.uses[0]); setMessage(""); }}
+            aria-pressed={shot?.id === card.id}
+          >
+            <FramingShot card={card} />
+            <div className="ps-style-index">
+              <span>{t(`framing.family.${card.family}`)}</span>
+              <small>{String(index + 1).padStart(2, "0")}</small>
+            </div>
+            <h3>{card.terms[locale]}</h3>
+            <p>{t(`framing.def.${card.id}`)}</p>
+            <div className="ps-style-bottom">
+              <span>{t("framing.details")}</span>
+              <span>→</span>
+            </div>
+          </button>
+        ))}
+      </div>}
+      {!framing && <div className="ps-style-grid">
         {results.slice(0, limit).map((style, index) => (
           <button
             key={style.id}
@@ -144,16 +198,42 @@ export default function PromptLibrary({
             </div>
           </button>
         ))}
-      </div>
-      {!results.length && (
+      </div>}
+      {!count && (
         <p className="ps-note">
-          {t("shell.promptEmpty", { section: universe })}
+          {framing ? t("framing.empty") : t("shell.promptEmpty", { section: universe })}
         </p>
       )}
-      {results.length > limit && (
+      {count > limit && (
         <button className="ps-more" onClick={() => setLimit((n) => n + 12)}>
-          {t("shell.promptMore", { n: String(Math.min(12, results.length - limit)) })}
+          {t("shell.promptMore", { n: String(Math.min(12, count - limit)) })}
         </button>
+      )}
+      {shot && (
+        <FramingDetail card={shot} close={() => setShot(null)}>
+          {(variant) => {
+            const text = framingInstruction(shot, variant ?? undefined);
+            const title = variant ? variant.label[locale] : shot.terms[locale];
+            return <>
+              <div className="fr-actions fr-uses" role="group" aria-label={t("framing.uses")}>
+                {shot.uses.map((u) => (
+                  <button key={u} type="button" data-framing-use={u} aria-pressed={shotUse === u} onClick={() => setShotUse(u)}>
+                    {shotLabel(u)}
+                  </button>
+                ))}
+              </div>
+              <div className="fr-actions">
+                <button type="button" onClick={() => void onSave(`${title}\n\n${text}`).then(() => setMessage(t("shell.promptBibleDone"))).catch((e) => setMessage(e.message))}>
+                  {t("shell.promptBible")}
+                </button>
+                <button type="button" className="fr-primary" data-framing-use-go="" onClick={() => onUse({ title }, shotUse, text)}>
+                  {t("shell.promptUseIn", { step: shotLabel(shotUse) })}
+                </button>
+              </div>
+              {message && <p role="status" className="fr-status">{message}</p>}
+            </>;
+          }}
+        </FramingDetail>
       )}
       {selected && (
         <RecipeDialog title={selected.title} close={() => setSelected(null)}>

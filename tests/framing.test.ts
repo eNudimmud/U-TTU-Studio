@@ -1,0 +1,103 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import {
+  FRAMING_CARDS,
+  FRAMING_FAMILIES,
+  FRAMING_PRESERVE,
+  framingImages,
+  framingInstruction,
+  searchFraming,
+} from "../src/lib/sections/framing.ts";
+import { STYLE_RECIPES, searchStyles } from "../src/lib/sections/styles.ts";
+
+const LOCALES = ["en", "fr", "de", "es"] as const;
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const catalogs = Object.fromEntries(LOCALES.map(code => [code, JSON.parse(read(`messages/${code}.json`))])) as Record<(typeof LOCALES)[number], { framing: Record<string, unknown> & { def: Record<string, string>; family: Record<string, string> } }>;
+/** Words of the reference scene. A copy prompt must work for any subject, so none of these may appear. */
+const SCENE = /\b(woman|women|man|men|person|people|bag|cart|suitcases?|hall|arch|lake|mountains?|beams?|floor|floorboards|windows?|doorway|jacket|overalls|hand)\b/i;
+
+test("framing has 46 cards in six families, unique ids", () => {
+  assert.equal(FRAMING_CARDS.length, 46);
+  assert.equal(new Set(FRAMING_CARDS.map(card => card.id)).size, 46);
+  assert.deepEqual([...new Set(FRAMING_CARDS.map(card => card.family))].sort(), [...FRAMING_FAMILIES].sort());
+  assert.equal(FRAMING_CARDS[0].family, "shot-size");
+});
+
+test("every term, alias, variant, family and definition is filled in all four languages", () => {
+  for (const card of FRAMING_CARDS) {
+    for (const code of LOCALES) {
+      assert.ok(card.terms[code]?.trim(), `${card.id} term ${code}`);
+      for (const alias of card.aliases) assert.ok(alias.terms[code]?.trim(), `${card.id}/${alias.id} ${code}`);
+      for (const variant of card.variants) assert.ok(variant.label[code]?.trim(), `${card.id}/${variant.id} ${code}`);
+      assert.ok(catalogs[code].framing.def[card.id]?.trim(), `def ${card.id} ${code}`);
+      assert.ok(catalogs[code].framing.family[card.family]?.trim(), `family ${card.family} ${code}`);
+    }
+  }
+  const keys = (code: (typeof LOCALES)[number]) => Object.keys(catalogs[code].framing).sort();
+  for (const code of LOCALES) assert.deepEqual(keys(code), keys("en"), code);
+  for (const code of LOCALES) assert.match(String(catalogs[code].framing.pairNote), /\S/);
+});
+
+test("every image exists, and no image is orphaned", () => {
+  const used = new Set<string>();
+  for (const card of FRAMING_CARDS) {
+    for (const src of framingImages(card)) {
+      assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), src);
+      used.add(src.split("/").pop()!);
+    }
+    if (card.image.kind === "text") assert.ok(["handheld", "long-take"].includes(card.id), card.id);
+  }
+  assert.deepEqual(readdirSync(new URL("../public/promptotheque/framing/", import.meta.url)).sort(), [...used].sort());
+  for (const card of FRAMING_CARDS.filter(card => card.family === "movement" && card.image.kind !== "text")) assert.equal(card.image.kind, "pair", card.id);
+});
+
+test("copy prompts describe only the camera, never the reference scene", () => {
+  const texts = FRAMING_CARDS.flatMap(card => [card.prompt, framingInstruction(card), ...card.variants.flatMap(variant => [variant.prompt, framingInstruction(card, variant)])]);
+  assert.equal(texts.length, 2 * (46 + FRAMING_CARDS.reduce((n, card) => n + card.variants.length, 0)));
+  for (const text of texts) assert.doesNotMatch(text, SCENE, text);
+  for (const card of FRAMING_CARDS) assert.ok(framingInstruction(card).endsWith(FRAMING_PRESERVE));
+  assert.match(FRAMING_PRESERVE, /Change only the camera/);
+  for (const card of FRAMING_CARDS) for (const code of LOCALES) assert.doesNotMatch(catalogs.en.framing.def[card.id] + catalogs[code].framing.def[card.id], /\b(woman|cart|suitcase|lake)\b/i);
+});
+
+test("the hidden illustration prompts never ship in the bundle", () => {
+  const source = read("src/lib/sections/framing.ts");
+  assert.doesNotMatch(source, /illustration\s*:|\bwoman\b|\bsuitcases?\b|mustard|rust-red/i);
+  assert.ok(existsSync(new URL("../docs/framing/framing-source.json", import.meta.url)));
+});
+
+test("framing stays its own category, never mixed into style lists or search", () => {
+  const ids = new Set(FRAMING_CARDS.map(card => card.id));
+  assert.equal(STYLE_RECIPES.filter(style => ids.has(style.id)).length, 0);
+  for (const section of ["cinema", "anime"] as const) for (const query of ["close-up", "dolly", "plongée", ""]) {
+    assert.equal(searchStyles(section, query).filter(style => ids.has(style.id)).length, 0);
+  }
+  assert.doesNotMatch(read("src/lib/sections/styles.ts") + read("src/lib/sections/styles-more.ts"), /sections\/framing|framing\.ts|FRAMING_/);
+  assert.ok(FRAMING_CARDS.every(card => card.uses.every(use => use === "shoot" || use === "motion")));
+});
+
+test("search finds a card by its French, German or Spanish name or alias", () => {
+  const first = (query: string) => searchFraming(query)[0]?.id;
+  assert.equal(first("plan de situation"), "extreme-wide-shot");
+  assert.equal(first("Reißschwenk"), "pan");
+  assert.equal(first("barrido"), "pan");
+  assert.equal(first("plano maestro") ?? first("Plano máster"), "wide-shot");
+  assert.equal(first("plongee totale"), "overhead");
+  assert.equal(first("Froschperspektive"), "worms-eye");
+  assert.deepEqual(searchFraming("travelling", "movement").every(card => card.family === "movement"), true);
+  assert.equal(searchFraming("", "lens-focus").length, FRAMING_CARDS.filter(card => card.family === "lens-focus").length);
+  assert.equal(searchFraming("zzzz-nothing").length, 0);
+});
+
+test("the glossary opens on Framing · shots first; ?u only picks the skin, ?cat picks the tab", () => {
+  const page = read("src/app/glossary/page.tsx");
+  assert.match(page, /cat === "cinema" \|\| cat === "anime" \? cat : "framing"/);
+  const glossary = read("src/components/glossary/glossary-page.tsx");
+  assert.match(glossary, /GLOSSARY_CATEGORIES: readonly GlossaryCategory\[\] = \["framing", "cinema", "anime"\]/);
+  assert.match(glossary, /data-universe=\{skin\}/);
+  assert.doesNotMatch(glossary, /"Toutes"\s*\?|=== "Toutes" \? t/);
+  const panel = read("src/components/sections/prompt-library.tsx");
+  assert.match(panel, /useState<Shelf>\("framing"\)/);
+  assert.doesNotMatch(panel, /=== "Toutes" \? t/);
+});

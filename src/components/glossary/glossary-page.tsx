@@ -1,41 +1,62 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useI18n } from "@/components/i18n/provider";
+import { FramingDetail, FramingShot, copyFramingText } from "@/components/framing/framing-parts";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { BARRE_STYLE_KEY, safeStudioReturn } from "@/lib/creation/style-slot";
 import { searchStyles, STYLE_RECIPES, styleInstruction, type StyleRecipe } from "@/lib/sections/styles";
+import { FRAMING_FAMILIES, framingInstruction, isFramingFamily, searchFraming, type FramingCard, type FramingFamily } from "@/lib/sections/framing";
 import type { Section } from "@/lib/sections/registry";
 import { assetPath } from "@/lib/site";
 import "./glossary.css";
 
-/** The prompt library, on its own page. Copying a prompt never writes into the studio field. */
-export function GlossaryPage({ initial, from = null }: { initial: Section; from?: string | null }) {
+export type GlossaryCategory = "framing" | Section;
+export const GLOSSARY_CATEGORIES: readonly GlossaryCategory[] = ["framing", "cinema", "anime"];
+const ALL = "all";
+
+/** The prompt library, on its own page. Copying a prompt never writes into the studio field.
+ * `?cat=` picks the tab (Framing · shots first and by default); `?u=` only picks the skin. */
+export function GlossaryPage({ initial, category = "framing", from = null }: { initial: Section; category?: GlossaryCategory; from?: string | null }) {
   const { t } = useI18n();
-  const [section, setSection] = useState<Section>(initial);
+  const { locale } = useLocaleSwitch();
+  const skin = initial;
+  const [cat, setCat] = useState<GlossaryCategory>(category);
+  const section: Section = cat === "anime" ? "anime" : "cinema";
   const [query, setQuery] = useState("");
-  const [family, setFamily] = useState("Toutes");
+  const [family, setFamily] = useState(ALL);
+  const [open, setOpen] = useState<FramingCard | null>(null);
   const [limit, setLimit] = useState(12);
   const [copied, setCopied] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [live, setLive] = useState(false);
   useEffect(() => { setLive(true); }, []);
   const families = useMemo(
-    () => ["Toutes", ...new Set(STYLE_RECIPES.filter(style => style.section === section).map(style => style.family))],
+    () => [ALL, ...new Set(STYLE_RECIPES.filter(style => style.section === section).map(style => style.family))],
     [section],
   );
-  const results = searchStyles(section, query, family);
+  const framing = cat === "framing";
+  const results = framing ? [] : searchStyles(section, query, family === ALL ? "Toutes" : family);
+  const shots = framing ? searchFraming(query, isFramingFamily(family) ? family : ALL) : [];
+  const count = framing ? shots.length : results.length;
   const universe = t(section === "anime" ? "shell.anime" : "shell.cinema");
   const back = safeStudioReturn(from);
 
-  function choose(next: Section) {
-    setSection(next);
-    setFamily("Toutes");
+  function choose(next: GlossaryCategory) {
+    setCat(next);
+    setFamily(ALL);
     setQuery("");
     setLimit(12);
     setCopied(null);
+    setOpen(null);
     const url = new URL(window.location.href);
-    url.searchParams.set("u", next);
+    if (next === "framing") url.searchParams.delete("cat");
+    else url.searchParams.set("cat", next);
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
+  }
+
+  async function copyShot(card: FramingCard) {
+    setFailed(!(await copyFramingText(framingInstruction(card))));
+    setCopied(card.id);
   }
 
   function useInBar(style: StyleRecipe) {
@@ -60,25 +81,26 @@ export function GlossaryPage({ initial, from = null }: { initial: Section; from?
     setCopied(style.id);
   }
 
-  return <main className="g-page" data-glossary="" data-glossary-live={live ? "" : undefined} data-universe={section}>
+  return <main className="g-page" data-glossary="" data-glossary-live={live ? "" : undefined} data-universe={skin} data-glossary-tab={cat}>
     <a className="g-back" data-glossary-back="" href={assetPath(back)}>{t("shell.glossaryBack")}</a>
     <h1 className="u-display">{t("shell.promptotheque")}</h1>
     <p className="g-lead">{t("shell.promptLead")}</p>
     <div className="g-tools">
-      <div className="g-universe" role="group" aria-label={t("shell.universe")}>
-        {(["cinema", "anime"] as const).map(id => <button
+      <div className="g-universe" role="group" aria-label={t("framing.category")}>
+        {GLOSSARY_CATEGORIES.map(id => <button
           key={id}
           type="button"
-          data-universe-pick={id}
-          aria-pressed={section === id}
+          data-glossary-cat={id}
+          aria-pressed={cat === id}
           onClick={() => choose(id)}
-        >{t(id === "anime" ? "shell.anime" : "shell.cinema")}</button>)}
+        >{t(id === "framing" ? "framing.tab" : id === "anime" ? "shell.anime" : "shell.cinema")}</button>)}
       </div>
       <label>
-        {t("shell.promptSearch")}
+        {t(framing ? "framing.search" : "shell.promptSearch")}
         <input
           type="search"
-          placeholder={t("shell.promptSearchPh")}
+          data-glossary-search=""
+          placeholder={t(framing ? "framing.searchPh" : "shell.promptSearchPh")}
           value={query}
           onChange={event => { setQuery(event.target.value); setLimit(12); }}
         />
@@ -86,12 +108,29 @@ export function GlossaryPage({ initial, from = null }: { initial: Section; from?
       <label>
         {t("shell.promptFamily")}
         <select data-glossary-family="" value={family} onChange={event => { setFamily(event.target.value); setLimit(12); }}>
-          {families.map(name => <option key={name} value={name}>{name === "Toutes" ? t("shell.promptAll") : name}</option>)}
+          {framing
+            ? [ALL, ...FRAMING_FAMILIES].map(name => <option key={name} value={name}>{name === ALL ? t("shell.promptAll") : t(`framing.family.${name as FramingFamily}`)}</option>)
+            : families.map(name => <option key={name} value={name}>{name === ALL ? t("shell.promptAll") : name}</option>)}
         </select>
       </label>
     </div>
-    <p className="g-count">{t(results.length === 1 ? "shell.promptCountOne" : "shell.promptCount", { n: String(results.length) })}</p>
-    <div className="g-grid">
+    <p className="g-count">{t(framing ? (count === 1 ? "framing.countOne" : "framing.count") : (count === 1 ? "shell.promptCountOne" : "shell.promptCount"), { n: String(count) })}</p>
+    {framing && <div className="g-grid" data-framing-grid="">
+      {shots.slice(0, limit).map(card => <article key={card.id} className="g-card fr-hover" data-glossary-entry={card.id} data-framing-card={card.id}>
+        <div className="g-shot">
+          <FramingShot card={card} toggle={card.image.kind === "pair"} />
+          <button type="button" className="g-copy" data-glossary-copy={card.id} onClick={() => void copyShot(card)}>{t("shell.glossaryCopy")}</button>
+        </div>
+        <div className="g-body">
+          <p className="g-family">{t(`framing.family.${card.family}`)}</p>
+          <h2>{card.terms[locale]}</h2>
+          <p className="g-blurb">{t(`framing.def.${card.id}`)}</p>
+          <button type="button" className="g-use" data-framing-open={card.id} onClick={() => setOpen(card)}>{t("framing.details")}</button>
+          {copied === card.id && <p className="g-status" role="status" data-glossary-status="">{failed ? t("shell.promptCopyFail") : t("shell.promptCopied")}</p>}
+        </div>
+      </article>)}
+    </div>}
+    {!framing && <div className="g-grid">
       {results.slice(0, limit).map(style => <article key={style.id} className="g-card" data-glossary-entry={style.id}>
         <div className="g-shot">
           <img src={assetPath(`/promptotheque/web/${style.id}.webp`)} alt="" width={640} height={360} loading="lazy" decoding="async" onError={event => { event.currentTarget.hidden = true; }} />
@@ -105,8 +144,9 @@ export function GlossaryPage({ initial, from = null }: { initial: Section; from?
           {copied === style.id && <p className="g-status" role="status" data-glossary-status="">{failed ? t("shell.promptCopyFail") : t("shell.promptCopied")}</p>}
         </div>
       </article>)}
-    </div>
-    {!results.length && <p className="g-empty">{t("shell.promptEmpty", { section: universe })}</p>}
-    {results.length > limit && <button type="button" className="g-more" onClick={() => setLimit(count => count + 12)}>{t("shell.promptMore", { n: String(Math.min(12, results.length - limit)) })}</button>}
+    </div>}
+    {!count && <p className="g-empty">{framing ? t("framing.empty") : t("shell.promptEmpty", { section: universe })}</p>}
+    {count > limit && <button type="button" className="g-more" onClick={() => setLimit(value => value + 12)}>{t("shell.promptMore", { n: String(Math.min(12, count - limit)) })}</button>}
+    {open && <FramingDetail card={open} close={() => setOpen(null)} />}
   </main>;
 }

@@ -1,0 +1,89 @@
+// Framing · shots captures: /glossary framing tab, a card detail, and (when a local harness route is
+// given) the studio prompt panel, in both skins at the four checked sizes.
+// The studio panel (prompt-library.tsx) is not mounted on any route today; to capture it, pass the path
+// of a local, uncommitted harness page that renders <PromptLibrary> inside .u-app/.production-studio.
+// Usage: node scripts/captures-framing.mjs [baseUrl] [panelPath]
+import { chromium } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+
+const base = process.argv[2] ?? "http://127.0.0.1:3000";
+const panel = process.argv[3] ?? null;
+const out = "docs/framing/captures";
+await mkdir(out, { recursive: true });
+const sizes = [[390, 844], [844, 390], [1024, 600], [1280, 800]];
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const problems = [];
+
+function audit() {
+  const issues = [];
+  const doc = document.scrollingElement;
+  if (doc.scrollWidth > window.innerWidth + 1) issues.push(`page scrolls sideways (${doc.scrollWidth} > ${window.innerWidth})`);
+  for (const node of document.querySelectorAll("h2, h3, .g-family, .g-blurb, .fr-pair-note, .fr-pair-steps, .fr-terms dd, .fr-variant-picks button, .fr-actions button, .g-universe button, .fr-shelf button, .fr-text-term, .ps-style-card h3")) {
+    const box = node.getBoundingClientRect();
+    if (!box.width) continue;
+    if (node.scrollWidth > node.clientWidth + 2 && getComputedStyle(node).overflow !== "hidden") issues.push(`text overflows: ${node.className || node.tagName} "${node.textContent.trim().slice(0, 40)}"`);
+    const dialog = node.closest("dialog");
+    const frame = dialog ? dialog.getBoundingClientRect() : { left: 0, right: window.innerWidth };
+    if (box.right > frame.right + 1 || box.left < frame.left - 1) issues.push(`outside its frame: "${node.textContent.trim().slice(0, 40)}"`);
+  }
+  for (const node of document.querySelectorAll("button, a[href], select, input")) {
+    const box = node.getBoundingClientRect();
+    if (!box.width || box.width <= 2 || getComputedStyle(node).visibility === "hidden") continue;
+    if (node.closest(".ps-style-card") && node.classList.contains("ps-style-card") === false) continue;
+    if (box.height < 43.5 || box.width < 43.5) issues.push(`touch target ${Math.round(box.width)}×${Math.round(box.height)}: "${(node.textContent || node.getAttribute("aria-label") || node.tagName).trim().slice(0, 30)}"`);
+    if (node.disabled && !node.getAttribute("title") && !node.getAttribute("aria-describedby")) issues.push(`disabled without a reason: "${node.textContent.trim().slice(0, 30)}"`);
+  }
+  return issues;
+}
+
+async function shot(page, name) {
+  await page.waitForTimeout(400);
+  await page.evaluate(() => Promise.all([...document.images].filter(img => img.getBoundingClientRect().top < innerHeight * 2).map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; }))));
+  await page.screenshot({ path: `${out}/${name}.jpg`, type: "jpeg", quality: 80 });
+  const issues = await page.evaluate(audit);
+  for (const issue of issues) problems.push(`${name}: ${issue}`);
+}
+
+for (const skin of ["cinema", "anime"]) for (const [width, height] of sizes) {
+  const tag = `${skin}-${width}x${height}`;
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  await page.goto(`${base}/glossary?u=${skin}`, { waitUntil: "networkidle" });
+  await page.locator("[data-glossary-live]").waitFor({ state: "attached" });
+  await shot(page, `glossary-framing-${tag}`);
+  await page.locator("[data-glossary-search]").fill("dolly");
+  await shot(page, `glossary-search-pair-${tag}`);
+  await page.locator("[data-glossary-search]").fill("");
+  await page.locator("[data-framing-open=tracking]").scrollIntoViewIfNeeded().catch(() => {});
+  await page.locator("[data-glossary-family]").selectOption("movement");
+  await page.locator("[data-framing-open=tracking]").click();
+  await page.locator("[data-framing-detail=tracking]").waitFor();
+  await shot(page, `glossary-detail-${tag}`);
+  await page.locator("[data-framing-detail=tracking] [data-framing-copy-detail]").scrollIntoViewIfNeeded();
+  await shot(page, `glossary-detail-terms-${tag}`);
+  if (panel) {
+    await page.goto(`${base}${panel}?u=${skin}`, { waitUntil: "networkidle" });
+    await shot(page, `studio-panel-${tag}`);
+    await page.locator(".ps-library input[type=search]").fill("Schwenk");
+    await page.locator("[data-framing-card=pan]").click();
+    await page.locator("[data-framing-detail=pan]").waitFor();
+    await page.locator("[data-framing-detail=pan] [data-framing-use-go]").scrollIntoViewIfNeeded();
+    await shot(page, `studio-panel-detail-${tag}`);
+  }
+  await context.close();
+}
+// One French pass at the narrowest size: French terms run longest.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addCookies([{ name: "u-ttu-locale", value: "fr", url: base }]);
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem("u-ttu-locale", "fr"));
+  await page.goto(`${base}/glossary?u=anime`, { waitUntil: "networkidle" });
+  await shot(page, "glossary-framing-anime-390x844-fr");
+  await page.locator("[data-glossary-family]").selectOption("relational");
+  await page.locator("[data-framing-open=over-the-shoulder]").click();
+  await shot(page, "glossary-detail-anime-390x844-fr");
+  await context.close();
+}
+await browser.close();
+console.log(problems.length ? problems.join("\n") : "no layout problems found");
