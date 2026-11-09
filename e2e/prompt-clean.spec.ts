@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 // The served glossary and its scripts never carry an illustration scene, and Copy gives a pure treatment.
 const scenes = Object.values(JSON.parse(readFileSync("docs/production/style-illustrations.json", "utf8")) as Record<string, { setting: string; movement: string }>)
   .flatMap(s => [s.setting, s.movement]).map(t => t.slice(0, 40));
-// « hand-drawn », « hand-inked » are media, so a hyphen-joined word does not count.
-const SCENE = /(?<![\w-])(woman|man|hall|lake|jacket|suitcase|cart|bag|stone|kite|harbou?r|rust|mustard|overalls|metal|leather|fabric|cloth|skin|faces?|hands?|armou?r|costumes?)(?![\w-])/i;
+// Scene words only: subjects, places, illustration props. Materials and colour names are the style and stay.
+const SCENE = /(?<![\w-])(woman|man|courier|hall|lake|harbou?r|port|quay|city|street|jacket|overalls|suitcase|cart|trolley|bag|kite)(?![\w-])/i;
 
 test("the served glossary page and its scripts carry no illustration scene", async ({ page, request }) => {
   await page.goto("/glossary?cat=cinema");
@@ -16,7 +16,7 @@ test("the served glossary page and its scripts carry no illustration scene", asy
 });
 
 for (const universe of ["cinema", "anime"] as const) {
-  test(`Copy on a ${universe} style card gives a treatment only`, async ({ page, context }) => {
+  test(`Copy on a ${universe} style card gives the style, never a scene`, async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto(`/glossary?u=${universe}&cat=${universe}`);
     const cards = page.locator("[data-glossary-copy]");
