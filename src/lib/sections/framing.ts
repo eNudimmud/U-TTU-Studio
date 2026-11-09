@@ -11,10 +11,10 @@ export type FramingTerms = Record<Locale, string>;
 export type FramingArrow = "up" | "down" | "left" | "right" | "forward" | "back" | "in" | "rotate";
 export interface FramingVariant { id: string; label: FramingTerms; prompt: string; arrow?: FramingArrow }
 export interface FramingAlias { id: string; terms: FramingTerms }
+/** A still for a framing a single picture can show; a short muted loop for a move that only reads in time. */
 export type FramingImage =
   | { kind: "single"; src: string }
-  | { kind: "pair"; start: string; end: string }
-  | { kind: "text" };
+  | { kind: "clip"; mp4: string; webm: string; poster: string };
 export interface FramingCard {
   id: string;
   family: FramingFamily;
@@ -410,7 +410,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     prompt: "Rack focus: in video, focus shifts during the shot from a foreground element to the main subject in the middle ground, framing unchanged; in a still, the foreground element strongly blurred and the main subject sharp.",
     variants: [],
     uses: ["shoot", "motion"],
-    image: { kind: "pair", start: "/promptotheque/framing/rack-focus-start.webp", end: "/promptotheque/framing/rack-focus-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/rack-focus.mp4", webm: "/promptotheque/framing/rack-focus.webm", poster: "/promptotheque/framing/rack-focus-poster.webp" },
   },
   {
     id: "split-diopter",
@@ -442,7 +442,7 @@ export const FRAMING_CARDS: FramingCard[] = [
       { id: "whip-pan", label: T("Whip pan", "Panoramique filé", "Reißschwenk", "Barrido · paneo rápido"), prompt: "Whip pan: an extremely fast pan sideways, the image smearing into horizontal motion blur between two framings.", arrow: "right" },
     ],
     uses: ["motion", "shoot"],
-    image: { kind: "pair", start: "/promptotheque/framing/pan-start.webp", end: "/promptotheque/framing/pan-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/pan.mp4", webm: "/promptotheque/framing/pan.webm", poster: "/promptotheque/framing/pan-poster.webp" },
   },
   {
     id: "tilt",
@@ -452,7 +452,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     prompt: "Tilt: the camera stays in place and rotates smoothly upward from the base of the main subject to its top; in a still, a steep upward camera angle.",
     variants: [],
     uses: ["motion", "shoot"],
-    image: { kind: "pair", start: "/promptotheque/framing/tilt-start.webp", end: "/promptotheque/framing/tilt-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/tilt.mp4", webm: "/promptotheque/framing/tilt.webm", poster: "/promptotheque/framing/tilt-poster.webp" },
   },
   {
     id: "push-in",
@@ -466,7 +466,7 @@ export const FRAMING_CARDS: FramingCard[] = [
       { id: "crash-zoom", label: T("Crash zoom", "Zoom brusque · zoom éclair", "Crash-Zoom · Schnellzoom", "Zoom brusco"), prompt: "Crash zoom: a sudden very fast zoom in onto the main subject.", arrow: "in" },
     ],
     uses: ["motion", "shoot"],
-    image: { kind: "pair", start: "/promptotheque/framing/push-in-start.webp", end: "/promptotheque/framing/push-in-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/push-in.mp4", webm: "/promptotheque/framing/push-in.webm", poster: "/promptotheque/framing/push-in-poster.webp" },
   },
   {
     id: "tracking",
@@ -479,7 +479,7 @@ export const FRAMING_CARDS: FramingCard[] = [
       { id: "steadicam", label: T("Steadicam", "Steadicam", "Steadicam", "Steadicam"), prompt: "Steadicam shot: the camera floats smoothly at the main subject's height, gliding through the space with it, no shake.", arrow: "forward" },
     ],
     uses: ["motion", "shoot"],
-    image: { kind: "pair", start: "/promptotheque/framing/tracking-start.webp", end: "/promptotheque/framing/tracking-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/tracking.mp4", webm: "/promptotheque/framing/tracking.webm", poster: "/promptotheque/framing/tracking-poster.webp" },
   },
   {
     id: "crane",
@@ -492,7 +492,7 @@ export const FRAMING_CARDS: FramingCard[] = [
       { id: "aerial", label: T("Aerial / drone", "Plan aérien · plan drone", "Luftaufnahme · Drohnenflug", "Plano aéreo · plano con dron"), prompt: "Aerial shot: the camera flies high above and moves slowly forward over the location.", arrow: "forward" },
     ],
     uses: ["motion", "shoot"],
-    image: { kind: "pair", start: "/promptotheque/framing/crane-start.webp", end: "/promptotheque/framing/crane-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/crane.mp4", webm: "/promptotheque/framing/crane.webm", poster: "/promptotheque/framing/crane-poster.webp" },
   },
   {
     id: "arc",
@@ -502,7 +502,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     prompt: "Arc shot: the camera circles 90 degrees around the main subject at a constant distance, keeping it centered.",
     variants: [],
     uses: ["motion", "shoot"],
-    image: { kind: "pair", start: "/promptotheque/framing/arc-start.webp", end: "/promptotheque/framing/arc-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/arc.mp4", webm: "/promptotheque/framing/arc.webm", poster: "/promptotheque/framing/arc-poster.webp" },
   },
   {
     id: "dolly-zoom",
@@ -512,7 +512,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     prompt: "Dolly zoom: the camera moves back while zooming in; the main subject stays exactly the same size in frame while the background grows and looms closer.",
     variants: [],
     uses: ["motion", "shoot"],
-    image: { kind: "pair", start: "/promptotheque/framing/dolly-zoom-start.webp", end: "/promptotheque/framing/dolly-zoom-end.webp" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/dolly-zoom.mp4", webm: "/promptotheque/framing/dolly-zoom.webm", poster: "/promptotheque/framing/dolly-zoom-poster.webp" },
   },
   {
     id: "handheld",
@@ -522,7 +522,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     prompt: "Handheld camera: operated on the shoulder, small natural shake and micro reframing, no stabilizer.",
     variants: [],
     uses: ["motion", "shoot"],
-    image: { kind: "text" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/handheld.mp4", webm: "/promptotheque/framing/handheld.webm", poster: "/promptotheque/framing/handheld-poster.webp" },
   },
   {
     id: "long-take",
@@ -532,7 +532,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     prompt: "Long take: the whole action in one continuous shot with no cut, the camera moving through the space.",
     variants: [],
     uses: ["motion", "shoot"],
-    image: { kind: "text" },
+    image: { kind: "clip", mp4: "/promptotheque/framing/long-take.mp4", webm: "/promptotheque/framing/long-take.webm", poster: "/promptotheque/framing/long-take-poster.webp" },
   },
 ];
 
@@ -568,7 +568,7 @@ export function searchFraming(query: string, family: FramingFamily | "all" = "al
 }
 
 export function framingImages(card: FramingCard): string[] {
-  return card.image.kind === "single" ? [card.image.src] : card.image.kind === "pair" ? [card.image.start, card.image.end] : [];
+  return card.image.kind === "single" ? [card.image.src] : [card.image.mp4, card.image.webm, card.image.poster];
 }
 
 export function isFramingFamily(value: string): value is FramingFamily {

@@ -2,27 +2,10 @@
    Only the skin variables (surface, line, accent) differ between Cinema and Anime. */
 .fr-shot { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--surface-2); }
 .fr-shot img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.fr-shot-pair .fr-end { opacity: 0; transition: opacity .6s var(--ease, ease); }
-.fr-shot-pair[data-end] .fr-end { opacity: 1; }
-@media (hover: hover) {
-  .fr-shot-pair:hover .fr-end, .fr-hover:hover .fr-shot-pair .fr-end { opacity: 1; }
-  .fr-shot-pair[data-end]:hover .fr-end { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .fr-shot-pair .fr-end { transition: none; } }
-.fr-pair-steps { position: absolute; left: 8px; top: 8px; display: inline-flex; gap: 6px; align-items: center; padding: 2px 10px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; line-height: 20px; }
-.fr-pair-steps .fr-step-end { opacity: .55; }
-.fr-shot-pair[data-end] .fr-step-start { opacity: .55; }
-.fr-shot-pair[data-end] .fr-step-end { opacity: 1; }
-@media (hover: hover) {
-  .fr-shot-pair:hover .fr-step-start, .fr-hover:hover .fr-step-start { opacity: .55; }
-  .fr-shot-pair:hover .fr-step-end, .fr-hover:hover .fr-step-end { opacity: 1; }
-}
-.fr-pair-note { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 2px 10px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; line-height: 20px; overflow-wrap: anywhere; }
-.fr-pair-toggle { position: absolute; right: 8px; bottom: 8px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
-.fr-shot-pair:has(.fr-pair-toggle) .fr-pair-note { bottom: 60px; }
-.fr-shot-text { display: grid; place-content: center; gap: 8px; padding: 16px; text-align: center; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(135deg, var(--surface-2) 0 12px, var(--surface) 12px 24px); }
-.fr-text-term { font-family: var(--font-title, Georgia, serif); font-size: clamp(22px, 3vw, 30px); line-height: 1.1; color: var(--fg); overflow-wrap: anywhere; }
-.fr-text-note { max-width: 34ch; margin: 0 auto; color: var(--fg-2); font-size: 13px; line-height: 1.35; }
+.fr-shot video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.fr-clip-tag { position: absolute; left: 8px; bottom: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; line-height: 20px; pointer-events: none; }
+.fr-clip-toggle { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; cursor: pointer; }
+.fr-clip-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .fr-arrow { flex: none; color: var(--accent); }
 
 .fr-dialog { box-sizing: border-box; width: min(760px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: 20px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); }

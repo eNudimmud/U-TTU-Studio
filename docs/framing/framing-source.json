@@ -968,7 +968,7 @@
       "definition": "During the shot, focus shifts from one layer to another.",
       "prompt": "Rack focus: in video, focus shifts during the shot from a foreground element to the main subject in the middle ground, framing unchanged; in a still, the foreground element strongly blurred and the main subject sharp.",
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "generate": "Same framing as the foreground-framing image, but focus on the blurred suitcase in the foreground instead; the suitcase leather sharp, the woman a soft blur beyond."
@@ -976,7 +976,8 @@
           "end": {
             "reuse": "foreground-frame"
           }
-        }
+        },
+        "clip": "see motion-manifest.json"
       }
     },
     {
@@ -1041,7 +1042,7 @@
         }
       ],
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "generate": "Same camera position as the source, rotated 40 degrees to the left: the crates and workbenches along the left wall fill the frame, the woman just entering at the right edge."
@@ -1049,7 +1050,8 @@
           "end": {
             "reuse": "base"
           }
-        }
+        },
+        "clip": "see motion-manifest.json"
       }
     },
     {
@@ -1065,7 +1067,7 @@
       "definition": "The camera turns up or down on its axis without moving.",
       "prompt": "Tilt: the camera stays in place and rotates smoothly upward from the base of the main subject to its top; in a still, a steep upward camera angle.",
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "generate": "Camera at 150 cm in front of the woman, tilted down 60 degrees: her boots and the floorboards fill the frame, her knees at the top edge."
@@ -1073,7 +1075,8 @@
           "end": {
             "reuse": "medium-close-up"
           }
-        }
+        },
+        "clip": "see motion-manifest.json"
       }
     },
     {
@@ -1128,7 +1131,7 @@
         }
       ],
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "reuse": "wide-shot"
@@ -1137,7 +1140,8 @@
             "reuse": "medium-close-up"
           }
         },
-        "note": "Read backward for pull-back; zoom variant explained in text (a crop would look the same)."
+        "note": "Read backward for pull-back; zoom variant explained in text (a crop would look the same).",
+        "clip": "see motion-manifest.json"
       }
     },
     {
@@ -1180,7 +1184,7 @@
         }
       ],
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "reuse": "base"
@@ -1188,7 +1192,8 @@
           "end": {
             "generate": "Camera moved 3 m sideways to the left, parallel to the people, same distance and lens: the people the same size, the arch now behind the man instead of between them, clear parallax."
           }
-        }
+        },
+        "clip": "see motion-manifest.json"
       }
     },
     {
@@ -1231,7 +1236,7 @@
         }
       ],
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "reuse": "medium-shot"
@@ -1239,7 +1244,8 @@
           "end": {
             "reuse": "high-angle"
           }
-        }
+        },
+        "clip": "see motion-manifest.json"
       }
     },
     {
@@ -1255,7 +1261,7 @@
       "definition": "The camera circles around the subject.",
       "prompt": "Arc shot: the camera circles 90 degrees around the main subject at a constant distance, keeping it centered.",
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "reuse": "three-quarter"
@@ -1263,7 +1269,8 @@
           "end": {
             "reuse": "profile"
           }
-        }
+        },
+        "clip": "see motion-manifest.json"
       }
     },
     {
@@ -1279,7 +1286,7 @@
       "definition": "Dolly and zoom in opposite directions: the subject stays the same size while the background stretches or shrinks.",
       "prompt": "Dolly zoom: the camera moves back while zooming in; the main subject stays exactly the same size in frame while the background grows and looms closer.",
       "illustration": {
-        "mode": "pair",
+        "mode": "clip",
         "frames": {
           "start": {
             "reuse": "wide-angle"
@@ -1288,7 +1295,8 @@
             "reuse": "telephoto"
           }
         },
-        "note": "Works only if the wide-angle and telephoto stills frame the woman at the same size; both prompts say so."
+        "note": "Works only if the wide-angle and telephoto stills frame the woman at the same size; both prompts say so.",
+        "clip": "see motion-manifest.json"
       },
       "note": "The pair is the clearest way to show it; it is exactly wide-angle vs telephoto at equal subject size."
     },
@@ -1305,7 +1313,8 @@
       "definition": "Operated on the shoulder or in hand; small organic shake.",
       "prompt": "Handheld camera: operated on the shoulder, small natural shake and micro reframing, no stabilizer.",
       "illustration": {
-        "mode": "text"
+        "mode": "clip",
+        "clip": "see motion-manifest.json"
       },
       "note": "A still with fake motion blur would lie. Text-only (or a tiny animated icon)."
     },
@@ -1322,7 +1331,8 @@
       "definition": "A whole scene in one unbroken shot, no cut.",
       "prompt": "Long take: the whole action in one continuous shot with no cut, the camera moving through the space.",
       "illustration": {
-        "mode": "text"
+        "mode": "clip",
+        "clip": "see motion-manifest.json"
       },
       "note": "A duration concept: no image can show it. Text-only."
     }

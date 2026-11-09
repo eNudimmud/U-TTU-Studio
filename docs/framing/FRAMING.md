@@ -1,6 +1,6 @@
 # Promptothèque · Framing · shots (draft v2)
 
-Status: design notes behind `src/lib/sections/framing.ts`. Illustration prompts below are documentation only and never ship in the app. Illustrations were made with Grok Imagine edits only (see `images/manifest.json`); no Comfy. v1 (76 entries) is kept in `v1/`.
+Status: design notes behind `src/lib/sections/framing.ts`. **Moving examples (Nov 2026):** the ten moves (pan, tilt, push-in, tracking, crane, arc, dolly zoom, rack focus, handheld, long take) are now short muted Grok Imagine loops instead of start/end pairs or text panels; see `MOTION-AUDIT.md` and `motion-manifest.json`. The **pair** and **text** modes below are history. Illustration prompts below are documentation only and never ship in the app. Illustrations were made with Grok Imagine edits only (see `images/manifest.json`); no Comfy. v1 (76 entries) is kept in `v1/`.
 Source: `framing-source.json` in this folder (full draft data, including the illustration prompts). Images: `illustrations-manifest.json`.
 Locales: `fr`, `en`, `de`, `es`, English by default. Copy fragments are in English and framing-only (no subject, place, style or palette). The **illustration prompts** describe the frozen base and are never copied or shown, the same split as `setting`/`movement` in `styles.ts`.
 
