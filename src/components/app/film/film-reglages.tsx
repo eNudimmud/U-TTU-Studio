@@ -4,10 +4,11 @@
 // says its effect and its price. No engine name here: it only appears in « Ce qui sera envoyé ».
 
 import { useEffect, useRef } from "react";
-import { useI18n } from "@/components/i18n/provider";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
 import { CAMERAS, DUREES, PAROLES, RENDUS, reglagesVersTake, type ReglagesFilm } from "@/lib/film/reglages";
 import type { TakeSettings } from "@/lib/render/take-graph";
+import { filmCameraTerm } from "@/lib/prise/framing-terms";
 
 export function FilmReglages({ value, onChange, prix, onClose }: {
   value: ReglagesFilm;
@@ -16,6 +17,7 @@ export function FilmReglages({ value, onChange, prix, onClose }: {
   onClose(): void;
 }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => { requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>("h2")?.focus()); }, []);
   const set = (patch: Partial<ReglagesFilm>) => onChange({ ...value, ...patch });
@@ -47,7 +49,8 @@ export function FilmReglages({ value, onChange, prix, onClose }: {
       <fieldset className="u-film-group"><legend>{t("film2.reglages.camera")}</legend>
         <div className="u-film-opts">
           {option("camera", "phrase", value.camera === null, t("film2.reglages.cam.phrase"), t("film2.reglages.cam.phraseSous"), () => set({ camera: null }))}
-          {CAMERAS.map(camera => option("camera", camera, value.camera === camera, t(`film2.reglages.cam.${camera}`), t(`film2.reglages.cam.${camera}Sous`), () => set({ camera })))}
+          {/* The plain verb stays the label; the film term (same as the Framing · shots card) leads the line under it. */}
+          {CAMERAS.map(camera => option("camera", camera, value.camera === camera, t(`film2.reglages.cam.${camera}`), `${filmCameraTerm(camera, locale)} · ${t(`film2.reglages.cam.${camera}Sous`)}`, () => set({ camera })))}
         </div>
       </fieldset>
 

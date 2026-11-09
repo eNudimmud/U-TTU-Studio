@@ -131,10 +131,10 @@
       "suggestOther": "Suggest other lines",
       "framing": "Framing",
       "cadrage": {
-        "large": "Wide",
-        "moyen": "Medium",
-        "serre": "Close",
-        "detail": "Detail"
+        "large": "Wide shot",
+        "moyen": "Medium shot",
+        "serre": "Close-up",
+        "detail": "Detail shot"
       },
       "camera": "Camera",
       "cam": {

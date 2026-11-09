@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { framingInstruction, type FramingArrow, type FramingCard, type FramingVariant } from "@/lib/sections/framing";
+import { assetPath } from "@/lib/site";
+import "./framing.css";
+
+/** English first (the default), then the other studio languages. */
+const TERM_ORDER = ["en", "fr", "de", "es"] as const;
+
+/** The picture of a framing card: one still, a start → end pair, or a text panel. */
+export function FramingShot({ card, toggle = false }: { card: FramingCard; toggle?: boolean }) {
+  const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
+  const [end, setEnd] = useState(false);
+  if (card.image.kind === "text") {
+    return <div className="fr-shot fr-shot-text" data-framing-shot="text">
+      <span className="fr-text-term">{card.terms[locale]}</span>
+      <span className="fr-text-note">{t("framing.textOnly")}</span>
+    </div>;
+  }
+  if (card.image.kind === "single") {
+    return <div className="fr-shot" data-framing-shot="single">
+      <img src={assetPath(card.image.src)} alt="" width={800} height={450} loading="lazy" decoding="async" />
+    </div>;
+  }
+  return <div className="fr-shot fr-shot-pair" data-framing-shot="pair" data-end={end ? "" : undefined}>
+    <img className="fr-start" src={assetPath(card.image.start)} alt="" width={800} height={450} loading="lazy" decoding="async" />
+    <img className="fr-end" src={assetPath(card.image.end)} alt="" width={800} height={450} loading="lazy" decoding="async" />
+    <span className="fr-pair-steps" aria-hidden="true">
+      <span className="fr-step-start">{t("framing.start")}</span>
+      <span>→</span>
+      <span className="fr-step-end">{t("framing.end")}</span>
+    </span>
+    <span className="fr-pair-note">{t("framing.pairNote")}</span>
+    {toggle && <button
+      type="button"
+      className="fr-pair-toggle"
+      data-framing-toggle=""
+      aria-pressed={end}
+      onClick={() => setEnd(value => !value)}
+    >{t(end ? "framing.showStart" : "framing.showEnd")}</button>}
+  </div>;
+}
+
+const ARROW_PATH: Record<FramingArrow, string> = {
+  up: "M12 20V4M5 11l7-7 7 7",
+  down: "M12 4v16M5 13l7 7 7-7",
+  left: "M20 12H4M11 5l-7 7 7 7",
+  right: "M4 12h16M13 5l7 7-7 7",
+  forward: "M12 21V6M6 12l6-6 6 6M8 21h8",
+  back: "M12 3v15M6 12l6 6 6-6M8 3h8",
+  in: "M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6",
+  rotate: "M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5",
+};
+
+/** A direction drawn by the interface, never painted into the picture. */
+export function FramingArrowIcon({ dir }: { dir: FramingArrow }) {
+  const { t } = useI18n();
+  return <svg className="fr-arrow" data-framing-arrow={dir} viewBox="0 0 24 24" width="20" height="20" role="img" aria-label={t("framing.arrow")}>
+    <path d={ARROW_PATH[dir]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
+
+async function write(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+
+/** Card detail: the picture, the term in four languages, aliases, variants and the copy text. */
+export function FramingDetail({ card, close, children }: { card: FramingCard; close: () => void; children?: (variant: FramingVariant | null) => ReactNode }) {
+  const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
+  const ref = useRef<HTMLDialogElement>(null);
+  const [variant, setVariant] = useState<FramingVariant | null>(null);
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    const dialog = ref.current!;
+    if (!dialog.open) dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  const text = framingInstruction(card, variant ?? undefined);
+  return <dialog
+    ref={ref}
+    className="fr-dialog"
+    data-framing-detail={card.id}
+    aria-label={card.terms[locale]}
+    onCancel={close}
+    onClick={event => { if (event.target === event.currentTarget) close(); }}
+  >
+    <div className="fr-dialog-head">
+      <div>
+        <p className="fr-eyebrow">{t(`framing.family.${card.family}`)}</p>
+        <h2>{card.terms[locale]}</h2>
+      </div>
+      <button type="button" className="fr-close" aria-label={t("framing.close")} onClick={close}>×</button>
+    </div>
+    <p className="fr-def">{t(`framing.def.${card.id}`)}</p>
+    <FramingShot card={card} toggle />
+    <section className="fr-terms" aria-label={t("framing.terms")}>
+      <h3>{t("framing.terms")}</h3>
+      <dl data-framing-terms="">
+        {TERM_ORDER.map(code => <div key={code}><dt>{code.toUpperCase()}</dt><dd lang={code}>{card.terms[code]}</dd></div>)}
+      </dl>
+      {card.aliases.length > 0 && <>
+        <h3>{t("framing.aliases")}</h3>
+        <ul className="fr-aliases">
+          {card.aliases.map(alias => <li key={alias.id}>{TERM_ORDER.map(code => <span key={code} lang={code}><b>{code.toUpperCase()}</b> {alias.terms[code]}</span>)}</li>)}
+        </ul>
+      </>}
+    </section>
+    {card.variants.length > 0 && <section className="fr-variants">
+      <h3>{t("framing.variants")}</h3>
+      <div className="fr-variant-picks" role="group" aria-label={t("framing.variants")}>
+        <button type="button" aria-pressed={variant === null} onClick={() => { setVariant(null); setStatus(""); }}>{card.terms[locale].split(" · ")[0]}</button>
+        {card.variants.map(item => <button
+          key={item.id}
+          type="button"
+          data-framing-variant={item.id}
+          aria-pressed={variant?.id === item.id}
+          onClick={() => { setVariant(item); setStatus(""); }}
+        >{item.arrow && <FramingArrowIcon dir={item.arrow} />}<span>{item.label[locale].split(" · ")[0]}</span></button>)}
+      </div>
+    </section>}
+    <label className="fr-ready">
+      {t("shell.promptReady")}
+      <textarea readOnly rows={6} value={text} data-framing-text="" />
+    </label>
+    <div className="fr-actions">
+      <button type="button" data-framing-copy-detail="" onClick={() => void write(text).then(ok => setStatus(t(ok ? "shell.promptCopied" : "shell.promptCopyFail")))}>
+        {t(variant ? "framing.copyVariant" : "shell.promptCopy")}
+      </button>
+    </div>
+    {children?.(variant)}
+    {status && <p role="status" className="fr-status">{status}</p>}
+    <p className="fr-note">{t("framing.note")}</p>
+  </dialog>;
+}
+
+export { write as copyFramingText };

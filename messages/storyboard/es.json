@@ -131,10 +131,10 @@
       "suggestOther": "Proponer otras réplicas",
       "framing": "Encuadre",
       "cadrage": {
-        "large": "General",
-        "moyen": "Medio",
+        "large": "Plano general",
+        "moyen": "Plano medio",
         "serre": "Primer plano",
-        "detail": "Detalle"
+        "detail": "Plano detalle"
       },
       "camera": "Cámara",
       "cam": {

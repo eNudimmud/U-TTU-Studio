@@ -1,0 +1,1546 @@
+{
+  "version": 2,
+  "status": "draft v2 for JD review: dedup, forceful prompts, placement. Nothing coded, generated or pushed.",
+  "locales": [
+    "en",
+    "fr",
+    "de",
+    "es"
+  ],
+  "families": {
+    "shot-size": "Shot sizes",
+    "angle": "Camera angles and heights",
+    "relational": "Point of view and relational shots",
+    "composition": "Composition",
+    "lens-focus": "Lens and focus",
+    "movement": "Camera movement"
+  },
+  "family_order": [
+    "shot-size",
+    "angle",
+    "relational",
+    "composition",
+    "lens-focus",
+    "movement"
+  ],
+  "category": {
+    "id": "framing",
+    "label_en": "Framing · shots",
+    "position": "first, before Cinema and Anime, never mixed with style cards"
+  },
+  "reference_scene": {
+    "id": "framing-base",
+    "mode": "Frozen: the tested base image above (already generated). Framings are image edits from it; text-to-image only as fallback.",
+    "prompt": "Photorealistic film still, 16:9, neutral natural daylight, true-to-life colors, no stylization. A long old stone-and-timber warehouse hall on a lakeshore: worn plank floor, heavy timber beams, tall many-paned factory windows on the right, workbenches and wooden crates along both walls, and at the far end a wide open stone arch looking out onto a grey-blue lake and forested mountains under an overcast sky. Two people stand still on the plank floor, about three meters apart, facing each other as if pausing mid-conversation, the woman left of center, the man to the right. Person A, the main person: a woman in her thirties with short dark curly hair, a rust-red cotton work jacket over a navy shirt, wide navy work trousers and brown leather boots, holding a small navy-blue leather doctor's bag by its handle. Person B: a man in his forties with short dark hair and a short beard, mustard-yellow cotton work overalls, brown boots, one hand resting on the handle of a wooden hand cart loaded with two old leather suitcases, on the right. Clear foreground (the cart and suitcases), middle ground (the two people) and background (the arch, the lake, the mountains). Even, soft window light, no lamps on, no haze. No text, logos, watermark, lens flare or added people.",
+    "append_edit": "Camera change is the whole point of this edit: the result must look clearly different from the source framing. Re-photograph this exact scene: the same two people, clothes, bag, cart, suitcases, hall, arch, lake and light. Change only the camera position, height, angle, lens, focus or framing as follows.\n\nFraming: {illustration.prompt}\n\nDo not add or remove people, objects or places. Do not change style, palette, time of day or weather. No text, logos, watermark or arrows.",
+    "append_fallback": "{BASE_PROMPT}\n\nFraming: {illustration.prompt}",
+    "tool": "Grok Imagine (same as the 88 style illustrations, commits 0fb4f52 and 8511653)",
+    "image_count": {
+      "before": {
+        "shot-size": 12,
+        "angle": 13,
+        "relational": 9,
+        "composition": 11,
+        "lens-focus": 12,
+        "movement": 19
+      },
+      "after": {
+        "shot-size": 9,
+        "angle": 10,
+        "relational": 3,
+        "composition": 6,
+        "lens-focus": 9,
+        "movement": 9
+      },
+      "cards_before": 76,
+      "cards_after": 46,
+      "modes": {
+        "generate": 32,
+        "reuse-base": 2,
+        "tested": 2,
+        "pair": 8,
+        "text": 2
+      },
+      "new_single_generations": 32,
+      "new_pair_frames": 4,
+      "new_generations_total": 36,
+      "tested_outputs_to_keep": 2,
+      "base_regeneration": 0,
+      "estimated_attempts": 94
+    },
+    "frozen_image": "public/promptotheque/framing/eye-level.webp (same picture as the base)",
+    "prompt_note": "The text prompt describes the frozen base for the fallback path. In the frozen image the woman stands left of center, the man right with the cart; both face each other."
+  },
+  "copy_preserve_proposal": "Keep the existing subjects, identities, setting, action, objects, style, palette and light. Change only the camera framing, angle, lens or movement described above.",
+  "entries": [
+    {
+      "id": "extreme-wide-shot",
+      "family": "shot-size",
+      "terms": {
+        "en": "Extreme wide shot (EWS) · extreme long shot",
+        "fr": "Plan de grand ensemble",
+        "de": "Supertotale · Panorama (Weit)",
+        "es": "Gran plano general"
+      },
+      "aliases": [
+        {
+          "from": "establishing-shot",
+          "en": "Establishing shot",
+          "fr": "Plan de situation · plan d'exposition",
+          "de": "Establishing Shot · Einführungseinstellung",
+          "es": "Plano de situación · plano de establecimiento"
+        }
+      ],
+      "definition": "The place dominates; people are tiny or barely visible.",
+      "prompt": "Extreme wide shot: very distant camera, wide lens; the main subject tiny, under one tenth of the frame height, the surroundings filling the rest of the frame.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Extreme wide shot: camera pulled 40 m back down the hall on an 18 mm lens, so the whole hall, the arch and the lake read at once; both people are tiny, each less than one tenth of the frame height, standing in the middle of the floor."
+      },
+      "note": "Imagine must invent the surroundings beyond the hall (outside view or a much deeper interior); the most likely entry to drift."
+    },
+    {
+      "id": "wide-shot",
+      "family": "shot-size",
+      "terms": {
+        "en": "Wide shot (WS) · long shot (LS)",
+        "fr": "Plan d'ensemble",
+        "de": "Totale",
+        "es": "Plano general"
+      },
+      "aliases": [
+        {
+          "from": "master-shot",
+          "en": "Master shot",
+          "fr": "Plan master · plan de couverture",
+          "de": "Master · Mastershot",
+          "es": "Plano máster"
+        }
+      ],
+      "definition": "The whole setting is readable; people are small but identifiable.",
+      "prompt": "Wide shot: the main subject seen whole, about one third of the frame height, plenty of the surroundings visible around it.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Wide shot: both people head to toe, each about one third of the frame height, the full width of the hall and the arch visible."
+      }
+    },
+    {
+      "id": "full-shot",
+      "family": "shot-size",
+      "terms": {
+        "en": "Full shot (FS)",
+        "fr": "Plan moyen · plan en pied",
+        "de": "Halbtotale",
+        "es": "Plano entero · plano figura"
+      },
+      "aliases": [],
+      "definition": "The person head to toe, filling most of the frame height.",
+      "prompt": "Full shot: the main subject seen whole from top to bottom, filling about 85 percent of the frame height, a small margin above and below.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Full shot on the woman: head to toe fills about 85 percent of the frame height; the man and cart partly cut by the right frame edge."
+      }
+    },
+    {
+      "id": "cowboy-shot",
+      "family": "shot-size",
+      "terms": {
+        "en": "Cowboy shot · American shot",
+        "fr": "Plan américain",
+        "de": "Amerikanische Einstellung",
+        "es": "Plano americano"
+      },
+      "aliases": [],
+      "definition": "From mid-thigh up.",
+      "prompt": "Cowboy shot: the bottom frame edge cuts the main subject at mid-thigh, the top edge just above the head.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Cowboy shot on the woman: bottom frame edge exactly at mid-thigh, top edge just above her hair, the bag visible at the frame bottom."
+      }
+    },
+    {
+      "id": "medium-shot",
+      "family": "shot-size",
+      "terms": {
+        "en": "Medium shot (MS)",
+        "fr": "Plan rapproché taille",
+        "de": "Halbnahe · halbnah",
+        "es": "Plano medio"
+      },
+      "aliases": [],
+      "definition": "From the waist up.",
+      "prompt": "Medium shot: the bottom frame edge cuts the main subject at the waist, about halfway down, the top edge a little above the head.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Medium shot on the woman: bottom frame edge at her waist, top edge a little above her hair, her face in three-quarter view."
+      }
+    },
+    {
+      "id": "medium-close-up",
+      "family": "shot-size",
+      "terms": {
+        "en": "Medium close-up (MCU)",
+        "fr": "Plan rapproché poitrine",
+        "de": "Nahe · Naheinstellung",
+        "es": "Plano medio corto"
+      },
+      "aliases": [
+        {
+          "from": "clean-single",
+          "en": "Clean single",
+          "fr": "Plan individuel sans amorce",
+          "de": "Single ohne Anschnitt",
+          "es": "Plano individual limpio"
+        }
+      ],
+      "definition": "From mid-chest up.",
+      "prompt": "Medium close-up: the bottom frame edge cuts the main subject mid-chest, the top edge just above the head; no other subject in frame.",
+      "variants": [
+        {
+          "id": "clean-single",
+          "label": "Clean single",
+          "prompt": "Clean single: the main subject alone in frame, no part of any other subject visible."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Medium close-up on the woman: bottom frame edge at mid-chest, top edge just above her hair, nobody else in frame, the hall soft behind."
+      }
+    },
+    {
+      "id": "close-up",
+      "family": "shot-size",
+      "terms": {
+        "en": "Close-up (CU)",
+        "fr": "Gros plan",
+        "de": "Großaufnahme",
+        "es": "Primer plano"
+      },
+      "aliases": [
+        {
+          "from": "choker",
+          "en": "Choker · tight close-up",
+          "fr": "Gros plan serré",
+          "de": "Groß, angeschnitten",
+          "es": "Primer plano cerrado"
+        },
+        {
+          "from": "reaction-shot",
+          "en": "Reaction shot",
+          "fr": "Plan de réaction",
+          "de": "Reaktionsaufnahme",
+          "es": "Plano de reacción"
+        }
+      ],
+      "definition": "The face fills most of the frame, from the shoulders or the chin up.",
+      "prompt": "Close-up: the main subject's face fills about 70 percent of the frame height, the frame cut at the base of the neck and the top of the head.",
+      "variants": [
+        {
+          "id": "choker",
+          "label": "Tight close-up (choker)",
+          "prompt": "Tight close-up: the top frame edge cuts the main subject's forehead just above the eyebrows, the bottom edge just below the chin."
+        },
+        {
+          "id": "reaction-shot",
+          "label": "Reaction shot",
+          "prompt": "Reaction shot: a close-up of the listening subject's face reacting, the speaker off screen."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Close-up on the woman's face: chin to top of hair fills about 70 percent of the frame height, bottom frame edge at the base of her neck, no shoulders beyond a sliver."
+      }
+    },
+    {
+      "id": "extreme-close-up",
+      "family": "shot-size",
+      "terms": {
+        "en": "Extreme close-up (ECU · XCU)",
+        "fr": "Très gros plan",
+        "de": "Detail · ganz groß (Italienische für die Augen)",
+        "es": "Primerísimo primer plano"
+      },
+      "aliases": [],
+      "definition": "A part of the face only, such as the eyes or the mouth.",
+      "prompt": "Extreme close-up: the main subject's eyes span the full frame width, the top edge just above the eyebrows, the bottom edge at the bridge of the nose; nothing else visible. On an object, one small detail fills the frame.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Extreme close-up of the woman's eyes ONLY: top frame edge cuts just above her eyebrows, bottom frame edge cuts at the bridge of her nose above the nostrils; both eyes span the full width of the frame; skin texture and individual lashes visible; NO hair, NO ears, NO mouth, NO chin, NO jacket. A full-face close-up is a failure."
+      },
+      "test_feedback": "Test: came out as a full-face close-up. Prompt now gives explicit frame-edge boundaries and lists what must not be visible."
+    },
+    {
+      "id": "insert",
+      "family": "shot-size",
+      "terms": {
+        "en": "Insert · detail shot",
+        "fr": "Insert · plan de détail",
+        "de": "Insert · Detailaufnahme",
+        "es": "Plano detalle · inserto"
+      },
+      "aliases": [
+        {
+          "from": "macro",
+          "en": "Macro",
+          "fr": "Macro · proxi",
+          "de": "Makro",
+          "es": "Macro"
+        }
+      ],
+      "definition": "An object or a hand alone, isolated to make a detail read.",
+      "prompt": "Insert shot: one small detail of the main subject fills the frame edge to edge, the rest of the scene out of focus, no face visible.",
+      "variants": [
+        {
+          "id": "macro",
+          "label": "Macro",
+          "prompt": "Macro lens a few centimeters away: one tiny texture or surface detail of the subject fills the frame, everything else blurred."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Insert shot: the woman's hand gripping the navy leather bag handle fills the frame edge to edge, the brass clasp sharp, no face and no person visible beyond the hand and sleeve cuff, background fully blurred."
+      },
+      "note": "On the base scene: the hand holding the bag handle."
+    },
+    {
+      "id": "eye-level",
+      "family": "angle",
+      "terms": {
+        "en": "Eye level · neutral (normal lens, static)",
+        "fr": "Plan à hauteur d'yeux · angle neutre",
+        "de": "Normalsicht · Augenhöhe",
+        "es": "Ángulo normal · a la altura de los ojos"
+      },
+      "aliases": [
+        {
+          "from": "normal-lens",
+          "en": "Normal lens (40–50 mm)",
+          "fr": "Focale normale",
+          "de": "Normalobjektiv",
+          "es": "Objetivo normal"
+        },
+        {
+          "from": "static",
+          "en": "Static shot · locked-off",
+          "fr": "Plan fixe",
+          "de": "Statische Kamera · feste Einstellung",
+          "es": "Plano fijo · cámara fija"
+        }
+      ],
+      "definition": "The camera sits at the height of the person's eyes; neutral.",
+      "prompt": "Eye-level camera: lens at the main subject's eye height, level, normal 50 mm lens, static locked-off frame.",
+      "variants": [
+        {
+          "id": "normal-lens",
+          "label": "Normal lens",
+          "prompt": "Normal lens, 50 mm: natural perspective close to human vision."
+        },
+        {
+          "id": "static",
+          "label": "Static camera",
+          "prompt": "Static camera: locked off on a tripod, no pan, tilt, zoom or drift for the whole shot."
+        }
+      ],
+      "illustration": {
+        "mode": "reuse-base"
+      }
+    },
+    {
+      "id": "high-angle",
+      "family": "angle",
+      "terms": {
+        "en": "High-angle shot",
+        "fr": "Plongée",
+        "de": "Aufsicht · Obersicht",
+        "es": "Picado"
+      },
+      "aliases": [],
+      "definition": "The camera is above the person and looks down at them.",
+      "prompt": "High-angle shot: camera well above the main subject, looking down at about 40 degrees; the ground fills the frame behind the subject.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "High-angle shot: camera raised to about 3.5 m, tilted 40 degrees down onto the two people; the plank floor fills most of the background behind them, the arch barely visible at the top edge."
+      }
+    },
+    {
+      "id": "low-angle",
+      "family": "angle",
+      "terms": {
+        "en": "Low-angle shot",
+        "fr": "Contre-plongée",
+        "de": "Untersicht",
+        "es": "Contrapicado"
+      },
+      "aliases": [
+        {
+          "from": "hip-level",
+          "en": "Hip-level shot",
+          "fr": "Caméra à hauteur de hanche",
+          "de": "Hüfthöhe",
+          "es": "Plano a la altura de la cadera"
+        }
+      ],
+      "definition": "The camera is below the person and looks up at them.",
+      "prompt": "Low-angle shot: camera below the main subject's waist, tilted about 25 degrees up; what is above the subject enters the frame.",
+      "variants": [
+        {
+          "id": "hip-level",
+          "label": "Hip-level",
+          "prompt": "Hip-level camera: lens level at the main subject's hip height, the subject seen slightly from below."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Low-angle shot: camera at about 60 cm from the floor, tilted 25 degrees up at the woman; the timber ceiling beams visible above her head."
+      }
+    },
+    {
+      "id": "overhead",
+      "family": "angle",
+      "terms": {
+        "en": "Overhead shot · top shot · god's eye",
+        "fr": "Plongée totale · vue zénithale",
+        "de": "Draufsicht · Top Shot (90°)",
+        "es": "Plano cenital"
+      },
+      "aliases": [
+        {
+          "from": "birds-eye",
+          "en": "Bird's-eye view · aerial angle",
+          "fr": "Vue aérienne · plongée très forte",
+          "de": "Vogelperspektive",
+          "es": "Vista de pájaro · plano aéreo"
+        }
+      ],
+      "definition": "Straight down at 90 degrees, like a map.",
+      "prompt": "Overhead shot: camera directly above, lens pointing straight down at 90 degrees; only the top of the main subject and the ground around it visible, no horizon.",
+      "illustration": {
+        "mode": "tested",
+        "note": "The overhead edit test succeeded; keep that output if JD validates it.",
+        "prompt": "Overhead top shot: camera 8 m directly above the two people, pointing straight down at 90 degrees: tops of heads and shoulders, the cart and suitcases seen from above, the plank floor as a flat map, no walls and no horizon."
+      },
+      "note": "Needs a top-down hall view (roof removed in effect); Imagine may hesitate between overhead and steep high angle."
+    },
+    {
+      "id": "worms-eye",
+      "family": "angle",
+      "terms": {
+        "en": "Worm's-eye view",
+        "fr": "Contre-plongée totale",
+        "de": "Froschperspektive",
+        "es": "Nadir · contrapicado extremo"
+      },
+      "aliases": [
+        {
+          "from": "ground-level",
+          "en": "Ground-level shot",
+          "fr": "Caméra au ras du sol",
+          "de": "Bodenperspektive · bodennah",
+          "es": "A ras de suelo"
+        }
+      ],
+      "definition": "From the ground looking almost straight up.",
+      "prompt": "Worm's-eye view: lens just above the ground, close in front of the main subject, tilted steeply upward; the subject towers over the frame, its base large in the foreground and planted firmly on the ground, its top small near the top edge.",
+      "variants": [
+        {
+          "id": "ground-level",
+          "label": "Ground level",
+          "prompt": "Ground-level camera: lens a few centimeters above the ground, level, the ground surface stretching across the lower half of the frame."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Worm's-eye view: lens 10 cm above the floorboards, 80 cm from the woman's boots, tilted 60 degrees up; her boots huge in the lower foreground, her body converging strongly upward, her head small near the top frame edge against the timber roof beams; no lake or horizon visible. A mild low angle is a failure."
+      },
+      "test_feedback": "Test: only a mild low angle. Prompt now gives lens height (10 cm), distance (80 cm), tilt (60 degrees) and a failure condition."
+    },
+    {
+      "id": "dutch-angle",
+      "family": "angle",
+      "terms": {
+        "en": "Dutch angle · Dutch tilt · canted angle",
+        "fr": "Plan débullé · cadre penché",
+        "de": "Dutch Angle · gekippte Kamera",
+        "es": "Plano aberrante · plano holandés"
+      },
+      "aliases": [
+        {
+          "from": "roll",
+          "en": "Camera roll · barrel roll",
+          "fr": "Rotation · roulis",
+          "de": "Kamerarolle · Rollbewegung",
+          "es": "Rotación de cámara · giro en el eje"
+        }
+      ],
+      "definition": "The camera is rolled so the horizon is tilted.",
+      "prompt": "Dutch angle: camera rolled 25 degrees, every vertical line in the frame leaning clearly diagonal, the horizon tilted.",
+      "variants": [
+        {
+          "id": "roll",
+          "label": "Camera roll (motion)",
+          "prompt": "Camera roll: during the shot the camera rotates slowly around the lens axis, the horizon turning; in a still, a tilted horizon with slight rotational blur."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Dutch angle: camera rolled 25 degrees clockwise; the arch, windows and pillars all lean clearly diagonal, the lake horizon tilted."
+      }
+    },
+    {
+      "id": "frontal",
+      "family": "angle",
+      "terms": {
+        "en": "Frontal · straight-on",
+        "fr": "De face",
+        "de": "Frontal · Frontalansicht",
+        "es": "De frente · frontal"
+      },
+      "aliases": [],
+      "definition": "The camera faces the person directly.",
+      "prompt": "Frontal angle: the camera faces the main subject straight on, square to the lens, the subject facing the lens axis.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Frontal angle: camera placed where the man stands, facing the woman straight on, her shoulders square to the lens; the arch now behind the camera, the window wall or crates behind her."
+      }
+    },
+    {
+      "id": "three-quarter",
+      "family": "angle",
+      "terms": {
+        "en": "Three-quarter angle",
+        "fr": "De trois-quarts",
+        "de": "Dreiviertelansicht",
+        "es": "Tres cuartos"
+      },
+      "aliases": [],
+      "definition": "The person turned about 45 degrees from the camera.",
+      "prompt": "Three-quarter angle: the main subject turned 45 degrees from the lens, the near side fully visible, the far side partly hidden.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Three-quarter angle on the woman: camera moved so her body is turned 45 degrees from the lens, near ear visible, far cheek partly hidden; medium shot."
+      }
+    },
+    {
+      "id": "profile",
+      "family": "angle",
+      "terms": {
+        "en": "Profile shot",
+        "fr": "De profil",
+        "de": "Profil",
+        "es": "De perfil"
+      },
+      "aliases": [],
+      "definition": "Seen exactly from the side.",
+      "prompt": "Profile angle: the main subject seen exactly from the side, 90 degrees to its line of sight; only one eye visible.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Exact profile of the woman, 90 degrees from her line of sight, one eye visible, nose silhouetted against the bright arch; medium shot."
+      }
+    },
+    {
+      "id": "from-behind",
+      "family": "angle",
+      "terms": {
+        "en": "Rear shot · from behind",
+        "fr": "De dos",
+        "de": "Rückenansicht",
+        "es": "De espaldas"
+      },
+      "aliases": [],
+      "definition": "Seen from behind; we look where the person looks.",
+      "prompt": "Rear angle: camera directly behind the main subject, its back filling one side of the frame, looking where the subject looks.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Rear angle: camera directly behind the woman at 150 cm, her back and the back of her head filling the left third, looking past her toward the man and the cart."
+      }
+    },
+    {
+      "id": "over-the-shoulder",
+      "family": "relational",
+      "terms": {
+        "en": "Over-the-shoulder shot (OTS)",
+        "fr": "Plan par-dessus l'épaule · amorce épaule",
+        "de": "Over-Shoulder · über die Schulter",
+        "es": "Plano sobre el hombro · escorzo"
+      },
+      "aliases": [
+        {
+          "from": "dirty-single",
+          "en": "Dirty single",
+          "fr": "Plan individuel avec amorce",
+          "de": "Single mit Anschnitt",
+          "es": "Plano individual con escorzo"
+        },
+        {
+          "from": "reverse-shot",
+          "en": "Reverse shot · shot/reverse shot",
+          "fr": "Contrechamp · champ-contrechamp",
+          "de": "Gegenschuss · Schuss-Gegenschuss",
+          "es": "Contraplano · plano-contraplano"
+        }
+      ],
+      "definition": "Behind one person's shoulder, looking at the other.",
+      "prompt": "Over-the-shoulder shot: the shoulder and back of the head of a second subject blurred along one frame edge, covering about one third of the frame, the main subject sharp beyond it.",
+      "variants": [
+        {
+          "id": "dirty-single",
+          "label": "Dirty single",
+          "prompt": "Dirty single: the main subject in medium close-up, a blurred edge of a second subject cutting into one side of the foreground."
+        },
+        {
+          "id": "reverse-shot",
+          "label": "Reverse shot",
+          "prompt": "Reverse shot: the camera turned 180 degrees from the previous over-the-shoulder angle, now behind the main subject looking at the second subject, same side of the line."
+        }
+      ],
+      "illustration": {
+        "mode": "tested",
+        "note": "The over-the-shoulder edit test succeeded; keep that output if JD validates it.",
+        "prompt": "Over-the-shoulder shot: camera behind the man's right shoulder; his mustard shoulder and the back of his head blurred along the right third of the frame; the woman's face sharp beyond, medium close-up."
+      }
+    },
+    {
+      "id": "pov",
+      "family": "relational",
+      "terms": {
+        "en": "Point-of-view shot (POV)",
+        "fr": "Plan subjectif",
+        "de": "Subjektive Kamera · Point of View",
+        "es": "Plano subjetivo"
+      },
+      "aliases": [],
+      "definition": "What one person sees, from their own eyes.",
+      "prompt": "Point-of-view shot: the camera at the eye position of an unseen viewer, looking at the main subject, who looks straight into the lens; no part of the viewer visible.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Point-of-view of the man: camera at his eye position, 170 cm high, looking at the woman, who looks straight into the lens; no hands, arms or body of the man visible; medium shot."
+      },
+      "note": "Imagine tends to add hands in the lower frame; prompt says nothing about hands, decide if allowed."
+    },
+    {
+      "id": "two-shot",
+      "family": "relational",
+      "terms": {
+        "en": "Two-shot",
+        "fr": "Plan à deux",
+        "de": "Zweier · Two-Shot",
+        "es": "Plano de dos · plano de pareja"
+      },
+      "aliases": [
+        {
+          "from": "fifty-fifty",
+          "en": "50/50 profile two-shot",
+          "fr": "Plan à deux de profil · 50/50",
+          "de": "50/50 · Profil-Zweier",
+          "es": "Plano 50/50"
+        },
+        {
+          "from": "group-shot",
+          "en": "Group shot · three-shot",
+          "fr": "Plan de groupe",
+          "de": "Gruppeneinstellung · Dreier",
+          "es": "Plano de grupo · plano de conjunto"
+        }
+      ],
+      "definition": "Two people framed together.",
+      "prompt": "Two-shot: two subjects framed together from the knees up, facing each other, one on each side of the frame, both faces readable.",
+      "variants": [
+        {
+          "id": "fifty-fifty",
+          "label": "50/50 profile two-shot",
+          "prompt": "Profile two-shot: two subjects in profile facing each other, one on each side of the frame, the space between them centered."
+        },
+        {
+          "id": "group-shot",
+          "label": "Group shot",
+          "prompt": "Group shot: every subject present framed together, all faces readable."
+        }
+      ],
+      "illustration": {
+        "mode": "reuse-base",
+        "note": "The frozen base is already a 50/50 two-shot."
+      }
+    },
+    {
+      "id": "rule-of-thirds",
+      "family": "composition",
+      "terms": {
+        "en": "Rule of thirds",
+        "fr": "Règle des tiers",
+        "de": "Drittelregel",
+        "es": "Regla de los tercios"
+      },
+      "aliases": [
+        {
+          "from": "lead-room",
+          "en": "Lead room · looking room · nose room",
+          "fr": "Espace de regard · air devant le regard",
+          "de": "Blickraum · Nasenraum",
+          "es": "Aire de mirada · espacio de mirada"
+        },
+        {
+          "from": "low-horizon",
+          "en": "Low horizon · high horizon",
+          "fr": "Ligne d'horizon basse · haute",
+          "de": "Tiefer · hoher Horizont",
+          "es": "Horizonte bajo · alto"
+        }
+      ],
+      "definition": "Key elements sit on the lines dividing the frame in thirds.",
+      "prompt": "Rule of thirds: the main subject on a vertical third line, its eyes or key point on the upper third line, empty space on the side it faces.",
+      "variants": [
+        {
+          "id": "lead-room",
+          "label": "Lead room",
+          "prompt": "Lead room: generous empty space on the side the main subject faces or moves toward."
+        },
+        {
+          "id": "low-horizon",
+          "label": "Low horizon",
+          "prompt": "Low horizon: the horizon line on the lower third of the frame."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Rule of thirds: the woman's eyes on the upper third line, her body on the left vertical third, generous empty space to the right where she looks; medium shot, the man out of frame."
+      }
+    },
+    {
+      "id": "centered-symmetric",
+      "family": "composition",
+      "terms": {
+        "en": "Centered symmetrical framing",
+        "fr": "Cadrage centré symétrique",
+        "de": "Zentralperspektive · symmetrische Kadrierung",
+        "es": "Encuadre centrado simétrico"
+      },
+      "aliases": [],
+      "definition": "Subject dead center, the space mirrored left and right.",
+      "prompt": "Centered symmetrical framing: the main subject dead center, the camera square to the background, both halves of the frame mirroring each other, one-point perspective.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Centered symmetrical framing: camera square to the arch on the hall axis, the arch dead center, the woman dead center beneath it, the walls mirroring left and right, one-point perspective; the man out of frame."
+      }
+    },
+    {
+      "id": "frame-within-frame",
+      "family": "composition",
+      "terms": {
+        "en": "Frame within a frame",
+        "fr": "Surcadrage · cadre dans le cadre",
+        "de": "Rahmen im Rahmen",
+        "es": "Marco dentro del marco · encuadre dentro del encuadre"
+      },
+      "aliases": [],
+      "definition": "An element of the set (door, arch, window) frames the subject.",
+      "prompt": "Frame within a frame: an opening or shape between the lens and the main subject surrounds it, its edges forming a second frame inside the image.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Frame within a frame: camera low and back so the woman stands exactly inside the bright stone arch, the arch outline forming a second frame around her silhouette."
+      },
+      "note": "Base scene has a big arch, so this is honest without adding props."
+    },
+    {
+      "id": "negative-space",
+      "family": "composition",
+      "terms": {
+        "en": "Negative space",
+        "fr": "Espace négatif · cadre vide",
+        "de": "Negativraum",
+        "es": "Espacio negativo"
+      },
+      "aliases": [
+        {
+          "from": "headroom",
+          "en": "Headroom (tight / generous)",
+          "fr": "Air au-dessus de la tête",
+          "de": "Kopfraum · Kopffreiheit",
+          "es": "Aire sobre la cabeza · espacio de cabeza"
+        }
+      ],
+      "definition": "A small subject surrounded by a large empty area.",
+      "prompt": "Negative space: the main subject small, under one fifth of the frame height, pushed toward one edge, at least two thirds of the frame empty.",
+      "variants": [
+        {
+          "id": "headroom",
+          "label": "Generous headroom",
+          "prompt": "Generous headroom: a wide empty band between the top of the main subject and the top frame edge."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Negative space: the woman small, under one fifth of the frame height, in the lower left corner; the empty plank floor and the tall dark wall fill the rest of the frame."
+      }
+    },
+    {
+      "id": "leading-lines",
+      "family": "composition",
+      "terms": {
+        "en": "Leading lines",
+        "fr": "Lignes directrices · lignes de fuite",
+        "de": "Führungslinien",
+        "es": "Líneas guía · líneas de fuga"
+      },
+      "aliases": [
+        {
+          "from": "diagonal",
+          "en": "Diagonal composition",
+          "fr": "Composition en diagonale",
+          "de": "Diagonalkomposition",
+          "es": "Composición diagonal"
+        }
+      ],
+      "definition": "Lines in the set (floorboards, beams, rails) lead the eye to the subject.",
+      "prompt": "Leading lines: camera placed on the axis of the strongest lines in view, so they converge on the main subject.",
+      "variants": [
+        {
+          "id": "diagonal",
+          "label": "Diagonal composition",
+          "prompt": "Diagonal composition: the main subject and the main lines run from one corner of the frame to the opposite corner."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Leading lines: camera 50 cm above the floor on the axis of the floorboards and beams, all lines converging diagonally onto the woman."
+      }
+    },
+    {
+      "id": "foreground-frame",
+      "family": "composition",
+      "terms": {
+        "en": "Foreground framing · amorce",
+        "fr": "Amorce",
+        "de": "Vordergrund-Anschnitt",
+        "es": "Primer término · escorzo"
+      },
+      "aliases": [],
+      "definition": "A blurred object or body part in the near foreground frames the shot.",
+      "prompt": "Foreground framing: a foreground element about 30 cm from the lens, heavily blurred, covers one side of the frame; the main subject sharp beyond it.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Foreground framing: one leather suitcase 30 cm from the lens, heavily blurred, covering the left third of the frame; the woman sharp beyond it."
+      }
+    },
+    {
+      "id": "wide-angle",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Wide-angle lens (16–24 mm)",
+        "fr": "Grand angle · courte focale",
+        "de": "Weitwinkel",
+        "es": "Gran angular"
+      },
+      "aliases": [
+        {
+          "from": "ultra-wide",
+          "en": "Ultra-wide lens (14–18 mm)",
+          "fr": "Très grand angle",
+          "de": "Superweitwinkel",
+          "es": "Ultra gran angular"
+        }
+      ],
+      "definition": "Short focal: more space in frame, more depth between layers.",
+      "prompt": "Wide-angle lens, 16 mm, camera close to the main subject: strong perspective stretch, near things large, the background tiny and far away, verticals bowing at the frame edges.",
+      "variants": [
+        {
+          "id": "wide-24",
+          "label": "24 mm",
+          "prompt": "Wide-angle lens, 24 mm: more of the surroundings in frame, mild perspective stretch."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Wide-angle 16 mm lens, camera 80 cm from the woman so she is framed head to toe at the same size as in the telephoto image: the hall stretches deep behind her, the arch small and far, the lake a thin band."
+      }
+    },
+    {
+      "id": "telephoto",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Telephoto lens · compression",
+        "fr": "Longue focale · téléobjectif (écrasement des plans)",
+        "de": "Teleobjektiv · Telekompression",
+        "es": "Teleobjetivo · compresión"
+      },
+      "aliases": [],
+      "definition": "Long focal from far away: background looks closer and bigger, layers flatten.",
+      "prompt": "Telephoto lens, 300 mm, camera far from the main subject: compressed perspective, the background four to five times larger than with a normal lens and right behind the subject; very narrow field of view.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Telephoto 300 mm lens from 40 m away, the woman framed head to toe at the same size as in the wide-angle image: the arch and mountains appear four to five times larger than in the source, filling the whole background right behind her; the side walls are out of frame; space flattened. A barely changed background is a failure."
+      },
+      "test_feedback": "Test: compression barely visible. Prompt now gives 300 mm from 40 m, background 4 to 5 times larger, side walls out of frame, and pairs with the wide-angle image at equal subject size."
+    },
+    {
+      "id": "fisheye",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Fisheye lens",
+        "fr": "Fish-eye",
+        "de": "Fischauge",
+        "es": "Ojo de pez"
+      },
+      "aliases": [],
+      "definition": "Extreme wide lens with strong round barrel distortion.",
+      "prompt": "Fisheye lens, 8 mm: 180 degree field of view, strongly curved straight lines, a circular dark vignette at the corners.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Fisheye 8 mm lens at 1 m from the two people: every straight beam and floorboard curved strongly, the arch bulging, dark circular corners."
+      }
+    },
+    {
+      "id": "anamorphic",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Anamorphic lens",
+        "fr": "Objectif anamorphique",
+        "de": "Anamorphot · anamorphotisches Objektiv",
+        "es": "Lente anamórfica"
+      },
+      "aliases": [],
+      "definition": "Widescreen lens with oval out-of-focus highlights and slight edge bending.",
+      "prompt": "Anamorphic lens look: 2.39:1 letterboxed frame, out-of-focus highlights stretched into vertical ovals, a thin horizontal flare streak across bright lights, slight barrel bend at the edges.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Anamorphic 2.39:1 letterboxed frame inside 16:9 black bars, the two people wide in frame, the window lights in the background as vertical oval bokeh, no lens flare."
+      },
+      "note": "Borderline style: anamorphic flares are a cliché. Fragment forbids added flares. Image would be letterboxed inside 16:9."
+    },
+    {
+      "id": "shallow-dof",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Shallow depth of field",
+        "fr": "Faible profondeur de champ",
+        "de": "Geringe Schärfentiefe",
+        "es": "Poca profundidad de campo"
+      },
+      "aliases": [],
+      "definition": "Only a thin slice is sharp; the rest dissolves.",
+      "prompt": "Shallow depth of field, 85 mm at f/1.4: only the main subject's eyes, or its nearest key point, in focus; anything a meter in front of or behind it is a soft blur.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Shallow depth of field, 85 mm f/1.4 on the woman in medium close-up: her eyes sharp, the man and the arch behind reduced to soft colored blur."
+      }
+    },
+    {
+      "id": "deep-focus",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Deep focus",
+        "fr": "Grande profondeur de champ · deep focus",
+        "de": "Große Schärfentiefe · Tiefenschärfe",
+        "es": "Foco profundo · gran profundidad de campo"
+      },
+      "aliases": [
+        {
+          "from": "depth-staging",
+          "en": "Staging in depth",
+          "fr": "Mise en scène en profondeur · étagement des plans",
+          "de": "Staffelung in die Tiefe",
+          "es": "Puesta en escena en profundidad"
+        }
+      ],
+      "definition": "Everything sharp, from the nearest object to the far background.",
+      "prompt": "Deep focus, 24 mm at f/16: everything sharp from the nearest foreground element to the far background, with distinct foreground, middle ground and background layers.",
+      "variants": [
+        {
+          "id": "depth-staging",
+          "label": "Staging in depth",
+          "prompt": "Staging in depth: distinct foreground, middle ground and background layers, the main subject in the middle layer."
+        }
+      ],
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Deep focus 24 mm f/16: a suitcase 1 m from the lens in the foreground, the two people in the middle ground and the mountains through the arch, all three layers equally sharp."
+      }
+    },
+    {
+      "id": "rack-focus",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Rack focus · focus pull",
+        "fr": "Bascule de point · changement de point",
+        "de": "Schärfenverlagerung",
+        "es": "Cambio de foco · rack focus"
+      },
+      "aliases": [],
+      "definition": "During the shot, focus shifts from one layer to another.",
+      "prompt": "Rack focus: in video, focus shifts during the shot from a foreground element to the main subject in the middle ground, framing unchanged; in a still, the foreground element strongly blurred and the main subject sharp.",
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "generate": "Same framing as the foreground-framing image, but focus on the blurred suitcase in the foreground instead; the suitcase leather sharp, the woman a soft blur beyond."
+          },
+          "end": {
+            "reuse": "foreground-frame"
+          }
+        }
+      }
+    },
+    {
+      "id": "split-diopter",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Split diopter",
+        "fr": "Bonnette dioptrique fendue · split diopter",
+        "de": "Split-Diopter",
+        "es": "Split diopter · lente de dioptría partida"
+      },
+      "aliases": [],
+      "definition": "Half-lens trick: one near and one far subject both sharp, a soft seam between.",
+      "prompt": "Split diopter: one subject very close to the lens on one half of the frame and another far away on the other half, both sharp, a soft blurred seam between the halves.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Split diopter: the man's face 50 cm from the lens on the right half, the woman 6 m away on the left half, both razor sharp, a soft vertical blurred seam between."
+      }
+    },
+    {
+      "id": "tilt-shift",
+      "family": "lens-focus",
+      "terms": {
+        "en": "Tilt-shift lens",
+        "fr": "Objectif à bascule · tilt-shift",
+        "de": "Tilt-Shift-Objektiv",
+        "es": "Objetivo basculante · tilt-shift"
+      },
+      "aliases": [],
+      "definition": "Tilted focal plane: a thin band sharp, top and bottom blurred, a miniature look.",
+      "prompt": "Tilt-shift lens: a slanted plane of focus, a thin horizontal band of sharpness across the main subject, top and bottom of the frame strongly blurred, miniature look.",
+      "illustration": {
+        "mode": "generate",
+        "prompt": "Tilt-shift from a high angle: a thin sharp band across the two people and the cart, top and bottom of the frame strongly blurred, the scene reads like a miniature."
+      }
+    },
+    {
+      "id": "pan",
+      "family": "movement",
+      "terms": {
+        "en": "Pan",
+        "fr": "Panoramique horizontal",
+        "de": "Schwenk",
+        "es": "Paneo · panorámica horizontal"
+      },
+      "aliases": [
+        {
+          "from": "whip-pan",
+          "en": "Whip pan · swish pan",
+          "fr": "Panoramique filé",
+          "de": "Reißschwenk",
+          "es": "Barrido · paneo rápido"
+        }
+      ],
+      "definition": "The camera turns left or right on its axis without moving.",
+      "prompt": "Pan: the camera stays in place and rotates smoothly horizontally toward the main subject; in a still, slight horizontal motion blur in the pan direction.",
+      "variants": [
+        {
+          "id": "whip-pan",
+          "label": "Whip pan",
+          "prompt": "Whip pan: an extremely fast pan sideways, the image smearing into horizontal motion blur between two framings."
+        }
+      ],
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "generate": "Same camera position as the source, rotated 40 degrees to the left: the crates and workbenches along the left wall fill the frame, the woman just entering at the right edge."
+          },
+          "end": {
+            "reuse": "base"
+          }
+        }
+      }
+    },
+    {
+      "id": "tilt",
+      "family": "movement",
+      "terms": {
+        "en": "Tilt",
+        "fr": "Panoramique vertical",
+        "de": "Neigeschwenk · vertikaler Schwenk",
+        "es": "Tilt · panorámica vertical"
+      },
+      "aliases": [],
+      "definition": "The camera turns up or down on its axis without moving.",
+      "prompt": "Tilt: the camera stays in place and rotates smoothly upward from the base of the main subject to its top; in a still, a steep upward camera angle.",
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "generate": "Camera at 150 cm in front of the woman, tilted down 60 degrees: her boots and the floorboards fill the frame, her knees at the top edge."
+          },
+          "end": {
+            "reuse": "medium-close-up"
+          }
+        }
+      }
+    },
+    {
+      "id": "push-in",
+      "family": "movement",
+      "terms": {
+        "en": "Push-in · dolly in",
+        "fr": "Travelling avant",
+        "de": "Ranfahrt · Kamerafahrt nach vorn",
+        "es": "Travelling de acercamiento · dolly in"
+      },
+      "aliases": [
+        {
+          "from": "pull-back",
+          "en": "Pull-back · dolly out",
+          "fr": "Travelling arrière",
+          "de": "Rückfahrt",
+          "es": "Travelling de alejamiento · dolly out"
+        },
+        {
+          "from": "zoom",
+          "en": "Zoom in / zoom out",
+          "fr": "Zoom avant / zoom arrière",
+          "de": "Zoom · Zoomfahrt",
+          "es": "Zoom in · zoom out"
+        },
+        {
+          "from": "crash-zoom",
+          "en": "Crash zoom · snap zoom",
+          "fr": "Zoom brusque · zoom éclair",
+          "de": "Crash-Zoom · Schnellzoom",
+          "es": "Zoom brusco"
+        }
+      ],
+      "definition": "The camera physically moves toward the subject.",
+      "prompt": "Push-in: the camera travels slowly forward toward the main subject, from a wide framing to a medium close-up, steady speed, no cut.",
+      "variants": [
+        {
+          "id": "pull-back",
+          "label": "Pull-back",
+          "prompt": "Pull-back: the camera travels slowly backward away from the main subject, revealing more of the surroundings."
+        },
+        {
+          "id": "zoom",
+          "label": "Zoom in",
+          "prompt": "Zoom in: the camera stays in place, the lens zooms smoothly tighter on the main subject, perspective unchanged."
+        },
+        {
+          "id": "crash-zoom",
+          "label": "Crash zoom",
+          "prompt": "Crash zoom: a sudden very fast zoom in onto the main subject."
+        }
+      ],
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "reuse": "wide-shot"
+          },
+          "end": {
+            "reuse": "medium-close-up"
+          }
+        },
+        "note": "Read backward for pull-back; zoom variant explained in text (a crop would look the same)."
+      }
+    },
+    {
+      "id": "tracking",
+      "family": "movement",
+      "terms": {
+        "en": "Tracking shot · lateral track",
+        "fr": "Travelling latéral",
+        "de": "Parallelfahrt · seitliche Kamerafahrt",
+        "es": "Travelling lateral"
+      },
+      "aliases": [
+        {
+          "from": "follow",
+          "en": "Follow shot · leading shot",
+          "fr": "Travelling d'accompagnement · suivi",
+          "de": "Begleitfahrt · Verfolgungsfahrt",
+          "es": "Travelling de seguimiento"
+        },
+        {
+          "from": "steadicam",
+          "en": "Steadicam · gimbal",
+          "fr": "Steadicam",
+          "de": "Steadicam",
+          "es": "Steadicam"
+        }
+      ],
+      "definition": "The camera moves sideways, parallel to the action.",
+      "prompt": "Tracking shot: the camera moves sideways parallel to the main subject, keeping it the same size while the background slides past; in a still, a sharp subject over a background streaked by motion.",
+      "variants": [
+        {
+          "id": "follow",
+          "label": "Follow shot",
+          "prompt": "Follow shot: the camera moves with the main subject at a constant distance behind it as it moves."
+        },
+        {
+          "id": "steadicam",
+          "label": "Steadicam",
+          "prompt": "Steadicam shot: the camera floats smoothly at the main subject's height, gliding through the space with it, no shake."
+        }
+      ],
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "reuse": "base"
+          },
+          "end": {
+            "generate": "Camera moved 3 m sideways to the left, parallel to the people, same distance and lens: the people the same size, the arch now behind the man instead of between them, clear parallax."
+          }
+        }
+      }
+    },
+    {
+      "id": "crane",
+      "family": "movement",
+      "terms": {
+        "en": "Crane shot · jib",
+        "fr": "Mouvement de grue",
+        "de": "Kranfahrt",
+        "es": "Movimiento de grúa · plano de grúa"
+      },
+      "aliases": [
+        {
+          "from": "pedestal",
+          "en": "Pedestal · boom up/down",
+          "fr": "Élévation · descente verticale",
+          "de": "Vertikalfahrt · Pedestal",
+          "es": "Movimiento vertical · pedestal"
+        },
+        {
+          "from": "aerial",
+          "en": "Aerial shot · drone shot",
+          "fr": "Plan aérien · plan drone",
+          "de": "Luftaufnahme · Drohnenflug",
+          "es": "Plano aéreo · plano con dron"
+        }
+      ],
+      "definition": "The camera rises or descends through space on an arm.",
+      "prompt": "Crane shot: the camera rises smoothly from eye level to high above, tilting down onto the main subject and revealing the space below.",
+      "variants": [
+        {
+          "id": "pedestal",
+          "label": "Pedestal",
+          "prompt": "Pedestal up: the camera rises vertically while staying level, without tilting."
+        },
+        {
+          "id": "aerial",
+          "label": "Aerial / drone",
+          "prompt": "Aerial shot: the camera flies high above and moves slowly forward over the location."
+        }
+      ],
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "reuse": "medium-shot"
+          },
+          "end": {
+            "reuse": "high-angle"
+          }
+        }
+      }
+    },
+    {
+      "id": "arc",
+      "family": "movement",
+      "terms": {
+        "en": "Arc shot · orbit",
+        "fr": "Travelling circulaire",
+        "de": "Kreisfahrt",
+        "es": "Travelling circular · órbita"
+      },
+      "aliases": [],
+      "definition": "The camera circles around the subject.",
+      "prompt": "Arc shot: the camera circles 90 degrees around the main subject at a constant distance, keeping it centered.",
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "reuse": "three-quarter"
+          },
+          "end": {
+            "reuse": "profile"
+          }
+        }
+      }
+    },
+    {
+      "id": "dolly-zoom",
+      "family": "movement",
+      "terms": {
+        "en": "Dolly zoom · Vertigo effect · contra-zoom",
+        "fr": "Travelling compensé · effet Vertigo",
+        "de": "Vertigo-Effekt · Dolly-Zoom",
+        "es": "Efecto vértigo · dolly zoom"
+      },
+      "aliases": [],
+      "definition": "Dolly and zoom in opposite directions: the subject stays the same size while the background stretches or shrinks.",
+      "prompt": "Dolly zoom: the camera moves back while zooming in; the main subject stays exactly the same size in frame while the background grows and looms closer.",
+      "illustration": {
+        "mode": "pair",
+        "frames": {
+          "start": {
+            "reuse": "wide-angle"
+          },
+          "end": {
+            "reuse": "telephoto"
+          }
+        },
+        "note": "Works only if the wide-angle and telephoto stills frame the woman at the same size; both prompts say so."
+      },
+      "note": "The pair is the clearest way to show it; it is exactly wide-angle vs telephoto at equal subject size."
+    },
+    {
+      "id": "handheld",
+      "family": "movement",
+      "terms": {
+        "en": "Handheld",
+        "fr": "Caméra à l'épaule",
+        "de": "Handkamera",
+        "es": "Cámara en mano · cámara al hombro"
+      },
+      "aliases": [],
+      "definition": "Operated on the shoulder or in hand; small organic shake.",
+      "prompt": "Handheld camera: operated on the shoulder, small natural shake and micro reframing, no stabilizer.",
+      "illustration": {
+        "mode": "text"
+      },
+      "note": "A still with fake motion blur would lie. Text-only (or a tiny animated icon)."
+    },
+    {
+      "id": "long-take",
+      "family": "movement",
+      "terms": {
+        "en": "Long take · oner · sequence shot",
+        "fr": "Plan-séquence",
+        "de": "Plansequenz",
+        "es": "Plano secuencia"
+      },
+      "aliases": [],
+      "definition": "A whole scene in one unbroken shot, no cut.",
+      "prompt": "Long take: the whole action in one continuous shot with no cut, the camera moving through the space.",
+      "illustration": {
+        "mode": "text"
+      },
+      "note": "A duration concept: no image can show it. Text-only."
+    }
+  ],
+  "merges": [
+    {
+      "from": "establishing-shot",
+      "from_family": "shot-size",
+      "into": "extreme-wide-shot",
+      "why": "An establishing shot is a role in the edit, not a size; on the hall it is the same far view."
+    },
+    {
+      "from": "master-shot",
+      "from_family": "shot-size",
+      "into": "wide-shot",
+      "why": "A master is the wide coverage framing; the still is identical to the wide shot."
+    },
+    {
+      "from": "clean-single",
+      "from_family": "relational",
+      "into": "medium-close-up",
+      "why": "A clean single is a single framed alone, in practice a medium close-up with nobody else in frame."
+    },
+    {
+      "from": "choker",
+      "from_family": "shot-size",
+      "into": "close-up",
+      "why": "A tight close-up is a variant of the close-up; kept as a variant fragment, not a second image."
+    },
+    {
+      "from": "reaction-shot",
+      "from_family": "relational",
+      "into": "close-up",
+      "why": "A reaction shot is an editing role; the still is a close-up of the listener."
+    },
+    {
+      "from": "macro",
+      "from_family": "lens-focus",
+      "into": "insert",
+      "why": "Both give one small detail filling the frame; macro becomes the extreme variant of the insert."
+    },
+    {
+      "from": "normal-lens",
+      "from_family": "lens-focus",
+      "into": "eye-level",
+      "why": "The base image is already eye level on a normal lens: same picture."
+    },
+    {
+      "from": "static",
+      "from_family": "movement",
+      "into": "eye-level",
+      "why": "A still cannot show the absence of movement; the base image is the static reference."
+    },
+    {
+      "from": "hip-level",
+      "from_family": "angle",
+      "into": "low-angle",
+      "why": "A level hip-height camera reads as a mild low angle; kept as a variant fragment."
+    },
+    {
+      "from": "birds-eye",
+      "from_family": "angle",
+      "into": "overhead",
+      "why": "Bird's-eye, top shot and overhead give the same top-down image on this scene (overhead test succeeded)."
+    },
+    {
+      "from": "ground-level",
+      "from_family": "angle",
+      "into": "worms-eye",
+      "why": "Both put the lens on the floor; worm's-eye is the readable version."
+    },
+    {
+      "from": "roll",
+      "from_family": "movement",
+      "into": "dutch-angle",
+      "why": "A roll frozen in a still is a Dutch angle; the roll survives as a motion variant."
+    },
+    {
+      "from": "dirty-single",
+      "from_family": "relational",
+      "into": "over-the-shoulder",
+      "why": "A dirty single and an OTS are the same picture: a blurred shoulder in the foreground edge, a face beyond."
+    },
+    {
+      "from": "reverse-shot",
+      "from_family": "relational",
+      "into": "over-the-shoulder",
+      "why": "The reverse is the OTS from the other side; same visual result, explained in the definition."
+    },
+    {
+      "from": "fifty-fifty",
+      "from_family": "relational",
+      "into": "two-shot",
+      "why": "The base already shows the two people facing each other in a 50/50 profile two-shot."
+    },
+    {
+      "from": "group-shot",
+      "from_family": "relational",
+      "into": "two-shot",
+      "why": "Group shot cannot be shown without adding people; kept as a search alias of the two-shot."
+    },
+    {
+      "from": "lead-room",
+      "from_family": "composition",
+      "into": "rule-of-thirds",
+      "why": "Lead room is the person on a third with space in the gaze direction: same picture."
+    },
+    {
+      "from": "low-horizon",
+      "from_family": "composition",
+      "into": "rule-of-thirds",
+      "why": "A low horizon is the horizon placed on the lower third; hard to show inside the hall anyway."
+    },
+    {
+      "from": "headroom",
+      "from_family": "composition",
+      "into": "negative-space",
+      "why": "Generous headroom is negative space above the head; tight headroom is the tight close-up variant."
+    },
+    {
+      "from": "diagonal",
+      "from_family": "composition",
+      "into": "leading-lines",
+      "why": "A diagonal composition on this scene is made by the floor boards and beams, i.e. leading lines."
+    },
+    {
+      "from": "ultra-wide",
+      "from_family": "lens-focus",
+      "into": "wide-angle",
+      "why": "One wide-angle card; the 16 mm fragment is the forceful version, 24 mm a variant."
+    },
+    {
+      "from": "depth-staging",
+      "from_family": "composition",
+      "into": "deep-focus",
+      "why": "Staging in depth only reads when all layers are sharp: same picture as deep focus."
+    },
+    {
+      "from": "whip-pan",
+      "from_family": "movement",
+      "into": "pan",
+      "why": "A whip pan is a very fast pan; a still cannot show speed. Variant fragment."
+    },
+    {
+      "from": "pull-back",
+      "from_family": "movement",
+      "into": "push-in",
+      "why": "Same move reversed: one pair read in both directions."
+    },
+    {
+      "from": "zoom",
+      "from_family": "movement",
+      "into": "push-in",
+      "why": "Pair stills of a zoom and a push-in look nearly the same; the perspective difference is the dolly-zoom card."
+    },
+    {
+      "from": "crash-zoom",
+      "from_family": "movement",
+      "into": "push-in",
+      "why": "A very fast zoom; speed cannot be shown. Variant fragment."
+    },
+    {
+      "from": "follow",
+      "from_family": "movement",
+      "into": "tracking",
+      "why": "Follow and lateral tracking keep the person the same size while the background slides; same pair."
+    },
+    {
+      "from": "steadicam",
+      "from_family": "movement",
+      "into": "tracking",
+      "why": "Steadicam is a rig, not a different picture; variant fragment."
+    },
+    {
+      "from": "pedestal",
+      "from_family": "movement",
+      "into": "crane",
+      "why": "A vertical rise; on stills the crane pair already shows it. Variant fragment."
+    },
+    {
+      "from": "aerial",
+      "from_family": "movement",
+      "into": "crane",
+      "why": "A drone flight over the hall reads as a crane rising to overhead. Variant fragment."
+    }
+  ],
+  "counts": {
+    "before": {
+      "shot-size": 12,
+      "angle": 13,
+      "relational": 9,
+      "composition": 11,
+      "lens-focus": 12,
+      "movement": 19
+    },
+    "after": {
+      "shot-size": 9,
+      "angle": 10,
+      "relational": 3,
+      "composition": 6,
+      "lens-focus": 9,
+      "movement": 9
+    },
+    "cards_before": 76,
+    "cards_after": 46,
+    "modes": {
+      "generate": 32,
+      "reuse-base": 2,
+      "tested": 2,
+      "pair": 8,
+      "text": 2
+    },
+    "new_single_generations": 32,
+    "new_pair_frames": 4,
+    "new_generations_total": 36,
+    "tested_outputs_to_keep": 2,
+    "base_regeneration": 0,
+    "estimated_attempts": 94
+  },
+  "prompt_rules": "Copy prompts describe only camera, framing, lens or movement with generic subject words (the main subject, a second subject, the foreground element, the background). They never name the reference scene; scene wording lives only in illustration.prompt. Movement cards say what to do in video and, where useful, in a still."
+}

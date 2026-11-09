@@ -1,15 +1,30 @@
-// The bar keeps the visitor's sentence and a style treatment in two slots.
-// Applying a style never replaces the sentence.
+// The bar keeps the visitor's sentence, a camera line and a style treatment in three slots.
+// Applying a camera or a style never replaces the sentence.
 
 export const BARRE_STYLE_KEY = "u-ttu-barre-style";
+/** A camera line picked in the prompt library while no bar was on screen: { name, text, mode }. */
+export const BARRE_CAMERA_KEY = "u-ttu-barre-camera";
+/** The prompt library fills a slot of the bar on screen with this event. */
+export const BARRE_SLOT_EVENT = "u-ttu-barre-slot";
 
-/** User sentence first. A style is appended, and an empty side is left out. */
-export function composeCreation(user: string, style: string): string {
+export type BarreCamera = { name: string; text: string };
+export type BarreSlot =
+  | { slot: "camera"; name: string; text: string; mode: "image" | "video" }
+  | { slot: "style"; name: string; text: string };
+
+/** Accepts only a well-formed camera slot (from storage or an event). */
+export function readCameraSlot(value: unknown): (BarreCamera & { mode: "image" | "video" }) | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.text !== "string" || !v.text.trim() || typeof v.name !== "string") return null;
+  return { name: v.name.slice(0, 80), text: v.text.slice(0, 1200), mode: v.mode === "video" ? "video" : "image" };
+}
+
+/** User sentence first, then the camera line, then the style. Empty or repeated parts are left out. */
+export function composeCreation(user: string, style: string, camera = ""): string {
   const subject = user.trim();
-  const look = style.trim();
-  if (!look || subject.includes(look)) return subject;
-  if (!subject) return look;
-  return `${subject}\n\n${look}`;
+  const extras = [camera, style].map(part => part.trim()).filter(part => part && !subject.includes(part));
+  return [subject, ...extras].filter(Boolean).join("\n\n");
 }
 
 /** Glossary "Back" may return only to a studio page on this origin. */

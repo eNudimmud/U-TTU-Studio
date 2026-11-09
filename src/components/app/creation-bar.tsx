@@ -6,7 +6,7 @@ import { formatCredits } from '@/lib/credits';
 import { DEMO_CAST, DEMO_DECOR } from '@/lib/creation/demo';
 import { insertMention, mentionedReferences, opensPicker, removeMention } from '@/lib/creation/mentions';
 import { BUBBLE_DEFAULTS, bubbleEngineChoices, bubblePriceUnconfirmed, bubbleImageEngine, bubblePictureCount, bubbleQuote, chipReference, bubbleResolutionLabel, bubbleTool, validBubbleSettings, type BubbleSettings } from '@/lib/creation/bubble';
-import { BARRE_STYLE_KEY, composeCreation } from '@/lib/creation/style-slot';
+import { BARRE_CAMERA_KEY, BARRE_SLOT_EVENT, BARRE_STYLE_KEY, composeCreation, readCameraSlot, type BarreCamera, type BarreSlot } from '@/lib/creation/style-slot';
 import { CREATION_REFERENCES_MAX, type NamedReference } from '@/lib/creation/named-references';
 import { assetPath } from '@/lib/site';
 import { STORYBOARD_CLOSED } from '@/app/storyboard/closed';
@@ -36,7 +36,7 @@ export function useReferences(): BarreRef[] {
 /** One native creation bubble. Local drafts and reference photos belong to the active project. */
 export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null } } = {}) {
   const { t } = useI18n(); const { ready, studio, media, storeCreationInput, prefs } = useStudio(); const all = useReferences();
-  const [mode, setMode] = useState<'image' | 'video'>('image'), [text, setText] = useState(''), [style, setStyle] = useState('');
+  const [mode, setMode] = useState<'image' | 'video'>('image'), [text, setText] = useState(''), [style, setStyle] = useState(''), [camera, setCamera] = useState<BarreCamera | null>(null);
   const [refs, setRefs] = useState<BarreRef[]>([]), [photos, setPhotos] = useState<Attachment[]>([]), [audio, setAudio] = useState<Attachment | null>(null);
   const [settings, setSettings] = useState<BubbleSettings>(BUBBLE_DEFAULTS);
   const [menu, setMenu] = useState(false), [settingsOpen, setSettingsOpen] = useState(false), [sheet, setSheet] = useState(false);
@@ -65,6 +65,14 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
       if (pending) { nextStyle = pending; sessionStorage.removeItem(BARRE_STYLE_KEY); }
     } catch { /* the draft style still applies */ }
     setStyle(nextStyle);
+    // The camera line (Framing · shots) is its own slot, kept apart from the sentence like the style.
+    let nextCamera = readCameraSlot(d.camera), nextMode: 'image' | 'video' = d.mode === 'video' ? 'video' : 'image';
+    try {
+      const pending = readCameraSlot(JSON.parse(sessionStorage.getItem(BARRE_CAMERA_KEY) ?? 'null'));
+      if (pending) { nextCamera = pending; nextMode = pending.mode; }
+      sessionStorage.removeItem(BARRE_CAMERA_KEY);
+    } catch { /* the draft camera still applies */ }
+    setCamera(nextCamera ? { name: nextCamera.name, text: nextCamera.text } : null); setMode(nextMode);
     setSettings(validBubbleSettings(d.settings) ? d.settings : BUBBLE_DEFAULTS);
     setRefs(Array.isArray(d.refs) ? d.refs.filter((r): r is BarreRef => Boolean(r && typeof r === 'object' && typeof r.id === 'string' && typeof r.kind === 'string')).slice(0, CREATION_REFERENCES_MAX) : []);
     setPhotos(Array.isArray(d.photos) ? d.photos.filter((p): p is Attachment => Boolean(p && typeof p === 'object' && typeof p.path === 'string' && typeof p.name === 'string')) : []);
@@ -90,9 +98,9 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
   const sendWhy = busy ? t('barre.sending') : !drafted ? t('barre.opening') : !text.trim() ? t('barre.needText') : '';
   useEffect(() => {
     if (!ready || loadedFor !== scope) return;
-    try { localStorage.setItem(scope, JSON.stringify({ mode, text, style, settings, refs: refs.map(r => ({ ...r, src: '' })), photos: photos.map(p => ({ ...p, src: '' })), audio: audio ? { ...audio, src: '' } : null })); }
+    try { localStorage.setItem(scope, JSON.stringify({ mode, text, style, camera, settings, refs: refs.map(r => ({ ...r, src: '' })), photos: photos.map(p => ({ ...p, src: '' })), audio: audio ? { ...audio, src: '' } : null })); }
     catch { setError(t('bubble.draftFailed')); }
-  }, [ready, loadedFor, scope, mode, text, style, settings, refs, photos, audio, t]);
+  }, [ready, loadedFor, scope, mode, text, style, camera, settings, refs, photos, audio, t]);
   useEffect(() => {
     const fill = (e: Event) => {
       const d = (e as CustomEvent<{ mode: BarreMode; text: string; refs?: string[]; resolved?: BarreRef[] }>).detail; if (!d) return;
@@ -101,6 +109,14 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
       requestAnimationFrame(() => document.getElementById(inputId)?.focus());
     }; window.addEventListener('u-ttu-barre-fill', fill); return () => window.removeEventListener('u-ttu-barre-fill', fill);
   }, [all, inputId]);
+  useEffect(() => {
+    const slot = (e: Event) => {
+      const d = (e as CustomEvent<BarreSlot>).detail; if (!d || typeof d.text !== 'string' || !d.text.trim()) return;
+      if (d.slot === 'style') setStyle(d.text);
+      else { const next = readCameraSlot(d); if (next) { setCamera({ name: next.name, text: next.text }); setMode(next.mode); } }
+      requestAnimationFrame(() => document.getElementById(inputId)?.focus());
+    }; window.addEventListener(BARRE_SLOT_EVENT, slot); return () => window.removeEventListener(BARRE_SLOT_EVENT, slot);
+  }, [inputId]);
   useEffect(() => {
     if (!menu && !settingsOpen) return;
     const close = (e: PointerEvent | KeyboardEvent) => {
@@ -132,7 +148,7 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
   function send() {
     const spoken = text.trim();
     if (busy || !drafted || !spoken) { document.getElementById(inputId)?.focus(); return; }
-    setMenu(false); setSettingsOpen(false); onSend?.({ ...input, text: composeCreation(spoken, style) });
+    setMenu(false); setSettingsOpen(false); onSend?.({ ...input, text: composeCreation(spoken, style, camera?.text ?? '') });
     if (onSend) { setText(''); setRefs([]); setPhotos([]); setAudio(null); }
   }
   function pickReference(r: NamedReference) {
@@ -155,6 +171,7 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
     <form className="u-barre u-creation-bubble" data-barre="" data-mode={mode} onSubmit={e => { e.preventDefault(); send(); }}>
       {attached.length > 0 && <ul className="u-barre-chips" data-barre-chips="" aria-label={t('barre.attached')}>{attached.map(r => <li key={`${r.kind}-${r.id}`} className="u-barre-chip" data-barre-chip={r.kind}>{r.src && <img src={r.src} alt="" width={64} height={64} />}<span className="u-barre-chip-name">{r.name}</span><button type="button" className="u-barre-chip-x" aria-label={t('barre.remove', { name: r.name })} onClick={() => { if (r.kind === 'photo') setPhotos(p => p.filter(a => a.id !== r.id)); else { setRefs(a => a.filter(x => x.id !== r.id || x.kind !== r.kind)); setText(v => removeMention(v, r.name)); } }}><Close /></button></li>)}{!full && <li><button type="button" className="u-barre-chip-add" aria-label={t('barre.attach.reference')} onClick={() => setSheet(true)}><Plus /></button></li>}</ul>}
       {currentAudio && <div className="u-bubble-audio" data-bubble-audio=""><FamilyIcon fam="son" /><span>{currentAudio.name}</span><button type="button" className="u-icon" aria-label={t('bubble.removeAudio')} onClick={() => setAudio(null)}><Close /></button></div>}
+      {camera && <div className="u-barre-style" data-barre-camera=""><p>{t('barre.cameraOn', { name: camera.name })}</p><button type="button" className="u-secondary" data-barre-camera-clear="" onClick={() => setCamera(null)}>{t('barre.cameraClear')}</button></div>}
       {style && <div className="u-barre-style" data-barre-style=""><p>{t('barre.styleOn')}</p><button type="button" className="u-secondary" data-barre-style-clear="" onClick={() => setStyle('')}>{t('barre.styleClear')}</button></div>}
       <label className="u-barre-field" htmlFor={inputId}><span className="sr-only">{t(`barre.ph.${mode}`)}</span><textarea ref={textRef} id={inputId} rows={2} value={text} readOnly={!drafted} maxLength={800} placeholder={t(`barre.ph.${mode}`)} data-barre-input="" onChange={e => typed(e.target.value, e.target.selectionStart ?? e.target.value.length)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} /></label>
       <div className="u-barre-foot">
