@@ -7,7 +7,7 @@
   "skip": "Skip to content",
   "meta": {
     "title": "U*TTU Studio — Open-source AI film studio on ComfyUI",
-    "description": "Write what you want to shoot, image or video: {n} ComfyUI tools, named references, 3D staging and editing. Open source (MIT), a quote before every credit, renders on your own Comfy account."
+    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} open-weight tools on your own Comfy account, a quote before every credit."
   },
   "nav": {
     "character": "Cast",
@@ -43,9 +43,9 @@
   },
   "accueil": {
     "kicker": "Open source · MIT · on ComfyUI",
-    "h1": "Your AI <em>film studio</em>, open source, on ComfyUI.",
-    "sub": "Write what you want to shoot, as a picture or a video, with your characters and places. Then scout, stage it in 3D, shoot and cut your film.",
-    "sub2": "{n} ComfyUI tools on your own Comfy account, with a quote before every credit.",
+    "h1": "One <em>studio</em> for Cinema and Anime.",
+    "sub": "Cinema and Anime share Cast, Set, Shoot, Edit and Finish. Only the models change: live action or animation.",
+    "sub2": "{n} open-weight tools on your own Comfy account, with a quote before every credit.",
     "caps": {
       "0": "A character",
       "1": "A close-up",
@@ -68,7 +68,7 @@
     "g3": "A real place, seen from above.",
     "g3Alt": "A Jura village and its Romanesque abbey at dawn, in the mist",
     "fine": "Inspiration images, made for this page.",
-    "flowTitle": "Make a film, in 5 steps",
+    "flowTitle": "The same five steps",
     "flow": {
       "cast": {
         "name": "CAST",
