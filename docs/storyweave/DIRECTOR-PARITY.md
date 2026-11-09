@@ -51,6 +51,19 @@ Legend: **present** · **partial** · **missing**. "Before" is PR #286 at `bbc29
 - Cinema and Anime: same architecture, copy and states; only models and the Anime paper/accent differ (`sbs-shot-cinema-anime.jpg`).
 - Fixes found on the way: primary buttons were transparent (`.sw-app .sw-primary` specificity), playhead class collided with placeholders (`.sw-ph` → `.sw-playhead`), Anime panel was see-through on phones, shot sheet opened scrolled down, panel label overflowed at 390 px.
 
+## CI fixes after this batch
+
+- **Studio entry thumbnails.** Change voice (`son-clone`) and Video on a sound (`vid-h3-audio`) joined the
+  studio entry grid in this batch with a placeholder icon instead of a picture, which broke the design
+  check « every card has its thumbnail » (`e2e/design-obsidian.spec.ts`). Both now have their own thumbnail,
+  composed by `scripts/brand/make_vignettes.py` from stills already in `scripts/brand/vignettes-sources`
+  (0 credit): a recording turning into a chosen voice, and one picture plus one voice track feeding a take.
+- **Export check without system ffmpeg.** `e2e/storyweave-export.spec.ts` no longer writes to a Cursor-only
+  path or calls `ffprobe`/`ffmpeg`. Tracks, codecs, size, duration and start times are read with mediabunny
+  in Node; the picture (burnt-in caption pixels at 0.4 s) and the sound level (RMS dBFS > −40) are decoded by
+  the same browser. The MP4 is kept with the test results (or in `SW_CAPTURES`).
+  StoryWeave captures default to `test-results/storyweave-captures` the same way.
+
 ## Deferred, and why
 
 1. **Transcription (`son-transcrire`)** — no open-weight speech-to-text template validated yet, and a text output has no place on the board yet. Visible, marked Soon, with its reason.

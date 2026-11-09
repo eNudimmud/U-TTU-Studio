@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { execFileSync, spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 // The real encoder, in this browser, with a generated picture and a generated tone.
-// No Comfy call. The bytes are inspected after the run.
-
-const EXPORT_FILE = `${process.env.SW_CAPTURES || "/opt/cursor/artifacts"}/storyweave-export.mp4`;
+// No Comfy call. The file is read back twice: its tracks by mediabunny in Node, and its picture and
+// sound decoded by the same browser (a <video> frame, decodeAudioData). No system ffmpeg needed.
+// The file is kept with the test results (or in SW_CAPTURES when set) for a human to play.
 
 test("StoryWeave export writes a picture, a tone and a caption", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one browser");
@@ -79,56 +79,82 @@ test("StoryWeave export writes a picture, a tone and a caption", async ({ page }
     const blob = await api.exportMp4({
       edit: built.edit, captions: built.captions, urlOf: (source: string) => source, onProgress: () => undefined,
     });
-    const raw = new Uint8Array(await blob.arrayBuffer());
+    const buffer = await blob.arrayBuffer();
+    // Picture: the caption must be burnt into the frame (light text, bottom left), read at 0.4 s.
+    const player = document.createElement("video");
+    player.muted = true;
+    player.playsInline = true;
+    player.src = URL.createObjectURL(blob);
+    await new Promise<void>((resolve, reject) => {
+      player.onloadeddata = () => resolve();
+      player.onerror = () => reject(new Error("the browser cannot decode the exported video"));
+    });
+    await new Promise<void>(resolve => { player.onseeked = () => resolve(); player.currentTime = 0.4; });
+    const width = player.videoWidth;
+    const height = player.videoHeight;
+    const still = document.createElement("canvas");
+    still.width = width;
+    still.height = height;
+    const stillCtx = still.getContext("2d", { willReadFrequently: true });
+    if (!stillCtx) throw new Error("canvas");
+    stillCtx.drawImage(player, 0, 0, width, height);
+    const band = stillCtx.getImageData(16, height - 70, 204, 42).data;
+    let light = 0;
+    for (let i = 0; i < band.length; i += 4) if (band[i] > 200 && band[i + 1] > 200 && band[i + 2] > 200) light += 1;
+    URL.revokeObjectURL(player.src);
+    // Sound: decode the AAC/Opus track and measure its mean level (RMS, dBFS), like ffmpeg volumedetect.
+    const decoded = await new OfflineAudioContext(1, 1, 48_000).decodeAudioData(buffer.slice(0));
+    let sum = 0;
+    let count = 0;
+    for (let channel = 0; channel < decoded.numberOfChannels; channel += 1) {
+      const data = decoded.getChannelData(channel);
+      for (let i = 0; i < data.length; i += 1) { sum += data[i] * data[i]; count += 1; }
+    }
+    const meanDb = count ? 20 * Math.log10(Math.sqrt(sum / count) || 1e-9) : -Infinity;
+    const raw = new Uint8Array(buffer);
     let binary = "";
     for (const byte of raw) binary += String.fromCharCode(byte);
-    return { base64: btoa(binary), type: blob.type, captions: built.captions.length, audio: built.edit.audio.length };
+    return {
+      base64: btoa(binary), type: blob.type, captions: built.captions.length, audio: built.edit.audio.length,
+      width, height, light, meanDb, soundSeconds: decoded.duration,
+    };
   });
   expect(bytes.audio).toBeGreaterThanOrEqual(2);
   expect(bytes.captions).toBeGreaterThan(0);
   const file = Buffer.from(bytes.base64, "base64");
-  writeFileSync(EXPORT_FILE, file);
+  const dir = process.env.SW_CAPTURES || info.outputDir;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "storyweave-export.mp4"), file);
   const mediabunny = await import("mediabunny");
   const input = new mediabunny.Input({ source: new mediabunny.BufferSource(file), formats: mediabunny.ALL_FORMATS });
   try {
+    expect(await input.getMimeType()).toContain("video/mp4");
+    const tracks = await input.getTracks();
+    expect(tracks.map(track => track.type).sort(), "exactly one picture and one sound").toEqual(["audio", "video"]);
     const duration = await input.computeDuration();
     const video = await input.getPrimaryVideoTrack();
     const audio = await input.getPrimaryAudioTrack();
     expect(video, "video stream").toBeTruthy();
     expect(audio, "audio stream").toBeTruthy();
+    expect(video!.codec, "video codec").toBeTruthy();
+    expect(audio!.codec, "audio codec").toBeTruthy();
     expect(duration).toBeGreaterThan(1.5);
     expect(duration).toBeLessThan(3);
-    const audioStart = audio ? await audio.getFirstTimestamp() : 99;
-    const videoStart = video ? await video.getFirstTimestamp() : 99;
+    expect(video!.displayWidth).toBe(bytes.width);
+    expect(video!.displayHeight).toBe(bytes.height);
+    expect(bytes.width).toBeGreaterThan(220);
+    expect(bytes.height).toBeGreaterThan(70);
+    const audioStart = await audio!.getFirstTimestamp();
+    const videoStart = await video!.getFirstTimestamp();
     expect(audioStart).toBeGreaterThanOrEqual(0);
-    expect(audioStart).toBeLessThan(1);
+    expect(audioStart).toBeLessThan(0.2);
     expect(videoStart).toBeGreaterThanOrEqual(0);
-    expect(videoStart).toBeLessThan(1);
+    expect(videoStart).toBeLessThan(0.2);
     expect(await audio!.computeDuration()).toBeGreaterThan(0.4);
   } finally {
     input.dispose();
   }
-  const probed = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,start_time,width,height", "-of", "json", EXPORT_FILE], { encoding: "utf8" });
-  const media = JSON.parse(probed) as { format: { duration: string }; streams: { codec_type: string; codec_name: string; start_time: string; width?: number; height?: number }[] };
-  expect(Number(media.format.duration)).toBeGreaterThan(1.5);
-  expect(Number(media.format.duration)).toBeLessThan(3);
-  expect(media.streams.map(stream => stream.codec_type).sort()).toEqual(["audio", "video"]);
-  for (const stream of media.streams) expect(Number(stream.start_time)).toBeLessThan(0.2);
-  const loud = spawnSync("ffmpeg", ["-hide_banner", "-i", EXPORT_FILE, "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8" });
-  const loudText = `${loud.stdout}\n${loud.stderr}`;
-  const mean = /mean_volume:\s*(-?\d+(?:\.\d+)?) dB/.exec(loudText)?.[1];
-  expect(Number(mean), loudText).toBeGreaterThan(-40);
-  const picture = media.streams.find(stream => stream.codec_type === "video");
-  const width = picture?.width ?? 0;
-  const height = picture?.height ?? 0;
-  const frame = execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-ss", "0.4", "-i", EXPORT_FILE, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"], { maxBuffer: 8_000_000 });
-  expect(frame.length).toBe(width * height * 3);
-  let light = 0;
-  for (let y = height - 70; y < height - 28; y += 1) {
-    for (let x = 16; x < 220; x += 1) {
-      const index = (y * width + x) * 3;
-      if (frame[index] > 200 && frame[index + 1] > 200 && frame[index + 2] > 200) light += 1;
-    }
-  }
-  expect(light).toBeGreaterThan(12);
+  expect(bytes.soundSeconds, "decoded sound length").toBeGreaterThan(0.4);
+  expect(bytes.meanDb, "mean sound level (dBFS)").toBeGreaterThan(-40);
+  expect(bytes.light, "caption pixels burnt into the picture").toBeGreaterThan(12);
 });

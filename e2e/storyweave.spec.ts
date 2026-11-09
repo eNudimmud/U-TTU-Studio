@@ -6,7 +6,7 @@ import { simulateComfy } from "./helpers/film2-comfy";
 // StoryWeave is the shell behind ?storyboard=sw. The agent is mocked. No paid POST leaves the test,
 // and nothing calls a job-cancel route.
 
-const OUT = process.env.SW_CAPTURES || "/opt/cursor/artifacts/storyweave";
+const OUT = process.env.SW_CAPTURES || join("test-results", "storyweave-captures");
 const SIZES = [
   { width: 390, height: 844 },
   { width: 844, height: 390 },
