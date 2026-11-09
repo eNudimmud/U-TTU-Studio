@@ -3351,7 +3351,9 @@
     "sending": "Enviando.",
     "about": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
     "styleOn": "Estilo añadido. Tu texto se queda como lo escribiste.",
-    "styleClear": "Quitar el estilo"
+    "styleClear": "Quitar el estilo",
+    "cameraOn": "Cámara: {name}. Tu texto se queda como lo escribiste.",
+    "cameraClear": "Quitar la cámara"
   },
   "shell": {
     "source": "Fuente",
@@ -3401,7 +3403,8 @@
     "promptFilled": "La idea está en el campo. No se ha enviado nada.",
     "promptLock": "Este navegador no puede guardar la biblia. Abre un Chrome o Safari actual.",
     "promptBusy": "Otra pestaña ya está guardando.",
-    "useInBar": "Usar en la barra"
+    "useInBar": "Usar en la barra",
+    "libraryFull": "Abrir la página completa"
   },
   "progress": {
     "elapsed": "Transcurrido {time}",

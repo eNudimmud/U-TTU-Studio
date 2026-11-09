@@ -3351,7 +3351,9 @@
     "sending": "Wird gesendet.",
     "about": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "styleOn": "Stil hinzugefügt. Dein Text bleibt, wie du ihn geschrieben hast.",
-    "styleClear": "Stil entfernen"
+    "styleClear": "Stil entfernen",
+    "cameraOn": "Kamera: {name}. Dein Text bleibt, wie du ihn geschrieben hast.",
+    "cameraClear": "Kamera entfernen"
   },
   "shell": {
     "source": "Quelle",
@@ -3401,7 +3403,8 @@
     "promptFilled": "Die Idee steht im Feld. Nichts wurde gesendet.",
     "promptLock": "Dieser Browser kann die Bibel nicht speichern. Öffne ein aktuelles Chrome oder Safari.",
     "promptBusy": "Ein anderer Tab speichert bereits.",
-    "useInBar": "In die Leiste übernehmen"
+    "useInBar": "In die Leiste übernehmen",
+    "libraryFull": "Ganze Seite öffnen"
   },
   "progress": {
     "elapsed": "Verstrichen {time}",

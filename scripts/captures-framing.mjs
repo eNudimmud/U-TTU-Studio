@@ -1,13 +1,12 @@
-// Framing · shots captures: /glossary framing tab, a card detail, and (when a local harness route is
-// given) the studio prompt panel, in both skins at the four checked sizes.
-// The studio panel (prompt-library.tsx) is not mounted on any route today; to capture it, pass the path
-// of a local, uncommitted harness page that renders <PromptLibrary> inside .u-app/.production-studio.
-// Usage: node scripts/captures-framing.mjs [baseUrl] [panelPath]
+// Framing · shots captures, in both skins at the four checked sizes:
+// the /glossary framing tab and a card detail, and the prompt library opened over the studio from the
+// top-bar link (same state in both skins: the bar holds one sentence, then a pan card goes to the bar).
+// Usage: node scripts/captures-framing.mjs [baseUrl] [all|studio|glossary]
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
 const base = process.argv[2] ?? "http://127.0.0.1:3000";
-const panel = process.argv[3] ?? null;
+const only = process.argv[3] ?? "all";
 const out = "docs/framing/captures";
 await mkdir(out, { recursive: true });
 const sizes = [[390, 844], [844, 390], [1024, 600], [1280, 800]];
@@ -16,11 +15,14 @@ const problems = [];
 
 function audit() {
   const issues = [];
+  // With a modal open, only what is on top can be touched.
+  const top = [...document.querySelectorAll("dialog[open]")].at(-1);
+  const inScope = node => !top || top.contains(node) || node.closest("dialog[open]");
   const doc = document.scrollingElement;
   if (doc.scrollWidth > window.innerWidth + 1) issues.push(`page scrolls sideways (${doc.scrollWidth} > ${window.innerWidth})`);
   for (const node of document.querySelectorAll("h2, h3, .g-family, .g-blurb, .fr-pair-note, .fr-pair-steps, .fr-terms dd, .fr-variant-picks button, .fr-actions button, .g-universe button, .fr-shelf button, .fr-text-term, .ps-style-card h3")) {
     const box = node.getBoundingClientRect();
-    if (!box.width) continue;
+    if (!box.width || !inScope(node)) continue;
     if (node.scrollWidth > node.clientWidth + 2 && getComputedStyle(node).overflow !== "hidden") issues.push(`text overflows: ${node.className || node.tagName} "${node.textContent.trim().slice(0, 40)}"`);
     const dialog = node.closest("dialog");
     const frame = dialog ? dialog.getBoundingClientRect() : { left: 0, right: window.innerWidth };
@@ -28,7 +30,7 @@ function audit() {
   }
   for (const node of document.querySelectorAll("button, a[href], select, input")) {
     const box = node.getBoundingClientRect();
-    if (!box.width || box.width <= 2 || getComputedStyle(node).visibility === "hidden") continue;
+    if (!box.width || box.width <= 2 || getComputedStyle(node).visibility === "hidden" || !inScope(node)) continue;
     if (node.closest(".ps-style-card") && node.classList.contains("ps-style-card") === false) continue;
     if (box.height < 43.5 || box.width < 43.5) issues.push(`touch target ${Math.round(box.width)}×${Math.round(box.height)}: "${(node.textContent || node.getAttribute("aria-label") || node.tagName).trim().slice(0, 30)}"`);
     if (node.disabled && !node.getAttribute("title") && !node.getAttribute("aria-describedby")) issues.push(`disabled without a reason: "${node.textContent.trim().slice(0, 30)}"`);
@@ -48,6 +50,7 @@ for (const skin of ["cinema", "anime"]) for (const [width, height] of sizes) {
   const tag = `${skin}-${width}x${height}`;
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
   const page = await context.newPage();
+  if (only !== "studio") {
   await page.goto(`${base}/glossary?u=${skin}`, { waitUntil: "networkidle" });
   await page.locator("[data-glossary-live]").waitFor({ state: "attached" });
   await shot(page, `glossary-framing-${tag}`);
@@ -61,14 +64,23 @@ for (const skin of ["cinema", "anime"]) for (const [width, height] of sizes) {
   await shot(page, `glossary-detail-${tag}`);
   await page.locator("[data-framing-detail=tracking] [data-framing-copy-detail]").scrollIntoViewIfNeeded();
   await shot(page, `glossary-detail-terms-${tag}`);
-  if (panel) {
-    await page.goto(`${base}${panel}?u=${skin}`, { waitUntil: "networkidle" });
-    await shot(page, `studio-panel-${tag}`);
-    await page.locator(".ps-library input[type=search]").fill("Schwenk");
+  }
+  if (only !== "glossary") {
+    await page.goto(`${base}/studio?u=${skin}`, { waitUntil: "networkidle" });
+    await page.locator("[data-barre-input]:not([readonly])").waitFor();
+    await page.locator("[data-barre-input]").fill("A red paper kite over a quiet harbour");
+    await page.locator("[data-topbar] [data-promptotheque]").click();
+    await page.locator("[data-library-sheet] [data-framing-card]").first().waitFor();
+    await shot(page, `studio-sheet-${tag}`);
+    await page.locator("[data-library-sheet] .ps-library input[type=search]").fill("Schwenk");
     await page.locator("[data-framing-card=pan]").click();
     await page.locator("[data-framing-detail=pan]").waitFor();
     await page.locator("[data-framing-detail=pan] [data-framing-use-go]").scrollIntoViewIfNeeded();
-    await shot(page, `studio-panel-detail-${tag}`);
+    await shot(page, `studio-sheet-detail-${tag}`);
+    await page.locator("[data-framing-detail=pan] [data-framing-use-go]").click();
+    await page.locator("[data-barre-camera]").waitFor();
+    await page.locator("[data-barre-camera]").scrollIntoViewIfNeeded();
+    await shot(page, `studio-bar-camera-${tag}`);
   }
   await context.close();
 }

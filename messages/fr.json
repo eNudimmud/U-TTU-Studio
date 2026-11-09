@@ -3351,7 +3351,9 @@
     "sending": "Envoi.",
     "about": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
     "styleOn": "Style ajouté. Ton texte reste tel que tu l’as écrit.",
-    "styleClear": "Retirer le style"
+    "styleClear": "Retirer le style",
+    "cameraOn": "Caméra : {name}. Ton texte reste tel que tu l’as écrit.",
+    "cameraClear": "Retirer la caméra"
   },
   "shell": {
     "source": "Source",
@@ -3401,7 +3403,8 @@
     "promptFilled": "L’idée est dans le champ. Rien n’est parti.",
     "promptLock": "Ce navigateur ne permet pas d’enregistrer la bible. Ouvre Chrome ou Safari à jour.",
     "promptBusy": "Une opération est déjà en cours dans un autre onglet.",
-    "useInBar": "Utiliser dans la barre"
+    "useInBar": "Utiliser dans la barre",
+    "libraryFull": "Ouvrir la page complète"
   },
   "progress": {
     "elapsed": "Écoulé {time}",

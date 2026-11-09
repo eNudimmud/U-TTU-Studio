@@ -9,7 +9,7 @@ import {
   type PromptUse,
 } from "@/lib/sections/styles";
 import type { Section } from "@/lib/sections/registry";
-import { FRAMING_FAMILIES, framingInstruction, isFramingFamily, searchFraming, type FramingCard, type FramingFamily, type FramingUse } from "@/lib/sections/framing";
+import { FRAMING_FAMILIES, framingCameraLine, framingInstruction, isFramingFamily, searchFraming, type FramingCard, type FramingFamily, type FramingUse } from "@/lib/sections/framing";
 import { assetPath } from "@/lib/site";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { FramingDetail, FramingShot } from "@/components/framing/framing-parts";
@@ -47,15 +47,24 @@ function RecipeDialog({
   );
 }
 
+export type LibraryPick = "framing" | "style";
+
+/**
+ * target "steps": the legacy studio, where a card goes to a step and to the bible.
+ * target "bar": the in-studio sheet, where a card fills the camera or style slot of the bar.
+ */
 export default function PromptLibrary({
   section,
   onUse,
   onSave,
+  target = "steps",
 }: {
   section: Section;
-  onUse: (card: { title: string }, use: PromptUse, prompt: string) => void;
-  onSave: (text: string) => Promise<void>;
+  onUse: (card: { title: string }, use: PromptUse, prompt: string, kind: LibraryPick) => void;
+  onSave?: (text: string) => Promise<void>;
+  target?: "steps" | "bar";
 }) {
+  const bar = target === "bar";
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
   const [shelf, setShelf] = useState<Shelf>("framing");
@@ -147,7 +156,7 @@ export default function PromptLibrary({
         <h2>
           {t(framing ? (count === 1 ? "framing.countOne" : "framing.count") : (count === 1 ? "shell.promptCountOne" : "shell.promptCount"), { n: String(count) })}
         </h2>
-        <span>{framing ? t("framing.uses") : (Object.keys(PROMPT_USES) as PromptUse[]).map(label).join(" · ")}</span>
+        <span>{framing ? t("framing.uses") : bar ? t("shell.useInBar") : (Object.keys(PROMPT_USES) as PromptUse[]).map(label).join(" · ")}</span>
       </div>
       {framing && <div className="ps-style-grid" data-framing-grid="">
         {shots.slice(0, limit).map((card, index) => (
@@ -212,7 +221,7 @@ export default function PromptLibrary({
       {shot && (
         <FramingDetail card={shot} close={() => setShot(null)}>
           {(variant) => {
-            const text = framingInstruction(shot, variant ?? undefined);
+            const text = bar ? framingCameraLine(shot, variant ?? undefined) : framingInstruction(shot, variant ?? undefined);
             const title = variant ? variant.label[locale] : shot.terms[locale];
             return <>
               <div className="fr-actions fr-uses" role="group" aria-label={t("framing.uses")}>
@@ -223,11 +232,11 @@ export default function PromptLibrary({
                 ))}
               </div>
               <div className="fr-actions">
-                <button type="button" onClick={() => void onSave(`${title}\n\n${text}`).then(() => setMessage(t("shell.promptBibleDone"))).catch((e) => setMessage(e.message))}>
+                {onSave && <button type="button" onClick={() => void onSave(`${title}\n\n${text}`).then(() => setMessage(t("shell.promptBibleDone"))).catch((e) => setMessage(e.message))}>
                   {t("shell.promptBible")}
-                </button>
-                <button type="button" className="fr-primary" data-framing-use-go="" onClick={() => onUse({ title }, shotUse, text)}>
-                  {t("shell.promptUseIn", { step: shotLabel(shotUse) })}
+                </button>}
+                <button type="button" className="fr-primary" data-framing-use-go="" onClick={() => onUse({ title }, shotUse, text, "framing")}>
+                  {bar ? t("shell.useInBar") : t("shell.promptUseIn", { step: shotLabel(shotUse) })}
                 </button>
               </div>
               {message && <p role="status" className="fr-status">{message}</p>}
@@ -263,7 +272,7 @@ export default function PromptLibrary({
             <img src={assetPath(baseScene ? "/promptotheque/web/_base.webp" : `/promptotheque/web/${selected.id}.webp`)} alt="" width={1280} height={720} />
             <button type="button" aria-pressed={baseScene} onClick={() => setBaseScene(value => !value)}>{t("shell.promptCompare")}</button>
           </figure>
-          <div className="ps-recipe-uses">
+          {!bar && <div className="ps-recipe-uses">
             {(Object.keys(PROMPT_USES) as PromptUse[]).map((u) => (
               <button
                 key={u}
@@ -273,7 +282,7 @@ export default function PromptLibrary({
                 {label(u)}
               </button>
             ))}
-          </div>
+          </div>}
           <label>
             {t("shell.promptReady")}
             <textarea readOnly rows={10} value={prompt} />
@@ -291,7 +300,7 @@ export default function PromptLibrary({
             >
               {t("shell.promptCopy")}
             </button>
-            <button
+            {onSave && <button
               onClick={() =>
                 void onSave(`${selected.title}\n\n${prompt}`)
                   .then(() =>
@@ -301,20 +310,21 @@ export default function PromptLibrary({
               }
             >
               {t("shell.promptBible")}
-            </button>
+            </button>}
             <button
               className="ps-primary"
-              onClick={() => onUse(selected, use, prompt)}
+              data-style-use-go=""
+              onClick={() => onUse(selected, bar ? "shoot" : use, prompt, "style")}
             >
-              {t("shell.promptUseIn", { step: label(use) })}
+              {bar ? t("shell.useInBar") : t("shell.promptUseIn", { step: label(use) })}
             </button>
           </div>
           {message && <p role="status">{message}</p>}
         </RecipeDialog>
       )}
-      <p className="ps-editor-note">
+      {(!bar || !framing) && <p className="ps-editor-note">
         {t("shell.promptNote")}
-      </p>
+      </p>}
     </section>
   );
 }

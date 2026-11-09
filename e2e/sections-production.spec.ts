@@ -115,7 +115,10 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser
   await expect(page.locator("[data-barre-send]")).toBeEnabled();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
   await expect(page.locator("[data-prompt-card]")).toHaveCount(0);
+  // A plain click opens the library over the studio; its « full page » link is the glossary.
   await page.locator("[data-promptotheque]").click();
+  await expect(page.locator("[data-library-sheet]")).toBeVisible();
+  await page.locator("[data-library-sheet-full]").click();
   await expect(page).toHaveURL(/\/glossary\?/);
   await expect(page).toHaveURL(/[?&]u=cinema(?:&|$)/);
   await expect(page).toHaveURL(/from=/);
@@ -139,6 +142,7 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser
   await page.locator("[data-glossary-back]").click();
   await expect(page.locator("[data-barre-input]")).toHaveValue(before);
   await page.locator("[data-promptotheque]").click();
+  await page.locator("[data-library-sheet-full]").click();
   await expect(page.locator("[data-glossary-live]")).toBeAttached();
   await page.locator("[data-glossary-cat=cinema]").click();
   await page.locator("[data-glossary-use=industrial-realism]").click();
