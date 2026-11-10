@@ -5,7 +5,7 @@ import { useI18n } from '@/components/i18n/provider';
 import { formatCredits } from '@/lib/credits';
 import { DEMO_CAST, DEMO_DECOR } from '@/lib/creation/demo';
 import { insertMention, mentionedReferences, opensPicker, removeMention } from '@/lib/creation/mentions';
-import { BUBBLE_DEFAULTS, bubbleEngineChoices, bubblePriceUnconfirmed, bubbleImageEngine, bubblePictureCount, bubbleQuote, chipReference, bubbleResolutionLabel, bubbleTool, validBubbleSettings, type BubbleSettings } from '@/lib/creation/bubble';
+import { BUBBLE_DEFAULTS, bubbleEngineChoices, bubblePriceUnconfirmed, bubbleImageEngine, bubblePictureCount, bubbleQuote, chipReference, bubbleResolutionLabel, bubbleTool, validBubbleSettings, type BubbleSettings } from '@/lib/creation/bubble-plan';
 import { BARRE_CAMERA_KEY, BARRE_SLOT_EVENT, BARRE_STYLE_KEY, composeCreation, readCameraSlot, type BarreCamera, type BarreSlot } from '@/lib/creation/style-slot';
 import { CREATION_REFERENCES_MAX, type NamedReference } from '@/lib/creation/named-references';
 import { assetPath } from '@/lib/site';

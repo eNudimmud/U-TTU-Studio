@@ -18,6 +18,7 @@ import { suiteQuote } from "@/lib/suite/quote";
 import { ACTIONS, actionPourTouche, agir, ajouterALaFin, placements, pourquoiPas, type ActionId } from "@/lib/film/montage";
 import { Pause, Play, Redo, Split, Trash, Undo, ZoomIn, ZoomOut } from "../glyphs";
 import { useStudio } from "../studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 import { useAgentDraft } from "../use-agent-draft";
 import { appendAgentMedia, localMediaDuration, type TimedResource } from "@/lib/agent/montage";
 import "./film-montage.css";
@@ -420,7 +421,7 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
             <small id="u-fm-net-sub">{netWhy || t("film2.montage.netSous")}</small></span>
         </label>
         {sortie.phase !== "idle" && <p className={sortie.phase === "fail" ? "u-film-error" : "u-film-state"} id="u-fm-sortie" role={sortie.phase === "fail" ? "alert" : "status"} data-fm-sortie={sortie.phase}>{sortie.texte}</p>}
-        <button type="button" className="u-film-gold" data-fm-exporter-go="" onClick={exporter} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>
+        <button type="button" className="u-film-gold" data-fm-exporter-go="" {...warmIntent("montage")} onClick={exporter} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>
           <span>{net && !netWhy ? t("film2.montage.exporterNet") : t("film2.montage.exporterLocal")}</span>{net && !netWhy && quoteNet && <span className="u-film-price">· {t("film2.credits", { n: formatCredits(quoteNet.credits) })}</span>}
         </button>
         <div className="u-film-sheet-row"><button type="button" className="u-secondary" onClick={() => setSheet(false)} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>{t("film2.fermer")}</button></div>

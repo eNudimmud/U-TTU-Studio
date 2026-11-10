@@ -19,8 +19,21 @@ function FramingClip({ card, image }: { card: FramingCard; image: Extract<Framin
   const [playing, setPlaying] = useState(false);
   // null: follow the screen (autoplay in view); true / false: the viewer chose.
   const [choice, setChoice] = useState<boolean | null>(null);
+  // The poster is enough until the card is near the screen. Sources stay off so a loop is not fetched early.
+  const [near, setNear] = useState(false);
   useEffect(() => {
     const video = ref.current!;
+    const arm = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setNear(true); }, { rootMargin: "240px 0px" });
+    arm.observe(video);
+    return () => arm.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!near) return;
+    ref.current?.load();
+  }, [near]);
+  useEffect(() => {
+    const video = ref.current!;
+    if (!near) return;
     const run = (on: boolean) => {
       if (on) void video.play().catch(() => setPlaying(false));
       else video.pause();
@@ -31,7 +44,7 @@ function FramingClip({ card, image }: { card: FramingCard; image: Extract<Framin
     }, { threshold: 0.5 });
     observer.observe(video);
     return () => { observer.disconnect(); video.pause(); };
-  }, [choice]);
+  }, [choice, near]);
   return <div className="fr-shot fr-shot-clip" data-framing-shot="clip" data-playing={playing ? "" : undefined}>
     <video
       ref={ref}
@@ -48,8 +61,10 @@ function FramingClip({ card, image }: { card: FramingCard; image: Extract<Framin
       aria-hidden="true"
       tabIndex={-1}
     >
-      <source src={assetPath(image.webm)} type="video/webm" />
-      <source src={assetPath(image.mp4)} type="video/mp4" />
+      {near && <>
+        <source src={assetPath(image.webm)} type="video/webm" />
+        <source src={assetPath(image.mp4)} type="video/mp4" />
+      </>}
     </video>
     <span className="fr-clip-tag" aria-hidden="true">{t("framing.clipTag")}</span>
     <button
@@ -57,7 +72,7 @@ function FramingClip({ card, image }: { card: FramingCard; image: Extract<Framin
       className="fr-clip-toggle"
       data-framing-play=""
       aria-label={t(playing ? "framing.pause" : "framing.play", { term: card.terms[locale].split(" · ")[0] })}
-      onClick={() => setChoice(!playing)}
+      onClick={() => { setNear(true); setChoice(!playing); }}
     >
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         {playing ? <path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /> : <path d="M8 5v14l11-7z" fill="currentColor" />}

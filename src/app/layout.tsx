@@ -1,6 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
 import localFont from "next/font/local";
 import "./globals.css";
 import { LocaleProvider, SkipLink } from "@/components/i18n/provider";
@@ -9,6 +7,28 @@ import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
 import { htmlLang, type Locale } from "@/lib/i18n/config";
 import { requestLocale } from "@/lib/i18n/server";
 import { assetPath, siteOrigin, socialImage } from "@/lib/site";
+
+/* Latin only: the four studio languages sit in that range. The variable files stay on disk; the page does not preload them ahead of the hero. */
+const geist = localFont({
+  src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-geist",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: "Arial",
+  fallback: ["system-ui", "Segoe UI", "sans-serif"],
+});
+const geistMono = localFont({
+  src: "../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-geist-mono",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+});
 
 /* Instrument Serif (OFL, src/app/fonts/InstrumentSerif-OFL.txt): one display title per screen, never body text. */
 const display = localFont({
@@ -58,7 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // React's dev profiler calls performance.measure with a server-component name and can
   // throw a negative timestamp in Chrome. The guard only swallows that exception.
   const measureGuard = `try{var __m=performance.measure.bind(performance);performance.measure=function(){try{return __m.apply(performance,arguments)}catch(e){if(!e||String(e.message||"").indexOf("negative time stamp")<0)throw e}}}catch(e){}`;
-  return <html lang={htmlLang(locale)} className={display.variable} suppressHydrationWarning>
+  return <html lang={htmlLang(locale)} className={`${geist.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: measureGuard }} /></head>
     <body><LocaleProvider initial={locale} messages={messages}><SkipLink />{children}</LocaleProvider></body>
   </html>;

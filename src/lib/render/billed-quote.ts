@@ -3,7 +3,7 @@
 // Only the profiles named in docs/mesures are quoted. Every other setting stays off.
 
 import { COMFY_CLOUD } from "../comfy-stack.ts";
-import { FRAMING_ESTIMATE } from "./framed-key.ts";
+import { FRAMING_ESTIMATE } from "./framing-estimate.ts";
 import { claimBasis, costClaim, formatCredits, runGate, type Balance, type CostRecord, type RunGate } from "../credits.ts";
 
 export const BILLED_MEASURE_FILE = "docs/mesures/h3-4pas-5s-vertical.json";

@@ -8,6 +8,7 @@ import type { NameProposal } from "@/lib/storyboard/u11-agent";
 import type { ShownCost } from "@/lib/storyweave/cost";
 import { Icon, ICON } from "./icons";
 import type { TurnPhase } from "./use-turn";
+import { warmIntent } from "@/lib/render/template-warm";
 
 export type ChatItem =
   | { id: string; kind: "you"; text: string; refs?: string[] }
@@ -52,7 +53,7 @@ function ToolCardView({ item, busy }: { item: ToolCard; busy: boolean }) {
     {item.consent && !item.blocked && <label className="sw-txt sw-check"><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} /> {t("outils.consent")}</label>}
     <p id={why} className="sw-mono sw-fine" data-sw-tool-cost="">{line}</p>
     <div className="sw-go">
-      <button type="button" className="sw-primary" data-sw-tool-go="" aria-describedby={why} disabled={off} onClick={() => {
+      <button type="button" className="sw-primary" data-sw-tool-go="" aria-describedby={why} disabled={off} {...warmIntent("storyweave")} onClick={() => {
         if (!armed) { setArmed(true); return; }
         setDone(true);
         item.onRun(agreed);

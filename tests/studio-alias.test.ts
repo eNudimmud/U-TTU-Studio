@@ -35,5 +35,6 @@ test("the shell still calls the film stages and the old section pages only redir
   assert.doesNotMatch(readFileSync("src/components/app/top-bar.tsx", "utf8"), /data-top-film/);
   assert.doesNotMatch(readFileSync("src/components/app/studio-nav.tsx", "utf8"), /id: "film"/);
   assert.match(readFileSync("src/app/studio/[section]/[step]/page.tsx", "utf8"), /shellAlias/);
-  assert.match(readFileSync("src/components/sections/production-studio.tsx", "utf8"), /PromptLibrary/);
+  assert.match(readFileSync("src/components/app/shell-row.tsx", "utf8"), /PromptLibrary/);
+  assert.doesNotMatch(readFileSync("src/app/studio/[section]/[step]/page.tsx", "utf8"), /ProductionStudio/);
 });

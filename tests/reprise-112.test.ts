@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { keyframeGraph, KEYFRAME_QUOTE } from "../src/lib/creation/keyframe.ts";
+import { keyframeGraph, KEYFRAME_QUOTE } from "../src/lib/reprise-112/keyframe.ts";
+import { mapillaryTileUrl, nearestImageIds, tilesAround } from "../src/lib/reprise-112/mapillary-coverage.ts";
 import { coverageCredits, coverageLayers } from "../src/lib/repere/couverture.ts";
-import { mapillaryTileUrl, nearestImageIds, tilesAround } from "../src/lib/repere/mapillary.ts";
 import { cameraTravel } from "../src/lib/prise/camera-travel.ts";
 
 test("coverage names Panoramax, and Mapillary only with a token, never the token itself", () => {

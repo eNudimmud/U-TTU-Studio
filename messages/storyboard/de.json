@@ -1,11 +1,8 @@
 {
   "storyboard": {
     "name": "Storyboard",
-    "open": "Storyboard",
-    "openLead": "Schreib mit Uttu einen kurzen Film, Einstellung für Einstellung",
     "studio": "Studio ↗",
     "uttuName": "Uttu",
-    "boardTab": "Board",
     "back": "Alle Storyboards",
     "balance": "≈ {n} Credits",
     "list": {
@@ -19,7 +16,6 @@
       "meta": "{scenes, plural, one {# Sequenz} other {# Sequenzen}} · {shots, plural, one {# Einstellung} other {# Einstellungen}} · {seconds} s · {format}",
       "progress": "{x} von {y} Einstellungen gedreht",
       "toFinish": "≈ {n} Credits geschätzt bis zum Ende",
-      "inEdit": "Im Schnitt",
       "archive": "Archivieren",
       "restore": "Wiederherstellen",
       "open": "{title} öffnen"
@@ -58,20 +54,15 @@
     },
     "board": {
       "seconds": "{n} s",
-      "music": "Musik: {text}",
       "filmed": "{x} / {y} gedreht",
-      "script": "Drehbuch",
       "export": "Exportieren",
       "exportMd": "Markdown · schon in deinem Tresor",
       "print": "Drucken / PDF",
       "scene": "Sequenz {n}",
-      "sceneMeta": "{shots, plural, one {# Einstellung} other {# Einstellungen}} · {seconds} s",
-      "sceneTitle": "Titel der Sequenz",
       "titleLabel": "Titel des Storyboards",
       "shot": "Einstellung {n}",
       "open": "Einstellung {n} öffnen",
       "kept": "★ behalten",
-      "play": "Behaltenen Take abspielen",
       "etat": {
         "a-tourner": "Zu drehen",
         "en-cours": "Wird gerendert…",
@@ -102,8 +93,6 @@
       "close": "Schließen",
       "what": "Was passiert?",
       "references": "Referenzen",
-      "who": "Wer",
-      "whereRef": "Wo",
       "objectStyle": "Objekt / Stil",
       "fromCast": "aus deiner Besetzung",
       "fromPlaces": "aus deinen Orten",
@@ -112,7 +101,6 @@
       "addRef": "Hinzufügen",
       "addWho": "Figur hinzufügen",
       "addWhere": "Ort wählen",
-      "refName": "Name",
       "removeRef": "{nom} entfernen",
       "dialogue": "Dialog",
       "suggested": "von Uttu vorgeschlagen",
@@ -127,8 +115,6 @@
       "lineLabel": "Die gesprochenen Worte",
       "linePlaceholder": "Ein kurzer Satz, in Sekunden gesagt",
       "writeOwn": "✎ Selbst schreiben",
-      "pick": "Diesen Satz nehmen",
-      "suggestOther": "Andere Sätze vorschlagen",
       "framing": "Bildausschnitt",
       "cadrage": {
         "large": "Totale",
@@ -187,9 +173,7 @@
         "line": "Einstellung {n} sagt jetzt: „{text}“",
         "setting": "Einstellung {n} geändert, nichts gerendert: Kamera {camera}, Bildausschnitt {cadrage}. Zur Handlung hinzugefügt: „{text}“."
       },
-      "notUnderstood": "Das habe ich nicht verstanden. Versuch „Einstellung hinzufügen“, „Einstellung 3 entfernen“, „Einstellung 2 nach hinten“, „Hochformat“, „auf 15 s kürzen“ oder „Einstellung 2 sagt: …“. Alles andere änderst du von Hand in der Einstellung.",
-      "toggle": "Uttu",
-      "toggleBoard": "Board"
+      "notUnderstood": "Das habe ich nicht verstanden. Versuch „Einstellung hinzufügen“, „Einstellung 3 entfernen“, „Einstellung 2 nach hinten“, „Hochformat“, „auf 15 s kürzen“ oder „Einstellung 2 sagt: …“. Alles andere änderst du von Hand in der Einstellung."
     },
     "writer": {
       "writing": "Uttu schreibt… Noch ist nichts gedreht.",
@@ -204,7 +188,6 @@
       "qWhoOk": "Diesen Namen nehmen",
       "qFormat": "Ich habe Querformat gewählt. Lieber Hochformat, für soziale Netzwerke?",
       "qFormatPortrait": "Ich habe Hochformat gewählt. Lieber Querformat?",
-      "open": "Board öffnen",
       "rewrite": "Neu schreiben",
       "note": "Schreiben rendert nichts. Nichts wird vor „Starten“ gesendet.",
       "failed": "Das Storyboard konnte nicht im Projekt gespeichert werden. Nichts ging verloren: versuch es nochmal."
@@ -336,8 +319,6 @@
       "shotLabel": "EINSTELLUNG {n}",
       "keyframeHere": "Das freigegebene Schlüsselbild erscheint hier",
       "keptStill": "Behaltene Aufnahme von Einstellung {n}",
-      "prepareKeyframe": "Schlüsselbild vorbereiten",
-      "keyframePending": "Die Vorbereitung des Schlüsselbilds ist noch nicht angebunden. „Drehen“ nutzt den bisherigen Weg, mit einer Bestätigung und ihrer Schätzung.",
       "estimateUnavailable": "Schätzung nicht verfügbar",
       "edit": "Einstellung bearbeiten",
       "context": "Kontext",
@@ -372,8 +353,7 @@
       "scope": "Arbeit an Einstellung {n}",
       "scopeBoard": "Arbeit am ganzen Storyboard",
       "describe": "Beschreib die Änderung",
-      "askHint": "Enter sendet, Umschalt+Enter fügt eine Zeile hinzu. Eine Bitte ohne Einstellungsnummer gilt für die gewählte Einstellung.",
-      "shotWord": "Einstellung"
+      "askHint": "Enter sendet, Umschalt+Enter fügt eine Zeile hinzu. Eine Bitte ohne Einstellungsnummer gilt für die gewählte Einstellung."
     },
     "cinema": {
       "errors": {
@@ -496,7 +476,6 @@
         "approve": "Freigeben und drehen",
         "noQuote": "Angebot nicht verfügbar",
         "closeup": "Einstellung {n} als Nahaufnahme",
-        "rain": "Entferne den Regen",
         "closing": "Schlusseinstellung hinzufügen",
         "undo": "Rückgängig",
         "undone": "Rückgängig. Das Board ist wieder wie zuvor.",
@@ -506,13 +485,10 @@
         "dismiss": "Nicht das",
         "proposalCast": "Neue Figur?",
         "proposalPlace": "Neuer Ort?",
-        "doneClose": "Erledigt: Einstellung {n}, „{title}“, ist jetzt eine Nahaufnahme. Gleicher Ort, gleiche Figuren, gleiche Länge. Sonst nichts geändert.",
         "doneAll": "Erledigt: Ich habe „{text}“ auf jede Einstellung gelegt. Geschichte, Figuren, Ort und Dialog bleiben gleich.",
         "doneNote": "Erledigt: Ich habe „{text}“ auf {where} notiert. Nichts wurde entfernt oder verschoben.",
         "doneOne": "Erledigt: Ich habe „{text}“ auf Einstellung {n} gelegt. Geschichte, Figuren, Ort und Dialog bleiben gleich.",
-        "whereAll": "jede Einstellung",
-        "whereOne": "Einstellung {n}",
-        "added": "Einstellung {n} am Ende hinzugefügt. Nichts wurde gedreht."
+        "whereAll": "jede Einstellung"
       },
       "anim": {
         "close": "Schließen",
@@ -534,8 +510,7 @@
         "line": "{seconds} s · ≈ {n}"
       },
       "list": {
-        "empty": "Noch kein Storyboard.",
-        "open": "{title} öffnen"
+        "empty": "Noch kein Storyboard."
       }
     }
   },

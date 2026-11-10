@@ -16,18 +16,18 @@ import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits } from "@/lib/credits";
 import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
 import { failView } from "@/lib/render/fail";
-import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/graphs";
+import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
 import { videoFacts } from "@/lib/render/prepare-upload";
 import type { FinaliserSource } from "@/lib/suite/quote";
 import { GENJUTSU_DEFAULT_RESOLUTION, GENJUTSU_RESOLUTIONS, genjutsuSeconds, type GenjutsuResolution } from "@/lib/outils/genjutsu";
 import { VEED_CIBLES, VEED_CREDITS_PER_SECOND, VEED_DEFAULT, VEED_MAX_SECONDS, VEED_SOURCES, VEED_TIERS, veedMemeLangue, veedSeconds, type VeedChoix } from "@/lib/outils/veed";
 import { loadDraft, saveDraft } from "@/lib/outils/brouillon";
-import { OUTIL_CAMERAS, OUTIL_PISTES, type OutilCamera, type OutilPiste } from "@/lib/outils/generique";
+import { OUTIL_CAMERAS, OUTIL_PISTES, type OutilCamera, type OutilPiste } from "@/lib/outils/choices";
 import { assetPath } from "@/lib/site";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { audioSeconds, lastFrame, mediaSize, sourceFile, typeFromName, videoSeconds } from "@/lib/suite/media";
 import { CADRES, CADRES_VIDEO, VIDEO_CADRE_TAILLE, cadreDefaut, isCadre, videoCadre, type Cadre } from "@/lib/outils/cadre";
-import { ELARGIR_BANDES, type Elargir } from "@/lib/suite/graphs";
+import { ELARGIR_BANDES, type Elargir } from "@/lib/suite/meta";
 import { EtEnsuite, SOURCE_KEY, type HandedSource } from "./et-ensuite";
 import { MeshViewer } from "./mesh-viewer";
 import { MontageButton } from "./montage-button";
@@ -40,6 +40,7 @@ import { ReperageTool } from "./reperage/reperage-tool";
 import { REPERAGE_ID, UTTU_PORTRAIT_HD } from "@/lib/outils/vignettes";
 import { marquerModeleAbsent, modeleAbsent, pikaRefusModele } from "@/lib/outils/pika-h3-flex";
 import { useStudio, type FinaliseOutcome, type FinaliseStage } from "./studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 
 export const SAMPLES: Record<Entree, { url: string; name: string }> = {
   image: { url: "/exemples/cast-coursiere.webp", name: "exemple-personnage.webp" },
@@ -655,7 +656,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
         <span className="u-final-box" aria-hidden="true">{fluide ? "✓" : ""}</span><span>{t("suite.fluide")}</span>
       </button>}
     </Fold>}
-    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} onClick={press}>
+    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
       {quote && <span className="u-tool-go-cost">{t("outils.cost", { credits: formatCredits(quote.credits) })}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
@@ -677,7 +678,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
         {doubler && <p data-doublage-quote="">{t("doublage.quoteFor", { seconds: new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }).format(veedSeconds(seconds ?? undefined) ?? 0), tier: t(`doublage.tierName.${doublage.tier}`), from: t(`doublage.langues.${doublage.source}`), to: t(`doublage.langues.${doublage.cible}`) })}</p>}
         {genjutsu && <p>{t("genjutsu.quoteFor", { seconds: String(Math.round((genjutsuSeconds(seconds ?? undefined) ?? 0) * 100) / 100), resolution })}</p>}
         <div className="u-confirm-actions">
-          <button type="button" className="u-primary" data-tool-confirm="" onClick={() => void launch()}>{t("outils.confirmYes")}</button>
+          <button type="button" className="u-primary" data-tool-confirm="" {...warmIntent("outils")} onClick={() => void launch()}>{t("outils.confirmYes")}</button>
           <button type="button" className="u-link" data-tool-cancel="" onClick={() => setAsk(false)}>{t("outils.confirmNo")}</button>
         </div>
       </div>

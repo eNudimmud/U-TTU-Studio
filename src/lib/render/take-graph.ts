@@ -2,8 +2,6 @@
 // `video_minimax_h3_r2v` (h3-base.ts), switches kept. Up to nine reference pictures, in connection order:
 // <Picture 1> is the first photo of the look.
 
-import { H3_R2V_BASE } from "./h3-base.ts";
-
 export const TAKE_MODELS = {
   unet: "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
   clip: "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -77,7 +75,6 @@ export interface TakeGraphInput extends TakeSettings {
   seed: number;
 }
 
-type Link = [string, number];
 export type ApiNode = { class_type: string; inputs: Record<string, unknown>; _meta?: { title: string } };
 export type ApiGraph = Record<string, ApiNode>;
 
@@ -107,30 +104,3 @@ export function takeProfile(settings: TakeSettings): string {
   return `h3-${TAKE_STEPS[settings.quality]}pas-${settings.seconds}s-${settings.aspect}`;
 }
 
-export function takeGraph(input: TakeGraphInput): ApiGraph {
-  const pictures = input.pictures.filter(name => typeof name === "string" && name.trim()).slice(0, TAKE_PICTURES_MAX);
-  if (pictures.length === 0) throw new Error("Au moins une photo des références.");
-  const prompt = input.prompt.trim();
-  if (!prompt) throw new Error("Le plan est vide.");
-  const seed = Number.isSafeInteger(input.seed) && input.seed >= 0 ? input.seed : 0;
-  // The official template, as exported (h3-base.ts). Only text, pictures, length, frame, turbo switch and seed change.
-  const graph: ApiGraph = structuredClone(H3_R2V_BASE);
-  graph["138"].inputs.value = prompt;
-  graph["132"].inputs.value = input.seconds;
-  graph["146"].inputs.value = input.quality === "rapide";
-  graph["143"].inputs.value = TAKE_STEPS.fine;
-  graph["144"].inputs.value = TAKE_STEPS.rapide;
-  graph["115"].inputs.aspect_ratio = TAKE_ASPECTS[input.aspect];
-  graph["115"].inputs.megapixels = TAKE_MEGAPIXELS;
-  graph["129"].inputs.noise_seed = seed;
-  graph["130"].inputs.fps = TAKE_FPS;
-  graph["92"].inputs.filename_prefix = TAKE_OUTPUT_PREFIX;
-  graph["92"].inputs.format = "mp4";
-  graph["92"].inputs["format.codec"] = "h264";
-  pictures.forEach((name, index) => {
-    const id = `picture_${index + 1}`;
-    graph[id] = { class_type: "LoadImage", inputs: { image: name }, _meta: { title: `Picture ${index + 1}` } };
-    graph["136"].inputs[`ref_images.ref_image_${index}`] = [id, 0];
-  });
-  return graph;
-}

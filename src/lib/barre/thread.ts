@@ -7,7 +7,7 @@ import { buildPrompt } from "../prise/prompt.ts";
 import { decide, emptyPlan } from "../prise/decision.ts";
 import type { TakeSettings } from "../render/take-graph.ts";
 import { MAX_CAST, MAX_REFS_IMAGE, type BarreMode, type BarreSettings } from "./model.ts";
-import { bubbleTool, validBubbleSettings, type BubbleSettings } from '../creation/bubble.ts';
+import { bubbleTool, validBubbleSettings, type BubbleSettings } from '../creation/bubble-plan.ts';
 import { CREATION_REFERENCES_MAX } from '../creation/named-references.ts';
 
 export const FIL_KEY = "u-ttu-barre-fil";

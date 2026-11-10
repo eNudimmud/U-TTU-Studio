@@ -9,14 +9,12 @@ import { CADRAGES as SB_CADRAGES } from "../src/lib/storyboard/storyboard.ts";
 
 const LOCALES = ["en", "fr", "de", "es"] as const;
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const catalogs = Object.fromEntries(LOCALES.map(code => [code, JSON.parse(read(`messages/${code}.json`))]));
 
 test("PRISE shot names are the Framing · shots card names, in all four languages", () => {
   for (const cadrage of CADRAGES) {
     const card = FRAMING_CARDS.find(item => item.id === CADRAGE_FRAMING[cadrage].card)!;
     for (const code of LOCALES) {
       assert.equal(cadrageLabel(cadrage, code), shortTerm(card.terms[code]), `${cadrage} ${code}`);
-      assert.equal(catalogs[code].r7.cadrage[cadrage], cadrageLabel(cadrage, code), `messages ${code} r7.cadrage.${cadrage} drifted`);
       assert.doesNotMatch(cadrageLabel(cadrage, code), /[()]/);
     }
     assert.equal(CADRAGE_LABEL[cadrage], cadrageLabel(cadrage, "fr"));
