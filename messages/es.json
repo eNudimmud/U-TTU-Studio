@@ -3223,7 +3223,7 @@
       "storyboard": "Hacer un guion gráfico",
       "storyboardLine": "Uttu lo convierte en un storyboard que puedes ver. No se filma nada hasta que lo apruebas.",
       "storyboardSoon": "Pronto",
-      "storyboardSoonLine": "StoryWeave está en camino. Tus storyboards se quedan donde están."
+      "storyboardSoonLine": "StoryWeave Alpha está en camino. Tus storyboards se quedan donde están."
     },
     "settings": "Ajustes",
     "rendu": {
@@ -3953,6 +3953,7 @@
     "uttu": "Uttu",
     "soon": "Pronto",
     "storyweave": "StoryWeave",
+    "alpha": "Alpha",
     "look": "ANIME Studio",
     "lookStandard": "Cinéma",
     "lookAnime": "Anime",

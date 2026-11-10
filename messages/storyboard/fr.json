@@ -316,14 +316,15 @@
       "lead": "Raconte l'histoire. Uttu écrit un storyboard que tu peux regarder. Rien n'est filmé tant que tu n'as pas approuvé.",
       "open": "Ouvrir les storyboards",
       "soon": "Bientôt",
-      "soonLead": "StoryWeave arrive. Tes storyboards restent où ils sont.",
+      "soonLead": "StoryWeave Alpha arrive. Tes storyboards restent où ils sont.",
       "soonOpen": "Voir ce qui arrive"
     },
     "hold": {
       "eyebrow": "StoryWeave",
+      "alpha": "Alpha",
       "title": "Ton histoire, tissée plan par plan.",
       "gold": "tissée",
-      "coming": "StoryWeave arrive",
+      "coming": "StoryWeave Alpha arrive",
       "body": "Le nouveau storyboard — parler avec Uttu, un panneau, une ligne de temps à 4 pistes — arrive bientôt. Tes storyboards restent où ils sont. Rien n'est effacé, rien n'est migré.",
       "back": "Retour au studio",
       "home": "Accueil",
@@ -539,6 +540,8 @@
     }
   },
   "storyweave": {
+    "name": "StoryWeave",
+    "alpha": "Alpha",
     "offline": "Uttu a répondu sur cet appareil. Rien n'a été envoyé.",
     "applied": "C'est fait. Rien n'a été filmé.",
     "wroteLocal": "Le tableau est écrit sur cet appareil. Rien n'a été envoyé.",

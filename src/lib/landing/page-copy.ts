@@ -48,6 +48,7 @@ export interface LandingCopy {
   uttuCost: string;
   uttuLink: string;
   swTitle: string;
+  alphaWord: string;
   swBody: string;
   swLink: string;
   endTitle: string;
@@ -96,6 +97,7 @@ const en: LandingCopy = {
   uttuCost: "≈ 0.2 credits estimated per message at most",
   uttuLink: "How Uttu helps · Guide",
   swTitle: "StoryWeave",
+  alphaWord: "Alpha",
   swBody: "Not in the studio yet. Boards you already made stay where they are. Nothing here is deleted.",
   swLink: "See what’s coming",
   endTitle: "Come in, and shoot your first shot.",

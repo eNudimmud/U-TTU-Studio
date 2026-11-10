@@ -72,6 +72,8 @@ describe("accueil", () => {
       assert.match(copy.libraryBody, /style|Stil|estilo/i, lang);
       assert.match(copy.libraryBody, /stay|reste|bleibt|se queda/i, lang);
       assert.match(copy.uttuCost, /estim|geschätzt/i, lang);
+      assert.equal(copy.swTitle, "StoryWeave", lang);
+      assert.equal(copy.alphaWord, "Alpha", lang);
       assert.doesNotMatch(packed, OVERPROMISE, lang);
       assert.equal(/\bfal\b/i.test(packed), false, lang);
       assert.equal(/\b(free|gratuit|kostenlos|gratis)\b/i.test(packed), false, lang);

@@ -316,14 +316,15 @@
       "lead": "Erzähl die Geschichte. Uttu schreibt ein Storyboard, das du ansehen kannst. Nichts wird gedreht, bevor du zustimmst.",
       "open": "Storyboards öffnen",
       "soon": "Bald",
-      "soonLead": "StoryWeave kommt. Deine Storyboards bleiben, wo sie sind.",
+      "soonLead": "StoryWeave Alpha kommt. Deine Storyboards bleiben, wo sie sind.",
       "soonOpen": "Ansehen, was kommt"
     },
     "hold": {
       "eyebrow": "StoryWeave",
+      "alpha": "Alpha",
       "title": "Deine Geschichte, Einstellung für Einstellung gewebt.",
       "gold": "gewebt",
-      "coming": "StoryWeave kommt",
+      "coming": "StoryWeave Alpha kommt",
       "body": "Das neue Storyboard — mit Uttu sprechen, ein Panel, eine Zeitleiste mit 4 Spuren — kommt bald. Deine bisherigen Boards bleiben, wo sie sind. Nichts wird gelöscht oder migriert.",
       "back": "Zurück ins Studio",
       "home": "Start",
@@ -539,6 +540,8 @@
     }
   },
   "storyweave": {
+    "name": "StoryWeave",
+    "alpha": "Alpha",
     "offline": "Uttu hat auf diesem Gerät geantwortet. Nichts wurde gesendet.",
     "applied": "Erledigt. Nichts wurde gedreht.",
     "wroteLocal": "Die Tafel steht auf diesem Gerät. Nichts wurde gesendet.",

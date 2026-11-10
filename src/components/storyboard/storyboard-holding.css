@@ -30,7 +30,8 @@
   border-radius: 18px;
 }
 .sw-hold-copy { min-width: 0; }
-.sw-hold-eyebrow { margin: 0 0 14px; }
+.sw-hold-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.sw-hold-eyebrow em[data-sw-alpha] { margin-inline-start: 0; }
 .sw-hold h1 {
   margin: 0;
   max-width: 12em;

@@ -541,7 +541,7 @@ export function StoryWeave({
 
   return <div className="sw-app" data-universe={universe} data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-focus={focus ? "panel" : "split"} data-quoting={turn.line ? "true" : "false"}>
     <header className="sw-top">
-      <div className="sw-brand"><b>U<i>*</i>TTU</b><span>{sb?.titre || t("storyweave.untitled")}</span></div>
+      <div className="sw-brand"><b>U<i>*</i>TTU</b><span className="sw-name">{t("storyweave.name")}<em data-sw-alpha="">{t("storyweave.alpha")}</em></span><span className="sw-title">{sb?.titre || t("storyweave.untitled")}</span></div>
       <UniverseSync />
       <span className="sw-universe" data-sw-universe=""><UniverseSwitch /></span>
       <span className="sw-sp" />

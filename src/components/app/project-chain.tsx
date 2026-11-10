@@ -67,7 +67,7 @@ export function ProjectChain({
     </span>)}
     <span className="u-step-div" aria-hidden="true" />
     {/* A closed StoryWeave is not a step: the landing announces it, the bar stays for working. */}
-    {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath(storyweaveHref())} data-chain-weave="open">{t("chrome.storyweave")}</a>}
+    {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath(storyweaveHref())} data-chain-weave="open">{t("chrome.storyweave")}<em data-sw-alpha="">{t("chrome.alpha")}</em></a>}
     <span className="u-step-tail">
       <button type="button" className="u-top-icon" data-chain-menu="" aria-label={t("chrome.menuAria")} onClick={onMenu}><MenuIcon /></button>
     </span>

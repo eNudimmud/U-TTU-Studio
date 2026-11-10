@@ -4,6 +4,7 @@ import "./storyboard-holding.css";
 
 export type HoldCopy = {
   eyebrow: string;
+  alpha: string;
   title: string;
   gold: string;
   coming: string;
@@ -17,9 +18,10 @@ export function holdCopy(messages: AbstractIntlMessages): HoldCopy {
   const hold = (messages as { storyboard?: { hold?: Partial<HoldCopy> } }).storyboard?.hold ?? {};
   return {
     eyebrow: hold.eyebrow || "StoryWeave",
+    alpha: hold.alpha || "Alpha",
     title: hold.title || "Your story, woven shot by shot.",
     gold: hold.gold || "woven",
-    coming: hold.coming || "StoryWeave is coming",
+    coming: hold.coming || "StoryWeave Alpha is coming",
     body: hold.body || "The new storyboard — talk with Uttu, a panel, a 4-track timeline — arrives soon. Boards you already made stay where they are. Nothing is deleted or migrated.",
     back: hold.back || "Back to the studio",
     home: hold.home || "Home",
@@ -53,7 +55,7 @@ export function StoryboardHolding({ copy, gate }: { copy: HoldCopy; gate: "close
         />
       </figure>
       <div className="sw-hold-copy">
-        <p className="eyebrow sw-hold-eyebrow">{copy.eyebrow}</p>
+        <p className="eyebrow sw-hold-eyebrow">{copy.eyebrow}<em data-sw-alpha="">{copy.alpha}</em></p>
         <h1><Title title={copy.title} gold={copy.gold} /></h1>
         <p className="sw-hold-coming">{copy.coming}</p>
         <p className="sw-hold-body">{copy.body}</p>

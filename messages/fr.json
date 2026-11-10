@@ -3223,7 +3223,7 @@
       "storyboard": "Faire un storyboard",
       "storyboardLine": "Uttu en fait un storyboard que tu peux regarder. Rien n'est filmé tant que tu n'as pas approuvé.",
       "storyboardSoon": "Bientôt",
-      "storyboardSoonLine": "StoryWeave arrive. Tes storyboards restent où ils sont."
+      "storyboardSoonLine": "StoryWeave Alpha arrive. Tes storyboards restent où ils sont."
     },
     "settings": "Réglages",
     "rendu": {
@@ -3953,6 +3953,7 @@
     "uttu": "Uttu",
     "soon": "Bientôt",
     "storyweave": "StoryWeave",
+    "alpha": "Alpha",
     "look": "ANIME Studio",
     "lookStandard": "Cinéma",
     "lookAnime": "Anime",

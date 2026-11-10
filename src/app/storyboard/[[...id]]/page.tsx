@@ -18,7 +18,8 @@ import { storyboardHeld, storyboardMount } from "../closed";
 // `?storyboard=0` (or its cookie) still answers 404. Nothing here deletes or migrates a board.
 
 const STORYBOARD_DESCRIPTION = "Tell the story. Uttu writes a storyboard you can watch. Nothing is filmed until you approve.";
-const HOLDING_DESCRIPTION = "StoryWeave is coming. Boards you already made stay where they are. Nothing is deleted or migrated.";
+const SW_TITLE = "StoryWeave Alpha · U*TTU Studio";
+const HOLDING_DESCRIPTION = "StoryWeave Alpha is coming. Boards you already made stay where they are. Nothing is deleted or migrated.";
 const SW_DESCRIPTION = "Talk with Uttu, shape the board, and keep picture, voice, music and text on one timeline. Nothing is posted publicly.";
 
 function askedStoryboard(search: Record<string, string | string[] | undefined>): string | undefined {
@@ -28,11 +29,11 @@ function askedStoryboard(search: Record<string, string | string[] | undefined>):
 
 function holdingMeta(): Metadata {
   return {
-    title: "StoryWeave · U*TTU Studio",
+    title: SW_TITLE,
     description: HOLDING_DESCRIPTION,
     robots: { index: false, follow: false },
-    openGraph: { title: "StoryWeave · U*TTU Studio", description: HOLDING_DESCRIPTION },
-    twitter: { title: "StoryWeave · U*TTU Studio", description: HOLDING_DESCRIPTION },
+    openGraph: { title: SW_TITLE, description: HOLDING_DESCRIPTION },
+    twitter: { title: SW_TITLE, description: HOLDING_DESCRIPTION },
   };
 }
 
@@ -46,11 +47,11 @@ const OPEN_META: Metadata = {
 
 function storyweaveMeta(): Metadata {
   return {
-    title: "StoryWeave · U*TTU Studio",
+    title: SW_TITLE,
     description: SW_DESCRIPTION,
     robots: { index: false, follow: false },
-    openGraph: { title: "StoryWeave · U*TTU Studio", description: SW_DESCRIPTION },
-    twitter: { title: "StoryWeave · U*TTU Studio", description: SW_DESCRIPTION },
+    openGraph: { title: SW_TITLE, description: SW_DESCRIPTION },
+    twitter: { title: SW_TITLE, description: SW_DESCRIPTION },
   };
 }
 

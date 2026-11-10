@@ -316,14 +316,15 @@
       "lead": "Tell the story. Uttu writes a storyboard you can watch. Nothing is filmed until you approve.",
       "open": "Open the storyboards",
       "soon": "Soon",
-      "soonLead": "StoryWeave is coming. Boards you already made stay where they are.",
+      "soonLead": "StoryWeave Alpha is coming. Boards you already made stay where they are.",
       "soonOpen": "See what's coming"
     },
     "hold": {
       "eyebrow": "StoryWeave",
+      "alpha": "Alpha",
       "title": "Your story, woven shot by shot.",
       "gold": "woven",
-      "coming": "StoryWeave is coming",
+      "coming": "StoryWeave Alpha is coming",
       "body": "The new storyboard — talk with Uttu, a panel, a 4-track timeline — arrives soon. Boards you already made stay where they are. Nothing is deleted or migrated.",
       "back": "Back to the studio",
       "home": "Home",
@@ -539,6 +540,8 @@
     }
   },
   "storyweave": {
+    "name": "StoryWeave",
+    "alpha": "Alpha",
     "offline": "Uttu answered on this device. Nothing was sent.",
     "applied": "Done. Nothing was filmed.",
     "wroteLocal": "The board is written on this device. Nothing was sent.",
