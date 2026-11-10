@@ -128,7 +128,7 @@ export function Timeline({
         <span title={t("storyweave.track.text")}><Icon d={ICON.text} size={16} /></span>
       </div>
       <div className="sw-scroll"><div className="sw-track-w" style={{ width }}>
-        <div className="sw-ruler" data-sw-ruler="" onPointerDown={seek}>{Array.from({ length: Math.floor(total / 10) + 1 }, (_, index) => <span key={index} style={{ left: left(index * 10) }}>{formatClock(index * 10)}</span>)}</div>
+        <div className="sw-ruler" data-sw-ruler="" onPointerDown={seek}>{Array.from({ length: Math.floor(total / 10) + 1 }, (_, index) => <span key={index} data-sw-ruler-origin={index === 0 ? "" : undefined} style={{ left: left(index * 10) }}>{formatClock(index * 10)}</span>)}</div>
         {TRACKS.map(track => {
           const row = clips.filter(clip => clip.track === track);
           return <div key={track} className={`sw-tr${track === "video" ? " is-v" : ""}`} data-sw-track={track}>

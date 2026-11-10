@@ -225,6 +225,8 @@
 .sw-track-w { position: relative; min-height: calc(20px + 48px + 44px * 3); }
 .sw-ruler { height: 20px; position: relative; font: 13px/20px var(--font-mono), ui-monospace, monospace; color: var(--fg-2); }
 .sw-ruler span { position: absolute; top: 1px; }
+/* The resting playhead and its dot sit on 0:00. Shift that one label clear of both. */
+.sw-ruler span[data-sw-ruler-origin] { transform: translateX(18px); }
 .sw-tr { position: relative; height: 44px; }
 .sw-tr.is-v { height: 48px; }
 .sw-clip { position: absolute; top: 0; bottom: 0; border-radius: 8px; overflow: hidden; min-width: 28px; color: inherit; text-align: left; }

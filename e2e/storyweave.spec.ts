@@ -167,6 +167,15 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
     // Short clips keep a comfortable margin above the 44 px floor.
     const clipWidths = await page.locator("[data-sw-clip]").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
     expect(Math.min(...clipWidths), `clip width ${size.width}x${size.height}`).toBeGreaterThanOrEqual(48);
+    if (size.width === 390 || size.width === 1280) {
+      const gap = await page.evaluate(() => {
+        const label = document.querySelector("[data-sw-ruler-origin]")?.getBoundingClientRect();
+        const head = document.querySelector("[data-sw-playhead]")?.getBoundingClientRect();
+        if (!label || !head) return -1;
+        return Math.round(label.left - head.right);
+      });
+      expect(gap, `ruler vs playhead ${size.width}`).toBeGreaterThanOrEqual(6);
+    }
     await shot(page, "board");
   }
 
@@ -208,7 +217,8 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
   await expect(page.locator("[data-sw-proposal='son-voix-ouverte']").first()).toContainText(/reference recording/i);
   await expect(page.locator("[data-sw-record]")).toBeDisabled();
   await expect(page.locator("[data-sw-tool='son-musique-ouverte']")).toHaveAttribute("data-sw-tool-state", "pret");
-  await expect(page.locator("[data-sw-tool='son-voix']")).toHaveAttribute("data-sw-tool-state", "masque");
+  await expect(page.locator("[data-sw-tool='son-voix']")).toHaveCount(0);
+  await expect(page.locator("[data-sw-tools='all']")).not.toContainText(/Hidden while open-weight/i);
   await page.locator("[data-sw-tools='all'] summary").click();
   const toolBoxes = await page.locator("[data-sw-tools='all'] [data-sw-tool]").evaluateAll(nodes => nodes.slice(0, 6).map(node => {
     const button = node.querySelector("button")?.getBoundingClientRect();
@@ -282,6 +292,13 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
     await page.goto(`${boardUrl.pathname}${boardUrl.search}`);
     await expect(page.locator(`[data-storyweave][data-ready='true'][data-universe='${universe}']`)).toBeVisible({ timeout: 60_000 });
     await expect(page.locator("[data-sw-shot='1']")).toBeVisible({ timeout: 30_000 });
+    const rulerGap = await page.evaluate(() => {
+      const label = document.querySelector("[data-sw-ruler-origin]")?.getBoundingClientRect();
+      const head = document.querySelector("[data-sw-playhead]")?.getBoundingClientRect();
+      if (!label || !head) return -1;
+      return Math.round(label.left - head.right);
+    });
+    expect(rulerGap, `ruler vs playhead ${universe}`).toBeGreaterThanOrEqual(6);
     // The conversation on a phone, panel closed, as in Director's first view.
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator(".sw-app[data-panel='closed']")).toBeVisible();
