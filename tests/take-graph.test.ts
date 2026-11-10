@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { TAKE_MODELS, TAKE_PICTURES_MAX, takeFrames, takeGraph, takeProfile } from "../src/lib/render/take-graph.ts";
+import { takeGraph } from "../src/lib/render/h3-take.ts";
+import { TAKE_MODELS, TAKE_PICTURES_MAX, takeFrames, takeProfile } from "../src/lib/render/take-graph.ts";
 import { takePrompt } from "../src/lib/render/take-prompt.ts";
 import { H3_R2V_TEMPLATE } from "../src/lib/comfy-stack.ts";
 

@@ -13,7 +13,7 @@ import { studioActionRegistry } from "@/lib/agent/registry";
 import { formatCredits } from "@/lib/credits";
 import { nearestExemple } from "@/lib/creation/exemple-galerie";
 import { outilEtat, outilParId } from "@/lib/outils/catalogue";
-import { outilQuote } from "@/lib/outils/graphs";
+import { outilQuote } from "@/lib/outils/quote";
 import { quoteCredits } from "@/lib/prise/rendu";
 import { resolveTakeQuote } from "@/lib/render/billed-quote";
 import { quotesToRecords } from "@/lib/render/measured-quote";
@@ -34,7 +34,7 @@ import { toggleAssistant } from "./assistant-panel";
 import { MontageButton } from "./montage-button";
 import { useStudio, type MontageInput } from "./studio-session";
 import { pictureIsSheet, withoutSheets } from '@/lib/creation/sheet';
-import { bubbleImageEngine, bubblePictureCount, bubblePriceUnconfirmed, bubblePrompt, bubbleQuote, bubbleReferenceSlots, chipReference, bubbleResolutionLabel, bubbleSize, type BubbleSettings } from '@/lib/creation/bubble';
+import { bubbleImageEngine, bubblePictureCount, bubblePriceUnconfirmed, bubblePrompt, bubbleQuote, bubbleReferenceSlots, chipReference, bubbleResolutionLabel, bubbleSize, type BubbleSettings } from '@/lib/creation/bubble-plan';
 import { ReferenceLibrary } from './reference-library';
 import { readPending } from '@/lib/render/recovery';
 

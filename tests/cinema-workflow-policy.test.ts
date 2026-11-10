@@ -13,7 +13,7 @@ import {
   selectableForDemo, validateManifest,
 } from "../src/lib/cinema/intent-workflow.ts";
 import { BUBBLE_DEFAULTS, bubbleGraph } from "../src/lib/creation/bubble.ts";
-import { takeGraph } from "../src/lib/render/take-graph.ts";
+import { takeGraph } from "../src/lib/render/h3-take.ts";
 import { finalGraph } from "../src/lib/montage/finaliser.ts";
 import { outilGraph } from "../src/lib/outils/graphs.ts";
 import { outilsPublics, outilPartenaire, OUTILS } from "../src/lib/outils/catalogue.ts";

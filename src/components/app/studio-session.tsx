@@ -17,9 +17,8 @@ import { captureFiles } from "@/lib/repere3d/capture";
 import { cleanCardName, copyCast, decorFromScene, renameById, type CastCard, type DecorCard } from "@/lib/creation/gallery";
 import { creationAllowed, quoteForCast, quoteForDecor, spendAllowed } from "@/lib/creation/quotes";
 import { readFraming, type Framing, type FramingCapture } from "@/lib/maquette/framing";
-import { stillOutput, runStill } from "@/lib/creation/still";
 import { cadreQuote } from "@/lib/creation/decor-cadre";
-import { KLEIN_REFS_MAX } from "@/lib/render/klein-graph";
+import { KLEIN_REFS_MAX } from "@/lib/render/klein-limits";
 import { DEMO_CAST, DEMO_DECOR } from "@/lib/creation/demo";
 import { coffreZip } from "@/lib/coffre/export";
 import { mergeCoffreZip, vaultPathFromZip } from "@/lib/coffre/import";
@@ -39,19 +38,19 @@ import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
 import { grapheFinition } from "@/lib/look/finish-graph";
 import { noeudSortie } from "@/lib/render/sortie";
-import { isVideoGeste, VIDEO_GESTE_TEXT, videoGesteGraph } from "@/lib/render/video-gestes";
+import { isVideoGeste, VIDEO_GESTE_TEXT } from "@/lib/render/video-geste-meta";
 import { importModel, modelExtension } from "@/lib/maquette/files";
-import { isMeshGeste, meshGesteGraph, runMesh } from "@/lib/render/mesh-gestes";
-import { isSuiteGeste, SUITE_SORTIE, SUITE_SOURCE, SUITE_TEXTE, suiteGraph, type Elargir } from "@/lib/suite/graphs";
+import { isMeshGeste } from "@/lib/render/mesh-meta";
+import { isSuiteGeste, SUITE_SORTIE, SUITE_SOURCE, SUITE_TEXTE, type Elargir } from "@/lib/suite/meta";
 import { suiteQuote } from "@/lib/suite/quote";
 import { videoSeconds } from "@/lib/suite/media";
 import { kindOf, needForTemplate, type UploadNeed } from "@/lib/render/prepare-upload";
 import { outilParGeste, outilParId, outilRow } from "@/lib/outils/catalogue";
-import { outilGraph, outilQuote } from "@/lib/outils/graphs";
+import { outilQuote } from "@/lib/outils/quote";
 import { learnTakeCost } from "@/lib/render/landed-cost";
 import { quotesToRecords } from "@/lib/render/measured-quote";
 import { referencePaths } from "@/lib/render/references";
-import { followTake, referenceLimit, submitTake, type TakeRunEvent } from "@/lib/render/run";
+import type { TakeRunEvent, TakeRunInput } from "@/lib/render/run";
 import { sessionTokens } from "@/lib/render/session";
 import { settleLandedTake } from "@/lib/render/settle-take";
 import { readInFlight, readRenderLink, sameRenderLink, saveInFlight, saveRenderLink, cleanApiKey, type InFlight, type RenderLink } from "@/lib/render/settings";
@@ -72,7 +71,7 @@ import { confirmerLook, lireLookProjet } from "@/lib/look/persist";
 import { animeLookPromptSuffix } from "@/lib/look/prompt-suffix";
 import type { ProjectLook } from "@/lib/look/model";
 import { referenceBoard } from "@/lib/creation/reference-board";
-import { bubbleGraph, bubbleGeste, bubbleImageEngine, bubbleQuote, bubbleTool, type BubbleMode, type BubbleSettings } from "@/lib/creation/bubble";
+import { bubbleGeste, bubbleImageEngine, bubbleQuote, bubbleTool, type BubbleMode, type BubbleSettings } from "@/lib/creation/bubble-plan";
 
 export type SheetName = null | "credits" | "confirm" | "connect";
 
@@ -780,7 +779,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const slug = flight.project ?? await ensureActiveProject(store());
       if (flight.planId) setRunOrigin({ project: slug, planId: flight.planId });
       const vault = projectVault(store(), slug);
-      const result = await followTake(renderClient, flight.jobId, flight.balanceBefore, event => { if (event.stage === "measure") return; setRun({ phase: "running", event }); }, { signal: abort.current.signal });
+      const result = await (await import("@/lib/render/run")).followTake(renderClient, flight.jobId, flight.balanceBefore, event => { if (event.stage === "measure") return; setRun({ phase: "running", event }); }, { signal: abort.current.signal });
       if (flight.manualRecovery) { result.costCredits = null; result.balanceAfter = null; }
       const id = takeId(new Date(flight.at), flight.sceneName || "prise");
       const video = `Projets/${slug}/Prises/${id}.${extensionFor(result.video.type || "video/mp4")}`;
@@ -1016,7 +1015,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         refs.push(path);
       }
       const receipt: PendingRender = { version: 1, kind: "cast", project: slug, id, name, prompt: input.prompt.trim(), at: new Date().toISOString(), account: await fingerprint(), refs, template: quote.template, quote: quote.credits, balanceBefore: fresh?.credits ?? 0, jobId: null };
-      const result = await runStill(recoverableClient(client, localStorage, receipt), {
+      const result = await (await import("@/lib/creation/still")).runStill(recoverableClient(client, localStorage, receipt), {
         kind,
         template: quote.template,
         prompt: sent,
@@ -1117,7 +1116,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         }
         return index === 0 ? "uttu-cadre-3d.png" : `uttu-lieu-${index}.jpg`;
       };
-      const result = await runStill(recoverableClient(client, localStorage, receipt), {
+      const result = await (await import("@/lib/creation/still")).runStill(recoverableClient(client, localStorage, receipt), {
         kind,
         template: quote.template,
         prompt: sent,
@@ -1229,13 +1228,13 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       input.onStage("envoi");
       const file = await client.upload(input.video, "uttu-montage.mp4", { kind: "video", keepQuality: true } satisfies UploadNeed);
       const graph = open
-        ? suiteGraph({ geste: "suite-finaliser-video", files: { source: file }, prompt: "", seed: randomSeed(), seconds: input.seconds, fluidifier: input.fluidifier })
+        ? (await import("@/lib/suite/graphs")).suiteGraph({ geste: "suite-finaliser-video", files: { source: file }, prompt: "", seed: randomSeed(), seconds: input.seconds, fluidifier: input.fluidifier })
         : finalGraph({ file, ratio: input.ratio, ...input.choice });
       const outputNode = noeudSortie(graph, receipt.template);
       const jobId = await recoverableClient(client, localStorage, { ...receipt, outputNode }).submit(graph, crypto.randomUUID());
       const notePath = `Projets/${slug}/Assets/${id}.md`;
       const path = `Projets/${slug}/Assets/${id}.mp4`;
-      const result = await followTake(client, jobId, fresh?.credits ?? 0, event => {
+      const result = await (await import("@/lib/render/run")).followTake(client, jobId, fresh?.credits ?? 0, event => {
         if (event.stage === "queue" || event.stage === "prepare") input.onStage("file");
         else if (event.stage === "render") input.onStage("calcul", event.seconds);
         else if (event.stage === "fetch" || event.stage === "ready") input.onStage("retour");
@@ -1293,13 +1292,13 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         refs.push(path);
         names[slot.slot] = await client.upload(file, `${id}-${slot.slot}.${ext}`, needForTemplate(row.template, kindOf(file.type)));
       }
-      const graph = videoGesteGraph({ geste, files: names, prompt: input.prompt, aspect: input.aspect, seed: randomSeed() });
+      const graph = (await import("@/lib/render/video-gestes")).videoGesteGraph({ geste, files: names, prompt: input.prompt, aspect: input.aspect, seed: randomSeed() });
       const receipt: PendingRender = { version: 1, kind: "video", geste, project: slug, id, name: t(`gestes.${row.clef}.title`), prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: row.credits, balanceBefore: fresh.credits, jobId: null };
       const outputNode = noeudSortie(graph, receipt.template);
       const jobId = await recoverableClient(client, localStorage, { ...receipt, outputNode }).submit(graph, crypto.randomUUID());
       const notePath = `Projets/${slug}/Assets/${id}.md`;
       const path = `Projets/${slug}/Assets/${id}.mp4`;
-      const result = await followTake(client, jobId, fresh?.credits ?? 0, event => {
+      const result = await (await import("@/lib/render/run")).followTake(client, jobId, fresh?.credits ?? 0, event => {
         if (event.stage === "queue" || event.stage === "prepare") input.onStage("file");
         else if (event.stage === "render") input.onStage("calcul", event.seconds);
         else if (event.stage === "fetch" || event.stage === "ready") input.onStage("retour");
@@ -1351,8 +1350,9 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       input.onStage("envoi");
       const ext = input.file.name.includes(".") ? input.file.name.slice(input.file.name.lastIndexOf(".")) : ".png";
       const image = await client.upload(input.file, `${id}${ext}`);
-      const graph = meshGesteGraph({ geste: row.id, image, seed: randomSeed() });
-      const result = await runMesh(recoverableClient(client, localStorage, receipt), { graph, clientId: crypto.randomUUID(), balanceBefore: fresh?.credits ?? 0 }, {
+      const mesh = await import("@/lib/render/mesh-gestes");
+      const graph = mesh.meshGesteGraph({ geste: row.id, image, seed: randomSeed() });
+      const result = await mesh.runMesh(recoverableClient(client, localStorage, receipt), { graph, clientId: crypto.randomUUID(), balanceBefore: fresh?.credits ?? 0 }, {
         onStage: (stage, seconds) => input.onStage(stage, seconds),
       });
       if (result.balanceAfter !== null) setBalance({ credits: result.balanceAfter, readAt: Date.now() });
@@ -1412,7 +1412,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         refs.push(voice);
         audio = await client.upload(input.audio, `${id}-voix.${voiceExt}`);
       }
-      const graph = suiteGraph({ geste, files: { source, audio }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds });
+      const graph = (await import("@/lib/suite/graphs")).suiteGraph({ geste, files: { source, audio }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds });
       const still = SUITE_SORTIE[geste] === "image";
       const outputNode = noeudSortie(graph, row.template);
       const receipt: PendingRender = { version: 1, kind: still ? "image" : "video", geste, project: slug, id, name, prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: quote.credits, balanceBefore: fresh.credits, jobId: null, outputNode };
@@ -1421,7 +1421,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const path = `Projets/${slug}/Assets/${id}.${ext}`;
       const notePath = `Projets/${slug}/Assets/${id}.md`;
       const kindNote = still ? "importe" : "plan";
-      const result = await followTake(client, jobId, fresh?.credits ?? 0, event => {
+      const result = await (await import("@/lib/render/run")).followTake(client, jobId, fresh?.credits ?? 0, event => {
         if (event.stage === "queue" || event.stage === "prepare") input.onStage("file");
         else if (event.stage === "render") input.onStage("calcul", event.seconds);
         else if (event.stage === "fetch" || event.stage === "ready") input.onStage("retour");
@@ -1510,7 +1510,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const video = input.video ? await send(input.video, "video") : undefined;
       const audio = input.audio ? await send(input.audio, "son") : undefined;
       const audio2 = input.audio2 && outil.entrees.includes("audio2") ? await send(input.audio2, "voix") : undefined;
-      const built = creation ? bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : outilGraph(outil, { files: { images, video, audio, audio2 }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
+      const built = creation ? (await import("@/lib/creation/bubble")).bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : (await import("@/lib/outils/graphs")).outilGraph(outil, { files: { images, video, audio, audio2 }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
       const animeGraph = input.animeFinish && video ? grapheFinition({ video, prefix: "video/uttu-anime-finish" }) : null;
       if (animeGraph && Object.values(animeGraph).some(node => /KSampler|SamplerCustom|EmptyLatent|WanImageToVideo/.test(node.class_type))) return { ok: false, message: t("finaliser.noQuote") };
       const graph = animeGraph ?? built;
@@ -1524,7 +1524,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       let notePath = "";
       let mediaPath = "";
       let kindNote: "plan" | "son" | "importe" = "importe";
-      const result = await followTake(client, jobId, fresh?.credits ?? 0, event => {
+      const result = await (await import("@/lib/render/run")).followTake(client, jobId, fresh?.credits ?? 0, event => {
         if (event.stage === "queue" || event.stage === "prepare") input.onStage("file");
         else if (event.stage === "render") input.onStage("calcul", event.seconds);
         else if (event.stage === "fetch" || event.stage === "ready") input.onStage("retour");
@@ -1751,6 +1751,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const paths = referencePaths(photos, place, Infinity);
     const framingRef = pendingTake?.framingRef;
     if (framingRef?.startsWith("Projets/") && !paths.includes(framingRef)) paths.push(framingRef);
+    const { referenceLimit } = await import("@/lib/render/run");
     if (paths.length > referenceLimit(settings)) { setNotice(t("safety.referencesMax", { max: referenceLimit(settings) })); return false; }
     let prompt = given ? given.prompt : outgoing();
     if (framingRef && paths.includes(framingRef)) {
@@ -1779,7 +1780,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       setNotice(t("create.noPicture"));
       return false;
     }
-    let controls: Parameters<typeof submitTake>[1]["controls"];
+    let controls: TakeRunInput["controls"];
     if (settings.cadrage) {
       const frame = readFraming(pendingTake?.framing);
       if (!frame || ![frame.depth, frame.edges, frame.color].every(path => path.startsWith(`Projets/${slug}/Assets/`))) { setNotice(t("framing.missing")); return false; }
@@ -1799,7 +1800,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         ...(pendingTake?.planId ? { envoi: { planId: pendingTake.planId, phrase: pendingTake.line, castIds: pendingTake.castIds, decorId: pendingTake.decorId } } : {}),
       };
       const receipt: PendingRender = { version: 1, kind: "take", project: slug, id: takeId(new Date(at), place?.name || "prise"), name: flightData.line, prompt, at, account: await fingerprint(), refs: sentRefs, template: takeProfile(settings), quote: freshQuote.source === "balance" ? freshQuote.credits : freshQuote.source === "billed" ? freshQuote.measure.credits : freshQuote.source === "estimated" ? freshQuote.estimate.credits : 0, balanceBefore: fresh.credits, jobId: null, flight: flightData };
-      const jobId = await submitTake(recoverableClient(client, localStorage, receipt), {
+      const jobId = await (await import("@/lib/render/run")).submitTake(recoverableClient(client, localStorage, receipt), {
         pictures, controls, prompt, settings, seed: randomSeed(), clientId: crypto.randomUUID(), ...(pendingTake?.roles ? { roles: pendingTake.roles } : {}),
       }, event => setRun({ phase: "running", event }), abort.current.signal);
       const flight: InFlight = { ...flightData, jobId };
@@ -1969,7 +1970,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         // Receipts from before the fix carry no node: the registry's node, when this job has it.
         const listed = NOEUD_SORTIE[receipt.template];
         const node = receipt.outputNode ?? (listed && detail.outputs && listed in detail.outputs ? listed : undefined);
-        const ref = receipt.kind === "mesh" ? meshOutput(detail.outputs, node) : receipt.kind === "son" ? audioOutput(detail.outputs, node) : isVideo ? videoOutput(detail.outputs, node) : node ? imageOutput(detail.outputs, node) : stillOutput(detail.outputs);
+        const ref = receipt.kind === "mesh" ? meshOutput(detail.outputs, node) : receipt.kind === "son" ? audioOutput(detail.outputs, node) : isVideo ? videoOutput(detail.outputs, node) : node ? imageOutput(detail.outputs, node) : (await import("@/lib/creation/still")).stillOutput(detail.outputs);
         if (!ref) throw new Error("Le cloud annonce la fin mais le fichier manque. Le reçu est conservé.");
         const blob = await client.file(ref);
         // A flat black picture is not a result: never file it, say so, and drop the receipt.

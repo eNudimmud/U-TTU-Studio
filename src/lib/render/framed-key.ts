@@ -1,14 +1,16 @@
 // Verified official nodes: image_qwen_image_instantx_controlnet. Klein supplies
 // appearance; the LAST image pass is conditioned by native depth AND contours.
 import { INSTANTX_CADRE_BASE } from "./instantx-cadre-base.ts";
+import { FRAMING_ESTIMATE } from "./framing-estimate.ts";
 import type { ApiGraph } from "./take-graph.ts";
+
+export { FRAMING_ESTIMATE };
 
 /** `guide`: the colour preview of the kept framing. Klein sees it as a layout guide
  * so the appearance image already matches the controls before the controlled pass. */
 export interface UploadedControls { depth: string; edges: string; guide?: string }
 /** Denoise of the controlled pass. 0.7 replaced the appearance with mannequins (A/B 29.10). */
 export const FRAMING_DENOISE = 0.55;
-export const FRAMING_ESTIMATE = { credits: 8, high: 16 } as const;
 
 export function framedKeyNodes(input: { initial: [string, number]; controls: UploadedControls; prompt: string; seed: number }): ApiGraph {
   if (!input.controls.depth.trim() || !input.controls.edges.trim()) throw new Error("Les deux images de contrôle du cadrage sont requises.");

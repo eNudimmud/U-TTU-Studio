@@ -5,8 +5,9 @@
 // Mesuré sur Comfy Cloud : docs/mesures/decor-3d-2026-10-29.md.
 
 import type { ApiGraph } from "./take-graph.ts";
+import { DECOR_3D_NEGATIVE, DECOR_3D_TEMPLATE } from "./decor-templates.ts";
 
-export const DECOR_3D_TEMPLATE = "decor-3d-apparence" as const;
+export { DECOR_3D_NEGATIVE, DECOR_3D_TEMPLATE };
 export const DECOR_3D_WIDTH = 1024;
 export const DECOR_3D_HEIGHT = 576;
 export const DECOR_3D_PHOTOS_MAX = 3;
@@ -26,8 +27,6 @@ export const DECOR_3D_STYLE_TYPE: "attn_bias" | "multiply" = "attn_bias";
 export const DECOR_3D_VIEW_DENOISE = 0.8;
 
 /** Sans effet à cfg 1 (FLUX dev distillé) ; gardé pour la trace et un cfg > 1 éventuel. */
-export const DECOR_3D_NEGATIVE = "blocky, voxel, maze, low-poly, clay render, untextured massing, checkerboard façades, abstract cubes, plastic CG, metallic CG, cartoon buildings";
-
 export type Decor3dStart = "bruit" | "vue";
 
 export interface Decor3dRender {

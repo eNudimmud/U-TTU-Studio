@@ -7,7 +7,8 @@ import { BILLED_CREDITS_PER_GPU_SECOND, gpuTimeCredits, measuredCost } from "../
 import { executionSeconds, jobStage, pickOutput, pickOutputs, RenderError, type OutputRef, type RenderClient } from "./client.ts";
 import { LTX_REFS_MAX, ltxTakeGraph } from "./ltx-graph.ts";
 import type { UploadedControls } from "./framed-key.ts";
-import { TAKE_PICTURES_MAX, takeEngine, takeGraph, takeRendu, type ApiGraph, type TakeSettings } from "./take-graph.ts";
+import { takeGraph } from "./h3-take.ts";
+import { TAKE_PICTURES_MAX, takeEngine, takeRendu, type ApiGraph, type TakeSettings } from "./take-graph.ts";
 
 export function referenceLimit(settings: TakeSettings): number { return takeEngine(settings) === "ltx" ? LTX_REFS_MAX : TAKE_PICTURES_MAX; }
 

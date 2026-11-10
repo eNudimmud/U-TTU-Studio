@@ -1,16 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import type { AbstractIntlMessages } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { liftDelta, openBand } from "@/lib/mobile-band";
 import { isFamille } from "@/lib/outils/catalogue";
 import { TAB_HASH, tabFromLocation, type Tab } from "@/lib/studio-route";
 import { useI18n } from "@/components/i18n/provider";
-import { FilmMontage } from "./film/film-montage";
-import { FilmFinish } from "./film/film-finish";
 import { FormatProvider } from "./format-switch";
-import { CastStage, DecorStage } from "./stage-screens";
 import { outilFromHash, OutilsHub } from "./outils-hub";
-import { StoryboardEntry } from "../storyboard/storyboard-entry";
 import { ConfirmTake, ConnectSheet, CreditSheet } from "./studio-frames";
 import { StudioProvider, useStudio } from "./studio-session";
 import { RenduSuivi } from "./rendu-suivi";
@@ -22,8 +20,15 @@ import { TopBar } from "./top-bar";
 import { useUniverse } from "./universe";
 import { useCreateBarReserve } from "./create-bar-reserve";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
-import { FilmPlans } from "./film/film-plans";
 import { LienAbonnement } from "./lien-abonnement";
+import { StoryboardEntry } from "../storyboard/storyboard-entry";
+
+/** Cast, décor, PRISE, montage and finish each carry their own panel. The home (Outils) does not wait for them. */
+const FilmMontage = dynamic(() => import("./film/film-montage").then(m => m.FilmMontage));
+const FilmFinish = dynamic(() => import("./film/film-finish").then(m => m.FilmFinish));
+const FilmPlans = dynamic(() => import("./film/film-plans").then(m => m.FilmPlans));
+const CastStage = dynamic(() => import("./stage-screens").then(m => m.CastStage));
+const DecorStage = dynamic(() => import("./stage-screens").then(m => m.DecorStage));
 
 type Stage = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils";
 
@@ -31,13 +36,13 @@ function stageOf(tab: Tab): Stage {
   return tab === "scene" || tab === "prise" || tab === "montage" || tab === "finaliser" || tab === "outils" ? tab : "lora";
 }
 
-export function StudioApp({ initialTab = null, home = "/studio" }: { initialTab?: Tab | null; home?: string }) {
-  return <StudioHomeProvider home={home}><StudioProvider><AppFrame initialTab={initialTab ?? null} /></StudioProvider></StudioHomeProvider>;
+export function StudioApp({ initialTab = null, home = "/studio", storyboardMessages = null }: { initialTab?: Tab | null; home?: string; storyboardMessages?: AbstractIntlMessages | null }) {
+  return <StudioHomeProvider home={home}><StudioProvider><AppFrame initialTab={initialTab ?? null} storyboardMessages={storyboardMessages} /></StudioProvider></StudioHomeProvider>;
 }
 
 const TYPING = "textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]):not([type=color]):not([type=hidden])";
 
-function AppFrame({ initialTab }: { initialTab: Tab | null }) {
+function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; storyboardMessages: AbstractIntlMessages | null }) {
   const studio = useStudio();
   const { say } = useI18n();
   const { ready, sheet, notice, setNotice } = studio;
@@ -180,7 +185,7 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
         : <CastStage onDecor={() => go("scene")} />}
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}
       {!ready && section === "outils" && !outil && <StudioSplash early />}
-      {ready && section === "outils" && !outil && <StoryboardEntry />}
+      {section === "outils" && !outil && <StoryboardEntry messages={storyboardMessages} />}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
     {notice && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}

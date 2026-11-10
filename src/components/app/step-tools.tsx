@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
-import { outilQuote } from "@/lib/outils/graphs";
+import { outilQuote } from "@/lib/outils/quote";
 import { sectionTools } from "@/lib/sections/tools";
 import type { Step } from "@/lib/sections/registry";
 import { openStudioTool } from "./studio-entry";

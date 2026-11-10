@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { sectionTools, type ToolSettings } from "@/lib/sections/tools";
-import { outilQuote } from "@/lib/outils/graphs";
+import { outilQuote } from "@/lib/outils/quote";
 import type { Entree } from "@/lib/outils/catalogue";
 import { sectionPath, type Step, type Section } from "@/lib/sections/registry";
 import { checkMedia } from "@/lib/sections/media";
