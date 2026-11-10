@@ -73,6 +73,9 @@
   --canvas: #e7e0d2;
   --hover: rgba(28, 24, 20, .06);
   --selected: rgba(196, 55, 55, .12);
+  /* Same roles as Cinema. Darker, so status text stays readable on paper. */
+  --danger: #9c2b22;
+  --ok: #0e6a3c;
   color-scheme: light;
 }
 .u-app[data-universe="anime"]::before,
