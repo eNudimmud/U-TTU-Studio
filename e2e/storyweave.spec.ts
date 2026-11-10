@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { simulateComfy } from "./helpers/film2-comfy";
 
-// StoryWeave is the shell behind ?storyboard=sw. The agent is mocked. No paid POST leaves the test,
-// and nothing calls a job-cancel route.
+// StoryWeave is the public /storyboard. ?storyboard=sw still opens it. The agent is mocked.
+// No paid POST leaves the test, and nothing calls a job-cancel route.
 
 const OUT = process.env.SW_CAPTURES || join("test-results", "storyweave-captures");
 const SIZES = [
@@ -78,7 +78,7 @@ async function overflow(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ page }, info) => {
+test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one browser, viewports set here");
   test.setTimeout(180_000);
   await page.addInitScript(() => localStorage.setItem("u-ttu-locale", "en"));
@@ -87,23 +87,17 @@ test("StoryWeave stays behind ?storyboard=sw and keeps four tracks", async ({ pa
   const agent = await mockAgent(page);
 
   await page.goto("/storyboard");
-  await expect(page.locator("[data-storyboard-gate='closed']")).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator("[data-storyweave]")).toHaveCount(0);
+  await expect(page.locator("[data-storyweave][data-storyboard-gate='open']")).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("[data-storyboard-holding]")).toHaveCount(0);
   await expect(page.locator("[data-u11]")).toHaveCount(0);
-  // The holding page: title, promise and the way back fit on the first screen, in both universes.
+  await expect(page.locator("[data-sw-alpha]")).toHaveText("Alpha");
+  // Cinema and Anime share this shell. Only the accent changes.
   for (const universe of ["cinema", "anime"] as const) {
     await page.goto(`/storyboard?u=${universe}`);
-    await expect(page.locator("[data-storyboard-gate='closed']")).toBeVisible({ timeout: 60_000 });
-    for (const size of SIZES) {
-      await page.setViewportSize(size);
-      const back = await page.locator("[data-storyboard-back]").boundingBox();
-      const title = await page.locator("[data-storyboard-holding] h1").boundingBox();
-      expect(back && back.y + back.height <= size.height, `holding button in view ${size.width}x${size.height}`).toBe(true);
-      expect(back && back.height >= 44, "holding button height").toBe(true);
-      expect(title && title.y >= 0 && title.y < size.height, "holding title in view").toBe(true);
-      expect(await overflow(page), `holding overflow ${size.width}x${size.height}`).toBeLessThanOrEqual(1);
-      await shot(page, `${universe}-holding`);
-    }
+    await expect(page.locator("[data-storyweave][data-ready='true']")).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("[data-sw-alpha]")).toHaveText("Alpha");
+    await expect(page.locator("[data-storyboard-holding]")).toHaveCount(0);
+    await expect(page.locator(".sw-app")).not.toContainText(/Soon|coming|bientôt|bald|pronto/i);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
 

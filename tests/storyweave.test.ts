@@ -34,7 +34,7 @@ function board(): Storyboard {
   return sb;
 }
 
-test("StoryWeave opens only on ?storyboard=sw", () => {
+test("the explicit sw query is a flag, separate from the public /storyboard gate", () => {
   assert.equal(storyboardSwActif("?storyboard=sw"), true);
   assert.equal(storyboardSwActif("storyboard=sw"), true);
   assert.equal(storyboardSwActif(""), false);

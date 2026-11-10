@@ -53,7 +53,6 @@ export interface LandingCopy {
   swLink: string;
   endTitle: string;
   trust: string[];
-  soonWord: string;
 }
 
 const en: LandingCopy = {
@@ -98,11 +97,10 @@ const en: LandingCopy = {
   uttuLink: "How Uttu helps · Guide",
   swTitle: "StoryWeave",
   alphaWord: "Alpha",
-  swBody: "Not in the studio yet. Boards you already made stay where they are. Nothing here is deleted.",
-  swLink: "See what’s coming",
+  swBody: "Talk with Uttu. A panel for each character, place and scene, and a four-track timeline.",
+  swLink: "Open StoryWeave",
   endTitle: "Come in, and shoot your first shot.",
   trust: ["Open source, MIT licence", "Your own account, no key kept by us", "Nothing runs without your OK"],
-  soonWord: "Soon",
 };
 
 function tr(base: LandingCopy, patch: Partial<LandingCopy> & { steps?: LandingStep[] }): LandingCopy {
@@ -147,11 +145,10 @@ const fr = tr(en, {
   uttuBody: "Elle sait ce que fait chaque outil et ce qu’il coûte, et propose l’étape suivante. Tu lances. Fermée tant que tu ne l’appelles pas ; elle ne couvre jamais ton travail.",
   uttuCost: "≈ 0,2 crédit estimé par message au plus",
   uttuLink: "Comment Uttu aide · Guide",
-  swBody: "Pas encore dans le studio. Les planches déjà faites restent où elles sont. Rien n’est effacé ici.",
-  swLink: "Voir ce qui arrive",
+  swBody: "Parle avec Uttu. Un panneau par personnage, lieu et scène, et une timeline à quatre pistes.",
+  swLink: "Ouvrir StoryWeave",
   endTitle: "Entre, et tourne ton premier plan.",
   trust: ["Open source, licence MIT", "Ton propre compte, aucune clé gardée chez nous", "Rien ne part sans ton accord"],
-  soonWord: "Bientôt",
 });
 
 const de = tr(en, {
@@ -190,11 +187,10 @@ const de = tr(en, {
   uttuBody: "Sie weiß, was jedes Werkzeug tut und was es kostet, und schlägt den nächsten Schritt vor. Du startest ihn. Geschlossen, bis du sie rufst; sie verdeckt nie deine Arbeit.",
   uttuCost: "≈ 0,2 Credits geschätzt je Nachricht höchstens",
   uttuLink: "Wie Uttu hilft · Guide",
-  swBody: "Noch nicht im Studio. Tafeln, die du schon gemacht hast, bleiben wo sie sind. Hier wird nichts gelöscht.",
-  swLink: "Was kommt",
+  swBody: "Sprich mit Uttu. Ein Panel je Figur, Ort und Szene, und eine Timeline mit vier Spuren.",
+  swLink: "StoryWeave öffnen",
   endTitle: "Komm rein und dreh deine erste Einstellung.",
   trust: ["Open Source, MIT-Lizenz", "Dein eigenes Konto, kein Schlüssel bei uns", "Nichts läuft ohne dein OK"],
-  soonWord: "Bald",
 });
 
 const es = tr(en, {
@@ -233,11 +229,10 @@ const es = tr(en, {
   uttuBody: "Sabe qué hace cada herramienta y cuánto cuesta, y propone el paso siguiente. Tú lo lanzas. Cerrada hasta que la llamas; nunca tapa tu trabajo.",
   uttuCost: "≈ 0,2 créditos estimados por mensaje como máximo",
   uttuLink: "Cómo ayuda Uttu · Guía",
-  swBody: "Todavía no está en el estudio. Los tableros que ya hiciste siguen donde están. Aquí no se borra nada.",
-  swLink: "Ver lo que viene",
+  swBody: "Habla con Uttu. Un panel por personaje, lugar y escena, y una línea de tiempo de cuatro pistas.",
+  swLink: "Abrir StoryWeave",
   endTitle: "Entra y rueda tu primer plano.",
   trust: ["Código abierto, licencia MIT", "Tu propia cuenta, ninguna clave guardada por nosotros", "Nada corre sin tu OK"],
-  soonWord: "Pronto",
 });
 
 export const LANDING: Record<LandingLocale, LandingCopy> = { en, fr, de, es };

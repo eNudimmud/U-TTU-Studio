@@ -15,7 +15,7 @@ import { assetPath } from "@/lib/site";
 function Door() {
   const { t } = useI18n();
   return <p className="u-entry-link" data-storyboard-entry="" data-storyboard-soon={STORYBOARD_CLOSED ? "" : undefined}>
-    <span><strong>{t("storyboard.entry.title")}{STORYBOARD_CLOSED && <em data-storyboard-soon="">{t("storyboard.entry.soon")}</em>}</strong> · {t(STORYBOARD_CLOSED ? "storyboard.entry.soonLead" : "storyboard.entry.lead")}</span>
+    <span><strong>{t("storyboard.entry.title")}{STORYBOARD_CLOSED ? <em data-storyboard-soon="">{t("storyboard.entry.soon")}</em> : <em data-sw-alpha="">{t("storyweave.alpha")}</em>}</strong> · {t(STORYBOARD_CLOSED ? "storyboard.entry.soonLead" : "storyboard.entry.lead")}</span>
     <a className="u-secondary" href={assetPath("/storyboard")} style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>{t(STORYBOARD_CLOSED ? "storyboard.entry.soonOpen" : "storyboard.entry.open")}</a>
   </p>;
 }

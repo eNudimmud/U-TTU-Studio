@@ -12,9 +12,9 @@ import { requestLocale } from "@/lib/i18n/server";
 import { storyboardHeld, storyboardMount } from "../closed";
 
 // /storyboard, /storyboard/<id>, /storyboard/<id>/print.
-// Until StoryWeave ships, STORYBOARD_CLOSED in ../closed.ts shows a holding page.
-// Flip that one constant to false to open StoryWeave on /storyboard (storyboardMount). The old board
-// then answers only ?storyboard=legacy. `?storyboard=sw` is StoryWeave in both states.
+// STORYBOARD_CLOSED in ../closed.ts is the public gate. While it is false, /storyboard is StoryWeave.
+// Flip that one constant to true to show the holding page again. The old board answers only
+// ?storyboard=legacy. `?storyboard=sw` is StoryWeave in both states.
 // `?storyboard=0` (or its cookie) still answers 404. Nothing here deletes or migrates a board.
 
 const STORYBOARD_DESCRIPTION = "Tell the story. Uttu writes a storyboard you can watch. Nothing is filmed until you approve.";
@@ -81,11 +81,12 @@ export default async function StoryboardPage({ params, searchParams }: {
   const locale = await requestLocale();
   const messages = await loadStoryboardCatalog(locale);
   const mount = storyboardMount(asked);
+  const catalog = { locale, messages };
   // `?storyboard=sw` is always StoryWeave. A previous `?storyboard=0` cookie does not close it.
-  if (asked === "sw") return <StoryWeaveSlot copy={holdCopy(messages)} id={board} print={mode === "print"} />;
+  if (asked === "sw") return <StoryWeaveSlot copy={holdCopy(messages)} id={board} print={mode === "print"} initial={catalog} gate="sw" />;
   if (!storyboardActif(query, jar.get(STORYBOARD_COOKIE)?.value)) notFound();
   if (mount === "holding") return <HoldingShell><StoryboardHolding copy={holdCopy(messages)} gate="closed" /></HoldingShell>;
   // Gate open: /storyboard is StoryWeave. The old board only on ?storyboard=legacy.
-  if (mount === "storyweave") return <StoryWeaveSlot copy={holdCopy(messages)} id={board} print={mode === "print"} />;
+  if (mount === "storyweave") return <StoryWeaveSlot copy={holdCopy(messages)} id={board} print={mode === "print"} initial={catalog} gate="open" />;
   return <StoryboardApp id={board} print={mode === "print"} u11={storyboardU11Actif(query, null)} initial={{ locale, messages }} />;
 }
