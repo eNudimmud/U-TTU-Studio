@@ -151,7 +151,7 @@ describe("Et ensuite ? registre et devis", () => {
     const keys = (value: unknown, prefix = ""): string[] => value && typeof value === "object" ? Object.entries(value).flatMap(([key, inner]) => keys(inner, `${prefix}${key}.`)) : [prefix];
     const read = (lang: string) => (JSON.parse(readFileSync(`messages/${lang}.json`, "utf8")) as { suite: unknown }).suite;
     const fr = keys(read("fr")).sort();
-    assert.ok(fr.length > 40);
+    for (const key of ["title.", "blankResult.", "emptyResult.", "toPrise.", "optional.", "done."]) assert.ok(fr.includes(key), key);
     for (const lang of ["en", "de", "es"]) assert.deepEqual(keys(read(lang)).sort(), fr, lang);
   });
 });

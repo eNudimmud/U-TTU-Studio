@@ -1,7 +1,7 @@
-// A key still for the current film: cast pictures then the place, Klein edit, open weights.
-// Building the graph spends nothing. Sending it stays behind the existing confirm gate.
+// Reserved from the reprise of #112. Nothing in the studio mounts this graph.
+// Building it spends nothing. See src/lib/reprise-112/README.md. Do not delete.
 
-import type { CreationQuote } from "./quotes.ts";
+import type { CreationQuote } from "../creation/quotes.ts";
 import { kleinNodes, type KleinAspect } from "../render/klein-graph.ts";
 import type { ApiGraph } from "../render/take-graph.ts";
 

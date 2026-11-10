@@ -27,9 +27,6 @@
     "rail": "Studio tools",
     "finish": "Finish"
   },
-  "project": {
-    "lead": "The name is already written: {name}. One tap creates the project. You can change it."
-  },
   "landing": {
     "home": "U*TTU Studio — Home",
     "enter": "Enter the studio",
@@ -37,7 +34,6 @@
     "poweredByLabel": "Powered by ComfyUI — comfy.org, new tab",
     "kicker": "Open-source AI film studio on ComfyUI",
     "contact": "Contact the studio ↗",
-    "tryFree": "Discover with Uttu",
     "code": "Source code on GitHub ↗",
     "readGuide": "Read the Guide"
   },
@@ -46,144 +42,36 @@
     "h1": "One <em>studio</em> for Cinema and Anime.",
     "sub": "Cinema and Anime share Cast, Set, Shoot, Edit and Finish. Only the models change: live action or animation.",
     "sub2": "{n} open-weight tools on your own Comfy account, with a quote before every credit.",
-    "caps": {
-      "0": "A character",
-      "1": "A close-up",
-      "2": "A set, a light",
-      "3": "A village at dawn",
-      "4": "Scout a real place"
-    },
-    "pause": "Pause the slideshow",
-    "play": "Play the slideshow",
-    "showEyebrow": "What you can create",
-    "showTitle": "Your characters, your sets, <em>your shots</em>.",
-    "showLead": "A character who keeps the same face from shot to shot, a set made from a text or a photo, a real place scouted on the map. All with ComfyUI models.",
-    "g1Tag": "CAST",
     "g1": "One character, the same in every shot.",
     "g1Alt": "Uttu, a hooded arachnid goddess of creation on a night quay",
-    "g2Tag": "SET · SHOOT",
-    "g2": "A set, a light, a move.",
-    "g2Alt": "A courier in a yellow jacket in an abandoned station, rays of light",
-    "g3Tag": "SCOUTING",
-    "g3": "A real place, seen from above.",
-    "g3Alt": "A Jura village and its Romanesque abbey at dawn, in the mist",
-    "fine": "Inspiration images, made for this page.",
     "flowTitle": "The same five steps",
     "flow": {
       "cast": {
-        "name": "CAST",
-        "body": "Your characters, the same in every shot."
+        "name": "CAST"
       },
       "decor": {
-        "name": "SET",
-        "body": "A text, a photo or a real place."
+        "name": "SET"
       },
       "prise": {
-        "name": "SHOOT",
-        "body": "Prepare, frame, preview, generate, review."
+        "name": "SHOOT"
       },
       "montage": {
-        "name": "EDIT",
-        "body": "Shots, voice, music, MP4 export runs in your browser — no render."
+        "name": "EDIT"
       },
       "finaliser": {
-        "name": "FINISH",
-        "body": "Sharper and larger, nothing regenerated."
+        "name": "FINISH"
       }
     },
-    "toolsTitle": "What you’ll only find <em>here</em>.",
-    "toolsLead": "Two filmmaking tools, running in your browser. Rendering only comes after, with the estimated credits, and only when you confirm it.",
-    "inStudio": "In the studio",
-    "mapTag": "3D scouting",
-    "mapTitle": "Scout a real place, anywhere.",
-    "mapBody": "Type a city or an address: it builds in 3D from open data. Fly around it, pick the time of day and the style, then capture your framing.",
-    "mapSpecs": {
-      "0": "OpenStreetMap",
-      "1": "real swisstopo roofs in Switzerland",
-      "2": "morning · noon · evening"
-    },
-    "mapAlt": "A Jura village at dawn, seen from above",
-    "stageTag": "3D staging",
-    "stageTitle": "Stage your shot, with a finger.",
-    "stageBody": "One sentence places your characters in front of your set. Drag them, turn the camera, film your previs.",
-    "stageSpecs": {
-      "0": "drag to place",
-      "1": "pinch to zoom",
-      "2": "keep the pose or the camera"
-    },
-    "stageAlt": "Uttu on a quay at night, in the rain",
-    "ltxTag": "Previs → take",
-    "ltxTitle": "Your previs becomes the shot.",
-    "ltxBody": "Film your mock-up; LTX shoots the take with the same camera move. Quote first: ≈ 15–30 credits estimated.",
-    "capTag": "Capture → Set",
-    "capTitle": "Colour, depth and lines, in one click.",
-    "capBody": "Your framing goes back to Set to guide the render.",
-    "capAlt": "A captured framing: colour, depth, lines",
-    "capParts": {
-      "0": "Colour",
-      "1": "Depth",
-      "2": "Lines"
-    },
-    "alsoTitle": "Also in the studio",
     "also": {
-      "bubble": {
-        "name": "One bubble, image or video",
-        "body": "“What are we shooting?” Images with Nano Banana 2.1 when you attach references, Flux Klein otherwise; video with MiniMax H3 when you attach references, LTX otherwise. From ≈ 2 credits estimated, quoted before sending."
-      },
-      "refs": {
-        "name": "Named references",
-        "body": "A name and up to 3 photos, filed as Character, Set, Object or Style. Up to 7 references per creation."
-      },
-      "angles": {
-        "name": "Angles and light",
-        "body": "Eight angles of a character (≈ 11 credits estimated) or a set (≈ 9), move the camera (≈ 3), light from your prompt (≈ 4) or copied from a picture (≈ 3)."
-      },
-      "video": {
-        "name": "Faithful video",
-        "body": "True to your references with MiniMax H3 (≈ 4 credits estimated), FastH3 as second model to keep the place better (≈ 8). Faithful keyframes (≈ 14), style transition (≈ 7)."
-      },
-      "son": {
-        "name": "Sound for your video",
-        "body": "Sound effects synced to the picture (≈ 15 credits estimated per 5 s block), voice and music split (≈ 1)."
-      },
-      "multicam": {
-        "name": "Multi-camera",
-        "body": "Eight character angles, then one MiniMax H3 take on the angle you pick: ≈ 14 credits estimated for a first shot, then ≈ 4 per extra angle."
-      },
       "library": {
-        "name": "{n} tools, each with its quote",
-        "body": "Create, retouch, video, 3D, sound. “Studio models only” hides tools that go through a paid partner service."
-      },
-      "upload": {
-        "name": "Your files in original quality",
-        "body": "With your Comfy account connected: photos, videos and sounds up to 200 MB, deleted from storage once Comfy has them."
-      },
-      "guide": {
-        "name": "Uttu, the studio agent",
-        "body": "Knows every tool and its cost, and suggests the right tool or the next step; you launch it. Through your Comfy account: ≈ 0.2 credits estimated per message at most."
-      },
-      "creations": {
-        "name": "My creations",
-        "body": "Your projects stay on your device: ZIP export, and an Obsidian folder on a computer."
-      },
-      "quote": {
-        "name": "A quote before every credit",
-        "body": "Every paid button shows its estimated credits and waits for your OK."
+        "name": "{n} tools, each with its quote"
       },
       "langs": {
-        "name": "4 languages",
         "body": "English, Français, Deutsch, Español."
       }
     },
-    "endTitle": "Come in, and shoot your <em>first shot</em>.",
-    "trust": {
-      "0": "Open source, MIT licence",
-      "1": "Your own Comfy account, no key kept by us",
-      "2": "Nothing runs without your confirmation"
-    },
     "foot": "U*TTU Studio · open source (MIT)",
-    "attrib": "Map: © OpenStreetMap contributors · OpenFreeMap · Terrain Tiles · © swisstopo",
-    "partnerBadge": "Partner · paid API"
+    "attrib": "Map: © OpenStreetMap contributors · OpenFreeMap · Terrain Tiles · © swisstopo"
   },
   "guide": {
     "look-photos": "Two photos, three at most: front, then three-quarter. The studio does the rest.",
@@ -215,9 +103,7 @@
     "needName": "A name is missing.",
     "needKey": "The key is missing.",
     "planFresh": "This take is already at the start.",
-    "hold": "The quote or the balance will not let this leave.",
-    "alreadyFiled": "This take is already in {name}.",
-    "running": "It is already running."
+    "hold": "The quote or the balance will not let this leave."
   },
   "verb": {
     "relier": "Connect",
@@ -319,8 +205,6 @@
     "noTake": "No take for this location.",
     "openTake": "Open the take {line}",
     "goTake": "Go to the take",
-    "setPlace": "Set this place",
-    "spaceSummary": "Set the layout and the path",
     "passTake": "You can go on to the take. Filming the path is another step.",
     "placeFirst": "Set a location first",
     "placeName": "Location name",
@@ -384,29 +268,13 @@
     "missingTake": "Take not found",
     "created": "Sequence created.",
     "linked": "Take added.",
-    "removed": "Sequence removed.",
-    "play": "Play the sequence",
-    "defaultName": "Sequence 1",
-    "exportHint": "You can take the ZIP from here, without going back.",
-    "playOff": "No shot in this sequence. Playback follows the shot order.",
-    "now": "Playback",
-    "stop": "Stop",
-    "again": "Play again",
-    "slate": "Shot without a take",
-    "slateBody": "This shot has no take. Playback continues.",
-    "beat": "{index} of {count}",
-    "drag": "Move {name}",
-    "dragHandle": "Move",
-    "end": "End of the sequence.",
-    "listNote": "The edit list is in My creations, next to the sequence. No film is assembled.",
-    "listFile": "Edit list · {name}"
+    "removed": "Sequence removed."
   },
   "shot": {
     "title": "Shots",
     "lead": "A shot is one storyboard panel. It follows a sequence, then takes, in order. A short note says the frame.",
     "name": "Shot name",
     "create": "Create the shot",
-    "defaultName": "Shot 1",
     "empty": "No shot in this project.",
     "emptyHere": "No shot in this sequence.",
     "open": "Open {name}",
@@ -452,20 +320,12 @@
   "take": {
     "kicker": "03 · The take",
     "title": "The take.",
-    "reprise": "{project} · {who} · {place}.",
-    "repriseHeld": "Back. Nothing to type again.",
-    "characterHeld": "{name} is back for this take.",
     "runningRender": "Your Comfy account is computing.",
     "stay": "You can stay here or come back later: the take joins my studio.",
     "inSphere": "This take is in the library and in my creations.",
     "debitedRender": "Charged: {amount} credits, read on your balance.",
     "debitHiddenRender": "Charge not yet visible on your balance.",
-    "filed": "Filed in this project.",
-    "announcedReal": "Announced quote: {announced} credits. Real cost read: {real} credits.",
     "announcedHigh": "Announced quote: {announced} credits. Real cost read: {real} credits.",
-    "announcedUnread": "Announced quote: {announced} credits. Real cost not read.",
-    "announcedUnreadHigh": "Announced quote: {announced} credits. Real cost not read.",
-    "overQuote": "The real cost is above the announced quote.",
     "calc": " Compute: {clock}.",
     "new": "New take",
     "soft": "It did not land.",
@@ -495,11 +355,6 @@
     "filmedStill": "Filmed image",
     "resetPlan": "Reset this take",
     "next": "After Shoot, one tap sets the shot. The export is on the sequence.",
-    "nextReturn": "After Shoot, the take joins the sequence. Play, then export.",
-    "pose": "Set the shot",
-    "poseHint": "One shot, inside a sequence. The names are already written.",
-    "measuredFold": "Setting · {seconds} s, {format}, {quality}",
-    "measuredNote": "The measured quote is 5 s, vertical, fast. Another setting keeps Shoot off.",
     "nextLabel": "After the take",
     "stayTakes": "Takes already shot stay.",
     "gapPhotos": "Two photos and a name are missing.",
@@ -772,7 +627,6 @@
     "renderEmpty": "Empty balance on your Comfy account.",
     "uncalibrated": "Quote absent. The total for this take is not a number. Nothing is sent.",
     "notMeasured": "Not measured yet. This duration, this quality or this format has no real take. Nothing is sent.",
-    "notMeasuredShort": "not measured yet",
     "billedMark": "about {amount} credits",
     "billedQuote": "About {amount} credits, estimated from a take on {date}. The final price may vary.",
     "billedLow": "Balance too low: {have} credits. About {amount} credits, estimated from a take on {date}. The final price may vary.",
@@ -896,59 +750,12 @@
     "noText": "No text is sent with this action."
   },
   "stage": {
-    "castLead": "Add 2 photos (front and three-quarter).",
-    "decorLead": "Pick a set, or add a photo of the place.",
-    "priseLead": "Pick who and where, describe the action, then generate the video.",
-    "empty": "Empty",
     "ready": "Ready",
-    "exampleCast": "Example. Not your character.",
-    "exampleCastAlt": "Example: a fictional character in a black hood with gold lines. Not a photo of you.",
-    "exampleDecor": "Example · The quay at night",
-    "examplePrise": "Example result: your character, as video.",
     "name": "Name",
-    "photoRule": "2 photos, 3 at most. Front, then three-quarter.",
-    "addPhotos": "Add 2 photos (front and three-quarter).",
-    "passDecor": "Go to the set",
-    "passPrise": "Go to the take",
-    "addDecor": "Add a set",
-    "addPlacePhoto": "Add a photo of the place",
     "chooseDecor": "Pick a set",
-    "addCharacter": "Add a character",
-    "who": "Who",
-    "where": "Where",
-    "action": "Describe the action",
-    "generate": "Generate the video",
-    "generatePriced": "Generate the video · {price}",
-    "aboutCredits": "about {amount} credits",
-    "missingPhotos": "2 photos are missing.",
-    "missingDecor": "A set is missing.",
-    "missingAction": "Describe the action.",
-    "missingConnect": "Connect your Comfy account. Nothing is sent before that.",
-    "goCast": "Go to cast",
-    "goDecor": "Go to the set",
     "connectComfy": "Connect my Comfy account",
-    "hold": "The quote or the credits do not allow generation.",
     "noQuote": "This setting has no quote. Nothing is sent.",
-    "fileCharacter": "File",
-    "photosCharacter": "Photos",
-    "photoCount": "{count} photos",
-    "drawerProject": "One project, under Projets/.",
-    "drawerNotes": "Project notes",
-    "drawerLists": "In this project",
-    "drawerCost": "Quote detail",
-    "drawerProfile": "Profile {profile}",
-    "closeDrawer": "Close",
-    "cameraPath": "Set path",
-    "cinema": "Camera moves",
-    "decorQuai": "The quay at night",
-    "decorRue": "A street",
-    "decorPiece": "A room",
-    "decorToit": "A roof",
-    "decorGare": "A station",
-    "decorCouloir": "A corridor",
-    "incomplete": "Incomplete",
     "creditsShort": "Credits",
-    "photoPlaceName": "Place photo",
     "engine": {
       "ltx": "LTX · Simple motion",
       "h3": "MiniMax H3 · Up to nine pictures"
@@ -957,19 +764,13 @@
   },
   "create": {
     "castLead": "Create your character, then reuse them.",
-    "describe": "Describe your character",
-    "fromPhotos": "From your photos",
-    "photoRule": "Two photos, three at most.",
     "prompt": "Text",
     "castPromptPh": "A woman in a dark coat, a calm look.",
-    "views": "Front, three-quarter, profile, full length.",
     "name": "Name",
     "castButton": "{amount, select, 1 {Create the character · ≈ 1 credit estimated} other {Create the character · ≈ {amount} credits estimated}}",
     "decorButton": "{amount, select, 1 {Create the location · ≈ 1 credit estimated} other {Create the location · ≈ {amount} credits estimated}}",
     "castButtonClosed": "Create the character",
     "decorButtonClosed": "Create the set",
-    "ceilingHyp": "Estimate: {high} credits",
-    "ceilingMeasured": "Measured: {high} credits",
     "confirmTitle": "Create now?",
     "confirmBody": "The quote is here. Nothing is sent without your OK.",
     "estimate": "About {amount} credits, estimated. The final price may vary.",
@@ -979,26 +780,19 @@
     "running": "The render is running.",
     "failed": "The render did not finish. Nothing was filed.",
     "gallery": "Gallery",
-    "ready": "Ready",
     "rename": "Rename",
     "duplicate": "Duplicate",
     "delete": "Delete",
     "deleteYes": "Delete for good",
-    "emptyGallery": "Nothing here yet.",
     "suggestions": "Suggestions",
     "suggestQuai": "A quay at night",
     "suggestPluie": "A street in the rain",
     "suggestToit": "A roof at sunrise",
     "decorLead": "Create the place, then reuse it.",
-    "describeDecor": "Describe your set",
-    "fromPhoto": "A photo of the place",
-    "examples": "Examples",
-    "examplesNote": "A click loads the reference and the action. The after is not rendered yet.",
     "copyProject": "Copy to {name}",
     "copied": "Copied into the other project.",
     "imported": "Added: {count}",
     "noPicture": "A picture is missing for the take.",
-    "sessionMissing": "The session is not open.",
     "deleted": "“{name}” removed",
     "importName": {
       "lead": "{name} is in your CAST and selected for SHOOT. Check the name: it goes into the shot prompt and the edit.",
@@ -1009,100 +803,17 @@
     }
   },
   "montage": {
-    "lead": "The shots follow one another. Voice, effects and music sit underneath.",
-    "exampleNote": "Example. Three sets from the studio, a synthetic voice and a synthetic music bed. Nothing is sent.",
-    "empty": "No shot. Add a take, or open the example.",
-    "openExample": "Open the example",
-    "clear": "Start from zero",
-    "play": "Play",
-    "pause": "Pause",
-    "fullscreen": "Full screen",
     "time": "{now} / {total}",
-    "video": "Video",
-    "voix": "Voice",
-    "effets": "Effects",
     "musique": "Music",
-    "split": "Split",
-    "splitOff": "Place the playhead inside a shot.",
-    "delete": "Delete",
-    "deleteOff": "Choose a shot or a sound.",
-    "undo": "Undo",
-    "redo": "Redo",
-    "undoOff": "Nothing to undo.",
-    "redoOff": "Nothing to redo.",
-    "zoomIn": "Zoom the timeline in",
-    "zoomOut": "Zoom the timeline out",
-    "drop": "Drop a sound · {track}",
-    "addVoice": "Add a voice",
-    "addSfx": "Add a sound effect",
     "needLink": "Connect your Comfy account to create.",
-    "voiceLead": "A voice from a text.",
-    "sfxLead": "A sound effect from a text.",
-    "musicLead": "Thirty seconds of music from a text.",
-    "musicQuote": "{amount, select, 1 {≈ 1 credit for {seconds} s} other {≈ {amount} credits for {seconds} s}}",
-    "musicRate": "≈ 16 credits for 30 seconds.",
-    "createMusic": "Create the music",
-    "addMusic": "Add music",
-    "needScript": "Write the text.",
-    "voiceQuote": "{amount, select, 1 {≈ 1 credit for {count} characters} other {≈ {amount} credits for {count} characters}}",
-    "voiceRate": "≈ 24.1 credits per 1,000 characters.",
-    "sfxQuote": "{amount, select, 1 {≈ 1 credit for {seconds} s} other {≈ {amount} credits for {seconds} s}}",
-    "sfxRate": "≈ 29.5 credits per minute.",
-    "createOff": "No price for this yet. Nothing is sent.",
-    "createVoice": "Create the voice",
-    "createSfx": "Create the effect",
-    "script": "Text",
-    "volume": "Volume",
-    "fadeIn": "Fade in",
-    "fadeOut": "Fade out",
     "export": "Export MP4",
-    "exportAnnounce": "{seconds} s · about {size}",
-    "exportOff": "No shot to export.",
     "exportLong": "Sixty seconds at most in the browser.",
-    "exportRun": "Writing the MP4…",
-    "exportFail": "The export did not finish.",
     "exportStopped": "Export interrupted.",
     "exportName": "Exported film",
-    "exportDone": "The MP4 is on this device and in My creations. Nothing was sent.",
-    "sizeMb": "{amount} MB",
-    "sizeKb": "{amount} KB",
-    "slate": "Shot without a take",
-    "end": "End of the sequence.",
-    "trimStart": "Trim the start",
-    "trimEnd": "Trim the end",
-    "playhead": "Playhead",
-    "fromTake": "Place {name} on effects",
-    "addTake": "Add {name}",
-    "savedHint": "Shot length: {time}. The edit is written in My creations.",
-    "exportShort": "Export",
-    "more": "More",
-    "clearAsk": "Clear this edit? The shots and sounds leave the timeline.",
-    "clearYes": "Clear",
-    "dropFile": "Drop a file",
-    "addOnTrack": "Add on {track}",
     "bin": "Bin",
-    "medias": "Media",
-    "fadeShort": "Fade",
-    "context": "On this shot",
-    "duplicate": "Duplicate",
-    "speed": "Speed",
-    "fade": "Fade into the next shot",
-    "title": "Title",
-    "titlePh": "A title on the picture",
-    "shortcuts": "Shortcuts",
-    "shortcutHelp": "Space plays. S splits. Delete removes. Ctrl+Z undoes, Ctrl+Y redoes. Arrows: one frame.",
-    "snap": "Snapped",
-    "exportQuality": "Quick export: {height}p, {fps} frames per second, {max} s at most.",
-    "exportBetter": "Sharper: Finish",
-    "exportQualityShort": "{height}p · {fps} frames/s · {max} s max"
+    "title": "Title"
   },
   "atelier": {
-    "lead": "Everything you created, on this device.",
-    "search": "Search",
-    "all": "All",
-    "characters": "Characters",
-    "places": "Places",
-    "takes": "Takes",
     "sequences": "Sequences",
     "notes": "Notes",
     "linkFolder": "Link my Obsidian folder",
@@ -1113,38 +824,24 @@
     "importFolder": "Import a folder",
     "linked": "Linked folder: {name}",
     "askAgain": "Allow again",
-    "empty": "Nothing in this project yet.",
-    "open": "Open",
     "reuse": "Reuse in the studio",
     "stays": "Nothing leaves this device. The studio keeps nothing.",
-    "auto": "What you create in the studio is filed here on its own.",
-    "projects": "Projects",
-    "close": "Close",
-    "vaultTitle": "Your Obsidian folder"
+    "auto": "What you create in the studio is filed here on its own."
   },
   "gestes": {
     "ask": "What do you want to do?",
     "more": "More tools",
     "less": "Fewer tools",
-    "soon": "Soon",
-    "soonQuiet": "Soon · {names}",
-    "seeExample": "See an example",
     "startExample": "Start from this example",
-    "cost": "About {amount} credits, estimated. The final price may vary.",
-    "costMeasured": "Measured: about {amount} credits",
-    "costUnknown": "Quote not measured. Nothing is sent.",
     "need": "You need: {list}",
-    "exampleSoon": "Example coming",
     "unwired": "This tool is not available yet. Nothing is sent.",
     "needRefs": "A reference is missing.",
     "needOutfit": "The outfit photo is missing.",
     "raisons": {
-      "castAngle": "Soon: the price is not checked yet.",
       "castExpression": "Soon: the price is not checked yet.",
       "castLight": "Soon: the price is not checked yet.",
       "castUpscale": "In “What next?”: open an image or a take.",
       "castVolume": "Soon: the price is not checked yet.",
-      "decorAngles": "Soon: the price is not checked yet.",
       "decorWiden": "Soon: the price is not checked yet.",
       "decorVolume": "Soon: the price is not checked yet.",
       "priseStill": "In “What next?”: open an image or a take.",
@@ -1169,14 +866,6 @@
       "son": "Sound",
       "image": "Picture",
       "vfx": "Effects"
-    },
-    "fournit": {
-      "texte": "text",
-      "photo": "one photo",
-      "photos": "several photos",
-      "asset": "an image, a video or a sound",
-      "video": "a video",
-      "audio": "a sound"
     },
     "castPhotos": {
       "title": "From photos",
@@ -1288,24 +977,18 @@
     },
     "montLips": {
       "title": "Lip sync",
-      "phrase": "The mouth follows the sound.",
-      "quiet": "Lip sync"
+      "phrase": "The mouth follows the sound."
     },
     "montUpscale": {
       "title": "Enlarge the video",
-      "phrase": "More detail on the shot.",
-      "quiet": "Enlarge"
+      "phrase": "More detail on the shot."
     },
     "montFrames": {
       "title": "Smooth",
-      "phrase": "More frames between the frames.",
-      "quiet": "Smooth"
+      "phrase": "More frames between the frames."
     },
     "options": {
-      "title": "Models",
-      "openWeights": "Studio models only",
-      "openWeightsHint": "Hides tools that go through a paid outside service.",
-      "nano": "Versatile model (optional)"
+      "title": "Models"
     },
     "castRefs": {
       "title": "Several references",
@@ -1353,48 +1036,39 @@
     },
     "suiteModifier": {
       "title": "Retouch",
-      "phrase": "Change one detail in one sentence. The rest of the image stays.",
-      "quiet": "Retouch"
+      "phrase": "Change one detail in one sentence. The rest of the image stays."
     },
     "suiteFinaliserImage": {
       "title": "Enhance image",
-      "phrase": "Sharper and twice as large. The image is restored, never redone.",
-      "quiet": "Finish"
+      "phrase": "Sharper and twice as large. The image is restored, never redone."
     },
     "suiteDetourer": {
       "title": "Cut out",
-      "phrase": "Removes the background. A transparent picture, ready for a set.",
-      "quiet": "Cut out"
+      "phrase": "Removes the background. A transparent picture, ready for a set."
     },
     "suiteElargir": {
       "title": "Extend",
-      "phrase": "Widens the frame and invents what lies around it.",
-      "quiet": "Extend"
+      "phrase": "Widens the frame and invents what lies around it."
     },
     "suiteAnimer": {
       "title": "Animate",
-      "phrase": "The image becomes a 5-second shot, with sound.",
-      "quiet": "Animate"
+      "phrase": "The image becomes a 5-second shot, with sound."
     },
     "suiteFinaliserVideo": {
       "title": "Enhance video",
-      "phrase": "Restores the take in 1080p, without changing the motion. Nothing is redone.",
-      "quiet": "Finish"
+      "phrase": "Restores the take in 1080p, without changing the motion. Nothing is redone."
     },
     "suiteFluidifier": {
       "title": "Smooth",
-      "phrase": "Adds in-between frames: the motion gets smoother.",
-      "quiet": "Smooth"
+      "phrase": "Adds in-between frames: the motion gets smoother."
     },
     "suiteProlonger": {
       "title": "Continue",
-      "phrase": "5 more seconds, from the take’s last frame.",
-      "quiet": "Continue"
+      "phrase": "5 more seconds, from the take’s last frame."
     },
     "suiteParler": {
       "title": "Make it talk",
-      "phrase": "The character speaks the chosen voice, lips in sync (5 s).",
-      "quiet": "Make it talk"
+      "phrase": "The character speaks the chosen voice, lips in sync (5 s)."
     }
   },
   "refs": {
@@ -1421,17 +1095,11 @@
   "assets": {
     "count": "{count, plural, one {# creation} other {# creations}}",
     "search": "Search",
-    "all": "All",
-    "personnages": "People",
-    "decors": "Sets",
-    "plans": "Shots",
-    "sons": "Sounds",
     "importes": "Imported",
     "useRef": "Use as reference",
     "toPrise": "Send to the take",
     "toMontage": "Add to the edit",
     "close": "Close",
-    "path": "Path",
     "geste": "Origin",
     "cost": "Cost",
     "date": "Date",
@@ -1449,132 +1117,18 @@
     "sansImageGo": "Create them",
     "credit": "Credit"
   },
-  "r7": {
-    "maquette": "Sketch",
-    "pairShort": "Two characters",
-    "rendre": "Render this take",
-    "devis": "{credits, select, 1 {Quote before sending: ≈ 1 credit (hypothesis, estimate to measure)} other {Quote before sending: ≈ {credits} credits (hypothesis, estimate to measure)}}",
-    "envoyer": "Send to the edit",
-    "allerBusy": "Search in progress.",
-    "repere": "Scouting · a real place",
-    "lieuPh": "Name, link, or coordinates",
-    "ou": "Where?",
-    "aller": "Go there",
-    "allerOff": "Write a place.",
-    "autour": "Include the surroundings",
-    "debout": "Standing in the street",
-    "dessus": "View from above",
-    "habiller": "Dress this set",
-    "habillerWhy": "estimate to measure",
-    "habillerQuote": "{credits, select, 1 {Quote before sending: ≈ 1 credit (hypothesis, estimate to measure)} other {Quote before sending: ≈ {credits} credits (hypothesis, estimate to measure)}}",
-    "credit": "© OpenStreetMap contributors, ODbL",
-    "saved": "Saved in My creations.",
-    "rate": "One search at a time.",
-    "introuvable": "This place was not found.",
-    "garderLieu": "Keep this place",
-    "garderOff": "Look up a place first.",
-    "fichier": "File",
-    "fichierOff": "This file has no place.",
-    "creditMap": "OpenFreeMap",
-    "creditCarteMini": "Mini map:",
-    "creditPhoton": "Search: Photon",
-    "lienCourt": "This short link cannot be opened here. Paste the full link, or coordinates.",
-    "creditRelief": "Terrain: Terrarium, AWS Open Data",
-    "quartierFail": "The block could not be loaded.",
-    "pasCarte": "1. Touch a point on the map.",
-    "pasSol": "2. In the street",
-    "pasAngle": "Drag to look around, then move from photo to photo.",
-    "prendreVue": "Take this view",
-    "vueSuivante": "Next photo",
-    "vuePrecedente": "Previous photo",
-    "vueQuitter": "Leave the view",
-    "vueSeule": "Only one photo here.",
-    "vueDebut": "This is the first photo.",
-    "vueFin": "This is the last photo.",
-    "pasCreer": "3. Create the set",
-    "creerDecor": "Create the set",
-    "creerOff": "Pick a point on the map first.",
-    "creerDemo": "In the demo, creating the set stays off. Nothing is sent.",
-    "creerMesure": "The quote is not measured yet. Nothing is sent.",
-    "creditOverture": "Buildings: Overture Maps, ODbL",
-    "creditBatiments": "Buildings: OpenStreetMap",
-    "photosDroit": "© {author}, Panoramax, {license}",
-    "mapillaryOff": "Mapillary stays off: the token is missing.",
-    "photosLieu": "Photos of this place",
-    "photosOff": "The Mapillary token is missing. Street photos stay off.",
-    "photosEmpty": "No street photo within 300 metres. The 3D block takes over.",
-    "photosFail": "The photos could not be loaded.",
-    "photosCredit": "© {author}, Mapillary, CC BY-SA",
-    "photosAdded": "Photo added to the references.",
-    "photosBusy": "Loading photos.",
-    "cadrage": {
-      "large": "Wide shot",
-      "moyen": "Medium shot",
-      "rapproche": "Medium close-up",
-      "americain": "Cowboy shot",
-      "gros": "Close-up",
-      "tgp": "Extreme close-up",
-      "plongee": "High-angle shot",
-      "contre": "Low-angle shot",
-      "epaule": "Over-the-shoulder shot"
-    }
-  },
   "finaliser": {
-    "open": "Finish the edit",
     "title": "Finish the edit",
-    "lead": "The whole film gets bigger and sharper, in one go. Nothing is remade: acting, sound and rhythm stay.",
-    "resolution": "Resolution",
-    "nettoyer": "Clean up",
-    "aucun": "None",
-    "bruit": "Noise",
-    "flou": "Blur",
-    "quote": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
-    "measured": "Measured on a real pass.",
-    "estimate": "Estimate, not measured yet.",
-    "seconds": "{seconds} s edit.",
-    "confirm": "I confirm this estimate. The final price may vary.",
-    "go": "{credits, select, 1 {Finish · ≈ 1 credit estimated} other {Finish · ≈ {credits} credits estimated}}",
-    "empty": "The edit is empty: add at least one shot.",
-    "long": "The edit is longer than 60 s: trim it before finishing.",
-    "needLink": "Connect your Comfy account to finish.",
-    "needConfirm": "Confirm to start.",
     "needCeiling": "The balance does not cover this estimate.",
-    "busy": "A finalisation is already running.",
     "noQuote": "No quote for this edit.",
-    "prepare": "Preparing the edit in this tab…",
-    "envoi": "Sending the edit…",
-    "file": "Queued on your account…",
-    "calcul": "Making it larger…",
-    "retour": "Fetching the video…",
     "mesure": "Reading the real cost…",
     "keepOpen": "Keep this tab open. The render runs to the end; it is never cancelled.",
-    "done": "Edit finished, saved in My creations.",
     "cost": "Real cost: {credits} credits.",
     "costUnknown": "Real cost not readable on the balance yet.",
-    "costGpu": "≈ {credits} credits estimated from compute time ({seconds} s); the balance does not show this job yet.",
-    "again": "Finish differently",
-    "fail": "Finalising did not work: {message}",
-    "close": "Close",
-    "download": "Download",
-    "openLead": "The video is restored larger, never remade. Estimated per 5-second block.",
-    "openShort": "Finish",
-    "tagApercu": "Preview",
-    "tagFinale": "Final quality",
-    "planOpen": "Finish this shot",
-    "planTitle": "Finish this shot",
-    "planLead": "This shot gets bigger and sharper. Nothing is remade: acting and sound stay. It replaces the preview in your edit.",
-    "summary": "{count, plural, =0 {No shot in preview} one {# shot in preview} other {# shots in preview}} · {seconds} s",
-    "compare": "{one, select, 1 {One shot alone: ≈ 1 credit estimated. The whole edit costs less.} other {One shot alone: ≈ {one} credits estimated. The whole edit costs less.}}",
-    "planDone": "Shot finished: it replaces the preview in your edit.",
-    "planSeconds": "{seconds} s shot."
+    "costGpu": "≈ {credits} credits estimated from compute time ({seconds} s); the balance does not show this job yet."
   },
   "depart": {
-    "label": "Example — make it yours",
-    "aria": "Start from the example {title}",
-    "cast": "A real studio result. Tap it: photo, name and text fill in, you only change them.",
-    "decor": "A real studio set. Tap it: the reference, name and action fill in.",
-    "prise": "The courier on the quay, already framed. Tap it: character, set, framing and action fill in.",
-    "montage": "Three shots, a voice and music. Tap it: the edit fills in, nothing is sent."
+    "label": "Example — make it yours"
   },
   "videoGeste": {
     "needFiles": "A file or the text is missing.",
@@ -1582,34 +1136,13 @@
   },
   "previs": {
     "title": "Previs by touch",
-    "touch": "One finger: orbit the camera, or move a person or a prop. Two fingers: pinch to get closer.",
-    "props": "Props",
     "glb": "Import a .glb",
-    "glbNote": "The model and embedded textures stay in your vault and ZIP backups. A light model works better on phones.",
-    "propsFull": "{max} props at most.",
-    "path": "Camera path ({seconds} s)",
-    "pathLead": "Frame with your finger, pick the moment, add a keyframe. The camera glides from one to the next.",
-    "keyAt": "Keyframe at {t} s",
-    "addKey": "＋ Keyframe here",
-    "clearPath": "Clear the path",
-    "removeKey": "Remove the keyframe at {t} s",
-    "noPath": "No keyframe yet: the previs follows your actions.",
-    "film": "Film the previs ({seconds} s)",
-    "filmPath": "The camera follows your keyframes; the clip goes to Directed camera.",
-    "filmFree": "Move the camera while filming; the clip goes to Directed camera.",
-    "keysFull": "{max} keyframes at most.",
     "invalidModel": "This file is not a readable GLB or glTF 2.0 model.",
     "externalModel": "This model needs separate files. Export a GLB with embedded textures, then import it.",
-    "savedModels": "Saved 3D models",
-    "chooseModel": "Add a saved model…",
     "downloadModel": "Download the 3D model",
-    "modelFailed": "Unable to display “{name}”. The file remains available in My creations.",
     "localClip": "Local preview",
     "localClipNote": "Local recording of the scene preview; this is not a generated take.",
-    "savedClip": "Preview saved in My creations.",
     "downloadClip": "Download the video",
-    "modelTerms": "Read the model license",
-    "hunyuanTerms": "This volume has specific terms: its community license excludes the EU, the UK and South Korea. Check the applicable rights with your provider before use.",
     "downloadImage": "Download the image",
     "downloadAudio": "Download the audio"
   },
@@ -1631,9 +1164,6 @@
     "failed": "This render cannot be recovered right now.",
     "corrupt": "The receipt cannot be read. Keep this browser’s data and check your Comfy history.",
     "blocked": "A previous render is still waiting to be recovered. Open Credits, then Recover render.",
-    "cloudFailed": "The render failed in the cloud. Check your Comfy history for any charge.",
-    "sessionElsewhere": "Your Comfy session expired (signed in elsewhere?). Sign in again.",
-    "network": "Your Comfy account is not responding. Check your connection, then try again.",
     "retry": "Try again",
     "reconnect": "Reconnect",
     "watchRunning": "Render in progress in the cloud: {name}.",
@@ -1642,7 +1172,6 @@
   },
   "safety": {
     "modelBlocked": "This tool is hidden by your model choices. Nothing is sent.",
-    "finalBlocked": "This finish is not available yet. Exporting the video still works.",
     "projectMissing": "This project is not on this device. Import its backup to open it.",
     "sequenceMissing": "This sequence is missing from the project. No other edit was opened in its place.",
     "referencesMax": "This style accepts at most {max} pictures. Reduce them before starting.",
@@ -1663,12 +1192,6 @@
     "backup": "This protection is not a backup. “Export my studio” keeps an independent copy; clearing browser data still deletes local projects."
   },
   "audit": {
-    "mapillaryFail": "Mapillary is unavailable. Panoramax results remain available.",
-    "source": "View source",
-    "licenseMissing": "Author or licence missing: this photo cannot be saved as a reference.",
-    "photosEmpty": "No photos found within {radius} m.",
-    "expand": "Search within {radius} m",
-    "retry": "Retry",
     "flatPhoto": "Full photo: the panoramic viewer is unavailable in this browser."
   },
   "runtimeSafe": {
@@ -1782,9 +1305,6 @@
     "importDecor": "Import a set",
     "importDecorAria": "Import a set",
     "confirmGo": "Confirm and shoot",
-    "plans": {
-      "deleted": "“{name}” deleted."
-    },
     "yes": "yes",
     "no": "no",
     "engine": {
@@ -1840,30 +1360,11 @@
       "range": "{low} to {high}"
     }
   },
-  "p1": {
-    "hint": "One sentence is enough: who, where, what happens, the camera, the mood.",
-    "chips": "What I understood",
-    "chip": {
-      "format": "Format"
-    },
-    "uttu": "Studio assistant",
-    "fiab": {
-      "graph": "Comfy template",
-      "identityplanche": "turnaround sheet",
-      "identityphoto": "photo",
-      "identityaucune": "no reference"
-    },
-    "mem": {
-      "history": "History"
-    },
-    "engineAuto": "Auto"
-  },
   "rep3d": {
     "entryTitle": "A real place as your set",
     "entryLead": "Pick a place and a 3D view: the studio turns it into your set. You can refine it with text or photos.",
     "open": "Pick a place",
     "cardCost": "3D view on the map",
-    "toolLine": "A real place becomes your set: a 3D view, plus street photos.",
     "stepPick": "Where? Type an address or a city.",
     "stepLook": "Your view: turn the 3D and keep the view. No render at this step.",
     "stepKeep": "Create: Comfy blends your view and the photos into one set image.",
@@ -1944,8 +1445,6 @@
       "rue1": "1 street photo taken here",
       "mix": "{n} photos of the place",
       "mix1": "1 photo of the place",
-      "loadPhotos": "Looking for street photos nearby…",
-      "none": "Add a photo of the place to create the set.",
       "change": "Change photos",
       "add": "Refine with photos",
       "options": "Options",
@@ -1987,7 +1486,6 @@
     "pk": {
       "title": "Refine with photos",
       "import": "Import your photo",
-      "mine": "My images",
       "ok": "OK",
       "none": "No photo around your view. Import your own, or create the set without a photo.",
       "fail": "This image can't be read. Try another.",
@@ -1999,8 +1497,7 @@
       "add": "Add {n} photos",
       "pano": "360° view of this spot",
       "panoAt": "{m} m from your camera",
-      "panoGo": "Turn and frame",
-      "mly": "© Mapillary contributors, CC BY-SA"
+      "panoGo": "Turn and frame"
     },
     "ask": {
       "title": "Create this set?",
@@ -2048,85 +1545,26 @@
   },
   "suite": {
     "title": "What next?",
-    "chip": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
-    "quote": "About {credits} credits, estimated. The final price may vary.",
-    "safe": "The result is added to My studio. The original is never replaced.",
-    "go": "{credits, select, 1 {Run · ≈ 1 credit (estimated)} other {Run · ≈ {credits} credits (estimated)}}",
     "done": "Saved in My creations, next to the original.",
     "intact": "The original is untouched.",
     "optional": "(optional)",
-    "needVoice": "Add a voice (audio file).",
     "noFrame": "The take’s last frame could not be read on this device. Nothing was sent.",
     "emptyResult": "The render came back empty. The original is untouched.",
     "blankResult": "The render is empty, unreadable or corrupt. It was not added to the project.",
     "toPrise": "Open in a shot",
     "fluide": "Make the motion smoother",
-    "voice": "Voice (first 5 seconds)",
     "side": "Where to widen",
     "sides": {
       "cotes": "Sides",
       "haut-bas": "Top and bottom",
       "tout": "All around"
-    },
-    "mesh": {
-      "objet": "Object or set",
-      "perso": "Character"
-    },
-    "tools": {
-      "suite-modifier": {
-        "title": "Retouch",
-        "phrase": "Change one detail in one sentence. The rest of the image stays.",
-        "text": "What changes"
-      },
-      "suite-finaliser-image": {
-        "title": "Enhance image",
-        "phrase": "Sharper and twice as large. The image is restored, never redone."
-      },
-      "suite-detourer": {
-        "title": "Cut out",
-        "phrase": "Removes the background. A transparent picture, ready for a set."
-      },
-      "suite-elargir": {
-        "title": "Extend",
-        "phrase": "Widens the frame and invents what lies around it.",
-        "text": "What appears around"
-      },
-      "suite-3d": {
-        "title": "Turn into 3D",
-        "phrase": "A light 3D model from the image, for the mock-up."
-      },
-      "suite-animer": {
-        "title": "Animate",
-        "phrase": "The image becomes a 5-second shot, with sound.",
-        "text": "What moves"
-      },
-      "suite-parler": {
-        "title": "Make it talk",
-        "phrase": "The character speaks the chosen voice, lips in sync (5 s).",
-        "text": "The scene and the tone"
-      },
-      "suite-finaliser-video": {
-        "title": "Enhance video",
-        "phrase": "Restores the take in 1080p, without changing the motion. Nothing is redone."
-      },
-      "suite-fluidifier": {
-        "title": "Smooth",
-        "phrase": "Adds in-between frames: the motion gets smoother."
-      },
-      "suite-prolonger": {
-        "title": "Continue",
-        "phrase": "5 more seconds, from the take’s last frame.",
-        "text": "What happens next"
-      }
-    },
-    "voicePick": "Choose an audio file"
+    }
   },
   "outils": {
     "title": "Tools",
     "entry": "What do you want to make?",
     "entryLead": "{n} Comfy tools, grouped by family.",
     "search": "Search tools",
-    "all": "All",
     "fam": {
       "creer": "Create",
       "retoucher": "Retouch",
@@ -2134,24 +1572,8 @@
       "3d": "3D",
       "son": "Sound"
     },
-    "sous": {
-      "image": "Image",
-      "video": "Video",
-      "3d": "3D",
-      "son": "Sound",
-      "texte": "Text"
-    },
-    "open": "Open",
-    "partner": "Partner",
-    "soon": "Soon",
-    "estimate": "estimated",
     "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
     "perBlock": "per 5 s",
-    "partnerPrice": "{credits, select, 1 {Partner price ≈ 1 credit estimated} other {Partner price ≈ {credits} credits estimated}}",
-    "hidden": {
-      "nano": "Hidden: turn it on in your model settings.",
-      "openWeights": "Hidden: you chose studio models only."
-    },
     "count": "{n} tools",
     "none": "No tool matches.",
     "back": "All tools",
@@ -2198,11 +1620,8 @@
     },
     "result": "Your creation",
     "inLibrary": "See all your creations",
-    "tabTools": "Tools for this tab",
     "seeAll": "See all tools",
-    "openTool": "Open",
     "download": "Download",
-    "busy": "A render is running.",
     "why": {
       "multi": "This tool is not available yet.",
       "h3Audio": "A shot timed to a sound is not available yet.",
@@ -2501,8 +1920,6 @@
         "line": "Your character in your place, face and set kept, with sound."
       }
     },
-    "latest": "Latest results",
-    "reserve": "",
     "modelName": {
       "vid-wan": "Simple motion",
       "vid-ltx-image": "From your pictures",
@@ -2547,7 +1964,6 @@
     "confirmBody": "About {credits} credits, estimated. The final price may vary.",
     "confirmYes": "Confirm",
     "confirmNo": "Cancel",
-    "entryKey": "make",
     "costEst": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
     "rowAll": "See all",
     "rowLess": "Show less",
@@ -2595,10 +2011,6 @@
   },
   "top": {
     "nav": "Studio navigation",
-    "home": "Home",
-    "create": "Create",
-    "make": "Direct",
-    "edit": "Edit",
     "creations": "My studio",
     "menu": "Menu",
     "close": "Close the menu",
@@ -2607,32 +2019,7 @@
     "searchPlaceholder": "A tool, a creation…",
     "paletteTools": "Tools",
     "paletteNone": "No creation matches.",
-    "paletteEmpty": "Your creations will show here.",
-    "apps": "Get started",
-    "app": {
-      "perso": {
-        "title": "A consistent character",
-        "line": "Photo or text, then its turnaround sheet."
-      },
-      "lieu": {
-        "title": "Scout a place in 3D",
-        "line": "On the map, in 3D."
-      },
-      "plan": {
-        "title": "A 5 s shot",
-        "line": "Character, place, one sentence."
-      },
-      "parler": {
-        "title": "Make a picture talk",
-        "line": "A picture and a voice."
-      },
-      "montage": {
-        "title": "Finish an edit",
-        "line": "Your shots, sound, export."
-      }
-    },
-    "film": "Film",
-    "creationsShort": "Studio"
+    "paletteEmpty": "Your creations will show here."
   },
   "projects": {
     "label": "Project",
@@ -2666,24 +2053,10 @@
   },
   "assistant": {
     "title": "Studio assistant",
-    "short": "Assistant",
-    "toggle": "Show or hide the studio assistant",
     "close": "Close the assistant",
-    "nextTitle": "Next step",
-    "go": "Go",
-    "ask": "What do you want to do?",
-    "placeholder": "e.g. make my character talk",
-    "none": "No tool matches: try another word.",
-    "local": "The assistant reads your project on this device; it sends nothing and spends nothing.",
-    "next": {
-      "cast": "Start with your character.",
-      "decor": "Add a place.",
-      "prise": "Shoot a first shot.",
-      "montage": "Put your shots together."
-    }
+    "ask": "What do you want to do?"
   },
   "creations": {
-    "all": "See all",
     "title": "My studio",
     "type": {
       "tout": "All",
@@ -2708,8 +2081,6 @@
       "recent": "Recent",
       "nom": "Name"
     },
-    "noSuite": "Convert and Retouch open on an image or a video.",
-    "inTool": "Open in a tool",
     "settings": "Library settings",
     "search": "Search a creation",
     "emptyCta": "Create something"
@@ -2735,16 +2106,8 @@
   "entry": {
     "linkTitle": "To run a render, connect your Comfy account.",
     "link": "Connect",
-    "promptPh": "Describe an image, a video, or a film…",
-    "go": "Continue",
-    "chip": {
-      "portrait": "A calm portrait",
-      "anim": "Animate a portrait",
-      "film": "A short film"
-    },
     "film": "Make a film",
     "filmLine": "Character, place, shot, then the edit.",
-    "uttuAlt": "Uttu, the studio's character",
     "tools": "Tools"
   },
   "agent": {
@@ -2831,20 +2194,7 @@
       "jobs": "Recover an existing job; never resent automatically"
     },
     "inline": {
-      "title": "U*TTU assistant",
-      "askImage": "What do you want to do with this image?",
-      "askVideo": "What do you want to do with this video?",
-      "aria": "Ask U*TTU",
-      "placeholder": "E.g. Cut out this image",
-      "propose": "Suggest",
-      "notAccessible": "This image is not available in the Studio yet. Save it to your folder or wait for it to load before switching tools.",
-      "ready": "BiRefNet cutout ready to prepare. No credits are spent here.",
-      "open": "Open the tool and check the quote",
-      "decision": {
-        "unrecognized": "Say which creative operation to run in the Studio.",
-        "unavailable": "Cutout is not available in the Studio right now.",
-        "missing_asset": "Select an image to cut out."
-      }
+      "title": "U*TTU assistant"
     }
   },
   "media": {
@@ -2897,17 +2247,17 @@
       "mesh": "3D",
       "other": "Other"
     },
+    "guidance": "Choose a project. Select media before checking or classifying; enter at least one classification field. Actions wait for synchronization to finish.",
+    "lead": "Your Comfy creations, organized by project.",
+    "helpTitle": "How does it work?",
+    "cloud": "cloud",
+    "selectFirst": "Select a file first.",
     "states": {
       "available": "Seen on Comfy Cloud",
       "unknown": "Availability unknown",
       "missing": "Unavailable on Comfy",
       "expired": "Reported expiry passed"
-    },
-    "guidance": "Choose a project. Select media before checking or classifying; enter at least one classification field. Actions wait for synchronization to finish.",
-    "lead": "Your Comfy creations, organized by project.",
-    "helpTitle": "How does it work?",
-    "cloud": "cloud",
-    "selectFirst": "Select a file first."
+    }
   },
   "demoNames": {
     "demo-coursiere": "The courier",
@@ -3215,66 +2565,25 @@
       "photo": "Photo",
       "photoLine": "From your device",
       "reference": "Reference",
-      "referenceLine": "One of your characters or sets",
-      "lieu": "Real place",
-      "lieuLine": "A real address, in 3D",
-      "son": "Sound",
-      "sonLine": "Voice, music, sound effects",
       "storyboard": "Make a storyboard",
       "storyboardLine": "Uttu turns this story into a storyboard you can watch. Nothing is filmed until you approve.",
       "storyboardSoon": "Soon",
       "storyboardSoonLine": "StoryWeave Alpha is coming. Boards you already made stay where they are."
     },
     "settings": "Settings",
-    "rendu": {
-      "label": "Quality",
-      "apercu": "Preview",
-      "finale": "Final quality"
-    },
     "duree": "Length",
-    "seconds": "{n} s",
     "format": "Format",
     "send": "Send",
     "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
-    "route": "Opens in {where}, already filled in. Nothing is sent without your OK.",
     "where": {
       "agent": "the assistant",
       "agentHere": "U*TTU",
       "needRef": "—"
     },
-    "ideas": "Ideas",
-    "back": "Create",
-    "idea": {
-      "quai": {
-        "title": "Uttu on the quay, at night",
-        "text": "Uttu walks along the quay at night. The camera follows her."
-      },
-      "lieu": {
-        "title": "A real place as your set"
-      },
-      "portrait": {
-        "title": "A portrait, calm gaze",
-        "text": "A portrait, calm gaze, evening light."
-      }
-    },
     "refs": {
-      "title": "References",
       "filter": "Filter",
-      "tout": "All",
-      "cast": "Character",
-      "decor": "Set",
-      "lieuReel": "real place",
-      "example": "example",
-      "new": "New reference",
-      "newCast": "New character",
-      "newDecor": "New set",
-      "joinNone": "Attach nothing",
-      "joinOne": "Attach 1 reference",
-      "join": "Attach {n} references"
+      "tout": "All"
     },
-    "routeHere": "Made right here with {where}. Nothing goes out without your OK.",
-    "routeAgent": "U*TTU answers here. Nothing starts without your OK.",
-    "routeNote": "For a video, attach a character, a location or a photo, or make an image first.",
     "fil": {
       "title": "Your conversation",
       "new": "New conversation",
@@ -3374,11 +2683,7 @@
     "cinema": "Cinema",
     "anime": "Anime",
     "promptotheque": "Prompt library",
-    "closePrompt": "Close the prompt library",
-    "bibleNeedsProject": "Open a project before adding this to the bible.",
     "promptLead": "Browse and copy. Nothing is sent to render.",
-    "openGlossary": "Open",
-    "promptStep": "Step",
     "promptMotion": "Motion",
     "promptSearch": "Search a style, an artist, a material",
     "promptSearchPh": "a material, a mood, a reference",
@@ -3392,8 +2697,6 @@
     "promptCloseRecipe": "Close the recipe",
     "promptRefs": "References",
     "promptCompare": "Compare with the base scene",
-    "promptSubject": "Subject to stage · in English",
-    "promptPlace": "A place from your project · in English",
     "promptReady": "Prompt ready to use · English",
     "promptCopied": "Prompt copied.",
     "promptCopyFail": "Select the text to copy it.",
@@ -3404,9 +2707,6 @@
     "promptBibleDone": "Artistic direction added to the project bible.",
     "promptUseIn": "Use in {step}",
     "promptNote": "Original recipes inspired by these artistic references. The copied text is a style treatment and leaves the existing subject, place, action and camera untouched.",
-    "promptFilled": "The idea is in the field. Nothing has been sent.",
-    "promptLock": "This browser cannot save the bible. Open a current Chrome or Safari.",
-    "promptBusy": "Another tab is already saving.",
     "useInBar": "Use in the bar",
     "libraryFull": "Open the full page"
   },
@@ -3520,7 +2820,6 @@
     "deleteQuestion": "Delete “{name}” from your library? Media used elsewhere is kept.",
     "editName": "Edit {name}",
     "deleteName": "Delete {name}",
-    "shared": "One library for your characters, settings, objects and styles. Tap a card to attach it.",
     "search": "Search references",
     "empty": "Create your first named reference with up to three photos.",
     "photosHelp": "Add up to 3 photos of the same subject. They are combined into a contact sheet for generation.",
@@ -3533,7 +2832,6 @@
     "invalid": "Add a name and 1 to 3 valid images.",
     "changed": "This reference changed. Open it again to continue.",
     "missing": "An image is missing on this device. Add it again.",
-    "manageHelp": "Your references are saved in this project. Tap a card to edit it.",
     "requiredHelp": "A name and at least one photo are required. Up to three photos.",
     "capacity": "Create as many references as you want. {n} reference(s) saved in this project.",
     "selectionLimit": "You have already attached {max} references to this creation. You can keep creating and managing references; remove a chip to attach another.",
@@ -3554,9 +2852,6 @@
     "soundOff": "Sound off",
     "referenceCount": "{n} / {max} references attached to this creation",
     "imageEngine": "Image · Klein · Powered by ComfyUI",
-    "referenceVideoEngine": "Video · MiniMax H3 · Powered by ComfyUI",
-    "textVideoEngine": "Video · LTX · Powered by ComfyUI",
-    "askUttu": "Ask Uttu",
     "imageTitle": "Create an image",
     "videoTitle": "Create a video",
     "rendering": "Creating",
@@ -3575,7 +2870,6 @@
     "invalid": "Check your options: up to 7 visual references and one audio in Video mode.",
     "asImageReference": "Use the last frame as reference",
     "runningConversation": "Wait for the result before starting a new conversation. You can keep browsing the Studio.",
-    "imageEngineNano": "Image · Nano Banana 2.1 · Powered by ComfyUI",
     "imageEngineQwen": "Image · Qwen Image 2.1 · Powered by ComfyUI",
     "imageEngineFlux2": "Image · FLUX.2 dev · Powered by ComfyUI",
     "priceUnconfirmed": "price to be confirmed",
@@ -3838,7 +3132,6 @@
       "bulle": "Swipe to move around, tap a shot to change it.",
       "timeline": "Film: swipe to move around",
       "piste": "Shots",
-      "son": "Sound",
       "clipAria": "Shot {n}: {nom}, {s}",
       "exporterTitre": "Export the film",
       "exporterLead": "Your {d} film is put together on your device, then saved in My creations.",
@@ -3865,10 +3158,6 @@
         "retablir": "Ctrl+Shift+Z",
         "supprimer": "Del"
       }
-    },
-    "nav": {
-      "plans": "Shots",
-      "vide": "empty"
     },
     "autrePrise": "Another take",
     "modifierRefaire": "Change and reshoot",
@@ -3951,11 +3240,9 @@
     "mine": "My studio",
     "guide": "Guide",
     "uttu": "Uttu",
-    "soon": "Soon",
     "storyweave": "StoryWeave",
     "alpha": "Alpha",
     "look": "ANIME Studio",
-    "lookStandard": "Cinema",
     "lookAnime": "Anime",
     "openGuide": "Open the Guide",
     "nextFinish": "Next: Finish — sharpen the kept takes",

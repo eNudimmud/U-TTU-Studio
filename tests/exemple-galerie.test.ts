@@ -66,7 +66,7 @@ describe("exemples maison (devis de la barre)", () => {
       assert.ok(barre.galerie?.quoteNear);
       for (const card of EXEMPLE_GALERIE) {
         const key = card.titleKey.replace(/^barre\./, "").split(".");
-        assert.ok(key.reduce<any>((node, part) => node?.[part], barre), `${lang}: ${card.titleKey}`);
+        assert.ok(key.reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), barre), `${lang}: ${card.titleKey}`);
       }
       assert.doesNotMatch(JSON.stringify(barre.galerie), /gratuit|free|kostenlos|gratis/i);
     }

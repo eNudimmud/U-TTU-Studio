@@ -20,15 +20,13 @@
     "@mediabunny/aac-encoder": "1.61.0",
     "@photo-sphere-viewer/core": "^5.15.1",
     "@vercel/blob": "^2.8.2",
-    "maplibre-gl": "6.4.1",
     "mediabunny": "^1.61.3",
     "next": "16.4.6",
     "next-intl": "^4.14.9",
     "pbf": "^5.1.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "three": "^0.160.1",
-    "wavesurfer.js": "^7.9.8"
+    "three": "^0.160.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0",
