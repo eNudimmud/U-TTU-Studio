@@ -19,3 +19,15 @@ playwright-report/
 .next-agentbuild/
 /public/agent/knowledge.json
 .reperage-evidence/
+coverage/
+*.log
+npm-debug.log*
+.turbo
+.idea/
+.vscode/
+*.swp
+*.pem
+Thumbs.db
+blob-report/
+playwright/.cache
+dist/

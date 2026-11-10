@@ -1,5 +1,6 @@
 // Distance and angle the visitor named, in the four studio languages.
 // The move itself stays in camera-words.ts. This only reads how far.
+// Part of the reprise of #112 (src/lib/reprise-112/README.md). Wired into prompt.ts.
 
 export const TRAVEL_MIN_M = 1;
 export const TRAVEL_MAX_M = 20;

@@ -40,10 +40,9 @@ Le montage ne copie pas un éditeur. Trois calculs viennent d’OpenCut classic,
 | --- | --- | --- | --- |
 | Aimantation | [OpenCut-app/opencut-classic](https://github.com/OpenCut-app/opencut-classic) `apps/web/src/timeline/snapping/resolve.ts` | MIT | Le point le plus proche dans le seuil. À égalité, le premier reste. Seuil 10 px (`DEFAULT_TIMELINE_SNAP_THRESHOLD_PX`). |
 | Mixage | même dépôt, `apps/web/src/media/audio.ts` (`mixAudioChannels`) | MIT | Interpolation linéaire, un gain par échantillon. Les fondus sont à nous. |
-| Crêtes | même dépôt, `computePeakBuckets` | MIT | Une crête par barre. L’écran dessine la forme avec wavesurfer.js. |
+| Crêtes | même dépôt, `computePeakBuckets` | MIT | Une crête par barre. L’écran dessine la forme avec `peakBars` dans `src/lib/montage/edit.ts`. |
 
-- **wavesurfer.js** 7.9.8, [BSD-3-Clause](https://github.com/katspaugh/wavesurfer.js/blob/main/LICENSE). Forme d’onde des pistes audio.
-- **mediabunny** 1.61.3, [MPL-2.0](https://github.com/Vanilagy/mediabunny/blob/main/LICENSE). Export MP4 dans le navigateur. Le dépôt OpenCut réécrit en Rust n’est pas utilisé.
+- **mediabunny** 1.61.3, [MPL-2.0](https://github.com/Vanilagy/mediabunny/blob/main/LICENSE). Export MP4 dans le navigateur. Le dépôt OpenCut réécrit en Rust n’est pas utilisé. wavesurfer.js n’est pas une dépendance.
 
 ## Exemples — rendus maison
 

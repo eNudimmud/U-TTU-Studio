@@ -13,7 +13,11 @@ import { FRAMING_CARDS, FRAMING_PRESERVE, framingCameraLine, framingInstruction 
 const LOCALES = ["en", "fr", "de", "es"] as const;
 type Code = (typeof LOCALES)[number];
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const catalogs = Object.fromEntries(LOCALES.map(code => [code, JSON.parse(read(`messages/${code}.json`))])) as Record<Code, any>;
+const catalogs = Object.fromEntries(LOCALES.map(code => [code, JSON.parse(read(`messages/${code}.json`))])) as Record<Code, {
+  framing: { def: Record<string, string> };
+  shell: Record<string, string>;
+  barre?: { styleOn?: string; cameraOn?: string };
+}>;
 
 // Subjects and roles, places and settings, actions, clothing and props of the reference scenes, nature and weather, in four languages.
 // Materials (metal, stone, wood, glass, leather…) and colour names are style, so they are not here.

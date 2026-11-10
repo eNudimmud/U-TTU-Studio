@@ -18,7 +18,7 @@ const nextConfig = {
   devIndicators: false,
   basePath,
   images: { formats: ["image/avif", "image/webp"] },
-  transpilePackages: ["three", "maplibre-gl"],
+  transpilePackages: ["three"],
   // The paid agent route reads the knowledge pack built by `npm run knowledge`.
   outputFileTracingIncludes: { "/studio-agent/chat": ["./public/agent/knowledge.json"] },
   async headers() {
