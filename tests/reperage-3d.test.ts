@@ -121,6 +121,7 @@ describe("3D repérage · capture", () => {
       depth: "lausanne-trait-3d-2610180745.depth.png",
       lines: "lausanne-trait-3d-2610180745.lines.png",
       meta: "lausanne-trait-3d-2610180745.json",
+      guide: "lausanne-trait-3d-2610180745.guide.mp4",
     });
     const note = captureNote(meta);
     assert.match(note, /^Lausanne \(46\.52000, 6\.63111\)\. Repérage 3D, cap 330°/);

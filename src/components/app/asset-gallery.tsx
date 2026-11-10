@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { filterAssets, previewAssets, type AssetFilter, type AssetKind, type AssetRecord } from "@/lib/creation/assets";
+import { captureBundle } from "@/lib/repere3d/capture";
 import { gesteParId } from "@/lib/workflows/registre";
 import { assetPath } from "@/lib/site";
 import { useStudioHome } from "./studio-home-context";
@@ -31,6 +32,17 @@ const FILTERS: { id: AssetFilter; key: string }[] = [
   { id: "son", key: "creations.type.sons" },
   { id: "importe", key: "assets.importes" },
 ];
+
+function CaptureExports({ card, media }: { card: AssetRecord; media: Record<string, string> }) {
+  const { t } = useI18n();
+  const bundle = captureBundle([card.media, ...card.refs].filter(Boolean));
+  const rows = ([["depth", bundle.depth], ["lines", bundle.lines], ["camera", bundle.camera], ["guide", bundle.guide]] as const)
+    .filter((row): row is readonly ["depth" | "lines" | "camera" | "guide", string] => Boolean(row[1] && media[row[1]!]));
+  if (!rows.length) return null;
+  return <>
+    {rows.map(([key, path]) => <a key={key} href={media[path]} download={path.split("/").pop()} data-rep3d-export={key}>{t(`rep3d.exports.${key}`)}</a>)}
+  </>;
+}
 
 function markOf(kind: AssetKind): MarkKind {
   if (kind === "personnage") return "personnage";
@@ -180,6 +192,7 @@ export function AssetGallery({ assets, media, defaultFilter = "tout", onRefresh,
       {type && <p className="u-label u-item-label">{t("creations.use")}</p>}
       <div className="u-card-actions" data-item-use="">
         {!current.preview && !isModel(current) && srcOf(current) && <a href={srcOf(current)} download={current.media.split("/").pop() || current.name}>{t(isVideo(current) ? "previs.downloadClip" : isAudio(current) ? "previs.downloadAudio" : "previs.downloadImage")}</a>}
+        {current.geste === "repere" && <CaptureExports card={current} media={media} />}
         {onUseRef && !isModel(current) && !isAudio(current) && !isVideo(current) && current.kind !== "son" && <button type="button" onClick={() => onUseRef(current)}>{t("assets.useRef")}</button>}
         {onPrise && (current.kind === "personnage" || current.kind === "decor") && <button type="button" onClick={() => onPrise(current)}>{t("assets.toPrise")}</button>}
         {onMontage && !isModel(current) && <button type="button" onClick={() => onMontage(current)}>{t("assets.toMontage")}</button>}

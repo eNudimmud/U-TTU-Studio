@@ -1541,6 +1541,47 @@
       "tours": "Skyscrapers",
       "immeubles": "City blocks",
       "bas": "Low-rise"
+    },
+    "cam": {
+      "label": "Camera",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "heading": "Heading",
+      "tilt": "Tilt",
+      "focal": "Focal",
+      "height": "Height"
+    },
+    "path": {
+      "label": "Camera path",
+      "add": "Add a keyframe",
+      "play": "Preview the path",
+      "clear": "Clear the path",
+      "count": "{n} keyframes",
+      "need": "Add two keyframes to preview the move.",
+      "guide": "The rough guide is ready. It stays on this device and costs nothing.",
+      "fail": "This browser could not write the guide. The keyframes are still here."
+    },
+    "clear": {
+      "ground": "The camera is in the ground. Raise it.",
+      "inside": "The camera is inside a volume. Move it out.",
+      "close": "The camera is too close to a wall. Step back.",
+      "overhead": "The camera is under a roof. Street level steps out when it can."
+    },
+    "exports": {
+      "color": "Color",
+      "depth": "Depth",
+      "lines": "Outlines",
+      "camera": "Camera",
+      "guide": "Guide"
+    },
+    "previs": {
+      "go": "Film this move",
+      "title": "Film this move?",
+      "line": "≈ {credits} credits estimated, {high} credits at most. The rough guide is not billed.",
+      "yes": "Yes, film",
+      "cancel": "Cancel",
+      "prompt": "What happens in the shot",
+      "need": "Write one line about the shot."
     }
   },
   "suite": {

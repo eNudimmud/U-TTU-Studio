@@ -1,5 +1,7 @@
 // Gallery cards for CAST and DÉCOR. Pure moves: rename, copy, drop, pick for PRISE.
 
+import { captureBundle } from "../repere3d/capture.ts";
+
 export const VIEW_NAMES = ["face", "trois-quarts", "profil", "pied"] as const;
 export type ViewName = (typeof VIEW_NAMES)[number];
 
@@ -31,6 +33,8 @@ export interface DecorCard {
   preview: string | null;
   status: "pret";
   geste?: string;
+  /** Colour, depth, outlines, camera JSON and the free guide, when this card is a 3D capture. */
+  files?: string[];
 }
 
 const NAME_MAX = 40;
@@ -56,8 +60,11 @@ export function decorFromScene(scene: {
   prompt?: string;
   render?: string | null;
   stills?: readonly string[];
+  views?: readonly string[];
   geste?: string;
 }): DecorCard {
+  const bundle = captureBundle([...(scene.stills ?? []), ...(scene.views ?? [])]);
+  const files = [bundle.color, bundle.depth, bundle.lines, bundle.camera, bundle.guide].filter((path): path is string => Boolean(path));
   return {
     id: scene.id,
     name: scene.name,
@@ -66,6 +73,7 @@ export function decorFromScene(scene: {
     preview: null,
     status: "pret",
     geste: scene.geste,
+    ...(files.length ? { files } : {}),
   };
 }
 

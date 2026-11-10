@@ -313,10 +313,12 @@ export interface LieuCaptureInput {
   color: Blob;
   depth: Blob;
   lines: Blob;
+  /** Rough camera-path guide (prise-previs video_1). Absent when no path was recorded. */
+  guide?: Blob;
   /** The block around the view, written as Lieux/<id>.quartier.json for PRISE's maquette. */
   quartier?: string;
   /** Builds the camera card (JSON) and the plain note once the file names are known. */
-  meta(files: { color: string; depth: string; lines: string }): { json: string; note: string };
+  meta(files: { color: string; depth: string; lines: string; guide?: string }): { json: string; note: string };
 }
 
 /** One plan for the cut: a PRISE take, a video already in the project (a tool's result), or a still. */
@@ -2581,11 +2583,14 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     await writeBlob(vault, color, input.color);
     await writeBlob(vault, depth, input.depth);
     await writeBlob(vault, lines, input.lines);
-    const card = input.meta({ color, depth, lines });
-    await writeText(vault, projectPath(slug, `Lieux/${files.meta}`), card.json);
+    const metaPath = projectPath(slug, `Lieux/${files.meta}`);
+    const guidePath = input.guide && input.guide.size > 32 ? projectPath(slug, `Lieux/${files.guide}`) : "";
+    if (guidePath && input.guide) await writeBlob(vault, guidePath, input.guide);
+    const card = input.meta({ color, depth, lines, ...(guidePath ? { guide: guidePath } : {}) });
+    await writeText(vault, metaPath, card.json);
     if (input.quartier) await writeText(vault, projectPath(slug, `Lieux/${id}.quartier.json`), input.quartier);
     const note = (card.note || input.note).replace(/\s+/g, " ").trim().slice(0, 900);
-    const scene: Scene = { ...emptySceneDraft(), id, name, note, prompt: note, home: "Lieux", geste: "repere", source: "photo", stills: [color], views: [color, depth, lines] };
+    const scene: Scene = { ...emptySceneDraft(), id, name, note, prompt: note, home: "Lieux", geste: "repere", source: "photo", stills: [color], views: [color, depth, lines, metaPath, ...(guidePath ? [guidePath] : [])] };
     await writeScene(vault, scene);
     await writeState(vault, id);
     await reload();
