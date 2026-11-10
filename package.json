@@ -20,7 +20,7 @@
     "@mediabunny/aac-encoder": "1.65.2",
     "@photo-sphere-viewer/core": "^5.15.1",
     "@vercel/blob": "^2.8.2",
-    "mediabunny": "^1.61.3",
+    "mediabunny": "^1.65.2",
     "next": "16.4.6",
     "next-intl": "^4.14.9",
     "pbf": "^5.1.2",

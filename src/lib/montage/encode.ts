@@ -5,6 +5,18 @@ import { EXPORT_FPS, EXPORT_HEIGHT, EXPORT_WIDTH } from "./export-plan.ts";
 
 const SAMPLE_RATE = 48_000;
 let aacFallback: Promise<void> | null = null;
+const audioLeads = new Map<string, Promise<number>>();
+
+/**
+ * Mediabunny 1.63+ stamps AAC priming before zero (1024 samples at 48 kHz is −0.0213 s).
+ * Return a lead at least one sample past that, so the first packet is ≥ 0 after the same shift.
+ * A non-negative first packet needs no lead.
+ */
+export function audioLead(firstPacketTimestamp: number, sampleRate: number): number {
+  if (!(firstPacketTimestamp < 0) || !(sampleRate > 0) || !Number.isFinite(firstPacketTimestamp)) return 0;
+  const samples = Math.ceil(-firstPacketTimestamp * sampleRate - 1e-6) + 1;
+  return samples / sampleRate;
+}
 
 export interface ExportInput {
   edit: Edit;
@@ -268,16 +280,19 @@ export async function exportMp4(input: ExportInput & { strict?: boolean }): Prom
 
   try {
     if (route.kind === "recorder") return await recordRealtime({ canvas, drawAt, mixed, seconds, fps, mime: route.mime, onProgress: input.onProgress });
+    const codec = route.audio as Parameters<typeof mediabunny.getFirstEncodableAudioCodec>[0][number];
+    // Same lead on picture and sound: priming stays ahead of the tone, and both start together.
+    const lead = await encoderLead(mediabunny, codec, quality);
     const target = new mediabunny.BufferTarget();
     const output = new mediabunny.Output({ format, target });
     const picture = new mediabunny.CanvasSource(canvas, { codec: route.video as Parameters<typeof mediabunny.getFirstEncodableVideoCodec>[0][number], quality });
-    const sound = new mediabunny.AudioBufferSource({ codec: route.audio as Parameters<typeof mediabunny.getFirstEncodableAudioCodec>[0][number], quality });
+    const sound = new mediabunny.AudioBufferSource({ codec, quality }, { startTimestamp: lead });
     output.addVideoTrack(picture);
     output.addAudioTrack(sound);
     await output.start();
     for (let frame = 0; frame < frames; frame += 1) {
       await drawAt(Math.min(seconds - 0.001, frame * frameDuration));
-      await picture.add(frame * frameDuration, frameDuration);
+      await picture.add(frame * frameDuration + lead, frameDuration);
       input.onProgress(frame + 1, frames);
     }
     await sound.add(mixed);
@@ -287,6 +302,49 @@ export async function exportMp4(input: ExportInput & { strict?: boolean }): Prom
     return new Blob([buffer], { type: "video/mp4" });
   } finally {
     for (const video of videos.values()) { video.removeAttribute("src"); video.load(); }
+  }
+}
+
+type Mediabunny = typeof import("mediabunny");
+
+/** Encode a short silence and read the first packet time. Cached per codec: the delay is the browser's, not the cut's. */
+async function encoderLead(
+  mediabunny: Mediabunny,
+  codec: Parameters<Mediabunny["getFirstEncodableAudioCodec"]>[0][number],
+  quality: Mediabunny["QUALITY_LOW"] | Mediabunny["QUALITY_HIGH"],
+): Promise<number> {
+  const key = `${codec}:${SAMPLE_RATE}:${quality === mediabunny.QUALITY_HIGH ? "high" : "low"}`;
+  const cached = audioLeads.get(key);
+  if (cached) return cached;
+  const pending = (async () => {
+    const ctx = new AudioContext({ sampleRate: SAMPLE_RATE });
+    try {
+      const buffer = ctx.createBuffer(2, Math.ceil(SAMPLE_RATE / 10), SAMPLE_RATE);
+      const target = new mediabunny.BufferTarget();
+      const output = new mediabunny.Output({ format: new mediabunny.Mp4OutputFormat(), target });
+      const sound = new mediabunny.AudioBufferSource({ codec, quality });
+      output.addAudioTrack(sound);
+      await output.start();
+      await sound.add(buffer);
+      await output.finalize();
+      if (!target.buffer) return 0;
+      const input = new mediabunny.Input({ source: new mediabunny.BufferSource(target.buffer), formats: mediabunny.ALL_FORMATS });
+      try {
+        const track = await input.getPrimaryAudioTrack();
+        return audioLead(track ? await track.getFirstTimestamp() : 0, SAMPLE_RATE);
+      } finally {
+        input.dispose();
+      }
+    } finally {
+      await ctx.close();
+    }
+  })();
+  audioLeads.set(key, pending);
+  try {
+    return await pending;
+  } catch (error) {
+    audioLeads.delete(key);
+    throw error;
   }
 }
 
