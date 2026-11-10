@@ -14,6 +14,7 @@ import { storyboardDansCePoste } from '@/lib/storyboard/drapeau';
 import { AGENT_HANDOFF_EVENT, AGENT_HANDOFF_KEY, DEFAULT_SETTINGS, writeHandoff, type BarreMode, type BarreRef } from '@/lib/barre/model';
 import type { FilRef } from '@/lib/barre/thread';
 import { openBand, placeMenu } from '@/lib/mobile-band';
+import { DialogueBar, type DialogueBarProps } from './dialogue-bar';
 import { Close, Plus } from './glyphs';
 import { toggleAssistant } from './assistant-panel';
 import { FamilyIcon } from './studio-nav';
@@ -33,8 +34,13 @@ export function useReferences(): BarreRef[] {
   ], [references, media, t]);
 }
 
-/** One native creation bubble. Local drafts and reference photos belong to the active project. */
-export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null } } = {}) {
+/** One native creation bubble. A dialogue uses the same ask bar, without launching an image. */
+export function CreationBar({ onSend, preview, dialogue }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null }; dialogue?: DialogueBarProps } = {}) {
+  if (dialogue) return <DialogueBar {...dialogue} />;
+  return <StudioCreationBar onSend={onSend} preview={preview} />;
+}
+
+function StudioCreationBar({ onSend, preview }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null } }) {
   const { t } = useI18n(); const { ready, studio, media, storeCreationInput, prefs } = useStudio(); const all = useReferences();
   const [mode, setMode] = useState<'image' | 'video'>('image'), [text, setText] = useState(''), [style, setStyle] = useState(''), [camera, setCamera] = useState<BarreCamera | null>(null);
   const [refs, setRefs] = useState<BarreRef[]>([]), [photos, setPhotos] = useState<Attachment[]>([]), [audio, setAudio] = useState<Attachment | null>(null);

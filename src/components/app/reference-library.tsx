@@ -6,15 +6,17 @@ import { CREATION_REFERENCES_MAX, pickerReferences, REFERENCE_CATEGORIES, REFERE
 import { Check, Close, More, Plus } from './glyphs';
 import { useStudio } from './studio-session';
 
-export function ReferenceLibrary({ onClose, onPick, onUnpick, initialImage, atLimit = false, selected = [] }: {
+export function ReferenceLibrary({ onClose, onPick, onUnpick, initialImage, atLimit = false, selected = [], only = null }: {
   onClose(): void; onPick?(ref: NamedReference): void; onUnpick?(ref: NamedReference): void;
   initialImage?: { src: string; name: string; path?: string };
   atLimit?: boolean; selected?: readonly string[];
+  /** One catalogue. Cast and decor are never offered together. */
+  only?: ReferenceCategory | null;
 }) {
   const { t } = useI18n();
   const { references, media, deleteReference } = useStudio();
   const [editing, setEditing] = useState<NamedReference | 'new' | null>(initialImage ? 'new' : null);
-  const [filter, setFilter] = useState<ReferenceCategory | 'tout'>('tout');
+  const [filter, setFilter] = useState<ReferenceCategory | 'tout'>(only ?? 'tout');
   const [query, setQuery] = useState('');
   const [deleting, setDeleting] = useState<NamedReference | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,7 +33,7 @@ export function ReferenceLibrary({ onClose, onPick, onUnpick, initialImage, atLi
   const pool = onPick ? pickerReferences(references) : references;
   const hidden = references.length - pool.length;
   const needle = query.trim().toLocaleLowerCase();
-  const shown = pool.filter(r => (filter === 'tout' || r.category === filter) && `${r.name} ${r.description}`.toLocaleLowerCase().includes(needle));
+  const shown = pool.filter(r => (only ? r.category === only : filter === 'tout' || r.category === filter) && `${r.name} ${r.description}`.toLocaleLowerCase().includes(needle));
   return <div className="u-overlay"><dialog ref={dialog} className="u-sheet u-native-sheet is-tall u-refs-sheet u-named-refs" aria-labelledby={title} data-refs-sheet="" onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
     <header className="u-refs-head">
       <button type="button" className="u-icon" aria-label={t('verb.close')} disabled={busy} aria-describedby={statusId} onClick={onClose}><Close /></button>
@@ -50,9 +52,10 @@ export function ReferenceLibrary({ onClose, onPick, onUnpick, initialImage, atLi
         <label className="u-field"><span className="sr-only">{t('namedRefs.search')}</span><input type="search" placeholder={t('namedRefs.search')} value={query} onChange={e => setQuery(e.target.value)} data-ref-search="" /></label>
         <button type="button" className="u-secondary u-named-new" data-refs-new="" onClick={() => setEditing('new')}><Plus />{t('namedRefs.new')}</button>
       </div>
-      <div className="u-refs-filters" role="group" aria-label={t('barre.refs.filter')} data-refs-filters="">
+      {!only && <div className="u-refs-filters" role="group" aria-label={t('barre.refs.filter')} data-refs-filters="">
         {(['tout', ...REFERENCE_CATEGORIES] as const).map(c => <button key={c} type="button" data-refs-filter={c} aria-pressed={filter === c} onClick={() => setFilter(c)}>{t(c === 'tout' ? 'barre.refs.tout' : `namedRefs.category.${c}`)}</button>)}
-      </div>
+      </div>}
+      {only && <p className="u-small" data-refs-only={only}>{t(`namedRefs.category.${only}`)}</p>}
       {shown.length === 0 && <p className="u-small" data-refs-empty="">{t(pool.length ? 'namedRefs.noMatch' : 'namedRefs.empty')}</p>}
       <ul className="u-refs-grid u-named-grid" role="list">
         {shown.map(ref => {

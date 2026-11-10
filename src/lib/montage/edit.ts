@@ -54,6 +54,11 @@ export interface Edit {
   name: string;
   video: VideoClip[];
   audio: AudioClip[];
+  /**
+   * StoryWeave: voices and effects share the shot's sound. The picture and the
+   * score duck under them instead of a voice sitting on top.
+   */
+  integrated?: boolean;
 }
 
 export interface SnapPoint {
@@ -292,6 +297,11 @@ export function clipGain(levels: { volume: number; fadeIn: number; fadeOut: numb
   return Math.max(0, gain);
 }
 
+export type SoundRole = "picture" | "voice" | "effect" | "music";
+
+/** How far the picture and the score drop while a voice or an effect is in the shot. */
+export const SHOT_BED = { picture: 0.22, score: 0.4 } as const;
+
 export interface MixSpan {
   source: string;
   at: number;
@@ -302,21 +312,30 @@ export interface MixSpan {
   fadeOut: number;
   /** Playback rate. 1 reads the media as stored. */
   rate?: number;
+  role?: SoundRole;
 }
 
-/** Video files keep their own sound. Stills stay silent. The three tracks sit on top. */
+/** Picture and score duck while a voice or an effect speaks, so they share one bed. */
+export function bedVolume(role: SoundRole, voiceOrEffect: boolean, base = 1): number {
+  const gain = Number.isFinite(base) ? Math.min(1, Math.max(0, base)) : 1;
+  if (!voiceOrEffect || role === "voice" || role === "effect") return gain;
+  return gain * (role === "picture" ? SHOT_BED.picture : SHOT_BED.score);
+}
+
+/** Video files keep their own sound. Stills stay silent. An integrated cut ducks that sound under the line. */
 export function mixSpans(edit: Edit): MixSpan[] {
   const spans: MixSpan[] = [];
   let cursor = 0;
   for (const clip of edit.video) {
     const duration = playSpan(clip);
     if (clip.kind === "video" && clip.source) {
-      spans.push({ source: clip.source, at: cursor, trim: clip.start, duration, volume: 1, fadeIn: 0, fadeOut: 0, rate: clipSpeed(clip) });
+      spans.push({ source: clip.source, at: cursor, trim: clip.start, duration, volume: 1, fadeIn: 0, fadeOut: 0, rate: clipSpeed(clip), role: "picture" });
     }
     cursor += duration;
   }
   for (const clip of edit.audio) {
     if (!clip.source) continue;
+    const role: SoundRole = clip.track === "voix" ? "voice" : clip.track === "effets" ? "effect" : "music";
     spans.push({
       source: clip.source,
       at: clip.at,
@@ -325,9 +344,51 @@ export function mixSpans(edit: Edit): MixSpan[] {
       volume: clip.volume,
       fadeIn: clip.fadeIn,
       fadeOut: clip.fadeOut,
+      role,
     });
   }
-  return spans;
+  return edit.integrated ? integrateShotBed(spans) : spans;
+}
+
+/** Split picture and score where a voice or an effect overlaps, and duck those pieces. */
+export function integrateShotBed(spans: readonly MixSpan[]): MixSpan[] {
+  const covers = spans.filter(span => span.role === "voice" || span.role === "effect");
+  if (!covers.length) return [...spans];
+  const out: MixSpan[] = [];
+  for (const span of spans) {
+    if (span.role !== "picture" && span.role !== "music") { out.push(span); continue; }
+    out.push(...splitUnder(span, covers));
+  }
+  return out;
+}
+
+function splitUnder(span: MixSpan, covers: readonly MixSpan[]): MixSpan[] {
+  const start = span.at;
+  const end = span.at + span.duration;
+  const marks = new Set<number>([start, end]);
+  for (const cover of covers) {
+    if (cover.at > start && cover.at < end) marks.add(cover.at);
+    const coverEnd = cover.at + cover.duration;
+    if (coverEnd > start && coverEnd < end) marks.add(coverEnd);
+  }
+  const cuts = [...marks].sort((a, b) => a - b);
+  const pieces: MixSpan[] = [];
+  const rate = span.rate && span.rate > 0 ? span.rate : 1;
+  for (let index = 0; index < cuts.length - 1; index += 1) {
+    const at = cuts[index]!;
+    const next = cuts[index + 1]!;
+    if (next - at < 0.001) continue;
+    const mid = (at + next) / 2;
+    const under = covers.some(cover => mid >= cover.at - 1e-6 && mid < cover.at + cover.duration - 1e-6);
+    pieces.push({
+      ...span,
+      at,
+      trim: span.trim + (at - start) * rate,
+      duration: next - at,
+      volume: bedVolume(span.role ?? "music", under, span.volume),
+    });
+  }
+  return pieces.length ? pieces : [span];
 }
 
 /**

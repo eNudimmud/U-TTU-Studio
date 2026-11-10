@@ -677,6 +677,7 @@
       "video": "Video",
       "voice": "Voice",
       "music": "Music",
+      "sound": "Voice and sound",
       "text": "Text"
     },
     "toolLead": "This is a job for a studio tool. Nothing runs until you confirm.",
@@ -707,6 +708,20 @@
     "viewerEmpty": "No picture for this shot yet.",
     "uncast": "no picture yet",
     "toolCount": "{n} tools",
-    "toolBusy": "Another tool is running. Wait for it, or stop waiting."
+    "toolBusy": "Another tool is running. Wait for it, or stop waiting.",
+    "storyboard": "Storyboard",
+    "more": "More",
+    "placesAndProps": "Places and props",
+    "emptySound": "No sound yet",
+    "decor": "Decor",
+    "refImage": "Image",
+    "refImageLine": "From this device",
+    "refVideo": "Video",
+    "refVideoLine": "From this device",
+    "refSound": "Sound",
+    "refSoundLine": "From this device",
+    "refCastLine": "From the studio gallery",
+    "refDecorLine": "From the studio gallery",
+    "mentionSeparate": "Cast and decor stay separate. @ names one of them."
   }
 }
