@@ -2081,7 +2081,7 @@
       "recent": "Recientes",
       "nom": "Nombre"
     },
-    "settings": "Ajustes de la biblioteca",
+    "settings": "Carpeta de Obsidian",
     "search": "Buscar una creación",
     "emptyCta": "Crear algo"
   },
@@ -2683,7 +2683,7 @@
     "cinema": "Cine",
     "anime": "Anime",
     "promptotheque": "Promptoteca",
-    "promptLead": "Mira y copia. Nada se envía a renderizar.",
+    "promptLead": "Consulta y copia. Nada se envía a renderizar.",
     "promptMotion": "Movimiento",
     "promptSearch": "Buscar un estilo, un artista, un material",
     "promptSearchPh": "un material, un ambiente, una referencia",
@@ -2974,7 +2974,7 @@
     "depuisPhrase": "Imagen · desde tu frase",
     "etapePriseSous": "Vídeo {s} s · {qui}",
     "total": "Total",
-    "soldeApres": "Saldo después: ≈ {n} créditos. El plano se guardará en Mis creaciones y se añadirá al montaje.",
+    "soldeApres": "Saldo después: ≈ {n} créditos estimados. El plano se guardará en Mis creaciones y se añadirá al montaje.",
     "soldeInconnu": "El plano se guardará en Mis creaciones y se añadirá al montaje.",
     "lancer": "Lanzar",
     "modifier": "Modificar",
@@ -3162,7 +3162,7 @@
     "autrePrise": "Otra toma",
     "modifierRefaire": "Cambiar y volver a rodar",
     "finiAutre": "Toma {n} de este plano. Está en Mis creaciones y en «Mis planos» del montaje; el montaje conserva la primera.",
-    "soldeApresAutre": "Saldo después: ≈ {n} créditos. La toma se guardará en Mis creaciones y en «Mis planos»; el montaje conserva la primera.",
+    "soldeApresAutre": "Saldo después: ≈ {n} créditos estimados. La toma se guardará en Mis creaciones y en «Mis planos»; el montaje conserva la primera.",
     "soldeInconnuAutre": "La toma se guardará en Mis creaciones y en «Mis planos»; el montaje conserva la primera.",
     "exemples": {
       "titre": "O empieza con un ejemplo",

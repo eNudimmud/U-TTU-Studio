@@ -2071,7 +2071,7 @@
     "types": "Creation types",
     "density": "Density",
     "dense": "Compact",
-    "large": "Roomy",
+    "large": "Large",
     "use": "Use",
     "convert": "Convert",
     "retouch": "Retouch",
@@ -2081,7 +2081,7 @@
       "recent": "Recent",
       "nom": "Name"
     },
-    "settings": "Library settings",
+    "settings": "Obsidian vault",
     "search": "Search a creation",
     "emptyCta": "Create something"
   },
@@ -2974,7 +2974,7 @@
     "depuisPhrase": "Image · from your sentence",
     "etapePriseSous": "Video {s} s · {qui}",
     "total": "Total",
-    "soldeApres": "Balance after: ≈ {n} credits. The shot will be saved in My creations and added to the edit.",
+    "soldeApres": "Balance after: ≈ {n} credits estimated. The shot will be saved in My creations and added to the edit.",
     "soldeInconnu": "The shot will be saved in My creations and added to the edit.",
     "lancer": "Start",
     "modifier": "Change",
@@ -3162,7 +3162,7 @@
     "autrePrise": "Another take",
     "modifierRefaire": "Change and reshoot",
     "finiAutre": "Take {n} of this shot. It is in My creations and in “My shots” in the edit; the cut keeps the first one.",
-    "soldeApresAutre": "Balance after: ≈ {n} credits. The take will be saved in My creations and in “My shots”; the cut keeps the first one.",
+    "soldeApresAutre": "Balance after: ≈ {n} credits estimated. The take will be saved in My creations and in “My shots”; the cut keeps the first one.",
     "soldeInconnuAutre": "The take will be saved in My creations and in “My shots”; the cut keeps the first one.",
     "exemples": {
       "titre": "Or start from an example",

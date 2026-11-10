@@ -2081,7 +2081,7 @@
       "recent": "Récents",
       "nom": "Nom"
     },
-    "settings": "Réglages de la bibliothèque",
+    "settings": "Dossier Obsidian",
     "search": "Chercher une création",
     "emptyCta": "Créer quelque chose"
   },
@@ -2974,7 +2974,7 @@
     "depuisPhrase": "Image · depuis ta phrase",
     "etapePriseSous": "Vidéo {s} s · {qui}",
     "total": "Total",
-    "soldeApres": "Solde après : ≈ {n} crédits. Le plan sera rangé dans Mes créations et ajouté au montage.",
+    "soldeApres": "Solde après : ≈ {n} crédits estimés. Le plan sera rangé dans Mes créations et ajouté au montage.",
     "soldeInconnu": "Le plan sera rangé dans Mes créations et ajouté au montage.",
     "lancer": "Lancer",
     "modifier": "Modifier",
@@ -3162,7 +3162,7 @@
     "autrePrise": "Autre prise",
     "modifierRefaire": "Modifier et refaire",
     "finiAutre": "Prise {n} de ce plan. Elle est dans Mes créations et dans « Mes plans » au MONTAGE ; le montage garde la première.",
-    "soldeApresAutre": "Solde après : ≈ {n} crédits. La prise sera rangée dans Mes créations et dans « Mes plans » ; le montage garde la première.",
+    "soldeApresAutre": "Solde après : ≈ {n} crédits estimés. La prise sera rangée dans Mes créations et dans « Mes plans » ; le montage garde la première.",
     "soldeInconnuAutre": "La prise sera rangée dans Mes créations et dans « Mes plans » ; le montage garde la première.",
     "exemples": {
       "titre": "Ou pars d’un exemple",
