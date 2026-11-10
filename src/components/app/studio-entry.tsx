@@ -207,16 +207,19 @@ function observeLoop(video: HTMLVideoElement): () => void {
   return () => { loopObserver?.unobserve(video); video.pause(); };
 }
 
-/** True unless the visitor asked for reduced motion (then the still poster stays). */
+/** One listener for every card. Reduced motion keeps the still poster. */
+const motionListeners = new Set<() => void>();
+let motionQuery: MediaQueryList | null = null;
+function subscribeMotion(onChange: () => void) {
+  motionListeners.add(onChange);
+  if (!motionQuery) {
+    motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    motionQuery.addEventListener("change", () => { for (const listener of motionListeners) listener(); });
+  }
+  return () => { motionListeners.delete(onChange); };
+}
 function useMotionOk(): boolean {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setOk(!mq.matches);
-    sync(); mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return ok;
+  return useSyncExternalStore(subscribeMotion, () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
 }
 
 function CardLoop({ webm, mp4, poster }: { webm: string; mp4: string; poster: string }) {

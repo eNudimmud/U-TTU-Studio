@@ -3,7 +3,7 @@
 // a next run can still differ. The reserve (high) is what the balance must cover before anything leaves.
 
 import { gesteParId, type Geste } from "../workflows/registre.ts";
-import { FINAL_SHORTER, SUITE_SECONDS, type SuiteGeste } from "./graphs.ts";
+import { FINAL_SHORTER, SUITE_SECONDS, type SuiteGeste } from "./meta.ts";
 
 export interface SuiteQuote {
   credits: number;

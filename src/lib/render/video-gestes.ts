@@ -7,8 +7,9 @@ import type { ApiGraph } from "./take-graph.ts";
 import { cadreParts, VIDEO_CADRE_TAILLE, videoCadre, type Cadre } from "../outils/cadre.ts";
 import { VIDEO_BRIDGE_BASE, VIDEO_CAMERA_BASE, VIDEO_OUTPAINT_BASE, VIDEO_REMOVE_BASE } from "./video-gestes-base.ts";
 
-export const VIDEO_GESTES = ["prise-previs", "prise-raccord", "prise-camera", "prise-elargir", "prise-effacer"] as const;
-export type VideoGesteId = (typeof VIDEO_GESTES)[number];
+export type { VideoGesteId } from "./video-geste-meta.ts";
+export { VIDEO_GESTES, VIDEO_GESTE_TEXT, isVideoGeste } from "./video-geste-meta.ts";
+import { VIDEO_GESTE_TEXT, type VideoGesteId } from "./video-geste-meta.ts";
 
 export const VIDEO_GESTE_PREFIX: Record<VideoGesteId, string> = {
   "prise-previs": "uttu/previs",
@@ -16,15 +17,6 @@ export const VIDEO_GESTE_PREFIX: Record<VideoGesteId, string> = {
   "prise-camera": "uttu/camera",
   "prise-elargir": "uttu/elargir",
   "prise-effacer": "uttu/effacer",
-};
-
-/** Whether the gesture needs the visitor's text. Élargir works without one. */
-export const VIDEO_GESTE_TEXT: Record<VideoGesteId, boolean> = {
-  "prise-previs": true,
-  "prise-raccord": true,
-  "prise-camera": true,
-  "prise-elargir": false,
-  "prise-effacer": true,
 };
 
 export interface VideoGesteInput {
@@ -44,10 +36,6 @@ export const ELARGIR_CONSIGNE = "Continue the scene seamlessly beyond the origin
 
 /** Seconds of previs the controlled shot follows. The template trims the clip to this. */
 export const PREVIS_SECONDS = 5;
-
-export function isVideoGeste(id: string): id is VideoGesteId {
-  return (VIDEO_GESTES as readonly string[]).includes(id);
-}
 
 function need(files: Readonly<Record<string, string>>, slot: string): string {
   const name = files[slot];

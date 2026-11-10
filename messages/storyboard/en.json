@@ -1,11 +1,8 @@
 {
   "storyboard": {
     "name": "Storyboard",
-    "open": "Storyboard",
-    "openLead": "Write a short film shot by shot with Uttu",
     "studio": "Studio ↗",
     "uttuName": "Uttu",
-    "boardTab": "Board",
     "back": "All storyboards",
     "balance": "≈ {n} credits",
     "list": {
@@ -19,7 +16,6 @@
       "meta": "{scenes, plural, one {# sequence} other {# sequences}} · {shots, plural, one {# shot} other {# shots}} · {seconds} s · {format}",
       "progress": "{x} of {y} shots filmed",
       "toFinish": "≈ {n} credits estimated to finish",
-      "inEdit": "In the edit",
       "archive": "Archive",
       "restore": "Restore",
       "open": "Open {title}"
@@ -58,20 +54,15 @@
     },
     "board": {
       "seconds": "{n} s",
-      "music": "Music: {text}",
       "filmed": "{x} / {y} filmed",
-      "script": "Script",
       "export": "Export",
       "exportMd": "Markdown · already in your vault",
       "print": "Print / PDF",
       "scene": "Sequence {n}",
-      "sceneMeta": "{shots, plural, one {# shot} other {# shots}} · {seconds} s",
-      "sceneTitle": "Sequence title",
       "titleLabel": "Storyboard title",
       "shot": "Shot {n}",
       "open": "Open shot {n}",
       "kept": "★ kept",
-      "play": "Play the kept take",
       "etat": {
         "a-tourner": "To film",
         "en-cours": "Rendering…",
@@ -102,8 +93,6 @@
       "close": "Close",
       "what": "What happens?",
       "references": "References",
-      "who": "Who",
-      "whereRef": "Where",
       "objectStyle": "Object / style",
       "fromCast": "from your cast",
       "fromPlaces": "from your places",
@@ -112,7 +101,6 @@
       "addRef": "Add",
       "addWho": "Add a character",
       "addWhere": "Choose the place",
-      "refName": "Name",
       "removeRef": "Remove {nom}",
       "dialogue": "Dialogue",
       "suggested": "suggested by Uttu",
@@ -127,8 +115,6 @@
       "lineLabel": "The words said",
       "linePlaceholder": "A short line, said in a few seconds",
       "writeOwn": "✎ Write my own",
-      "pick": "Use this line",
-      "suggestOther": "Suggest other lines",
       "framing": "Framing",
       "cadrage": {
         "large": "Wide shot",
@@ -187,9 +173,7 @@
         "line": "Shot {n} now says: “{text}”",
         "setting": "Shot {n} updated, nothing rendered: camera {camera}, framing {cadrage}. Added to the action: “{text}”."
       },
-      "notUnderstood": "I did not catch that. Try “add a shot”, “remove shot 3”, “move shot 2 later”, “portrait”, “shorten to 15 s” or “shot 2 says: …”. Everything else changes by hand in the shot.",
-      "toggle": "Uttu",
-      "toggleBoard": "Board"
+      "notUnderstood": "I did not catch that. Try “add a shot”, “remove shot 3”, “move shot 2 later”, “portrait”, “shorten to 15 s” or “shot 2 says: …”. Everything else changes by hand in the shot."
     },
     "writer": {
       "writing": "Uttu is writing… Nothing is filmed yet.",
@@ -204,7 +188,6 @@
       "qWhoOk": "Use this name",
       "qFormat": "I set it to landscape. Would you rather have portrait, for social?",
       "qFormatPortrait": "I set it to portrait. Would you rather have landscape?",
-      "open": "Open the board",
       "rewrite": "Rewrite",
       "note": "Writing renders nothing. Nothing is sent before “Start”.",
       "failed": "The storyboard could not be saved in your project. Nothing was lost: try again."
@@ -336,8 +319,6 @@
       "shotLabel": "SHOT {n}",
       "keyframeHere": "Approved keyframe will appear here",
       "keptStill": "Kept take of shot {n}",
-      "prepareKeyframe": "Prepare keyframe",
-      "keyframePending": "Keyframe preparation is not connected yet. Film uses the current path, with one confirmation and its estimate.",
       "estimateUnavailable": "Estimate unavailable",
       "edit": "Edit shot",
       "context": "Context",
@@ -372,8 +353,7 @@
       "scope": "Working on Shot {n}",
       "scopeBoard": "Working on the whole storyboard",
       "describe": "Describe the change",
-      "askHint": "Enter sends, Shift+Enter adds a line. A request that names no shot applies to the selected shot.",
-      "shotWord": "shot"
+      "askHint": "Enter sends, Shift+Enter adds a line. A request that names no shot applies to the selected shot."
     },
     "cinema": {
       "errors": {
@@ -496,7 +476,6 @@
         "approve": "Approve & film",
         "noQuote": "Quote unavailable",
         "closeup": "Make shot {n} a close-up",
-        "rain": "Remove the rain",
         "closing": "Add a closing shot",
         "undo": "Undo",
         "undone": "Undone. The board is back as it was.",
@@ -506,13 +485,10 @@
         "dismiss": "Not this",
         "proposalCast": "New character?",
         "proposalPlace": "New place?",
-        "doneClose": "Done: shot {n}, “{title}”, is now a close-up. Same place, same characters, same length. Nothing else changed.",
         "doneAll": "Done: I applied “{text}” to every shot. Story, characters, place and dialogue stay the same.",
         "doneNote": "Done: I noted “{text}” on {where}. Nothing was removed or moved.",
         "doneOne": "Done: I applied “{text}” to shot {n}. Story, characters, place and dialogue stay the same.",
-        "whereAll": "every shot",
-        "whereOne": "shot {n}",
-        "added": "Added shot {n} at the end. Nothing else was filmed."
+        "whereAll": "every shot"
       },
       "anim": {
         "close": "Close",
@@ -534,8 +510,7 @@
         "line": "{seconds} s · ≈ {n}"
       },
       "list": {
-        "empty": "No storyboard yet.",
-        "open": "Open {title}"
+        "empty": "No storyboard yet."
       }
     }
   },

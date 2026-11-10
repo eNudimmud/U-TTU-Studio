@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { useLocaleSwitch } from "@/components/i18n/provider";
+import { assetPath } from "@/lib/site";
 import cards from "@/lib/guide/tools.json";
+import { TOOL_DE, TOOL_ES, type ToolBlurb } from "@/lib/guide/tools-locale";
 import { GuideBar } from "./guide-bar";
 import "./guide.css";
 
@@ -15,9 +17,27 @@ const FAM_LABEL: Record<string, Record<string, string>> = {
   es: { all: "Todo", cast: "Reparto", decor: "Decorado", prise: "Toma", finish: "Finalizar", sound: "Sonido", agent: "Uttu" },
 };
 
+const PAGE: Record<string, { kicker: string; title: string; em: string; lede: string; search: string; ph: string; soon: string }> = {
+  en: { kicker: "Guide", title: "Know your", em: "tools", lede: "Short notes on every engine: what it does best, where it slips, one tip, and what it costs. Prices read “≈ X credits estimated”.", search: "Search", ph: "faces, rain, talking, music…", soon: "Studio example coming" },
+  fr: { kicker: "Guide", title: "Connais tes", em: "outils", lede: "Des notes courtes sur chaque moteur : ce qu’il fait de mieux, où il dérape, un conseil, et ce que ça coûte. Les prix se lisent « ≈ X crédits estimés ».", search: "Chercher", ph: "visages, pluie, parole, musique…", soon: "Exemple du studio à venir" },
+  de: { kicker: "Guide", title: "Kenn deine", em: "Werkzeuge", lede: "Kurze Notizen zu jedem Modell: wofür es taugt, wo es abrutscht, ein Tipp, und was es kostet. Preise stehen als „≈ X Credits geschätzt“.", search: "Suchen", ph: "Gesichter, Regen, Sprache, Musik…", soon: "Studio-Beispiel folgt" },
+  es: { kicker: "Guía", title: "Conoce tus", em: "herramientas", lede: "Notas breves de cada motor: en qué destaca, dónde falla, un consejo y cuánto cuesta. Los precios se leen « ≈ X créditos estimados ».", search: "Buscar", ph: "rostros, lluvia, habla, música…", soon: "Ejemplo del estudio en camino" },
+};
+
+function blurb(card: Card, locale: string): ToolBlurb {
+  const local = locale === "fr" ? card.fr : locale === "de" ? TOOL_DE[card.id] : locale === "es" ? TOOL_ES[card.id] : undefined;
+  return {
+    name: local?.name || card.en.name,
+    one: local?.one || card.en.one,
+    tip: local?.tip || card.en.tip,
+    cost: local?.cost || card.en.cost,
+  };
+}
+
 export function GuideTools() {
   const { locale } = useLocaleSwitch();
   const labels = FAM_LABEL[locale] ?? FAM_LABEL.en;
+  const page = PAGE[locale] ?? PAGE.en;
   const [q, setQ] = useState("");
   const [fam, setFam] = useState<(typeof FAMS)[number]>("all");
   const shown = useMemo(() => {
@@ -25,7 +45,7 @@ export function GuideTools() {
     return (cards as Card[]).filter(card => {
       if (fam !== "all" && card.fam !== fam) return false;
       if (!needle) return true;
-      const text = locale === "fr" ? card.fr : card.en;
+      const text = blurb(card, locale);
       return `${text.name} ${text.one} ${card.fam}`.toLowerCase().includes(needle);
     });
   }, [q, fam, locale]);
@@ -33,13 +53,13 @@ export function GuideTools() {
     <GuideBar page="tools" />
     <div className="g-wrap">
       <div className="g-hero">
-        <div className="eyebrow">Guide</div>
-        <h1>Know your <em>tools</em>.</h1>
-        <p className="g-lede">Short notes on every engine: what it does best, where it slips, one tip, and what it costs. Prices read “≈ X credits estimated”.</p>
+        <div className="eyebrow">{page.kicker}</div>
+        <h1>{page.title} <em>{page.em}</em>.</h1>
+        <p className="g-lede">{page.lede}</p>
       </div>
       <label className="g-search">
-        <span className="sr-only">Search</span>
-        <input value={q} onChange={event => setQ(event.target.value)} placeholder="faces, rain, talking, music…" />
+        <span className="sr-only">{page.search}</span>
+        <input value={q} onChange={event => setQ(event.target.value)} placeholder={page.ph} />
         <span className="g-count" aria-live="polite">{shown.length} / {cards.length}</span>
       </label>
       <div className="g-fams" role="toolbar">
@@ -47,10 +67,10 @@ export function GuideTools() {
       </div>
       <div className="g-tools">
         {shown.map(card => {
-          const text = locale === "fr" ? card.fr : card.en;
+          const text = blurb(card, locale);
           return <article className="g-card" key={card.id} id={card.id}>
             <div className="thumb">
-              {card.img ? <img src={card.img} alt="" /> : <span className="g-ph">Studio example coming</span>}
+              {card.img ? <img src={assetPath(card.img)} alt="" /> : <span className="g-ph">{page.soon}</span>}
             </div>
             <div className="body">
               <h3>{text.name}</h3>

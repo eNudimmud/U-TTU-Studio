@@ -1,11 +1,8 @@
 {
   "storyboard": {
     "name": "Storyboard",
-    "open": "Storyboard",
-    "openLead": "Écris un court film plan par plan avec Uttu",
     "studio": "Studio ↗",
     "uttuName": "Uttu",
-    "boardTab": "Storyboard",
     "back": "Tous les storyboards",
     "balance": "≈ {n} crédits",
     "list": {
@@ -19,7 +16,6 @@
       "meta": "{scenes, plural, one {# séquence} other {# séquences}} · {shots, plural, one {# plan} other {# plans}} · {seconds} s · {format}",
       "progress": "{x} plans tournés sur {y}",
       "toFinish": "≈ {n} crédits estimés pour finir",
-      "inEdit": "Au montage",
       "archive": "Archiver",
       "restore": "Ressortir",
       "open": "Ouvrir {title}"
@@ -58,20 +54,15 @@
     },
     "board": {
       "seconds": "{n} s",
-      "music": "Musique : {text}",
       "filmed": "{x} / {y} tournés",
-      "script": "Scénario",
       "export": "Exporter",
       "exportMd": "Markdown · déjà dans ton coffre",
       "print": "Imprimer / PDF",
       "scene": "Séquence {n}",
-      "sceneMeta": "{shots, plural, one {# plan} other {# plans}} · {seconds} s",
-      "sceneTitle": "Titre de la séquence",
       "titleLabel": "Titre du storyboard",
       "shot": "Plan {n}",
       "open": "Ouvrir le plan {n}",
       "kept": "★ gardée",
-      "play": "Lire la prise gardée",
       "etat": {
         "a-tourner": "À tourner",
         "en-cours": "Rendu en cours…",
@@ -102,8 +93,6 @@
       "close": "Fermer",
       "what": "Que se passe-t-il ?",
       "references": "Références",
-      "who": "Qui",
-      "whereRef": "Où",
       "objectStyle": "Objet / style",
       "fromCast": "de ta distribution",
       "fromPlaces": "de tes lieux",
@@ -112,7 +101,6 @@
       "addRef": "Ajouter",
       "addWho": "Ajouter un personnage",
       "addWhere": "Choisir le lieu",
-      "refName": "Nom",
       "removeRef": "Retirer {nom}",
       "dialogue": "Réplique",
       "suggested": "proposée par Uttu",
@@ -127,8 +115,6 @@
       "lineLabel": "Les mots dits",
       "linePlaceholder": "Une phrase courte, dite en quelques secondes",
       "writeOwn": "✎ J’écris la mienne",
-      "pick": "Prendre cette réplique",
-      "suggestOther": "Proposer d’autres répliques",
       "framing": "Cadrage",
       "cadrage": {
         "large": "Plan d'ensemble",
@@ -187,9 +173,7 @@
         "line": "Le plan {n} dit maintenant : « {text} »",
         "setting": "Plan {n} modifié, rien n’est rendu : caméra {camera}, cadrage {cadrage}. Ajouté à l’action : « {text} »."
       },
-      "notUnderstood": "Je n’ai pas compris. Essaie « ajoute un plan », « retire le plan 3 », « recule le plan 2 », « portrait », « raccourcis à 15 s » ou « le plan 2 dit : … ». Le reste se change à la main dans le plan.",
-      "toggle": "Uttu",
-      "toggleBoard": "Storyboard"
+      "notUnderstood": "Je n’ai pas compris. Essaie « ajoute un plan », « retire le plan 3 », « recule le plan 2 », « portrait », « raccourcis à 15 s » ou « le plan 2 dit : … ». Le reste se change à la main dans le plan."
     },
     "writer": {
       "writing": "Uttu écrit… Rien n’est encore tourné.",
@@ -204,7 +188,6 @@
       "qWhoOk": "Prendre ce nom",
       "qFormat": "J’ai mis paysage. Tu le veux plutôt en portrait, pour les réseaux ?",
       "qFormatPortrait": "J’ai mis portrait. Tu le veux plutôt en paysage ?",
-      "open": "Ouvrir le storyboard",
       "rewrite": "Réécrire",
       "note": "Écrire ne lance aucun rendu. Rien n’est envoyé avant « Lancer ».",
       "failed": "Le storyboard n’a pas pu être rangé dans ton projet. Rien n’est perdu : réessaie."
@@ -336,8 +319,6 @@
       "shotLabel": "PLAN {n}",
       "keyframeHere": "L’image clé validée apparaîtra ici",
       "keptStill": "Prise gardée du plan {n}",
-      "prepareKeyframe": "Préparer l’image clé",
-      "keyframePending": "La préparation de l’image clé n’est pas encore raccordée. « Tourner » suit le chemin actuel, avec une confirmation et son devis.",
       "estimateUnavailable": "Estimation indisponible",
       "edit": "Modifier le plan",
       "context": "Contexte",
@@ -372,8 +353,7 @@
       "scope": "Travail sur le plan {n}",
       "scopeBoard": "Travail sur tout le storyboard",
       "describe": "Décris le changement",
-      "askHint": "Entrée envoie, Maj+Entrée ajoute une ligne. Une demande qui ne nomme aucun plan s’applique au plan choisi.",
-      "shotWord": "plan"
+      "askHint": "Entrée envoie, Maj+Entrée ajoute une ligne. Une demande qui ne nomme aucun plan s’applique au plan choisi."
     },
     "cinema": {
       "errors": {
@@ -496,7 +476,6 @@
         "approve": "Approuver et filmer",
         "noQuote": "Devis indisponible",
         "closeup": "Plan {n} en gros plan",
-        "rain": "Enlève la pluie",
         "closing": "Ajoute un plan de fin",
         "undo": "Annuler",
         "undone": "Annulé. Le board est revenu comme avant.",
@@ -506,13 +485,10 @@
         "dismiss": "Pas ça",
         "proposalCast": "Nouveau personnage ?",
         "proposalPlace": "Nouveau lieu ?",
-        "doneClose": "Fait : le plan {n}, « {title} », est maintenant un gros plan. Même lieu, mêmes personnages, même durée. Rien d'autre n'a changé.",
         "doneAll": "Fait : j'ai appliqué « {text} » à chaque plan. L'histoire, les personnages, le lieu et les répliques restent les mêmes.",
         "doneNote": "Fait : j'ai noté « {text} » sur {where}. Rien n'a été retiré ni déplacé.",
         "doneOne": "Fait : j'ai appliqué « {text} » au plan {n}. L'histoire, les personnages, le lieu et les répliques restent les mêmes.",
-        "whereAll": "chaque plan",
-        "whereOne": "le plan {n}",
-        "added": "Plan {n} ajouté à la fin. Rien n'a été filmé."
+        "whereAll": "chaque plan"
       },
       "anim": {
         "close": "Fermer",
@@ -534,8 +510,7 @@
         "line": "{seconds} s · ≈ {n}"
       },
       "list": {
-        "empty": "Pas encore de storyboard.",
-        "open": "Ouvrir {title}"
+        "empty": "Pas encore de storyboard."
       }
     }
   },

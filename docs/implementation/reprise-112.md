@@ -6,9 +6,11 @@ Branche neuve depuis `main` (`7ea692b`). L’ancienne branche `concours/composer
 
 | Sujet de #112 | Où c’est maintenant | Ce que ça fait |
 |---|---|---|
-| Image clé | `src/lib/creation/keyframe.ts` | Graphe Klein (poids ouverts) : personnage puis décor, 4 images au plus, devis hypothèse 4–6. Aucun envoi. |
+| Image clé | `src/lib/reprise-112/keyframe.ts` | Graphe Klein (poids ouverts) : personnage puis décor, 4 images au plus, devis hypothèse 4–6. Aucun envoi. Pas monté dans l’interface. |
 | Couverture | `src/lib/repere/couverture.ts`, crédit dans `reperage-3d.tsx` | Panoramax toujours ; Mapillary seulement si un jeton public est configuré. Le jeton n’est pas affiché. Aucune tuile n’est téléchargée. |
-| Secours Mapillary | `tilesAround`, `nearestImageIds` dans `mapillary.ts` | Choisit des identifiants déjà lus. Le champ panorama et la séquence actuels restent. |
+| Secours Mapillary | `tilesAround`, `nearestImageIds` dans `src/lib/reprise-112/mapillary-coverage.ts` | Choisit des identifiants déjà lus. Le client photo vivant reste `src/lib/repere/mapillary.ts`. |
+
+Le code dormant est isolé dans [`src/lib/reprise-112/`](../../src/lib/reprise-112/README.md). Ne pas le supprimer lors d’un passage de code mort.
 | Intention caméra | `src/lib/prise/camera-travel.ts`, ligne `[caméra]` de `prompt.ts` | La distance écrite (FR/EN/DE/ES) est ajoutée à la ligne déjà produite par `camera-words.ts`. Au-delà de 20 m, le chiffre est ramené à 20. |
 
 ## Tests gratuits

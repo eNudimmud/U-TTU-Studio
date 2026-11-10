@@ -8,7 +8,7 @@ import { useEffect, useId, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
 import { outilParId, outilsPublics } from "@/lib/outils/catalogue";
-import { outilQuote } from "@/lib/outils/graphs";
+import { outilQuote } from "@/lib/outils/quote";
 import { assetPath } from "@/lib/site";
 import { videoSeconds } from "@/lib/suite/media";
 import { useStudio } from "./studio-session";

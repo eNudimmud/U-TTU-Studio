@@ -1,9 +1,16 @@
 name: Vérifier le build Next
 
-# GitHub Pages n’est plus la cible. Le proxy Clerk (src/proxy.ts) ne peut pas
-# être exporté en site statique. La publication
-# https://enudimmud.github.io/U-TTU-Studio/ s’arrête à la dernière livraison
-# (catalogue processus). Auth et suite : Vercel. Voir docs/AUTH.md.
+# GitHub Pages is not the target. The Comfy proxy (src/proxy.ts) cannot be a
+# static export. Auth and the rest of the app ship on Vercel.
+#
+# Wall clock used to be one job: apt on ubuntu-latest (Ubuntu 26.04) installed
+# Chrome, Firefox and WebKit system libraries (~19 min), then the browser suite
+# ran (~16 min). This file splits that work:
+# - unit tests and the typecheck need no browser
+# - desktop and mobile use the Chrome channel only
+# - Firefox and WebKit run the reliability spec in parallel
+# Runners stay on ubuntu-24.04, where those libraries install quickly.
+# A final `verify` job keeps the historical check name.
 
 on:
   push:
@@ -19,11 +26,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  unit:
+    name: Unit and typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      PLAYWRIGHT_CHANNEL: "chrome"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -34,38 +42,122 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Navigateur Playwright
-        run: npx playwright install --with-deps chrome firefox webkit
       - name: Test
         run: npm test
       - name: Typecheck
         run: npm run typecheck
-      - name: Build serveur, sans clés Clerk
-        run: npm run build
-      - name: Parcours Agent et médiathèque hybride
-        run: npx playwright test e2e/studio-agent-production.spec.ts e2e/media-hybrid.spec.ts --output=test-results/agent
-      - name: Parcours CAST, DÉCOR, PRISE, MONTAGE et non-régression
-        run: >-
-          npx playwright test --grep-invert 'agent: project|hybrid library:' --output=test-results/regression
 
-      - name: Diagnostic des parcours en échec
+  e2e:
+    name: Browser (Chrome ${{ matrix.shard }}/2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PLAYWRIGHT_CHANNEL: chrome
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Cache Playwright Chrome
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chrome-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chrome
+        run: npx playwright install --with-deps chrome
+      - name: Build, without Clerk keys
+        run: npm run build
+      - name: Desktop and mobile
+        run: npx playwright test --project=desktop --project=mobile --shard=${{ matrix.shard }}/2 --output=test-results/chrome
+      - name: Failure context
         if: failure()
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          for path in sorted(Path('test-results').rglob('error-context.md')):
-              print(f'::group::{path}')
+          for path in sorted(Path("test-results").rglob("error-context.md")):
+              print(f"::group::{path}")
               print(path.read_text()[:18000])
-              print('::endgroup::')
+              print("::endgroup::")
           PY
-
-      - name: Preuves navigateur et exports
+      - name: Browser traces
         if: always()
-        # Test/build gates above remain strict. A full GitHub artifact quota must
-        # not turn a successful verification into a failed application check.
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results
+          name: playwright-chrome-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
+
+  browsers:
+    name: Firefox and WebKit reliability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Cache Playwright Firefox and WebKit
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ff-wk-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Firefox and WebKit
+        run: npx playwright install --with-deps firefox webkit
+      - name: Build, without Clerk keys
+        run: npm run build
+      - name: Reliability spec
+        run: >-
+          npx playwright test e2e/reliability-ux.spec.ts
+          --project=firefox-desktop --project=firefox-mobile
+          --project=webkit-desktop --project=webkit-mobile
+          --output=test-results/reliability
+      - name: Failure context
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in sorted(Path("test-results").rglob("error-context.md")):
+              print(f"::group::{path}")
+              print(path.read_text()[:18000])
+              print("::endgroup::")
+          PY
+      - name: Browser traces
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-reliability
+          path: test-results/
+          retention-days: 7
+
+  verify:
+    name: verify
+    needs: [unit, e2e, browsers]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every check
+        run: |
+          echo "unit=${{ needs.unit.result }} e2e=${{ needs.e2e.result }} browsers=${{ needs.browsers.result }}"
+          test "${{ needs.unit.result }}" = "success"
+          test "${{ needs.e2e.result }}" = "success"
+          test "${{ needs.browsers.result }}" = "success"

@@ -457,7 +457,7 @@ The tool is Grok Imagine edit, as for the 88. No Comfy. I have not checked the I
 - **Public page, `src/components/glossary/glossary-page.tsx` (route `/glossary`).** This is the live entry: the top-bar link `PromptLibraryLink` in `src/components/app/shell-row.tsx` opens `/glossary?u=<cinema|anime>&from=…`.
   - Grouping is first by **universe**: a two-button `g-universe` toggle (Cinema, Anime) that also sets the skin via `data-universe`. Then comes a **Family** `<select>` scoped to that universe's `STYLE_RECIPES`, with the `"Toutes"` sentinel.
   - Then a card grid (`g-card`, 12 at a time plus "Show the next n").
-- **Studio panel, `src/components/sections/prompt-library.tsx`.** Rendered by `production-studio.tsx` on `sectionPath(section, "prompts")`. The universe is fixed by the route, via the header nav CINEMA / ANIME. It has the same search, Family select and `ps-style-card` grid, and a dialog.
+- **Studio panel, `src/components/sections/prompt-library.tsx`.** Rendered by `shell-row.tsx` (the old `production-studio.tsx` page is gone; `/studio/<section>/<step>` only redirects). The universe is fixed by the route, via the header nav CINEMA / ANIME. It has the same search, Family select and `ps-style-card` grid, and a dialog.
 - **Data:** styles carry `section: "cinema" | "anime"` and a free-text `family`. There is no category above universe today.
 
 ### Proposal: a lead category, never mixed with style cards

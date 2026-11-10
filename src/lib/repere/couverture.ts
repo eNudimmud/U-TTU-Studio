@@ -1,6 +1,7 @@
 // Free street-photo coverage, described for the current 3D scout.
 // The deleted 2D map (repere-carte.tsx) is not restored. These layers are credits
 // and tile addresses only: nothing here fetches a tile or a photo.
+// Kept with the reprise of #112 (src/lib/reprise-112/README.md). coverageCredits is live.
 
 export const PANORAMAX_TILES = "https://api.panoramax.xyz/api/map/{z}/{x}/{y}.mvt";
 export const MAPILLARY_TILES = "https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y}";

@@ -9,6 +9,20 @@ import { useStudioHome } from "./studio-home-context";
 import { EtEnsuite } from "./et-ensuite";
 import { Check, KindMark, Refresh, Search, Share, type MarkKind } from "./glyphs";
 
+/** A gallery clip stays a poster-sized box until the card is near the screen. */
+function LazyClip({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setOn(true); }, { rootMargin: "200px 0px" });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+  return <video ref={ref} src={on ? src : undefined} muted playsInline preload={on ? "metadata" : "none"} aria-hidden="true" />;
+}
+
 const FILTERS: { id: AssetFilter; key: string }[] = [
   { id: "tout", key: "creations.type.tout" },
   { id: "personnage", key: "creations.type.personnages" },
@@ -204,7 +218,7 @@ export function AssetGallery({ assets, media, defaultFilter = "tout", onRefresh,
             if (selecting) { toggle(card.id); return; }
             setOpen(card.id);
           }}>
-            <span className="u-thumb">{isModel(card) ? <span className="u-card-blank">3D</span> : isAudio(card) || card.kind === "son" ? <span className="u-card-blank u-card-audio" data-audio-thumb=""><KindMark kind="son" /></span> : src ? (isVideo(card) ? <video src={`${src}#t=0.1`} muted playsInline preload="metadata" aria-hidden="true" /> : <img src={src} alt="" />) : <span className="u-card-blank"><KindMark kind={markOf(card.kind)} /></span>}</span>
+            <span className="u-thumb">{isModel(card) ? <span className="u-card-blank">3D</span> : isAudio(card) || card.kind === "son" ? <span className="u-card-blank u-card-audio" data-audio-thumb=""><KindMark kind="son" /></span> : src ? (isVideo(card) ? <LazyClip src={src} /> : <img src={src} alt="" loading="lazy" decoding="async" />) : <span className="u-card-blank"><KindMark kind={markOf(card.kind)} /></span>}</span>
           </button>
           <span className="u-asset-name">{card.name}</span>
           <button type="button" className="u-asset-check" aria-pressed={selected} aria-label={t("assets.select")} onPointerDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); toggle(card.id); }}>

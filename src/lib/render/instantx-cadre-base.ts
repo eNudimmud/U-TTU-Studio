@@ -5,8 +5,9 @@
 // Patch LoadImage 71, CLIP text 111:6, and KSampler seed 111:3.
 
 import type { ApiGraph } from "./take-graph.ts";
+import { INSTANTX_CADRE_TEMPLATE } from "./decor-templates.ts";
 
-export const INSTANTX_CADRE_TEMPLATE = "image_qwen_image_instantx_controlnet" as const;
+export { INSTANTX_CADRE_TEMPLATE };
 
 export const INSTANTX_CADRE_BASE: ApiGraph = {
   "71": {

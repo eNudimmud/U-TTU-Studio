@@ -3,7 +3,7 @@
 // visitor confirms; nothing here submits a job.
 
 import { OUTILS, outilEtat, outilParId, outilRow, type Etat, type Outil } from "../outils/catalogue.ts";
-import { outilQuote } from "../outils/graphs.ts";
+import { outilQuote } from "../outils/quote.ts";
 import type { FiltreGestes } from "../workflows/registre.ts";
 
 export const AUDIO_ROLES = ["voice", "dialogue", "music", "effect", "process", "align"] as const;
