@@ -2251,7 +2251,13 @@
     "lead": "Your Comfy creations, organized by project.",
     "helpTitle": "How does it work?",
     "cloud": "cloud",
-    "selectFirst": "Select a file first."
+    "selectFirst": "Select a file first.",
+    "states": {
+      "available": "Seen on Comfy Cloud",
+      "unknown": "Availability unknown",
+      "missing": "Unavailable on Comfy",
+      "expired": "Reported expiry passed"
+    }
   },
   "demoNames": {
     "demo-coursiere": "The courier",

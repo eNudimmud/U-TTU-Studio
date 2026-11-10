@@ -2251,7 +2251,13 @@
     "lead": "Tus creaciones de Comfy, ordenadas por proyecto.",
     "helpTitle": "¿Cómo funciona?",
     "cloud": "nube",
-    "selectFirst": "Elige primero un archivo."
+    "selectFirst": "Elige primero un archivo.",
+    "states": {
+      "available": "Encontrado en Comfy Cloud",
+      "unknown": "Disponibilidad desconocida",
+      "missing": "No disponible en Comfy",
+      "expired": "Fecha de caducidad superada"
+    }
   },
   "demoNames": {
     "demo-coursiere": "La mensajera",

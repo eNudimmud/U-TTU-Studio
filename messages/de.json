@@ -2251,7 +2251,13 @@
     "lead": "Deine Comfy-Werke, nach Projekt geordnet.",
     "helpTitle": "Wie funktioniert das?",
     "cloud": "Cloud",
-    "selectFirst": "Wähle zuerst eine Datei."
+    "selectFirst": "Wähle zuerst eine Datei.",
+    "states": {
+      "available": "Auf Comfy Cloud gefunden",
+      "unknown": "Verfügbarkeit unbekannt",
+      "missing": "Auf Comfy nicht verfügbar",
+      "expired": "Gemeldetes Ablaufdatum überschritten"
+    }
   },
   "demoNames": {
     "demo-coursiere": "Die Kurierin",

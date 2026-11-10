@@ -2251,7 +2251,13 @@
     "lead": "Tes créations Comfy, rangées par projet.",
     "helpTitle": "Comment ça marche ?",
     "cloud": "cloud",
-    "selectFirst": "Choisis d’abord un fichier."
+    "selectFirst": "Choisis d’abord un fichier.",
+    "states": {
+      "available": "Vu sur Comfy Cloud",
+      "unknown": "Disponibilité à vérifier",
+      "missing": "Indisponible sur Comfy",
+      "expired": "Expiration annoncée dépassée"
+    }
   },
   "demoNames": {
     "demo-coursiere": "La coursière",
