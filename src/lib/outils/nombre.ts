@@ -1,16 +1,16 @@
 // How many tools the studio shows with the default settings: one card per tool in the catalogue,
-// plus « Maquette 3D et cadrage » and « Repérer un lieu » (3D row, outside the catalogue).
+// plus « Repérer un lieu » (3D row, outside the catalogue).
 // Kept as tiny constants so the home page does not ship the catalogue;
 // tests/outils-nombre.test.ts fails as soon as the catalogue and these numbers disagree.
 
 /** Tools outside the catalogue that sit in the 3D row. */
-export const OUTILS_HORS_CATALOGUE = 2;
+export const OUTILS_HORS_CATALOGUE = 1;
 
 /** Every tool, partner models included (build with NEXT_PUBLIC_OPEN_WEIGHTS_MODE=off). */
-export const NOMBRE_OUTILS_TOUS = 46;
+export const NOMBRE_OUTILS_TOUS = 45;
 
 /** Open-weights mode (default build): partner-node tools are hidden. */
-export const NOMBRE_OUTILS_OPEN_WEIGHTS = 35;
+export const NOMBRE_OUTILS_OPEN_WEIGHTS = 34;
 
 /** Total shown by the studio rail and the home page: open-weight tools only. */
 export const NOMBRE_OUTILS = NOMBRE_OUTILS_OPEN_WEIGHTS;

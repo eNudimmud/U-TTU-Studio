@@ -53,7 +53,7 @@ async function saveZip(name: string, files: { name: string; url: string }[]): Pr
 
 export function Panel({
   sb, data, edit, view, shotId, element, versions, savedLabel, pictureOf, filesFor, shotPicture, shotVideo, missingPicture, locked, filming,
-  filmNote, filmArmed, toolBusy, onView, onShot, onElement, onClose, onLayout, onPublish, onRestore, onExport, onLock, onEngine, onFilm, onFinish, onKeep, onRewrite, onLine, onRunTool,
+  filmNote, filmArmed, toolBusy, onView, onShot, onElement, onClose, onLayout, onPublish, onRestore, onExport, onLock, onEngine, onFilm, onFinish, onKeep, onRewrite, onLine, onRunTool, onDraft,
 }: {
   sb: Storyboard | null;
   data: Storyboards;
@@ -90,6 +90,8 @@ export function Panel({
   onRewrite: (shotId: string) => void;
   onLine: (shotId: string, text: string) => void;
   onRunTool: (request: ToolRequest) => void;
+  /** Starts a scenario from the empty script view. The quote still has to be confirmed in the chat. */
+  onDraft: (text: string) => void;
 }) {
   const { t } = useI18n();
   const { media } = useStudio();
@@ -148,7 +150,7 @@ export function Panel({
         {menu === "version" && <span className="sw-menu" role="menu">
           <button type="button" data-sw-publish="" onClick={() => { setMenu(null); onPublish(); }}>{t("storyweave.publish")}</button>
           {versions.map(version => <button key={version.id} type="button" onClick={() => { setMenu(null); onRestore(version); }}>{t("storyweave.version", { n: version.name })}</button>)}
-          <span className="sw-faint" style={{ padding: "8px 12px", fontSize: 12 }}>{t("storyweave.noPublic")}</span>
+          <span className="sw-faint" style={{ padding: "8px 12px", fontSize: 14 }}>{t("storyweave.noPublic")}</span>
         </span>}
       </span>
       <span className="sw-sp" />
@@ -197,7 +199,8 @@ export function Panel({
           </Group>
         </section>
       </>}
-      {view === "script" && sb && <>
+      {view === "script" && scenes.length === 0 && <ScriptEmpty onBack={() => onView("overview")} onWrite={onDraft} />}
+      {view === "script" && sb && scenes.length > 0 && <>
         <div className="sw-back"><button type="button" className="sw-txt" data-sw-back="" onClick={() => onView("overview")}><Icon d={ICON.back} />{t("storyweave.story")}</button></div>
         <h2>{t("storyweave.script")}</h2>
         <div className="sw-stats">{t("storyweave.scriptMeta", { scenes: String(scenes.length), words: String(wordCount(sb, edit)), seconds: String(Math.round(total)) })}</div>
@@ -245,6 +248,36 @@ export function Panel({
       {emptyZip && <p className="sw-fine" role="status">{emptyZip}</p>}
     </div>
   </aside>;
+}
+
+function ScriptEmpty({ onBack, onWrite }: { onBack: () => void; onWrite: (text: string) => void }) {
+  const { t } = useI18n();
+  const [text, setText] = useState("");
+  const [need, setNeed] = useState(false);
+  const write = () => {
+    const value = text.trim();
+    if (!value) { setNeed(true); return; }
+    setNeed(false);
+    setText("");
+    onWrite(value);
+  };
+  return <>
+    <div className="sw-back"><button type="button" className="sw-txt" data-sw-back="" onClick={onBack}><Icon d={ICON.back} />{t("storyweave.story")}</button></div>
+    <h2>{t("storyweave.script")}</h2>
+    <div className="sw-script-empty" data-sw-script-empty="">
+      <p className="sw-empty-title">{t("storyweave.scriptEmpty")}</p>
+      <p>{t("storyweave.scriptEmptyLead")}</p>
+      <textarea
+        value={text}
+        data-sw-script-draft=""
+        aria-label={t("storyweave.script")}
+        placeholder={t("storyweave.scriptPlaceholder")}
+        onChange={event => { setText(event.target.value); if (event.target.value.trim()) setNeed(false); }}
+      />
+      {need && <p className="sw-fine" role="status" data-sw-script-need="">{t("storyweave.sendNeed")}</p>}
+      <button type="button" className="sw-primary" data-sw-script-write="" onClick={write}>{t("storyweave.scriptWrite")}</button>
+    </div>
+  </>;
 }
 
 function Group({ title, count, open = false, onDownload, children }: { title: string; count: number; open?: boolean; onDownload: () => void; children: ReactNode }) {

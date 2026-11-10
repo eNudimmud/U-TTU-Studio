@@ -1871,10 +1871,6 @@
         "title": "Localizar un lugar",
         "line": "Un lugar real se convierte en tu decorado: una vista 3D y fotos de la calle."
       },
-      "maquette": {
-        "title": "Maqueta 3D y encuadre",
-        "line": "Coloca tus personajes con el dedo, elige el ángulo de cámara y luego rueda el plano. Los créditos solo cuentan en el render."
-      },
       "vid-genjutsu": {
         "title": "Genjutsu — sustituir un personaje",
         "line": "Cambia el personaje de un clip y conserva su movimiento."

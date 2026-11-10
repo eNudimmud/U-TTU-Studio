@@ -192,7 +192,7 @@ function ToolList({
   useEffect(() => { prefetchPanel("storyweave"); }, []);
   const filters = filtreOutils(studio.prefs);
   const [armed, setArmed] = useState<string | null>(null);
-  const bindings = studioToolBindings(filters);
+  const bindings = studioToolBindings(filters).filter(binding => binding.state !== "masque");
   const scope = shotId ? "shot" : "all";
   return <details className="sw-fold" data-sw-tools={scope}>
     <summary><h3>{t(titleKey)}</h3><span className="sw-n">{bindings.length}</span></summary>

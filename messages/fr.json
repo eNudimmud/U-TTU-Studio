@@ -1871,10 +1871,6 @@
         "title": "Repérer un lieu",
         "line": "Un vrai lieu devient ton décor : une vue 3D, plus des photos de la rue."
       },
-      "maquette": {
-        "title": "Maquette 3D et cadrage",
-        "line": "Place tes personnages au doigt, choisis l'angle de caméra, puis tourne le plan. Les crédits ne comptent qu’au rendu."
-      },
       "vid-genjutsu": {
         "title": "Genjutsu — remplacer un personnage",
         "line": "Change le personnage d’un clip en gardant son mouvement."

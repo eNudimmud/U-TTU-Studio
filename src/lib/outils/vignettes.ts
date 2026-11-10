@@ -10,7 +10,7 @@ const VIGNETTES = new Set([
   "ret-angles-perso", "ret-angles-decor", "ret-camera",
   "vid-wan", "vid-texte", "vid-raccord", "vid-h3-refs", "vid-multi", "vid-transition-style", "vid-vidu", "vid-prolonger", "vid-parler", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer", "vid-fluidifier", "vid-mouvement",
-  "3d-ouvert", "reperage", "maquette",
+  "3d-ouvert", "reperage",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
   "son-bruitage-video", "son-separer", "son-clone", "vid-h3-audio",
 ]);
@@ -18,19 +18,12 @@ const VIGNETTES = new Set([
 /** The « Repérer un lieu » card: free 3D scouting, opened from the rail and the 3D row. */
 export const REPERAGE_ID = "reperage";
 
-/** The « Maquette 3D et cadrage » card: the free PRISE maquette, opened from the 3D row. */
-export const MAQUETTE_ID = "maquette";
-
-/** Hash that opens PRISE with its maquette unfolded. */
-export const MAQUETTE_HASH = "#prise/maquette";
-
 /** Cards whose thumbnail also has a silent loop. */
 const ANIMEES = new Set([
   "img-360", "img-croquis",
   "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer",
   "vid-wan", "vid-texte", "vid-raccord", "vid-prolonger", "vid-parler", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer",
-  "maquette",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
 ]);
 
