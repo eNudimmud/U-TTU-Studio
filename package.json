@@ -9,6 +9,7 @@
     "build": "npm run knowledge && next build --webpack",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
+    "verify": "npm test && npm run typecheck",
     "test": "node --experimental-strip-types --no-warnings --test \"tests/**/*.test.ts\"",
     "test:e2e": "playwright test"
   },
@@ -20,7 +21,7 @@
     "@photo-sphere-viewer/core": "^5.15.1",
     "@vercel/blob": "^2.8.2",
     "mediabunny": "^1.61.3",
-    "next": "16.3.8",
+    "next": "16.4.6",
     "next-intl": "^4.14.9",
     "pbf": "^5.1.2",
     "react": "19.3.0",
@@ -40,5 +41,8 @@
   },
   "engines": {
     "node": ">=22.0.0"
+  },
+  "overrides": {
+    "@vercel/cli-config": "0.3.8"
   }
 }
