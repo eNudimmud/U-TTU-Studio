@@ -3,7 +3,7 @@
 // Uttu proposes one studio tool. The visitor confirms. runOutil stays in the session.
 // Every tool comes from the shared catalogue (studioToolBindings); nothing here keeps a second list.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
 import type { ShownCost } from "@/lib/storyweave/cost";
@@ -14,6 +14,7 @@ import {
 import { toolPlan } from "@/lib/storyweave/tool-intent";
 import { filtreOutils } from "@/lib/studio-prefs";
 import { useStudio } from "../app/studio-session";
+import { prefetchPanel, warmIntent } from "@/lib/render/template-warm";
 
 type T = (key: string, values?: Record<string, string>) => string;
 
@@ -188,6 +189,7 @@ function ToolList({
 }) {
   const { t } = useI18n();
   const studio = useStudio();
+  useEffect(() => { prefetchPanel("storyweave"); }, []);
   const filters = filtreOutils(studio.prefs);
   const [armed, setArmed] = useState<string | null>(null);
   const bindings = studioToolBindings(filters);
@@ -205,6 +207,7 @@ function ToolList({
           className="sw-txt"
           aria-describedby={why}
           disabled={reason.blocked || busy}
+          {...warmIntent("storyweave")}
           onClick={() => {
             if (armed !== binding.id) { setArmed(binding.id); return; }
             setArmed(null);

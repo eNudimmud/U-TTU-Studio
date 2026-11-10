@@ -40,6 +40,7 @@ import { ReperageTool } from "./reperage/reperage-tool";
 import { REPERAGE_ID, UTTU_PORTRAIT_HD } from "@/lib/outils/vignettes";
 import { marquerModeleAbsent, modeleAbsent, pikaRefusModele } from "@/lib/outils/pika-h3-flex";
 import { useStudio, type FinaliseOutcome, type FinaliseStage } from "./studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 
 export const SAMPLES: Record<Entree, { url: string; name: string }> = {
   image: { url: "/exemples/cast-coursiere.webp", name: "exemple-personnage.webp" },
@@ -655,7 +656,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
         <span className="u-final-box" aria-hidden="true">{fluide ? "✓" : ""}</span><span>{t("suite.fluide")}</span>
       </button>}
     </Fold>}
-    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} onClick={press}>
+    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
       {quote && <span className="u-tool-go-cost">{t("outils.cost", { credits: formatCredits(quote.credits) })}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
@@ -677,7 +678,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
         {doubler && <p data-doublage-quote="">{t("doublage.quoteFor", { seconds: new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }).format(veedSeconds(seconds ?? undefined) ?? 0), tier: t(`doublage.tierName.${doublage.tier}`), from: t(`doublage.langues.${doublage.source}`), to: t(`doublage.langues.${doublage.cible}`) })}</p>}
         {genjutsu && <p>{t("genjutsu.quoteFor", { seconds: String(Math.round((genjutsuSeconds(seconds ?? undefined) ?? 0) * 100) / 100), resolution })}</p>}
         <div className="u-confirm-actions">
-          <button type="button" className="u-primary" data-tool-confirm="" onClick={() => void launch()}>{t("outils.confirmYes")}</button>
+          <button type="button" className="u-primary" data-tool-confirm="" {...warmIntent("outils")} onClick={() => void launch()}>{t("outils.confirmYes")}</button>
           <button type="button" className="u-link" data-tool-cancel="" onClick={() => setAsk(false)}>{t("outils.confirmNo")}</button>
         </div>
       </div>

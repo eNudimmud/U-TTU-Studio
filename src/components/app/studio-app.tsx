@@ -22,6 +22,7 @@ import { useCreateBarReserve } from "./create-bar-reserve";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { LienAbonnement } from "./lien-abonnement";
 import { StoryboardEntry } from "../storyboard/storyboard-entry";
+import { prefetchPanel } from "@/lib/render/template-warm";
 
 /** Cast, décor, PRISE, montage and finish each carry their own panel. The home (Outils) does not wait for them. */
 const FilmMontage = dynamic(() => import("./film/film-montage").then(m => m.FilmMontage));
@@ -166,6 +167,7 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
     if (ready) for (const mark of BOOT_MARKS) document.documentElement.removeAttribute(mark);
   }, [ready]);
 
+  useEffect(() => { prefetchPanel(section); }, [section]);
   useCreateBarReserve();
   const place = section === "montage" ? "montage" : section === "finaliser" ? "finish" : section === "outils" ? "creer" : "realiser";
   const { active: universe } = useUniverse();
