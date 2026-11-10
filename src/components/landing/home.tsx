@@ -42,7 +42,7 @@ export function HomeLanding() {
           <source media="(max-width: 700px)" type="image/webp" sizes="100vw" srcSet={heroSet("uttu-fiche-4x5", [640, 1280, 2048], "webp")} />
           <source type="image/avif" sizes="100vw" srcSet={heroSet("uttu-fiche", [640, 1280, 1920, 2560], "avif")} />
           <img src={assetPath("/images/accueil/uttu-fiche-1920.webp")} sizes="100vw" srcSet={heroSet("uttu-fiche", [640, 1280, 1920, 2560], "webp")}
-            alt={t("accueil.g1Alt")} fetchPriority="high" decoding="async" />
+            alt={t("accueil.g1Alt")} width={1920} height={1080} fetchPriority="high" decoding="async" />
         </picture>
         <div className="ln-hero-in">
           <BrandLockup className="hv-lockup" alt="U*TTU Studio" />
@@ -66,7 +66,7 @@ export function HomeLanding() {
           <ol className="ln-steps">
             {copy.steps.map((step, index) => <li key={step.id}>
               <a href={assetPath(step.href)}>
-                <div className="ln-im"><img src={assetPath(step.image)} alt={step.alt} /></div>
+                <div className="ln-im"><img src={assetPath(step.image)} alt={step.alt} width={800} height={600} loading="lazy" decoding="async" /></div>
                 <span className="ln-n">0{index + 1}</span>
                 <b>{step.name}</b>
                 <p>{step.body}</p>
@@ -82,13 +82,13 @@ export function HomeLanding() {
           <p className="ln-lead">{copy.looksLead}</p>
           <div className="ln-pair">
             <article data-look="cinema">
-              <img src={assetPath(copy.cinemaImage)} alt={copy.cinemaAlt} />
+              <img src={assetPath(copy.cinemaImage)} alt={copy.cinemaAlt} width={1280} height={720} loading="lazy" decoding="async" />
               <h3>{copy.cinemaName}</h3>
               <p>{copy.cinemaBody}</p>
               <a className="ln-go" href={assetPath(copy.cinemaHref)}>{copy.cinemaGo}</a>
             </article>
             <article data-look="anime">
-              <img src={assetPath(copy.animeImage)} alt={copy.animeAlt} />
+              <img src={assetPath(copy.animeImage)} alt={copy.animeAlt} width={1280} height={720} loading="lazy" decoding="async" />
               <h3>{copy.animeName}</h3>
               <p>{copy.animeBody}</p>
               <a className="ln-go" href={assetPath(copy.animeHref)}>{copy.animeGo}</a>
@@ -112,7 +112,7 @@ export function HomeLanding() {
           <div className="ln-duo">
             <picture>
               <source type="image/avif" sizes="(max-width: 700px) 100vw, 50vw" srcSet={mediaSet("loop-map-poster", [640, 1280, 1920, 2560], "avif")} />
-              <img src={assetPath("/media/accueil/loop-map-poster-1280.webp")} sizes="(max-width: 700px) 100vw, 50vw" srcSet={mediaSet("loop-map-poster", [640, 1280, 1920, 2560], "webp")} alt="" loading="lazy" decoding="async" />
+              <img src={assetPath("/media/accueil/loop-map-poster-1280.webp")} sizes="(max-width: 700px) 100vw, 50vw" srcSet={mediaSet("loop-map-poster", [640, 1280, 1920, 2560], "webp")} alt="" width={1280} height={720} loading="lazy" decoding="async" />
             </picture>
             <div>
               <h3>{copy.scoutTitle}</h3>
@@ -125,7 +125,7 @@ export function HomeLanding() {
         <section id="uttu" className="ln-split">
           <img src={assetPath("/images/accueil/uttu-portrait-1280.webp")} sizes="(max-width: 900px) 100vw, 560px"
             srcSet={`${assetPath("/images/accueil/uttu-portrait-960.webp")} 960w, ${assetPath("/images/accueil/uttu-portrait-1280.webp")} 1280w, ${assetPath("/images/accueil/uttu-portrait-1920.webp")} 1920w`}
-            alt={t("accueil.g1Alt")} loading="lazy" />
+            alt={t("accueil.g1Alt")} width={1280} height={1600} loading="lazy" decoding="async" />
           <div>
             <h2>{copy.uttuTitle}</h2>
             <p className="ln-lead">{copy.uttuBody}</p>

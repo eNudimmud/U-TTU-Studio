@@ -13,7 +13,7 @@ import { studioActionRegistry } from "@/lib/agent/registry";
 import { formatCredits } from "@/lib/credits";
 import { nearestExemple } from "@/lib/creation/exemple-galerie";
 import { outilEtat, outilParId } from "@/lib/outils/catalogue";
-import { outilQuote } from "@/lib/outils/graphs";
+import { outilQuote } from "@/lib/outils/quote";
 import { quoteCredits } from "@/lib/prise/rendu";
 import { resolveTakeQuote } from "@/lib/render/billed-quote";
 import { quotesToRecords } from "@/lib/render/measured-quote";
@@ -33,8 +33,9 @@ import { fillBarre } from "./creation-bar";
 import { toggleAssistant } from "./assistant-panel";
 import { MontageButton } from "./montage-button";
 import { useStudio, type MontageInput } from "./studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 import { pictureIsSheet, withoutSheets } from '@/lib/creation/sheet';
-import { bubbleImageEngine, bubblePictureCount, bubblePriceUnconfirmed, bubblePrompt, bubbleQuote, bubbleReferenceSlots, chipReference, bubbleResolutionLabel, bubbleSize, type BubbleSettings } from '@/lib/creation/bubble';
+import { bubbleImageEngine, bubblePictureCount, bubblePriceUnconfirmed, bubblePrompt, bubbleQuote, bubbleReferenceSlots, chipReference, bubbleResolutionLabel, bubbleSize, type BubbleSettings } from '@/lib/creation/bubble-plan';
 import { ReferenceLibrary } from './reference-library';
 import { readPending } from '@/lib/render/recovery';
 
@@ -441,7 +442,7 @@ function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
       {!connected && <p className="u-small">{t("barre.fil.needLink")}</p>}
       <div className="u-fil-actions">
         {connected
-          ? <button type="button" className="u-primary" data-fil-confirm="" onClick={() => runner.confirm(job.id)}>{cost ? t("barre.fil.go", { cost }) : t("barre.fil.goNoQuote")}</button>
+          ? <button type="button" className="u-primary" data-fil-confirm="" {...warmIntent("outils")} onClick={() => runner.confirm(job.id)}>{cost ? t("barre.fil.go", { cost }) : t("barre.fil.goNoQuote")}</button>
           : <button type="button" className="u-primary" data-fil-link-comfy="" onClick={() => setSheet("connect")}>{t("entry.link")}</button>}
         <button type="button" className="u-secondary" data-fil-cancel="" onClick={() => runner.cancel(job.id)}>{t("verb.cancel")}</button>
       </div>

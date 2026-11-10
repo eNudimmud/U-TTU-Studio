@@ -20,16 +20,17 @@ function Door() {
   </p>;
 }
 
-export function StoryboardEntry() {
+/** `messages` is the storyboard catalog from the server, so the door is in the first HTML. */
+export function StoryboardEntry({ messages = null }: { messages?: AbstractIntlMessages | null }) {
   const { locale } = useLocaleSwitch();
   const base = useMessages();
-  const [extra, setExtra] = useState<AbstractIntlMessages | null>(null);
+  const [extra, setExtra] = useState<AbstractIntlMessages | null>(messages);
   useEffect(() => {
-    if (!storyboardDansCePoste()) return;
+    if (extra || !storyboardDansCePoste()) return;
     let gone = false;
-    void loadStoryboardCatalog(locale).then(messages => { if (!gone) setExtra(messages); });
+    void loadStoryboardCatalog(locale).then(next => { if (!gone) setExtra(next); });
     return () => { gone = true; };
-  }, [locale]);
+  }, [locale, extra]);
   if (!extra) return null;
   return <NextIntlClientProvider locale={htmlLang(locale)} messages={{ ...base, ...extra }} timeZone="Europe/Zurich"><Door /></NextIntlClientProvider>;
 }
