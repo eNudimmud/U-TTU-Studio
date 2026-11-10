@@ -1,9 +1,9 @@
 name: Vérifier le build Next
 
-# GitHub Pages n’est plus la cible. Le proxy Clerk (src/proxy.ts) ne peut pas
+# GitHub Pages n’est plus la cible. Le proxy Comfy (src/proxy.ts) ne peut pas
 # être exporté en site statique. La publication
 # https://enudimmud.github.io/U-TTU-Studio/ s’arrête à la dernière livraison
-# (catalogue processus). Auth et suite : Vercel. Voir docs/AUTH.md.
+# (catalogue processus). Cible : Vercel. Voir docs/AUTH.md.
 
 on:
   push:
@@ -40,7 +40,7 @@ jobs:
         run: npm test
       - name: Typecheck
         run: npm run typecheck
-      - name: Build serveur, sans clés Clerk
+      - name: Build serveur, sans clés Comfy
         run: npm run build
       - name: Parcours Agent et médiathèque hybride
         run: npx playwright test e2e/studio-agent-production.spec.ts e2e/media-hybrid.spec.ts --output=test-results/agent

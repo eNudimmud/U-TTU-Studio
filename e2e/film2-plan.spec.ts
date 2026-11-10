@@ -76,7 +76,6 @@ test('carte du plan : de l’accueil au POST en ≤ 3 taps et 1 champ, puis la p
   await expect(page.locator('[data-film-result] video')).toBeVisible({ timeout: 90_000 });
   expect(comfy.prompts.map(item => item.kind)).toEqual(['image', 'image', 'video']);
   await snap('05-resultat');
-  console.log(`[film2] ${prefix}: ${taps} taps + 1 champ jusqu’au premier POST`);
 
   // Plan 2 · Qui and Où open the libraries as sheets; the cards made in plan 1 are picked, nothing is made twice.
   await page.locator('[data-film-suivant]').click();

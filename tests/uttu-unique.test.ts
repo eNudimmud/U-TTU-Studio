@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
 describe("Uttu et le guide, repliés", () => {
-  it("the conversation dock does not mount a second composer", () => {
-    const dock = read("src/components/sections/conversation-dock.tsx");
-    assert.match(dock, /data-conversation-dock/);
-    assert.doesNotMatch(dock, /CreationBar|data-barre-input|AssistantPanel|prepareStep|<textarea/);
+  it("the retired conversation dock is not mounted", () => {
+    assert.equal(existsSync("src/components/sections/conversation-dock.tsx"), false);
+    assert.doesNotMatch(read("src/components/app/shell-row.tsx"), /ConversationDock|data-conversation-dock/);
+    assert.doesNotMatch(read("src/components/app/studio-session.tsx"), /ConversationDock/);
   });
 
   it("one Uttu, and the guide is a studio link rather than a bar slot", () => {

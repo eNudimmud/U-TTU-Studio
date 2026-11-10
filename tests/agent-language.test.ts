@@ -7,7 +7,7 @@ import { AGENT_REPLY_KEYS, MEDIA_SEARCH, interpretAgentRequest, localizedTurn, r
 
 
 const catalogue = (locale: AgentLocale) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), 'utf8'));
-const lookup = (locale: AgentLocale) => { const m = catalogue(locale); return (key: string) => key.split('.').reduce((n: any, p) => n?.[p], m) ?? key; };
+const lookup = (locale: AgentLocale) => { const m = catalogue(locale); return (key: string) => String(key.split('.').reduce<unknown>((n, p) => (n && typeof n === "object" ? (n as Record<string, unknown>)[p] : undefined), m) ?? key); };
 const context = (locale: AgentLocale): ProductionContext => ({ projectId: 'p', projectName: 'P', resources: [], selectedIds: [], evidence: {}, operations: studioActionRegistry({}, lookup(locale)) });
 const turn = (locale: AgentLocale, text: string) => localizedTurn(emptyConversation('p'), text, context(locale), locale, lookup(locale), undefined, 1);
 const steps = (c: ReturnType<typeof turn>) => c.plan?.steps.map(s => s.operationId) ?? [];

@@ -57,7 +57,7 @@ test("shortcut labels are English by default and every localised key exists in a
     const catalog = JSON.parse(readFileSync(new URL(`../messages/${lang}.json`, import.meta.url), "utf8"));
     for (const action of ACTIONS) {
       if (!action.toucheCle) continue;
-      const value = action.toucheCle.split(".").reduce((node: any, part) => node?.[part], catalog);
+      const value = action.toucheCle.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), catalog);
       assert.equal(typeof value, "string", `${lang} ${action.toucheCle}`);
       if (lang === "en") assert.equal(value, action.touche);
     }

@@ -43,7 +43,16 @@ export interface Knowledge {
 
 /* ---------- Build (used by scripts/agent-knowledge.mjs and the unit tests) ---------- */
 
-type Messages = Record<string, any>;
+type MessageTree = { [key: string]: MessageTree | string | undefined };
+type Messages = MessageTree;
+
+function asTree(node: MessageTree | string | undefined): MessageTree {
+  return node && typeof node === "object" ? node : {};
+}
+
+function asString(node: MessageTree | string | undefined): string | undefined {
+  return typeof node === "string" ? node : undefined;
+}
 interface BuildInput {
   sha: string;
   tools: readonly { id: string; famille: string; sous: string; entrees: readonly string[]; sortie: string; texte: string; geste?: string; parTranche?: boolean; onglets: readonly string[] }[];
@@ -125,15 +134,33 @@ export function buildKnowledge(input: BuildInput): Knowledge {
   const locales = {} as Record<UttuLocale, KnowledgeLocale>;
   for (const locale of UTTU_LOCALES) {
     const m = input.messages[locale];
-    const u = m.uttu ?? {};
-    const outils = m.outils ?? {};
+    const u = asTree(m.uttu);
+    const outils = asTree(m.outils);
+    const nav = asTree(m.nav);
+    const gestesNode = asTree(m.gestes);
+    const tabsNode = asTree(u.tabs);
+    const toolsNode = asTree(outils.t);
+    const fam = asTree(outils.fam);
+    const modelName = asTree(outils.modelName);
+    const tips = asTree(u.modelTip);
     locales[locale] = {
-      tabs: Object.fromEntries(STUDIO_TABS.map(tab => [tab.id, { title: tab.nav ? m.nav?.[tab.nav] ?? tab.id : outils.title ?? tab.id, line: u.tabs?.[tab.id] ?? "" }])),
-      tools: Object.fromEntries(tools.filter(t => t.etat === "pret").map(t => [t.id, { title: outils.t?.[t.id]?.title ?? t.id, line: outils.t?.[t.id]?.line ?? "", ...(outils.modelName?.[t.id] ? { model: outils.modelName[t.id] } : {}), ...(u.modelTip?.[t.id] ? { tip: u.modelTip[t.id] } : {}) }])),
-      gestures: Object.fromEntries(gestures.filter(g => g.ouvert).map(g => [g.clef, { title: m.gestes?.[g.clef]?.title ?? g.clef, phrase: m.gestes?.[g.clef]?.phrase ?? "" }])),
-      families: Object.fromEntries(input.families.map(f => [f, outils.fam?.[f] ?? f])),
-      faq: Object.entries((u.faq ?? {}) as Record<string, { q: string; k: string; a: string }>).map(([id, item]) => ({ id, q: item.q, k: item.k, a: item.a })),
-      alias: { ...(u.alias ?? {}) },
+      tabs: Object.fromEntries(STUDIO_TABS.map(tab => [tab.id, { title: tab.nav ? asString(nav[tab.nav]) ?? tab.id : asString(outils.title) ?? tab.id, line: asString(tabsNode[tab.id]) ?? "" }])),
+      tools: Object.fromEntries(tools.filter(t => t.etat === "pret").map(t => {
+        const card = asTree(toolsNode[t.id]);
+        const model = asString(modelName[t.id]);
+        const tip = asString(tips[t.id]);
+        return [t.id, { title: asString(card.title) ?? t.id, line: asString(card.line) ?? "", ...(model ? { model } : {}), ...(tip ? { tip } : {}) }] as const;
+      })),
+      gestures: Object.fromEntries(gestures.filter(g => g.ouvert).map(g => {
+        const row = asTree(gestesNode[g.clef]);
+        return [g.clef, { title: asString(row.title) ?? g.clef, phrase: asString(row.phrase) ?? "" }] as const;
+      })),
+      families: Object.fromEntries(input.families.map(f => [f, asString(fam[f]) ?? f])),
+      faq: Object.entries(asTree(u.faq)).map(([id, item]) => {
+        const row = asTree(item);
+        return { id, q: asString(row.q) ?? "", k: asString(row.k) ?? "", a: asString(row.a) ?? "" };
+      }),
+      alias: Object.fromEntries(Object.entries(asTree(u.alias)).filter((entry): entry is [string, string] => typeof entry[1] === "string")),
     };
   }
   return {
