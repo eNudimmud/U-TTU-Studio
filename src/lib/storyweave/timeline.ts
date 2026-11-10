@@ -1,4 +1,5 @@
-// The four StoryWeave tracks, derived from the storyboard. Manual trims and
+// StoryWeave lanes, derived from the storyboard. Voice, effects and the score
+// share one sound lane. Manual trims and
 // frozen audio positions live in SwEdit. Reorder, delete and a quotable trim
 // are cinema operations (journal.ts); this module only describes the picture.
 
@@ -7,6 +8,15 @@ import { tousLesPlans } from "../storyboard/storyboard.ts";
 
 export const TRACKS = ["video", "voice", "music", "text"] as const;
 export type TrackId = (typeof TRACKS)[number];
+/** What the board draws: voice, effects and the score share one sound lane. */
+export const LANES = ["video", "sound", "text"] as const;
+export type LaneId = (typeof LANES)[number];
+
+export function laneOf(track: TrackId): LaneId {
+  if (track === "video") return "video";
+  if (track === "text") return "text";
+  return "sound";
+}
 
 export interface SwText {
   id: string;
@@ -191,7 +201,7 @@ function voiceSeconds(text: string, room: number): number {
   return round1(Math.max(1.5, Math.min(room, Math.max(1.5, text.trim().length / 14))));
 }
 
-/** One clip list. The four tracks exist even when a track has no clip. */
+/** One clip list. Voice and music stay distinct so a line can sit in the score. */
 export function buildTimeline(sb: Storyboard, edit: SwEdit, filmed: ReadonlySet<string>): SwClip[] {
   const rows = shotRows(sb, edit);
   const total = round1(rows.reduce((sum, row) => sum + row.duration, 0));

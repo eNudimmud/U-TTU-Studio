@@ -676,6 +676,7 @@
     "track": {
       "video": "Vidéo",
       "voice": "Voix",
+      "sound": "Voix et son",
       "music": "Musique",
       "text": "Texte"
     },
@@ -707,6 +708,20 @@
     "viewerEmpty": "Pas encore d'image pour ce plan.",
     "uncast": "pas encore d'image",
     "toolCount": "{n} outils",
-    "toolBusy": "Un autre outil tourne. Attends-le, ou arrête d'attendre."
+    "toolBusy": "Un autre outil tourne. Attends-le, ou arrête d'attendre.",
+    "storyboard": "Storyboard",
+    "more": "Plus",
+    "placesAndProps": "Lieux et accessoires",
+    "emptySound": "Pas encore de son",
+    "decor": "Décor",
+    "refImage": "Image",
+    "refImageLine": "Depuis l'appareil",
+    "refVideo": "Vidéo",
+    "refVideoLine": "Depuis l'appareil",
+    "refSound": "Son",
+    "refSoundLine": "Depuis l'appareil",
+    "refCastLine": "Depuis la galerie du studio",
+    "refDecorLine": "Depuis la galerie du studio",
+    "mentionSeparate": "Le cast et le décor restent séparés. @ en nomme un."
   }
 }

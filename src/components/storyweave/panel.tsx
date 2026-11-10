@@ -53,7 +53,7 @@ async function saveZip(name: string, files: { name: string; url: string }[]): Pr
 
 export function Panel({
   sb, data, edit, view, shotId, element, versions, savedLabel, pictureOf, filesFor, shotPicture, shotVideo, missingPicture, locked, filming,
-  filmNote, filmArmed, toolBusy, onView, onShot, onElement, onClose, onLayout, onPublish, onRestore, onExport, onLock, onEngine, onFilm, onFinish, onKeep, onRewrite, onLine, onRunTool, onDraft,
+  filmNote, filmArmed, toolBusy,   onView, onShot, onElement, onPublish, onRestore, onExport, onLock, onEngine, onFilm, onFinish, onKeep, onRewrite, onLine, onRunTool, onDraft, dock = null,
 }: {
   sb: Storyboard | null;
   data: Storyboards;
@@ -77,8 +77,6 @@ export function Panel({
   onView: (view: SwView) => void;
   onShot: (shotId: string) => void;
   onElement: (element: SwElement) => void;
-  onClose: () => void;
-  onLayout: () => void;
   onPublish: () => void;
   onRestore: (version: SwVersion) => void;
   onExport: () => void;
@@ -92,6 +90,8 @@ export function Panel({
   onRunTool: (request: ToolRequest) => void;
   /** Starts a scenario from the empty script view. The quote still has to be confirmed in the chat. */
   onDraft: (text: string) => void;
+  /** Player and timeline, docked at the bottom of the panel. Absent while the script is open. */
+  dock?: ReactNode;
 }) {
   const { t } = useI18n();
   const { media } = useStudio();
@@ -161,8 +161,6 @@ export function Panel({
           <button type="button" data-sw-export-zip="" onClick={() => { setMenu(null); void download(sb?.titre || "storyweave", allFiles()); }}>{t("storyweave.exportZip")}</button>
         </span>}
       </span>
-      <button type="button" className="sw-ib sw-show-narrow" aria-label={t("storyweave.backChat")} onClick={onClose}><Icon d={ICON.chat} /></button>
-      <button type="button" className="sw-ib" aria-label={t("storyweave.layout")} onClick={onLayout}><Icon d={ICON.panel} /></button>
     </div>
     <div className="sw-p-body" ref={body}>
       {view === "overview" && <>
@@ -179,10 +177,10 @@ export function Panel({
           <Group title={t("storyweave.cast")} count={people.length} open onDownload={() => void download("cast", people.flatMap(ref => filesFor("cast", ref.nom)))}>
             <div className="sw-people">{people.map(ref => <button key={ref.nom} type="button" className="sw-person" data-sw-person={ref.nom} onClick={() => onElement({ kind: "cast", name: ref.nom, files: filesFor("cast", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{pictureOf(ref) ? words(ref.description ?? "") : t("storyweave.uncast")}</small></button>)}</div>
           </Group>
-          <Group title={t("storyweave.places")} count={places.length} onDownload={() => void download("places", places.flatMap(ref => filesFor("place", ref.nom)))}>
+          <Group title={t("storyweave.placesAndProps")} count={places.length + props.length} onDownload={() => void download("places", [...places.flatMap(ref => filesFor("place", ref.nom)), ...props.flatMap(ref => filesFor("prop", ref.nom))])}>
+            <div className="sw-lbl">{t("storyweave.places")}</div>
             <div className="sw-people">{places.map(ref => <button key={ref.nom} type="button" className="sw-person" data-sw-place={ref.nom} onClick={() => onElement({ kind: "place", name: ref.nom, files: filesFor("place", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{pictureOf(ref) ? words(ref.description ?? "") : t("storyweave.uncast")}</small></button>)}</div>
-          </Group>
-          <Group title={t("storyweave.props")} count={props.length} onDownload={() => void download("props", props.flatMap(ref => filesFor("prop", ref.nom)))}>
+            <div className="sw-lbl">{t("storyweave.props")}</div>
             <div className="sw-people">{props.map(ref => <button key={ref.nom} type="button" className="sw-person" onClick={() => onElement({ kind: "prop", name: ref.nom, files: filesFor("prop", ref.nom) })}>{thumb(pictureOf(ref), ref.nom)}<b>{ref.nom}</b><small>{words(ref.description ?? "")}</small></button>)}</div>
           </Group>
           <Group title={t("storyweave.shots")} count={plans.length} open onDownload={() => void download("shots", plans.flatMap(plan => shotFiles(plan, data, href)))}>
@@ -247,6 +245,7 @@ export function Panel({
       </>}
       {emptyZip && <p className="sw-fine" role="status">{emptyZip}</p>}
     </div>
+    {dock}
   </aside>;
 }
 

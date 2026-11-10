@@ -4,17 +4,21 @@ import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent a
 import { useI18n } from "@/components/i18n/provider";
 import { formatClock } from "@/lib/montage/edit";
 import type { Storyboard } from "@/lib/storyboard/storyboard";
-import { buildTimeline, CLIP_MIN_PX, packClips, shotRows, timelineDuration, timelineScale, TRACKS, type SwClip, type SwEdit } from "@/lib/storyweave/timeline";
+import { bedVolume, type SoundRole } from "@/lib/montage/edit";
+import { buildTimeline, CLIP_MIN_PX, laneOf, LANES, packClips, shotRows, timelineDuration, timelineScale, type SwClip, type SwEdit } from "@/lib/storyweave/timeline";
 import { Icon, ICON } from "./icons";
 
+export interface ShotSound { url: string; role: SoundRole; volume?: number }
+
 export function Timeline({
-  sb, edit, filmed, locked, clipUrl, frameOf, thumbOf, playheadRef, onOpenShot, onTrim, onReorder, onSplit, onDelete, onAddText,
+  sb, edit, filmed, locked, soundOf, frameOf, thumbOf, playheadRef, onOpenShot, onTrim, onReorder, onSplit, onDelete, onAddText,
 }: {
   sb: Storyboard | null;
   edit: SwEdit;
   filmed: ReadonlySet<string>;
   locked: ReadonlySet<string>;
-  clipUrl?: (clip: SwClip) => string;
+  /** The shot's bed: picture, voice, effect and score, mixed the same way as the export. */
+  soundOf?: (clip: SwClip) => ShotSound | null;
   onOpenShot: (shotId: string) => void;
   onTrim: (shotId: string, duration: number) => void;
   onReorder: (from: number, to: number) => void;
@@ -42,8 +46,7 @@ export function Timeline({
   const [full, setFull] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<{ from: number; to: number } | null>(null);
-  const heard = useRef<HTMLAudioElement | null>(null);
-  const heardUrl = useRef("");
+  const players = useRef(new Map<string, HTMLAudioElement>());
 
   useEffect(() => {
     const root = wrap.current?.closest(".sw-app");
@@ -68,18 +71,42 @@ export function Timeline({
     return () => cancelAnimationFrame(frame);
   }, [playing, total]);
 
+  useEffect(() => () => {
+    for (const node of players.current.values()) { node.pause(); node.src = ""; }
+    players.current.clear();
+  }, []);
+
   useEffect(() => {
-    if (!playing) { heard.current?.pause(); heardUrl.current = ""; return; }
-    const clip = clips.find(item => clipUrl?.(item) && playhead >= item.start && playhead < item.start + item.duration);
-    const url = clip ? clipUrl?.(clip) ?? "" : "";
-    if (!url || url === heardUrl.current) return;
-    heardUrl.current = url;
-    const audio = heard.current ?? new Audio();
-    heard.current = audio;
-    audio.src = url;
-    audio.currentTime = Math.max(0, playhead - (clip?.start ?? 0));
-    void audio.play().catch(() => undefined);
-  }, [playing, playhead, clips, clipUrl]);
+    if (!playing || !soundOf) {
+      for (const node of players.current.values()) node.pause();
+      return;
+    }
+    const active = clips.flatMap(clip => {
+      if (playhead < clip.start || playhead >= clip.start + clip.duration) return [];
+      const sound = soundOf(clip);
+      return sound?.url ? [{ clip, sound }] : [];
+    });
+    const bed = active.some(item => item.sound.role === "voice" || item.sound.role === "effect");
+    const live = new Set<string>();
+    for (const { clip, sound } of active) {
+      live.add(clip.id);
+      let node = players.current.get(clip.id);
+      if (!node) {
+        node = new Audio();
+        node.preload = "auto";
+        players.current.set(clip.id, node);
+      }
+      const offset = Math.max(0, playhead - clip.start);
+      if (node.dataset.src !== sound.url) {
+        node.dataset.src = sound.url;
+        node.src = sound.url;
+        node.currentTime = offset;
+      } else if (Math.abs(node.currentTime - offset) > 0.45) node.currentTime = offset;
+      node.volume = bedVolume(sound.role, bed, sound.volume ?? 1);
+      if (node.paused) void node.play().catch(() => undefined);
+    }
+    for (const [id, node] of players.current) if (!live.has(id)) node.pause();
+  }, [playing, playhead, clips, soundOf]);
 
   const width = Math.max(total * pps, 280);
   const left = (seconds: number) => seconds * pps;
@@ -102,7 +129,7 @@ export function Timeline({
     setPlayhead(rows[index]?.start ?? 0);
   };
 
-  return <div className="sw-tl" ref={wrap} aria-label={t("storyweave.timeline")} data-sw-tracks="4" data-sw-pps={pps}>
+  return <div className="sw-tl" ref={wrap} aria-label={t("storyweave.timeline")} data-sw-tracks="3" data-sw-pps={pps}>
     {full && <Viewer view={view} playing={playing} offset={viewShot ? playhead - viewShot.start : 0} label={viewShot ? `${viewShot.index + 1} · ${viewShot.plan.titre || ""}` : ""} />}
     <div className="sw-bar">
       <div>
@@ -123,21 +150,20 @@ export function Timeline({
       <div className="sw-heads" aria-hidden="true">
         <span />
         <span title={t("storyweave.track.video")}><Icon d={ICON.cam} size={16} /></span>
-        <span title={t("storyweave.track.voice")}><Icon d={ICON.mic} size={16} /></span>
-        <span title={t("storyweave.track.music")}><Icon d={ICON.note} size={16} /></span>
+        <span title={t("storyweave.track.sound")}><Icon d={ICON.audio} size={16} /></span>
         <span title={t("storyweave.track.text")}><Icon d={ICON.text} size={16} /></span>
       </div>
       <div className="sw-scroll"><div className="sw-track-w" style={{ width }}>
         <div className="sw-ruler" data-sw-ruler="" onPointerDown={seek}>{Array.from({ length: Math.floor(total / 10) + 1 }, (_, index) => <span key={index} data-sw-ruler-origin={index === 0 ? "" : undefined} style={{ left: left(index * 10) }}>{formatClock(index * 10)}</span>)}</div>
-        {TRACKS.map(track => {
-          const row = clips.filter(clip => clip.track === track);
-          return <div key={track} className={`sw-tr${track === "video" ? " is-v" : ""}`} data-sw-track={track}>
-          {row.length === 0 && (track === "voice" || track === "music") && <span className="sw-empty" data-sw-empty={track}>{t(track === "voice" ? "storyweave.emptyVoice" : "storyweave.emptyMusic")}</span>}
+        {LANES.map(lane => {
+          const row = clips.filter(clip => laneOf(clip.track) === lane);
+          return <div key={lane} className={`sw-tr${lane === "video" ? " is-v" : ""}`} data-sw-track={lane}>
+          {row.length === 0 && lane === "sound" && <span className="sw-empty" data-sw-empty="sound">{t("storyweave.emptySound")}</span>}
           {row.map(clip => {
             const index = video.findIndex(item => item.id === clip.id);
-            return <button key={clip.id} type="button" className={`sw-clip${track === "video" ? "" : track === "text" ? " is-t" : " is-a"}${clip.track === "video" && !clip.filmed ? " is-frame" : ""}${selected === clip.id ? " is-sel" : ""}`}
+            return <button key={clip.id} type="button" className={`sw-clip${lane === "video" ? "" : lane === "text" ? " is-t" : " is-a"}${clip.track === "video" && !clip.filmed ? " is-frame" : ""}${selected === clip.id ? " is-sel" : ""}`}
               style={{ left: left(clip.start), width: left(clip.duration) }}
-              aria-label={clip.track === "video" && !clip.filmed ? t("storyweave.notFilmed", { n: String(index + 1) }) : (clip.label || t(`storyweave.track.${track}`))}
+              aria-label={clip.track === "video" && !clip.filmed ? t("storyweave.notFilmed", { n: String(index + 1) }) : (clip.label || t(`storyweave.track.${lane}`))}
               data-sw-clip={clip.id}
               onClick={() => { setSelected(clip.id); if (clip.shotId) onOpenShot(clip.shotId); }}
               onPointerDown={event => {
@@ -168,14 +194,14 @@ export function Timeline({
                 window.addEventListener("pointerup", up);
               }}
             >
-              {track === "video" && clip.shotId && thumbOf?.(clip.shotId) && <img src={thumbOf(clip.shotId)} alt="" draggable={false} />}
-              {track === "video" && !clip.filmed && <span className="sw-frame">{t("storyweave.notFilmed", { n: String(index + 1) })}</span>}
-              {track !== "video" && <span>{clip.label}</span>}
+              {lane === "video" && clip.shotId && thumbOf?.(clip.shotId) && <img src={thumbOf(clip.shotId)} alt="" draggable={false} />}
+              {lane === "video" && !clip.filmed && <span className="sw-frame">{t("storyweave.notFilmed", { n: String(index + 1) })}</span>}
+              {lane !== "video" && <span>{clip.label}</span>}
               {selected === clip.id && clip.track === "video" && <>
                 <span className="sw-hd is-l" onPointerDown={event => startTrim(event, clip, "start", pps, onTrim)} />
                 <span className="sw-hd is-r" onPointerDown={event => startTrim(event, clip, "end", pps, onTrim)} />
               </>}
-              {locked.has(clip.shotId ?? "") && track === "video" && <Icon d={ICON.lock} size={14} />}
+              {locked.has(clip.shotId ?? "") && lane === "video" && <Icon d={ICON.lock} size={14} />}
             </button>;
           })}
         </div>;

@@ -5,12 +5,14 @@ import { costLine } from "../src/lib/storyweave/cost.ts";
 import { archiveOperation, duplicateOperation, lockFields, parseLocks, reorderOperation } from "../src/lib/storyweave/journal.ts";
 import { cuesOf, scenesOf } from "../src/lib/storyweave/script.ts";
 import { buildCut } from "../src/lib/storyweave/cut.ts";
+import { mixSpans } from "../src/lib/montage/edit.ts";
+import { mentionsInKind } from "../src/lib/creation/mentions.ts";
 import { filmFacts, filmLabel } from "../src/lib/storyweave/film-gate.ts";
 import { agentCost } from "../src/lib/storyweave/cost.ts";
 import { resolveTakeQuote } from "../src/lib/render/billed-quote.ts";
 import { durationHolds } from "../src/lib/storyboard/u11-agent.ts";
 import {
-  acceptResync, audioDrift, boardInOrder, buildTimeline, emptySwEdit, freezeAudio, packClips, quotableDuration, readSwEdit, shotSpan, splitShot, TRACKS, trimShot,
+  acceptResync, audioDrift, boardInOrder, buildTimeline, emptySwEdit, freezeAudio, laneOf, LANES, packClips, quotableDuration, readSwEdit, shotSpan, splitShot, trimShot,
 } from "../src/lib/storyweave/timeline.ts";
 import { parseVersions, publishVersion, readChat } from "../src/lib/storyweave/versions.ts";
 import { zipNames, zipStore } from "../src/lib/storyweave/zip.ts";
@@ -50,12 +52,14 @@ test("unmeasured costs are not a number", () => {
   assert.deepEqual(costLine(12.2), { kind: "estimated", credits: 12.2 });
 });
 
-test("the timeline always has four tracks and a trim can desync sound", () => {
+test("the board draws three lanes and a trim can desync sound", () => {
   const sb = board();
   const edit = emptySwEdit();
   const clips = buildTimeline(sb, edit, new Set());
-  assert.deepEqual(TRACKS, ["video", "voice", "music", "text"]);
-  for (const track of TRACKS) assert.equal(clips.some(clip => clip.track === track), true, track);
+  assert.deepEqual(LANES, ["video", "sound", "text"]);
+  for (const lane of LANES) assert.equal(clips.some(clip => laneOf(clip.track) === lane), true, lane);
+  assert.equal(clips.some(clip => clip.track === "voice"), true);
+  assert.equal(clips.some(clip => clip.track === "music"), true);
   const frozen = freezeAudio(sb, edit, new Set());
   const trimmed = trimShot(frozen, "shot-a", 9);
   assert.equal(shotSpan(sb.sequences[0]!.plans[0]!, trimmed), 9);
@@ -152,6 +156,7 @@ test("the export carries picture, voice, music and text, and a refused balance i
     },
   });
   assert.equal(built.edit.video.length > 0, true);
+  assert.equal(built.edit.integrated, true);
   assert.equal(built.edit.audio.some(clip => clip.track === "voix" && clip.at === 0 && clip.volume === 0.5), true);
   assert.equal(built.edit.audio.some(clip => clip.track === "musique"), true);
   assert.equal(built.captions.some(item => item.text === "Morning can wait."), true);
@@ -172,4 +177,30 @@ test("the export carries picture, voice, music and text, and a refused balance i
   const after = board();
   after.sequences[0]!.plans[0]!.duree = 5;
   assert.deepEqual(durationHolds(before, after), [{ shot: "Street", from: 10, to: 5 }]);
+});
+
+test("a voice joins the shot's sound instead of sitting on top of it", () => {
+  const sb = board();
+  const edit = emptySwEdit();
+  edit.sources = { "voice:shot-a": "Projets/atelier/Assets/voice.wav" };
+  const built = buildCut(sb, edit, {
+    video: { "shot-a": { url: "blob:take", seconds: 10, kind: "video" } },
+    audio: { "voice:shot-a": { url: "blob:voice", seconds: 3, kind: "audio" } },
+  });
+  const spans = mixSpans(built.edit);
+  const voice = spans.find(span => span.source === "blob:voice");
+  const picture = spans.filter(span => span.source === "blob:take");
+  assert.ok(voice);
+  assert.ok(picture.some(span => span.volume < 1 && span.at < voice!.at + voice!.duration));
+  assert.ok(picture.some(span => span.volume === 1 && span.at >= voice!.at + voice!.duration - 0.01));
+  const library = [
+    { name: "Kai", kind: "cast" },
+    { name: "Kai", kind: "decor" },
+    { name: "Uttu", kind: "cast" },
+    { name: "Quay", kind: "decor" },
+  ];
+  assert.deepEqual(mentionsInKind("Meet @Uttu at @Quay", library, "cast").map(item => item.name), ["Uttu"]);
+  assert.deepEqual(mentionsInKind("Meet @Uttu at @Quay", library, "decor").map(item => item.name), ["Quay"]);
+  assert.deepEqual(mentionsInKind("@Kai speaks", library, "cast"), []);
+  assert.deepEqual(mentionsInKind("@Kai speaks", library, "decor"), []);
 });

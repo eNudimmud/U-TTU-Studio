@@ -2372,9 +2372,11 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
   }, [store]);
 
   const storeCreationInput = useCallback(async (file: File) => {
-    if (!/^(image|audio)\//.test(file.type) || !file.size) throw new Error("bubble.invalid");
+    const video = file.type.startsWith("video/") || VIDEO.test(file.name);
+    if ((!/^(image|audio|video)\//.test(file.type) && !video) || !file.size) throw new Error("bubble.invalid");
     const slug = studioRef.current?.project ?? await ensureActiveProject(store());
-    const path = `Projets/${slug}/Assets/source-${crypto.randomUUID()}.${file.type.startsWith("audio/") ? audioExtension(file) : extensionFor(file.type)}`;
+    const ext = file.type.startsWith("audio/") ? audioExtension(file) : video ? extensionFor(file.type.startsWith("video/") ? file.type : "video/mp4") : extensionFor(file.type);
+    const path = `Projets/${slug}/Assets/source-${crypto.randomUUID()}.${ext}`;
     await writeBlob(projectVault(store(), slug), path, file);
     const url = URL.createObjectURL(file);
     retiredUrls.current.push(url);

@@ -78,7 +78,7 @@ async function overflow(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page }, info) => {
+test("StoryWeave is the public /storyboard and keeps the board behind one toggle", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one browser, viewports set here");
   test.setTimeout(180_000);
   await page.addInitScript(() => localStorage.setItem("u-ttu-locale", "en"));
@@ -100,6 +100,8 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
     await expect(page.locator(".sw-app")).not.toContainText(/Soon|coming|bientôt|bald|pronto/i);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator("[data-sw-open-panel]").click();
+  await expect(page.locator(".sw-app[data-panel='open']")).toBeVisible();
   const typeOf = (selector: string) => page.locator(selector).first().evaluate(node => parseFloat(getComputedStyle(node).fontSize));
   expect(await typeOf(".sw-stats")).toBeGreaterThanOrEqual(14);
   expect(await typeOf(".sw-tc")).toBeGreaterThanOrEqual(14);
@@ -133,26 +135,40 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
   await expect(page.locator("[data-storyweave][data-ready='true']")).toBeVisible({ timeout: 60_000 });
   await expect(page.locator("[data-sw-online='true']")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("[data-u11]")).toHaveCount(0);
-  await expect(page.locator("[data-sw-track]")).toHaveCount(4);
+  await expect(page.locator(".sw-app[data-panel='closed']")).toBeVisible();
+  await expect(page.locator("[data-sw-track]")).toHaveCount(0);
+  await expect(page.locator("[data-sw-play]")).toHaveCount(0);
   await expect(page.locator(".sw-app")).not.toContainText(FREE);
   await shot(page, "chat");
 
   const ask = page.locator("[data-sw-ask]");
   await ask.fill("A quiet walk at night, one line at the gate.");
+  await page.locator("[data-sw-file='image']").setInputFiles({ name: "reference.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+  await expect(page.locator("[data-sw-ref='image']")).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await shot(page, "dialogue-desktop");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, "dialogue-phone");
   await page.locator("[data-sw-send]").click();
   await expect(page.locator(".sw-you")).toHaveCount(1);
   await expect(page.locator("[data-sw-quote]")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("[data-sw-agent-cost]")).toContainText(/ceiling|credits/i);
   await page.locator("[data-sw-quote-go]").click();
-  await expect(page.locator("[data-sw-shot='1']")).toBeVisible({ timeout: 40_000 });
-  await expect(page.locator(".sw-u").last()).toContainText(/stores 5 s/);
+  await expect(page.locator(".sw-u").last()).toContainText(/stores 5 s/, { timeout: 40_000 });
+  await expect(page.locator("[data-sw-shot='1']")).toHaveCount(0);
   await page.locator("[data-sw-open-panel]").click();
-  await page.waitForTimeout(900);
-  await shot(page, "panel");
+  await expect(page.locator("[data-sw-shot='1']")).toBeVisible({ timeout: 40_000 });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator("[data-sw-play]")).toBeVisible();
+  await expect(page.locator("[data-sw-track]")).toHaveCount(3);
+  await shot(page, "panel-desktop");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".sw-chat")).toBeHidden();
+  await shot(page, "panel-phone");
 
   for (const size of SIZES) {
     await page.setViewportSize(size);
-    await expect(page.locator("[data-sw-track]")).toHaveCount(4);
+    await expect(page.locator("[data-sw-track]")).toHaveCount(3);
     expect(await overflow(page), `overflow ${size.width}x${size.height}`).toBeLessThanOrEqual(1);
     const small = await page.locator("[data-storyweave] :is(button, a, input, textarea, summary):visible").evaluateAll(nodes => nodes
       .filter(node => !(node as HTMLElement).closest(".sw-sr, [aria-hidden='true']"))
@@ -291,6 +307,7 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
     boardUrl.searchParams.set("u", universe);
     await page.goto(`${boardUrl.pathname}${boardUrl.search}`);
     await expect(page.locator(`[data-storyweave][data-ready='true'][data-universe='${universe}']`)).toBeVisible({ timeout: 60_000 });
+    await page.locator("[data-sw-open-panel]").click();
     await expect(page.locator("[data-sw-shot='1']")).toBeVisible({ timeout: 30_000 });
     const rulerGap = await page.evaluate(() => {
       const label = document.querySelector("[data-sw-ruler-origin]")?.getBoundingClientRect();
@@ -300,6 +317,7 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
     });
     expect(rulerGap, `ruler vs playhead ${universe}`).toBeGreaterThanOrEqual(6);
     // The conversation on a phone, panel closed, as in Director's first view.
+    await page.locator("[data-sw-open-panel]").click();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator(".sw-app[data-panel='closed']")).toBeVisible();
     await page.waitForTimeout(600);
@@ -309,7 +327,7 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
       const open = page.locator("[data-sw-open-panel]");
       if (await open.isVisible() && await page.locator(".sw-app[data-panel='closed']").count()) await open.click();
       await expect(page.locator("[data-sw-shot='1']")).toBeVisible();
-      await page.waitForTimeout(900); // the panel sheet finishes sliding in
+      await page.waitForTimeout(200);
       expect(await overflow(page), `${universe} overflow ${size.width}x${size.height}`).toBeLessThanOrEqual(1);
       await shot(page, `${universe}-board`);
     }
