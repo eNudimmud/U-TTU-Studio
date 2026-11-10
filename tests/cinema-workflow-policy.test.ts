@@ -121,7 +121,7 @@ describe("open-weights guard: every effective graph the studio builds", () => {
 
   it("tools: every public tool in open-weights mode builds a graph the guard accepts", () => {
     const tools = outilsPublics({ openWeightsOnly: true, nanoBanana: false });
-    const files = { images: ["a.png", "b.png", "c.png"], video: "v.mp4", audio: "a.wav" };
+    const files = { images: ["a.png", "b.png", "c.png"], video: "v.mp4", audio: "a.wav", audio2: "b.wav" };
     let built = 0;
     for (const tool of tools) {
       let graph: unknown;

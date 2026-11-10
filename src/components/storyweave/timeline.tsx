@@ -1,30 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { formatClock } from "@/lib/montage/edit";
 import type { Storyboard } from "@/lib/storyboard/storyboard";
-import { buildTimeline, packClips, shotRows, timelineDuration, TRACKS, type SwClip, type SwEdit } from "@/lib/storyweave/timeline";
+import { buildTimeline, CLIP_MIN_PX, packClips, shotRows, timelineDuration, timelineScale, TRACKS, type SwClip, type SwEdit } from "@/lib/storyweave/timeline";
 import { Icon, ICON } from "./icons";
 
 export function Timeline({
-  sb, edit, filmed, locked, onOpenShot, onTrim, onReorder, onSplit, onDelete, onAddText,
+  sb, edit, filmed, locked, clipUrl, frameOf, thumbOf, playheadRef, onOpenShot, onTrim, onReorder, onSplit, onDelete, onAddText,
 }: {
   sb: Storyboard | null;
   edit: SwEdit;
   filmed: ReadonlySet<string>;
   locked: ReadonlySet<string>;
+  clipUrl?: (clip: SwClip) => string;
   onOpenShot: (shotId: string) => void;
   onTrim: (shotId: string, duration: number) => void;
   onReorder: (from: number, to: number) => void;
-  onSplit: (shotId: string) => void;
+  onSplit: (shotId: string, at: number) => void;
   onDelete: (clip: SwClip) => void;
   onAddText: (at: number) => void;
+  /** The picture the viewer shows for a shot: its take when filmed, else its frame. */
+  frameOf?: (shotId: string) => { kind: "video" | "image"; url: string } | null;
+  /** A still for a shot's clip on the picture track (filmstrip). */
+  thumbOf?: (shotId: string) => string;
+  /** Where the playhead is, for a tool result placed "here". */
+  playheadRef?: MutableRefObject<number>;
 }) {
   const { t } = useI18n();
-  const pps = 36;
-  const minClip = 44 / pps;
-  const clips = sb ? packClips(buildTimeline(sb, edit, filmed), minClip) : [];
+  const raw = sb ? buildTimeline(sb, edit, filmed) : [];
+  // Zoom so the shortest clip is CLIP_MIN_PX wide (above the 44 px floor); packing only catches the rest.
+  const pps = timelineScale(raw);
+  const minClip = CLIP_MIN_PX / pps;
+  const clips = packClips(raw, minClip);
   const rows = sb ? shotRows(sb, edit) : [];
   const total = Math.max(timelineDuration(clips), 1);
   const [playhead, setPlayhead] = useState(0);
@@ -33,6 +42,8 @@ export function Timeline({
   const [full, setFull] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<{ from: number; to: number } | null>(null);
+  const heard = useRef<HTMLAudioElement | null>(null);
+  const heardUrl = useRef("");
 
   useEffect(() => {
     const root = wrap.current?.closest(".sw-app");
@@ -57,21 +68,45 @@ export function Timeline({
     return () => cancelAnimationFrame(frame);
   }, [playing, total]);
 
+  useEffect(() => {
+    if (!playing) { heard.current?.pause(); heardUrl.current = ""; return; }
+    const clip = clips.find(item => clipUrl?.(item) && playhead >= item.start && playhead < item.start + item.duration);
+    const url = clip ? clipUrl?.(clip) ?? "" : "";
+    if (!url || url === heardUrl.current) return;
+    heardUrl.current = url;
+    const audio = heard.current ?? new Audio();
+    heard.current = audio;
+    audio.src = url;
+    audio.currentTime = Math.max(0, playhead - (clip?.start ?? 0));
+    void audio.play().catch(() => undefined);
+  }, [playing, playhead, clips, clipUrl]);
+
   const width = Math.max(total * pps, 280);
   const left = (seconds: number) => seconds * pps;
   const selectedClip = clips.find(clip => clip.id === selected) ?? null;
   const video = clips.filter(clip => clip.track === "video");
   const shotAt = rows.findIndex(row => playhead >= row.start && playhead < row.start + row.duration);
+  const selectedRow = rows.find(row => row.plan.id === selectedClip?.shotId);
+  const canSplit = Boolean(selectedRow && selectedClip?.track === "video" && !edit.cuts[selectedRow.plan.id] && playhead > selectedRow.start + 0.5 && playhead < selectedRow.start + selectedRow.duration - 0.5);
+
+  if (playheadRef) playheadRef.current = playhead;
+  const viewShot = rows[shotAt < 0 ? 0 : shotAt] ?? null;
+  const view = viewShot && frameOf ? frameOf(viewShot.plan.id) : null;
+  const seek = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    setPlayhead(Math.min(total, Math.max(0, (event.clientX - box.left) / pps)));
+  };
 
   const jump = (dir: -1 | 1) => {
     const index = Math.min(rows.length - 1, Math.max(0, shotAt < 0 ? 0 : shotAt + dir));
     setPlayhead(rows[index]?.start ?? 0);
   };
 
-  return <div className="sw-tl" ref={wrap} aria-label={t("storyweave.timeline")} data-sw-tracks="4">
+  return <div className="sw-tl" ref={wrap} aria-label={t("storyweave.timeline")} data-sw-tracks="4" data-sw-pps={pps}>
+    {full && <Viewer view={view} playing={playing} offset={viewShot ? playhead - viewShot.start : 0} label={viewShot ? `${viewShot.index + 1} · ${viewShot.plan.titre || ""}` : ""} />}
     <div className="sw-bar">
       <div>
-        <button type="button" className="sw-ib" aria-label={t("storyweave.split")} aria-describedby="sw-tl-why" disabled={!selectedClip || selectedClip.track !== "video" || !selectedClip.shotId} onClick={() => selectedClip?.shotId && onSplit(selectedClip.shotId)}><Icon d={ICON.cut} /></button>
+        <button type="button" className="sw-ib" aria-label={t("storyweave.split")} aria-describedby="sw-tl-why" disabled={!canSplit} onClick={() => selectedClip?.shotId && onSplit(selectedClip.shotId, playhead)}><Icon d={ICON.cut} /></button>
         <button type="button" className="sw-ib" aria-label={t("storyweave.addText")} onClick={() => onAddText(playhead)}><Icon d={ICON.text} /></button>
         <button type="button" className="sw-ib" aria-label={t("storyweave.delete")} aria-describedby="sw-tl-why" disabled={!selectedClip} data-sw-delete="" onClick={() => selectedClip && onDelete(selectedClip)}><Icon d={ICON.del} /></button>
       </div>
@@ -81,9 +116,9 @@ export function Timeline({
         <button type="button" className="sw-ib" aria-label={t("storyweave.next")} onClick={() => jump(1)}><Icon d={ICON.next} /></button>
         <span className="sw-tc" data-sw-tc="">{formatClock(playhead)} / {formatClock(total === 1 && clips.length === 0 ? 0 : total)}</span>
       </div>
-      <button type="button" className="sw-ib" aria-label={t("storyweave.full")} onClick={() => setFull(value => !value)}><Icon d={ICON.full} /></button>
+      <button type="button" className="sw-ib" aria-label={t("storyweave.full")} aria-pressed={full} data-sw-full="" onClick={() => setFull(value => !value)}><Icon d={ICON.full} /></button>
     </div>
-    <p id="sw-tl-why" className="sw-sr">{t("storyweave.needSelection")}</p>
+    <p id="sw-tl-why" className="sw-why" role="status">{!selectedClip ? t("storyweave.needSelection") : canSplit ? "" : t("storyweave.splitNeed")}</p>
     <div className="sw-lanes">
       <div className="sw-heads" aria-hidden="true">
         <span />
@@ -93,7 +128,7 @@ export function Timeline({
         <span title={t("storyweave.track.text")}><Icon d={ICON.text} size={16} /></span>
       </div>
       <div className="sw-scroll"><div className="sw-track-w" style={{ width }}>
-        <div className="sw-ruler">{Array.from({ length: Math.floor(total / 10) + 1 }, (_, index) => <span key={index} style={{ left: left(index * 10) }}>{formatClock(index * 10)}</span>)}</div>
+        <div className="sw-ruler" data-sw-ruler="" onPointerDown={seek}>{Array.from({ length: Math.floor(total / 10) + 1 }, (_, index) => <span key={index} style={{ left: left(index * 10) }}>{formatClock(index * 10)}</span>)}</div>
         {TRACKS.map(track => {
           const row = clips.filter(clip => clip.track === track);
           return <div key={track} className={`sw-tr${track === "video" ? " is-v" : ""}`} data-sw-track={track}>
@@ -107,6 +142,7 @@ export function Timeline({
               onClick={() => { setSelected(clip.id); if (clip.shotId) onOpenShot(clip.shotId); }}
               onPointerDown={event => {
                 if (clip.track !== "video" || index < 0) return;
+                const lane = event.currentTarget.parentElement;
                 const startX = event.clientX;
                 let hold = false;
                 let target = index;
@@ -114,7 +150,7 @@ export function Timeline({
                 const move = (ev: PointerEvent) => {
                   if (!hold && Math.abs(ev.clientX - startX) > 8) window.clearTimeout(timer);
                   if (!hold) return;
-                  const box = (event.currentTarget as HTMLElement).parentElement?.getBoundingClientRect();
+                  const box = lane?.getBoundingClientRect();
                   if (!box) return;
                   const x = ev.clientX - box.left;
                   target = video.findIndex(item => x >= left(item.start) && x < left(item.start) + Math.max(left(item.duration), 44));
@@ -132,6 +168,7 @@ export function Timeline({
                 window.addEventListener("pointerup", up);
               }}
             >
+              {track === "video" && clip.shotId && thumbOf?.(clip.shotId) && <img src={thumbOf(clip.shotId)} alt="" draggable={false} />}
               {track === "video" && !clip.filmed && <span className="sw-frame">{t("storyweave.notFilmed", { n: String(index + 1) })}</span>}
               {track !== "video" && <span>{clip.label}</span>}
               {selected === clip.id && clip.track === "video" && <>
@@ -143,11 +180,29 @@ export function Timeline({
           })}
         </div>;
         })}
-        <div className="sw-ph" style={{ left: left(Math.min(playhead, total)) }} />
+        <div className="sw-playhead" data-sw-playhead="" style={{ left: left(Math.min(playhead, total)) }} />
         {selectedClip?.track === "video" && <div className="sw-tip" style={{ left: left(selectedClip.start) }}>{t("storyweave.trimHint", { seconds: String(selectedClip.duration) })}</div>}
       </div></div>
     </div>
   </div>;
+}
+
+function Viewer({ view, playing, offset, label }: { view: { kind: "video" | "image"; url: string } | null; playing: boolean; offset: number; label: string }) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (Math.abs(node.currentTime - offset) > 0.4) node.currentTime = Math.max(0, offset);
+    if (playing) void node.play().catch(() => undefined);
+    else node.pause();
+  }, [playing, offset, view?.url]);
+  return <figure className="sw-view" data-sw-viewer={view ? view.kind : "empty"} aria-label={t("storyweave.viewer")}>
+    {view?.kind === "video" && <video ref={ref} src={view.url} muted playsInline preload="metadata" />}
+    {view?.kind === "image" && <img src={view.url} alt="" />}
+    {!view && <span className="sw-faint">{t("storyweave.viewerEmpty")}</span>}
+    {label && <figcaption className="sw-mono">{label}</figcaption>}
+  </figure>;
 }
 
 function startTrim(event: ReactPointerEvent, clip: SwClip, edge: "start" | "end", pps: number, onTrim: (shotId: string, duration: number) => void) {

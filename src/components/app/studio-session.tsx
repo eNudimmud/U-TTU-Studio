@@ -184,7 +184,7 @@ export interface StudioSession {
   folderName: string | null;
   requestRun(input?: TakeRequest): Promise<void>;
   pendingTake: TakeRequest | null;
-  confirmRun(): Promise<void>;
+  confirmRun(): Promise<boolean>;
   cancelRun(): void;
   resetRun(): void;
   resumeRun(): void;
@@ -392,6 +392,8 @@ export interface OutilRun {
   onSubmitted?(receipt: { jobId: string; assetId: string; project: string }): void;
   video?: File;
   audio?: File;
+  /** Changer de voix: the voice the recording takes on. */
+  audio2?: File;
   prompt: string;
   confirmed: boolean;
   aspect?: "horizontal" | "vertical";
@@ -1473,7 +1475,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (outil.paire && !input.images[1]?.type.startsWith("image/")) return { ok: false, message: t("videoGeste.needFiles") };
     if (outil.entrees.includes("video") && !input.video?.type.startsWith("video/")) return { ok: false, message: t("videoGeste.needFiles") };
     if (outil.entrees.includes("audio") && !input.audio?.type.startsWith("audio/")) return { ok: false, message: t("videoGeste.needFiles") };
-    if (outil.consentement && input.audio && !input.consent) return { ok: false, message: t("outils.needConsent") };
+    if (outil.entrees.includes("audio2") && !input.audio2?.type.startsWith("audio/")) return { ok: false, message: t("videoGeste.needFiles") };
+    if (outil.consentement && (input.audio || input.audio2) && !input.consent) return { ok: false, message: t("outils.needConsent") };
     if (!client) return { ok: false, message: t("create.needLink") };
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
@@ -1506,7 +1509,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       for (const [index, file] of input.images.entries()) images.push(await send(file, `image-${index + 1}`));
       const video = input.video ? await send(input.video, "video") : undefined;
       const audio = input.audio ? await send(input.audio, "son") : undefined;
-      const built = creation ? bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : outilGraph(outil, { files: { images, video, audio }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
+      const audio2 = input.audio2 && outil.entrees.includes("audio2") ? await send(input.audio2, "voix") : undefined;
+      const built = creation ? bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : outilGraph(outil, { files: { images, video, audio, audio2 }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
       const animeGraph = input.animeFinish && video ? grapheFinition({ video, prefix: "video/uttu-anime-finish" }) : null;
       if (animeGraph && Object.values(animeGraph).some(node => /KSampler|SamplerCustom|EmptyLatent|WanImageToVideo/.test(node.class_type))) return { ok: false, message: t("finaliser.noQuote") };
       const graph = animeGraph ?? built;
@@ -1722,32 +1726,32 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
 
   const pendingHeld = pendingTake;
   const sheetSettings = settings;
-  const confirmRun = useCallback(async (given?: TakeRequest) => {
+  const confirmRun = useCallback(async (given?: TakeRequest): Promise<boolean> => {
     // `given`: a take built elsewhere (Plans, film2), launched without the session's confirm sheet.
     const pendingTake = given ?? pendingHeld;
     const settings = given ? given.settings : sheetSettings;
-    if (run.phase === "running") return;
+    if (run.phase === "running") return false;
     if (!client) {
       setSheet("connect");
-      return;
+      return false;
     }
     const fresh = await refreshBalance();
     const freshQuote = resolveTakeQuote(takeProfile(settings), quotesToRecords(studioRef.current?.quotes ?? []));
     const freshGate = priseGate(fresh, freshQuote);
     if (!fresh || !freshGate.allowed || !freshGate.line.trim()) {
       setNotice(freshGate.line || t("stage.noQuote"));
-      return;
+      return false;
     }
     const held = studioRef.current;
     const place = held?.scenes.find(item => item.id === (pendingTake ? pendingTake.decorId : pickedDecor)) ?? null;
-    if (pendingTake?.decorId && !place) { setNotice("Le décor choisi n’est pas enregistré dans ce projet. Enregistre-le dans DÉCOR avant de générer."); return; }
+    if (pendingTake?.decorId && !place) { setNotice("Le décor choisi n’est pas enregistré dans ce projet. Enregistre-le dans DÉCOR avant de générer."); return false; }
     const selected = pendingTake ? pendingTake.castIds.flatMap(id => held?.cast.find(item => item.id === id) ? [held.cast.find(item => item.id === id)!] : []) : held?.cast.filter(item => item.id === pickedCast) ?? [];
-    if (pendingTake && selected.length !== pendingTake.castIds.length) { setNotice("Chaque personnage doit avoir une référence enregistrée. Retire les silhouettes neutres avant de générer."); return; }
+    if (pendingTake && selected.length !== pendingTake.castIds.length) { setNotice("Chaque personnage doit avoir une référence enregistrée. Retire les silhouettes neutres avant de générer."); return false; }
     const photos = [...(selected.length ? castReferences(selected).photos : (pendingTake ? [] : held?.look.photos ?? [])), ...(pendingTake?.extraRefs ?? []).filter(path => path.startsWith("Projets/"))];
     const paths = referencePaths(photos, place, Infinity);
     const framingRef = pendingTake?.framingRef;
     if (framingRef?.startsWith("Projets/") && !paths.includes(framingRef)) paths.push(framingRef);
-    if (paths.length > referenceLimit(settings)) { setNotice(t("safety.referencesMax", { max: referenceLimit(settings) })); return; }
+    if (paths.length > referenceLimit(settings)) { setNotice(t("safety.referencesMax", { max: referenceLimit(settings) })); return false; }
     let prompt = given ? given.prompt : outgoing();
     if (framingRef && paths.includes(framingRef)) {
       const index = paths.indexOf(framingRef) + 1;
@@ -1756,7 +1760,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     }
     if (!prompt.trim()) {
       setNotice(t("create.noPicture"));
-      return;
+      return false;
     }
     const slug = await ensureActiveProject(store());
     const vault = projectVault(store(), slug);
@@ -1767,20 +1771,20 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       if (!entry?.blob) {
         setSheet(null);
         setRun({ phase: "error", code: "invalid", message: t("create.noPicture"), detail: [] });
-        return;
+        return false;
       }
       pictures.push({ blob: entry.blob, name: pictureName(pictures.length, entry.blob) });
     }
     if (pictures.length === 0) {
       setNotice(t("create.noPicture"));
-      return;
+      return false;
     }
     let controls: Parameters<typeof submitTake>[1]["controls"];
     if (settings.cadrage) {
       const frame = readFraming(pendingTake?.framing);
-      if (!frame || ![frame.depth, frame.edges, frame.color].every(path => path.startsWith(`Projets/${slug}/Assets/`))) { setNotice(t("framing.missing")); return; }
+      if (!frame || ![frame.depth, frame.edges, frame.color].every(path => path.startsWith(`Projets/${slug}/Assets/`))) { setNotice(t("framing.missing")); return false; }
       const [depth, edges, guide] = await Promise.all([vault.get(frame.depth), vault.get(frame.edges), vault.get(frame.color)]);
-      if (!depth?.blob || !edges?.blob) { setNotice(t("framing.missing")); return; }
+      if (!depth?.blob || !edges?.blob) { setNotice(t("framing.missing")); return false; }
       controls = { depth: { blob: depth.blob, name: "uttu-depth.png" }, edges: { blob: edges.blob, name: "uttu-edges.png" }, ...(guide?.blob ? { guide: { blob: guide.blob, name: "uttu-guide.png" } } : {}) };
     }
     setSheet(null);
@@ -1801,10 +1805,13 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const flight: InFlight = { ...flightData, jobId };
       saveInFlight(localStorage, flight);
       await finish(flight, client);
+      return true;
     } catch (error) {
       const failure = error instanceof RenderError ? error : new RenderError("failed", error instanceof Error ? error.message : "La prise n’a pas abouti.");
       setRun({ phase: "error", code: failure.code, message: failure.message, detail: failure.detail });
+      setNotice(failure.message);
       abort.current = null;
+      return false;
     }
   }, [client, completePending, fingerprint, finish, line, outgoing, pendingHeld, pickedCast, pickedDecor, refreshBalance, run.phase, sheetSettings, store, t]);
 
@@ -1866,8 +1873,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         place && placePictures > 0 ? { id: place.id, name: place.name, pictures: placePictures } : null,
       )
       : undefined;
-    await confirmRun({ planId: input.planId, castIds, decorId, line: input.ligne ?? input.phrase, prompt, settings: input.settings, ...(roles ? { roles } : {}) });
-    return true;
+    return confirmRun({ planId: input.planId, castIds, decorId, line: input.ligne ?? input.phrase, prompt, settings: input.settings, ...(roles ? { roles } : {}) });
   }, [client, confirmRun, connected, createCast, createDecor, run.phase, t]);
 
   const cancelRun = useCallback(() => {
@@ -2655,7 +2661,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     animeLook, confirmLook,
     ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
-    pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, undefined), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
+    pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
     loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
     pickCast, pickDecor, poseTake, loadMontages, saveMontage, exportCoffre, importCoffre, importFiles, importAssets, refreshStudio,
     pendingRef, holdRef: setPendingRef, pendingClip, holdClip: setPendingClip, copyDecorTo,

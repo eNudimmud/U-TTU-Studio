@@ -15,6 +15,8 @@ export interface ExportInput {
   onWarning?(message: string): void;
   /** Taille et cadence du fichier. Par défaut, l'export léger du téléphone. */
   size?: { width: number; height: number; fps: number; quality: "low" | "high" };
+  /** Lines drawn while `time` is inside them. Absent leaves other exports unchanged. */
+  captions?: readonly { at: number; duration: number; text: string }[];
 }
 
 function contain(
@@ -240,6 +242,15 @@ export async function exportMp4(input: ExportInput & { strict?: boolean }): Prom
           ctx!.fillStyle = "#ededf0";
           ctx!.font = "600 28px sans-serif";
           ctx!.fillText(clip.title, 24, height - 28);
+        }
+        const caption = (input.captions ?? []).find(item => time >= item.at && time < item.at + item.duration && item.text.trim());
+        if (caption) {
+          const band = clip.title ? 128 : 72;
+          ctx!.fillStyle = "rgba(0,0,0,.55)";
+          ctx!.fillRect(0, height - band, width, 56);
+          ctx!.fillStyle = "#ededf0";
+          ctx!.font = "600 24px sans-serif";
+          ctx!.fillText(caption.text.slice(0, 80), 24, height - (clip.title ? 92 : 36));
         }
         const mix = fadeMix(input.edit, time);
         if (mix && mix.index === index) {

@@ -46,9 +46,10 @@ export const SAMPLES: Record<Entree, { url: string; name: string }> = {
   image2: { url: "/exemples/decor-quai-nuit.webp", name: "exemple-lieu.webp" },
   video: { url: "/exemples/outils/prise-uttu-quai.mp4", name: "prise-uttu-quai.mp4" },
   audio: { url: "/exemples/voix-exemple.wav", name: "exemple-voix.wav" },
+  audio2: { url: "/exemples/voix-exemple.wav", name: "exemple-voix-cible.wav" },
 };
 
-const MEDIA: Record<Entree, "image" | "video" | "audio"> = { image: "image", image2: "image", video: "video", audio: "audio" };
+const MEDIA: Record<Entree, "image" | "video" | "audio"> = { image: "image", image2: "image", video: "video", audio: "audio", audio2: "audio" };
 
 /** The hash that opens the hub, optionally on one tool: #outils or #outils/<id>. */
 export function outilFromHash(hash: string): string | null {
@@ -422,6 +423,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   // A light pair (subject, then the picture whose light it takes) or a character and its place
   // (FastH3) also needs both, named.
   const pair = bridge || Boolean(outil.paire);
+  // Changer de voix: the recording to re-say, then the voice it takes on.
+  const revoice = outil.entrees.includes("audio2");
   const main = pair ? outil.entrees : outil.entrees.filter(item => item !== "image2");
   const refs = pair ? [] : outil.entrees.filter(item => item === "image2");
   const slotName = (entree: Entree) => bridge ? (entree === "image" ? "start" : entree === "image2" ? "end" : entree)
@@ -478,7 +481,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const busy = stage !== null;
   const missingInput = main.find(item => !inputs[item]);
   const missingText = outil.texte === "requis" && !text.trim();
-  const needConsent = Boolean(outil.consentement && inputs.audio && !consent);
+  const needConsent = Boolean(outil.consentement && (inputs.audio || inputs.audio2) && !consent);
   const lowBalance = Boolean(quote && balance && balance.credits < quote.high);
   const action = genjutsu ? t("genjutsu.action") : doubler ? t("doublage.action") : outil.entrees.length === 0 || outil.famille === "3d" ? t(`outils.do.${outil.sortie}`) : titreCarte(t, outil.id);
   const lock = { disabled: busy, "aria-describedby": busy ? busyId : undefined };
@@ -544,7 +547,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       let measured: number | null | undefined;
       setCostPending(true);
       const result = await runOutil({
-        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined, source: source ?? undefined, consent, from, onStage,
+        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined, source: source ?? undefined, consent, from, onStage,
         onCost: cost => {
           measured = cost;
           setCostPending(false);
@@ -587,11 +590,11 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     </div>
     {main.length > 0 && <fieldset className="u-tool-step" data-tool-step="entree">
       <legend className="u-label">{t("outils.input")}</legend>
-      {main.map(entree => <InputSlot key={entree} entree={entree} label={genjutsu ? t(`genjutsu.${entree}`) : pair ? t(`outils.slot.${slotName(entree)}`) : undefined} sample={genjutsu && entree === "image" ? { url: UTTU_PORTRAIT_HD, name: "uttu-personnage.webp" } : undefined} value={inputs[entree] ?? null} busy={busy} busyId={busyId} onChange={next => set(entree, next)} />)}
+      {main.map(entree => <InputSlot key={entree} entree={entree} label={genjutsu ? t(`genjutsu.${entree}`) : pair ? t(`outils.slot.${slotName(entree)}`) : revoice && (entree === "audio" || entree === "audio2") ? t(`outils.slot.${entree === "audio" ? "performance" : "voix"}`) : undefined} sample={genjutsu && entree === "image" ? { url: UTTU_PORTRAIT_HD, name: "uttu-personnage.webp" } : undefined} value={inputs[entree] ?? null} busy={busy} busyId={busyId} onChange={next => set(entree, next)} />)}
       {tooShort && <p className="u-why" role="alert" data-genjutsu-short="">{t("genjutsu.tooShort")}</p>}
       {genjutsu && seconds !== null && seconds > 30 && <p className="u-small" role="status" data-genjutsu-trim="">{t("genjutsu.trim")}</p>}
       {doubler && seconds !== null && seconds > VEED_MAX_SECONDS && <p className="u-small" role="status" data-doublage-trim="">{t("doublage.trim")}</p>}
-      {outil.consentement && inputs.audio && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={consent} data-tool-consent="" {...lock} onClick={() => { setConsent(value => !value); reset(); }}>
+      {outil.consentement && (inputs.audio || inputs.audio2) && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={consent} data-tool-consent="" {...lock} onClick={() => { setConsent(value => !value); reset(); }}>
         <span className="u-final-box" aria-hidden="true">{consent ? "✓" : ""}</span><span>{t("outils.consent")}</span>
       </button>}
     </fieldset>}

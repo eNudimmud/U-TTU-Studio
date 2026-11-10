@@ -22,6 +22,7 @@ export interface GuideHome {
   costs: { label: string; price: string }[];
   costsNote: string;
   faqTitle: string;
+  alpha: string;
   faq: { q: string; a: string }[];
   toolsTitle: string;
   toolsBody: string;
@@ -74,6 +75,7 @@ const en: GuideHome = {
   ],
   costsNote: "The exact quote is shown again in the tool before you confirm. Nothing is sent from this page.",
   faqTitle: "Questions",
+  alpha: "Alpha",
   faq: [
     { q: "How do I start?", a: "Open the studio, connect your Comfy account, then start with Cast. Every button shows ≈ how many credits it costs before it starts." },
     { q: "What costs credits?", a: "Image, video, sound and 3D renders, on your Comfy Cloud account. Uttu’s replies cost a little; touring the studio, scouting a place on the map and exporting your edit start no render." },

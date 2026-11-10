@@ -1,0 +1,67 @@
+{
+  "1": {
+    "inputs": {
+      "seed": 0,
+      "use_cpu": false,
+      "keep_model_loaded": false,
+      "input_audio": [
+        "5",
+        0
+      ],
+      "target_voice": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "FL_ChatterboxVC",
+    "_meta": {
+      "title": "FL Chatterbox VC"
+    }
+  },
+  "2": {
+    "inputs": {
+      "audio": "uttu-voix-cible.mp3"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Load Audio"
+    }
+  },
+  "3": {
+    "inputs": {
+      "audio": "uttu-voix.mp3"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Load Audio"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "audio/uttu-son-clone",
+      "quality": "V0",
+      "audio": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "SaveAudioMP3",
+    "_meta": {
+      "title": "Save Audio (MP3) (DEPRECATED)"
+    }
+  },
+  "5": {
+    "inputs": {
+      "start_time": "0:00",
+      "end_time": "0:27",
+      "audio": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "AudioCrop",
+    "_meta": {
+      "title": "AudioCrop"
+    }
+  }
+}

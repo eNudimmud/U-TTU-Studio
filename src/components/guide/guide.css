@@ -30,6 +30,7 @@ html:has(.g-top) { scroll-behavior: smooth; }
 .g-row span:last-child { font: 13px var(--font-mono); color: var(--fg-2); white-space: nowrap; }
 .g-faq details { border-bottom: 1px solid var(--line); max-width: 760px; }
 .g-faq summary { min-height: 56px; display: flex; align-items: center; cursor: pointer; font-size: 16px; }
+.g-alpha { margin-inline-start: 8px; color: var(--accent); font: 600 11px/1 var(--font-mono), ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .g-faq p { margin: 0 0 18px; color: var(--fg-2); }
 .g-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
 .g-card { background: var(--surface); border-radius: 14px; overflow: hidden; }

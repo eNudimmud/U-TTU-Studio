@@ -36,6 +36,8 @@ const VISIBLE: Record<string, [string, Statut]> = {
   "son-musique-ouverte": ["audio_ace_step1_5_xl_turbo", "open"],
   "son-bruitage-ouvert": ["audio_stable_audio_3_medium", "open"],
   "son-separer": ["audio_melbandroformer_audio_separation", "open"],
+  "son-clone": ["audio-chatterbox_vc", "open"],
+  "vid-h3-audio": ["video_minimax_h3_r2v", "open, MiniMax H3 licence (name shown)"],
   "ret-modifier": ["image_flux3_klein_image_edit", "open"],
   "ret-finaliser": ["utility_seedvr2_3b_int8_upscale_image", "open"],
   "ret-elargir": ["templates_doc_workbox_klein_9b_image_extend", "open"],

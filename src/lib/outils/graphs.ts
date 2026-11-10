@@ -75,8 +75,21 @@ export function outilGraph(outil: Outil, input: OutilInput): ApiGraph {
       const source = outil.entrees.includes("video") && row.id !== "suite-prolonger" ? input.files.video : images[0];
       return suiteGraph({ geste: row.id, files: { source: source ?? "", audio: input.files.audio }, prompt, seed: input.seed, aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds });
     }
-    case "take":
-      return takeGraphFor({ seconds: 5, quality: "rapide", aspect: input.aspect ?? "horizontal", engine: moteur.engine }, prompt, images.length ? images : [first(images, "Image")], input.seed);
+    case "take": {
+      const sound = outil.entrees.includes("audio");
+      const text = sound ? `${prompt}\nUse <Audio 1> exactly as it is.` : prompt;
+      const graph = takeGraphFor({ seconds: 5, quality: "rapide", aspect: input.aspect ?? "horizontal", engine: moteur.engine }, text, images.length ? images : [first(images, "Image")], input.seed);
+      // Vidéo sur un son: the same H3 take, with the sound as its reference audio (as the creation bar sends it).
+      if (sound) {
+        const audio = input.files.audio;
+        if (!audio || /[\\\u0000]/.test(audio)) throw new Error("Audio manquant.");
+        const node = Object.entries(graph).find(([, item]) => item.class_type === "MiniMaxH3ReferenceToVideo")?.[0];
+        if (!node) throw new Error("Nœud H3 absent.");
+        graph.reference_audio = { class_type: "LoadAudio", inputs: { audio }, _meta: { title: "Audio 1" } };
+        graph[node].inputs["ref_audios.ref_audio_0"] = ["reference_audio", 0];
+      }
+      return graph;
+    }
     case "video": {
       if (!isVideoGeste(row.id)) throw new Error(row.id);
       const files: Record<string, string> = {};
@@ -100,6 +113,7 @@ export function outilExample(outil: Outil): OutilInput {
       images: outil.geste === "suite-prolonger" ? ["uttu-derniere-image.png"] : outil.entrees.filter(item => item === "image" || item === "image2").map((_, index) => `uttu-${index + 1}.png`),
       video: outil.entrees.includes("video") ? "uttu-plan.mp4" : undefined,
       audio: outil.entrees.includes("audio") ? "uttu-voix.mp3" : undefined,
+      audio2: outil.entrees.includes("audio2") ? "uttu-voix-cible.mp3" : undefined,
     },
     prompt: outil.id === "son-dialogue" ? "<réplique 1>\n<réplique 2>" : outil.texte === "aucun" ? "" : "<texte du visiteur>",
     seed: 0,

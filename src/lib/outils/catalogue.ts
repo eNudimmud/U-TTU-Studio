@@ -14,8 +14,8 @@ export function isFamille(id: string): id is Famille {
 }
 export type Sous = "image" | "video" | "3d" | "son" | "texte";
 export type Sortie = "image" | "video" | "audio" | "mesh";
-/** What the panel asks for. `image2` is an optional second picture (références). */
-export type Entree = "image" | "image2" | "video" | "audio";
+/** What the panel asks for. `image2` is an optional second picture (références). `audio2` is the voice a recording takes on (Changer de voix). */
+export type Entree = "image" | "image2" | "video" | "audio" | "audio2";
 export type Reglage = "aspect" | "cadre" | "camera" | "doublage" | "elargir" | "fluide" | "mesh" | "piste" | "resolution";
 export type Moteur =
   | { kind: "generique" }
@@ -84,7 +84,7 @@ export const OUTILS: readonly Outil[] = [
   { id: "vid-h3-refs", num: 12, famille: "creer", sous: "video", template: "video_minimax_h3_r2v", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "prise-plan-h3", moteur: { kind: "take", engine: "h3" }, reglages: ["aspect"] , attribution: true },
   { id: "vid-multi", num: 15, famille: "creer", sous: "video", template: "video_minimax_h3_multiframe_reference", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-multi", moteur: G, reglages: ["aspect"] , attribution: true },
   { id: "vid-transition-style", num: 65, famille: "creer", sous: "video", template: "template_ltx2_3_style_transition", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-transition-style", moteur: G, reglages: ["aspect"] },
-  { id: "vid-h3-audio", num: 16, famille: "creer", sous: "video", template: "video_minimax_h3_r2v", entrees: ["image", "audio"], texte: "requis", sortie: "video", onglets: ["prise"], bientot: "h3Audio" },
+  { id: "vid-h3-audio", num: 16, famille: "creer", sous: "video", template: "video_minimax_h3_r2v", entrees: ["image", "audio"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-h3-audio", moteur: { kind: "take", engine: "h3" }, reglages: ["aspect"], attribution: true },
   { id: "vid-kling", num: 17, famille: "creer", sous: "video", template: "api_kling_v3_video", entrees: ["image"], texte: "requis", sortie: "video", onglets: [], geste: "outil-vid-kling", moteur: G, reglages: ["aspect"] },
   { id: "vid-seedance", num: 18, famille: "creer", sous: "video", template: "api_seedance2_5_r2v", entrees: ["image"], texte: "requis", sortie: "video", onglets: [], geste: "outil-vid-seedance", moteur: G },
   { id: "vid-wan", num: 19, famille: "creer", sous: "video", template: "video_wan2_2_14B_i2v", entrees: ["image"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-wan", moteur: G },
@@ -108,7 +108,7 @@ export const OUTILS: readonly Outil[] = [
   { id: "son-musique", num: 34, famille: "son", sous: "son", template: "api_sonilo_t2m", entrees: [], texte: "requis", sortie: "audio", onglets: ["montage"], geste: "mont-musique", moteur: { kind: "stem", stem: "musique" } },
   { id: "son-bruitage-ouvert", num: 35, famille: "son", sous: "son", template: "audio_stable_audio_3_medium", entrees: [], texte: "requis", sortie: "audio", onglets: ["montage"], geste: "outil-son-bruitage-ouvert", moteur: G },
   { id: "son-bruitage", num: 35, famille: "son", sous: "son", template: "api_elevenlabs_text_to_sound_effects", entrees: [], texte: "requis", sortie: "audio", onglets: ["montage"], geste: "mont-effet", moteur: { kind: "stem", stem: "effet" } },
-  { id: "son-clone", num: 37, famille: "son", sous: "son", template: "audio-chatterbox_vc", entrees: ["audio"], texte: "aucun", sortie: "audio", onglets: [], bientot: "clone" },
+  { id: "son-clone", num: 37, famille: "son", sous: "son", template: "audio-chatterbox_vc", entrees: ["audio", "audio2"], texte: "aucun", sortie: "audio", onglets: ["montage"], geste: "outil-son-clone", moteur: G, consentement: true },
   { id: "son-transcrire", num: 38, famille: "son", sous: "texte", template: "api_elevenLabs_speech_to_text", entrees: ["audio"], texte: "aucun", sortie: "audio", onglets: ["montage"], bientot: "texte", prix: 2 },
   { id: "son-musique-video", num: 56, famille: "son", sous: "son", template: "api_sonilo_v2m", entrees: ["video"], texte: "facultatif", sortie: "audio", onglets: ["montage"], geste: "outil-son-musique-video", moteur: G, parTranche: true },
   { id: "son-bruitage-video", num: 63, famille: "son", sous: "son", template: "api_mirelo_video_to_sfx", entrees: ["video"], texte: "facultatif", sortie: "audio", onglets: ["montage"], geste: "outil-son-bruitage-video", moteur: G, parTranche: true },

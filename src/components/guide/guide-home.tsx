@@ -69,7 +69,7 @@ export function GuideHome() {
       </section>
       <section className="g-sec g-faq" id="faq">
         <h2>{copy.faqTitle}</h2>
-        {copy.faq.map(item => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+        {copy.faq.map(item => <details key={item.q}><summary>{item.q}{item.q.includes("StoryWeave") && <span className="g-alpha" data-sw-alpha="">{copy.alpha}</span>}</summary><p>{item.a}</p></details>)}
       </section>
       <section className="g-sec" id="tools">
         <h2>{copy.toolsTitle}</h2>

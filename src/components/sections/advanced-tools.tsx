@@ -21,6 +21,7 @@ const slotLabel: Record<Entree, string> = {
   image2: "Deuxième image",
   video: "Vidéo",
   audio: "Piste audio",
+  audio2: "Voix à prendre",
 };
 export default function AdvancedTools({
   section,
@@ -86,7 +87,7 @@ export default function AdvancedTools({
     setBusy(true);
     setMessage("");
     try {
-      const media = slot === "image2" ? "image" : slot;
+      const media = slot === "image2" ? "image" : slot === "audio2" ? "audio" : slot;
       if (!file.type.startsWith(`${media}/`) || file.size > 200 * 1024 * 1024)
         throw Error("Format incompatible ou fichier supérieur à 200 Mo.");
       const seconds = await checkMedia(file, media);
@@ -211,7 +212,7 @@ export default function AdvancedTools({
                 />
               </label>
               {tool.entrees.map((slot) => {
-                const media = slot === "image2" ? "image" : slot;
+                const media = slot === "image2" ? "image" : slot === "audio2" ? "audio" : slot;
                 return (
                   <div className="ps-source-slot" key={slot}>
                     <label>

@@ -533,6 +533,11 @@ export const REGISTRE: readonly Geste[] = [
   geste({ id: "outil-vid-levres", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_sync_so_lip_sync_video", credits: 280, high: 420, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 278 crédits pour ~5 s → registre 280 / high 420
   geste({ id: "outil-vid-doubler", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_veed_dubbing", credits: 165, high: 248, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }), // 5 s en standard (estimate_credits 30.10.2026 : 33 crédits/s standard, 54 pro) ; le formulaire calcule par seconde et par version. Aucun rendu facturé.
   geste({ id: "outil-son-bruitage-video", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_mirelo_video_to_sfx", credits: 15, high: 18, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 29.10.2026 : 14,26 crédits partenaire pour 5,04 s de prise (job f5d1f00a), 3 crédits/s
+  // Changer de voix (Chatterbox VC, open weights). Not billed yet: estimated from the measured Chatterbox TTS run (2,80 crédits, job 6aba380e).
+  geste({ id: "outil-son-clone", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "audio-chatterbox_vc", credits: 3, high: 5, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  // Vidéo sur un son: the H3 take graph plus one reference sound (ref_audios.ref_audio_0, as the creation bar sends it).
+  // Not billed yet: the measured H3 take (4 / 6) plus the bar's +20 % for a sound.
+  geste({ id: "outil-vid-h3-audio", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "video_minimax_h3_r2v", credits: 5, high: 8, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   geste({ id: "outil-son-separer", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "audio_melbandroformer_audio_separation", credits: 1, high: 1, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 29.10.2026 : 0,43 crédit pour 6,4 s de voix + musique (job 28e6846d)
   geste({ id: "outil-son-musique-video", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_sonilo_v2m", credits: 10, high: 15, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   // Anime 2.5D. Hidden until the project look is on. Costs are hypotheses except where a neighbour was measured.
@@ -689,6 +694,7 @@ export const NOEUD_SORTIE: Readonly<Record<string, string>> = {
   api_hunyuan3d_image_to_model: "13",
   api_meshy7_1_image_to_model: "17",
   "audio-chatterbox_tts_multilingual": "3",
+  "audio-chatterbox_vc": "4",
   api_elevenlabs_v4_text_to_dialogue: "220",
   audio_ace_step1_5_xl_turbo: "111",
   audio_stable_audio_3_medium: "57",

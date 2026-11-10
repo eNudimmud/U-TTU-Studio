@@ -37,6 +37,7 @@
 .ln-feat span { grid-column: 1; color: var(--fg-2); font-size: 13px; }
 .ln-feat small { font: 12px var(--font-mono); color: var(--fg-3); }
 .ln-soon { font: 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 999px; padding: 2px 6px; }
+.ln h3 .ln-soon { vertical-align: 0.4em; margin-inline-start: 8px; }
 .ln-band { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0 !important; }
 .ln-band p { flex: 1; min-width: 220px; color: var(--fg-2); margin: 0; }
 .ln-models { align-items: start; }
