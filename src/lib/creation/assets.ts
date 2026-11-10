@@ -247,7 +247,7 @@ export function assetFromDecor(card: DecorCard & { at?: string; template?: strin
     prompt: card.prompt,
     geste: card.geste ?? "",
     template: card.template ?? "",
-    refs: [],
+    refs: card.files ?? [],
     devis: card.quote ?? null,
     cout: card.cost ?? null,
     media: card.sheet ?? "",

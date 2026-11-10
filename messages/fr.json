@@ -1541,6 +1541,47 @@
       "tours": "Gratte-ciel",
       "immeubles": "Immeubles",
       "bas": "Bâtiments bas"
+    },
+    "cam": {
+      "label": "Caméra",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "heading": "Cap",
+      "tilt": "Inclinaison",
+      "focal": "Focale",
+      "height": "Hauteur"
+    },
+    "path": {
+      "label": "Trajet de caméra",
+      "add": "Ajouter une pose",
+      "play": "Aperçu du trajet",
+      "clear": "Effacer le trajet",
+      "count": "{n} poses",
+      "need": "Ajoute deux poses pour voir le mouvement.",
+      "guide": "Le guide brut est prêt. Il reste sur cet appareil et ne coûte rien.",
+      "fail": "Ce navigateur n’a pas pu écrire le guide. Les poses sont toujours là."
+    },
+    "clear": {
+      "ground": "La caméra est dans le sol. Relève-la.",
+      "inside": "La caméra est dans un volume. Éloigne-la.",
+      "close": "La caméra est trop près d’un mur. Recule.",
+      "overhead": "La caméra est sous un toit. La vue au sol sort du volume quand elle peut."
+    },
+    "exports": {
+      "color": "Couleur",
+      "depth": "Profondeur",
+      "lines": "Contours",
+      "camera": "Caméra",
+      "guide": "Guide"
+    },
+    "previs": {
+      "go": "Filmer ce mouvement",
+      "title": "Filmer ce mouvement ?",
+      "line": "≈ {credits} crédits estimés, {high} crédits au plus. Le guide brut n’est pas facturé.",
+      "yes": "Oui, filmer",
+      "cancel": "Annuler",
+      "prompt": "Ce qui se passe dans le plan",
+      "need": "Écris une ligne sur le plan."
     }
   },
   "suite": {

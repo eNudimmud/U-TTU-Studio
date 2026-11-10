@@ -1541,6 +1541,47 @@
       "tours": "Wolkenkratzer",
       "immeubles": "Wohnblöcke",
       "bas": "Niedrige Bauten"
+    },
+    "cam": {
+      "label": "Kamera",
+      "lat": "Breite",
+      "lon": "Länge",
+      "heading": "Richtung",
+      "tilt": "Neigung",
+      "focal": "Brennweite",
+      "height": "Höhe"
+    },
+    "path": {
+      "label": "Kameraweg",
+      "add": "Keyframe setzen",
+      "play": "Weg ansehen",
+      "clear": "Weg löschen",
+      "count": "{n} Keyframes",
+      "need": "Setze zwei Keyframes, um die Bewegung zu sehen.",
+      "guide": "Der grobe Guide ist bereit. Er bleibt auf diesem Gerät und kostet nichts.",
+      "fail": "Dieser Browser konnte den Guide nicht schreiben. Die Keyframes bleiben."
+    },
+    "clear": {
+      "ground": "Die Kamera steckt im Boden. Hebe sie an.",
+      "inside": "Die Kamera steht in einem Volumen. Bewege sie heraus.",
+      "close": "Die Kamera ist zu nah an einer Wand. Tritt zurück.",
+      "overhead": "Die Kamera steht unter einem Dach. Die Strassenansicht geht hinaus, wenn sie kann."
+    },
+    "exports": {
+      "color": "Farbe",
+      "depth": "Tiefe",
+      "lines": "Konturen",
+      "camera": "Kamera",
+      "guide": "Guide"
+    },
+    "previs": {
+      "go": "Diese Bewegung filmen",
+      "title": "Diese Bewegung filmen?",
+      "line": "≈ {credits} Credits geschätzt, höchstens {high} Credits. Der grobe Guide wird nicht berechnet.",
+      "yes": "Ja, filmen",
+      "cancel": "Abbrechen",
+      "prompt": "Was in der Einstellung passiert",
+      "need": "Schreib eine Zeile zur Einstellung."
     }
   },
   "suite": {

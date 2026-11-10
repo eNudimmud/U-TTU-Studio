@@ -2,7 +2,7 @@
 // No Google data anywhere: the Google Maps Platform terms forbid capture and AI use
 // (docs: /workspace/concours/STREETVIEW-CONDITIONS.md, copied in docs/reperage-3d.md).
 
-export type SourceId = "osm" | "openfreemap" | "terrain" | "swisstopo" | "swissbuildings";
+export type SourceId = "osm" | "openfreemap" | "terrain" | "swisstopo" | "swissbuildings" | "swissalti";
 
 export interface SourceInfo {
   id: SourceId;
@@ -38,13 +38,19 @@ export const SOURCES: Record<SourceId, SourceInfo> = {
   },
   swissbuildings: {
     id: "swissbuildings",
-    short: "Bâtiments : swissBUILDINGS3D © swisstopo",
+    short: "Bâtiments : swissBUILDINGS3D 3.0 © swisstopo",
     licence: "OGD swisstopo (usage libre, source obligatoire)",
-    url: "https://www.swisstopo.admin.ch/fr/modele-du-territoire-swissbuildings3d-2-0",
+    url: "https://www.swisstopo.admin.ch/fr/modele-du-territoire-swissbuildings3d-3-0-beta",
+  },
+  swissalti: {
+    id: "swissalti",
+    short: "Relief : swissALTI3D © swisstopo",
+    licence: "OGD swisstopo (usage libre, source obligatoire)",
+    url: "https://www.swisstopo.admin.ch/fr/modele-altimetrique-swissalti3d",
   },
 };
 
-export const SOURCE_ORDER: readonly SourceId[] = ["osm", "openfreemap", "terrain", "swisstopo", "swissbuildings"];
+export const SOURCE_ORDER: readonly SourceId[] = ["osm", "openfreemap", "terrain", "swisstopo", "swissalti", "swissbuildings"];
 
 /** Full Terrain Tiles credit, as required by tilezen/joerd docs/attribution.md (hosted service). */
 export const TERRAIN_FULL = [
