@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { STORYBOARD_CLOSED } from '../src/app/storyboard/closed';
+import { storyboardMount } from '../src/app/storyboard/closed';
 import { simulateComfy } from './helpers/film2-comfy';
 
 test.beforeEach(() => {
-  test.skip(STORYBOARD_CLOSED, 'the storyboard is closed until StoryWeave; flip STORYBOARD_CLOSED in src/app/storyboard/closed.ts');
+  test.skip(storyboardMount(undefined) === 'storyweave', 'the public /storyboard is StoryWeave; this suite is the previous U1.1 page');
 });
 
 // The agent is mocked: TextGenerate answers are local JSON. No request leaves for Comfy or fal.

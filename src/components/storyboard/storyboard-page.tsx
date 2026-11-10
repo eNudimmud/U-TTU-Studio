@@ -14,7 +14,7 @@ import { garderPrise } from "@/lib/film/registre";
 import { assetPath } from "@/lib/site";
 import { appliquerCorrection, lireCorrection, lireReglage, type Correction } from "@/lib/storyboard/corriger";
 import { arreterEntreLesPlans, persistStoryboardU11, storyboardLayoutQuery } from "@/lib/storyboard/u11";
-import { storyboardSwActif } from "@/lib/storyboard/storyweave";
+import { storyboardMount } from "@/app/storyboard/closed";
 import { devisStoryboard, plansATourner, reglagesDuPlan } from "@/lib/storyboard/devis";
 import { definirPersonnage, ecrireStoryboard, type Gabarits, type Question } from "@/lib/storyboard/ecrire";
 import { catalogue, contexteDuCatalogue } from "@/lib/storyboard/identites";
@@ -70,8 +70,11 @@ export function StoryboardPage({ initialId, print, initialU11 = false, initialSw
       const match = /\/storyboard(?:\/([a-z0-9-]+))?/.exec(window.location.pathname);
       setCurrentId(match?.[1] ?? null);
       setOuvert(null);
-      setU11(persistStoryboardU11(window.location.search));
-      setSw(storyboardSwActif(window.location.search));
+      const asked = new URLSearchParams(window.location.search).get("storyboard");
+      const mount = storyboardMount(asked);
+      // Public /storyboard stays StoryWeave. The paper page is only ?storyboard=legacy.
+      setSw(mount === "storyweave");
+      setU11(mount === "legacy" ? persistStoryboardU11(window.location.search) : false);
       try { setIdeeInitiale(new URLSearchParams(window.location.search).get("idee")?.slice(0, 240) ?? ""); } catch { /* no address */ }
     };
     sync();

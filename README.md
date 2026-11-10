@@ -83,7 +83,7 @@ Contest package: [docs/production/SOUMISSION.md](docs/production/SOUMISSION.md).
 | 4. To render: **Credits → Connect the render account → Sign in with Comfy**, or paste a Comfy Cloud API key (paid Comfy Cloud plan). Session and key stay in your browser. Every paid button shows « ≈ X credits estimated » first. | 4. Pour rendre : **Crédits → Relier le compte de rendu → Se connecter avec Comfy**, ou une clé API Comfy Cloud. Session et clé restent dans ton navigateur. Chaque bouton payant affiche d’abord « ≈ X crédits estimés ». |
 | 5. MiniMax H3, reference-true video: a name and up to 3 pictures, then **Video** in the bubble, or the H3 engine in Shoot (≈ 4–6 credits estimated per 5 s). | 5. MiniMax H3, vidéo fidèle aux références : un nom et jusqu’à 3 images, puis **Vidéo** dans la bulle, ou le moteur H3 dans Prise (≈ 4–6 crédits estimés pour 5 s). |
 | 6. A 5-render path: Cast from text ≈ 4 · Set from text ≈ 4 · Shoot LTX 5 s ≈ 18 · Edit, no render · Finish the take ≈ 28 (credits estimated from measured runs). | 6. Parcours en 5 rendus : Cast ≈ 4 · Décor ≈ 4 · Prise LTX 5 s ≈ 18 · Montage sans rendu · Finaliser la prise ≈ 28 (estimés d’après des rendus mesurés). |
-| 7. Preview of StoryWeave (talk with Uttu → storyboard → timeline): <https://u-ttu-studio.vercel.app/storyboard?storyboard=sw>. `/storyboard` itself says « coming soon ». | 7. Aperçu de StoryWeave : `/storyboard?storyboard=sw`. `/storyboard` affiche « bientôt ». |
+| 7. StoryWeave Alpha (talk with Uttu → storyboard → timeline): <https://u-ttu-studio.vercel.app/storyboard>. | 7. StoryWeave Alpha : `/storyboard`. |
 | 8. Without Comfy Cloud: « Run locally » below. | 8. Sans Comfy Cloud : « Lancer en local » plus bas. |
 
 ## Measured / Mesuré

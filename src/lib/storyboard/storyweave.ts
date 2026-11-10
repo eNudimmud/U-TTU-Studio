@@ -1,5 +1,5 @@
-// StoryWeave is a shell over the U1.1 storyboard. It opens only on an explicit
-// `?storyboard=sw`. The default /storyboard stays U1.1 until JD says otherwise.
+// StoryWeave is the public board on /storyboard (see storyboardMount).
+// This helper is only the explicit `?storyboard=sw` flag.
 
 /** True when this address asked for the StoryWeave shell. */
 export function storyboardSwActif(search: string): boolean {

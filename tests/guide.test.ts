@@ -15,7 +15,10 @@ describe("guide", () => {
       assert.ok(copy.costs.every(row => /estim|geschätzt|render|rendu/i.test(row.price)), locale);
       assert.equal(copy.faq.some(item => /Nano Banana/.test(item.a)), false, locale);
       assert.equal(copy.alpha, "Alpha", locale);
-      assert.equal(copy.faq.some(item => item.q.includes("StoryWeave")), true, locale);
+      const weave = copy.faq.find(item => item.q.includes("StoryWeave"));
+      assert.ok(weave, locale);
+      assert.match(weave.a, /\/storyboard/, locale);
+      assert.doesNotMatch(weave.a, /coming soon|bientôt|kommt bald|pronto|en camino/i, locale);
     }
     const faq = JSON.parse(readFileSync("messages/en.json", "utf8")).uttu.faq;
     assert.match(faq.tabs.a, /five steps/);

@@ -135,7 +135,6 @@ export function HomeLanding() {
         </section>
 
         <section id="storyweave" className="ln-band">
-          <span className="ln-soon">{copy.soonWord}</span>
           <h3>{copy.swTitle} <span className="ln-soon" data-sw-alpha="">{copy.alphaWord}</span></h3>
           <p>{copy.swBody}</p>
           <a className="ln-go" href={assetPath("/storyboard")}>{copy.swLink}</a>

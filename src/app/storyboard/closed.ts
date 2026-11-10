@@ -1,10 +1,11 @@
 /**
- * Close /storyboard until StoryWeave ships.
- * Flip this one line to false to open StoryWeave on /storyboard (see storyboardMount).
- * The studio bar, the project chain and the landing page already point at that address.
- * `?storyboard=sw` is never held — it is the only bypass.
+ * Public StoryWeave Alpha on /storyboard.
+ * Flip this one line to true to put the holding page back (see storyboardMount).
+ * The studio bar, the project chain and the landing page use `storyweaveHref()`.
+ * `?storyboard=sw` still opens StoryWeave. `?storyboard=legacy` is the old board.
+ * `?storyboard=0` still hides the door.
  */
-export const STORYBOARD_CLOSED = true;
+export const STORYBOARD_CLOSED = false;
 
 /** True when this address should show the holding page. `sw` is never held. */
 export function storyboardHeld(asked: string | null | undefined, closed = STORYBOARD_CLOSED): boolean {
