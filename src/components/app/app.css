@@ -425,6 +425,7 @@
 
 .u-modes, .u-suggest, .u-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .u-modes button, .u-suggest button, .u-card-actions button, .u-gallery button, .u-filter button { min-height: 44px; }
+.u-card-actions a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .u-modes button, .u-suggest button, .u-filter button {
   min-height: 44px; padding: 8px 14px; border: 1px solid var(--u-line); border-radius: 999px;
   background: transparent; color: var(--fg); font: 500 14px/1.2 var(--font-body);
@@ -892,6 +893,13 @@
 .u-rv-presets svg { width: 34px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--fg-2); }
 .u-rv-presets button[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
 .u-rv-presets button[aria-pressed="true"] svg { color: var(--fg); }
+.u-rv-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 640px); justify-self: center; }
+.u-rv-numbers label { display: grid; gap: 2px; min-width: 0; font-size: 12px; color: var(--fg-2); }
+.u-rv-numbers input { box-sizing: border-box; min-height: 44px; width: 100%; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--fg); font: inherit; font-size: 16px; }
+.u-rv-path, .u-rv-exports { display: flex; flex-wrap: wrap; gap: 8px; width: min(100%, 640px); justify-self: center; }
+.u-rv-exports button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); cursor: pointer; }
+.u-rv-guide { width: min(100%, 640px); justify-self: center; }
+.u-rv-guide video { width: 100%; border-radius: 12px; background: #111; }
 
 /* 3 · Crée ton décor */
 .u-rv-mix { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; align-items: start; }

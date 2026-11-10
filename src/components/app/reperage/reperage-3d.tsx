@@ -20,7 +20,10 @@ import { creationAllowed } from "@/lib/creation/quotes";
 import { formatCredits } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DETAIL_MAX, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
-import { buildCaptureMeta, captureNote, type CaptureMeta } from "@/lib/repere3d/capture";
+import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib/repere3d/capture";
+import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
+import { numbersFrom, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
+import { previsQuote, previsReady } from "@/lib/repere3d/previs";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
 import { createGeocoder, type GeocodeResult, type Lieu3d } from "@/lib/repere3d/geocode";
 import { attributionLine, type SourceId } from "@/lib/repere3d/sources";
@@ -64,9 +67,11 @@ export interface CaptureInput {
   color: Blob;
   depth: Blob;
   lines: Blob;
+  /** Free guide video for prise-previs, when a path was recorded. */
+  guide?: Blob;
   /** The block around the view, for PRISE's maquette (JSON, Quartier format). */
   quartier?: string;
-  meta(files: { color: string; depth: string; lines: string }): { json: string; note: string };
+  meta(files: { color: string; depth: string; lines: string; guide?: string }): { json: string; note: string };
 }
 
 export const EXEMPLES_3D: readonly Lieu3d[] = [
@@ -79,7 +84,8 @@ export const EXEMPLES_3D: readonly Lieu3d[] = [
 type Step = 1 | 2 | 3 | 4;
 type Phase = "search" | "loading" | LoadState | "nogl";
 type RueState = "idle" | "load" | "ready" | "none" | "rate" | "fail" | "demo";
-type Modal = "picker" | "pano" | "credits" | "ask" | null;
+type Modal = "picker" | "pano" | "credits" | "ask" | "previs" | null;
+type CamField = keyof CameraNumbers;
 
 /**
  * One photo that can go with the view, of THIS place only: an open photo of the visible area (fetched
@@ -104,7 +110,7 @@ const FOVS: Record<Framing, number> = { large: 45, moyen: 45, sol: 62 };
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { demo, connected, balance, creating, createDecor, setSheet } = useStudio();
+  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste } = useStudio();
   const stage = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -125,7 +131,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [hintSeen, setHintSeen] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [captureFail, setCaptureFail] = useState("");
-  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; lines: Blob; url: string; block: number } | null>(null);
+  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; lines: Blob; json: string; url: string; block: number } | null>(null);
+  const [keys, setKeys] = useState<CameraKey[]>([]);
+  const [draft, setDraft] = useState<Partial<Record<CamField, string>>>({});
+  const [blocked, setBlocked] = useState<ClearanceReason>("clear");
+  const [guideBlob, setGuideBlob] = useState<Blob | null>(null);
+  const [guideUrl, setGuideUrl] = useState("");
+  const [guideNote, setGuideNote] = useState("");
+  const [previsPrompt, setPrevisPrompt] = useState("");
+  const [previsNote, setPrevisNote] = useState("");
   const [step, setStep] = useState<Step>(1);
   const [rue, setRue] = useState<{ state: RueState; photos: PhotoRue[]; pano: PhotoRue | null; mapillary: boolean }>({ state: "idle", photos: [], pano: null, mapillary: false });
   const [extra, setExtra] = useState<PoolItem[]>([]);
@@ -193,7 +207,12 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         mobile,
         pixelRatio: pixelRatioCap(mobile, window.devicePixelRatio),
         events: {
-          onView: next => { setView(next); if (engine.current) setSources(engine.current.usedSources()); },
+          onView: next => {
+            setView(next);
+            if (!engine.current) return;
+            setSources(engine.current.usedSources());
+            setBlocked(engine.current.clearance().reason);
+          },
           onRoofs: state => {
             setRoofs(state);
             if (engine.current) setSources(engine.current.usedSources());
@@ -270,6 +289,14 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setFraming("moyen");
     setRoofs("off");
     setCaptureFail("");
+    setKeys([]);
+    setDraft({});
+    setBlocked("clear");
+    setGuideBlob(null);
+    setGuideUrl("");
+    setGuideNote("");
+    setPrevisPrompt(next.name.slice(0, 240));
+    setPrevisNote("");
     setChosen([]);
     setExtra([]);
     setContexte(null);
@@ -335,12 +362,65 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setStreet(e.isStreet());
   }
 
+  function editCam(field: CamField, raw: string) {
+    setDraft(current => ({ ...current, [field]: raw }));
+    const e = engine.current;
+    if (!e || !view) return;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return;
+    const next = { ...numbersFrom(view, view.fov), [field]: value };
+    e.setNumbers(next);
+  }
+
+  function addKey() {
+    const e = engine.current;
+    if (!e) return;
+    const shot = e.view();
+    setKeys(list => pushKey(list, { lat: shot.lat, lon: shot.lon, heading: shot.heading, tilt: shot.pitch, fov: shot.fov, height: shot.height }));
+  }
+
+  function playPath() {
+    const e = engine.current;
+    if (!e || keys.length < 2) { setGuideNote(t("rep3d.path.need")); return; }
+    const start = performance.now();
+    const tick = (now: number) => {
+      const u = Math.min(1, (now - start) / 5000);
+      const pose = samplePath(keys, u);
+      e.setNumbers({ lat: pose.lat, lon: pose.lon, heading: pose.heading, tilt: pose.tilt, focal: focalFor(pose.fov), height: pose.height });
+      if (u < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function saveBlob(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
   async function capture() {
     const e = engine.current;
     if (!e || !place || capturing) return;
+    const gate = e.clearance();
+    setBlocked(gate.reason);
+    if (!gate.ok) { setCaptureFail(t(`rep3d.clear.${gate.reason}`)); return; }
     setCapturing(true);
     setCaptureFail("");
     try {
+      let guide: Blob | undefined;
+      if (keys.length >= 2) {
+        try {
+          guide = await e.guideVideo(keys);
+          setGuideBlob(guide);
+          setGuideUrl(current => { if (current) URL.revokeObjectURL(current); return URL.createObjectURL(guide!); });
+          setGuideNote(t("rep3d.path.guide"));
+        } catch {
+          setGuideNote(t("rep3d.path.fail"));
+        }
+      }
       const shot: CaptureResult = await e.capture();
       const name = `${place.name} · ${t("rep3d.cadre")}`.slice(0, 40);
       let metaOut: CaptureMeta | null = null;
@@ -354,6 +434,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         color: shot.color,
         depth: shot.depth,
         lines: shot.lines,
+        guide,
         meta: files => {
           metaOut = buildCaptureMeta({
             place,
@@ -371,18 +452,41 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       });
       const meta = metaOut as CaptureMeta | null;
       if (!saved || !meta) { setCaptureFail(t("rep3d.captureFail")); return; }
-      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, lines: shot.lines, url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0 });
+      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, depth: shot.depth, lines: shot.lines, json: JSON.stringify(meta, null, 2), url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0 });
       setContexte(read);
       // A new frame is a new question: photos picked for another view do not carry over.
       setChosen([]);
       setStep(3);
       void findRue({ lat: shot.view.lat, lon: shot.view.lon, heading: shot.view.heading, fov }, { lat: place.lat, lon: place.lon });
       onCaptured({ sceneId: saved.sceneId, name, color: shot.color, credit: meta.credit });
-    } catch {
+    } catch (error) {
+      if (error instanceof BlockedCamera) { setBlocked(error.reason); setCaptureFail(t(`rep3d.clear.${error.reason}`)); return; }
       setCaptureFail(t("rep3d.captureFail"));
     } finally {
       setCapturing(false);
     }
+  }
+
+  async function film() {
+    const quote = previsQuote();
+    if (!captured || !guideBlob || !quote || creating) return;
+    const prompt = previsPrompt.trim();
+    if (!prompt) { setPrevisNote(t("rep3d.previs.need")); return; }
+    if (!previsReady({ image: true, video: true, confirmed: true }).ok) return;
+    setModal(null);
+    setPrevisNote("");
+    const result = await runVideoGeste({
+      geste: "prise-previs",
+      files: {
+        image_1: new File([captured.frame], "cadre.jpg", { type: captured.frame.type || "image/jpeg" }),
+        video_1: new File([guideBlob], "guide.mp4", { type: guideBlob.type || "video/mp4" }),
+      },
+      prompt,
+      confirmed: true,
+      aspect: "horizontal",
+      onStage: () => undefined,
+    });
+    if (!result.ok) setPrevisNote(result.message);
   }
 
   const here = captured && view ? { lat: view.lat, lon: view.lon } : place;
@@ -519,7 +623,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     </div>
   </div>;
 
-  return <div className="u-rep3d u-rv" role="dialog" aria-modal="true" aria-label={t("rep3d.title")} data-rep3d-state={phase} data-rep3d-roofs={roofs} data-look="volumes" data-street={street ? "1" : "0"} data-rep3d-step={step} data-rep3d-heading={view ? Math.round(view.heading) : ""} data-rep3d-pitch={view ? Math.round(view.pitch) : ""} data-rep3d-height={view ? Math.round(view.height) : ""}>
+  const cam = view ? numbersFrom(view, view.fov) : null;
+  const filmed = previsQuote();
+  return <div className="u-rep3d u-rv" role="dialog" aria-modal="true" aria-label={t("rep3d.title")} data-rep3d-state={phase} data-rep3d-roofs={roofs} data-look="volumes" data-street={street ? "1" : "0"} data-rep3d-step={step} data-rep3d-heading={view ? Math.round(view.heading) : ""} data-rep3d-pitch={view ? Math.round(view.pitch) : ""} data-rep3d-height={view ? Math.round(view.height) : ""} data-rep3d-clearance={blocked} data-rep3d-keys={keys.length}>
     <header className="u-rv-top">
       <button type="button" className="u-rv-icon" data-rep3d-lead={leadIsBack ? "back" : "close"} aria-label={leadIsBack ? t("rep3d.back") : t("rep3d.close")} onClick={leadIsBack ? back : onClose}><span aria-hidden="true">{leadIsBack ? "←" : "×"}</span></button>
       <span className="u-rv-brand" aria-label="U*TTU Studio" role="img"><BrandMark /><BrandName /></span>
@@ -585,6 +691,19 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             <PresetIcon framing={item} /><span>{t(`rep3d.p.${item}`)}</span>
           </button>)}
         </div>
+        {cam && <fieldset className="u-rv-numbers" data-rep3d-numbers="" aria-label={t("rep3d.cam.label")}>
+          {(["lat", "lon", "heading", "tilt", "focal", "height"] as const).map(field => <label key={field}>{t(`rep3d.cam.${field}`)}
+            <input data-cam={field} inputMode="decimal" value={draft[field] ?? String(cam[field])} onChange={event => editCam(field, event.target.value)} onBlur={() => setDraft(current => { const next = { ...current }; delete next[field]; return next; })} />
+          </label>)}
+        </fieldset>}
+        <div className="u-rv-path" role="group" aria-label={t("rep3d.path.label")}>
+          <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} onClick={addKey}>{t("rep3d.path.add")}</button>
+          <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keys.length < 2} onClick={playPath}>{t("rep3d.path.play")}</button>
+          <button type="button" className="u-rv-secondary" data-rep3d-path-clear="" disabled={keys.length === 0} onClick={() => setKeys([])}>{t("rep3d.path.clear")}</button>
+          {keys.length > 0 && <p className="u-rv-note" data-rep3d-key-count="">{t("rep3d.path.count", { n: keys.length })}</p>}
+        </div>
+        {blocked !== "clear" && <p className="u-rv-note" role="alert" data-rep3d-clear="">{t(`rep3d.clear.${blocked}`)}</p>}
+        {guideNote && <p className="u-rv-note" role="status">{guideNote}</p>}
         {captureFail && <p className="u-rv-note" role="alert">{captureFail}</p>}
       </section>
 
@@ -592,6 +711,13 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         <div className="u-rv-head"><h1 className="u-rv-display is-sm" ref={heading} tabIndex={-1}>{t("rep3d.s3.title")}</h1></div>
         <div className="u-rv-mix">
           <figure className="u-rv-mix-view" data-capture-done="" data-rep3d-block={captured.block}><img src={captured.url} alt="" /><figcaption>{t("rep3d.s3.view")}</figcaption></figure>
+          <div className="u-rv-exports" data-rep3d-exports="">
+            <button type="button" onClick={() => saveBlob(captured.frame, "cadre.jpg")}>{t("rep3d.exports.color")}</button>
+            <button type="button" onClick={() => saveBlob(captured.depth, "cadre.depth.png")}>{t("rep3d.exports.depth")}</button>
+            <button type="button" onClick={() => saveBlob(captured.lines, "cadre.lines.png")}>{t("rep3d.exports.lines")}</button>
+            <button type="button" onClick={() => saveBlob(new Blob([captured.json], { type: "application/json" }), "cadre.json")}>{t("rep3d.exports.camera")}</button>
+          </div>
+          {guideUrl && <figure className="u-rv-guide" data-rep3d-guide=""><video src={guideUrl} controls playsInline /></figure>}
           <div className="u-rv-mix-photos" data-rep3d-refs={picked.length}>
             <p className="u-rv-mix-line" data-rep3d-direct="">{t("rep3d.s3.lead")}</p>
             {tags.length > 0 && <ul className="u-rv-tags" aria-label={t("rep3d.s3.tags")} data-rep3d-tags={tags.length}>
@@ -663,7 +789,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     </main>
 
     {step !== 1 && <footer className="u-rv-foot">
-      {step === 2 && <button type="button" className="u-rv-primary" data-rep3d-capture="" disabled={!ready || capturing} aria-describedby={!ready || capturing ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
+      {step === 2 && <button type="button" className="u-rv-primary" data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
+      {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" onClick={() => { setPrevisNote(""); setModal("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { credits: filmed.credits })}</button>}
       {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} disabled={!quoted || making} onClick={() => setModal("ask")}>
         {t("rep3d.s3.go")}{quoted ? ` · ${t("rep3d.quote", { credits: quoted.credits })}` : ""}
       </button>}
@@ -712,6 +839,16 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       {picked.some(item => item.photo?.source === "mapillary") && <li data-rep3d-mly-credit="">{MAPILLARY_ATTRIBUTION}</li>}
       <li>{t("rep3d.cr.noGoogle")}</li>
     </ul>, <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.cr.close")}</button>, { "data-rep3d-credits-card": "" })}
+
+    {modal === "previs" && filmed && card("u-rv-previs", t("rep3d.previs.title"), <>
+      <p data-rep3d-previs-quote="">{t("rep3d.previs.line", { credits: filmed.credits, high: filmed.high })}</p>
+      <label className="u-rv-label" htmlFor="u-rv-previs">{t("rep3d.previs.prompt")}</label>
+      <textarea id="u-rv-previs" rows={2} value={previsPrompt} maxLength={400} onChange={event => setPrevisPrompt(event.target.value)} />
+      {previsNote && <p className="u-rv-note" role="alert">{previsNote}</p>}
+    </>, <>
+      <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.previs.cancel")}</button>
+      <button type="button" className="u-rv-primary" data-rep3d-previs-yes="" onClick={() => void film()}>{t("rep3d.previs.yes")}</button>
+    </>, { "data-rep3d-previs-ask": "" })}
 
     {modal === "ask" && quoted && card("u-rv-ask", t("rep3d.ask.title"), !connected
       ? <p data-rep3d-ask-why="connect">{t("rep3d.ask.connect")}</p>

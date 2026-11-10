@@ -1541,6 +1541,47 @@
       "tours": "Rascacielos",
       "immeubles": "Manzanas de edificios",
       "bas": "Edificios bajos"
+    },
+    "cam": {
+      "label": "Cámara",
+      "lat": "Latitud",
+      "lon": "Longitud",
+      "heading": "Rumbo",
+      "tilt": "Inclinación",
+      "focal": "Focal",
+      "height": "Altura"
+    },
+    "path": {
+      "label": "Recorrido de cámara",
+      "add": "Añadir un fotograma",
+      "play": "Ver el recorrido",
+      "clear": "Borrar el recorrido",
+      "count": "{n} fotogramas",
+      "need": "Añade dos fotogramas para ver el movimiento.",
+      "guide": "La guía en bruto está lista. Se queda en este aparato y no cuesta nada.",
+      "fail": "Este navegador no pudo escribir la guía. Los fotogramas siguen aquí."
+    },
+    "clear": {
+      "ground": "La cámara está en el suelo. Súbela.",
+      "inside": "La cámara está dentro de un volumen. Sácala.",
+      "close": "La cámara está demasiado cerca de un muro. Aléjala.",
+      "overhead": "La cámara está bajo un techo. La vista a pie sale del volumen cuando puede."
+    },
+    "exports": {
+      "color": "Color",
+      "depth": "Profundidad",
+      "lines": "Contornos",
+      "camera": "Cámara",
+      "guide": "Guía"
+    },
+    "previs": {
+      "go": "Filmar este movimiento",
+      "title": "¿Filmar este movimiento?",
+      "line": "≈ {credits} créditos estimados, {high} créditos como máximo. La guía en bruto no se cobra.",
+      "yes": "Sí, filmar",
+      "cancel": "Cancelar",
+      "prompt": "Qué pasa en el plano",
+      "need": "Escribe una línea sobre el plano."
     }
   },
   "suite": {

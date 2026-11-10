@@ -14,8 +14,11 @@ import { plafondBatiments, rayonFor, streetStand, type Quartier } from "@/lib/re
 import { BUILDING_Z, DEM_Z, SWISS_Z, LocalFrame, headingOf, inSwitzerland, tileOrigin, tileSize, tilesAround, type TileId } from "@/lib/repere3d/geo";
 import { OPENFREEMAP_TILEJSON, decodeTile, parseTileJson, tileUrl, type Area, type Building, type Road, type TileShapes } from "@/lib/repere3d/osm-tiles";
 import { decodeTerrarium, makeSampler, terrariumUrl, type HeightTile } from "@/lib/repere3d/terrain";
+import { cachedAlti, gridFromSamples, sampleGrid } from "@/lib/repere3d/alti";
+import { BlockedCamera, CLEARANCE_OVERHEAD, clearStreetSpot, judgeClearance, type Clearance } from "@/lib/repere3d/clearance";
+import { numbersFrom, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
 import { sunVector, type Sun } from "@/lib/repere3d/sun";
-import { CAPTURE_H, CAPTURE_W } from "@/lib/repere3d/capture";
+import { CAPTURE_H, CAPTURE_W, fovFor } from "@/lib/repere3d/capture";
 import { FRAMING_POSES, type Framing, type Look } from "@/lib/repere3d/styles";
 import type { SourceId } from "@/lib/repere3d/sources";
 import { demiChamp, lireContexte, type Contexte } from "@/lib/repere3d/contexte";
@@ -28,6 +31,7 @@ export interface ViewInfo {
   heading: number;
   pitch: number;
   height: number;
+  fov: number;
   street: boolean;
 }
 
@@ -543,8 +547,67 @@ export class Reperage3D {
       heading: headingOf(dx, dz),
       pitch: Math.round(Math.atan2(dy, Math.hypot(dx, dz)) * 1800 / Math.PI) / 10,
       height: Math.max(0, p.y - (this.sample(p.x, p.z) - this.base)),
+      fov: this.fov,
       street: this.street,
     };
+  }
+
+  numbers(): CameraNumbers {
+    return numbersFrom(this.view(), this.fov);
+  }
+
+  /** Place the eye from typed latitude, longitude, heading, tilt, focal length and height. */
+  setNumbers(n: CameraNumbers) {
+    this.applyPose({ lat: n.lat, lon: n.lon, heading: n.heading, tilt: n.tilt, fov: fovFor(Math.max(12, Math.min(91, n.focal))), height: n.height });
+    this.resize();
+    this.emitView();
+  }
+
+  private applyPose(pose: CameraKey) {
+    if (!this.frame) return;
+    const p = this.frame.fromLonLat(pose.lon, pose.lat);
+    const y = this.ground_y(p.x, p.z) + Math.max(0, pose.height);
+    const tilt = Math.max(-89, Math.min(89, pose.tilt)) * Math.PI / 180;
+    const head = pose.heading * Math.PI / 180;
+    const dir = new THREE.Vector3(Math.sin(head) * Math.cos(tilt), Math.sin(tilt), -Math.cos(head) * Math.cos(tilt));
+    if (dir.lengthSq() < 1e-8) return;
+    this.fov = Math.max(15, Math.min(90, pose.fov));
+    const eye = new THREE.Vector3(p.x, y, p.z);
+    this.camera.position.copy(eye);
+    this.controls.target.copy(eye).add(dir.normalize().multiplyScalar(this.street ? 0.03 : 40));
+    this.controls.update();
+  }
+
+  private rayDistance(at: THREE.Vector3, dir: THREE.Vector3, buildingsOnly: boolean): number {
+    const targets: THREE.Object3D[] = [];
+    if (this.buildings) targets.push(this.buildings);
+    if (!buildingsOnly && this.ground) targets.push(this.ground);
+    if (!targets.length) return Infinity;
+    const ray = new THREE.Raycaster(at, dir, 0, 80);
+    const hit = ray.intersectObjects(targets, false)[0];
+    return hit ? hit.distance : Infinity;
+  }
+
+  /** Open air around the eye: not in the ground, not in a volume, not under a roof. */
+  clearance(): Clearance {
+    const p = this.camera.position;
+    const sides = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)];
+    return judgeClearance({
+      aboveGround: p.y - this.ground_y(p.x, p.z),
+      up: this.rayDistance(p, new THREE.Vector3(0, 1, 0), true),
+      down: this.rayDistance(p, new THREE.Vector3(0, -1, 0), false),
+      sides: sides.map(dir => this.rayDistance(p, dir, true)),
+    });
+  }
+
+  /** Street-level point under a roof or inside a footprint (Lausanne station). */
+  private spotBlocked(x: number, z: number, eye: number): boolean {
+    if (this.insideBuilding(x, z)) return true;
+    const at = new THREE.Vector3(x, this.ground_y(x, z) + eye, z);
+    const up = this.rayDistance(at, new THREE.Vector3(0, 1, 0), true);
+    if (up < CLEARANCE_OVERHEAD) return true;
+    const sides = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)];
+    return !judgeClearance({ aboveGround: eye, up, down: eye, sides: sides.map(dir => this.rayDistance(at, dir, true)) }).ok;
   }
 
   setLook(look: Look) {
@@ -724,7 +787,10 @@ export class Reperage3D {
         const snapped = this.streetSpot(bx, bz);
         if (!this.insideBuilding(snapped.x, snapped.z) && Math.hypot(snapped.x - bx, snapped.z - bz) < back) at = new THREE.Vector3(snapped.x, 0, snapped.z);
       }
-      this.setStreet(true, { at, heading: look, lookUp: pose.lookUp, eye: pose.eye });
+      const eye = pose.eye ?? EYE;
+      const clear = clearStreetSpot({ x: at.x, z: at.z }, look, (x, z) => this.spotBlocked(x, z, eye));
+      const stood = clear ?? { x: at.x, z: at.z };
+      this.setStreet(true, { at: new THREE.Vector3(stood.x, 0, stood.z), heading: look, lookUp: pose.lookUp, eye });
     } else {
       if (this.street) this.setStreet(false);
       this.controls.target.copy(t);
@@ -825,6 +891,30 @@ export class Reperage3D {
     if (heights.length) this.sources.add("terrain");
     this.sample = makeSampler(heights, frame, 0);
     this.base = this.sample(0, 0);
+    if (this.swiss) {
+      try {
+        const samples = await cachedAlti(place.lat, place.lon, radius, async url => {
+          const response = await fetch(url, { credentials: "omit", signal });
+          if (response.status === 429) throw new HttpError(429);
+          if (!response.ok) return null;
+          return response.json() as Promise<unknown>;
+        });
+        if (signal.aborted) return { state: "idle", buildings: 0, sources: [] };
+        const local = samples.map(sample => {
+          const p = frame.fromLonLat(sample.lon, sample.lat);
+          return { x: p.x, z: p.z, h: sample.h };
+        });
+        const grid = gridFromSamples(local, 50);
+        if (grid) {
+          const fallback = this.sample;
+          this.sample = (x, z) => sampleGrid(grid, x, z) ?? fallback(x, z);
+          this.sources.add("swissalti");
+          this.base = this.sample(0, 0);
+        }
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 429) rate = true;
+      }
+    }
 
     let url: string | null = null;
     try {
@@ -1296,7 +1386,54 @@ export class Reperage3D {
     return this.swiss;
   }
 
+  /**
+   * Rough 5 s guide of the recorded path. Free, in this browser. Restores the eye afterwards.
+   * The caller sends it to prise-previs only after the visitor confirms the quote.
+   */
+  async guideVideo(keys: readonly CameraKey[]): Promise<Blob> {
+    if (keys.length < 2) throw new Error("guide-short");
+    const { encodeGuide, GUIDE_W, GUIDE_H, GUIDE_FPS, GUIDE_SECONDS } = await import("@/lib/repere3d/guide-video");
+    const saved = this.numbers();
+    const canvas = document.createElement("canvas");
+    canvas.width = GUIDE_W;
+    canvas.height = GUIDE_H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("guide-canvas");
+    const color = this.makeTarget(GUIDE_W, GUIDE_H, true);
+    const normal = this.makeTarget(GUIDE_W, GUIDE_H, false);
+    const out = new THREE.WebGLRenderTarget(GUIDE_W, GUIDE_H);
+    const frames = GUIDE_FPS * GUIDE_SECONDS;
+    try {
+      return await encodeGuide({
+        canvas,
+        frames,
+        fps: GUIDE_FPS,
+        draw: async index => {
+          this.applyPose(samplePath(keys, frames <= 1 ? 0 : index / (frames - 1)));
+          const cam = this.camera.clone();
+          cam.aspect = GUIDE_W / GUIDE_H;
+          cam.fov = this.fov;
+          this.updateClip(cam);
+          this.renderPasses(color, normal, out, MODE[this.look], cam, 1);
+          const pixels = new Uint8Array(GUIDE_W * GUIDE_H * 4);
+          this.renderer.readRenderTargetPixels(out, 0, 0, GUIDE_W, GUIDE_H, pixels);
+          const image = ctx.createImageData(GUIDE_W, GUIDE_H);
+          for (let y = 0; y < GUIDE_H; y += 1) image.data.set(pixels.subarray((GUIDE_H - 1 - y) * GUIDE_W * 4, (GUIDE_H - y) * GUIDE_W * 4), y * GUIDE_W * 4);
+          ctx.putImageData(image, 0, 0);
+        },
+      });
+    } finally {
+      color.depthTexture?.dispose();
+      color.dispose();
+      normal.dispose();
+      out.dispose();
+      this.setNumbers(saved);
+    }
+  }
+
   async capture(): Promise<CaptureResult> {
+    const gate = this.clearance();
+    if (!gate.ok) throw new BlockedCamera(gate.reason);
     // Real roofs on the way: wait a little, never forever.
     if (this.swissJob && this.swissRoofs === "loading") await Promise.race([this.swissJob, new Promise(resolve => setTimeout(resolve, 8000))]);
     const w = CAPTURE_W;
