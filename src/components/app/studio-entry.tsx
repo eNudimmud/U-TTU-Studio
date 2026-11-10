@@ -11,7 +11,7 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import { useI18n } from "@/components/i18n/provider";
 import { formatCredits } from "@/lib/credits";
 import { FAMILLES, cherche, familleVitrine, intentDe, outilRow, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
-import { MAQUETTE_HASH, MAQUETTE_ID, REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
+import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { FamilyIcon, scrollToFamily } from "./studio-nav";
@@ -33,12 +33,6 @@ export function openStudioTool(id: string | null, { replace = false }: { replace
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
-
-/** Opens PRISE with its maquette unfolded (free until the take is filmed). */
-export function openMaquette() {
-  if (window.location.hash !== MAQUETTE_HASH) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${MAQUETTE_HASH}`);
-  window.dispatchEvent(new HashChangeEvent("hashchange"));
-}
 
 export function goFilm() {
   // Refonte FILM: the film door opens the plan card (PRISE), CAST and DÉCOR open from Qui and Où.
@@ -88,8 +82,7 @@ function CreationTools() {
   const needle = query.trim();
   const shown = cards.filter(item => !needle || cherche(`${titre(t, item.id)} ${ligne(t, item.id)} ${t(`outils.fam.${familleVitrine(item)}`)}`, query));
   const scout = !needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("outils.fam.3d")}`, query);
-  const maquette = !needle || cherche(`${t(`outils.t.${MAQUETTE_ID}.title`)} ${t(`outils.t.${MAQUETTE_ID}.line`)} ${t("outils.fam.3d")}`, query);
-  const total = shown.length + (scout ? 1 : 0) + (maquette ? 1 : 0);
+  const total = shown.length + (scout ? 1 : 0);
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <p className="eyebrow">{t("outils.entryLead", { n: String(cards.length + OUTILS_HORS_CATALOGUE) })}</p>
@@ -99,7 +92,7 @@ function CreationTools() {
       </label>
       <p className="eyebrow" aria-live="polite" data-outils-count={shown.length}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
     </div>
-    {FAMILLES.map(fam => <Family key={fam} fam={fam} items={shown.filter(item => familleVitrine(item) === fam)} scout={fam === "3d" && scout} maquette={fam === "3d" && maquette} />)}
+    {FAMILLES.map(fam => <Family key={fam} fam={fam} items={shown.filter(item => familleVitrine(item) === fam)} scout={fam === "3d" && scout} />)}
   </>;
 }
 
@@ -180,11 +173,11 @@ function HomeTools({ open }: { open: boolean }) {
   </div>;
 }
 
-function Family({ fam, items, scout, maquette }: { fam: Famille; items: Outil[]; scout: boolean; maquette: boolean }) {
+function Family({ fam, items, scout }: { fam: Famille; items: Outil[]; scout: boolean }) {
   const { t } = useI18n();
   const [all, setAll] = useState(false);
   const rowId = useId();
-  const count = items.length + (scout ? 1 : 0) + (maquette ? 1 : 0);
+  const count = items.length + (scout ? 1 : 0);
   if (count === 0) return null;
   return <section className="u-outils-family" id={`outils/${fam}`} data-outils-section={fam} aria-labelledby={`${rowId}-h`}>
     <div className="u-family-head">
@@ -193,7 +186,6 @@ function Family({ fam, items, scout, maquette }: { fam: Famille; items: Outil[];
     </div>
     <div id={rowId} className="u-outils-row" data-all={all ? "" : undefined}>
       {items.map(item => <ToolCard key={item.id} outil={item} />)}
-      {maquette && <MaquetteCard />}
       {scout && <ScoutCard />}
     </div>
   </section>;
@@ -247,13 +239,13 @@ const onLoad = (done: () => void) => {
 };
 const useAfterLoad = () => useSyncExternalStore(onLoad, () => document.readyState === "complete", () => false);
 
-export function CardThumb({ id, fam }: { id: string; fam: Famille | "reperage" | "maquette" }) {
+export function CardThumb({ id, fam }: { id: string; fam: Famille | "reperage" }) {
   const key = intentDe(id);
   const src = vignette(key), src2x = vignette2x(key), loop = vignetteAnimee(key);
   const motion = useMotionOk();
   const loaded = useAfterLoad();
   return <span className="u-outil-thumb" aria-hidden="true">
-    {src ? <img src={loaded ? assetPath(src) : undefined} srcSet={loaded && src2x ? `${assetPath(src)} 640w, ${assetPath(src2x)} 1280w` : undefined} sizes={src2x ? THUMB_SIZES : undefined} alt="" width={640} height={400} loading="lazy" decoding="async" /> : <span className="u-outil-glyph"><FamilyIcon fam={fam === "maquette" ? "3d" : fam} /></span>}
+    {src ? <img src={loaded ? assetPath(src) : undefined} srcSet={loaded && src2x ? `${assetPath(src)} 640w, ${assetPath(src2x)} 1280w` : undefined} sizes={src2x ? THUMB_SIZES : undefined} alt="" width={640} height={400} loading="lazy" decoding="async" /> : <span className="u-outil-glyph"><FamilyIcon fam={fam} /></span>}
     {src && loop && motion && loaded ? <CardLoop webm={assetPath(loop.webm)} mp4={assetPath(loop.mp4)} poster={assetPath(src)} /> : null}
   </span>;
 }
@@ -284,11 +276,3 @@ function ScoutCard() {
   </button>;
 }
 
-function MaquetteCard() {
-  const { t } = useI18n();
-  return <button type="button" className="u-outil-card" data-outil-maquette="" data-etat="pret" onClick={openMaquette}>
-    <CardThumb id={MAQUETTE_ID} fam="maquette" />
-    <span className="u-outil-name">{t(`outils.t.${MAQUETTE_ID}.title`)}</span>
-    <span className="u-outil-line">{t(`outils.t.${MAQUETTE_ID}.line`)}</span>
-  </button>;
-}

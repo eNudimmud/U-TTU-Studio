@@ -100,6 +100,18 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
     await expect(page.locator(".sw-app")).not.toContainText(/Soon|coming|bientôt|bald|pronto/i);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
+  const typeOf = (selector: string) => page.locator(selector).first().evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+  expect(await typeOf(".sw-stats")).toBeGreaterThanOrEqual(14);
+  expect(await typeOf(".sw-tc")).toBeGreaterThanOrEqual(14);
+  expect(await typeOf(".sw-lbl")).toBeGreaterThanOrEqual(13);
+  expect(await typeOf(".sw-ruler")).toBeGreaterThanOrEqual(13);
+  await page.locator("[data-sw-script]").click();
+  await expect(page.locator("[data-sw-script-empty]")).toBeVisible();
+  await expect(page.locator("[data-sw-script-write]")).toBeVisible();
+  await page.locator("[data-sw-script-write]").click();
+  await expect(page.locator("[data-sw-script-need]")).toContainText(/Write a line/i);
+  await page.locator("[data-sw-back]").click();
+  await expect(page.locator("[data-sw-script]")).toBeVisible();
 
   await page.evaluate(async () => {
     const entries = [{ path: ".uttu/projet.json", text: "{\"actif\":\"atelier\"}\n" }, { path: "Projets/atelier/_MOC.md", text: "# Atelier\n" }];
@@ -197,6 +209,23 @@ test("StoryWeave is the public /storyboard and keeps four tracks", async ({ page
   await expect(page.locator("[data-sw-record]")).toBeDisabled();
   await expect(page.locator("[data-sw-tool='son-musique-ouverte']")).toHaveAttribute("data-sw-tool-state", "pret");
   await expect(page.locator("[data-sw-tool='son-voix']")).toHaveAttribute("data-sw-tool-state", "masque");
+  await page.locator("[data-sw-tools='all'] summary").click();
+  const toolBoxes = await page.locator("[data-sw-tools='all'] [data-sw-tool]").evaluateAll(nodes => nodes.slice(0, 6).map(node => {
+    const button = node.querySelector("button")?.getBoundingClientRect();
+    const title = node.querySelector("b")?.getBoundingClientRect();
+    const quote = node.querySelector("small")?.textContent ?? "";
+    return {
+      left: Math.round(button?.left ?? 0),
+      right: Math.round(button?.right ?? 0),
+      titleTop: Math.round(title?.top ?? 0),
+      buttonTop: Math.round(button?.top ?? 0),
+      quote,
+    };
+  }));
+  expect(new Set(toolBoxes.map(box => box.left)).size, "launch buttons share a left edge").toBe(1);
+  expect(new Set(toolBoxes.map(box => box.right)).size, "launch buttons share a right edge").toBe(1);
+  expect(toolBoxes.every(box => box.buttonTop >= box.titleTop), "the button sits under its title").toBe(true);
+  expect(toolBoxes.some(box => /≈ \d+ credits estimated/.test(box.quote)), "a quote keeps the estimate line").toBe(true);
   await shot(page, "audio");
   await page.locator("[data-sw-back]").click();
   await page.locator("[data-sw-shot='2']").click();

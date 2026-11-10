@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NOMBRE_OUTILS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
+import { NOMBRE_OUTILS } from "../src/lib/outils/nombre";
 
 // DA Obsidian : the layout holds on every device (no sideways scroll), the rail and the bottom
 // bar switch at the right widths and the entry keeps one gold action.
@@ -92,21 +92,18 @@ test.describe("toutes les tailles d'écran", () => {
   }
 });
 
-test("entrée : chaque carte a sa vignette, et « Maquette 3D et cadrage » ouvre PRISE", async ({ page }) => {
+test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const entry = page.locator("[data-studio-entry]");
   await expect(entry.locator("[data-outils-count]")).toHaveText(`${NOMBRE_OUTILS} outils`);
   const cards = entry.locator(".u-outil-card");
   await expect(cards).toHaveCount(NOMBRE_OUTILS);
   await expect(entry.locator(".u-outil-card .u-outil-glyph")).toHaveCount(0);
-  const card = entry.locator('[data-outils-section="3d"] [data-outil-maquette]');
-  await expect(card).toContainText("Maquette 3D et cadrage");
-  await expect(card).not.toContainText(/gratuit|\bcr\./);
-  await expect(card.locator(".u-outil-thumb img")).toHaveAttribute("src", /\/exemples\/vignettes\/maquette\.webp$/);
-  expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await card.click();
-  await expect(page).toHaveURL(/#prise\/maquette$/);
-  await expect(page.locator("[data-film-plans]")).toBeVisible();
+  await expect(entry.locator("[data-outil-maquette]")).toHaveCount(0);
+  await expect(entry.getByText("Maquette 3D et cadrage")).toHaveCount(0);
+  const scout = entry.locator('[data-outils-section="3d"] [data-outil-reperage]');
+  await expect(scout).toBeVisible();
+  expect((await scout.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
 test("page de création unique : la barre, la porte du film, une rangée par famille avec vignettes réelles", async ({ page }) => {

@@ -103,7 +103,7 @@ function useCounts() {
   return useMemo(() => {
     const counts = Object.fromEntries(FAMILLES.map(fam => [fam, 0])) as Record<Famille, number>;
     for (const item of outilsPublics(outilsFiltre)) counts[familleVitrine(item)] += 1;
-    counts["3d"] += OUTILS_HORS_CATALOGUE; // « Maquette 3D et cadrage » and « Repérer un lieu » sit in the 3D row.
+    counts["3d"] += OUTILS_HORS_CATALOGUE; // « Repérer un lieu » sits in the 3D row, outside the catalogue.
     return counts;
   }, [outilsFiltre]);
 }

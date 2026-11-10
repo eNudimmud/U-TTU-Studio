@@ -541,7 +541,7 @@ export function StoryWeave({
 
   return <div className="sw-app" data-universe={universe} data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-focus={focus ? "panel" : "split"} data-quoting={turn.line ? "true" : "false"}>
     <header className="sw-top">
-      <div className="sw-brand"><b>U<i>*</i>TTU</b><span className="sw-name">{t("storyweave.name")}<em data-sw-alpha="">{t("storyweave.alpha")}</em></span><span className="sw-title">{sb?.titre || t("storyweave.untitled")}</span></div>
+      <div className="sw-brand"><b>U<i>*</i>TTU</b><span className="sw-name">{t("storyweave.name")}</span><em data-sw-alpha="">{t("storyweave.alpha")}</em><span className="sw-title">{sb?.titre || t("storyweave.untitled")}</span></div>
       <UniverseSync />
       <span className="sw-universe" data-sw-universe=""><UniverseSwitch /></span>
       <span className="sw-sp" />
@@ -601,6 +601,11 @@ export function StoryWeave({
         onExport={() => void onExport()} onLock={onLock} onEngine={onEngine} onFilm={id => void onFilm(id)} onFinish={id => void onFinish(id)}
         onKeep={onKeep} onRewrite={id => { const index = sb ? tousLesPlans(sb).findIndex(plan => plan.id === id) + 1 : 0; void turn.send(t("storyweave.rewriteAsk", { n: String(index) })); }}
         onLine={onLine} onRunTool={request => void onRunTool(request)}
+        onDraft={text => {
+          say({ id: mid(), kind: "you", text });
+          if (!proposeTool(text, [])) void turn.send(text);
+          setPanel(false);
+        }}
       />
     </div>
     {banner && <p className="sw-alert" role="alert" data-sw-corrupt="">{banner}</p>}

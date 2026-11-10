@@ -2452,10 +2452,6 @@
         "title": "Scout a location",
         "line": "A real place becomes your set: a 3D view, plus street photos."
       },
-      "maquette": {
-        "title": "3D layout and framing",
-        "line": "Place your characters with a finger, pick the camera angle, then shoot the take. Credits only count at the render."
-      },
       "vid-genjutsu": {
         "title": "Genjutsu — replace a character",
         "line": "Change a clip’s character while keeping its motion, using the Comfy workflow."

@@ -2452,10 +2452,6 @@
         "title": "Ort erkunden",
         "line": "Ein echter Ort wird deine Kulisse: eine 3D-Ansicht plus Straßenfotos."
       },
-      "maquette": {
-        "title": "3D-Modell und Bildausschnitt",
-        "line": "Stell deine Figuren mit dem Finger auf, wähl den Kamerawinkel und dreh dann die Einstellung. Credits zählen erst beim Rendern."
-      },
       "vid-genjutsu": {
         "title": "Genjutsu — Figur ersetzen",
         "line": "Neue Figur im Clip, gleiche Bewegung."
