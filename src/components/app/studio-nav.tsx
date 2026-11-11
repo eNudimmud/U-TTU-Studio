@@ -115,8 +115,8 @@ const FOLDER = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stro
 export function StudioProjectRail() {
   const { t } = useI18n();
   const { studio, selectProject } = useStudio();
-  return <aside className="u-rail u-rail-folder" aria-label={t("atelier.projects")} data-rail-projects="">
-    <p className="u-rail-folder-label eyebrow">{t("atelier.projects")}</p>
+  return <aside className="u-rail u-rail-folder" aria-label={t("projects.label")} data-rail-projects="">
+    <p className="u-rail-folder-label eyebrow">{t("projects.label")}</p>
     {studio.projects.length === 0
       ? <p className="u-rail-empty" data-rail-empty="">{t("projects.railEmpty")}</p>
       : <ul role="list" className="u-rail-list">

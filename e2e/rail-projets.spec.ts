@@ -42,6 +42,7 @@ test("le rail affiche les projets du coffre ; le lien, l’export et l’import 
   await seedVault(page);
   await page.reload();
   const rail = page.locator("[data-rail-projects]");
+  await expect(rail).toHaveAccessibleName("Projet");
   await expect(rail.locator("[data-rail-project=harbour]")).toHaveAttribute("aria-current", "true");
   await expect(rail.locator("[data-rail-project=atelier]")).toBeVisible();
   await expect(rail.getByRole("button", { name: /export|import|obsidian|coffre/i })).toHaveCount(0);

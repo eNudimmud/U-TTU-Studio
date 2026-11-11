@@ -55,6 +55,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
   const lancer = useRef<HTMLButtonElement>(null);
   const raisonRef = useRef("");
   const carte = useRef<HTMLDivElement>(null);
+  const errorNotice = useRef<HTMLDivElement>(null);
   // PR 4: « Refaire cet exemple » — which one is being prepared, and the card lit while it fills.
   const [prepare, setPrepare] = useState<string | null>(null);
   const [rempli, setRempli] = useState(false);
@@ -105,6 +106,12 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
   const mine = launched !== null && runOrigin?.planId === launched;
   const landed = mine && run.phase === "done" ? vault.takes.find(take => take.id === run.takeId) ?? null : null;
   const failed = mine && run.phase === "error" ? run.message : echec;
+
+  // The project rail can push the reason below the fixed retry button on a
+  // phone. Bring the new failure into view without hiding the kept results.
+  useEffect(() => {
+    if (failed && !running) errorNotice.current?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [failed, running]);
 
   // The take is on the cut without a tap, once.
   useEffect(() => {
@@ -310,7 +317,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
         <button type="button" className="u-secondary" data-film-montage="" onClick={onMontage}>{t("film2.voirMontage")}</button>
       </div>
     </div>}
-    {failed && !running && <div className="u-film-error" role="alert" data-film-error="">
+    {failed && !running && <div ref={errorNotice} className="u-film-error" role="alert" data-film-error="">
       <p id={failed === SUBSCRIPTION_REQUIRED_MESSAGE ? "u-film-abonnement" : undefined}>{launched ? t("film2.erreur", { raison: say(failed) }) : say(failed)}<LienAbonnement message={failed} /></p>
       {launched && gardes.length > 0 && <p data-film-garde="">{t("film2.garde", { faits: gardes.map(step => step.nom).join(", "), reste: etapes.map((_, index) => labelEtape(index)).join(", ") })}</p>}
     </div>}
