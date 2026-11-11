@@ -27,6 +27,8 @@ export const TOOL_DE: Record<string, ToolBlurb> = {
   "pika-music": { name: "Musik · Pika", one: "Musik aus einer Beschreibung.", tip: "Genre, Stimmung, Tempo und Instrumente.", cost: "≈ 2,27–4,53 Credits geschätzt" },
   "dialogue": { name: "Dialog", one: "Zwei Stimmen, die einander antworten, eine Zeile je Stimme.", tip: "Schreib kurze Zeilen. Das Angebot folgt der Textlänge.", cost: "≈ 24,14 Credits geschätzt" },
   "sfx": { name: "Geräusch", one: "Atmosphäre oder ein Effekt aus einer Beschreibung.", tip: "Nenne Quelle, Raum und Abstand.", cost: "≈ 2,46 Credits geschätzt" },
+  "widen-video": { name: "Videobild erweitern · Luma Ray 3.2", one: "Macht aus einer Einstellung 16:9, 9:16 oder 1:1, indem die Ränder erzeugt werden. Das Bild im ursprünglichen Rahmen bleibt.", tip: "Wähle den weiteren Rahmen auf der Karte. Das Angebot folgt der Länge der Einstellung.", cost: "≈ 126,6 Credits geschätzt für 5 s" },
+  "lip-sync": { name: "Lippensynchron · Sync 3", one: "Passt den Mund an eine neue Stimme an. Der Rest der Einstellung bleibt.", tip: "Bring die Einstellung und die Stimme mit. Das Angebot folgt der Länge der Einstellung.", cost: "≈ 200,65 Credits geschätzt für 5 s" },
   "scout": { name: "Ort erkunden", one: "Ein echter Ort wird deine Kulisse: eine 3D-Ansicht plus Straßenfotos. Es läuft im Browser.", tip: "Nimm ein Foto als Start, dann bau die Kulisse mit einem Werkzeug, das ein Angebot zeigt.", cost: "kein Rendering" },
   "uttu": { name: "Uttu", one: "Sie kennt die Werkzeuge, die Angebote und die Ausnahme Anime und Kino. Sie schlägt vor. Du startest.", tip: "Sag wer, wo, was passiert. Mit einem Comfy-Konto zahlt dieses Konto die Nachricht.", cost: "≈ 0,2 Credits geschätzt, höchstens" },
 };
@@ -51,6 +53,8 @@ export const TOOL_ES: Record<string, ToolBlurb> = {
   "pika-music": { name: "Música · Pika", one: "Música a partir de una descripción.", tip: "Da género, ánimo, tempo e instrumentos.", cost: "≈ 2,27–4,53 créditos estimados" },
   "dialogue": { name: "Diálogo", one: "Dos voces que se responden, una réplica cada una.", tip: "Escribe réplicas cortas. El presupuesto sigue la longitud del texto.", cost: "≈ 24,14 créditos estimados" },
   "sfx": { name: "Efecto de sonido", one: "Un ambiente o un efecto a partir de una descripción.", tip: "Nombra la fuente, la sala y la distancia.", cost: "≈ 2,46 créditos estimados" },
+  "widen-video": { name: "Ampliar un vídeo · Luma Ray 3.2", one: "Pasa un plano a 16:9, 9:16 o 1:1 generando los bordes. La imagen que ya está en el cuadro se queda.", tip: "Elige el cuadro más ancho en la tarjeta. El presupuesto sigue la duración del plano.", cost: "≈ 126,6 créditos estimados para 5 s" },
+  "lip-sync": { name: "Sincronizar labios · Sync 3", one: "Ajusta la boca a una nueva voz. El resto del plano se queda.", tip: "Trae el plano y la voz. El presupuesto sigue la duración del plano.", cost: "≈ 200,65 créditos estimados para 5 s" },
   "scout": { name: "Localizar un lugar", one: "Un lugar real se vuelve tu decorado: una vista 3D, más fotos de calle. Corre en el navegador.", tip: "Usa una foto como punto de partida y luego haz el decorado con una herramienta que muestre un presupuesto.", cost: "sin render" },
   "uttu": { name: "Uttu", one: "Conoce las herramientas, los presupuestos y la excepción de Anime y Cine. Ella propone. Tú lanzas.", tip: "Di quién, dónde, qué pasa. Con una cuenta de Comfy, el mensaje lo paga esa cuenta.", cost: "≈ 0,2 créditos estimados como máximo" },
 };

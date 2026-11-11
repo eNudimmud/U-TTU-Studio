@@ -71,8 +71,10 @@ describe("hub Outils", () => {
       assert.equal(quote.kind, "estime");
     }
     const lips = OUTILS.find(item => item.id === "vid-levres")!;
-    assert.equal(outilQuote(lips, { seconds: 5 })!.credits * 2, outilQuote(lips, { seconds: 7 })!.credits);
-    assert.equal(outilQuote(lips, { seconds: 5.04 })!.credits, outilQuote(lips, { seconds: 5 })!.credits);
+    // Sync 3 is billed per output second (40.1301), not a flat block. 5 s is 200.65; 7 s is 280.91.
+    assert.equal(outilQuote(lips, { seconds: 5 })!.credits, 200.65);
+    assert.equal(outilQuote(lips, { seconds: 7 })!.credits, 280.91);
+    assert.ok(outilQuote(lips, { seconds: 5.04 })!.credits > outilQuote(lips, { seconds: 5 })!.credits);
     const musique = OUTILS.find(item => item.id === "son-musique-video")!;
     assert.equal(outilQuote(musique), null);
     assert.equal(outilQuote(musique, { seconds: 5 })!.credits, 10);

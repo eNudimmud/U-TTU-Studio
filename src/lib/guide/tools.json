@@ -323,6 +323,40 @@
     }
   },
   {
+    "id": "widen-video",
+    "fam": "prise",
+    "img": null,
+    "en": {
+      "name": "Extend a video frame · Luma Ray 3.2",
+      "one": "Turns a shot into 16:9, 9:16 or 1:1 by generating the edges. The picture inside the original frame stays.",
+      "tip": "Pick the wider frame on the card. The quote follows the length of the shot.",
+      "cost": "≈ 126.6 credits estimated for 5 s"
+    },
+    "fr": {
+      "name": "Élargir une vidéo · Luma Ray 3.2",
+      "one": "Passe un plan en 16:9, 9:16 ou 1:1 en générant les bords. L’image déjà dans le cadre reste.",
+      "tip": "Choisis le cadre plus large sur la carte. Le devis suit la durée du plan.",
+      "cost": "≈ 126,6 crédits estimés pour 5 s"
+    }
+  },
+  {
+    "id": "lip-sync",
+    "fam": "finish",
+    "img": null,
+    "en": {
+      "name": "Lip sync · Sync 3",
+      "one": "Matches the mouth to a new voice. The rest of the shot stays.",
+      "tip": "Bring the shot and the voice. The quote follows the length of the shot.",
+      "cost": "≈ 200.65 credits estimated for 5 s"
+    },
+    "fr": {
+      "name": "Synchroniser les lèvres · Sync 3",
+      "one": "Cale la bouche sur une nouvelle voix. Le reste du plan reste.",
+      "tip": "Apporte le plan et la voix. Le devis suit la durée du plan.",
+      "cost": "≈ 200,65 crédits estimés pour 5 s"
+    }
+  },
+  {
     "id": "scout",
     "fam": "decor",
     "img": "/guide/tools/reperage-photos.webp",

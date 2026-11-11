@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { knowledge } from "../scripts/agent-knowledge.mjs";
 import { REGISTRE, gesteOuvert } from "../src/lib/workflows/registre.ts";
 import { creditQuote } from "../src/lib/router/catalog.ts";
+import { NOMBRE_OUTILS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
 import { UTTU_LOCALES, type Knowledge } from "../src/lib/agent/uttu.ts";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
@@ -46,6 +47,7 @@ test("only open gestures are described, with the registry prices", () => {
 
 test("the credits catalogue quotes Router prices and the universe exception", () => {
   const k = knowledge(SHA, true) as Knowledge;
+  assert.equal(k.tools.filter(tool => tool.public).length + OUTILS_HORS_CATALOGUE, NOMBRE_OUTILS);
   const klein = k.tools.find(tool => tool.id === "img-klein");
   assert.deepEqual(klein?.cost, [1.5, 1.5]);
   assert.ok(klein?.variantes.includes("img-luma"));

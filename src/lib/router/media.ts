@@ -27,10 +27,36 @@ export async function encodeFile(file: Blob, kind: "image" | "video" | "audio", 
   return { dataUrl: `data:${mime};base64,${base64}`, base64, mime };
 }
 
-const MEDIA_KEY = /^(image|images|url|video_url|audio_url|image_url|img_url|b64_json|video|audio|output|outputs)$/i;
+const MEDIA_KEY = /^(image|images|url|video_url|audio_url|image_url|img_url|b64_json|video|audio|output|outputs|outputUrl|output_url)$/i;
+
+/** The finished file, never an echoed input. `outputUrl` and `output[].url` win over `input`. */
+function outputMedia(value: unknown, depth = 0): string | null {
+  if (depth > 8 || !value || typeof value !== "object") return null;
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = outputMedia(item, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  const row = value as Record<string, unknown>;
+  for (const key of ["outputUrl", "output_url"]) {
+    const item = row[key];
+    if (typeof item === "string" && (item.startsWith("https://") || item.startsWith("data:"))) return item.trim();
+  }
+  if ("output" in row || "outputs" in row) {
+    const found = firstMedia(row.output ?? row.outputs, depth + 1, true);
+    if (found) return found;
+  }
+  return null;
+}
 
 /** First https URL or data URI in a Router JSON result. Base64 fields become a data URI. */
-export function firstMedia(value: unknown, depth = 0): string | null {
+export function firstMedia(value: unknown, depth = 0, nested = false): string | null {
+  if (!nested) {
+    const out = outputMedia(value, depth);
+    if (out) return out;
+  }
   if (depth > 8) return null;
   if (typeof value === "string") {
     const text = value.trim();

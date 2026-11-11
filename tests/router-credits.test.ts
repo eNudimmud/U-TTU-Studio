@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { creditQuote, creditRoute, creditsGeste } from "../src/lib/router/catalog.ts";
+import { REFRAME_PER_SECOND, SYNC3_PER_SECOND, creditQuote, creditRoute, creditsGeste, routeForRun } from "../src/lib/router/catalog.ts";
 import { ROUTER_BALANCE_URL, parseRouterPath, parseRouterSchemaPath, relayRouter } from "../src/lib/router/relay.ts";
 import { INVALID_INPUT_MESSAGE, PROVIDER_ERROR_MESSAGE, QUICK_FALLBACK_LINE, estimateCredits, filesForRoute, runQuickImage, runRouterJob } from "../src/lib/router/run.ts";
 import { firstMedia } from "../src/lib/router/media.ts";
@@ -49,9 +49,37 @@ test("Quick image defaults to GPT Image low, with Luma second at the live estima
 
 test("the credits catalogue shows Router tools and hides Tripo, Vidu and the GPU camera guide", () => {
   const ids = outilsPublics({ creditsOnly: true }).map(tool => tool.id);
-  for (const id of ["img-klein", "img-flux3", "ret-finaliser", "vid-texte", "dec-saison", "vid-restyle", "son-voix"]) assert.ok(ids.includes(id), id);
+  for (const id of ["img-klein", "img-flux3", "ret-finaliser", "vid-texte", "dec-saison", "vid-restyle", "son-voix", "vid-recadrer", "vid-levres"]) assert.ok(ids.includes(id), id);
   assert.equal(ids.includes("vid-veo"), false);
   for (const id of ["3d-tripo", "vid-vidu", "img-360", "son-musique-ouverte", "vid-genjutsu"]) assert.equal(ids.includes(id), false, id);
+});
+
+test("Widen a video reframes on Router to the chosen frame, and lip sync quotes the published per-second rate", async () => {
+  const widen = creditRoute("vid-recadrer");
+  const lips = creditRoute("vid-levres");
+  assert.ok(widen && lips);
+  assert.equal(widen.model, "luma_2/ray-3.2");
+  assert.equal(lips.model, "synclabs/sync-3");
+  assert.equal(routeForRun("vid-recadrer", true)?.model, widen.model);
+  assert.equal(routeForRun("vid-levres", true)?.model, lips.model);
+  assert.equal(routeForRun("vid-wan", true), null);
+  const wide = widen.build({ prompt: "", aspect: "vertical", ratio: "16:9", video: "AAAA", videoUrl: "data:video/mp4;base64,AAAA" });
+  assert.equal(wide.type, "video_reframe");
+  assert.equal(wide.aspect_ratio, "16:9");
+  assert.equal((wide.source as { media_type: string }).media_type, "video/mp4");
+  const square = widen.build({ prompt: "night", aspect: "horizontal", ratio: "1:1", video: "AAAA", videoUrl: "data:video/mp4;base64,AAAA" });
+  assert.equal(square.aspect_ratio, "1:1");
+  assert.equal(creditQuote("vid-recadrer"), null);
+  assert.equal(creditQuote("vid-recadrer", { seconds: 5 })?.credits, Math.round(REFRAME_PER_SECOND * 5 * 100) / 100);
+  assert.equal(creditQuote("vid-levres"), null);
+  assert.equal(creditQuote("vid-levres", { seconds: 5 })?.credits, Math.round(SYNC3_PER_SECOND * 5 * 100) / 100);
+  const billed = Math.round(SYNC3_PER_SECOND * 6.92 * 100) / 100;
+  assert.equal(creditQuote("vid-levres", { seconds: 6.92 })?.credits, billed);
+  assert.ok(Math.abs(billed - 277.7) < 0.05);
+  const lipsBody = lips.build({ prompt: "", aspect: "horizontal", videoUrl: "data:video/mp4;base64,V", audioUrl: "data:audio/wav;base64,A" });
+  assert.deepEqual(lipsBody.input, [{ type: "video", url: "data:video/mp4;base64,V" }, { type: "audio", url: "data:audio/wav;base64,A" }]);
+  const echoed = { input: [{ type: "video", url: "data:video/mp4;base64,SOURCE" }], outputUrl: "https://cdn.example/out.mp4", status: "COMPLETED" };
+  assert.equal(firstMedia(echoed), "https://cdn.example/out.mp4");
 });
 
 test("the relay only accepts studio model ids and never logs the key", async () => {

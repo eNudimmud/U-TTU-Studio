@@ -38,6 +38,7 @@ import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { applyLook } from "@/lib/router/look";
 import { QUICK_FALLBACK_LINE, filesForRoute, routeForTool, runQuickImage, runRouterJob } from "@/lib/router/run";
+import { routeForRun } from "@/lib/router/catalog";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
 import { grapheFinition } from "@/lib/look/finish-graph";
 import { noeudSortie } from "@/lib/render/sortie";
@@ -1558,7 +1559,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const standardTool = input.standardModel ? (routeForTool(outil.id) ? outil.id : (outil.sortie === "video" ? "vid-texte" : "img-klein")) : "";
     const routed = input.standardModel
       ? routeForTool(standardTool)
-      : (!universe && !gpuQueueEnabled() && !input.animeFinish ? routeForTool(outil.id) : null);
+      : (!universe && !input.animeFinish ? routeForRun(outil.id, gpuQueueEnabled()) : null);
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1573,7 +1574,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       if (routed) {
         input.onStage("envoi");
         const styled = applyLook(routed, input.prompt, animeLook);
-        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, images: input.images, video: input.video, seconds: input.seconds, transparent: input.transparent });
+        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: typeof input.elargir === "string" && input.elargir.includes(":") ? input.elargir : undefined, images: input.images, video: input.video, audio: input.audio, seconds: input.seconds, transparent: input.transparent });
         input.onStage("calcul");
         const onEstimate = (credits: number) => input.onEstimate?.(credits);
         const done = styled.route.model === "luma/photon-flash-1"
