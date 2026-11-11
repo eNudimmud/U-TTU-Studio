@@ -38,6 +38,7 @@ import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { applyLook } from "@/lib/router/look";
 import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterImage } from "@/lib/router/run";
+import { joinContinuation } from "@/lib/router/continue";
 import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
 import { fitRouterFile } from "@/lib/router/fit";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
@@ -497,7 +498,7 @@ export interface FinaliseInput {
 const judgeOutcome = (outcome: FinaliseOutcome) => outcome.ok ? { ok: true } : { ok: false, reason: outcome.message };
 
 export type FinaliseOutcome =
-  | { ok: true; path: string; url: string; cost: number | null; extras?: { path: string; url: string }[]; lumaId?: string }
+  | { ok: true; path: string; url: string; cost: number | null; extras?: { path: string; url: string }[]; lumaId?: string; seconds?: number }
   | { ok: false; message: string; kind?: FailKind; intact?: boolean; reconnect?: boolean; retry?: boolean; offerStandard?: boolean };
 
 export interface HeldRef {
@@ -1596,7 +1597,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         input.onStage("envoi");
         const styled = applyLook(routed, input.prompt, animeLook);
         const images = await Promise.all(input.images.map(file => fitRouterFile(file, "image")));
-        const video = input.video ? await fitRouterFile(input.video, "video") : input.video;
+        const video = outil.id === "vid-continuer" ? undefined : input.video ? await fitRouterFile(input.video, "video") : input.video;
         const audio = input.audio ? await fitRouterFile(input.audio, "audio") : input.audio;
         const frame = input.ratio ?? (typeof input.elargir === "string" && input.elargir.includes(":") ? input.elargir : undefined);
         let imageUrl: string | undefined;
@@ -1615,21 +1616,44 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         const notePath = `Projets/${slug}/Assets/${id}.md`;
         const kindNote = sortie === "video" ? "plan" as const : sortie === "audio" ? "son" as const : "importe" as const;
         await writeBlob(vault, mediaPath, done.blob);
-        const preview = URL.createObjectURL(done.blob);
+        const record: AssetRecord = { id, kind: kindNote, name, at, prompt: styled.prompt, geste: row.id, template: styled.route.model, refs: input.from ? [input.from] : [], devis: done.credits ?? quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false, ...(done.generationId ? { luma: done.generationId } : {}) };
+        await writeText(vault, notePath, assetNote(record));
+        input.onCost?.(done.credits);
+        let resultBlob = done.blob;
+        let resultPath = mediaPath;
+        let lumaId = done.generationId;
+        if ("seedBlob" in done && done.seedBlob instanceof Blob) {
+          try {
+            if (!input.video) throw new Error("Le plan original manque. La prolongation reste enregistrée.");
+            resultBlob = await joinContinuation(input.video, done.seedBlob, done.blob);
+            const extension = resultBlob.type.includes("webm") ? "webm" : "mp4";
+            resultPath = `Projets/${slug}/Assets/${id}-joined.${extension}`;
+            await writeBlob(vault, resultPath, resultBlob);
+            const joinedNote = `Projets/${slug}/Assets/${id}-joined.md`;
+            await writeText(vault, joinedNote, assetNote({ ...record, id: `${id}-joined`, media: resultPath, note: joinedNote, luma: undefined }));
+            // This id only describes the provider's seed and tail, not our assembly.
+            lumaId = null;
+          } catch (error) {
+            await reload();
+            throw error;
+          }
+        }
+        const preview = URL.createObjectURL(resultBlob);
         const measured = sortie === "video" ? await videoSeconds(preview) : null;
-        await writeText(vault, notePath, assetNote({ id, kind: kindNote, name, at, prompt: styled.prompt, geste: row.id, template: styled.route.model, refs: input.from ? [input.from] : [], devis: done.credits ?? quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false, ...(done.generationId ? { luma: done.generationId } : {}) }));
         if (input.continueClip && sortie === "video") {
           const edits = await readMontages(vault, slug);
           const edit = edits.find(item => item.id === input.continueEdit) ?? edits.find(item => item.video.some(clip => clip.id === input.continueClip));
           if (edit && input.continueClip) {
-            const clip = edit.video.find(item => item.id === input.continueClip);
-            const media = measured && measured > 0 ? measured : (clip ? clip.media + 5 : 10);
-            await writeMontageEdit(vault, replaceClipMedia(edit, input.continueClip, { source: mediaPath, media, lumaId: done.generationId ?? undefined }));
+            if (!measured || measured <= 0) {
+              URL.revokeObjectURL(preview);
+              await reload();
+              throw new Error("La prolongation est enregistrée, mais sa durée est illisible. Le plan original est conservé.");
+            }
+            await writeMontageEdit(vault, replaceClipMedia(edit, input.continueClip, { source: resultPath, media: measured, lumaId: lumaId ?? undefined }));
           }
         }
-        input.onCost?.(done.credits);
         await reload();
-        return { ok: true, path: mediaPath, url: preview, cost: done.credits, ...(done.generationId ? { lumaId: done.generationId } : {}) };
+        return { ok: true, path: resultPath, url: preview, cost: done.credits, ...(lumaId ? { lumaId } : {}), ...(measured ? { seconds: measured } : {}) };
       }
       input.onStage("envoi");
       const refs: string[] = [...new Set([...(input.originRefs ?? []), ...(input.from ? [input.from] : [])])];

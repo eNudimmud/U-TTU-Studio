@@ -368,6 +368,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       placed[slot] = { url: media[r.path], path: r.path, name: r.name };
     }
     setInputs(placed);
+    setLumaId("");
+    continueTarget.current = null;
+    setMask(null);
     setText(outil.texte === "aucun" ? "" : draft.prompt);
     setConsent(false);
     setAsk(false);
@@ -409,7 +412,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
           const raw = sessionStorage.getItem("u-ttu-continue");
           const parsed = raw ? JSON.parse(raw) as { clipId?: string; editId?: string; lumaId?: string } : null;
           continueTarget.current = parsed;
-          if (parsed?.lumaId) setLumaId(parsed.lumaId);
+          setLumaId(parsed?.lumaId ?? "");
         } catch { continueTarget.current = null; }
       }
       if ((placed.aspect === "horizontal" || placed.aspect === "vertical") && outil.reglages?.includes("aspect")) setAspect(placed.aspect);
@@ -509,7 +512,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const imageCount = (["image", "image2"] as const).filter(slot => inputs[slot]).length;
   const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount, luma: extend ? Boolean(lumaId) : undefined };
   const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount, extend, lumaId]);
-  const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined));
+  const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined)) || Boolean(avatar && inputs.audio && seconds == null);
   const sameLang = doubler && veedMemeLangue(doublage);
   const tooShort = genjutsu && seconds !== null && seconds < 4;
   const busy = stage !== null;
@@ -520,7 +523,12 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const action = genjutsu ? t("genjutsu.action") : doubler ? t("doublage.action") : outil.entrees.length === 0 || outil.famille === "3d" ? t(`outils.do.${outil.sortie}`) : titreCarte(t, outil.id);
   const lock = { disabled: busy, "aria-describedby": busy ? busyId : undefined };
 
-  function set(entree: Entree, next: Picked | null) { setInputs(current => ({ ...current, [entree]: next })); setAsk(false); setOutcome(null); setWhy(""); }
+  function set(entree: Entree, next: Picked | null) {
+    if (entree === "video") { setLumaId(""); continueTarget.current = null; }
+    if (entree === "audio" || entree === "video") setSeconds(null);
+    if (entree === "image") setMask(null);
+    setInputs(current => ({ ...current, [entree]: next })); setAsk(false); setOutcome(null); setWhy("");
+  }
   function reset() { setAsk(false); setOutcome(null); setWhy(""); }
   function pickModel(id: string) {
     setAsk(false);
@@ -539,6 +547,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     if (needConsent) { setWhy(t("outils.needConsent")); return; }
     if (tooShort) { setWhy(t("genjutsu.tooShort")); return; }
     if (fill && !mask) { setWhy(t("outils.fill.empty")); return; }
+    if (avatar && seconds === null) { setWhy(t("outils.costWait")); return; }
     if (replaceBg && !text.trim() && !inputs.image2) { setWhy(t("videoGeste.needText")); return; }
     if (avatar && seconds !== null && seconds < AVATAR_MIN_SECONDS) { setWhy(t("outils.avatar.short")); return; }
     if (avatar && seconds !== null && seconds > AVATAR_MAX_SECONDS) { setWhy(t("outils.avatar.long")); return; }
@@ -615,7 +624,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       }
       setOutcome(result.ok && measured !== undefined ? { ...result, cost: measured } : result);
       if (!result.ok) setCostPending(false);
-      if (result.ok) onResult?.({ url: result.url, path: result.path, extras: result.extras, kind: outil.sortie, poster: inputs.image?.url, seconds: genjutsu ? genjutsuSeconds(seconds ?? undefined) ?? undefined : doubler ? veedSeconds(seconds ?? undefined) ?? undefined : avatar && seconds ? Math.min(seconds, AVATAR_MAX_SECONDS) : extend ? seconds ?? undefined : undefined, aspect: outil.reglages?.includes("aspect") ? aspect : undefined, lumaId: result.lumaId });
+      if (result.ok) onResult?.({ url: result.url, path: result.path, extras: result.extras, kind: outil.sortie, poster: inputs.image?.url, seconds: result.seconds ?? (genjutsu ? genjutsuSeconds(seconds ?? undefined) ?? undefined : doubler ? veedSeconds(seconds ?? undefined) ?? undefined : avatar && seconds ? Math.min(seconds, AVATAR_MAX_SECONDS) : undefined), aspect: outil.reglages?.includes("aspect") ? aspect : undefined, lumaId: result.lumaId });
     } catch (error) {
       const view = failView(error);
       setOutcome({ ok: false, message: view.message, kind: view.kind, intact: view.intact, reconnect: view.reconnect, retry: view.retry });

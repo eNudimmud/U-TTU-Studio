@@ -1,8 +1,67 @@
 import { expect, test } from "@playwright/test";
 import { modelPrice, modelPriceLabel } from "../src/lib/outils/model-label";
 import { outilParId } from "../src/lib/outils/catalogue";
+import { readFileSync } from "node:fs";
+import { simulateComfy } from "./helpers/simulate-comfy";
 
 const CARDS = ["ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-avatar"] as const;
+
+test("an imported shot stays in the assembled continuation and has no stale Luma id", async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_GPU_QUEUE === "on", "credits build required");
+  test.setTimeout(180_000);
+  await simulateComfy(page);
+  const seed = readFileSync("e2e/fixtures/prise-5s-vp9.mp4");
+  const extended = readFileSync("e2e/fixtures/prise-10s-vp9.mp4");
+  let posts = 0;
+  await page.route(/\/api\/router\/v2\/models\/luma_2\/ray-3\.2\//, async route => {
+    const url = route.request().url();
+    if (url.endsWith("/requests") && route.request().method() === "POST") {
+      posts += 1;
+      const body = route.request().postDataJSON();
+      if (posts === 1) expect(body.video.start_frame.data).toBeTruthy();
+      else expect(body.video.start_frame.generation_id).toBe("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+      return route.fulfill({ status: 201, json: { request_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" } });
+    }
+    if (url.endsWith("/status")) return route.fulfill({ json: { status: "COMPLETED" } });
+    return route.fulfill({ contentType: "video/mp4", body: posts === 1 ? seed : extended, headers: { "x-uttu-generation-id": posts === 1 ? "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" : "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "x-comfy-credits-used": posts === 1 ? "12.66" : "31.65" } });
+  });
+  await page.goto("/studio/legacy#outils/vid-continuer");
+  const panel = page.locator("[data-tool-model=vid-continuer]");
+  await panel.locator('input[type=file]').setInputFiles("e2e/fixtures/genjutsu-3s.mp4");
+  await panel.locator("[data-tool-go]").click();
+  await expect(panel.locator("[data-tool-ask]")).toBeVisible();
+  expect(posts).toBe(0);
+  await panel.locator("[data-tool-confirm]").click();
+  await expect(panel.locator("[data-tool-done]")).toBeVisible({ timeout: 120_000 });
+  expect(posts).toBe(2);
+  const result = await page.evaluate(async () => {
+    const rows = await new Promise<{ path: string; text?: string; blob?: Blob }[]>((resolve, reject) => {
+      const open = indexedDB.open("uttu-coffre", 1);
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const request = db.transaction("files", "readonly").objectStore("files").getAll();
+        request.onsuccess = () => { resolve(request.result); db.close(); };
+        request.onerror = () => reject(request.error);
+      };
+    });
+    const note = rows.find(row => /vid-continuer.*-joined\.md$/.test(row.path));
+    const video = rows.find(row => /vid-continuer.*-joined\.(mp4|webm)$/.test(row.path));
+    if (!video?.blob) return { note: note?.text, seconds: 0 };
+    const url = URL.createObjectURL(video.blob);
+    const seconds = await new Promise<number>(resolve => {
+      const el = document.createElement("video");
+      el.onloadedmetadata = () => resolve(el.duration);
+      el.onerror = () => resolve(0);
+      el.src = url;
+    });
+    URL.revokeObjectURL(url);
+    return { note: note?.text, seconds };
+  });
+  expect(result.note).toBeTruthy();
+  expect(result.note).not.toContain("luma:");
+  expect(result.seconds).toBeCloseTo(8, 0);
+});
 const NAMES = {
   "ret-relight": "Bria",
   "ret-effacer-texte": "Bria",

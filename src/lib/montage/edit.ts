@@ -90,9 +90,9 @@ export function replaceClipMedia(edit: Edit, clipId: string, next: { source: str
       source: next.source,
       kind: "video",
       media,
-      start: 0,
+      start: Math.min(clip.start, media - MIN_CLIP),
       end: media,
-      ...(next.lumaId ? { lumaId: next.lumaId } : {}),
+      lumaId: next.lumaId,
     }),
   };
 }

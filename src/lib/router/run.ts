@@ -4,7 +4,7 @@
 import { RenderError } from "../render/client.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "../render/subscription-required.ts";
 import { creditRoute, quickImageFallback, type CreditRoute, type RouterFiles } from "./catalog.ts";
-import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, seedClipBody } from "./new-tools.ts";
+import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, EXTEND_540_CREDITS, seedClipBody } from "./new-tools.ts";
 import { estimateCredits } from "./estimate.ts";
 import { CONTENT_POLICY_MESSAGE, FILE_TOO_LARGE, NOT_ENABLED_MESSAGE, readErrorType, routerHttpFailure } from "./errors.ts";
 import { encodeFile } from "./media.ts";
@@ -48,8 +48,12 @@ async function errorTypeOf(response: Response): Promise<string> {
 
 export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string }): Promise<RouterFiles> {
   const needsImage = ["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "vid-avatar"].includes(route.tool);
-  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync" || route.tool === "vid-continuer";
+  // A continuation sends a generation id or a last frame; the original stays local.
+  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync";
   const needsAudio = route.tool === "vid-levres" || route.tool === "vid-levres-sync" || route.tool === "vid-avatar";
+  if (route.tool === "vid-avatar" && (!Number.isFinite(source.seconds) || !source.seconds)) {
+    throw new RenderError("invalid", "audio-duration");
+  }
   if (route.tool === "vid-avatar" && source.seconds && (source.seconds < AVATAR_MIN_SECONDS || source.seconds > AVATAR_MAX_SECONDS)) {
     throw new RenderError("invalid", source.seconds < AVATAR_MIN_SECONDS ? "short-audio" : "long-audio");
   }
@@ -150,7 +154,9 @@ export async function runRouterJob(options: {
     if (!response.ok) throwRouter(response.status, await errorTypeOf(response));
     const credits = readCredits(response);
     note(credits);
-    return { blob: await response.blob(), credits, generationId: response.headers.get("x-uttu-generation-id") || null };
+    const blob = await response.blob();
+    if (!blob.size) throw new RenderError("empty", "Le rendu est fini, mais aucun fichier n’est sorti.");
+    return { blob, credits, generationId: response.headers.get("x-uttu-generation-id") || null };
   }
   const submitted = await call(`/v2/models/${route.model}/requests`, {
     method: "POST",
@@ -188,7 +194,8 @@ export async function runRouterJob(options: {
 
 /**
  * Continue a shot. A Luma generation extends directly. Any other clip first becomes a 360p
- * Luma seed from its last frame, then that id is extended at 540p. The result is the whole clip.
+ * Luma seed from its last frame, then that id is extended at 540p. The caller must
+ * join the new frames to the original: the provider never received that original.
  */
 export async function runContinueShot(options: {
   call: RouterCaller;
@@ -197,7 +204,7 @@ export async function runContinueShot(options: {
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
   onEstimate?: (credits: number) => void;
-}): Promise<{ blob: Blob; credits: number | null; generationId: string | null }> {
+}): Promise<{ blob: Blob; credits: number | null; generationId: string | null; seedBlob?: Blob }> {
   const { call, route, files } = options;
   if (files.generationId) {
     return runRouterJob({ ...options, route, files: { ...files, image: undefined } });
@@ -206,6 +213,7 @@ export async function runContinueShot(options: {
     ...options,
     route: { ...route, build: seedClipBody },
     files,
+    onEstimate: credits => options.onEstimate?.(Math.round((credits + EXTEND_540_CREDITS) * 100) / 100),
   });
   if (!seed.generationId) throw new RenderError("failed", "Le routeur n’a pas donné de numéro de rendu.");
   const extended = await runRouterJob({
@@ -215,7 +223,7 @@ export async function runContinueShot(options: {
     onEstimate: undefined,
   });
   const credits = (seed.credits ?? 0) + (extended.credits ?? 0);
-  return { blob: extended.blob, credits: credits > 0 ? Math.round(credits * 100) / 100 : extended.credits ?? seed.credits, generationId: extended.generationId };
+  return { blob: extended.blob, credits: credits > 0 ? Math.round(credits * 100) / 100 : extended.credits ?? seed.credits, generationId: extended.generationId, seedBlob: seed.blob };
 }
 
 function readCredits(response: Response): number | null {

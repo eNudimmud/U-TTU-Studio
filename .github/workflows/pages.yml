@@ -151,9 +151,51 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  credits:
+    name: Credits tools (Chrome desktop and mobile)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PLAYWRIGHT_CHANNEL: chrome
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chrome
+        run: npx playwright install --with-deps chrome
+      - name: Build the credits catalogue
+        run: npm run build
+      - name: Credits tools and local continuation assembly
+        run: npx playwright test e2e/credits-router-tools.spec.ts --project=desktop --project=mobile
+      - name: Failure context
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in sorted(Path("test-results").rglob("error-context.md")):
+              print(f"::group::{path}")
+              print(path.read_text()[:18000])
+              print("::endgroup::")
+          PY
+      - name: Browser traces
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-credits
+          path: test-results/
+          retention-days: 7
+
   verify:
     name: verify
-    needs: [unit, e2e, browsers]
+    needs: [unit, e2e, browsers, credits]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -164,3 +206,4 @@ jobs:
           test "${{ needs.unit.result }}" = "success"
           test "${{ needs.e2e.result }}" = "success"
           test "${{ needs.browsers.result }}" = "success"
+          test "${{ needs.credits.result }}" = "success"

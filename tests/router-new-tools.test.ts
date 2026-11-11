@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { creditModels, creditQuote, creditRoute } from "../src/lib/router/catalog.ts";
 import { ROUTER_UPLOAD_PATH, relayStorageUpload } from "../src/lib/router/relay.ts";
-import { filesForRoute, runContinueShot, uploadRouterImage } from "../src/lib/router/run.ts";
+import { filesForRoute, runContinueShot, runRouterJob, uploadRouterImage } from "../src/lib/router/run.ts";
+import { continuationEdit } from "../src/lib/router/continue.ts";
 import { firstMedia } from "../src/lib/router/media.ts";
 import { LIGHT_DIRECTIONS, LIGHT_TYPES, extendBody, extendQuote, avatarQuote, lumaGenerationId, seedClipBody } from "../src/lib/router/new-tools.ts";
 import { replaceClipMedia } from "../src/lib/montage/edit.ts";
@@ -11,6 +12,38 @@ import { outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { readFileSync } from "node:fs";
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+test("an imported clip keeps its original frames and only adds the extension after the seed", () => {
+  const edit = continuationEdit(7, 5, 10);
+  assert.equal(edit.video[0].source, "source");
+  assert.equal(edit.video[0].end, 7);
+  assert.equal(edit.video[1].start, 5);
+  assert.equal(edit.video.reduce((total, clip) => total + clip.end - clip.start, 0), 12);
+  assert.throws(() => continuationEdit(7, 5, 5), /original/);
+  assert.throws(() => continuationEdit(NaN, 5, 10), /original/);
+});
+
+test("Luma extension does not encode or upload the original video", async () => {
+  const route = creditRoute("vid-continuer")!;
+  const files = await filesForRoute(route, { prompt: "fog", generationId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", video: new Blob([new Uint8Array(4_000_000)], { type: "video/mp4" }) });
+  assert.equal(files.video, undefined);
+  assert.equal(files.videoUrl, undefined);
+  assert.equal(files.generationId, "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
+});
+
+test("an unknown audio duration and an empty synchronous result are refused", async () => {
+  await assert.rejects(() => filesForRoute(creditRoute("vid-avatar")!, { prompt: "hi" }), /audio-duration/);
+  await assert.rejects(() => runRouterJob({ route: { ...creditRoute("ret-relight")!, delivery: "sync" }, files: { prompt: "", aspect: "horizontal", image: PNG }, call: async () => new Response(null, { status: 200 }) }), /aucun fichier/);
+});
+
+test("a local assembled clip cannot retain a stale provider id or reset its trim-in", () => {
+  const edit = { id: "cut", name: "Cut", audio: [], video: [{ id: "clip", source: "old.mp4", kind: "video" as const, label: "clip", media: 7, start: 1, end: 7, takeId: null, lumaId: "old-id" }] };
+  const next = replaceClipMedia(edit, "clip", { source: "joined.mp4", media: 12 });
+  assert.equal(next.video[0].lumaId, undefined);
+  assert.equal(next.video[0].start, 1);
+  assert.equal(next.video[0].end, 12);
+  assert.equal(edit.video[0].source, "old.mp4");
+});
 
 test("the seven models are on the relay allow-list, and remove-background stays the old card", () => {
   const models = creditModels();
