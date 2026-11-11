@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { simulateComfy } from "./helpers/simulate-comfy";
+import { allowSubscribedUniverse } from "./helpers/universe-subscription";
 
 // The workbench, including Cinema and Anime, mounts one send field. Uttu is one control.
 // The public guide stays at /guide and is linked from the studio, not from the bar.
@@ -10,6 +11,7 @@ const SIZES = [[390, 844], [844, 390], [1024, 600], [1280, 800]] as const;
 
 test("un seul champ d'envoi", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "viewports are set in the test");
+  await allowSubscribedUniverse(page);
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     for (const url of PAGES) {

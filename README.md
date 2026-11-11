@@ -32,7 +32,7 @@ Cast, Set, Shoot and Finish in the **ANIME** and **CINEMA** sections keep specia
 - Anime: Krea 2 Turbo plus a style LoRA, Wan 2.2 with AniSora, Real-ESRGAN anime.
 - Cinema: Klein and Qwen stills, LTX or MiniMax H3 takes, SeedVR2 finish.
 
-If Comfy answers 402, the studio offers **Continue with the standard model**. That path is paid in credits. There is no buy button on that message.
+A visitor who is not signed in, or whose Comfy account has no active subscription, does not enter Cinema or Anime. The studio shows one calm screen: these universes use dedicated GPU models reserved for a Comfy subscription, and every other tool works with credits only. There is no standard-model fallback and no purchase button. A 402 from Comfy stays a server-side safety net and does not start another job.
 
 Everywhere else, Edit is a timeline in the browser (voice, music, MP4 export, no render). Finish upscales what you kept; it does not regenerate the shot.
 

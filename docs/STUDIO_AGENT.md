@@ -1,6 +1,6 @@
 # U*TTU Studio Agent
 
-The Studio assistant prepares a production plan from the visitor's request and hands each step to the existing Studio module. It runs locally in the browser: no language model, no key and no credit is needed to talk to it. With a linked Comfy account, the same guide can be phrased by a small model on that account, paid in the visitor's credits. She recommends the Router tools and their quotes. ANIME and CINEMA generations need a Comfy Cloud subscription; a 402 offers Continue with the standard model. The original BiRefNet bridge remains an integration smoke test; it is not the scope of the global assistant.
+The Studio assistant prepares a production plan from the visitor's request and hands each step to the existing Studio module. It runs locally in the browser: no language model, no key and no credit is needed to talk to it. With a linked Comfy account, the same guide can be phrased by a small model on that account, paid in the visitor's credits. She recommends the Router tools and their quotes. ANIME and CINEMA generations need a Comfy Cloud subscription; without it those universes stay closed, and a 402 does not fall back to another model. The original BiRefNet bridge remains an integration smoke test; it is not the scope of the global assistant.
 
 ## Responsibilities and boundaries
 

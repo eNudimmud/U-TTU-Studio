@@ -39,7 +39,7 @@ const en: AnimeGuideCopy = {
   kicker: "Guide · ANIME Studio",
   title: "Speak the",
   titleEm: "real words.",
-  lede: "These generations need a Comfy Cloud subscription: Krea 2 Turbo with a style LoRA for stills, Wan 2.2 with AniSora for acting, LTX-2.5 for wide shots and camera moves, and a Real-ESRGAN anime finish. If Comfy refuses, continue with the standard model, paid in credits. ANIME Studio uses the terms anime production actually uses, in English, everywhere. Here is what each one means, and what to write for each tool — with a bad prompt next to the one that works.",
+  lede: "These generations need a Comfy Cloud subscription: Krea 2 Turbo with a style LoRA for stills, Wan 2.2 with AniSora for acting, LTX-2.5 for wide shots and camera moves, and a Real-ESRGAN anime finish. Every other tool works with credits only. ANIME Studio uses the terms anime production actually uses, in English, everywhere. Here is what each one means, and what to write for each tool — with a bad prompt next to the one that works.",
   glossaryTitle: "The words you'll see",
   glossaryLede: "Shown as labels in the studio. Explained once, here.",
   glossary: [
@@ -112,7 +112,7 @@ const fr: AnimeGuideCopy = {
   ...en,
   title: "Parle les",
   titleEm: "vrais mots.",
-  lede: "Ces générations demandent un abonnement Comfy Cloud : Krea 2 Turbo avec un LoRA de style pour les images, Wan 2.2 avec AniSora pour le jeu, LTX-2.5 pour les plans larges et les mouvements de caméra, et une finition Real-ESRGAN anime. Si Comfy refuse, continue avec le modèle standard, payé en crédits. ANIME Studio utilise les termes que la production anime utilise vraiment, en anglais, partout. Voici ce que chacun veut dire, et quoi écrire pour chaque outil — avec un mauvais prompt à côté de celui qui marche.",
+  lede: "Ces générations demandent un abonnement Comfy Cloud : Krea 2 Turbo avec un LoRA de style pour les images, Wan 2.2 avec AniSora pour le jeu, LTX-2.5 pour les plans larges et les mouvements de caméra, et une finition Real-ESRGAN anime. Tous les autres outils fonctionnent avec des crédits seulement. ANIME Studio utilise les termes que la production anime utilise vraiment, en anglais, partout. Voici ce que chacun veut dire, et quoi écrire pour chaque outil — avec un mauvais prompt à côté de celui qui marche.",
   glossaryTitle: "Les mots que tu vas voir",
   glossaryLede: "Affichés comme libellés dans le studio. Expliqués une fois, ici.",
   glossary: [
@@ -185,7 +185,7 @@ const de: AnimeGuideCopy = {
   ...en,
   title: "Sprich die",
   titleEm: "echten Worte.",
-  lede: "Diese Generationen brauchen ein Comfy-Cloud-Abo: Krea 2 Turbo mit einem Stil-LoRA für Standbilder, Wan 2.2 mit AniSora für das Spiel, LTX-2.5 für weite Einstellungen und Kamerafahrten, und ein Real-ESRGAN-anime-Finish. Wenn Comfy ablehnt, mach mit dem Standardmodell weiter, bezahlt in Credits. ANIME Studio nutzt die Begriffe, die die Anime-Produktion wirklich benutzt, auf Englisch, überall. Hier steht, was jeder bedeutet, und was du für jedes Werkzeug schreibst — mit einem schlechten Prompt neben dem, der funktioniert.",
+  lede: "Diese Generationen brauchen ein Comfy-Cloud-Abo: Krea 2 Turbo mit einem Stil-LoRA für Standbilder, Wan 2.2 mit AniSora für das Spiel, LTX-2.5 für weite Einstellungen und Kamerafahrten, und ein Real-ESRGAN-anime-Finish. Alle anderen Werkzeuge funktionieren nur mit Credits. ANIME Studio nutzt die Begriffe, die die Anime-Produktion wirklich benutzt, auf Englisch, überall. Hier steht, was jeder bedeutet, und was du für jedes Werkzeug schreibst — mit einem schlechten Prompt neben dem, der funktioniert.",
   glossaryTitle: "Die Wörter, die du siehst",
   glossaryLede: "Als Labels im Studio gezeigt. Hier einmal erklärt.",
   glossary: [
@@ -258,7 +258,7 @@ const es: AnimeGuideCopy = {
   ...en,
   title: "Habla las",
   titleEm: "palabras reales.",
-  lede: "Estas generaciones necesitan una suscripción de Comfy Cloud: Krea 2 Turbo con un LoRA de estilo para las imágenes, Wan 2.2 con AniSora para la interpretación, LTX-2.5 para los planos abiertos y los movimientos de cámara, y un acabado Real-ESRGAN anime. Si Comfy rechaza, sigue con el modelo estándar, pagado en créditos. ANIME Studio usa los términos que la producción de anime realmente usa, en inglés, en todas partes. Esto es lo que significa cada uno, y qué escribir para cada herramienta — con un mal prompt al lado del que funciona.",
+  lede: "Estas generaciones necesitan una suscripción de Comfy Cloud: Krea 2 Turbo con un LoRA de estilo para las imágenes, Wan 2.2 con AniSora para la interpretación, LTX-2.5 para los planos abiertos y los movimientos de cámara, y un acabado Real-ESRGAN anime. El resto de herramientas funciona solo con créditos. ANIME Studio usa los términos que la producción de anime realmente usa, en inglés, en todas partes. Esto es lo que significa cada uno, y qué escribir para cada herramienta — con un mal prompt al lado del que funciona.",
   glossaryTitle: "Las palabras que verás",
   glossaryLede: "Se muestran como etiquetas en el estudio. Explicadas una vez, aquí.",
   glossary: [

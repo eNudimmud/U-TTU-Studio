@@ -2543,6 +2543,68 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 @media (max-height: 500px) and (orientation: landscape) {
   .u-app:is([data-studio="lora"], [data-studio="scene"]) .u-desk .u-create-bar { bottom: var(--u-safe); }
 }
+/* Closed door for Cinema and Anime. The web sits behind the card; gold veins stay quiet. No purchase control. */
+.u-universe-closed {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: min(640px, 100%);
+  min-height: min(68dvh, 560px);
+  margin: 8px auto 24px;
+  padding: 36px 22px 32px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 46%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 42%),
+    linear-gradient(165deg, color-mix(in srgb, var(--accent) 10%, var(--surface)) 0%, var(--bg) 58%);
+  box-sizing: border-box;
+}
+.u-universe-closed::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: calc(var(--radius-card) - 6px);
+  pointer-events: none;
+}
+.u-universe-closed-web {
+  position: absolute;
+  z-index: 0;
+  top: -8%;
+  right: -6%;
+  width: min(280px, 58%);
+  height: auto;
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+}
+.u-universe-closed > :not(.u-universe-closed-web) { position: relative; z-index: 1; }
+.u-universe-closed .u-label { color: var(--accent); }
+.u-universe-closed h1 {
+  margin: 0;
+  font: 600 clamp(28px, 7vw, 40px)/1.08 var(--font-heading);
+  letter-spacing: -.025em;
+}
+.u-universe-closed p { margin: 0; font-size: 17px; line-height: 1.45; color: var(--fg); }
+.u-universe-closed-lead { color: var(--fg); }
+.u-universe-closed-retry { color: var(--fg-2); font-size: 15px; }
+.u-universe-closed-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.u-universe-closed-actions :is(button, a) {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 18px;
+}
+@media (max-width: 420px) {
+  .u-universe-closed { padding: 22px 16px 28px; }
+  .u-universe-closed-actions { display: grid; }
+  .u-universe-closed-actions :is(button, a) { width: 100%; }
+}
+
 /* Shoot keeps its action budget for the plan and its example. The reference library lives on the home and other steps, not in the shooting screen. */
 .u-app[data-studio="prise"] .u-library-link { display: none; }
 

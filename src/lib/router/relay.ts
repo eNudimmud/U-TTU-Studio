@@ -13,6 +13,9 @@ export const ROUTER_BALANCE_PATH = "/api/router/customers/balance";
 export const ROUTER_BALANCE_URL = `${ROUTER_ORIGIN}/customers/balance`;
 export const ROUTER_UPLOAD_PATH = "/api/router/upload";
 const STORAGE_URL = `${ROUTER_ORIGIN}/customers/storage`;
+/** Customer read. Comfy's GetCloudSubscriptionStatus. Never a workflow, never a credit charge. */
+export const ROUTER_SUBSCRIPTION_PATH = "/api/router/customers/cloud-subscription-status";
+export const ROUTER_SUBSCRIPTION_URL = `${ROUTER_ORIGIN}/customers/cloud-subscription-status`;
 
 const ALLOWED = new Set(creditModels());
 const MODEL = /^[a-z0-9][a-z0-9._-]{0,80}$/;
@@ -116,10 +119,11 @@ export async function relayRouter(request: Request, fetchImpl: typeof fetch = fe
   if (!sameOrigin(request)) {
     return new Response("Origine refusée.", { status: 403, headers: { "cache-control": "no-store" } });
   }
-  if (url.pathname.replace(/\/+$/, "") === ROUTER_UPLOAD_PATH) return relayStorageUpload(request, fetchImpl);
-  if (url.pathname.replace(/\/+$/, "") === ROUTER_BALANCE_PATH) {
+  const path = url.pathname.replace(/\/+$/, "");
+  if (path === ROUTER_UPLOAD_PATH) return relayStorageUpload(request, fetchImpl);
+  if (path === ROUTER_BALANCE_PATH || path === ROUTER_SUBSCRIPTION_PATH) {
     if (request.method !== "GET") return new Response("Méthode refusée.", { status: 405, headers: { allow: "GET", "cache-control": "no-store" } });
-    return relayGet(ROUTER_BALANCE_URL, request, fetchImpl);
+    return relayGet(path === ROUTER_SUBSCRIPTION_PATH ? ROUTER_SUBSCRIPTION_URL : ROUTER_BALANCE_URL, request, fetchImpl);
   }
   const schema = parseRouterSchemaPath(url.pathname);
   if (schema) {

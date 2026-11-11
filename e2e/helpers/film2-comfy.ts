@@ -43,6 +43,10 @@ export async function simulateComfy(page: Page, options: { fail?(index: number, 
     return route.fulfill({ json: { status: 'success', outputs: { [job?.save ?? 'save']: { images: [{ filename: `${id}.${job?.kind === 'video' ? 'mp4' : 'webp'}`, subfolder: '', type: 'output' }] } } } });
   });
   let images = 0;
+  await page.route(/cloud-subscription-status/, route => {
+    if (route.request().method() !== "GET") return route.abort();
+    return route.fulfill({ json: { is_active: true } });
+  });
   await page.route(/\/api\/view\?/, route => {
     const file = new URL(route.request().url()).searchParams.get('filename') ?? '';
     if (file.endsWith('.mp4')) return route.fulfill({ contentType: 'video/mp4', body: video });
