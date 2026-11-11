@@ -50,7 +50,8 @@ test("the credits catalogue quotes Router prices and the universe exception", ()
   assert.equal(k.tools.filter(tool => tool.public).length + OUTILS_HORS_CATALOGUE, NOMBRE_OUTILS);
   const klein = k.tools.find(tool => tool.id === "img-klein");
   assert.deepEqual(klein?.cost, [1.5, 1.5]);
-  assert.ok(klein?.variantes.includes("img-luma"));
+  assert.equal(klein?.variantes.includes("img-luma"), false);
+  assert.equal(k.tools.some(tool => tool.public && tool.id === "img-gpt"), false);
   for (const locale of UTTU_LOCALES) {
     const answer = k.locales[locale].faq.find(item => item.id === "subscription")?.a ?? "";
     assert.match(answer, /ANIME/);

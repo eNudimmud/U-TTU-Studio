@@ -140,7 +140,8 @@ export const OUTILS: readonly Outil[] = [
   { id: "vid-prolonger-grok", num: 52, famille: "video", sous: "video", template: "api_grok_video_extend", entrees: ["video"], texte: "requis", sortie: "video", onglets: [], geste: "outil-vid-prolonger-grok", moteur: G },
   { id: "vid-recadrer", num: 53, famille: "video", sous: "video", template: "template_ltx2_3_lora_video_outpainting", entrees: ["video"], texte: "facultatif", sortie: "video", onglets: ["prise"], geste: "prise-elargir", moteur: { kind: "video" }, reglages: ["cadre"], parTranche: true },
   { id: "vid-detourer", num: 54, famille: "video", sous: "video", template: "api_bria_remove_video_background", entrees: ["video"], texte: "aucun", sortie: "video", onglets: [], geste: "outil-vid-detourer", moteur: G, parTranche: true },
-  { id: "vid-levres", num: 55, famille: "video", sous: "video", template: "api_sync_so_lip_sync_video", entrees: ["video", "audio"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-levres", moteur: G, parTranche: true },
+  { id: "vid-levres", num: 55, famille: "video", sous: "video", template: "api_sync_so_lip_sync_video", entrees: ["video", "audio"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-levres", moteur: G },
+  { id: "vid-levres-sync", num: 55, famille: "video", sous: "video", template: "api_sync_so_lip_sync_video", entrees: ["video", "audio"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-levres-sync", moteur: G, parTranche: true },
   { id: "vid-doubler", num: 66, famille: "video", sous: "video", template: "api_veed_dubbing", entrees: ["video"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-doubler", moteur: G, reglages: ["doublage"] },
   { id: "vid-effacer", num: 57, famille: "video", sous: "video", template: "template_ltx2_3_obscura_remova_lora_remove_object_from_video", entrees: ["video"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "prise-effacer", moteur: { kind: "video" } },
   { id: "vid-fluidifier", num: 58, famille: "video", sous: "video", template: "utility_video_frame_interpolation", entrees: ["video"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "suite-fluidifier", moteur: S, parTranche: true },
@@ -206,7 +207,7 @@ export function cherche(text: string, needle: string): boolean {
 export const INTENT_MODELES: Record<string, readonly string[]> = {
   "vid-wan": ["vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max"],
   "vid-texte": ["vid-texte", "vid-veo"],
-  "img-klein": ["img-klein", "img-luma"],
+  "vid-levres": ["vid-levres", "vid-levres-sync"],
   "vid-prolonger": ["vid-prolonger", "vid-prolonger-grok"],
   "3d-ouvert": ["3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy"],
   "son-voix-ouverte": ["son-voix-ouverte", "son-voix"],

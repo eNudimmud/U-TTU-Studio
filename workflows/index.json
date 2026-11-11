@@ -930,6 +930,18 @@
       "api_file": "workflows/outils/outil-vid-levres.api.json"
     },
     {
+      "id": "outil-vid-levres-sync",
+      "onglet": "outils",
+      "template": "api_sync_so_lip_sync_video",
+      "partner": true,
+      "partnerNodes": [
+        "SyncLipSyncNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-levres-sync.json",
+      "api_file": "workflows/outils/outil-vid-levres-sync.api.json"
+    },
+    {
       "id": "outil-son-bruitage-video",
       "onglet": "outils",
       "template": "api_mirelo_video_to_sfx",

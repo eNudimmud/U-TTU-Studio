@@ -17,7 +17,6 @@ import { formatCredits, formatEstimate } from "@/lib/credits";
 import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
 import { failView } from "@/lib/render/fail";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
-import { creditRoute } from "@/lib/router/catalog";
 import { videoFacts } from "@/lib/render/prepare-upload";
 import type { FinaliserSource } from "@/lib/suite/quote";
 import { GENJUTSU_DEFAULT_RESOLUTION, GENJUTSU_RESOLUTIONS, genjutsuSeconds, type GenjutsuResolution } from "@/lib/outils/genjutsu";
@@ -79,7 +78,8 @@ function ligneCarte(t: (key: string) => string, id: string) {
   return t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["img-klein", "img-luma", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu"]);
+const NAMED_MODELS = new Set(["img-klein", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync"]);
+const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
   return NAMED_MODELS.has(id) ? t(`outils.modelName.${id}`) : t(`outils.t.${id}.title`);
@@ -588,6 +588,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       <ToolSwitch current={outil.id} />
     </header>
     <p className="u-small">{ligneCarte(t, outil.id)}</p>
+    {REFUSAL_BILLED.has(outil.id) && <p className="u-small" data-refusal-billed="">{t("outils.refusalBilled")}</p>}
+    {outil.id === "vid-seedance" && <p className="u-small" data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
+    {outil.id === "vid-h3max" && <p className="u-small" data-h3-frame="">{t("outils.h3Frame")}</p>}
     {genjutsu && <p className="u-small" data-genjutsu-info="">{t("genjutsu.info")}</p>}
     {doubler && <p className="u-small" data-doublage-info="">{t("doublage.info")}</p>}
     <div className="u-tool-step u-model-card" data-tool-step="modele">
@@ -671,7 +674,6 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       {quote && <span className="u-tool-go-cost">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
-    {outil.id === "img-luma" && <p className="u-small" data-quick-fallback="">{t("outils.quickFallback", { credits: formatEstimate(creditRoute("img-klein")?.credits ?? 1.5) })}</p>}
     {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { credits: formatEstimate(liveQuote) })}</p>}
     {fallbackLine && <p className="u-small" role="status" data-quick-fallback-live="">{say(fallbackLine)}</p>}
     {why && !busy && <p className="u-why" id={whyId} data-tool-why="">{why}</p>}
@@ -688,7 +690,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
         <p data-tool-quote="">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</p>
-        {outil.id === "img-luma" && <p data-quick-fallback="">{t("outils.quickFallback", { credits: formatEstimate(creditRoute("img-klein")?.credits ?? 1.5) })}</p>}
+        {REFUSAL_BILLED.has(outil.id) && <p data-refusal-billed="">{t("outils.refusalBilled")}</p>}
+        {outil.id === "vid-seedance" && <p data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
         <p>{t("outils.confirmNote")}</p>
         {doubler && <p data-doublage-quote="">{t("doublage.quoteFor", { seconds: new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }).format(veedSeconds(seconds ?? undefined) ?? 0), tier: t(`doublage.tierName.${doublage.tier}`), from: t(`doublage.langues.${doublage.source}`), to: t(`doublage.langues.${doublage.cible}`) })}</p>}
         {genjutsu && <p>{t("genjutsu.quoteFor", { seconds: String(Math.round((genjutsuSeconds(seconds ?? undefined) ?? 0) * 100) / 100), resolution })}</p>}

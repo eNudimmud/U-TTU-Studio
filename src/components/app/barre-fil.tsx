@@ -34,7 +34,7 @@ import { toggleAssistant } from "./assistant-panel";
 import { MontageButton } from "./montage-button";
 import { useStudio, type MontageInput } from "./studio-session";
 import { useUniverse } from "./universe";
-import { creationUsesGpu } from "@/lib/look/universe-plan";
+import { creationQuoteUniverse, creationUsesGpu } from "@/lib/look/universe-plan";
 import { lookAnime } from "@/lib/look/model";
 import { warmIntent } from "@/lib/render/template-warm";
 import { pictureIsSheet, withoutSheets } from '@/lib/creation/sheet';
@@ -77,7 +77,7 @@ export function useFil(): FilRunner {
   const { t } = useI18n();
   const { locale: uiLocale } = useLocaleSwitch();
   const session = useStudio();
-  const { active: universe, picked: universePicked } = useUniverse();
+  const { picked: universePicked } = useUniverse();
   const { ready, studio, prefs, connected, setSheet, sheet, run, requestRun, resetRun, runOutil, media, cast } = session;
   const [fil, setFil] = useState<Fil>(emptyFil);
   const live = useRef(fil); live.current = fil;
@@ -130,11 +130,12 @@ export function useFil(): FilRunner {
   const quoteOf = useCallback((route: FilRoute): number | null => {
     if (route.kind === 'outil' && route.creation) {
       const count = bubblePictureCount(route.creation.mode, route.images.map(r => chipReference(r, p => Boolean(media[p]))));
-      return bubbleQuote(route.creation.mode, count, route.creation.settings, Boolean(route.audio), bubbleImageEngine(route.creation.mode, count, route.creation.settings, prefs.openWeightsOnly), universe === "anime" ? lookAnime() : null)?.credits ?? null;
+      const quoteUniverse = creationQuoteUniverse({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d" });
+      return bubbleQuote(route.creation.mode, count, route.creation.settings, Boolean(route.audio), bubbleImageEngine(route.creation.mode, count, route.creation.settings, prefs.openWeightsOnly), quoteUniverse === "anime" ? lookAnime() : null, quoteUniverse)?.credits ?? null;
     }
     if (route.kind === "outil") { const outil = outilParId(route.id); return outil ? outilQuote(outil)?.credits ?? null : null; }
     return quoteCredits(resolveTakeQuote(takeProfile(priseSettings(route.settings, prefs.engineManual ? prefs.engine : "ltx")), quotesToRecords(studio.quotes)));
-  }, [media, prefs.engine, prefs.engineManual, prefs.openWeightsOnly, studio.quotes, universe]);
+  }, [media, prefs.engine, prefs.engineManual, prefs.openWeightsOnly, session.animeLook, studio.quotes, universePicked]);
 
   const startPrise = useCallback(async (job: FilJob) => {
     if (job.route.kind !== "prise") return;
@@ -215,6 +216,7 @@ export function useFil(): FilRunner {
       const result = await runOutil({
         outil: outil.id, images, audio, creation: job.route.creation,
         universe: Boolean(job.route.creation) && creationUsesGpu({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d", standardModel: standard }),
+        specialised: job.route.creation ? creationQuoteUniverse({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d", standardModel: standard }) : null,
         standardModel: standard,
         aspect: job.aspect,
         ratio: job.route.creation?.settings.format,

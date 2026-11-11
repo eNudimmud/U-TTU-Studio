@@ -92,7 +92,8 @@ Music and effect in the table already have a written line, so nothing else is mi
 | vid-prolonger-grok | video | — | masque (openWeights) | api_grok_video_extend | text, video | estimated | 136 | 204 | — | runOutil |
 | vid-recadrer | video | — | pret | template_ltx2_3_lora_video_outpainting | video | estimated | 28 | 45 | yes | runOutil |
 | vid-detourer | video | — | masque (openWeights) | api_bria_remove_video_background | video | measured | 63 | 95 | yes | runOutil |
-| vid-levres | video | align | masque (openWeights) | api_sync_so_lip_sync_video | video, audio | measured | 280 | 420 | yes | runOutil |
+| vid-levres | video | align | masque (openWeights) | api_sync_so_lip_sync_video | video, audio | estimated | 14.77 | 14.77 | no | runOutil |
+| vid-levres-sync | video | align | masque (openWeights) | api_sync_so_lip_sync_video | video, audio | measured | 200.65 | 200.65 | yes | runOutil |
 | vid-doubler | video | align | masque (openWeights) | api_veed_dubbing | video | estimated | 165 | 248 | — | runOutil |
 | vid-effacer | video | — | pret | template_ltx2_3_obscura_remova_lora_remove_object_from_video | text, video | measured | 25 | 38 | — | runOutil |
 | vid-fluidifier | video | — | pret | utility_video_frame_interpolation | video | measured | 2 | 4 | yes | runOutil |

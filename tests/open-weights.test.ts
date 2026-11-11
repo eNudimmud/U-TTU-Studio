@@ -61,7 +61,7 @@ const HIDDEN = [
   "vid-kling", "vid-seedance", "vid-vidu", "vid-h3max", "img-nano", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-luma", "vid-veo", "dec-saison", "vid-restyle",
   "3d-tripo", "3d-hunyuan", "3d-meshy",
   "son-voix", "son-dialogue", "son-musique", "son-bruitage", "son-musique-video", "son-bruitage-video",
-  "ret-eclairer", "vid-prolonger-grok", "vid-detourer", "vid-levres", "vid-doubler", "vid-genjutsu",
+  "ret-eclairer", "vid-prolonger-grok", "vid-detourer", "vid-levres", "vid-levres-sync", "vid-doubler", "vid-genjutsu",
 ];
 
 /** Partner node classes, as they appear in Comfy graphs. */

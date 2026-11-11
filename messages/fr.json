@@ -1629,6 +1629,9 @@
     "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
     "estimate": "≈ {credits} crédits estimés",
     "quickFallback": "S’il ne répond pas : ≈ {credits} crédits estimés.",
+    "refusalBilled": "Un refus du fournisseur est quand même facturé.",
+    "seedanceFaces": "Seedance refuse les vrais visages. Un portrait est écarté.",
+    "h3Frame": "Avec une première image, le plan suit cette image. Le ratio choisi n’est pas envoyé.",
     "fond": "Fond transparent, pour un personnage ou un accessoire",
     "confirmNote": "Rien ne part sans ce geste.",
     "perBlock": "par 5 s",
@@ -1927,7 +1930,11 @@
       },
       "vid-levres": {
         "title": "Synchroniser les lèvres",
-        "line": "Cale la bouche sur une nouvelle voix."
+        "line": "Cale la bouche sur une nouvelle voix. Un prix par envoi."
+      },
+      "vid-levres-sync": {
+        "title": "Synchroniser les lèvres",
+        "line": "L’option qualité. Le devis suit la durée du plan."
       },
       "vid-effacer": {
         "title": "Effacer un objet",
@@ -1999,6 +2006,8 @@
       "vid-kling": "Kling",
       "vid-seedance": "Seedance",
       "vid-h3max": "MiniMax H3",
+      "vid-levres": "Kling",
+      "vid-levres-sync": "Sync 3",
       "vid-prolonger": "Quelques secondes de plus",
       "vid-prolonger-grok": "Selon ta consigne",
       "3d-ouvert": "Volume simple",
@@ -2503,7 +2512,7 @@
       "refs": {
         "q": "Comment utiliser des références ?",
         "k": "références référence nommée nom personnage décor objet style joindre photos bibliothèque même visage",
-        "a": "Une référence nommée, c’est un nom et jusqu’à 3 photos du même sujet, rangée en Personnage, Décor, Objet ou Style. Crée-la depuis « Références » dans la bulle, puis touche sa carte pour la joindre à ta création. Elle reste dans ton projet et garde le même visage ou le même lieu d’un rendu à l’autre. Pour une vidéo à partir de références : « Vidéo fidèle aux références ». « Deux images mêlées » (≈ 100 crédits) reste derrière « Changer de modèle », seulement si on le demande."
+        "a": "Une référence nommée, c’est un nom et jusqu’à 3 photos du même sujet, rangée en Personnage, Décor, Objet ou Style. Crée-la depuis « Références » dans la bulle, puis touche sa carte pour la joindre à ta création. Elle reste dans ton projet et garde le même visage ou le même lieu d’un rendu à l’autre. Pour une vidéo à partir de références : « Vidéo fidèle aux références ». « Deux images mêlées » (≈ 100 crédits estimés) reste derrière « Changer de modèle », seulement si on le demande."
       },
       "prise5": {
         "q": "Comment tourner une PRISE ?",

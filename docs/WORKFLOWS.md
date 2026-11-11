@@ -152,7 +152,8 @@ Le hub « Outils » (barre du haut de /studio et de Mes créations) range chaque
 | outil-ret-eclairer | `template_character_portrait_relighting` | 18 / 27, estimé | partenaire ; troisième modèle de la carte « Changer la lumière » |
 | outil-vid-prolonger-grok | `api_grok_video_extend` | 136 / 204, estimé | partenaire |
 | outil-vid-detourer | `api_bria_remove_video_background` | 63 / 95 par 5 s, mesuré | partenaire |
-| outil-vid-levres | `api_sync_so_lip_sync_video` | 280 / 420 par 5 s, mesuré | partenaire |
+| outil-vid-levres | `api_sync_so_lip_sync_video` | ≈ 14,77 crédits estimés par envoi (Kling) | partenaire |
+| outil-vid-levres-sync | `api_sync_so_lip_sync_video` | 200,65 / 200,65 pour 5 s, mesuré (Sync 3) | partenaire, option qualité |
 | outil-son-bruitage-video | `api_mirelo_video_to_sfx` | 15 / 18 par 5 s, mesuré | partenaire (Mirelo, 3 crédits/s) ; carte « Bruitage d’une vidéo » (MONTAGE), sortie : la piste de bruitage seule, voix gardée |
 | outil-son-clone | `audio-chatterbox_vc` | 3 / 5, hypothèse | ouvert, open weights ; carte « Changer de voix » : l’enregistrement à redire (audio 1, coupé à 30 s) prend la voix de référence (audio 2), consentement requis ; devis tiré de Chatterbox TTS mesuré, pas encore facturé |
 | outil-vid-h3-audio | `video_minimax_h3_r2v` | 5 / 8, hypothèse | ouvert, open weights ; carte « Vidéo sur un son » : le graphe de la prise H3 plus une `LoadAudio` sur `ref_audios.ref_audio_0`, consigne « Use <Audio 1> exactly as it is. » ; devis = prise H3 mesurée (4 / 6) + 20 %, pas encore facturé |

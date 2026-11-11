@@ -1629,6 +1629,9 @@
     "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
     "estimate": "≈ {credits} credits estimated",
     "quickFallback": "If it does not answer: ≈ {credits} credits estimated.",
+    "refusalBilled": "A provider refusal is still billed.",
+    "seedanceFaces": "Seedance refuses real faces. A portrait is turned away.",
+    "h3Frame": "With a first frame, the clip follows that picture. The chosen ratio is not sent.",
     "fond": "Transparent background, for a character or a prop",
     "confirmNote": "Nothing is sent until you confirm.",
     "perBlock": "per 5 s",
@@ -1927,7 +1930,11 @@
       },
       "vid-levres": {
         "title": "Lip sync",
-        "line": "Matches the mouth to a new voice."
+        "line": "Matches the mouth to a new voice. One price per run."
+      },
+      "vid-levres-sync": {
+        "title": "Lip sync",
+        "line": "The quality option. The quote follows the length of the shot."
       },
       "vid-effacer": {
         "title": "Remove an object",
@@ -1999,6 +2006,8 @@
       "vid-kling": "Kling",
       "vid-seedance": "Seedance",
       "vid-h3max": "MiniMax H3",
+      "vid-levres": "Kling",
+      "vid-levres-sync": "Sync 3",
       "vid-prolonger": "A few more seconds",
       "vid-prolonger-grok": "From your instruction",
       "3d-ouvert": "Simple volume",
@@ -2503,7 +2512,7 @@
       "refs": {
         "q": "How do I use references?",
         "k": "references reference named name character setting object style attach photos library same face",
-        "a": "A named reference is a name and up to 3 photos of the same subject, filed as Character, Setting, Object or Style. Create it from “References” in the bubble, then tap its card to attach it to your creation. It stays in your project and keeps the same face or place from one render to the next. For a video from references: “Reference-true video”. “Two pictures blended” (≈ 100 credits) stays behind “Change model”, only if asked."
+        "a": "A named reference is a name and up to 3 photos of the same subject, filed as Character, Setting, Object or Style. Create it from “References” in the bubble, then tap its card to attach it to your creation. It stays in your project and keeps the same face or place from one render to the next. For a video from references: “Reference-true video”. “Two pictures blended” (≈ 100 credits estimated) stays behind “Change model”, only if asked."
       },
       "prise5": {
         "q": "How do I shoot a Take?",

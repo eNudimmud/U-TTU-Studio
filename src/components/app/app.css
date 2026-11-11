@@ -2312,6 +2312,7 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-app .u-home-bleed .u-entry-film-go { position: static; display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: var(--fg); }
 .u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .u-home-board .u-sections { display: contents; }
+.u-home-board .u-section-note { grid-column: 1 / -1; margin: 0; min-width: 0; color: var(--fg-2); font: 400 13px/1.45 var(--font-body); }
 .u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: none; }
 button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 72px; padding: 12px 16px; overflow: visible; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
 button.u-section-door.u-universe-card img { position: static; flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }

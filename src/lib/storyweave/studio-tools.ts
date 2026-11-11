@@ -34,6 +34,7 @@ const ROLE: Record<string, AudioRole> = {
   "son-separer": "process",
   "vid-parler": "align",
   "vid-levres": "align",
+  "vid-levres-sync": "align",
   "vid-doubler": "align",
   "vid-h3-audio": "align",
 };
