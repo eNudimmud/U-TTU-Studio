@@ -67,7 +67,9 @@ test("a credits-only account does not open Cinema, and no prompt is sent", async
   else await page.keyboard.press("Control+k");
   await page.locator("[data-palette-place=look]").click();
   await expect(closed).toBeVisible();
-  expect(checks).toEqual(["GET"]);
+  // The palette opens a new document: access must be checked again instead
+  // of reusing an account-blind grant from sessionStorage.
+  await expect.poll(() => checks).toEqual(["GET", "GET"]);
   expect(prompts).toEqual([]);
   await context.close();
 });
@@ -104,6 +106,21 @@ test("a subscribed account opens Cinema and Anime, and a deep link too", async (
   await expect(page.locator("[data-universe-closed]")).toHaveCount(0);
   await expect(page).toHaveURL(/[?&]u=anime/);
   await expect(page.locator("[data-section=anime]")).toHaveAttribute("aria-pressed", "true");
+  expect(prompts).toEqual([]);
+});
+
+test("a reload checks current access instead of restoring an old grant", async ({ page }) => {
+  const prompts = watchPrompts(page);
+  await linkComfyKey(page);
+  await mockSubscription(page, true);
+  await page.goto("/studio?u=cinema");
+  await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "true");
+  // An old version of the studio may have left this account-blind grant.
+  await page.evaluate(() => sessionStorage.setItem("u-ttu-cloud-subscription", JSON.stringify({ state: "subscribed", at: Date.now() })));
+  await mockSubscription(page, false);
+  await page.reload();
+  await expect(page.locator("[data-universe-closed]")).toHaveAttribute("data-universe-closed-reason", "closed");
+  await expect(page).not.toHaveURL(/[?&]u=/);
   expect(prompts).toEqual([]);
 });
 
