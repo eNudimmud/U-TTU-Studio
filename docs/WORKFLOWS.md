@@ -1,5 +1,7 @@
 # Gestes du studio
 
+Les outils qu’un visiteur voit tournent sur Comfy Router et se paient avec ses crédits Comfy. Ils ne demandent pas d’abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés (Anime : Krea 2 Turbo et un LoRA de style, Wan 2.2 avec AniSora, Real-ESRGAN anime ; Cinéma : Klein, Qwen, LTX, MiniMax H3, SeedVR2) et demandent un abonnement Comfy Cloud. Un 402 propose « Continuer avec le modèle standard », payé en crédits. Les outils absents de Router restent cachés.
+
 ## Bulle de création — P0-0
 
 Les graphes de la bulle réutilisent les templates officiels déjà intégrés. Les noms, les photos et les options restent dans une seule demande ; chaque dépense attend sa confirmation. [Fonctionnement, sources et validation](CREATION-REFERENCES.md).

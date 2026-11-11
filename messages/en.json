@@ -7,7 +7,7 @@
   "skip": "Skip to content",
   "meta": {
     "title": "U*TTU Studio — Open-source AI film studio on ComfyUI",
-    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} tools on your Comfy account, a quote before every credit."
+    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} tools on your Comfy account, paid with your credits, a quote before every one."
   },
   "nav": {
     "character": "Cast",
@@ -41,7 +41,7 @@
     "kicker": "Open source · MIT · on ComfyUI",
     "h1": "One <em>studio</em> for Cinema and Anime.",
     "sub": "Cinema and Anime share Cast, Set, Shoot, Edit and Finish. Only the models change: live action or animation.",
-    "sub2": "{n} tools on your Comfy account, with a quote before every credit.",
+    "sub2": "{n} tools on your Comfy account, paid with your credits, with a quote before every one.",
     "g1": "One character, the same in every shot.",
     "g1Alt": "Uttu, a hooded arachnid goddess of creation on a night quay",
     "flowTitle": "The same five steps",
@@ -1989,14 +1989,14 @@
       }
     },
     "modelName": {
-      "img-klein": "GPT Image",
+      "img-klein": "GPT Image 2",
       "img-luma": "Luma Photon Flash",
-      "vid-wan": "Simple motion",
+      "vid-wan": "Wan 2.7",
       "vid-ltx-image": "From your pictures",
       "vid-animer": "Short motion",
-      "vid-kling": "Cinema, with sound",
-      "vid-seedance": "Very faithful to the picture",
-      "vid-h3max": "Sharper",
+      "vid-kling": "Kling",
+      "vid-seedance": "Seedance",
+      "vid-h3max": "MiniMax H3",
       "vid-prolonger": "A few more seconds",
       "vid-prolonger-grok": "From your instruction",
       "3d-ouvert": "Simple volume",
@@ -2006,9 +2006,9 @@
       "son-voix-ouverte": "From a clip",
       "son-voix": "HeyGen",
       "son-musique-ouverte": "Simple music",
-      "son-musique": "Polished music",
+      "son-musique": "Pika",
       "son-bruitage-ouvert": "Simple effect",
-      "son-bruitage": "Polished effect",
+      "son-bruitage": "ElevenLabs",
       "vid-genjutsu": "Higgsfield Genjutsu",
       "ret-eclairer-ouvert": "Light from your prompt",
       "ret-eclairer": "Studio portrait",
@@ -2016,7 +2016,23 @@
       "vid-vidu": "Two pictures blended",
       "ret-lumiere-image": "Light from a picture",
       "vid-fasth3": "More faithful place (multi-reference)",
-      "vid-pika": "Faithful face and place, with sound (Pika · MiniMax H3)"
+      "vid-pika": "Faithful face and place, with sound (Pika · MiniMax H3)",
+      "img-qwen": "Qwen Image 3",
+      "img-flux3": "FLUX 3 Image",
+      "img-ideogram": "Ideogram 4.5",
+      "img-gpt": "GPT Image 2",
+      "img-seedream": "Seedream 5.5",
+      "img-nano": "Nano Banana 2.1",
+      "ret-modifier": "Seedream 5.5",
+      "ret-elargir": "Bria",
+      "ret-detourer": "Bria",
+      "dec-saison": "Bria",
+      "ret-finaliser": "SeedVR2",
+      "vid-texte": "Pruna",
+      "vid-veo": "Veo 3.1 lite",
+      "vid-restyle": "BFL video edit",
+      "vid-finaliser": "FlashVSR",
+      "son-dialogue": "ElevenLabs"
     },
     "model": "Model",
     "modelChange": "Change model",
@@ -2377,13 +2393,13 @@
         "link": "Open Comfy Cloud"
       },
       "plan": {
-        "title": "Pick a Comfy plan with API access",
-        "body": "Studio renders go through the Comfy Cloud API. According to Comfy’s pricing page, API access is included in plans from Standard up. Prices are on that page: check them there.",
-        "link": "See Comfy Cloud pricing"
+        "title": "Credits, not a subscription",
+        "body": "Sign in with Comfy, or paste a key. The tools run on your credits. ANIME and CINEMA generations use specialised models and need a Comfy Cloud subscription. If Comfy refuses, continue with the standard model, paid in credits. The studio sells nothing.",
+        "link": "Open the guide"
       },
       "credits": {
         "title": "Keep credits on your account",
-        "body": "Every subscription includes credits. You can buy more at any time on your Comfy account (Settings → Plans & Credits). The studio sells nothing."
+        "body": "Your Comfy account pays in credits. You can add credits on your Comfy account (Settings → Plans & Credits). The studio sells nothing, and the tools do not ask for a Cloud subscription."
       },
       "key": {
         "title": "Connect your Comfy account",
@@ -2425,27 +2441,27 @@
       "start": {
         "q": "How do I start?",
         "k": "start begin first steps sign up getting started works guide",
-        "a": "Pick a tool, or start with CAST to create your character. To run a render, tap “Sign in with Comfy”: the render runs on your Comfy Cloud account, and every button tells you ≈ how many credits it costs before it starts. The “Get started” guide below shows the 4 steps."
+        "a": "Pick a tool, or start with CAST. Sign in with Comfy, or paste a key. Every button tells you ≈ how many credits it costs. ANIME and CINEMA need a Comfy Cloud subscription."
       },
       "free": {
         "q": "What costs credits?",
         "k": "free pay paid money without paying trial",
-        "a": "Image, video, sound and 3D renders run on your Comfy Cloud account and are paid in Comfy credits. Uttu, the estimator, touring the studio and scouting a place on the map launch no render. The studio charges nothing."
+        "a": "Image, video and sound renders run on your Comfy account and are paid in Comfy credits. No Cloud subscription is required for those tools. Uttu, the estimator, touring the studio and scouting a place on the map launch no render. The studio charges nothing."
       },
       "subscription": {
         "q": "Do I need a Comfy subscription?",
         "k": "subscription standard plan tier pricing price monthly api",
-        "a": "Yes, to run renders: they go through the Comfy Cloud API. According to Comfy’s pricing page, API access is included in plans from Standard up. Prices are on comfy.org/cloud/pricing: check them there, I don’t make any up."
+        "a": "No for the tools: your Comfy credits, via Router. Sign in, or paste a key. ANIME and CINEMA need a Comfy Cloud subscription. If Comfy refuses, continue with the standard model, paid in credits."
       },
       "credits": {
         "q": "How do I buy credits?",
         "k": "buy credits top up balance recharge",
-        "a": "Every Comfy Cloud subscription includes credits, and you can buy more at any time on your Comfy account (Settings → Plans & Credits). The studio doesn’t sell credits; your balance shows under “My credits” once your account is linked."
+        "a": "Image, video and sound tools are paid with the credits on your Comfy account. You can add credits on that account (Settings → Plans & Credits). The studio doesn’t sell credits; your balance shows under “My credits” once your account is linked."
       },
       "key": {
         "q": "Where do I paste my API key?",
         "k": "api key paste link connect account token",
-        "a": "Create a key on platform.comfy.org (API Keys → + New) and copy it right away: it is shown only once. Then tap “Connect my Comfy account” in the guide below and paste it."
+        "a": "The easiest way is “Sign in with Comfy”: no key to copy. Otherwise, create a key on platform.comfy.org (API Keys → + New) and paste it. It stays on this device."
       },
       "keySafe": {
         "q": "Is my key safe?",
@@ -2455,7 +2471,7 @@
       "cost": {
         "q": "How much does a render cost?",
         "k": "cost price how much credits expensive estimate",
-        "a": "Every tool shows its estimate before you confirm, in “credits estimated”. For a total, write for example “3 portraits + 2 LTX takes”, or open the estimator below."
+        "a": "Every tool shows its estimate before you confirm, written “≈ X credits estimated”. For a total, write for example “3 quick images + 1 voice”, or open the estimator below."
       },
       "estimate": {
         "q": "What does “estimated” mean?",
@@ -2480,7 +2496,7 @@
       "bubble": {
         "q": "Image or video: how do I create?",
         "k": "create bubble image picture video photo clip choose difference generate shoot",
-        "a": "In “What are we shooting?”, pick Image or Video before you type. Video with references runs on MiniMax H3, otherwise on LTX. The quote “≈ X credits estimated” shows under the bubble before anything is sent."
+        "a": "In “What are we shooting?”, pick Image or Video. A quick image is GPT Image 2. A photo is Seedream 5.5. Video from text is Pruna. ANIME and CINEMA keep specialised models, including LTX and MiniMax H3, and need a Comfy Cloud subscription. The quote “≈ X credits estimated” shows before anything is sent."
       },
       "refs": {
         "q": "How do I use references?",
@@ -2505,7 +2521,7 @@
       "which": {
         "q": "Which tool should I pick?",
         "k": "which tool tools pick choose need library family advice recommend angle angles camera multi-camera light relight sound split transition keyframes",
-        "a": "An image: Quick image. Keep a character or place: Cast, Set, references. Other viewpoints: Eight character angles, Eight set angles, Move the camera. A video: the bubble in Video, or Take; with references: Reference-true video; two keyframes: Faithful keyframes; a changing style: Style transition. Multi-camera: Eight character angles, then “Shot, second engine” on the chosen angle: ≈ 14 credits, then ≈ 4 per extra angle. Retouch: Edit, Extend, Remove background, Larger and sharper, Relight (“Light from your prompt”, or “Studio portrait” as second model). Sound: Voice, Music, Sound effect, Sound effects for a video, Split voice and music."
+        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5, transparent on Cast and Set. ANIME and CINEMA need a subscription; continue with the standard model if Comfy refuses."
       },
       "projects": {
         "q": "Where are my projects?",
@@ -2530,7 +2546,7 @@
       "openWeights": {
         "q": "What are open models?",
         "k": "open weights open partner proprietary hidden option settings",
-        "a": "A “partner” tool calls a paid proprietary model through Comfy. In your model settings you can keep only open models: partner tools are then hidden."
+        "a": "The tools you see run on Comfy Router and are paid with your credits. Tools that are not on Router stay hidden. ANIME and CINEMA generations are the exception: they use specialised models and need a Comfy Cloud subscription. If Comfy refuses, continue with the standard model, paid in credits."
       },
       "language": {
         "q": "How do I change the language?",
@@ -2540,7 +2556,7 @@
       "hello": {
         "q": "Hello",
         "k": "hi hello hey help",
-        "a": "Hi! Ask me a question about the studio, or ask me for a cost, for example “3 portraits + 2 LTX takes”."
+        "a": "Hi! Ask me a question about the studio, or ask me for a cost, for example “3 quick images + 1 voice”."
       },
       "version": {
         "q": "Which version?",

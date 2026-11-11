@@ -1,6 +1,6 @@
 # U*TTU Studio
 
-Open-source AI film studio on ComfyUI. Cinema and Anime share one chain: Cast, Set, Shoot, Edit, Finish. You write the shot, keep named references for people and places, then stage, shoot and cut. Every render runs on **your** Comfy account. The app shows a quote before it spends a credit.
+Open-source AI film studio on ComfyUI. Cinema and Anime share one chain: Cast, Set, Shoot, Edit, Finish. You write the shot, keep named references for people and places, then stage, shoot and cut. Every render runs on **your** Comfy account and is paid with **your** Comfy credits. The app shows « ≈ X credits estimated » before it spends one.
 
 StoryWeave Alpha is public at `/storyboard`: talk through the idea, lay out the board, then cut on a timeline.
 
@@ -25,9 +25,16 @@ Two doors, the same five steps. Cinema uses models tuned for live action. Anime 
 | Anime | `/studio/anime/cast` |
 | Guide | `/guide`, `/guide/cinema`, `/guide/anime` |
 
-The default build shows **35 open-weight tools** (the catalogue, plus the 3D mock-up and place scouting). Partner tools stay in the registry and stay hidden unless the build sets `NEXT_PUBLIC_OPEN_WEIGHTS_MODE=off`, which reveals all **46**. The home page and `tests/outils-nombre.test.ts` stay in lockstep with those counts.
+The default catalogue is **23 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). Tools that are not on Comfy Router stay hidden. The home page, the guide, Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that count.
 
-Cast, Set and Shoot send a Comfy graph. Edit is a timeline in the browser (voice, music, MP4 export, no render). Finish upscales what you kept; it does not regenerate the shot.
+Cast, Set, Shoot and Finish in the **ANIME** and **CINEMA** sections keep specialised GPU workflows and need a Comfy Cloud subscription:
+
+- Anime: Krea 2 Turbo plus a style LoRA, Wan 2.2 with AniSora, Real-ESRGAN anime.
+- Cinema: Klein and Qwen stills, LTX or MiniMax H3 takes, SeedVR2 finish.
+
+If Comfy answers 402, the studio offers **Continue with the standard model**. That path is paid in credits. There is no buy button on that message.
+
+Everywhere else, Edit is a timeline in the browser (voice, music, MP4 export, no render). Finish upscales what you kept; it does not regenerate the shot.
 
 ## StoryWeave Alpha
 
@@ -39,14 +46,15 @@ Cast, Set and Shoot send a Comfy graph. Edit is a timeline in the browser (voice
 
 ## Comfy only
 
-There is no second render host and no key on the server. A visitor connects their own Comfy Cloud account (session or API key, kept in the browser) or points `scripts/run-local.mjs` at a local ComfyUI. The same-origin relay (`src/lib/comfy-proxy.ts`) stores nothing.
+There is no second render host and no key on the server. A visitor signs in with their Comfy account (the session goes out as `Authorization: Bearer`) or pastes a `comfyui-` key as fallback (`X-API-Key`). Both stay in the browser. `scripts/run-local.mjs` can point at a local ComfyUI. The same-origin relay (`src/lib/comfy-proxy.ts` for Cloud graphs, `src/lib/router/relay.ts` for Router) stores nothing.
 
-- One gesture is one exported graph in [`workflows/`](workflows). `workflows/index.json` stays equal to the registry (`tests/workflows-export.test.ts`).
-- A paid button shows the registry quote and waits for confirmation. The studio does not cancel a Comfy job it has started.
-- Open-weights mode is the default. « Studio models only » hides partner nodes and refuses them again before send.
+- Router tools (`src/lib/router/catalog.ts`) are the ones a visitor sees. They are paid with that visitor’s Comfy credits. They do not need a Comfy Cloud subscription.
+- One gesture is one exported graph in [`workflows/`](workflows). `workflows/index.json` stays equal to the registry (`tests/workflows-export.test.ts`). Universe generations still send those graphs.
+- A paid button shows « ≈ X credits estimated » and waits for confirmation. The studio does not cancel a Comfy job it has started.
+- `NEXT_PUBLIC_GPU_QUEUE=on` is for a build that shows the open-weight GPU tools again. The production catalogue leaves it unset.
 - Regenerate the exports with `node --experimental-strip-types scripts/export-workflows.mjs`. Detail: [docs/WORKFLOWS.md](docs/WORKFLOWS.md), [docs/COMFY-STACK.md](docs/COMFY-STACK.md).
 
-Uttu, the studio agent, suggests a tool or a plan and launches nothing. Its knowledge pack (`public/agent/knowledge.json`) is generated at build time by `scripts/agent-knowledge.mjs`. With a linked Comfy account, a message is quoted before the first send and paid by that account.
+Uttu, the studio agent, suggests a tool or a plan and launches nothing. Its knowledge pack (`public/agent/knowledge.json`) is generated at build time by `scripts/agent-knowledge.mjs` from the catalogue, the Router quotes and the guide. She names the credits tools and the Anime/Cinema subscription exception. With a linked Comfy account, a message is quoted before the first send and paid by that account.
 
 Projects stay on the device (export and import a ZIP; on a computer, Chrome or Edge can link an Obsidian folder).
 

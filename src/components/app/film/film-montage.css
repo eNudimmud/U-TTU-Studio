@@ -31,7 +31,7 @@
 .u-fm-bulle { position: absolute; z-index: 4; left: 50%; top: -6px; transform: translate(-50%, -100%); margin: 0; padding: 6px 12px; border-radius: 10px; background: var(--accent, #d9b15c); color: #111; font-size: 13px; max-width: 86%; text-align: center; cursor: pointer; }
 .u-fm-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; touch-action: pan-x; }
 .u-fm-scroll:focus-visible { outline: 2px solid var(--accent, #d9b15c); }
-.u-fm-inner { position: relative; box-sizing: border-box; min-width: 100%; min-height: 96px; padding: 0 50%; }
+.u-fm-inner { position: relative; box-sizing: content-box; min-height: 96px; padding: 0 50%; }
 .u-fm-inner > * { position: relative; }
 .u-fm-ruler { position: relative; height: 22px; font-size: 12px; color: var(--u-muted, #a1a1aa); font-variant-numeric: tabular-nums; }
 .u-fm-ruler span { position: absolute; top: 4px; transform: translateX(-1px); padding-left: 3px; border-left: 1px solid currentColor; }
