@@ -1088,7 +1088,7 @@
 .u-entry { display: grid; gap: 22px; width: min(1080px, 100%); margin: 0 auto; }
 .u-entry-link { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid var(--u-line); border-radius: 14px; }
 em[data-storyboard-soon], em[data-sw-alpha] { display: inline-flex; align-items: center; margin-inline-start: 8px; color: var(--accent); font: 600 11px/1 var(--font-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
-.u-entry-link .u-secondary { min-height: 44px; width: auto; }
+.u-entry-link .u-secondary { min-height: 44px; width: auto; scroll-margin-bottom: calc(var(--u-tabs-h, 0px) + 12px); }
 .u-entry-ask { display: grid; gap: 12px; justify-items: center; }
 .u-entry-ask h1 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 42px); text-align: center; }
 .u-entry-form { display: grid; gap: 8px; width: min(720px, 100%); }
