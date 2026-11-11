@@ -2,6 +2,7 @@
 // (docs/TEMPLATES-COMFY.md and the catalogs synced 2026-10-08). No node names here.
 // A null `still` means the studio has no graph for it yet: the card stays, Créer stays off.
 import { masqueParLicence } from "../open-weights.ts";
+import { creditsGeste } from "../router/catalog.ts";
 
 export const ROLES = ["visage", "tenue", "style", "lieu", "debut", "fin", "plan", "voix", "clip"] as const;
 export type RoleRef = (typeof ROLES)[number];
@@ -54,6 +55,8 @@ export interface FiltreGestes {
   nanoBanana?: boolean;
   /** Anime 2.5D stages. Hidden until the project look is on. */
   anime25d?: boolean;
+  /** Credits-only catalogue: Router tools, no Cloud GPU queue. */
+  creditsOnly?: boolean;
 }
 
 /** Ids read in the official catalogs or in docs/TEMPLATES-COMFY.md. Nothing else is allowed. */
@@ -433,7 +436,7 @@ export const REGISTRE: readonly Geste[] = [
     fournit: ["asset", "texte"], slots: [{ role: "plan", slot: "image" }],
     template: KLEIN_EDIT, credits: 5, high: 8, nature: "mesure",
     premier: false, still: "suite", minRefs: 1, consigne: "",
-  }), // mesuré 30.10.2026 : 5,19 crédits pour Klein édition 1 MP à cfg 3,5, 18,98 s GPU (job 4044db72 ; avant, cfg 1 : 3,81, job 14bd97c6, neige à peine posée)
+  }), // Router bfl/flux-kontext-pro : 8,44 / run
   geste({
     id: "suite-finaliser-image", onglet: "suite", categorie: "suite", clef: "suiteFinaliserImage",
     fournit: ["asset"], slots: [{ role: "plan", slot: "image" }],
@@ -495,7 +498,7 @@ export const REGISTRE: readonly Geste[] = [
   // « estimé » unless a real job was billed: open weights are guessed from the studio's measured
   // neighbours, partner prices come from Comfy's estimate_credits on the template. Rows marked
   // « mesure » cite the job read in the Comfy billing activity (docs/mesures/test-visiteur-2026-10-27.md).
-  geste({ id: "outil-img-klein", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "image_flux3_klein_t2i", credits: 3, high: 6, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 3,49 crédits pour 16:9 1 MP (f3758996 : 3,12) (job 4c096c0d)
+  geste({ id: "outil-img-klein", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "image_flux3_klein_t2i", credits: 3, high: 6, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 3,49 crédits pour 16:9 1 MP (f3758996 : 3,12) (job 4c096c0d). Le chemin crédits affiche le tarif Router (0,57).
   geste({ id: "outil-img-qwen", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "image_qwen_image_2_1_t2i", credits: 3, high: 5, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 3,00 crédits pour 16:9 1 MP (job 97dffff3)
   geste({ id: "outil-img-flux3", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_bfl_flux3_t2i", credits: 14, high: 22, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 14,48 crédits pour API, 1 image (job 338e614b)
   geste({ id: "outil-img-ideogram", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_ideogram_v4_5_t2i", credits: 18, high: 28, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 18,10 crédits pour API, 1 image (job 02bbd0d4)
@@ -605,6 +608,9 @@ export const REGISTRE: readonly Geste[] = [
     premier: false, still: null, minRefs: 1, option: "anime25d", raison: "gestes.raisons.animeLook",
     consigne: "Sharpen the frames already made. Do not redraw them.",
   }),
+  geste({ id: "outil-vid-veo", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_bfl_flux3_t2i", credits: 25.32, high: 42.2, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  geste({ id: "outil-dec-saison", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_minimax_h3_max_r2v", credits: 12, high: 12, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  geste({ id: "outil-vid-restyle", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_grok_video_extend", credits: 45, high: 68, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
 ];
 
 export function gesteParId(id: string): Geste | null {
@@ -613,6 +619,10 @@ export function gesteParId(id: string): Geste | null {
 
 /** What a visitor sees with these options. Nano Banana is off unless asked; Open Weights Only drops partner nodes. */
 export function gesteVisible(row: Geste, filtre: FiltreGestes = {}): boolean {
+  if (filtre.creditsOnly) {
+    if (row.option === "anime25d" && !filtre.anime25d) return false;
+    return creditsGeste(row.id);
+  }
   if (row.option === "nano" && !filtre.nanoBanana) return false;
   if (row.option === "anime25d" && !filtre.anime25d) return false;
   if (filtre.openWeightsOnly && row.partenaire) return false;

@@ -124,6 +124,9 @@ Le hub « Outils » (barre du haut de /studio et de Mes créations) range chaque
 | outil-img-360 | `template_qwen_Image_2512_360_lora` | 20 / 30, mesuré | ouvert, open weights |
 | outil-img-croquis | `image_qwen_Image_2512_controlnet` | 17 / 26, mesuré | ouvert, open weights |
 | outil-vid-texte | `video_ltx2_5_t2v` | 5 / 8, mesuré | ouvert, open weights |
+| outil-vid-veo | `api_bfl_flux3_t2i` | 25,32 / 42,2, estimé | partenaire ; second modèle de « Vidéo depuis un texte » (Veo 3.1 lite, 4 s, 720p muet) |
+| outil-dec-saison | `api_minimax_h3_max_r2v` | 12,07 / 12,07, estimé | partenaire ; carte « Changer la saison » (DÉCOR) |
+| outil-vid-restyle | `api_grok_video_extend` | 45,25 / 67,88, estimé | partenaire ; carte « Restyler un plan » (PRISE), 9,05 crédits/s |
 | outil-vid-kling | `api_kling_v3_video` | 177 / 266, estimé | partenaire |
 | outil-vid-seedance | `api_seedance2_5_r2v` | 352 / 528, estimé | partenaire |
 | outil-vid-wan | `video_wan2_2_14B_i2v` | 8 / 13, mesuré | ouvert, open weights |

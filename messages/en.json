@@ -440,7 +440,7 @@
     "trackers": "Comfy’s sign-in page opens in this sheet. It loads its own trackers (Google, LinkedIn). Nothing loads before you confirm.",
     "openSignIn": "Open sign-in",
     "keyLabel": "Comfy Cloud API key",
-    "keyHint": "The key stays on this device. It needs a paid Comfy Cloud subscription. No third-party tracker loads in this mode.",
+    "keyHint": "The key stays on this device. It is only a fallback when sign-in is unavailable. No third-party tracker loads in this mode.",
     "checking": "Checking…",
     "linkRender": "Connect your Comfy account",
     "accountsTitle": "Accounts",
@@ -530,7 +530,7 @@
     "file": "Trained file",
     "reread": "Read the balance again",
     "session": "Session already open",
-    "connectLead": "Rendering is paid on your Comfy account. Nothing is sent from here.",
+    "connectLead": "Sign in with Comfy. Your credits pay for each tool. Nothing is sent until you confirm.",
     "confirmTitle": "Generate the video?",
     "keyInvalid": "This key doesn’t have the right format. Paste your full Comfy Cloud API key.",
     "keyRefused": "Comfy doesn’t recognise this key. Check it and try again.",
@@ -553,7 +553,7 @@
     "showKey": "Show the key",
     "hideKey": "Hide the key",
     "noAccount": "No account yet? Create one on Comfy Cloud",
-    "subscriptionNote": "Comfy’s API needs a paid subscription: see pricing",
+    "subscriptionNote": "Sign-in uses your Comfy credits. These tools do not need a Cloud subscription.",
     "pricingLink": "See Comfy Cloud pricing",
     "keySubscription": "Comfy recognises your account, but it has no active subscription for the API. Pick a paid plan, then try again.",
     "keyCredits": "Comfy recognises your account, but it has no credits left. Top it up on Comfy Cloud, then try again.",
@@ -1263,6 +1263,15 @@
     "requestRefused": "Request refused.",
     "pathRefused": "Path refused.",
     "http402Credits": "Comfy reports too few credits for this request. Check that the connected render account is the one showing your credits.",
+    "http402Insufficient": "Your Comfy credits do not cover this render. This is not a subscription block: add credits, then try again.",
+    "routerFileLarge": "This file is too large for a credits upload. Nothing was sent.",
+    "routerNeedImage": "An image is missing. Nothing was sent.",
+    "routerNeedVideo": "A video is missing. Nothing was sent.",
+    "routerRefused": "The router refused this render. Nothing was saved.",
+    "routerProvider": "The model did not answer this time. Nothing was charged. The tool is still available: try again.",
+    "routerInvalid": "This request does not match what the model accepts. Nothing was sent. The tool is still available.",
+    "routerNoId": "The router did not return a render id.",
+    "routerEmpty": "The render finished, but no file came back.",
     "http402Unknown": "Comfy refused the request (HTTP 402). The exact cause was not sent; a lack of credits is not confirmed.",
     "http402Typed": "Comfy refused the request (HTTP 402, type: {type}). This is not a confirmed lack of credits.",
     "renderSilent": "Your Comfy account is not responding.",
@@ -1614,6 +1623,8 @@
       "son": "Sound"
     },
     "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
+    "estimate": "≈ {credits} credits estimated",
+    "confirmNote": "Nothing is sent until you confirm.",
     "perBlock": "per 5 s",
     "count": "{n} tools",
     "none": "No tool matches.",
@@ -1677,6 +1688,18 @@
       "img-klein": {
         "title": "Quick image",
         "line": "An image from text, in seconds."
+      },
+      "dec-saison": {
+        "title": "Change the season",
+        "line": "The same place, another season."
+      },
+      "vid-restyle": {
+        "title": "Restyle a shot",
+        "line": "Same motion, another look."
+      },
+      "vid-veo": {
+        "title": "Veo shot",
+        "line": "A short shot from one sentence."
       },
       "img-qwen": {
         "title": "Detailed image",
@@ -1958,6 +1981,7 @@
       }
     },
     "modelName": {
+      "img-klein": "Luma Photon Flash",
       "vid-wan": "Simple motion",
       "vid-ltx-image": "From your pictures",
       "vid-animer": "Short motion",
@@ -1971,7 +1995,7 @@
       "3d-hunyuan": "Volume with materials",
       "3d-meshy": "Volume for a game",
       "son-voix-ouverte": "From a clip",
-      "son-voix": "From the text",
+      "son-voix": "HeyGen",
       "son-musique-ouverte": "Simple music",
       "son-musique": "Polished music",
       "son-bruitage-ouvert": "Simple effect",

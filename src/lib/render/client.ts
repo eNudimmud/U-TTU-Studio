@@ -10,8 +10,9 @@ import { prepareUpload, type UploadNeed } from "./prepare-upload.ts";
 import { envoiKey, sha256Hex, type UploadMemo } from "../film/envois.ts";
 import { directContentType, readDirectState, sendDirect, type BlobUpload, type DirectState } from "../envoi-direct/client.ts";
 import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
+import { ROUTER_BALANCE_PATH } from "../router/relay.ts";
 import { graphVerdict } from "../cinema/workflow-policy.ts";
-import { isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "./subscription-required.ts";
+import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "./subscription-required.ts";
 
 export type RenderAuth =
   | { kind: "key"; key: string }
@@ -250,7 +251,7 @@ export function createRenderClient(options: RenderClientOptions) {
     for (const [key, value] of Object.entries(fixedAuth ?? await authHeaders())) headers.set(key, value);
     let response: Response;
     try {
-      response = await doFetch(`${relay}${path}`, { ...init, headers, signal: init.signal ?? AbortSignal.timeout(path.startsWith("/api/view") ? 120_000 : 60_000), credentials: "same-origin", cache: "no-store" });
+      response = await doFetch(`${relay}${path}`, { ...init, headers, signal: init.signal ?? AbortSignal.timeout(path.startsWith("/api/view") || path.endsWith("/file") ? 120_000 : 60_000), credentials: "same-origin", cache: "no-store" });
     } catch {
       throw new RenderError("network", "Le compte de rendu ne répond pas.");
     }
@@ -276,6 +277,7 @@ export function createRenderClient(options: RenderClientOptions) {
       }
       const safeType = /^[a-z][a-z0-9_-]{0,63}$/i.test(providerType) ? providerType.toLowerCase() : "";
       const insufficient = safeType === "insufficient_credits" || safeType === "insufficient_balance";
+      if (insufficient) throw new RenderError("credits", INSUFFICIENT_CREDITS_MESSAGE);
       if (safeType && !insufficient) {
         throw new RenderError("failed", `Comfy a refusé la requête (HTTP 402, type : ${safeType}). Ce n'est pas un solde insuffisant confirmé.`);
       }
@@ -361,18 +363,25 @@ export function createRenderClient(options: RenderClientOptions) {
 
     /** Credits available right now on the account that will be charged. */
     async balance(): Promise<number | null> {
-      // The live balance, minus the charges not invoiced yet (`effective_balance`), as Comfy's own app
-      // shows it. The amount alone waits for the invoice, so it did not drop after a paid run and later
-      // rose (347 → 360 on 01.11.2026). A key reads it through the relay, never straight from the page.
+      // Prepaid Comfy credits live at api.comfy.org/customers/balance. Sign-in sends
+      // Authorization: Bearer <Comfy Cloud JWT>; a pasted key sends X-API-Key. Both go
+      // through this host so the page never calls api.comfy.org itself.
       try {
-        const response = options.auth.kind === "session"
-          ? await doFetch(balanceUrl, { headers: await authHeaders(), signal: AbortSignal.timeout(15_000), cache: "no-store" })
-          : await call("/api/billing/balance");
-        if (response?.ok) {
-          const cents = readCents(await response.json());
+        const prepaid = await call(balanceUrl.startsWith("http") ? ROUTER_BALANCE_PATH : balanceUrl);
+        if (prepaid.ok) {
+          const cents = readCents(await prepaid.json());
           if (cents !== null) return centsToCredits(cents);
         }
       } catch {}
+      if (options.auth.kind === "key") {
+        try {
+          const response = await call("/api/billing/balance");
+          if (response.ok) {
+            const cents = readCents(await response.json());
+            if (cents !== null) return centsToCredits(cents);
+          }
+        } catch {}
+      }
       // Last resort: the invoice report, « not a real-time meter ».
       const response = await call("/api/billing/usage/timeseries?granularity=month&months=1");
       if (!response.ok) return null;
@@ -434,6 +443,11 @@ export function createRenderClient(options: RenderClientOptions) {
       const response = await call(`/api/jobs/${encodeURIComponent(jobId)}`);
       if (!response.ok) throw new RenderError("network", `Prise illisible (${response.status}).`);
       return json<JobDetail>(response);
+    },
+
+    /** Comfy Router, through the studio relay. The key stays on this request and is not logged. */
+    async router(path: string, init: RequestInit = {}): Promise<Response> {
+      return call(`/api/router${path}`, init);
     },
 
     async file(ref: OutputRef): Promise<Blob> {

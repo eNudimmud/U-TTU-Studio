@@ -35,6 +35,8 @@ import { posePlan } from "@/lib/ergonomie";
 import { type Balance } from "@/lib/credits";
 import { FINAL_MAX_SECONDS, finalFileId, finalGraph, finalQuote, type FinalChoice, type FinalRatio } from "@/lib/montage/finaliser";
 import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed-quote";
+import { gpuQueueEnabled } from "@/lib/gpu-queue";
+import { filesForRoute, routeForTool, runRouterJob } from "@/lib/router/run";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
 import { grapheFinition } from "@/lib/look/finish-graph";
 import { noeudSortie } from "@/lib/render/sortie";
@@ -1487,7 +1489,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!outil || !row || !outil.moteur || outil.bientot) return { ok: false, message: t(outil?.bientot ? `outils.why.${outil.bientot}` : "gestes.unwired") };
     if (creation && input.outil !== bubbleTool(creation.mode, input.images.length, Boolean(input.audio))) return { ok: false, message: t("bubble.invalid") };
     if (!gesteVisible(row, creation ? prefs : outilsFiltre)) return { ok: false, message: t("safety.modelBlocked") };
-    if (outil.moteur.kind === "suite" && !creation && !input.animeFinish) {
+    if (outil.moteur.kind === "suite" && !creation && !input.animeFinish && (gpuQueueEnabled() || !routeForTool(outil.id))) {
       const source = outil.entrees.includes("video") && row.id !== "suite-prolonger" ? input.video : input.images[0];
       if (!source) return { ok: false, message: t("videoGeste.needFiles") };
       return runSuite({ geste: row.id, source, audio: input.audio, prompt: input.prompt, confirmed: input.confirmed, aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, from: input.from, onStage: input.onStage, onCost: input.onCost });
@@ -1507,6 +1509,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
     if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
+    const routed = !gpuQueueEnabled() && !input.animeFinish ? routeForTool(outil.id) : null;
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1518,6 +1521,23 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const subject = (input.prompt || "").replace(/\s+/g, " ").trim().slice(0, 40);
       const toolTitle = t(`outils.t.${outil.id}.title`);
       const name = cleanCardName(subject ? `${toolTitle} · ${subject} · ${stamp}` : `${toolTitle} · ${stamp}`) || `${outil.id}-${stamp}`;
+      if (routed) {
+        input.onStage("envoi");
+        const files = await filesForRoute(routed, { prompt: input.prompt, aspect: input.aspect, images: input.images, video: input.video, seconds: input.seconds });
+        input.onStage("calcul");
+        const done = await runRouterJob({ call: (path, init) => client.router(path, init), route: routed, files });
+        input.onStage("retour");
+        const sortie = outil.sortie;
+        const ext = sortie === "image" ? "png" : sortie === "video" ? "mp4" : sortie === "audio" ? (done.blob.type.includes("wav") ? "wav" : "mp3") : "glb";
+        const mediaPath = `Projets/${slug}/Assets/${id}.${ext}`;
+        const notePath = `Projets/${slug}/Assets/${id}.md`;
+        const kindNote = sortie === "video" ? "plan" as const : sortie === "audio" ? "son" as const : "importe" as const;
+        await writeBlob(vault, mediaPath, done.blob);
+        await writeText(vault, notePath, assetNote({ id, kind: kindNote, name, at, prompt: input.prompt, geste: row.id, template: routed.model, refs: input.from ? [input.from] : [], devis: quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false }));
+        input.onCost?.(done.credits);
+        await reload();
+        return { ok: true, path: mediaPath, url: URL.createObjectURL(done.blob), cost: done.credits };
+      }
       input.onStage("envoi");
       const refs: string[] = [...new Set([...(input.originRefs ?? []), ...(input.from ? [input.from] : [])])];
       if (refs.some(path => !path.startsWith(`Projets/${slug}/`))) throw new RenderError("invalid", t("namedRefs.changed"));

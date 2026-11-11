@@ -440,7 +440,7 @@
     "trackers": "La page de connexion de Comfy s’ouvre dans cette feuille. Elle charge ses propres traceurs (Google, LinkedIn). Rien n’est chargé avant ton geste.",
     "openSignIn": "Ouvrir la connexion",
     "keyLabel": "Clé API Comfy Cloud",
-    "keyHint": "La clé reste sur cet appareil. Elle demande un abonnement Comfy Cloud payant. Aucun traceur tiers ne se charge dans ce mode.",
+    "keyHint": "La clé reste sur cet appareil. Elle n’est qu’un recours si la connexion ne marche pas. Aucun traceur tiers ne se charge dans ce mode.",
     "checking": "Vérification…",
     "linkRender": "Relier le compte de rendu",
     "accountsTitle": "Comptes",
@@ -530,7 +530,7 @@
     "file": "Fichier",
     "reread": "Relire le solde",
     "session": "Session déjà ouverte",
-    "connectLead": "Le rendu se paie sur ton compte Comfy. Rien ne part d’ici.",
+    "connectLead": "Connecte-toi avec Comfy. Tes crédits paient chaque outil. Rien ne part avant ta confirmation.",
     "confirmTitle": "Générer la vidéo ?",
     "keyInvalid": "Cette clé n’a pas le bon format. Colle la clé API Comfy Cloud complète.",
     "keyRefused": "Cette clé n’est pas reconnue par Comfy. Vérifie-la et réessaie.",
@@ -553,7 +553,7 @@
     "showKey": "Afficher la clé",
     "hideKey": "Masquer la clé",
     "noAccount": "Pas encore de compte ? Crée-le sur Comfy Cloud",
-    "subscriptionNote": "L’API de Comfy demande un abonnement payant : voir les tarifs",
+    "subscriptionNote": "La connexion utilise tes crédits Comfy. Ces outils ne demandent pas d’abonnement Cloud.",
     "pricingLink": "Voir les tarifs Comfy Cloud",
     "keySubscription": "Comfy reconnaît ton compte, mais il n’a pas d’abonnement actif pour l’API. Choisis un abonnement payant, puis réessaie.",
     "keyCredits": "Comfy reconnaît ton compte, mais il n’a plus de crédits. Recharge-le sur Comfy Cloud, puis réessaie.",
@@ -1263,6 +1263,15 @@
     "requestRefused": "Requête refusée.",
     "pathRefused": "Chemin refusé.",
     "http402Credits": "Comfy signale un solde insuffisant pour cette requête. Vérifie que le compte de rendu connecté est celui qui affiche tes crédits.",
+    "http402Insufficient": "Tes crédits Comfy ne couvrent pas ce rendu. Ce n'est pas un abonnement : recharge le compte, puis réessaie.",
+    "routerFileLarge": "Ce fichier est trop lourd pour un envoi par crédits. Rien n’a été envoyé.",
+    "routerNeedImage": "Il manque une image. Rien n’a été envoyé.",
+    "routerNeedVideo": "Il manque une vidéo. Rien n’a été envoyé.",
+    "routerRefused": "Le routeur a refusé ce rendu. Rien n’a été enregistré.",
+    "routerProvider": "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.",
+    "routerInvalid": "Cette demande ne correspond pas à ce que le modèle accepte. Rien n’a été envoyé. L’outil reste disponible.",
+    "routerNoId": "Le routeur n’a pas donné de numéro de rendu.",
+    "routerEmpty": "Le rendu est fini, mais aucun fichier n’est sorti.",
     "http402Unknown": "Comfy a refusé la requête (HTTP 402). La cause exacte n'a pas été transmise ; un manque de crédits n'est pas confirmé.",
     "http402Typed": "Comfy a refusé la requête (HTTP 402, type : {type}). Ce n'est pas un solde insuffisant confirmé.",
     "renderSilent": "Le compte de rendu ne répond pas.",
@@ -1614,6 +1623,8 @@
       "son": "Son"
     },
     "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
+    "estimate": "≈ {credits} crédits estimés",
+    "confirmNote": "Rien ne part sans ce geste.",
     "perBlock": "par 5 s",
     "count": "{n} outils",
     "none": "Aucun outil ne correspond.",
@@ -1677,6 +1688,18 @@
       "img-klein": {
         "title": "Image rapide",
         "line": "Une image à partir d’un texte, en quelques secondes."
+      },
+      "dec-saison": {
+        "title": "Changer la saison",
+        "line": "Même lieu, autre saison."
+      },
+      "vid-restyle": {
+        "title": "Restyler un plan",
+        "line": "Même mouvement, autre style."
+      },
+      "vid-veo": {
+        "title": "Plan Veo",
+        "line": "Un plan court à partir d’une phrase."
       },
       "img-qwen": {
         "title": "Image détaillée",
@@ -1958,6 +1981,7 @@
       }
     },
     "modelName": {
+      "img-klein": "Luma Photon Flash",
       "vid-wan": "Mouvement simple",
       "vid-ltx-image": "Depuis tes images",
       "vid-animer": "Mouvement court",
@@ -1971,7 +1995,7 @@
       "3d-hunyuan": "Volume avec matières",
       "3d-meshy": "Volume pour un jeu",
       "son-voix-ouverte": "À partir d'un extrait",
-      "son-voix": "À partir du texte",
+      "son-voix": "HeyGen",
       "son-musique-ouverte": "Musique simple",
       "son-musique": "Musique soignée",
       "son-bruitage-ouvert": "Bruitage simple",

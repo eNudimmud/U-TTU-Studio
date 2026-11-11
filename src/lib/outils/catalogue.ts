@@ -80,6 +80,7 @@ export const OUTILS: readonly Outil[] = [
   // CRÉER · vidéo
   { id: "vid-ltx-image", num: 9, famille: "creer", sous: "video", template: "video_ltx2_5_i2v", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "prise-plan", moteur: { kind: "take", engine: "ltx" }, reglages: ["aspect"] },
   { id: "vid-texte", num: 10, famille: "creer", sous: "video", template: "video_ltx2_5_t2v", entrees: [], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-texte", moteur: G, reglages: ["aspect"] },
+  { id: "vid-veo", num: 70, famille: "creer", sous: "video", template: "api_bfl_flux3_t2i", entrees: [], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-veo", moteur: G, reglages: ["aspect"] },
   { id: "vid-raccord", num: 11, famille: "creer", sous: "video", template: "video_ltx2_5_flf2v", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "prise-raccord", moteur: { kind: "video" } },
   { id: "vid-h3-refs", num: 12, famille: "creer", sous: "video", template: "video_minimax_h3_r2v", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "prise-plan-h3", moteur: { kind: "take", engine: "h3" }, reglages: ["aspect"] , attribution: true },
   { id: "vid-multi", num: 15, famille: "creer", sous: "video", template: "video_minimax_h3_multiframe_reference", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-multi", moteur: G, reglages: ["aspect"] , attribution: true },
@@ -119,6 +120,7 @@ export const OUTILS: readonly Outil[] = [
   { id: "ret-modifier", num: 43, famille: "retoucher", sous: "image", template: "image_flux3_klein_image_edit", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["cast", "decor"], geste: "suite-modifier", moteur: S },
   { id: "ret-finaliser", num: 44, famille: "retoucher", sous: "image", template: "utility_seedvr2_3b_int8_upscale_image", entrees: ["image"], texte: "aucun", sortie: "image", onglets: ["cast", "decor"], geste: "suite-finaliser-image", moteur: S },
   { id: "ret-elargir", num: 45, famille: "retoucher", sous: "image", template: "templates_doc_workbox_klein_9b_image_extend", entrees: ["image"], texte: "facultatif", sortie: "image", onglets: ["decor"], geste: "suite-elargir", moteur: S, reglages: ["cadre", "elargir"] },
+  { id: "dec-saison", num: 71, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["decor"], geste: "outil-dec-saison", moteur: G },
   { id: "ret-detourer", num: 46, famille: "retoucher", sous: "image", template: "utility_birefnet_remove_background", entrees: ["image"], texte: "aucun", sortie: "image", onglets: ["cast"], geste: "suite-detourer", moteur: S },
   { id: "ret-gommer", num: 47, famille: "retoucher", sous: "image", template: "image_flux.1_fill_dev_OneReward", entrees: ["image"], texte: "requis", sortie: "image", onglets: [], bientot: "masque" },
   { id: "ret-vectoriser", num: 48, famille: "retoucher", sous: "image", template: "api_quiver_arrow2_image_to_svg", entrees: ["image"], texte: "aucun", sortie: "image", onglets: [], bientot: "svg", prix: 9 },
@@ -133,6 +135,7 @@ export const OUTILS: readonly Outil[] = [
   { id: "vid-prolonger", num: 14, famille: "video", sous: "video", template: "video_minimax_h3_i2v_continuation", entrees: ["video"], texte: "facultatif", sortie: "video", onglets: ["prise"], geste: "suite-prolonger", moteur: S , attribution: true },
   { id: "vid-parler", num: 36, famille: "video", sous: "video", template: "video_ltx2_3_ia2v", entrees: ["image", "audio"], texte: "requis", sortie: "video", onglets: ["prise", "montage"], geste: "suite-parler", moteur: S, reglages: ["aspect"] },
   { id: "vid-finaliser", num: 51, famille: "video", sous: "video", template: "utility_seedvr2_3b_int8_upscale_video", entrees: ["video"], texte: "aucun", sortie: "video", onglets: ["prise", "montage"], geste: "suite-finaliser-video", moteur: S, reglages: ["fluide"], parTranche: true },
+  { id: "vid-restyle", num: 72, famille: "video", sous: "video", template: "api_grok_video_extend", entrees: ["video"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-restyle", moteur: G, parTranche: true },
   { id: "vid-prolonger-grok", num: 52, famille: "video", sous: "video", template: "api_grok_video_extend", entrees: ["video"], texte: "requis", sortie: "video", onglets: [], geste: "outil-vid-prolonger-grok", moteur: G },
   { id: "vid-recadrer", num: 53, famille: "video", sous: "video", template: "template_ltx2_3_lora_video_outpainting", entrees: ["video"], texte: "facultatif", sortie: "video", onglets: ["prise"], geste: "prise-elargir", moteur: { kind: "video" }, reglages: ["cadre"], parTranche: true },
   { id: "vid-detourer", num: 54, famille: "video", sous: "video", template: "api_bria_remove_video_background", entrees: ["video"], texte: "aucun", sortie: "video", onglets: [], geste: "outil-vid-detourer", moteur: G, parTranche: true },
@@ -201,6 +204,7 @@ export function cherche(text: string, needle: string): boolean {
  */
 export const INTENT_MODELES: Record<string, readonly string[]> = {
   "vid-wan": ["vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max"],
+  "vid-texte": ["vid-texte", "vid-veo"],
   "vid-prolonger": ["vid-prolonger", "vid-prolonger-grok"],
   "3d-ouvert": ["3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy"],
   "son-voix-ouverte": ["son-voix-ouverte", "son-voix"],

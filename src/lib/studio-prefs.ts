@@ -4,6 +4,7 @@
 
 import type { TakeEngine } from "./render/take-graph.ts";
 import type { FiltreGestes } from "./workflows/registre.ts";
+import { gpuQueueEnabled } from "./gpu-queue.ts";
 import { OPEN_WEIGHTS_MODE } from "./open-weights.ts";
 
 export interface StudioPrefs {
@@ -50,7 +51,8 @@ export function prefsFilm2(prefs: StudioPrefs, openWeightsMode: boolean = OPEN_W
  * The home, the rail and search list open-weight tools only. Partner nodes stay off that
  * list even when the build flag is off, so the studio does not announce the full catalogue.
  */
-export function filtreOutils(_prefs: Pick<StudioPrefs, "openWeightsOnly" | "nanoBanana">, _openWeightsMode: boolean = OPEN_WEIGHTS_MODE): FiltreGestes {
+export function filtreOutils(_prefs: Pick<StudioPrefs, "openWeightsOnly" | "nanoBanana">, _openWeightsMode: boolean = OPEN_WEIGHTS_MODE, gpu = gpuQueueEnabled()): FiltreGestes {
+  if (!gpu) return { creditsOnly: true, nanoBanana: false };
   return { openWeightsOnly: true, nanoBanana: false };
 }
 

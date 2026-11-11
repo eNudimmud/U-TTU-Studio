@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FAMILLES, OUTILS, modelesIntent, outilEtat, outilRow, outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { REGISTRE, gesteOuvert, gesteVisible } from "../src/lib/workflows/registre.ts";
+import { gpuQueueEnabled } from "../src/lib/gpu-queue.ts";
 import { OPEN_WEIGHTS_MODE } from "../src/lib/open-weights.ts";
 import { UTTU_LOCALES, buildKnowledge } from "../src/lib/agent/uttu.ts";
 
@@ -22,7 +23,9 @@ function commitSha() {
 
 export function knowledge(sha = commitSha(), openWeightsMode = OPEN_WEIGHTS_MODE) {
   // Open-weights mode (contest build): Uttu neither names, links nor prices a partner-node tool.
-  const filtre = openWeightsMode ? { openWeightsOnly: true } : {};
+  const filtre = openWeightsMode
+    ? (gpuQueueEnabled() ? { openWeightsOnly: true } : { creditsOnly: true })
+    : {};
   const byId = new Map(OUTILS.map(tool => [tool.id, tool]));
   const gestures = new Map(REGISTRE.map(row => [row.id, row]));
   return buildKnowledge({

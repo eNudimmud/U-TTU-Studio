@@ -440,7 +440,7 @@
     "trackers": "Comfys Anmeldeseite öffnet sich in diesem Blatt. Sie lädt ihre eigenen Tracker (Google, LinkedIn). Nichts lädt vor deiner Geste.",
     "openSignIn": "Anmeldung öffnen",
     "keyLabel": "Comfy-Cloud-API-Schlüssel",
-    "keyHint": "Der Schlüssel bleibt auf diesem Gerät. Er verlangt ein bezahltes Comfy-Cloud-Abo. Kein Drittanbieter-Tracker lädt in diesem Modus.",
+    "keyHint": "Der Schlüssel bleibt auf diesem Gerät. Er ist nur ein Ausweg, wenn die Anmeldung nicht klappt. Kein Drittanbieter-Tracker lädt in diesem Modus.",
     "checking": "Prüfung…",
     "linkRender": "Render-Konto verbinden",
     "accountsTitle": "Konten",
@@ -530,7 +530,7 @@
     "file": "Datei",
     "reread": "Guthaben erneut lesen",
     "session": "Sitzung schon offen",
-    "connectLead": "Das Rendern wird auf deinem Comfy-Konto bezahlt. Hier geht nichts raus.",
+    "connectLead": "Melde dich mit Comfy an. Deine Credits zahlen jedes Werkzeug. Nichts geht raus, bevor du bestätigst.",
     "confirmTitle": "Das Video erzeugen?",
     "keyInvalid": "Dieser Schlüssel hat nicht das richtige Format. Füge deinen vollständigen Comfy-Cloud-API-Schlüssel ein.",
     "keyRefused": "Comfy erkennt diesen Schlüssel nicht. Prüf ihn und versuch es noch einmal.",
@@ -553,7 +553,7 @@
     "showKey": "Schlüssel zeigen",
     "hideKey": "Schlüssel verbergen",
     "noAccount": "Noch kein Konto? Erstelle es auf Comfy Cloud",
-    "subscriptionNote": "Die Comfy-API braucht ein kostenpflichtiges Abo: Preise ansehen",
+    "subscriptionNote": "Die Anmeldung nutzt deine Comfy-Credits. Diese Werkzeuge brauchen kein Cloud-Abo.",
     "pricingLink": "Comfy-Cloud-Preise ansehen",
     "keySubscription": "Comfy erkennt dein Konto, aber es hat kein aktives Abo für die API. Wähle ein kostenpflichtiges Abo und versuch es dann erneut.",
     "keyCredits": "Comfy erkennt dein Konto, aber es hat keine Credits mehr. Lade es auf Comfy Cloud auf und versuch es dann erneut.",
@@ -1263,6 +1263,15 @@
     "requestRefused": "Anfrage abgelehnt.",
     "pathRefused": "Pfad abgelehnt.",
     "http402Credits": "Comfy meldet zu wenig Credits für diese Anfrage. Prüfe, ob das verbundene Render-Konto das Konto mit deinen Credits ist.",
+    "http402Insufficient": "Deine Comfy-Credits decken dieses Rendering nicht. Das ist kein Abo: lade Credits auf, dann versuche es erneut.",
+    "routerFileLarge": "Diese Datei ist zu gross für einen Credit-Upload. Nichts wurde gesendet.",
+    "routerNeedImage": "Ein Bild fehlt. Nichts wurde gesendet.",
+    "routerNeedVideo": "Ein Video fehlt. Nichts wurde gesendet.",
+    "routerRefused": "Der Router hat dieses Rendering abgelehnt. Nichts wurde gespeichert.",
+    "routerProvider": "Das Modell hat diesmal nicht geantwortet. Nichts wurde berechnet. Das Werkzeug bleibt da: versuch es noch einmal.",
+    "routerInvalid": "Diese Anfrage entspricht nicht dem, was das Modell annimmt. Nichts wurde gesendet. Das Werkzeug bleibt da.",
+    "routerNoId": "Der Router hat keine Rendering-Nummer gegeben.",
+    "routerEmpty": "Das Rendering ist fertig, aber es kam keine Datei zurück.",
     "http402Unknown": "Comfy hat die Anfrage abgelehnt (HTTP 402). Die genaue Ursache wurde nicht übermittelt; fehlende Credits sind nicht bestätigt.",
     "http402Typed": "Comfy hat die Anfrage abgelehnt (HTTP 402, Typ: {type}). Das ist kein bestätigter Credit-Mangel.",
     "renderSilent": "Dein Comfy-Konto antwortet nicht.",
@@ -1614,6 +1623,8 @@
       "son": "Ton"
     },
     "cost": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
+    "estimate": "≈ {credits} Credits geschätzt",
+    "confirmNote": "Ohne diese Geste geht nichts raus.",
     "perBlock": "pro 5 s",
     "count": "{n} Werkzeuge",
     "none": "Kein Werkzeug passt.",
@@ -1677,6 +1688,18 @@
       "img-klein": {
         "title": "Schnelles Bild",
         "line": "Ein Bild aus Text, in Sekunden."
+      },
+      "dec-saison": {
+        "title": "Jahreszeit ändern",
+        "line": "Derselbe Ort, eine andere Jahreszeit."
+      },
+      "vid-restyle": {
+        "title": "Eine Einstellung umstylen",
+        "line": "Gleiche Bewegung, anderer Look."
+      },
+      "vid-veo": {
+        "title": "Veo-Einstellung",
+        "line": "Eine kurze Einstellung aus einem Satz."
       },
       "img-qwen": {
         "title": "Detailliertes Bild",
@@ -1958,6 +1981,7 @@
       }
     },
     "modelName": {
+      "img-klein": "Luma Photon Flash",
       "vid-wan": "Einfache Bewegung",
       "vid-ltx-image": "Aus deinen Bildern",
       "vid-animer": "Kurze Bewegung",
@@ -1971,7 +1995,7 @@
       "3d-hunyuan": "Volumen mit Materialien",
       "3d-meshy": "Volumen für ein Spiel",
       "son-voix-ouverte": "Aus einem Clip",
-      "son-voix": "Aus dem Text",
+      "son-voix": "HeyGen",
       "son-musique-ouverte": "Einfache Musik",
       "son-musique": "Feine Musik",
       "son-bruitage-ouvert": "Einfaches Geräusch",
