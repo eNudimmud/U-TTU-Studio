@@ -125,10 +125,10 @@ describe("Et ensuite ? registre et devis", () => {
   it("labels every quote « estimé » and scales length-based tools per 5 s block", () => {
     for (const geste of SUITE_GESTES) assert.equal(suiteQuote(geste)?.kind, "estime");
     // Finaliser vidéo is billed per frame of the 1080p result (31.10.2026: 41–43 measured on 5.17 s clips).
-    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 5 }), { credits: 12.7, high: 19, kind: "estime" });
-    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 5.04 }), { credits: 12.8, high: 19.1, kind: "estime" });
-    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 12 }), { credits: 30.4, high: 45.6, kind: "estime" });
-    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 5, fluidifier: true }), { credits: 12.7, high: 19, kind: "estime" });
+    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 5 }), { credits: 25.3, high: 38, kind: "estime" });
+    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 5.04 }), { credits: 25.5, high: 38.3, kind: "estime" });
+    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 12 }), { credits: 60.8, high: 91.2, kind: "estime" });
+    assert.deepEqual(suiteQuote("suite-finaliser-video", { seconds: 5, fluidifier: true }), { credits: 25.3, high: 38, kind: "estime" });
     assert.equal(suiteQuote("suite-animer", { seconds: 30 })?.credits, gesteParId("suite-animer")?.credits);
   });
 

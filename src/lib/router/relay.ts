@@ -3,6 +3,7 @@
 // Only model ids the studio builds a body for are accepted.
 
 import { creditModels } from "./catalog.ts";
+import { estimateCredits } from "./estimate.ts";
 import { dataUriToBytes, firstMedia } from "./media.ts";
 
 export const ROUTER_ORIGIN = "https://api.comfy.org";
@@ -158,10 +159,9 @@ export async function relayRouter(request: Request, fetchImpl: typeof fetch = fe
 }
 
 function estimateHeader(payload: unknown): string | null {
-  if (!payload || typeof payload !== "object") return null;
-  const credits = Number((payload as { estimate?: { credits?: unknown } }).estimate?.credits);
-  if (!Number.isFinite(credits) || credits < 0) return null;
-  return String(Math.round(credits * 100) / 100);
+  const credits = estimateCredits(payload);
+  if (credits === null) return null;
+  return String(credits);
 }
 
 /** A GET that only forwards the visitor's Bearer token or API key. Nothing from the request is logged. */

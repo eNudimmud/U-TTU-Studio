@@ -620,8 +620,12 @@ export function gesteParId(id: string): Geste | null {
 
 /** What a visitor sees with these options. Nano Banana is off unless asked; Open Weights Only drops partner nodes. */
 export function gesteVisible(row: Geste, filtre: FiltreGestes = {}): boolean {
+  // Pika music answers 403 not_enabled on Router. Credits visitors do not see that card.
+  if (filtre.creditsOnly && row.id === "mont-musique") return false;
   if (filtre.creditsOnly) {
     if (row.option === "anime25d" && !filtre.anime25d) return false;
+    // Nano Banana on Router bills credits (visitor test, 11 Nov 2026). It does not
+    // require a Cloud subscription, so a credits-only visitor still sees the card.
     return creditsGeste(row.id);
   }
   if (row.option === "nano" && !filtre.nanoBanana) return false;

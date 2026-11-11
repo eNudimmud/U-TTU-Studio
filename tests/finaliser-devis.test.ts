@@ -24,8 +24,8 @@ test("Agrandir une vidéo: longer clips and higher frame rates cost more", () =>
 });
 
 test("Agrandir une vidéo: the credits path prices FlashVSR per second", () => {
-  assert.equal(outilQuote(finaliser, { seconds: 5 })!.credits, 12.66);
-  assert.equal(outilQuote(finaliser, { seconds: 5, source: { width: 832, height: 480, fps: 16 } })!.credits, 12.66);
-  assert.equal(outilQuote(finaliser, { seconds: 10 })!.credits, 25.32);
-  assert.equal(suiteQuote("suite-finaliser-video", { seconds: 5 })!.credits, 12.7);
+  assert.equal(outilQuote(finaliser, { seconds: 5 })!.credits, 25.32);
+  assert.equal(outilQuote(finaliser, { seconds: 5, source: { width: 832, height: 480, fps: 16 } })!.credits, 25.32);
+  assert.equal(outilQuote(finaliser, { seconds: 10 })!.credits, 50.64);
+  assert.equal(suiteQuote("suite-finaliser-video", { seconds: 5 })!.credits, 25.3);
 });

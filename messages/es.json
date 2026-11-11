@@ -1272,6 +1272,8 @@
     "routerProvider": "El modelo no respondió esta vez. No se cobró nada. La herramienta sigue disponible: inténtalo de nuevo.",
     "quickFallback": "Luma no respondió. Esta imagen sigue en el modelo rápido, ≈ 1,5 créditos estimados.",
     "routerInvalid": "Esta petición no coincide con lo que el modelo acepta. No se envió nada. La herramienta sigue disponible.",
+    "routerNotEnabled": "Este modelo aún no está en el enrutador. No se envió nada.",
+    "routerRefusedContent": "El proveedor rechazó este contenido.",
     "routerNoId": "El router no dio un número de render.",
     "routerEmpty": "El render terminó, pero no volvió ningún archivo.",
     "http402Unknown": "Comfy rechazó la petición (HTTP 402). No se transmitió la causa exacta; no se confirma una falta de créditos.",
@@ -1707,7 +1709,7 @@
       },
       "vid-veo": {
         "title": "Plano Veo",
-        "line": "Un plano corto a partir de una frase."
+        "line": "Un plano de 4 s a partir de una frase."
       },
       "img-qwen": {
         "title": "Imagen detallada",

@@ -51,7 +51,7 @@ export function finaliserVideoCredits(seconds: number, source: FinaliserSource =
  */
 export function suiteQuote(geste: SuiteGeste, options: { seconds?: number; fluidifier?: boolean; source?: FinaliserSource } = {}): SuiteQuote | null {
   if (!gpuQueueEnabled()) {
-    const routed = creditQuote(geste, { seconds: options.seconds });
+    const routed = creditQuote(geste, { seconds: options.seconds, sourceHeight: options.source?.height });
     if (routed) return { credits: round1(routed.credits), high: round1(routed.high), kind: "estime" };
   }
   const row: Geste | null = gesteParId(geste);

@@ -10,10 +10,10 @@ const bindings = studioToolBindings(filtreOutils(open));
 const pick = (text: string, take = false) => toolForRequest(text, bindings, take)?.toolId ?? null;
 
 test("plain requests reach every family of the shared catalogue, in four languages", () => {
-  assert.equal(pick("Add some soft piano music under the ending"), "son-musique");
-  assert.equal(pick("Ajoute une musique douce sur la fin"), "son-musique");
-  assert.equal(pick("Füge leise Musik hinzu"), "son-musique");
-  assert.equal(pick("Añade música suave al final"), "son-musique");
+  assert.equal(pick("Add some soft piano music under the ending"), "son-musique-ouverte");
+  assert.equal(pick("Ajoute une musique douce sur la fin"), "son-musique-ouverte");
+  assert.equal(pick("Füge leise Musik hinzu"), "son-musique-ouverte");
+  assert.equal(pick("Añade música suave al final"), "son-musique-ouverte");
   assert.equal(pick("Record the narration for shot 2"), "son-voix");
   assert.equal(pick("Enregistre la voix off du plan 2"), "son-voix");
   assert.equal(pick("Change the voice of Kai"), "son-clone");

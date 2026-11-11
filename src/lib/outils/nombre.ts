@@ -15,7 +15,7 @@ export const NOMBRE_OUTILS_TOUS = 47;
 export const NOMBRE_OUTILS_OPEN_WEIGHTS = 34;
 
 /** Default home: Router tools paid with credits, plus Repérer un lieu. */
-export const NOMBRE_OUTILS_CREDITS = 23;
+export const NOMBRE_OUTILS_CREDITS = 22;
 
 /** What this build shows: the same number on the landing and in the studio, on the first paint and after a reload. */
 export const NOMBRE_OUTILS = gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS;

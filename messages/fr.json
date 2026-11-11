@@ -1272,6 +1272,8 @@
     "routerProvider": "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.",
     "quickFallback": "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.",
     "routerInvalid": "Cette demande ne correspond pas à ce que le modèle accepte. Rien n’a été envoyé. L’outil reste disponible.",
+    "routerNotEnabled": "Ce modèle n’est pas encore au routeur. Rien n’a été envoyé.",
+    "routerRefusedContent": "Le fournisseur a refusé ce contenu.",
     "routerNoId": "Le routeur n’a pas donné de numéro de rendu.",
     "routerEmpty": "Le rendu est fini, mais aucun fichier n’est sorti.",
     "http402Unknown": "Comfy a refusé la requête (HTTP 402). La cause exacte n'a pas été transmise ; un manque de crédits n'est pas confirmé.",
@@ -1707,7 +1709,7 @@
       },
       "vid-veo": {
         "title": "Plan Veo",
-        "line": "Un plan court à partir d’une phrase."
+        "line": "Un plan de 4 s à partir d’une phrase."
       },
       "img-qwen": {
         "title": "Image détaillée",

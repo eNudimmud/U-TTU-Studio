@@ -25,7 +25,7 @@ test("Photo image is Seedream 5.5, and Modify keeps the frame with the same mode
   assert.equal(photo.model, "byteplus/seedream-5-5-261028");
   assert.equal(photo.credits, 6.03);
   assert.deepEqual(photo.build({ prompt: "a poster", aspect: "horizontal", transparent: true }), {
-    prompt: "a poster", size: "1.5K", response_format: "b64_json", output_format: "png", watermark: false, background: "transparent",
+    prompt: "a poster", size: "2048x1152", response_format: "b64_json", output_format: "png", watermark: false, background: "transparent",
   });
   assert.equal(edit.model, photo.model);
   assert.equal(edit.credits, 8.44);
@@ -40,7 +40,7 @@ test("Quick image defaults to GPT Image low, with Luma second at the live estima
   assert.ok(route && luma);
   assert.equal(route.model, "openai/gpt-image-2");
   assert.equal(route.delivery, "sync");
-  assert.deepEqual(route.build({ prompt: "a red fox", aspect: "horizontal" }), { prompt: "a red fox", quality: "low", size: "1024x1024" });
+  assert.deepEqual(route.build({ prompt: "a red fox", aspect: "horizontal" }), { prompt: "a red fox", quality: "low", size: "1536x1024" });
   assert.equal(creditQuote("img-klein")?.credits, 1.5);
   assert.equal(luma.model, "luma/photon-flash-1");
   assert.equal(luma.credits, 1.19);
@@ -215,7 +215,7 @@ test("Quick image falls back to synchronous GPT Image 2 only after Luma's provid
     },
   });
   assert.deepEqual(order, ["/v2/models/luma/photon-flash-1/requests", "notice", "/v2/models/openai/gpt-image-2"]);
-  assert.deepEqual(bodies[1], { prompt: "a red fox", quality: "low", size: "1024x1024" });
+  assert.deepEqual(bodies[1], { prompt: "a red fox", quality: "low", size: "1536x1024" });
   assert.equal(done.fellBack, true);
   assert.equal(done.blob.size, 4);
   assert.equal(QUICK_FALLBACK_LINE.includes("1,5"), true);

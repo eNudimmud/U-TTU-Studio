@@ -1272,6 +1272,8 @@
     "routerProvider": "Das Modell hat diesmal nicht geantwortet. Nichts wurde berechnet. Das Werkzeug bleibt da: versuch es noch einmal.",
     "quickFallback": "Luma hat nicht geantwortet. Dieses Bild läuft auf dem schnellen Modell weiter, ≈ 1,5 Credits geschätzt.",
     "routerInvalid": "Diese Anfrage entspricht nicht dem, was das Modell annimmt. Nichts wurde gesendet. Das Werkzeug bleibt da.",
+    "routerNotEnabled": "Dieses Modell ist noch nicht im Router. Nichts wurde gesendet.",
+    "routerRefusedContent": "Der Anbieter hat diesen Inhalt abgelehnt.",
     "routerNoId": "Der Router hat keine Rendering-Nummer gegeben.",
     "routerEmpty": "Das Rendering ist fertig, aber es kam keine Datei zurück.",
     "http402Unknown": "Comfy hat die Anfrage abgelehnt (HTTP 402). Die genaue Ursache wurde nicht übermittelt; fehlende Credits sind nicht bestätigt.",
@@ -1707,7 +1709,7 @@
       },
       "vid-veo": {
         "title": "Veo-Einstellung",
-        "line": "Eine kurze Einstellung aus einem Satz."
+        "line": "Eine Einstellung von 4 s aus einem Satz."
       },
       "img-qwen": {
         "title": "Detailliertes Bild",

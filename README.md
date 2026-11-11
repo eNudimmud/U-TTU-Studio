@@ -25,7 +25,7 @@ Two doors, the same five steps. Cinema uses models tuned for live action. Anime 
 | Anime | `/studio/anime/cast` |
 | Guide | `/guide`, `/guide/cinema`, `/guide/anime` |
 
-The default catalogue is **23 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). Tools that are not on Comfy Router stay hidden. The home page, the guide, Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that count.
+The default catalogue is **22 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). Tools that are not on Comfy Router stay hidden. The home page, the guide, Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that count.
 
 Cast, Set, Shoot and Finish in the **ANIME** and **CINEMA** sections keep specialised GPU workflows and need a Comfy Cloud subscription:
 
