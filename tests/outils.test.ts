@@ -24,15 +24,15 @@ function links(graph: Record<string, { inputs: Record<string, unknown> }>): stri
 
 describe("hub Outils", () => {
   it("lists 69 template cards, every one in a family", () => {
-    assert.equal(OUTILS.length, 74);
-    assert.equal(new Set(OUTILS.map(item => item.id)).size, 74);
-    assert.equal(new Set(OUTILS.map(item => item.num)).size, 66);
+    assert.equal(OUTILS.length, 81);
+    assert.equal(new Set(OUTILS.map(item => item.id)).size, 81);
+    assert.equal(new Set(OUTILS.map(item => item.num)).size, 73);
     for (const item of OUTILS) assert.ok(FAMILLES.includes(item.famille), item.id);
     for (const famille of FAMILLES) assert.ok(OUTILS.some(item => dansFamille(item, famille)), famille);
   });
 
   it("wires 62 cards and says « bientôt » with a reason for the other 7", () => {
-    assert.equal(wired.length, 65);
+    assert.equal(wired.length, 72);
     assert.equal(soon.length, 7);
     for (const item of soon) assert.ok(item.bientot, item.id);
     for (const item of wired) {
@@ -110,7 +110,7 @@ describe("hub Outils", () => {
 
   it("publishes one card per intent and hides the seven unwired tools", () => {
     const cards = outilsPublics();
-    assert.equal(cards.length, 45);
+    assert.equal(cards.length, 51);
     const ids = cards.map(item => item.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(cards.length < OUTILS.length);
@@ -125,7 +125,7 @@ describe("hub Outils", () => {
     assert.equal(intentDe("vid-prolonger-grok"), "vid-prolonger");
     assert.equal(cards.filter(item => item.id === "vid-wan").length, 1);
     assert.equal(cards.some(item => item.id === "vid-kling"), false);
-    assert.equal(Object.values(INTENT_MODELES).flat().length, 6 + 2 + 4 + 2 + 2 + 2 + 3 + 4 + 2 + 2);
+    assert.equal(Object.values(INTENT_MODELES).flat().length, 6 + 2 + 4 + 2 + 2 + 2 + 4 + 4 + 2 + 2);
     // Doublon retiré de la grille : Vidu (100 crédits) est un modèle de « Vidéo fidèle aux références », après FastH3 (audit n° 8) et Pika H3 Flex (30.10.2026).
     assert.equal(intentDe("vid-vidu"), "vid-h3-refs");
     assert.deepEqual(modelesIntent("vid-h3-refs").map(item => item.id), ["vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu"]);

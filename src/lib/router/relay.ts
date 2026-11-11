@@ -5,10 +5,14 @@
 import { creditModels } from "./catalog.ts";
 import { estimateCredits } from "./estimate.ts";
 import { dataUriToBytes, firstMedia } from "./media.ts";
+import { lumaGenerationId } from "./new-tools.ts";
+import { ROUTER_INLINE_MAX } from "./run.ts";
 
 export const ROUTER_ORIGIN = "https://api.comfy.org";
 export const ROUTER_BALANCE_PATH = "/api/router/customers/balance";
 export const ROUTER_BALANCE_URL = `${ROUTER_ORIGIN}/customers/balance`;
+export const ROUTER_UPLOAD_PATH = "/api/router/upload";
+const STORAGE_URL = `${ROUTER_ORIGIN}/customers/storage`;
 
 const ALLOWED = new Set(creditModels());
 const MODEL = /^[a-z0-9][a-z0-9._-]{0,80}$/;
@@ -112,6 +116,7 @@ export async function relayRouter(request: Request, fetchImpl: typeof fetch = fe
   if (!sameOrigin(request)) {
     return new Response("Origine refusée.", { status: 403, headers: { "cache-control": "no-store" } });
   }
+  if (url.pathname.replace(/\/+$/, "") === ROUTER_UPLOAD_PATH) return relayStorageUpload(request, fetchImpl);
   if (url.pathname.replace(/\/+$/, "") === ROUTER_BALANCE_PATH) {
     if (request.method !== "GET") return new Response("Méthode refusée.", { status: 405, headers: { allow: "GET", "cache-control": "no-store" } });
     return relayGet(ROUTER_BALANCE_URL, request, fetchImpl);
@@ -149,6 +154,8 @@ export async function relayRouter(request: Request, fetchImpl: typeof fetch = fe
     try { payload = await upstream.json(); } catch { payload = null; }
     const estimate = estimateHeader(payload);
     if (estimate) outHeaders.set("x-uttu-estimate-credits", estimate);
+    const generation = lumaGenerationId(payload);
+    if (generation) outHeaders.set("x-uttu-generation-id", generation);
     if (wantPull) {
       const media = await pullMedia(payload, fetchImpl, outHeaders);
       if (media) return media;
@@ -162,6 +169,61 @@ function estimateHeader(payload: unknown): string | null {
   const credits = estimateCredits(payload);
   if (credits === null) return null;
   return String(credits);
+}
+
+const IMAGE_TYPE = /^image\/(jpeg|png|webp)$/;
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = await crypto.subtle.digest("SHA-256", copy);
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * The browser cannot PUT to Comfy's signed storage URL (the CORS preflight has no
+ * Access-Control-Allow-* headers). This route uploads server-side and returns download_url.
+ */
+export async function relayStorageUpload(request: Request, fetchImpl: typeof fetch = fetch): Promise<Response> {
+  if (!sameOrigin(request)) return new Response("Origine refusée.", { status: 403, headers: { "cache-control": "no-store" } });
+  if (request.method !== "POST") return new Response("Méthode refusée.", { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });
+  const type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (!IMAGE_TYPE.test(type)) return new Response("Image refusée.", { status: 415, headers: { "cache-control": "no-store" } });
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (!bytes.byteLength || bytes.byteLength > ROUTER_INLINE_MAX) {
+    return new Response("Image trop lourde.", { status: 413, headers: { "cache-control": "no-store" } });
+  }
+  const asked = request.headers.get("x-uttu-file-name") ?? "image.jpg";
+  const fileName = asked.split(/[/\\]/).pop()?.replace(/[^a-z0-9._-]/gi, "") || "image.jpg";
+  const headers = forwardedAuth(request);
+  headers.set("content-type", "application/json");
+  let ticket: Response;
+  try {
+    ticket = await fetchImpl(STORAGE_URL, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ file_name: fileName, content_type: type, file_hash: await sha256Hex(bytes) }),
+      redirect: "manual",
+    });
+  } catch {
+    return new Response("Le routeur est injoignable.", { status: 502, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  }
+  if (!ticket.ok) return new Response(ticket.body, { status: ticket.status, headers: clientHeaders(ticket) });
+  const created = await ticket.json() as { upload_url?: unknown; download_url?: unknown };
+  if (typeof created.upload_url !== "string" || typeof created.download_url !== "string" || !created.download_url.startsWith("https://")) {
+    return new Response("Le stockage n’a pas répondu.", { status: 502, headers: { "cache-control": "no-store" } });
+  }
+  let put: Response;
+  try {
+    put = await fetchImpl(created.upload_url, { method: "PUT", headers: { "content-type": type }, body: bytes, redirect: "manual" });
+  } catch {
+    return new Response("Le stockage est injoignable.", { status: 502, headers: { "cache-control": "no-store" } });
+  }
+  if (!put.ok && put.status !== 204) return new Response("Le stockage a refusé l’image.", { status: 502, headers: { "cache-control": "no-store" } });
+  return new Response(JSON.stringify({ download_url: created.download_url }), {
+    status: 200,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
 }
 
 /** A GET that only forwards the visitor's Bearer token or API key. Nothing from the request is logged. */

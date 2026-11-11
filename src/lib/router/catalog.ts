@@ -13,6 +13,11 @@
 // different API and needs a plan. Prices are the published Router list where it
 // gives a number (211 credits = 1 USD). A usage-based model keeps an estimate.
 
+import {
+  AVATAR_MIN_CREDITS, BRIA_EDIT_CREDITS, FILL_CREDITS, STRUCTURE_CREDITS,
+  avatarBody, avatarQuote, eraseBody, extendBody, extendQuote, fillBody, relightBody, replaceBackgroundBody, structureBody,
+} from "./new-tools.ts";
+
 export type RouterDelivery = "queue" | "sync";
 
 export interface RouterFiles {
@@ -35,6 +40,19 @@ export interface RouterFiles {
   sourceHeight?: number;
   /** Seedream 5.5 RGBA output. Requires png, refused with jpeg. */
   transparent?: boolean;
+  /** Bria relight. Absent values fall back to sunrise / side. */
+  lightType?: string;
+  lightDirection?: string;
+  /** Bria gen-fill mask, raw base64 PNG, white = fill. */
+  mask?: string;
+  /** Replace-background reference, raw base64. Sent instead of the prompt. */
+  refImage?: string;
+  /** Stability structure hold. Default 0.85. */
+  controlStrength?: number;
+  /** Luma generation id for a forward extend. */
+  generationId?: string;
+  /** Kling avatar audio, raw base64. */
+  sound?: string;
 }
 
 export interface CreditRoute {
@@ -336,6 +354,41 @@ const ROUTES: readonly CreditRoute[] = [
     credits: 2.46, high: 4,
     build: ({ prompt }) => ({ text: prompt, duration_seconds: 5 }),
   },
+  {
+    tool: "ret-relight", geste: "outil-ret-relight", model: "bria/image-edit-relight", delivery: "queue",
+    credits: BRIA_EDIT_CREDITS, high: BRIA_EDIT_CREDITS,
+    build: relightBody,
+  },
+  {
+    tool: "ret-effacer-texte", geste: "outil-ret-effacer-texte", model: "bria/image-edit-erase-by-text", delivery: "queue",
+    credits: BRIA_EDIT_CREDITS, high: BRIA_EDIT_CREDITS,
+    build: eraseBody,
+  },
+  {
+    tool: "dec-fond", geste: "outil-dec-fond", model: "bria/image-edit-replace-background", delivery: "queue",
+    credits: BRIA_EDIT_CREDITS, high: BRIA_EDIT_CREDITS,
+    build: replaceBackgroundBody,
+  },
+  {
+    tool: "ret-remplir", geste: "outil-ret-remplir", model: "bria/image-edit-gen-fill", delivery: "queue",
+    credits: FILL_CREDITS, high: FILL_CREDITS,
+    build: fillBody,
+  },
+  {
+    tool: "dec-structure", geste: "outil-dec-structure", model: "stability/control-structure", delivery: "queue",
+    credits: STRUCTURE_CREDITS, high: STRUCTURE_CREDITS,
+    build: structureBody,
+  },
+  {
+    tool: "vid-continuer", geste: "outil-vid-continuer", model: "luma_2/ray-3.2", delivery: "queue",
+    credits: extendQuote(false).credits, high: extendQuote(false).credits,
+    build: extendBody,
+  },
+  {
+    tool: "vid-avatar", geste: "outil-vid-avatar", model: "kling/videos-avatar-image2video", delivery: "queue",
+    credits: AVATAR_MIN_CREDITS, high: AVATAR_MIN_CREDITS,
+    build: avatarBody,
+  },
 ];
 
 /** Quick image: synchronous GPT Image 2. Luma photon-flash-1 is not on this path. */
@@ -376,9 +429,11 @@ export function seedreamEditCredits(images = 1): { credits: number; high: number
   return { credits, high: round2(credits * 12.97 / 8.44) };
 }
 
-export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number } = {}): { credits: number; high: number } | null {
+export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
+  if (route.tool === "vid-continuer") return extendQuote(options.luma === true);
+  if (route.tool === "vid-avatar") return avatarQuote(options.seconds);
   const chars = (options.prompt ?? "").trim().length;
   if (route.tool === "ret-modifier") return seedreamEditCredits(options.images ?? 1);
   if (!chars && (route.model === "heygen/starfish" || route.model === "elevenlabs/eleven_sfx_v2")) {

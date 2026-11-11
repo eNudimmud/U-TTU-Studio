@@ -1995,6 +1995,34 @@
       "vid-pika": {
         "title": "Treues Video mit Ton",
         "line": "Deine Figur an deinem Ort, Gesicht und Kulisse bleiben, mit Ton."
+      },
+      "ret-relight": {
+        "title": "Neu beleuchten",
+        "line": "Ändert das Licht eines Bildes: Tageszeit und Richtung."
+      },
+      "ret-effacer-texte": {
+        "title": "Objekt entfernen",
+        "line": "Nenne es, es verschwindet. Keine Maske zu zeichnen."
+      },
+      "dec-fond": {
+        "title": "Hintergrund ersetzen",
+        "line": "Behält das Motiv, malt einen neuen Ort dahinter."
+      },
+      "ret-remplir": {
+        "title": "Bereich füllen",
+        "line": "Male eine Stelle und sag, was dort hin soll."
+      },
+      "dec-structure": {
+        "title": "Ort beibehalten",
+        "line": "Dieselben Straßen und Häuser, andere Jahreszeit, Stunde oder Stil."
+      },
+      "vid-continuer": {
+        "title": "Einstellung fortsetzen",
+        "line": "Fügt etwa 5 Sekunden nach dem Ende des Clips an."
+      },
+      "vid-avatar": {
+        "title": "Sprechendes Porträt",
+        "line": "Ein Porträt spricht deine Tonspur."
       }
     },
     "modelName": {
@@ -2043,7 +2071,14 @@
       "vid-veo": "Veo 3.1 lite",
       "vid-restyle": "BFL video edit",
       "vid-finaliser": "FlashVSR",
-      "son-dialogue": "ElevenLabs"
+      "son-dialogue": "ElevenLabs",
+      "ret-relight": "Bria",
+      "ret-effacer-texte": "Bria",
+      "dec-fond": "Bria",
+      "ret-remplir": "Bria",
+      "dec-structure": "Stability",
+      "vid-continuer": "Luma Ray 3.2",
+      "vid-avatar": "Kling"
     },
     "model": "Modell",
     "modelChange": "Modell wechseln",
@@ -2104,7 +2139,50 @@
       "bande": "Feste Ränder: Das Endformat hängt von deinem Bild ab.",
       "avance": "Oder feste Ränder (erweitert)"
     },
-    "costUnread": "Tatsächliche Kosten nicht gelesen: Das Comfy-Guthaben hat sich innerhalb einer Minute nicht bewegt. Die Abbuchung bleibt in deinem Comfy-Verlauf sichtbar."
+    "costUnread": "Tatsächliche Kosten nicht gelesen: Das Comfy-Guthaben hat sich innerhalb einer Minute nicht bewegt. Die Abbuchung bleibt in deinem Comfy-Verlauf sichtbar.",
+    "relight": {
+      "light": "Licht",
+      "direction": "Richtung",
+      "types": {
+        "midday": "Mittag",
+        "blue hour light": "Blaue Stunde",
+        "low-angle sunlight": "Tiefstehende Sonne",
+        "sunrise light": "Sonnenaufgang",
+        "spotlight on subject, keep background settings": "Scheinwerfer auf das Motiv",
+        "overcast light": "Bedeckt",
+        "soft overcast daylight lighting": "Weiches Tageslicht",
+        "cloud-filtered lighting": "Wolkengefiltert"
+      },
+      "directions": {
+        "front": "Vorne",
+        "side": "Seite",
+        "bottom": "Unten",
+        "top-down": "Von oben"
+      }
+    },
+    "erase": {
+      "object": "Objekt zum Entfernen",
+      "hint": "Nicht das Gemeinte?",
+      "useFill": "Bereich füllen"
+    },
+    "fill": {
+      "brush": "Pinselgröße",
+      "empty": "Male den Bereich, bevor du sendest."
+    },
+    "structure": {
+      "strength": "Wie fest der Ort bleibt",
+      "hint": "Ein Ort aus der Erkundung behält seine Straßen, wenn dieser Wert hoch bleibt."
+    },
+    "extend": {
+      "seed": "Dieser Clip stammt nicht von Luma: ein kurzer Startclip kommt zur Kalkulation dazu.",
+      "luma": "Dieser Luma-Clip wird direkt fortgesetzt."
+    },
+    "avatar": {
+      "hint": "Nimm ein erfundenes Porträt in Dreiviertelansicht. Keine echte Person.",
+      "short": "Die Tonspur braucht mindestens 2 Sekunden.",
+      "long": "Die Tonspur ist auf 30 Sekunden begrenzt."
+    },
+    "replaceRef": "Oder ein Kulissenbild, statt des Satzes"
   },
   "top": {
     "nav": "Studio-Navigation",

@@ -266,7 +266,7 @@ function ToolCard({ outil }: { outil: Outil }) {
 
 function ToolCost({ outil }: { outil: Outil }) {
   const { t } = useI18n();
-  const quote = outilQuote(outil, { seconds: 5, mesh: "objet" });
+  const quote = outilQuote(outil, { seconds: outil.id === "vid-avatar" ? undefined : 5, mesh: "objet" });
   return quote ? <span className="u-outil-cost u-cost-est">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span> : null;
 }
 

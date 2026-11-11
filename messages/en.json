@@ -1995,6 +1995,34 @@
       "vid-pika": {
         "title": "Faithful video, with sound",
         "line": "Your character in your place, face and set kept, with sound."
+      },
+      "ret-relight": {
+        "title": "Relight",
+        "line": "Changes the light on a picture: time of day and direction."
+      },
+      "ret-effacer-texte": {
+        "title": "Erase an object",
+        "line": "Name it, it disappears. No mask to draw."
+      },
+      "dec-fond": {
+        "title": "Replace background",
+        "line": "Keeps the subject, paints a new place behind it."
+      },
+      "ret-remplir": {
+        "title": "Fill an area",
+        "line": "Paint over a spot and say what goes there."
+      },
+      "dec-structure": {
+        "title": "Keep the layout",
+        "line": "Same streets and buildings, new season, hour or style."
+      },
+      "vid-continuer": {
+        "title": "Continue the shot",
+        "line": "Adds about 5 seconds after the end of the clip."
+      },
+      "vid-avatar": {
+        "title": "Talking portrait",
+        "line": "A portrait speaks your voice track."
       }
     },
     "modelName": {
@@ -2043,7 +2071,14 @@
       "vid-veo": "Veo 3.1 lite",
       "vid-restyle": "BFL video edit",
       "vid-finaliser": "FlashVSR",
-      "son-dialogue": "ElevenLabs"
+      "son-dialogue": "ElevenLabs",
+      "ret-relight": "Bria",
+      "ret-effacer-texte": "Bria",
+      "dec-fond": "Bria",
+      "ret-remplir": "Bria",
+      "dec-structure": "Stability",
+      "vid-continuer": "Luma Ray 3.2",
+      "vid-avatar": "Kling"
     },
     "model": "Model",
     "modelChange": "Change model",
@@ -2104,7 +2139,50 @@
       "bande": "Fixed bands: the final format depends on your picture.",
       "avance": "Or fixed bands (advanced)"
     },
-    "costUnread": "Real cost not read: the Comfy balance did not move within a minute. The charge stays visible in your Comfy history."
+    "costUnread": "Real cost not read: the Comfy balance did not move within a minute. The charge stays visible in your Comfy history.",
+    "relight": {
+      "light": "Light",
+      "direction": "Direction",
+      "types": {
+        "midday": "Midday",
+        "blue hour light": "Blue hour",
+        "low-angle sunlight": "Low sun",
+        "sunrise light": "Sunrise",
+        "spotlight on subject, keep background settings": "Spotlight on the subject",
+        "overcast light": "Overcast",
+        "soft overcast daylight lighting": "Soft overcast day",
+        "cloud-filtered lighting": "Cloud-filtered"
+      },
+      "directions": {
+        "front": "Front",
+        "side": "Side",
+        "bottom": "Bottom",
+        "top-down": "Top-down"
+      }
+    },
+    "erase": {
+      "object": "Object to erase",
+      "hint": "Not what you meant?",
+      "useFill": "Fill an area"
+    },
+    "fill": {
+      "brush": "Brush size",
+      "empty": "Paint the area to fill before sending."
+    },
+    "structure": {
+      "strength": "How tightly to keep the layout",
+      "hint": "A place from scouting keeps its streets when this stays high."
+    },
+    "extend": {
+      "seed": "This clip was not made by Luma, so a short seed clip is added to the quote.",
+      "luma": "This Luma clip continues directly."
+    },
+    "avatar": {
+      "hint": "Use a fictional front three-quarter portrait. Real people are not for this tool.",
+      "short": "The voice track needs at least 2 seconds.",
+      "long": "The voice track is capped at 30 seconds."
+    },
+    "replaceRef": "Or a set picture, instead of the sentence"
   },
   "top": {
     "nav": "Studio navigation",

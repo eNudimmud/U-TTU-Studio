@@ -130,6 +130,13 @@ Le hub « Outils » (barre du haut de /studio et de Mes créations) range chaque
 | outil-img-luma | `api_openai_gpt_image_2_t2i` | 1,19 / 1,19, estimé | partenaire ; second modèle de « Image rapide » (Luma Photon Flash) |
 | outil-dec-saison | `api_minimax_h3_max_r2v` | 12,07 / 12,07, estimé | partenaire ; carte « Changer la saison » (DÉCOR) |
 | outil-vid-restyle | `api_grok_video_extend` | 45,25 / 67,88, estimé | partenaire ; carte « Restyler un plan » (PRISE), 9,05 crédits/s |
+| outil-ret-relight | `api_hunyuan3d_image_to_model` | 12,07 / 12,07, estimé | partenaire ; carte « Rééclairer » (RETOUCHER, CAST). Le run crédits envoie Bria relight, pas le graphe Hunyuan |
+| outil-ret-effacer-texte | `api_minimax_h3_max_r2v` | 12,07 / 12,07, estimé | partenaire ; carte « Effacer un objet » (RETOUCHER). Le run crédits envoie Bria erase-by-text |
+| outil-ret-remplir | `api_minimax_h3_max_r2v` | 9,05 / 9,05, estimé | partenaire ; carte « Remplir une zone » (RETOUCHER). Le run crédits envoie Bria gen-fill, masque blanc |
+| outil-dec-fond | `api_minimax_h3_max_r2v` | 12,07 / 12,07, estimé | partenaire ; carte « Remplacer le fond » (DÉCOR, CAST). Le run crédits envoie Bria replace-background |
+| outil-dec-structure | `api_minimax_h3_max_r2v` | 10,55 / 10,55, estimé | partenaire ; carte « Garder le lieu » (DÉCOR, repérage). Le run crédits envoie Stability control-structure avec une URL https |
+| outil-vid-continuer | `api_grok_video_extend` | 44,31 / 44,31, estimé | partenaire ; carte « Prolonger le plan » (PRISE, MONTAGE). Le run crédits prolonge Luma Ray 3.2 en 540p |
+| outil-vid-avatar | `api_kling_v3_video` | 23,63 / 23,63, estimé | partenaire ; carte « Portrait parlant » (CAST, MONTAGE). Le run crédits envoie Kling avatar std |
 | outil-vid-kling | `api_kling_v3_video` | 177 / 266, estimé | partenaire |
 | outil-vid-seedance | `api_seedance2_5_r2v` | 352 / 528, estimé | partenaire |
 | outil-vid-wan | `video_wan2_2_14B_i2v` | 8 / 13, mesuré | ouvert, open weights |
