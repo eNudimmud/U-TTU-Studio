@@ -48,7 +48,7 @@ test("the creation bar uses the GPU only for a chosen Anime or Cinema universe",
   assert.equal(creationUsesGpu({ picked: "anime", animeLook: false }), true);
   assert.equal(creationUsesGpu({ picked: "cinema", animeLook: false }), true);
   assert.equal(creationUsesGpu({ picked: null, animeLook: true }), true);
-  assert.equal(creationUsesGpu({ picked: "cinema", animeLook: true, standardModel: true }), false);
+  assert.equal(creationUsesGpu({ picked: "cinema", animeLook: true }), true);
 });
 
 test("Nano Banana and Veo JSON become the media bytes", async () => {

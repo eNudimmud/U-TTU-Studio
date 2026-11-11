@@ -62,8 +62,6 @@ export interface FilJob {
   project?: string;
   favorite?: boolean;
   kept?: boolean;
-  /** Set when the visitor continued on the credits model after a 402. */
-  model?: "standard";
 }
 
 export interface FilLink { label: string; href: string; quote?: string }

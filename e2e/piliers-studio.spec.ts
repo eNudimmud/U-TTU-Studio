@@ -1,15 +1,17 @@
 import { expect, test } from "@playwright/test";
+import { allowSubscribedUniverse } from "./helpers/universe-subscription";
 
 // Accueil du studio = Outils + conversation. CINEMA/ANIME s’ajoutent.
 // Rien ici n’envoie un graphe : les routes payantes sont coupées.
 
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context, page }) => {
   await context.route("**/*", route => {
     const url = new URL(route.request().url());
     if (url.hostname !== "127.0.0.1" || /^\/(cloud|api\/comfy|api\/prompt|studio-agent)/.test(url.pathname))
       return route.abort("blockedbyclient");
     return route.continue();
   });
+  await allowSubscribedUniverse(page);
 });
 
 test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) => {

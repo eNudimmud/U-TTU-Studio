@@ -1,14 +1,12 @@
 // Anime and Cinema generations use the specialised GPU workflows even when the
-// credits catalogue is on. The prompt sentence is only the standard-model
-// fallback, after Comfy answers 402 subscription_required.
+// credits catalogue is on. Opening those universes is gated on a Comfy
+// subscription. There is no credits-model fallback for them.
 // This file stays off src/lib/look/graphs.ts: that module names a partner the
 // client bundle is not allowed to carry.
 
 import { cameraFromWords } from "../prise/camera-words.ts";
 import { qwenImageGraph } from "../render/qwen-image.ts";
 import type { ApiGraph } from "../render/take-graph.ts";
-import { creditRoute } from "../router/catalog.ts";
-import { applyLook } from "../router/look.ts";
 import { kreaStillGraph } from "./krea-graph.ts";
 import type { ProjectLook } from "./model.ts";
 import { COUT_CADRE, COUT_PLANCHE } from "./quote.ts";
@@ -34,13 +32,12 @@ function anime(look: ProjectLook | null): look is ProjectLook {
  * on purpose. The default screen shows Cinema without that choice, and then the
  * creation bar stays on Router.
  */
-export function creationUsesGpu(input: { picked: "anime" | "cinema" | null; animeLook: boolean; standardModel?: boolean }): boolean {
-  if (input.standardModel) return false;
+export function creationUsesGpu(input: { picked: "anime" | "cinema" | null; animeLook: boolean }): boolean {
   return input.animeLook || input.picked === "anime" || input.picked === "cinema";
 }
 
 /** Which quote the creation bar shows. Null stays on Router, the same route the render sends. */
-export function creationQuoteUniverse(input: { picked: "anime" | "cinema" | null; animeLook: boolean; standardModel?: boolean }): "anime" | "cinema" | null {
+export function creationQuoteUniverse(input: { picked: "anime" | "cinema" | null; animeLook: boolean }): "anime" | "cinema" | null {
   if (!creationUsesGpu(input)) return null;
   if (input.animeLook || input.picked === "anime") return "anime";
   return "cinema";
@@ -79,22 +76,6 @@ export function takeSpecialised(look: ProjectLook | null, prompt: string): "anis
   const said = cameraFromWords(prompt);
   if ((said && said.move !== "fixe" && said.move !== "epaule") || EXTRA_MOVE.test(prompt)) return "ltx";
   return "anisora";
-}
-
-export interface StandardPlan {
-  label: "standard";
-  tool: string;
-  model: string;
-  prompt: string;
-}
-
-/** Router path after a 402. The sentence is this fallback, and it is labelled standard. */
-export function standardPlan(stage: "image" | "video", look: ProjectLook | null, prompt: string): StandardPlan {
-  const tool = stage === "video" ? "vid-texte" : "img-klein";
-  const route = creditRoute(tool);
-  if (!route) throw new Error("Modèle standard introuvable.");
-  const styled = applyLook(route, prompt, look);
-  return { label: "standard", tool, model: styled.route.model, prompt: styled.prompt };
 }
 
 /** Quote for an anime still on the creation bar. Cinema keeps the existing GPU quote. */

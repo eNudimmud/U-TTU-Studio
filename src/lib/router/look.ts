@@ -1,6 +1,5 @@
-// Standard-model fallback. Anime and Cinema generations use the GPU workflows
-// (Krea, AniSora, Real-ESRGAN, the cinema graphs). This sentence is only what
-// Router adds when the visitor continues after a 402, labelled standard model.
+// Style sentence a credits tool keeps when a look is already on the project.
+// Cinema and Anime generations themselves stay on their GPU workflows.
 
 import type { ProjectLook } from "../look/model.ts";
 import { animeLookPromptSuffix } from "../look/prompt-suffix.ts";

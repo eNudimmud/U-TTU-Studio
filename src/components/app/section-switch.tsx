@@ -7,7 +7,8 @@
 import { useI18n } from "@/components/i18n/provider";
 import { assetPath } from "@/lib/site";
 import { STUDIO_SECTIONS } from "@/lib/studio-sections";
-import { chooseUniverse, universeChosen, useUniverse } from "./universe";
+import { UniverseCheckWait } from "./universe-closed";
+import { enterUniverse, universeChosen, useUniverse, useUniverseGate } from "./universe";
 
 const CARD_IMAGE = {
   cinema: "/studio/cinema-hero.webp",
@@ -18,8 +19,9 @@ const CARD_IMAGE = {
 export function SectionSwitch() {
   const { t } = useI18n();
   const { active, picked } = useUniverse();
-  return <nav className="u-sections" aria-label={t("doors.label")}>
-    {STUDIO_SECTIONS.map(section => <button key={section.id} type="button" className="u-section-door u-universe-card" data-section={section.id} aria-pressed={universeChosen(section.id, picked, active)} onClick={() => chooseUniverse(section.id)}>
+  const gate = useUniverseGate();
+  return <nav className="u-sections" aria-label={t("doors.label")} aria-busy={gate.slow || undefined}>
+    {STUDIO_SECTIONS.map(section => <button key={section.id} type="button" className="u-section-door u-universe-card" data-section={section.id} aria-pressed={universeChosen(section.id, picked, active)} onClick={() => void enterUniverse(section.id)}>
       <img src={assetPath(CARD_IMAGE[section.id])} alt="" width={112} height={63} loading="lazy" decoding="async" />
       <span className="u-section-copy">
         <strong>{t(`doors.${section.i18nKey}.name`)}</strong>
@@ -27,5 +29,6 @@ export function SectionSwitch() {
       </span>
     </button>)}
     <p className="u-section-note" data-universe-exception="">{t("universe.exception")}</p>
+    {gate.slow && !gate.held && <UniverseCheckWait />}
   </nav>;
 }

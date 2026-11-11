@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { allowSubscribedUniverse } from "./helpers/universe-subscription";
 
 const paused = (page: Page, id: string) => page.locator(`[data-framing-card=${id}] video`).evaluate(v => (v as HTMLVideoElement).paused);
 
@@ -55,6 +56,7 @@ test("the detail sheet and the in-studio library show the same loop", async ({ p
 
 for (const universe of ["cinema", "anime"] as const) {
   test(`in the studio library sheet (${universe}) a move card plays its loop too`, async ({ page }) => {
+    await allowSubscribedUniverse(page);
     await page.goto(`/studio?u=${universe}`);
     await page.locator("[data-topbar] [data-promptotheque]").click();
     const sheet = page.locator("[data-library-sheet]");

@@ -102,7 +102,7 @@ const EXACT: Record<string, string> = {
   "Le rendu n’a pas abouti. Rien n’a été rangé.": "runtimeSafe.renderNotFiled",
   "Ton abonnement de rendu est inactif, ou la file est pleine.": "runtimeSafe.subscriptionInactive",
   "Ton abonnement Comfy Cloud est inactif, même si des crédits s’affichent. Comfy refuse le rendu tant qu’il n’est pas réactivé.": "runtimeSafe.comfySubscriptionOff",
-  "Les sections ANIME et CINEMA utilisent des modèles spécialisés, qui demandent un abonnement Comfy Cloud. Tu peux continuer avec le modèle standard, payé en crédits.": "runtimeSafe.universeSubscription",
+  "Cinéma et Anime utilisent des modèles GPU dédiés, réservés à un abonnement Comfy. Tous les autres outils du studio fonctionnent avec des crédits seulement.": "runtimeSafe.universeSubscription",
   "Tes crédits Comfy ne couvrent pas ce rendu. Ce n'est pas un abonnement : recharge le compte, puis réessaie.": "runtimeSafe.http402Insufficient",
   "Ce fichier est trop lourd pour un envoi par crédits. Rien n’a été envoyé.": "runtimeSafe.routerFileLarge",
   "Il manque une image. Rien n’a été envoyé.": "runtimeSafe.routerNeedImage",
