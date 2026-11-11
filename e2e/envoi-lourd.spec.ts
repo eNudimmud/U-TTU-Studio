@@ -26,56 +26,64 @@ test("Outils · image : une photo de 9 Mo part en jpg sous la limite et l’outi
   const relay = await simulateRelay(page);
   const seen = await graphs(page);
   const panel = await openTool(page, "ret-detourer");
-  await panel.locator("[data-outil-input=image] input[type=file]").setInputFiles(heavyJpeg(info.outputPath("photo.jpg"), 1_000_000));
+  await panel.locator("[data-outil-input=image] input[type=file]").setInputFiles(heavyJpeg(info.outputPath("photo.jpg")));
   await panel.locator("[data-tool-go]").tap();
   await panel.locator("[data-tool-confirm]").tap();
   await expect(panel.locator("[data-tool-done]")).toBeVisible({ timeout: 60_000 });
   const sent = await relay.sent();
-  expect(sent).toHaveLength(0);
+  expect(sent).toHaveLength(1);
+  expect(sent[0].type).toBe("image/jpeg");
+  expect(sent[0].bytes).toBeLessThan(RELAY_LIMIT);
   expect(await relay.refused()).toBe(0);
-  expect(seen).toHaveLength(0);
+  expect(seen).toHaveLength(1);
 });
 
 test("Outils · vidéo (Copier un mouvement) : un clip de téléphone de 25 Mo part sous la limite", async ({ page }, info) => {
   await simulateComfy(page);
   const relay = await simulateRelay(page);
   const seen = await graphs(page);
-  const panel = await openTool(page, "vid-restyle");
-  await panel.locator('[data-outil-input="video"] input[type=file]').setInputFiles(heavyMp4(info.outputPath("clip.mp4"), 1_000_000));
-  await panel.locator("textarea").first().fill("Même mouvement, autre lumière.");
+  const panel = await openTool(page, "vid-mouvement");
+  await panel.locator('[data-outil-input="video"] input[type=file]').setInputFiles(heavyMp4(info.outputPath("clip.mp4")));
+  await panel.locator('[data-outil-sample="image"]').tap();
   await panel.locator("[data-tool-go]").tap();
   await panel.locator("[data-tool-confirm]").tap();
   await expect(panel.locator("[data-tool-done]")).toBeVisible({ timeout: 90_000 });
   const video = (await relay.sent()).find(item => item.type.startsWith("video/"));
+  expect(video?.type).toBe("video/mp4");
+  expect(video!.bytes).toBeLessThan(RELAY_LIMIT);
   expect(await relay.refused()).toBe(0);
-  expect(seen).toHaveLength(0);
-  void video;
+  expect(seen).toHaveLength(1);
 });
 
 test("Outils · audio : un mémo vocal wav de 40 Mo part compressé sous la limite", async ({ page }, info) => {
   await simulateComfy(page);
   const relay = await simulateRelay(page);
   const seen = await graphs(page);
-  const panel = await openTool(page, "son-voix");
+  const panel = await openTool(page, "son-voix-ouverte");
+  await panel.locator("[data-outil-input=audio] input[type=file]").setInputFiles(heavyWav(info.outputPath("voix.wav")));
   await panel.locator("textarea").first().fill("Bonjour, ceci est un essai de voix.");
+  await panel.locator("[data-tool-consent]").tap();
   await panel.locator("[data-tool-go]").tap();
   await panel.locator("[data-tool-confirm]").tap();
-  await expect(panel.locator("[data-tool-done]")).toBeVisible({ timeout: 90_000 });
+  await expect.poll(() => seen.length, { timeout: 90_000 }).toBe(1);
+  const audio = (await relay.sent()).find(item => item.type.startsWith("audio/"));
+  expect(audio?.type).toBe("audio/mp4");
+  expect(audio!.bytes).toBeLessThan(RELAY_LIMIT);
   expect(await relay.refused()).toBe(0);
-  expect(seen).toHaveLength(0);
 });
 
 test("Suite · Fluidifier : un clip de 25 Mo part sous la limite, à sa cadence d’origine", async ({ page }, info) => {
   await simulateComfy(page);
   const relay = await simulateRelay(page);
   const seen = await graphs(page);
-  const panel = await openTool(page, "vid-finaliser");
-  await panel.locator("[data-outil-input=video] input[type=file]").setInputFiles(heavyMp4(info.outputPath("clip.mp4"), 1_000_000));
+  const panel = await openTool(page, "vid-fluidifier");
+  await panel.locator("[data-outil-input=video] input[type=file]").setInputFiles(heavyMp4(info.outputPath("clip.mp4")));
   await panel.locator("[data-tool-go]").tap();
   await panel.locator("[data-tool-confirm]").tap();
-  await expect(panel.locator("[data-tool-done]")).toBeVisible({ timeout: 90_000 });
+  await expect.poll(() => seen.length, { timeout: 90_000 }).toBe(1);
+  const video = (await relay.sent()).find(item => item.type.startsWith("video/"));
+  expect(video!.bytes).toBeLessThan(RELAY_LIMIT);
   expect(await relay.refused()).toBe(0);
-  expect(seen).toHaveLength(0);
 });
 
 test("Finaliser : une vidéo de 25 Mo n’est jamais dégradée, elle est refusée avec une phrase claire, rien n’est lancé", async ({ page }, info) => {
@@ -86,7 +94,7 @@ test("Finaliser : une vidéo de 25 Mo n’est jamais dégradée, elle est refus�
   await panel.locator("[data-outil-input=video] input[type=file]").setInputFiles(heavyMp4(info.outputPath("clip.mp4")));
   await panel.locator("[data-tool-go]").tap();
   await panel.locator("[data-tool-confirm]").tap();
-  await expect(panel.locator("[data-tool-fail]")).toContainText(/trop lourd|garde la qualité/, { timeout: 30_000 });
+  await expect(panel.locator("[data-tool-fail]")).toContainText("Finaliser garde la qualité", { timeout: 30_000 });
   expect(await relay.sent()).toHaveLength(0);
   expect(await relay.refused()).toBe(0);
   expect(seen).toHaveLength(0);

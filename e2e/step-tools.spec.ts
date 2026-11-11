@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { NOMBRE_OUTILS, NOMBRE_OUTILS_TOUS } from "../src/lib/outils/nombre";
+import { NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS } from "../src/lib/outils/nombre";
 import { sectionTools } from "../src/lib/sections/tools";
 import type { Step } from "../src/lib/sections/registry";
 
@@ -14,7 +14,7 @@ const ROUTES: { stepParam: string; step: Step }[] = [
 test("chaque pas garde ses outils fermés, sans partenaire, avec un devis du registre", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const lead = page.locator("[data-outils-tools] p").first();
-  await expect(lead).toContainText(String(NOMBRE_OUTILS));
+  await expect(lead).toContainText(String(NOMBRE_OUTILS_OPEN_WEIGHTS));
   await expect(lead).not.toContainText(String(NOMBRE_OUTILS_TOUS));
   await expect(page.locator("[data-outil=vid-kling], [data-step-tool=vid-kling]")).toHaveCount(0);
 

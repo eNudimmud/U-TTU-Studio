@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { simulateComfy } from "./helpers/simulate-comfy";
 import { openToolsHub } from "./helpers/top-bar";
-import { NOMBRE_OUTILS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
+import { NOMBRE_OUTILS_OPEN_WEIGHTS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
 // « Outils » : the hub, one panel for every tool, results with « Et ensuite ? » open.
 // Comfy is simulated: nothing leaves, nothing is spent, nothing is cancelled.
 
@@ -19,7 +19,7 @@ test("hub : un clic depuis la barre du haut, une carte par intention, recherche,
   await page.goto("/studio/legacy#outils/tous");
   const hub = page.locator("[data-studio-entry]");
   await expect(hub.getByRole("heading", { name: "Qu’est-ce qu’on tourne ?" })).toBeVisible();
-  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS - OUTILS_HORS_CATALOGUE);
+  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   await expect(hub.locator("article[data-outil][data-etat=bientot]")).toHaveCount(0);
   await expect(hub.locator("[data-outil=ret-gommer]")).toHaveCount(0);
   await expect(hub.locator("[data-outil=vid-kling]")).toHaveCount(0);
@@ -33,8 +33,9 @@ test("hub : un clic depuis la barre du haut, une carte par intention, recherche,
   await openToolsHub(page);
   await expect(page).toHaveURL(/#outils\/tous$/);
   await page.locator("[data-film-nav-to=scene]").click();
-  // Credits mode has no GPU step strip. The tools live in the hub.
-  await expect(page.locator("[data-step-tools=set]")).toHaveCount(0);
+  const strip = page.locator("[data-step-tools=set]");
+  await expect(strip).toHaveCount(1);
+  await expect(strip.locator("> button")).toHaveAttribute("aria-expanded", "false");
 });
 
 test("panneau unique : entrée, exemple, bouton nommé d'après l'action, le résultat du jour en grand avec « Et ensuite ? » ouvert", async ({ page }) => {
@@ -66,8 +67,7 @@ test("panneau unique : entrée, exemple, bouton nommé d'après l'action, le ré
   await expect(result.locator("[data-suite-toggle]")).toHaveAttribute("aria-expanded", "true");
   await expect(result.locator("[data-suite-item]").first()).toBeVisible();
   await expect(result.locator("[data-tool-result-lib]")).toHaveAttribute("href", /\/mon-studio$/);
-  // Router cut-out, mocked. No Comfy graph is posted.
-  expect(seen.graphs).toHaveLength(0);
+  expect(Object.values(seen.graphs.at(-1) ?? {}).map(node => node.class_type)).toEqual(expect.arrayContaining(["RemoveBackground", "SaveImage"]));
   expect(seen.cancels()).toBe(0);
 });
 
@@ -82,7 +82,10 @@ test("outil ouvert depuis un texte : le template officiel entier part, le résul
   await panel.locator("[data-tool-go]").click();
   await panel.locator("[data-tool-confirm]").click();
   await expect(panel.locator("[data-tool-done]")).toBeVisible({ timeout: 60_000 });
-  expect(seen.graphs).toHaveLength(0);
+  const graph = seen.graphs.at(-1) ?? {};
+  expect(Object.values(graph).map(node => node.class_type).some(type => /^SaveImage/.test(type))).toBe(true);
+  expect(JSON.stringify(graph)).toContain("Une gare la nuit");
+  expect(JSON.stringify(graph)).toContain("9:16");
   expect(seen.cancels()).toBe(0);
   // Mes créations: one library, the Images tab keeps it; its sheet reuses « Et ensuite ? » under Convertir / Retoucher.
   await page.goto("/mon-studio?type=images");
@@ -121,8 +124,8 @@ test("page de création unique : une carte ouvre son outil, le film ouvre PRISE"
 test('passer d’un outil à l’autre : un seul panneau à la fois, plus de liste des anciens résultats', async ({ page }) => {
   await page.goto('/studio/legacy#outils/img-klein');
   await expect(page.locator('[data-tool-panel]')).toHaveCount(1);
-  await page.evaluate(() => { location.hash = 'outils/vid-texte'; });
-  await expect(page.locator('[data-tool-panel="vid-texte"]')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'outils/vid-parler'; });
+  await expect(page.locator('[data-tool-panel="vid-parler"]')).toBeVisible();
   await page.evaluate(() => { location.hash = 'outils/img-klein'; });
   await expect(page.locator('[data-tool-panel]')).toHaveCount(1);
   await expect(page.locator('[data-tool-panel="img-klein"] [data-tool-step=consigne] textarea')).toHaveCount(1);
@@ -133,48 +136,50 @@ test("brouillon : le texte et l’image d’un outil sont toujours là quand on 
   await page.goto("/studio/legacy#outils/img-klein");
   const panel = page.locator('[data-tool-panel="img-klein"]');
   await panel.locator("[data-tool-step=consigne] textarea").fill("un chat roux sur un toit");
-  await page.evaluate(() => { location.hash = "outils/vid-texte"; });
-  await expect(page.locator('[data-tool-panel="vid-texte"]')).toBeVisible();
+  await page.evaluate(() => { location.hash = "outils/vid-parler"; });
+  await expect(page.locator('[data-tool-panel="vid-parler"]')).toBeVisible();
   await page.evaluate(() => { location.hash = "outils/img-klein"; });
   await expect(panel.locator("[data-tool-step=consigne] textarea")).toHaveValue("un chat roux sur un toit");
   await page.reload();
   await expect(page.locator('[data-tool-panel="img-klein"] [data-tool-step=consigne] textarea')).toHaveValue("un chat roux sur un toit");
 });
 
-test("image rapide : devis GPT Image, Luma en second modèle", async ({ page }) => {
-  await page.goto("/studio/legacy#outils/img-klein");
-  const panel = page.locator("[data-tool-panel=img-klein]");
-  await expect(panel.locator("[data-model-current]")).toHaveText("GPT Image");
-  await expect(panel.locator("[data-tool-go]")).toContainText("1,5");
-  await panel.locator("[data-model-menu] > button").click();
-  await panel.locator("[data-model=img-luma]").click();
-  await expect(panel.locator("[data-model-current]")).toHaveText("Luma Photon Flash");
-  await expect(panel.locator("[data-tool-go]")).toContainText("1,19");
-  await expect(panel.locator("[data-quick-fallback]")).toContainText("1,5");
+test("raccord : deux cases visibles, image de départ et image d’arrivée", async ({ page }) => {
+  await page.goto("/studio/legacy#outils/vid-raccord");
+  const panel = page.locator("[data-tool-panel]").first();
+  await expect(panel.locator("[data-outil-input=image]")).toBeVisible();
+  await expect(panel.locator("[data-outil-input=image2]")).toBeVisible();
+  await expect(panel.locator("[data-outil-input=image] .u-label")).toHaveText("Image de départ");
+  await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Image d’arrivée");
 });
 
 test("compteur : l’annonce compte toutes les cartes affichées", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   // F14 · the home paints before the studio opens; count once it is open (its prefs are read).
   const hub = page.locator("[data-studio-entry]:not([data-early])");
-  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS - OUTILS_HORS_CATALOGUE);
+  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   const cards = await hub.locator(".u-outils-row > .u-outil-card").count();
-  expect(cards).toBe(NOMBRE_OUTILS);
+  expect(cards).toBe(NOMBRE_OUTILS_OPEN_WEIGHTS);
   await expect(hub.locator("[data-outils-tools] .eyebrow").first()).toContainText(`${cards} outils`);
 });
 
-test("détourer : une image, devis Router", async ({ page }) => {
-  await page.goto("/studio/legacy#outils/ret-detourer");
-  const panel = page.locator("[data-tool-panel=ret-detourer]");
+test("copier la lumière d’une image : deux cases nommées, ton portrait et l’image de lumière", async ({ page }) => {
+  await page.goto("/studio/legacy#outils/ret-lumiere-image");
+  const panel = page.locator("[data-tool-panel]").first();
   await expect(panel.locator("[data-outil-input=image]")).toBeVisible();
-  await expect(panel.locator("[data-tool-go]")).toContainText("3,8");
+  await expect(panel.locator("[data-outil-input=image2]")).toBeVisible();
+  await expect(panel.locator("[data-outil-input=image] .u-label")).toHaveText("Portrait");
+  await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Lumière à copier");
+  await expect(panel.locator("[data-tool-step=consigne]")).toHaveCount(0);
+  await expect(panel.locator("[data-tool-go]")).toContainText("≈ 3 crédits");
 });
 
-test("vidéo depuis un texte : Veo est le second modèle", async ({ page }) => {
-  await page.goto("/studio/legacy#outils/vid-texte");
-  const panel = page.locator("[data-tool-panel=vid-texte]");
-  await panel.locator("[data-model-menu] > button").click();
-  await expect(panel.locator("[data-model=vid-veo]")).toBeVisible();
-  await panel.locator("[data-model=vid-veo]").click();
-  await expect(panel.locator("[data-model-current]")).toHaveText("Plan Veo");
+test("FastH3, second modèle de « Vidéo fidèle aux références » : deux cases nommées, personnage et lieu", async ({ page }) => {
+  await page.goto("/studio/legacy#outils/vid-fasth3");
+  const panel = page.locator("[data-tool-panel]").first();
+  await expect(panel.locator("[data-tool-step=modele]")).toContainText("Lieu plus fidèle (multi-références)");
+  await expect(panel.locator("[data-outil-input=image] .u-label")).toHaveText("Personnage");
+  await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Lieu");
+  await expect(panel.locator("[data-tool-step=consigne] textarea")).toBeVisible();
+  await expect(panel.locator("[data-tool-go]")).toContainText("≈ 8 crédits");
 });

@@ -30,7 +30,7 @@ test("asset : menu 44 px, un coût, Détourer ouvre la page outil avec l’image
   const suite = detail.locator(".u-suite");
   await expect(suite).not.toContainText(/réserve|bientôt|graphe|nœud|open weights|poids ouverts/i);
   const items = detail.locator("[data-suite-item]");
-  await expect(items).toHaveCount(5);
+  await expect(items).toHaveCount(7);
   for (const item of await items.all()) {
     expect((await item.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     // One cost per item, always said as an estimate.
@@ -79,11 +79,12 @@ test("prise importée : trois actions, chacune vers sa page, un coût", async ({
   await card.locator(".u-pick").click();
   const detail = page.locator(".u-asset-detail");
   await expect(detail.locator("[data-suite-toggle]")).toHaveAttribute("aria-expanded", "true");
-  await expect(detail.locator("[data-suite-item]")).toHaveCount(1);
+  await expect(detail.locator("[data-suite-item]")).toHaveCount(3);
   const finish = detail.locator("[data-suite-item=suite-finaliser-video]");
   await expect(finish).toHaveAttribute("href", /#outils\/vid-finaliser/);
-  // Router FlashVSR: 2.532 credits/s, shown rounded on the menu and with decimals on the button.
+  // Router FlashVSR, 2.532 credits/s, rounded on the menu.
   await expect(finish).toContainText("≈ 13 crédits");
+  await expect(detail.locator("[data-suite-item=suite-fluidifier]")).toHaveAttribute("href", /#outils\/vid-fluidifier/);
   await expect(detail.locator(".u-suite")).not.toContainText(/réserve/i);
   await finish.click();
   await expect(page).toHaveURL(/\/studio#outils\/vid-finaliser$/);

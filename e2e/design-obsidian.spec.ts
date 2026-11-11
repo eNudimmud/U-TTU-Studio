@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NOMBRE_OUTILS } from "../src/lib/outils/nombre";
+import { NOMBRE_OUTILS_OPEN_WEIGHTS } from "../src/lib/outils/nombre";
 
 // DA Obsidian : the layout holds on every device (no sideways scroll), the rail and the bottom
 // bar switch at the right widths and the entry keeps one gold action.
@@ -95,9 +95,9 @@ test.describe("toutes les tailles d'écran", () => {
 test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const entry = page.locator("[data-studio-entry]");
-  await expect(entry.locator("[data-outils-count]")).toHaveText(`${NOMBRE_OUTILS} outils`);
+  await expect(entry.locator("[data-outils-count]")).toHaveText(`${NOMBRE_OUTILS_OPEN_WEIGHTS} outils`);
   const cards = entry.locator(".u-outil-card");
-  await expect(cards).toHaveCount(NOMBRE_OUTILS);
+  await expect(cards).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS);
   await expect(entry.locator(".u-outil-card .u-outil-glyph")).toHaveCount(0);
   await expect(entry.locator("[data-outil-maquette]")).toHaveCount(0);
   await expect(entry.getByText("Maquette 3D et cadrage")).toHaveCount(0);
