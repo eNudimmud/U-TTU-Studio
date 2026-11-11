@@ -1,3 +1,8 @@
+# Propositions de promptothèque — archive de conception
+
+Exemple TypeScript de la phase 1 (7–8 novembre 2026), conservé à titre documentaire. Le catalogue actif est dans `src/lib/sections/styles.ts` ; son contrat a évolué depuis cette proposition.
+
+```ts
 // Directions proposées pour enrichir la Promptothèque. Maquette et donnée seulement :
 // ce fichier n'est pas importé par le produit. Il suit StyleRecipe
 // (src/lib/sections/styles.ts) : le nom est un repère de découverte.
@@ -393,3 +398,5 @@ export const NOUVELLES_RECIPES: StyleRecipe[] = [
     "soft shading, lens blur, realistic depth of field, thick comic inking, gradients",
   ),
 ];
+
+```

@@ -23,7 +23,7 @@ Verdict JD : « on retient la structure globale, mais il faut faire mieux en vis
 6. Comparer et Retouche : 2 prises côte à côte avec poignée centrale, « Garder » sur l'une ; zone peinte au pinceau avec bulle « Zone à retoucher : … » ; panneau Retouche : pinceau/gomme, adoucir le masque, champ « Consigne », « Appliquer la retouche ≈ X crédits estimés ».
 7. Montage : lecteur ; pistes Vidéo, Voix, Musique avec tête de lecture ; panneau Propriétés du clip (durée, vitesse, fondu, ajouter voix/musique), « Exporter le brouillon ». Rail : Montage actif.
 8. Finaliser : avant/après sur la prise gardée (amélioration de netteté et de résolution, JAMAIS une régénération), choix de la résolution, « Finaliser ≈ X crédits estimés ».
-9. Promptothèque (outil séparé, glossaire) : catégories et univers à gauche, recherche, grille de fiches illustrées ; fiche ouverte : nom (repère), définition courte, termes clés, prompt anglais complet d'un de NOS styles (styles.ts / promptotheque-nouvelles.ts), boutons « Copier » et « Copier le style seul ».
+9. Promptothèque (outil séparé, glossaire) : catégories et univers à gauche, recherche, grille de fiches illustrées ; fiche ouverte : nom (repère), définition courte, termes clés, prompt anglais complet d'un de NOS styles (styles.ts / promptotheque-nouvelles.md), boutons « Copier » et « Copier le style seul ».
 10. Mon studio : projets classés, ressources (personnages, lieux, prises), lien au coffre Obsidian.
 11. Montage ANIME : écran 7 en habillage gekiga encré.
 12. Mobile (390×844) : accueil, plan et Promptothèque, rail en barre d'onglets en bas, inspecteur en tiroir.

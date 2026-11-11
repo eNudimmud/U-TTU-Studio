@@ -45,7 +45,7 @@ Un bouton s’éteint, avec la raison écrite à côté, quand le geste ne peut 
 
 ## Promptothèque
 
-Page de glossaire. On filtre par univers (Cinéma, Anime, les deux) et par famille. 88 fiches : les 58 de `src/lib/sections/styles.ts`, plus 30 propositions dans [promptotheque-nouvelles.ts](promptotheque-nouvelles.ts). Les nouvelles sont marquées « Nouvelle ». Cinq d’entre elles renforcent le gekiga à la plume et passent devant dans Anime : Vagabond, Berserk, Blame!, Junji Ito, Sin City.
+Page de glossaire. On filtre par univers (Cinéma, Anime, les deux) et par famille. 88 fiches : les 58 de `src/lib/sections/styles.ts`, plus 30 propositions dans [promptotheque-nouvelles.md](promptotheque-nouvelles.md). Les nouvelles sont marquées « Nouvelle ». Cinq d’entre elles renforcent le gekiga à la plume et passent devant dans Anime : Vagabond, Berserk, Blame!, Junji Ito, Sin City.
 
 Chaque fiche montre le titre, les repères, et un prompt complet en anglais, construit comme `buildStylePrompt` : le plan, le traitement, la palette, le décor, le mouvement, et ce qu’il faut éviter. Le sujet par défaut est celui du produit. Le nom de l’artiste ou de l’œuvre reste un repère : il n’entre pas dans le texte copié. « Copier » prend le bloc entier. « Copier le style seul » prend la palette et le traitement, à ajouter à un prompt qui existe déjà. Les deux boutons font au moins 44 px.
 
