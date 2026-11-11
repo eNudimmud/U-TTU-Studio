@@ -27,6 +27,12 @@ export interface RouterFiles {
   /** Chosen frame, "16:9" | "9:16" | "1:1" | "4:3". Absent: the horizontal/vertical pair. */
   ratio?: string;
   seconds?: number;
+  /** https URL, when the bytes already live in storage. Skips the inline body. */
+  imageUrl?: string;
+  /** Image mime, used when a data URI is built from raw base64. */
+  mime?: string;
+  /** Source video height, so Finish video asks for a step above it. */
+  sourceHeight?: number;
   /** Seedream 5.5 RGBA output. Requires png, refused with jpeg. */
   transparent?: boolean;
 }
@@ -57,18 +63,66 @@ function frameOf(input: RouterFiles): string {
   return input.ratio && FRAME.has(input.ratio) ? input.ratio : ratio(input.aspect);
 }
 
+/** GPT Image sizes the model accepts. Horizontal is 16:9, not a square. */
+export function gptImageSize(input: RouterFiles): string {
+  const frame = frameOf(input);
+  if (frame === "9:16" || frame === "3:4") return "1024x1536";
+  if (frame === "1:1") return "1024x1024";
+  return "1536x1024";
+}
+
+/** Seedream 5.5 pixel size inside the 1.5K–2K band. `1.5K` alone comes out ~21:9. */
+export function seedreamSize(input: RouterFiles): string {
+  const frame = frameOf(input);
+  if (frame === "9:16") return "1152x2048";
+  if (frame === "3:4") return "1536x2048";
+  if (frame === "1:1") return "1536x1536";
+  if (frame === "4:3") return "2048x1536";
+  if (frame === "21:9") return "2048x864";
+  return "2048x1152";
+}
+
+/** Data URI or https URL for a first frame. Raw base64 is not a URL. */
+export function imageData(input: RouterFiles): string | undefined {
+  if (input.imageUrl && (input.imageUrl.startsWith("https://") || input.imageUrl.startsWith("data:"))) return input.imageUrl;
+  if (!input.image) return undefined;
+  const mime = input.mime?.startsWith("image/") ? input.mime : "image/png";
+  return `data:${mime};base64,${input.image}`;
+}
+
+/** Next FlashVSR tier above the source. Unknown or 720p and below asks for 1080p. */
+export function finishVideoTarget(sourceHeight?: number): "1080p" | "2k" | "4k" {
+  if (sourceHeight && sourceHeight > 1080) return "4k";
+  if (sourceHeight && sourceHeight > 720) return "2k";
+  return "1080p";
+}
+
+const ACCEPTS_IMAGE = new Set(["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max"]);
+
+/** Standard-model id. Keeps reference pictures when that model accepts them. */
+export function standardFallbackTool(toolId: string, sortie: string, images: number): string {
+  const own = creditRoute(toolId);
+  if (own && (images === 0 || ACCEPTS_IMAGE.has(toolId))) return toolId;
+  if (images > 0 && sortie === "image") return "ret-modifier";
+  if (images > 0 && sortie === "video") return "vid-wan";
+  return sortie === "video" ? "vid-texte" : "img-klein";
+}
+
+/** Veo 3.1 lite accepts 4, 6 or 8 seconds. The measured quote is the 4 s call. */
+export const VEO_SECONDS = 4;
+
 const ROUTES: readonly CreditRoute[] = [
   {
     tool: "img-klein", geste: "outil-img-klein", model: "openai/gpt-image-2", delivery: "sync",
     credits: 1.5, high: 1.5,
     // Live balance drop on quality low, 1024²: about 0.72 cents, ≈ 1.5 credits. Not the pricing-page 0.57.
-    build: ({ prompt }) => ({ prompt, quality: "low", size: "1024x1024" }),
+    build: (input) => ({ prompt: input.prompt, quality: "low", size: gptImageSize(input) }),
   },
   {
     tool: "img-luma", geste: "outil-img-luma", model: "luma/photon-flash-1", delivery: "queue",
     credits: 1.19, high: 1.19,
     // Submit estimate block, 11 Nov 2026: amount 0.00563 USD, credits 1.19. The page's 0.57 was not credits.
-    build: ({ prompt, aspect }) => ({ prompt, aspect_ratio: ratio(aspect) }),
+    build: (input) => ({ prompt: input.prompt, aspect_ratio: frameOf(input) }),
   },
   {
     tool: "img-qwen", geste: "outil-img-qwen", model: "qwen/qwen-image-3.0", delivery: "queue",
@@ -78,29 +132,31 @@ const ROUTES: readonly CreditRoute[] = [
   {
     tool: "img-flux3", geste: "outil-img-flux3", model: "bfl/flux-3-image", delivery: "queue",
     credits: 14.48, high: 21.12,
-    build: ({ prompt, aspect }) => ({ prompt, aspect_ratio: ratio(aspect), resolution: "1k", grounding: false }),
+    build: (input) => ({ prompt: input.prompt, aspect_ratio: frameOf(input), resolution: "1k", grounding: false }),
   },
   {
     tool: "img-ideogram", geste: "outil-img-ideogram", model: "ideogram/ideogram-4-5", delivery: "queue",
     credits: 9.05, high: 18.1,
-    build: ({ prompt, aspect }) => ({ prompt, quality: "low", size: aspect === "vertical" ? "1024x1536" : "1536x1024" }),
+    // `size` of 1536x1024 is invalid_input. Omitting it works. magic_prompt off keeps the visitor's sentence.
+    build: ({ prompt }) => ({ prompt, quality: "low", magic_prompt: "off" }),
   },
   {
     tool: "img-gpt", geste: "outil-img-gpt", model: "openai/gpt-image-2", delivery: "queue",
     credits: 1.26, high: 2.11,
-    build: ({ prompt, aspect }) => ({ prompt, quality: "low", size: aspect === "vertical" ? "1024x1536" : "1536x1024" }),
+    build: (input) => ({ prompt: input.prompt, quality: "low", size: gptImageSize(input) }),
   },
   {
     tool: "img-seedream", geste: "outil-img-seedream", model: "byteplus/seedream-5-5-261028", delivery: "queue",
     credits: 6.03, high: 10.56,
     // Published list: about 6.03 credits at 1.5K, 10.56 at 2K. A submit estimate.credits replaces this.
-    build: ({ prompt, transparent }) => ({
-      prompt,
-      size: "1.5K",
+    // Pixel size carries the frame. The bare "1.5K" preset comes out about 21:9.
+    build: (input) => ({
+      prompt: input.prompt,
+      size: seedreamSize(input),
       response_format: "b64_json",
       output_format: "png",
       watermark: false,
-      background: transparent ? "transparent" : "opaque",
+      background: input.transparent ? "transparent" : "opaque",
     }),
   },
   {
@@ -115,9 +171,9 @@ const ROUTES: readonly CreditRoute[] = [
     tool: "ret-modifier", geste: "suite-modifier", model: "byteplus/seedream-5-5-261028", delivery: "queue",
     credits: 8.44, high: 12.97,
     // 1.5K (6.03) plus one input image (2.41). Seedream 5.5 edits while keeping the rest of the frame.
-    build: ({ prompt, image }) => ({
-      prompt,
-      image: `data:image/png;base64,${image ?? ""}`,
+    build: (input) => ({
+      prompt: input.prompt,
+      image: imageData(input) ?? "",
       size: "1.5K",
       response_format: "b64_json",
       output_format: "png",
@@ -143,12 +199,21 @@ const ROUTES: readonly CreditRoute[] = [
   {
     tool: "vid-texte", geste: "outil-vid-texte", model: "pruna/p-video-2", delivery: "queue",
     credits: 22.65, high: 37.7,
-    build: ({ prompt, aspect }) => ({ input: { prompt, aspect_ratio: ratio(aspect), draft: true, duration: 5, resolution: "720p" } }),
+    build: (input) => ({ input: { prompt: input.prompt, aspect_ratio: frameOf(input), draft: true, duration: 5, resolution: "720p" } }),
   },
   {
     tool: "vid-veo", geste: "outil-vid-veo", model: "veo/veo-3.1-lite-generate-001", delivery: "queue",
     credits: 25.32, high: 42.2,
-    build: ({ prompt }) => ({ instances: [{ prompt }], parameters: { durationSeconds: 4, generateAudio: false, sampleCount: 1 } }),
+    // Veo 3.1 lite accepts 4, 6 or 8 seconds. 4 s is the length this quote was billed at.
+    build: (input) => ({
+      instances: [{ prompt: input.prompt }],
+      parameters: {
+        durationSeconds: VEO_SECONDS,
+        aspectRatio: frameOf(input) === "9:16" ? "9:16" : "16:9",
+        generateAudio: false,
+        sampleCount: 1,
+      },
+    }),
   },
   {
     tool: "dec-saison", geste: "outil-dec-saison", model: "bria/image-edit-reseason", delivery: "queue",
@@ -158,50 +223,69 @@ const ROUTES: readonly CreditRoute[] = [
   {
     tool: "vid-restyle", geste: "outil-vid-restyle", model: "bfl/video-edit-v1", delivery: "queue",
     credits: 45.25, high: 67.88,
-    build: ({ prompt, video }) => ({ prompt, video }),
+    build: ({ prompt, video, videoUrl }) => ({ prompt, video: videoUrl?.startsWith("https://") ? videoUrl : video }),
   },
   {
     tool: "vid-kling", geste: "outil-vid-kling", model: "kling/kling-v3", delivery: "queue",
     credits: 101.3, high: 133.15,
-    build: ({ prompt, image, aspect }) => ({
-      prompt, aspect_ratio: ratio(aspect), duration: "5", mode: "std", sound: "off",
-      ...(image ? { image } : {}),
+    build: (input) => ({
+      prompt: input.prompt, aspect_ratio: frameOf(input), duration: "5", mode: "std", sound: "off",
+      ...(input.image ? { image: input.image } : {}),
     }),
   },
   {
     tool: "vid-seedance", geste: "outil-vid-seedance", model: "byteplus/dreamina-seedance-2-5-260628", delivery: "queue",
     credits: 349, high: 524,
-    build: ({ prompt, image, aspect }) => ({
-      content: [
-        { type: "text", text: prompt },
-        ...(image ? [{ type: "image_url", role: "first_frame", image_url: { url: `data:image/png;base64,${image}` } }] : []),
-      ],
-      duration: 5, resolution: "720p", ratio: ratio(aspect), generate_audio: false,
-    }),
+    // A first frame refuses a concrete ratio. Omit it; the clip follows the picture.
+    build: (input) => {
+      const frame = imageData(input);
+      return {
+        content: [
+          { type: "text", text: input.prompt },
+          ...(frame ? [{ type: "image_url", role: "first_frame", image_url: { url: frame } }] : []),
+        ],
+        duration: 5, resolution: "720p", generate_audio: false,
+        ...(frame ? {} : { ratio: frameOf(input) }),
+      };
+    },
   },
   {
     tool: "vid-wan", geste: "outil-vid-wan", model: "wan/wan2.7-i2v", delivery: "queue",
     credits: 105.5, high: 158.25,
-    build: ({ prompt, image, aspect }) => ({
-      input: { prompt, ...(image ? { img_url: image } : {}) },
-      parameters: { duration: 5, resolution: "720P", ratio: ratio(aspect), watermark: false },
-    }),
+    // wan2.7 takes the first frame in media, as a data URI or https URL, not img_url.
+    build: (input) => {
+      const frame = imageData(input);
+      return {
+        input: { prompt: input.prompt, ...(frame ? { media: [{ type: "first_frame", url: frame }] } : {}) },
+        parameters: { duration: 5, resolution: "720P", ratio: frameOf(input), watermark: false },
+      };
+    },
   },
   {
     tool: "vid-h3max", geste: "outil-vid-h3max", model: "minimax/minimax-h3", delivery: "queue",
     credits: 135.8, high: 196.12,
-    build: ({ prompt, image, aspect }) => ({
-      content: [
-        { type: "text", text: prompt },
-        ...(image ? [{ type: "image_url", role: "first_frame", image_url: { url: `data:image/png;base64,${image}` } }] : []),
-      ],
-      duration: 5, resolution: "768P", ratio: ratio(aspect),
-    }),
+    // ratio is required for text-to-video. A first frame ignores it (treated as adaptive).
+    build: (input) => {
+      const frame = imageData(input);
+      return {
+        content: [
+          { type: "text", text: input.prompt },
+          ...(frame ? [{ type: "image_url", role: "first_frame", image_url: { url: frame } }] : []),
+        ],
+        duration: 5, resolution: "768P", ratio: frameOf(input),
+      };
+    },
   },
   {
     tool: "vid-finaliser", geste: "suite-finaliser-video", model: "wavespeed/flashvsr", delivery: "queue",
-    credits: 12.66, high: 19,
-    build: ({ video, seconds }) => ({ video: `data:video/mp4;base64,${video ?? ""}`, duration: Math.max(1, Math.round(seconds ?? 5)), target_resolution: "720p" }),
+    credits: 25.32, high: 37.98,
+    // 720p on a 720p source does not upscale. 1080p is the step above a studio clip.
+    // The 720p second was measured at 2.532; each higher tier is quoted at another 2× until a bill replaces it.
+    build: (input) => ({
+      video: input.videoUrl?.startsWith("https://") ? input.videoUrl : `data:video/mp4;base64,${input.video ?? ""}`,
+      duration: Math.max(1, Math.round(input.seconds ?? 5)),
+      target_resolution: finishVideoTarget(input.sourceHeight),
+    }),
   },
   {
     tool: "vid-recadrer", geste: "prise-elargir", model: "luma_2/ray-3.2", delivery: "queue",
@@ -282,7 +366,7 @@ export function creditsGeste(gesteId: string): boolean {
 }
 
 /** Quote for the text and length the visitor has typed. Falls back to the route's typical figure. */
-export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number } = {}): { credits: number; high: number } | null {
+export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
   const chars = (options.prompt ?? "").trim().length;
@@ -290,7 +374,8 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
     return { credits: route.credits, high: route.high };
   }
   if (route.model === "heygen/starfish") {
-    const credits = Math.max(0.01, round2(2.26 * chars / 1000));
+    // A short line still bills the minimum (133 characters billed 1.66, not 0.3).
+    const credits = Math.max(1.66, round2(2.26 * chars / 1000));
     return { credits, high: round2(credits * 1.5) };
   }
   if (route.model === "elevenlabs/eleven_v4") {
@@ -303,9 +388,14 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
     return { credits, high: round2(credits * 1.5) };
   }
   if (route.model === "wavespeed/flashvsr" || route.model === "bfl/video-edit-v1") {
-    const perSecond = route.model === "wavespeed/flashvsr" ? 2.532 : 9.05;
     const seconds = options.seconds && options.seconds > 0 ? options.seconds : 5;
-    const credits = round2(perSecond * seconds);
+    if (route.model === "bfl/video-edit-v1") {
+      const credits = round2(9.05 * seconds);
+      return { credits, high: round2(credits * 1.5) };
+    }
+    const step = finishVideoTarget(options.sourceHeight);
+    const factor = step === "4k" ? 8 : step === "2k" ? 4 : 2;
+    const credits = round2(2.532 * factor * seconds);
     return { credits, high: round2(credits * 1.5) };
   }
   if (route.model === "synclabs/sync-3" || route.model === "luma_2/ray-3.2") {

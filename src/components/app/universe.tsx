@@ -50,7 +50,7 @@ export function useUniverse() {
   const askedNow = useSyncExternalStore(subscribe, () => asked, () => null);
   const { studio, animeLook } = useStudio();
   const active: Universe = askedNow ?? (animeLook?.kind === "anime25d" ? "anime" : "cinema");
-  return { active, project: studio.project ?? null };
+  return { active, picked: askedNow, project: studio.project ?? null };
 }
 
 /** Applies `?u=` to the open project. An address without a project only shows the choice. */

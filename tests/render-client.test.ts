@@ -136,7 +136,7 @@ describe("client du compte de rendu", () => {
       error instanceof RenderError && error.code === "credits" && error.message.includes("Ce n'est pas un abonnement"));
     statuses["/api/prompt"] = new Response("{}", { status: 402, headers: { "x-comfy-error-type": "payment_required" } });
     await assert.rejects(() => client.submit({}, "c"), (error: unknown) =>
-      error instanceof RenderError && error.code === "failed" && error.message.includes("payment_required"));
+      error instanceof RenderError && error.code === "subscription" && error.message === SUBSCRIPTION_REQUIRED_MESSAGE);
     statuses["/api/prompt"] = json({ error_type: "secret=token-sensitive" }, 402);
     await assert.rejects(() => client.submit({}, "c"), (error: unknown) =>
       error instanceof RenderError && !error.message.includes("token-sensitive"));

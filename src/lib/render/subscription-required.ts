@@ -3,7 +3,10 @@
 // no prompt, no key.
 
 /** Codes that mean the Cloud subscription is off. The dotted form is the one the API sends. */
-const SUBSCRIPTION_REQUIRED_TYPES = new Set(["subscription_required", "api.subscription_required"]);
+const SUBSCRIPTION_REQUIRED_TYPES = new Set([
+  "subscription_required", "api.subscription_required",
+  "payment_required", "api.payment_required",
+]);
 
 export function isSubscriptionRequiredType(raw: string): boolean {
   return SUBSCRIPTION_REQUIRED_TYPES.has(raw.trim().toLowerCase());

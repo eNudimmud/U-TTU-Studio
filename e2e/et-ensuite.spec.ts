@@ -82,15 +82,15 @@ test("prise importée : trois actions, chacune vers sa page, un coût", async ({
   await expect(detail.locator("[data-suite-item]")).toHaveCount(3);
   const finish = detail.locator("[data-suite-item=suite-finaliser-video]");
   await expect(finish).toHaveAttribute("href", /#outils\/vid-finaliser/);
-  // Router FlashVSR, 2.532 credits/s, rounded on the menu.
-  await expect(finish).toContainText("≈ 13 crédits");
+  // Router FlashVSR at 1080p, about 5.064 credits/s, rounded on the menu.
+  await expect(finish).toContainText("≈ 25 crédits");
   await expect(detail.locator("[data-suite-item=suite-fluidifier]")).toHaveAttribute("href", /#outils\/vid-fluidifier/);
   await expect(detail.locator(".u-suite")).not.toContainText(/réserve/i);
   await finish.click();
   await expect(page).toHaveURL(/\/studio#outils\/vid-finaliser$/);
   const panel = page.locator("[data-tool-panel=vid-finaliser]");
   await expect(panel.locator("[data-outil-input=video] video")).toBeVisible({ timeout: 30_000 });
-  await expect(panel.locator("[data-tool-go]")).toContainText("12,66");
+  await expect(panel.locator("[data-tool-go]")).toContainText("25,32");
   await expect(panel).not.toContainText(/réserve/i);
   expect(seen.graphs).toHaveLength(0);
 });

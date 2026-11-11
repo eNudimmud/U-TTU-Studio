@@ -4,13 +4,16 @@
 import { RenderError } from "../render/client.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "../render/subscription-required.ts";
 import { creditRoute, quickImageFallback, type CreditRoute, type RouterFiles } from "./catalog.ts";
+import { estimateCredits } from "./estimate.ts";
+import { CONTENT_POLICY_MESSAGE, FILE_TOO_LARGE, NOT_ENABLED_MESSAGE, readErrorType, routerHttpFailure } from "./errors.ts";
 import { encodeFile } from "./media.ts";
 
-const IMAGE_MAX = 8_000_000;
-const VIDEO_MAX = 12_000_000;
-const WAIT_CAP_MS = 10 * 60 * 1000;
+export { estimateCredits } from "./estimate.ts";
+export { CONTENT_POLICY_MESSAGE, FILE_TOO_LARGE, NOT_ENABLED_MESSAGE } from "./errors.ts";
 
-export const FILE_TOO_LARGE = "Ce fichier est trop lourd pour un envoi par crédits. Rien n’a été envoyé.";
+/** Raw bytes that still fit a Vercel request after base64 (about 4/3) and a little JSON. */
+export const ROUTER_INLINE_MAX = 3_200_000;
+const WAIT_CAP_MS = 10 * 60 * 1000;
 /** HTTP 502 provider_error: the model failed, the tool is not removed, and the owner’s check billed nothing. */
 export const PROVIDER_ERROR_MESSAGE = "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.";
 /** HTTP 400 invalid_input: the body missed what the model requires. Nothing was sent. */
@@ -25,6 +28,8 @@ function sleep(ms: number): Promise<void> {
 }
 
 function throwRouter(status: number, errorType: string): never {
+  const named = routerHttpFailure(status, errorType);
+  if (named) throw new RenderError(named.code, named.message);
   if (status === 402 && isSubscriptionRequiredType(errorType)) throw new RenderError("subscription", SUBSCRIPTION_REQUIRED_MESSAGE);
   if (status === 402 && (errorType === "insufficient_credits" || errorType === "insufficient_balance")) {
     throw new RenderError("credits", INSUFFICIENT_CREDITS_MESSAGE);
@@ -37,46 +42,48 @@ function throwRouter(status: number, errorType: string): never {
 }
 
 async function errorTypeOf(response: Response): Promise<string> {
-  const header = response.headers.get("x-comfy-error-type") ?? "";
-  if (header) return header.toLowerCase();
-  try {
-    const body = await response.clone().json() as { error_type?: unknown };
-    if (typeof body?.error_type === "string") return body.error_type.toLowerCase();
-  } catch { /* no json */ }
-  return "";
+  return readErrorType(response);
 }
 
-export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; seconds?: number; transparent?: boolean }): Promise<RouterFiles> {
+export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number }): Promise<RouterFiles> {
   const needsImage = ["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max"].includes(route.tool);
   const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres";
   const needsAudio = route.tool === "vid-levres";
   let image: string | undefined;
-  if (source.images?.[0]) {
+  let mime: string | undefined;
+  const imageUrl = source.imageUrl?.startsWith("https://") ? source.imageUrl : undefined;
+  if (!imageUrl && source.images?.[0]) {
     try {
-      image = (await encodeFile(source.images[0], "image", IMAGE_MAX)).base64;
+      const encoded = await encodeFile(source.images[0], "image", ROUTER_INLINE_MAX);
+      image = encoded.base64;
+      mime = encoded.mime;
     } catch {
       throw new RenderError("invalid", FILE_TOO_LARGE);
     }
-  } else if (needsImage && route.tool !== "vid-kling" && route.tool !== "vid-seedance" && route.tool !== "vid-h3max") {
+  } else if (!imageUrl && needsImage && route.tool !== "vid-kling" && route.tool !== "vid-seedance" && route.tool !== "vid-h3max") {
     throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
   }
   let video: string | undefined;
-  let videoUrl: string | undefined;
-  if (needsVideo) {
+  let videoUrl: string | undefined = source.videoUrl?.startsWith("https://") ? source.videoUrl : undefined;
+  if (!videoUrl && needsVideo) {
     if (!source.video) throw new RenderError("invalid", "Il manque une vidéo. Rien n’a été envoyé.");
     try {
-      const encoded = await encodeFile(source.video, "video", VIDEO_MAX);
+      const encoded = await encodeFile(source.video, "video", ROUTER_INLINE_MAX);
       video = encoded.base64;
       videoUrl = encoded.dataUrl;
     } catch {
       throw new RenderError("invalid", FILE_TOO_LARGE);
     }
+  } else if (videoUrl && source.video && source.video.size <= ROUTER_INLINE_MAX) {
+    try {
+      video = (await encodeFile(source.video, "video", ROUTER_INLINE_MAX)).base64;
+    } catch { /* The https URL is enough when the bytes will not fit. */ }
   }
   let audioUrl: string | undefined;
   if (needsAudio) {
     if (!source.audio) throw new RenderError("invalid", "Il manque un son. Rien n’a été envoyé.");
     try {
-      audioUrl = (await encodeFile(source.audio, "audio", VIDEO_MAX)).dataUrl;
+      audioUrl = (await encodeFile(source.audio, "audio", ROUTER_INLINE_MAX)).dataUrl;
     } catch {
       throw new RenderError("invalid", FILE_TOO_LARGE);
     }
@@ -85,9 +92,10 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     prompt: source.prompt,
     aspect: source.aspect === "vertical" ? "vertical" : "horizontal",
     ratio: source.ratio,
-    image, video, videoUrl, audioUrl,
+    image, imageUrl, mime, video, videoUrl, audioUrl,
     seconds: source.seconds,
     transparent: source.transparent,
+    sourceHeight: source.sourceHeight,
   };
 }
 
@@ -164,17 +172,6 @@ export function routeForTool(toolId: string): CreditRoute | null {
 
 /** One line when Quick image leaves Luma for the synchronous GPT Image 2 call. */
 export const QUICK_FALLBACK_LINE = "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.";
-
-/** Credits from a Router submit body: `estimate.credits`, else USD amount × 211. */
-export function estimateCredits(payload: unknown): number | null {
-  if (!payload || typeof payload !== "object") return null;
-  const row = payload as { estimate?: { credits?: unknown; amount?: unknown } };
-  const credits = Number(row.estimate?.credits);
-  if (Number.isFinite(credits) && credits >= 0) return Math.round(credits * 100) / 100;
-  const usd = Number(row.estimate?.amount);
-  if (Number.isFinite(usd) && usd >= 0) return Math.round(usd * 211 * 100) / 100;
-  return null;
-}
 
 /**
  * Quick image tries Luma, then, only on provider_error, the synchronous GPT Image 2

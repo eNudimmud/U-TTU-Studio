@@ -177,13 +177,13 @@
       "name": "Finish a video · FlashVSR",
       "one": "Makes a shot larger, without redrawing it.",
       "tip": "Finish the takes you keep. The quote follows the length of the clip.",
-      "cost": "≈ 12.66 credits estimated for 5 s"
+      "cost": "≈ 25.32 credits estimated for 5 s"
     },
     "fr": {
       "name": "Finaliser une vidéo · FlashVSR",
       "one": "Rend un plan plus grand, sans le redessiner.",
       "tip": "Finalise les prises que tu gardes. Le devis suit la durée du clip.",
-      "cost": "≈ 12,66 crédits estimés pour 5 s"
+      "cost": "≈ 25,32 crédits estimés pour 5 s"
     }
   },
   {
@@ -269,23 +269,6 @@
       "one": "Une voix off à partir du texte que tu écris.",
       "tip": "Des phrases courtes. La ponctuation fait les pauses. Le devis suit la longueur du texte.",
       "cost": "≈ 2,26 crédits estimés"
-    }
-  },
-  {
-    "id": "pika-music",
-    "fam": "sound",
-    "img": null,
-    "en": {
-      "name": "Music · Pika",
-      "one": "Music from a description.",
-      "tip": "Give genre, mood, tempo and instruments.",
-      "cost": "≈ 2.27–4.53 credits estimated"
-    },
-    "fr": {
-      "name": "Musique · Pika",
-      "one": "De la musique à partir d’une description.",
-      "tip": "Donne le genre, l’humeur, le tempo et les instruments.",
-      "cost": "≈ 2,27–4,53 crédits estimés"
     }
   },
   {

@@ -1272,6 +1272,8 @@
     "routerProvider": "The model did not answer this time. Nothing was charged. The tool is still available: try again.",
     "quickFallback": "Luma did not answer. This image continues on the quick model, ≈ 1.5 credits estimated.",
     "routerInvalid": "This request does not match what the model accepts. Nothing was sent. The tool is still available.",
+    "routerNotEnabled": "This model is not on the router yet. Nothing was sent.",
+    "routerRefusedContent": "The provider refused this content.",
     "routerNoId": "The router did not return a render id.",
     "routerEmpty": "The render finished, but no file came back.",
     "http402Unknown": "Comfy refused the request (HTTP 402). The exact cause was not sent; a lack of credits is not confirmed.",
@@ -1707,7 +1709,7 @@
       },
       "vid-veo": {
         "title": "Veo shot",
-        "line": "A short shot from one sentence."
+        "line": "A 4 s shot from one sentence."
       },
       "img-qwen": {
         "title": "Detailed image",

@@ -51,6 +51,21 @@ function outputMedia(value: unknown, depth = 0): string | null {
   return null;
 }
 
+/** Gemini `inlineData.data` and Veo `bytesBase64Encoded`, with the sibling mime. */
+function inlinePayload(row: Record<string, unknown>): string | null {
+  const inline = row.inlineData && typeof row.inlineData === "object" && !Array.isArray(row.inlineData)
+    ? row.inlineData as Record<string, unknown> : null;
+  const source = inline ?? row;
+  const raw = typeof source.bytesBase64Encoded === "string" ? source.bytesBase64Encoded
+    : typeof source.data === "string" && (typeof source.mimeType === "string" || inline) ? source.data
+    : null;
+  if (!raw || raw.trim().length < 40) return null;
+  const text = raw.trim();
+  if (text.startsWith("https://") || text.startsWith("data:")) return text;
+  const mime = typeof source.mimeType === "string" && source.mimeType.includes("/") ? source.mimeType : "application/octet-stream";
+  return `data:${mime};base64,${text.replace(/\s/g, "")}`;
+}
+
 /** First https URL or data URI in a Router JSON result. Base64 fields become a data URI. */
 export function firstMedia(value: unknown, depth = 0, nested = false): string | null {
   if (!nested) {
@@ -72,6 +87,8 @@ export function firstMedia(value: unknown, depth = 0, nested = false): string | 
   }
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
+  const inline = inlinePayload(row);
+  if (inline) return inline;
   for (const [key, item] of Object.entries(row)) {
     if (!MEDIA_KEY.test(key)) continue;
     if (typeof item === "string" && item.length > 80 && !item.startsWith("http") && !item.startsWith("data:")) {
