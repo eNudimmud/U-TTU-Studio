@@ -30,6 +30,7 @@ export const openToolsHub = async (page: Page) => {
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     }
   });
+  await expect(page).toHaveURL(/#outils\/tous$/);
 };
 
 /** My studio, all types. */

@@ -58,7 +58,7 @@ const VISIBLE: Record<string, [string, Statut]> = {
 
 /** Partner-node tools the contest build must hide (JD's list, plus every other api_ node). */
 const HIDDEN = [
-  "vid-kling", "vid-seedance", "vid-vidu", "vid-h3max", "img-nano", "img-flux3", "img-ideogram", "img-gpt", "img-seedream",
+  "vid-kling", "vid-seedance", "vid-vidu", "vid-h3max", "img-nano", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-luma", "vid-veo", "dec-saison", "vid-restyle",
   "3d-tripo", "3d-hunyuan", "3d-meshy",
   "son-voix", "son-dialogue", "son-musique", "son-bruitage", "son-musique-video", "son-bruitage-video",
   "ret-eclairer", "vid-prolonger-grok", "vid-detourer", "vid-levres", "vid-doubler", "vid-genjutsu",
@@ -170,18 +170,17 @@ describe("open-weights mode", () => {
 });
 
 describe("open-weights mode: Uttu's knowledge", () => {
-  it("never names, links or prices a partner-node tool or gesture", async () => {
+  it("names a partner tool only when the credits catalogue can run it", async () => {
     const { knowledge } = await import("../scripts/agent-knowledge.mjs");
+    const { creditRoute } = await import("../src/lib/router/catalog.ts");
     const k = knowledge("local", true) as { tools: { id: string; etat: string; public: boolean; cost: unknown; partenaire: boolean }[]; gestures: { id: string; partenaire: boolean }[]; locales: Record<string, { tools: Record<string, unknown> }> };
-    for (const tool of k.tools.filter(item => item.partenaire)) {
-      assert.notEqual(tool.etat, "pret", tool.id);
+    for (const tool of k.tools.filter(item => item.public && item.partenaire)) assert.ok(creditRoute(tool.id), tool.id);
+    for (const tool of k.tools.filter(item => item.partenaire && !creditRoute(item.id))) {
       assert.equal(tool.public, false, tool.id);
-      assert.equal(tool.cost, null, tool.id);
       for (const locale of Object.values(k.locales)) assert.equal(tool.id in locale.tools, false, tool.id);
     }
-    assert.equal(k.gestures.some(row => row.partenaire), false);
-    const open = knowledge("local", false) as typeof k;
-    assert.ok(open.tools.some(item => item.partenaire && item.etat === "pret"), "mode off still knows the partner tools");
+    assert.ok(k.tools.some(item => item.id === "img-flux3" && item.public));
+    assert.ok(k.tools.some(item => item.id === "3d-tripo" && !item.public));
   });
 });
 

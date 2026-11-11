@@ -54,6 +54,7 @@ export function FilmFinish({ onEdit }: { onEdit(): void }) {
       seconds: playSpan(clip),
       fluidifier: false,
       animeFinish: plan.engine === "realesrgan-anime",
+      universe: true,
       from: clip.source,
       onStage() {},
     });

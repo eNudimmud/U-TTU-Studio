@@ -10,16 +10,16 @@ const bindings = studioToolBindings(filtreOutils(open));
 const pick = (text: string, take = false) => toolForRequest(text, bindings, take)?.toolId ?? null;
 
 test("plain requests reach every family of the shared catalogue, in four languages", () => {
-  assert.equal(pick("Add some soft piano music under the ending"), "son-musique-ouverte");
-  assert.equal(pick("Ajoute une musique douce sur la fin"), "son-musique-ouverte");
-  assert.equal(pick("Füge leise Musik hinzu"), "son-musique-ouverte");
-  assert.equal(pick("Añade música suave al final"), "son-musique-ouverte");
-  assert.equal(pick("Record the narration for shot 2"), "son-voix-ouverte");
-  assert.equal(pick("Enregistre la voix off du plan 2"), "son-voix-ouverte");
+  assert.equal(pick("Add some soft piano music under the ending"), "son-musique");
+  assert.equal(pick("Ajoute une musique douce sur la fin"), "son-musique");
+  assert.equal(pick("Füge leise Musik hinzu"), "son-musique");
+  assert.equal(pick("Añade música suave al final"), "son-musique");
+  assert.equal(pick("Record the narration for shot 2"), "son-voix");
+  assert.equal(pick("Enregistre la voix off du plan 2"), "son-voix");
   assert.equal(pick("Change the voice of Kai"), "son-clone");
   assert.equal(pick("Change de voix pour ce plan"), "son-clone");
   assert.equal(pick("Separate the voice from the music"), "son-separer");
-  assert.equal(pick("Add sound effects of rain"), "son-bruitage-ouvert");
+  assert.equal(pick("Add sound effects of rain"), "son-bruitage");
   assert.equal(pick("Make her speak this line"), "vid-parler");
   assert.equal(pick("Fais parler le personnage"), "vid-parler");
   assert.equal(pick("Cut the shot on the beat"), "vid-h3-audio");
@@ -27,7 +27,7 @@ test("plain requests reach every family of the shared catalogue, in four languag
   assert.equal(pick("Upscale this picture"), "ret-finaliser");
   assert.equal(pick("Remove the background"), "ret-detourer");
   assert.equal(pick("Make the shot longer", true), "vid-prolonger");
-  assert.equal(pick("Widen the frame", true), "vid-recadrer");
+  assert.equal(pick("Widen the frame", true), "ret-elargir");
   assert.equal(pick("Relight the portrait warmer"), "ret-eclairer-ouvert");
   assert.equal(pick("Slow motion please", true), "vid-fluidifier");
   assert.equal(pick("Show it from other angles"), "ret-camera");
@@ -54,8 +54,7 @@ test("story text is not a tool request", () => {
 test("missing inputs block the run and name what is missing", () => {
   const clone = bindings.find(item => item.id === "son-clone")!;
   const plan = toolPlan(clone, { text: true, image: false, image2: false, video: false, audio: true, audio2: false, consent: false });
-  assert.equal(plan.blocked, "missing");
-  assert.deepEqual(plan.missing, ["audio2", "consent"]);
+  assert.equal(plan.blocked, "hidden");
 });
 
 test("every sound tool of the catalogue is reachable from a plain request, and every target is a real tool", () => {

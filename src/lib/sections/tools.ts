@@ -1,3 +1,4 @@
+import { gpuQueueEnabled } from "../gpu-queue.ts";
 import type { Step } from "./registry.ts";
 import {
   outilEtat,
@@ -54,7 +55,8 @@ export interface ToolSettings {
   seconds?: number;
   voiceConsent?: boolean;
 }
-export function sectionTools(step: Step) {
+export function sectionTools(step: Step, gpu = gpuQueueEnabled()) {
+  if (!gpu) return [];
   return (inventory[step] || []).flatMap(([id, title]) => {
     const tool = outilParId(id);
     if (

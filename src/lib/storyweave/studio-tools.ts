@@ -136,9 +136,10 @@ export interface ToolProposal {
  */
 export function proposeAudio(role: AudioRole, have: ToolHave, filters?: FiltreGestes): ToolProposal | null {
   const all = studioToolBindings(filters);
-  const id = OPEN_DEFAULT[role];
-  const binding = all.find(item => item.id === id);
-  if (!binding || !outilParId(id)) return null;
+  const ready = all.find(item => item.audioRole === role && item.state === "pret");
+  if (!ready) return null;
+  const id = ready.id;
+  const binding = ready;
   const hidden = all.filter(item => item.audioRole === role && item.id !== id && item.state === "masque");
   return { binding, missing: missingNeeds(binding, have), hidden };
 }

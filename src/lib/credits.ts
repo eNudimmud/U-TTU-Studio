@@ -22,6 +22,12 @@ export function formatCredits(value: number, locale?: string): string {
   return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(Math.round(value));
 }
 
+/** Quote figure with up to two decimals: 0.57 stays 0.57, 9 stays 9. */
+export function formatEstimate(value: number, locale?: string): string {
+  const tag = locale ? (CREDIT_LOCALE[locale] ?? locale) : creditLocale;
+  return new Intl.NumberFormat(tag, { maximumFractionDigits: 2 }).format(value);
+}
+
 /** Comfy Cloud bills rtx_pro_6000 at $0.001295 a GPU second (≈ 0.2732 credit), the rate of every billed measure. */
 export const BILLED_CREDITS_PER_GPU_SECOND = 0.001295 * CREDITS_PER_USD;
 

@@ -440,7 +440,7 @@
     "trackers": "La página de entrada de Comfy se abre en esta hoja. Carga sus propios rastreadores (Google, LinkedIn). Nada se carga antes de tu gesto.",
     "openSignIn": "Abrir la entrada",
     "keyLabel": "Clave API de Comfy Cloud",
-    "keyHint": "La clave se queda en este aparato. Pide una suscripción de pago de Comfy Cloud. Ningún rastreador de terceros se carga en este modo.",
+    "keyHint": "La clave se queda en este aparato. Solo es un recurso si el inicio de sesión no funciona. Ningún rastreador de terceros se carga en este modo.",
     "checking": "Comprobación…",
     "linkRender": "Vincular la cuenta de render",
     "accountsTitle": "Cuentas",
@@ -530,7 +530,7 @@
     "file": "Archivo",
     "reread": "Volver a leer el saldo",
     "session": "Sesión ya abierta",
-    "connectLead": "El render se paga en tu cuenta Comfy. De aquí no sale nada.",
+    "connectLead": "Entra con Comfy. Tus créditos pagan cada herramienta. No sale nada hasta que confirmas.",
     "confirmTitle": "¿Generar el vídeo?",
     "keyInvalid": "Esta clave no tiene el formato correcto. Pega tu clave API de Comfy Cloud completa.",
     "keyRefused": "Comfy no reconoce esta clave. Revísala y vuelve a intentarlo.",
@@ -553,7 +553,7 @@
     "showKey": "Mostrar la clave",
     "hideKey": "Ocultar la clave",
     "noAccount": "¿Aún no tienes cuenta? Créala en Comfy Cloud",
-    "subscriptionNote": "La API de Comfy necesita una suscripción de pago: ver precios",
+    "subscriptionNote": "El inicio de sesión usa tus créditos de Comfy. Estas herramientas no piden una suscripción Cloud.",
     "pricingLink": "Ver los precios de Comfy Cloud",
     "keySubscription": "Comfy reconoce tu cuenta, pero no tiene una suscripción activa para la API. Elige un plan de pago y vuelve a intentarlo.",
     "keyCredits": "Comfy reconoce tu cuenta, pero ya no le quedan créditos. Recárgala en Comfy Cloud y vuelve a intentarlo.",
@@ -1247,6 +1247,7 @@
     "creditsLow": "Créditos insuficientes en tu cuenta de render.",
     "subscriptionInactive": "Tu suscripción de render está inactiva, o la cola está llena.",
     "comfySubscriptionOff": "Tu suscripción de Comfy Cloud está inactiva, aunque se muestren créditos. Comfy rechaza el render hasta que la reactives.",
+    "universeSubscription": "Las secciones ANIME y CINEMA usan modelos especializados, que necesitan una suscripción de Comfy Cloud. Puedes seguir con el modelo estándar, pagado con créditos.",
     "reactivateSubscription": "Reactivar la suscripción",
     "pendingRunning": "Un render sigue en curso en la nube: {name}. Espera a que termine antes de lanzar otro. No se pierde nada ni se reenvía nada.",
     "pendingDone": "El render anterior ha terminado: {name}. Guárdalo primero con Recuperar el render (en Créditos), sin un nuevo envío.",
@@ -1263,6 +1264,16 @@
     "requestRefused": "Solicitud rechazada.",
     "pathRefused": "Ruta rechazada.",
     "http402Credits": "Comfy indica créditos insuficientes para esta petición. Comprueba que la cuenta de render conectada es la que muestra tus créditos.",
+    "http402Insufficient": "Tus créditos de Comfy no cubren este render. No es una suscripción: recarga créditos y vuelve a intentarlo.",
+    "routerFileLarge": "Este archivo es demasiado pesado para un envío por créditos. No se envió nada.",
+    "routerNeedImage": "Falta una imagen. No se envió nada.",
+    "routerNeedVideo": "Falta un vídeo. No se envió nada.",
+    "routerRefused": "El router rechazó este render. No se guardó nada.",
+    "routerProvider": "El modelo no respondió esta vez. No se cobró nada. La herramienta sigue disponible: inténtalo de nuevo.",
+    "quickFallback": "Luma no respondió. Esta imagen sigue en el modelo rápido, ≈ 1,5 créditos estimados.",
+    "routerInvalid": "Esta petición no coincide con lo que el modelo acepta. No se envió nada. La herramienta sigue disponible.",
+    "routerNoId": "El router no dio un número de render.",
+    "routerEmpty": "El render terminó, pero no volvió ningún archivo.",
     "http402Unknown": "Comfy rechazó la petición (HTTP 402). No se transmitió la causa exacta; no se confirma una falta de créditos.",
     "http402Typed": "Comfy rechazó la petición (HTTP 402, tipo: {type}). No es una falta de créditos confirmada.",
     "renderSilent": "Tu cuenta de Comfy no responde.",
@@ -1614,6 +1625,10 @@
       "son": "Sonido"
     },
     "cost": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
+    "estimate": "≈ {credits} créditos estimados",
+    "quickFallback": "Si no responde: ≈ {credits} créditos estimados.",
+    "fond": "Fondo transparente, para un personaje o un accesorio",
+    "confirmNote": "Nada sale sin este gesto.",
     "perBlock": "por 5 s",
     "count": "{n} herramientas",
     "none": "Ninguna herramienta coincide.",
@@ -1677,6 +1692,22 @@
       "img-klein": {
         "title": "Imagen rápida",
         "line": "Una imagen a partir de un texto, en segundos."
+      },
+      "img-luma": {
+        "title": "Imagen rápida",
+        "line": "La misma imagen rápida, con Luma."
+      },
+      "dec-saison": {
+        "title": "Cambiar la estación",
+        "line": "El mismo lugar, otra estación."
+      },
+      "vid-restyle": {
+        "title": "Cambiar el estilo de un plano",
+        "line": "Mismo movimiento, otro estilo."
+      },
+      "vid-veo": {
+        "title": "Plano Veo",
+        "line": "Un plano corto a partir de una frase."
       },
       "img-qwen": {
         "title": "Imagen detallada",
@@ -1958,6 +1989,8 @@
       }
     },
     "modelName": {
+      "img-klein": "GPT Image",
+      "img-luma": "Luma Photon Flash",
       "vid-wan": "Movimiento simple",
       "vid-ltx-image": "Desde tus imágenes",
       "vid-animer": "Movimiento corto",
@@ -1971,7 +2004,7 @@
       "3d-hunyuan": "Volumen con materiales",
       "3d-meshy": "Volumen para un juego",
       "son-voix-ouverte": "A partir de un fragmento",
-      "son-voix": "A partir del texto",
+      "son-voix": "HeyGen",
       "son-musique-ouverte": "Música simple",
       "son-musique": "Música cuidada",
       "son-bruitage-ouvert": "Efecto simple",
@@ -3299,6 +3332,12 @@
     "trackMusic": "Música",
     "trackText": "Texto",
     "finishEdit": "Abrir el montaje"
+  },
+  "universe": {
+    "exception": "Todas las herramientas del estudio funcionan sin una suscripción de Comfy, solo con créditos, excepto las secciones ANIME y CINEMA, que usan modelos especializados.",
+    "continueStandard": "Seguir con el modelo estándar",
+    "standardLabel": "Modelo estándar",
+    "savedStandard": "Guardado con el modelo estándar."
   },
   "doors": {
     "label": "Elige una sección",

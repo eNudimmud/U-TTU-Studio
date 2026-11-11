@@ -95,7 +95,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
 /** Visible structure of the studio. Model names and the active skin are the only allowed differences. */
 function studioShape() {
   const model = /\b(?:LTX-2\.[35]|SeedVR2|Wan 2\.2|AniSora|Real-ESRGAN(?: anime)?|Klein|FLUX(?:\.3)?(?: Klein)?|Qwen(?:-Edit)?|MiniMax(?: H3)?|FastH3)\b/g;
-  const norm = (value: string) => value.replace(/\s+/g, " ").trim().replace(model, "MODEL");
+  const norm = (value: string) => value.replace(/\s+/g, " ").trim().replace(model, "MODEL").replace(/≈\s*[\d\s.,]+/g, "≈ N");
   const rows: string[] = [];
   const root = document.querySelector(".u-app");
   const walk = (el: Element) => {

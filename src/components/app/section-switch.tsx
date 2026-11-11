@@ -26,5 +26,6 @@ export function SectionSwitch() {
         <span>{t(`doors.${section.i18nKey}.line`)}</span>
       </span>
     </button>)}
+    <p className="u-section-note" data-universe-exception="">{t("universe.exception")}</p>
   </nav>;
 }

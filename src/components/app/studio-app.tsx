@@ -45,8 +45,8 @@ const TYPING = "textarea, select, input:not([type=checkbox]):not([type=radio]):n
 
 function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; storyboardMessages: AbstractIntlMessages | null }) {
   const studio = useStudio();
-  const { say } = useI18n();
-  const { ready, sheet, notice, setNotice } = studio;
+  const { say, t } = useI18n();
+  const { ready, sheet, notice, setNotice, offerStandard, continueStandard } = studio;
   const [asked, setAsked] = useState<Tab | null>(initialTab);
   const [outil, setOutil] = useState<string | null>(null);
   const [cutReady, setCutReady] = useState(false);
@@ -190,7 +190,9 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
       {section === "outils" && !outil && <StoryboardEntry messages={storyboardMessages} />}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
-    {notice && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
+    {notice && !((section === "prise" || section === "montage") && !studio.sheet) && (offerStandard
+      ? <p className="u-toast" role="status" data-universe-subscription="">{say(notice)} <button type="button" className="u-secondary" data-standard-model="" onClick={() => void continueStandard()}>{t("universe.continueStandard")}</button></p>
+      : <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>)}
     <AssistantPanel />
     {sheet === "credits" && <CreditSheet />}
     {sheet === "connect" && <ConnectSheet />}

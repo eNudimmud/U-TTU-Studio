@@ -176,7 +176,7 @@ export function ConnectSheet() {
     </div>
     <ul className="u-connect-links">
       <li><a href={COMFY_SIGNUP_URL} target="_blank" rel="noopener noreferrer">{t("sheet.noAccount")} ↗</a></li>
-      <li><a href={COMFY_PRICING_URL} target="_blank" rel="noopener noreferrer" data-connect-pricing="">{t("sheet.subscriptionNote")} ↗</a></li>
+      <li data-universe-exception="">{t("universe.exception")}</li>
       <li><button type="button" className="u-link" onClick={() => busy || void run(async () => (await sessionLinked()) ? null : t("sheet.loginMissing"))}>{t("sheet.session")}</button></li>
     </ul>
   </Frame>;

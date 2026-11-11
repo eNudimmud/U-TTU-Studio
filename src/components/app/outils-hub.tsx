@@ -13,10 +13,11 @@ import { useI18n } from "@/components/i18n/provider";
 import { LienAbonnement } from "./lien-abonnement";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, formatEstimate } from "@/lib/credits";
 import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
 import { failView } from "@/lib/render/fail";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
+import { creditRoute } from "@/lib/router/catalog";
 import { videoFacts } from "@/lib/render/prepare-upload";
 import type { FinaliserSource } from "@/lib/suite/quote";
 import { GENJUTSU_DEFAULT_RESOLUTION, GENJUTSU_RESOLUTIONS, genjutsuSeconds, type GenjutsuResolution } from "@/lib/outils/genjutsu";
@@ -71,14 +72,14 @@ function backToTools(id: string | null) {
 }
 
 function titreCarte(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.title`);
+  return t(`outils.t.${id}.title`);
 }
 
 function ligneCarte(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.line`);
+  return t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu"]);
+const NAMED_MODELS = new Set(["img-klein", "img-luma", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu"]);
 
 function nomModele(t: (key: string) => string, id: string) {
   return NAMED_MODELS.has(id) ? t(`outils.modelName.${id}`) : t(`outils.t.${id}.title`);
@@ -86,11 +87,12 @@ function nomModele(t: (key: string) => string, id: string) {
 
 /** `early`: the studio is still opening (F14), only the home is asked for then. */
 export function OutilsHub({ tool, early = false }: { tool: string | null; early?: boolean }) {
+  const { outilsFiltre } = useStudio();
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
   const outil = tool ? outilParId(tool) : null;
-  if (!outil || outil.bientot) return <BarreHome early={early} />;
+  if (!outil || outil.bientot || outilEtat(outil, outilsFiltre).kind !== "pret") return <BarreHome early={early} />;
   const head = intentDe(outil.id);
   return <OutilWork key={head} outil={outil} head={head} />;
 }
@@ -311,6 +313,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   });
   const sideChosen = useRef(Boolean(draft?.side && isCadre(draft.side)));
   const [fluide, setFluide] = useState(draft?.fluide ?? false);
+  const [fond, setFond] = useState(false);
   const [mesh, setMesh] = useState<MeshChoix>(meshChoisi(draft?.mesh));
   const [resolution, setResolution] = useState<GenjutsuResolution>(GENJUTSU_RESOLUTIONS.includes(draft?.resolution as GenjutsuResolution) ? draft!.resolution! : GENJUTSU_DEFAULT_RESOLUTION);
   const [camera, setCamera] = useState<OutilCamera>(OUTIL_CAMERAS.includes(draft?.camera as OutilCamera) ? draft!.camera as OutilCamera : OUTIL_CAMERAS[0]);
@@ -325,6 +328,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const [consent, setConsent] = useState(false);
   const [seconds, setSeconds] = useState<number | null>(null);
   const [ask, setAsk] = useState(false);
+  const [fallbackLine, setFallbackLine] = useState("");
+  const [liveQuote, setLiveQuote] = useState<number | null>(null);
   const [why, setWhy] = useState("");
   const [stage, setStage] = useState<{ stage: FinaliseStage; seconds?: number } | null>(null);
   const outilElapsed = useComfyElapsed(Boolean(stage));
@@ -475,7 +480,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     })().catch(() => { if (!gone) setSource(null); });
     return () => { gone = true; };
   }, [video, outil.id]);
-  const quote = useMemo(() => outilQuote(outil, { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined }), [outil, seconds, fluide, mesh, resolution, doublage, source]);
+  const quote = useMemo(() => outilQuote(outil, { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text }), [outil, seconds, fluide, mesh, resolution, doublage, source, text]);
   const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined));
   const sameLang = doubler && veedMemeLangue(doublage);
   const tooShort = genjutsu && seconds !== null && seconds < 4;
@@ -517,6 +522,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     sending.current = true;
     setAsk(false);
     setOutcome(null);
+    setFallbackLine("");
+    setLiveQuote(null);
     setStage({ stage: "envoi" });
     const onStage = (next: FinaliseStage, at?: number) => setStage({ stage: next, seconds: at });
     try {
@@ -548,7 +555,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       let measured: number | null | undefined;
       setCostPending(true);
       const result = await runOutil({
-        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined, source: source ?? undefined, consent, from, onStage,
+        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), transparent: reglages.includes("fond") ? fond : undefined,
         onCost: cost => {
           measured = cost;
           setCostPending(false);
@@ -652,15 +659,21 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       {reglages.includes("mesh") && <div className="u-choice-row" role="group" aria-label={t("outils.settings")}>
         {MESH_CHOIX.map(id => <button key={id} type="button" className="u-chip" aria-pressed={mesh === id} data-tool-mesh={id} {...lock} onClick={() => { setMesh(id); reset(); }}>{t(`outils.mesh.${id}`)}</button>)}
       </div>}
+      {reglages.includes("fond") && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={fond} data-tool-fond="" {...lock} onClick={() => { setFond(value => !value); reset(); }}>
+        <span className="u-final-box" aria-hidden="true">{fond ? "✓" : ""}</span><span>{t("outils.fond")}</span>
+      </button>}
       {reglages.includes("fluide") && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={fluide} data-tool-fluide="" {...lock} onClick={() => { setFluide(value => !value); reset(); }}>
         <span className="u-final-box" aria-hidden="true">{fluide ? "✓" : ""}</span><span>{t("suite.fluide")}</span>
       </button>}
     </Fold>}
     <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
-      {quote && <span className="u-tool-go-cost">{t("outils.cost", { credits: formatCredits(quote.credits) })}</span>}
+      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
+    {outil.id === "img-luma" && <p className="u-small" data-quick-fallback="">{t("outils.quickFallback", { credits: formatEstimate(creditRoute("img-klein")?.credits ?? 1.5) })}</p>}
+    {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { credits: formatEstimate(liveQuote) })}</p>}
+    {fallbackLine && <p className="u-small" role="status" data-quick-fallback-live="">{say(fallbackLine)}</p>}
     {why && !busy && <p className="u-why" id={whyId} data-tool-why="">{why}</p>}
     {stage && !onBusy && <div id={busyId} data-tool-progress-host=""><ComfyProgress label={t(`barre.fil.stage.${stage.stage}`)} elapsedSec={outilElapsed} typicalSec={typicalFor(typicalKey)} note={t("finaliser.keepOpen")} marker="outil" /></div>}{stage && onBusy && <span id={busyId} className="u-sr-only" role="status">{t(`barre.fil.stage.${stage.stage}`)}</span>}
     {outcome && !outcome.ok && <div className="u-why" role="alert" data-tool-fail="" data-fail-kind={outcome.kind ?? "other"}>
@@ -674,7 +687,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     {ask && quote && <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
-        <p>{t(genjutsu || doubler ? "outils.cost" : "outils.confirmBody", { credits: formatCredits(quote.credits) })}</p>
+        <p data-tool-quote="">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</p>
+        {outil.id === "img-luma" && <p data-quick-fallback="">{t("outils.quickFallback", { credits: formatEstimate(creditRoute("img-klein")?.credits ?? 1.5) })}</p>}
+        <p>{t("outils.confirmNote")}</p>
         {doubler && <p data-doublage-quote="">{t("doublage.quoteFor", { seconds: new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }).format(veedSeconds(seconds ?? undefined) ?? 0), tier: t(`doublage.tierName.${doublage.tier}`), from: t(`doublage.langues.${doublage.source}`), to: t(`doublage.langues.${doublage.cible}`) })}</p>}
         {genjutsu && <p>{t("genjutsu.quoteFor", { seconds: String(Math.round((genjutsuSeconds(seconds ?? undefined) ?? 0) * 100) / 100), resolution })}</p>}
         <div className="u-confirm-actions">

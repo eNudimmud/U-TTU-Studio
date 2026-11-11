@@ -3,18 +3,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { outilEtat, outilPartenaire, outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { outilQuote } from "../src/lib/outils/graphs.ts";
-import { NOMBRE_OUTILS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
+import { NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
 import { sectionTools } from "../src/lib/sections/tools.ts";
 import type { Step } from "../src/lib/sections/registry.ts";
 
 const STEPS: Step[] = ["cast", "set", "shoot", "edit", "finish"];
 
 test("each step lists only its ready open-weight tools, with a registry quote", () => {
+  assert.equal(sectionTools("cast").length, 0);
   const seen = new Set<string>();
-  assert.equal(sectionTools("finish").length, 0);
-  assert.deepEqual(sectionTools("cast").map(row => row.tool.id), ["ret-angles-perso", "ret-eclairer-ouvert", "ret-detourer", "3d-ouvert"]);
+  assert.equal(sectionTools("finish", true).length, 0);
+  assert.deepEqual(sectionTools("cast", true).map(row => row.tool.id), ["ret-angles-perso", "ret-eclairer-ouvert", "ret-detourer", "3d-ouvert"]);
   for (const step of STEPS) {
-    for (const { tool } of sectionTools(step)) {
+    for (const { tool } of sectionTools(step, true)) {
       seen.add(tool.id);
       assert.equal(outilPartenaire(tool), false, tool.id);
       assert.equal(outilEtat(tool, { openWeightsOnly: true }).kind, "pret", tool.id);
@@ -28,11 +29,13 @@ test("each step lists only its ready open-weight tools, with a registry quote", 
 
 test("the home catalogue stays on open weights when the build flag is off", async () => {
   const { DEFAULT_PREFS, filtreOutils, prefsSession } = await import("../src/lib/studio-prefs.ts");
-  assert.deepEqual(filtreOutils(DEFAULT_PREFS, false), { openWeightsOnly: true, nanoBanana: false });
+  assert.deepEqual(filtreOutils(DEFAULT_PREFS, false), { creditsOnly: true, nanoBanana: false });
   const listed = outilsPublics(prefsSession({ ...DEFAULT_PREFS, partenaires: true }, false).outilsFiltre);
-  assert.equal(listed.length + OUTILS_HORS_CATALOGUE, NOMBRE_OUTILS_OPEN_WEIGHTS);
-  assert.equal(NOMBRE_OUTILS, NOMBRE_OUTILS_OPEN_WEIGHTS);
-  assert.ok(listed.every(tool => !outilPartenaire(tool)));
+  assert.equal(listed.length + OUTILS_HORS_CATALOGUE, NOMBRE_OUTILS_CREDITS);
+  assert.equal(NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS);
+  assert.ok(listed.some(tool => outilPartenaire(tool)));
+  assert.ok(listed.some(tool => tool.id === "img-klein"));
+  assert.ok(NOMBRE_OUTILS_OPEN_WEIGHTS > 0);
   assert.ok(NOMBRE_OUTILS_TOUS > NOMBRE_OUTILS);
 });
 
@@ -41,10 +44,10 @@ test("the step list reads its names and prices from the catalogues", () => {
   assert.match(source, /sectionTools\(step\)/);
   assert.match(source, /gestes\.more/);
   assert.match(source, /outilQuote\(/);
-  assert.match(source, /outils\.cost/);
+  assert.match(source, /outils\.estimate/);
   assert.doesNotMatch(source, /AAA|triple A/i);
   const en = JSON.parse(readFileSync(new URL("../messages/en.json", import.meta.url), "utf8"));
   for (const step of STEPS) {
-    for (const { tool } of sectionTools(step)) assert.equal(typeof en.outils.t[tool.id].title, "string", tool.id);
+    for (const { tool } of sectionTools(step, true)) assert.equal(typeof en.outils.t[tool.id].title, "string", tool.id);
   }
 });

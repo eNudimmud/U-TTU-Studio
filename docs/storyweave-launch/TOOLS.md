@@ -26,6 +26,7 @@ Music and effect in the table already have a written line, so nothing else is mi
 | Id | Family | Audio role | State | Template | Needs | Basis | Credits | Ceiling | Per length | Invoke |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | img-klein | creer | — | pret | image_flux3_klein_t2i | text | measured | 3 | 6 | — | runOutil |
+| img-luma | creer | — | masque (openWeights) | api_openai_gpt_image_2_t2i | text | estimated | 1.19 | 1.19 | — | runOutil |
 | img-qwen | creer | — | pret | image_qwen_image_2_1_t2i | text | measured | 3 | 5 | — | runOutil |
 | img-flux3 | creer | — | masque (openWeights) | api_bfl_flux3_t2i | text | measured | 14 | 22 | — | runOutil |
 | img-ideogram | creer | — | masque (openWeights) | api_ideogram_v4_5_t2i | text | measured | 18 | 28 | — | runOutil |
@@ -37,6 +38,9 @@ Music and effect in the table already have a written line, so nothing else is mi
 | img-croquis | creer | — | pret | image_qwen_Image_2512_controlnet | text, image | measured | 17 | 26 | — | runOutil |
 | vid-ltx-image | creer | — | pret | video_ltx2_5_i2v | text, image, image2 | measured | 18 | 27 | — | runOutil |
 | vid-texte | creer | — | pret | video_ltx2_5_t2v | text | measured | 5 | 8 | — | runOutil |
+| vid-veo | creer | — | masque (openWeights) | api_bfl_flux3_t2i | text | estimated | 25.32 | 42.2 | — | runOutil |
+| dec-saison | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 12.07 | 12.07 | — | runOutil |
+| vid-restyle | video | — | masque (openWeights) | api_grok_video_extend | text, video | estimated | 45.25 | 67.88 | yes | runOutil |
 | vid-raccord | creer | — | pret | video_ltx2_5_flf2v | text, image, image2 | measured | 7 | 11 | — | runOutil |
 | vid-h3-refs | creer | — | pret | video_minimax_h3_r2v | text, image, image2 | measured | 4 | 6 | — | runOutil |
 | vid-multi | creer | — | pret | video_minimax_h3_multiframe_reference | text, image, image2 | measured | 14 | 21 | — | runOutil |
