@@ -1302,6 +1302,18 @@
       "sentPartner": true,
       "template_file": "workflows/outils/outil-vid-restyle.json",
       "api_file": "workflows/outils/outil-vid-restyle.api.json"
+    },
+    {
+      "id": "outil-img-luma",
+      "onglet": "outils",
+      "template": "api_openai_gpt_image_2_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "OpenAIGPTImageNodeV2"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-img-luma.json",
+      "api_file": "workflows/outils/outil-img-luma.api.json"
     }
   ]
 }

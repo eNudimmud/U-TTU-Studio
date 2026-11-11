@@ -3,7 +3,7 @@
 
 import { RenderError } from "../render/client.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "../render/subscription-required.ts";
-import { creditRoute, type CreditRoute, type RouterFiles } from "./catalog.ts";
+import { creditRoute, quickImageFallback, type CreditRoute, type RouterFiles } from "./catalog.ts";
 import { encodeFile } from "./media.ts";
 
 const IMAGE_MAX = 8_000_000;
@@ -77,12 +77,16 @@ export async function runRouterJob(options: {
   files: RouterFiles;
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
+  /** Fired with estimate.credits as soon as the submit body has it, before the wait. */
+  onEstimate?: (credits: number) => void;
 }): Promise<{ blob: Blob; credits: number | null }> {
   const { call, route, files } = options;
   const wait = options.wait ?? sleep;
   const now = options.now ?? Date.now;
   const body = JSON.stringify(route.build(files));
   const idempotency = crypto.randomUUID();
+  let quoted: number | null = null;
+  const note = (credits: number | null) => { if (credits === null || quoted !== null) return; quoted = credits; options.onEstimate?.(credits); };
   if (route.delivery === "sync") {
     const response = await call(`/v2/models/${route.model}`, {
       method: "POST",
@@ -90,7 +94,9 @@ export async function runRouterJob(options: {
       body,
     });
     if (!response.ok) throwRouter(response.status, await errorTypeOf(response));
-    return { blob: await response.blob(), credits: readCredits(response) };
+    const credits = readCredits(response);
+    note(credits);
+    return { blob: await response.blob(), credits };
   }
   const submitted = await call(`/v2/models/${route.model}/requests`, {
     method: "POST",
@@ -99,6 +105,7 @@ export async function runRouterJob(options: {
   });
   if (!submitted.ok) throwRouter(submitted.status, await errorTypeOf(submitted));
   const created = await submitted.json() as { request_id?: unknown };
+  note(estimateCredits(created) ?? readCredits(submitted));
   if (typeof created.request_id !== "string" || !created.request_id) throw new RenderError("failed", "Le routeur n’a pas donné de numéro de rendu.");
   const started = now();
   let requestId = created.request_id;
@@ -121,11 +128,11 @@ export async function runRouterJob(options: {
   if (!file.ok) throwRouter(file.status, await errorTypeOf(file));
   const blob = await file.blob();
   if (!blob.size) throw new RenderError("empty", "Le rendu est fini, mais aucun fichier n’est sorti.");
-  return { blob, credits: readCredits(file) };
+  return { blob, credits: readCredits(file) ?? quoted };
 }
 
 function readCredits(response: Response): number | null {
-  const raw = response.headers.get("x-comfy-credits-used");
+  const raw = response.headers.get("x-comfy-credits-used") ?? response.headers.get("x-uttu-estimate-credits");
   if (!raw) return null;
   const value = Number(raw);
   return Number.isFinite(value) && value >= 0 ? value : null;
@@ -133,4 +140,51 @@ function readCredits(response: Response): number | null {
 
 export function routeForTool(toolId: string): CreditRoute | null {
   return creditRoute(toolId);
+}
+
+/** One line when Quick image leaves Luma for the synchronous GPT Image 2 call. */
+export const QUICK_FALLBACK_LINE = "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.";
+
+/** Credits from a Router submit body: `estimate.credits`, else USD amount × 211. */
+export function estimateCredits(payload: unknown): number | null {
+  if (!payload || typeof payload !== "object") return null;
+  const row = payload as { estimate?: { credits?: unknown; amount?: unknown } };
+  const credits = Number(row.estimate?.credits);
+  if (Number.isFinite(credits) && credits >= 0) return Math.round(credits * 100) / 100;
+  const usd = Number(row.estimate?.amount);
+  if (Number.isFinite(usd) && usd >= 0) return Math.round(usd * 211 * 100) / 100;
+  return null;
+}
+
+/**
+ * Quick image tries Luma, then, only on provider_error, the synchronous GPT Image 2
+ * call. The fallback line is delivered before that second request.
+ */
+export async function runQuickImage(options: {
+  call: RouterCaller;
+  files: RouterFiles;
+  wait?: (ms: number) => Promise<void>;
+  now?: () => number;
+  onFallback?: () => void | Promise<void>;
+  onEstimate?: (credits: number) => void;
+}): Promise<{ blob: Blob; credits: number | null; fellBack: boolean }> {
+  const luma = creditRoute("img-luma");
+  const gpt = quickImageFallback();
+  if (!luma || !gpt) throw new RenderError("failed", "Le routeur a refusé ce rendu. Rien n’a été enregistré.");
+  try {
+    const done = await runRouterJob({ call: options.call, route: luma, files: options.files, wait: options.wait, now: options.now, onEstimate: options.onEstimate });
+    return { ...done, fellBack: false };
+  } catch (error) {
+    if (!(error instanceof RenderError) || error.message !== PROVIDER_ERROR_MESSAGE) throw error;
+    await options.onFallback?.();
+    const done = await runRouterJob({
+      call: options.call,
+      route: gpt,
+      files: { prompt: options.files.prompt, aspect: options.files.aspect },
+      wait: options.wait,
+      now: options.now,
+      onEstimate: options.onEstimate,
+    });
+    return { ...done, fellBack: true };
+  }
 }

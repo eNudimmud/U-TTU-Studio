@@ -68,6 +68,7 @@ const S = { kind: "suite" } as const;
 export const OUTILS: readonly Outil[] = [
   // CRÉER · image
   { id: "img-klein", num: 1, famille: "creer", sous: "image", template: "image_flux3_klein_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["cast", "decor"], geste: "outil-img-klein", moteur: { kind: "klein" }, reglages: ["aspect"] },
+  { id: "img-luma", num: 73, famille: "creer", sous: "image", template: "api_openai_gpt_image_2_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["cast", "decor"], geste: "outil-img-luma", moteur: G, reglages: ["aspect"] },
   { id: "img-qwen", num: 2, famille: "creer", sous: "image", template: "image_qwen_image_2_1_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["cast", "decor"], geste: "outil-img-qwen", moteur: G, reglages: ["aspect"] },
   { id: "img-flux3", num: 3, famille: "creer", sous: "image", template: "api_bfl_flux3_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["cast", "decor"], geste: "outil-img-flux3", moteur: G, reglages: ["aspect"] },
   { id: "img-ideogram", num: 4, famille: "creer", sous: "image", template: "api_ideogram_v4_5_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["decor"], geste: "outil-img-ideogram", moteur: G, reglages: ["aspect"] },
@@ -205,6 +206,7 @@ export function cherche(text: string, needle: string): boolean {
 export const INTENT_MODELES: Record<string, readonly string[]> = {
   "vid-wan": ["vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max"],
   "vid-texte": ["vid-texte", "vid-veo"],
+  "img-klein": ["img-klein", "img-luma"],
   "vid-prolonger": ["vid-prolonger", "vid-prolonger-grok"],
   "3d-ouvert": ["3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy"],
   "son-voix-ouverte": ["son-voix-ouverte", "son-voix"],

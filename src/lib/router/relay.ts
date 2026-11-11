@@ -143,14 +143,25 @@ export async function relayRouter(request: Request, fetchImpl: typeof fetch = fe
   const outHeaders = clientHeaders(upstream);
   const wantPull = target.pull || request.headers.get("x-uttu-pull") === "1";
   const type = upstream.headers.get("content-type") ?? "";
-  if (wantPull && upstream.ok && type.includes("json")) {
+  if (upstream.ok && type.includes("json") && (wantPull || upstream.status === 201)) {
     let payload: unknown;
     try { payload = await upstream.json(); } catch { payload = null; }
-    const media = await pullMedia(payload, fetchImpl, outHeaders);
-    if (media) return media;
+    const estimate = estimateHeader(payload);
+    if (estimate) outHeaders.set("x-uttu-estimate-credits", estimate);
+    if (wantPull) {
+      const media = await pullMedia(payload, fetchImpl, outHeaders);
+      if (media) return media;
+    }
     return new Response(JSON.stringify(payload ?? {}), { status: upstream.status, headers: outHeaders });
   }
   return new Response(upstream.body, { status: upstream.status, headers: outHeaders });
+}
+
+function estimateHeader(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const credits = Number((payload as { estimate?: { credits?: unknown } }).estimate?.credits);
+  if (!Number.isFinite(credits) || credits < 0) return null;
+  return String(Math.round(credits * 100) / 100);
 }
 
 /** A GET that only forwards the visitor's Bearer token or API key. Nothing from the request is logged. */

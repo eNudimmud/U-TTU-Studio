@@ -36,7 +36,8 @@ import { type Balance } from "@/lib/credits";
 import { FINAL_MAX_SECONDS, finalFileId, finalGraph, finalQuote, type FinalChoice, type FinalRatio } from "@/lib/montage/finaliser";
 import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed-quote";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
-import { filesForRoute, routeForTool, runRouterJob } from "@/lib/router/run";
+import { applyLook } from "@/lib/router/look";
+import { QUICK_FALLBACK_LINE, filesForRoute, routeForTool, runQuickImage, runRouterJob } from "@/lib/router/run";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
 import { grapheFinition } from "@/lib/look/finish-graph";
 import { noeudSortie } from "@/lib/render/sortie";
@@ -443,6 +444,10 @@ export interface OutilRun {
   /** Real cost after the result is already shown (deferred balance read). */
   /** `gpu`: the job's compute-time figure, when the balance cannot show its cost. */
   onCost?(cost: number | null, gpu?: { seconds: number; credits: number } | null): void;
+  /** One line before a priced fallback leaves the machine. */
+  onNotice?(line: string): void;
+  /** Router `estimate.credits`, as soon as the submit body has it. */
+  onEstimate?(credits: number): void;
 }
 
 export type FinaliseStage = "envoi" | "file" | "calcul" | "retour" | "mesure";
@@ -1523,9 +1528,13 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const name = cleanCardName(subject ? `${toolTitle} · ${subject} · ${stamp}` : `${toolTitle} · ${stamp}`) || `${outil.id}-${stamp}`;
       if (routed) {
         input.onStage("envoi");
-        const files = await filesForRoute(routed, { prompt: input.prompt, aspect: input.aspect, images: input.images, video: input.video, seconds: input.seconds });
+        const styled = applyLook(routed, input.prompt, animeLook);
+        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, images: input.images, video: input.video, seconds: input.seconds });
         input.onStage("calcul");
-        const done = await runRouterJob({ call: (path, init) => client.router(path, init), route: routed, files });
+        const onEstimate = (credits: number) => input.onEstimate?.(credits);
+        const done = styled.route.model === "luma/photon-flash-1"
+          ? await runQuickImage({ call: (path, init) => client.router(path, init), files, onFallback: () => input.onNotice?.(QUICK_FALLBACK_LINE), onEstimate })
+          : await runRouterJob({ call: (path, init) => client.router(path, init), route: styled.route, files, onEstimate });
         input.onStage("retour");
         const sortie = outil.sortie;
         const ext = sortie === "image" ? "png" : sortie === "video" ? "mp4" : sortie === "audio" ? (done.blob.type.includes("wav") ? "wav" : "mp3") : "glb";
@@ -1533,7 +1542,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         const notePath = `Projets/${slug}/Assets/${id}.md`;
         const kindNote = sortie === "video" ? "plan" as const : sortie === "audio" ? "son" as const : "importe" as const;
         await writeBlob(vault, mediaPath, done.blob);
-        await writeText(vault, notePath, assetNote({ id, kind: kindNote, name, at, prompt: input.prompt, geste: row.id, template: routed.model, refs: input.from ? [input.from] : [], devis: quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false }));
+        await writeText(vault, notePath, assetNote({ id, kind: kindNote, name, at, prompt: styled.prompt, geste: row.id, template: styled.route.model, refs: input.from ? [input.from] : [], devis: done.credits ?? quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false }));
         input.onCost?.(done.credits);
         await reload();
         return { ok: true, path: mediaPath, url: URL.createObjectURL(done.blob), cost: done.credits };
@@ -1619,7 +1628,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } finally {
       setCreating(false);
     }
-  }, [client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, runSuite, store, t]);
+  }, [animeLook, client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, runSuite, store, t]);
 
   const rewriteCast = useCallback(async (cards: CastCard[]) => {
     const vault = store();

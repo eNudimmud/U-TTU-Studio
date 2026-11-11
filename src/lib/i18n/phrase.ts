@@ -108,6 +108,7 @@ const EXACT: Record<string, string> = {
   "Il manque une vidéo. Rien n’a été envoyé.": "runtimeSafe.routerNeedVideo",
   "Le routeur a refusé ce rendu. Rien n’a été enregistré.": "runtimeSafe.routerRefused",
   "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.": "runtimeSafe.routerProvider",
+  "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.": "runtimeSafe.quickFallback",
   "Cette demande ne correspond pas à ce que le modèle accepte. Rien n’a été envoyé. L’outil reste disponible.": "runtimeSafe.routerInvalid",
   "Le routeur n’a pas donné de numéro de rendu.": "runtimeSafe.routerNoId",
   "Le rendu est fini, mais aucun fichier n’est sorti.": "runtimeSafe.routerEmpty",

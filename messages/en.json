@@ -1269,6 +1269,7 @@
     "routerNeedVideo": "A video is missing. Nothing was sent.",
     "routerRefused": "The router refused this render. Nothing was saved.",
     "routerProvider": "The model did not answer this time. Nothing was charged. The tool is still available: try again.",
+    "quickFallback": "Luma did not answer. This image continues on the quick model, ≈ 1.5 credits estimated.",
     "routerInvalid": "This request does not match what the model accepts. Nothing was sent. The tool is still available.",
     "routerNoId": "The router did not return a render id.",
     "routerEmpty": "The render finished, but no file came back.",
@@ -1624,6 +1625,7 @@
     },
     "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
     "estimate": "≈ {credits} credits estimated",
+    "quickFallback": "If it does not answer: ≈ {credits} credits estimated.",
     "confirmNote": "Nothing is sent until you confirm.",
     "perBlock": "per 5 s",
     "count": "{n} tools",
@@ -1688,6 +1690,10 @@
       "img-klein": {
         "title": "Quick image",
         "line": "An image from text, in seconds."
+      },
+      "img-luma": {
+        "title": "Quick image",
+        "line": "The same quick image, with Luma."
       },
       "dec-saison": {
         "title": "Change the season",
@@ -1981,7 +1987,8 @@
       }
     },
     "modelName": {
-      "img-klein": "Luma Photon Flash",
+      "img-klein": "GPT Image",
+      "img-luma": "Luma Photon Flash",
       "vid-wan": "Simple motion",
       "vid-ltx-image": "From your pictures",
       "vid-animer": "Short motion",

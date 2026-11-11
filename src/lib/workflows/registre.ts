@@ -609,6 +609,7 @@ export const REGISTRE: readonly Geste[] = [
     consigne: "Sharpen the frames already made. Do not redraw them.",
   }),
   geste({ id: "outil-vid-veo", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_bfl_flux3_t2i", credits: 25.32, high: 42.2, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  geste({ id: "outil-img-luma", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_openai_gpt_image_2_t2i", credits: 1.19, high: 1.19, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   geste({ id: "outil-dec-saison", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_minimax_h3_max_r2v", credits: 12, high: 12, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   geste({ id: "outil-vid-restyle", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_grok_video_extend", credits: 45, high: 68, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
 ];

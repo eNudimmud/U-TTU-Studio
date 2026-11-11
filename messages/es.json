@@ -1269,6 +1269,7 @@
     "routerNeedVideo": "Falta un vídeo. No se envió nada.",
     "routerRefused": "El router rechazó este render. No se guardó nada.",
     "routerProvider": "El modelo no respondió esta vez. No se cobró nada. La herramienta sigue disponible: inténtalo de nuevo.",
+    "quickFallback": "Luma no respondió. Esta imagen sigue en el modelo rápido, ≈ 1,5 créditos estimados.",
     "routerInvalid": "Esta petición no coincide con lo que el modelo acepta. No se envió nada. La herramienta sigue disponible.",
     "routerNoId": "El router no dio un número de render.",
     "routerEmpty": "El render terminó, pero no volvió ningún archivo.",
@@ -1624,6 +1625,7 @@
     },
     "cost": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
     "estimate": "≈ {credits} créditos estimados",
+    "quickFallback": "Si no responde: ≈ {credits} créditos estimados.",
     "confirmNote": "Nada sale sin este gesto.",
     "perBlock": "por 5 s",
     "count": "{n} herramientas",
@@ -1688,6 +1690,10 @@
       "img-klein": {
         "title": "Imagen rápida",
         "line": "Una imagen a partir de un texto, en segundos."
+      },
+      "img-luma": {
+        "title": "Imagen rápida",
+        "line": "La misma imagen rápida, con Luma."
       },
       "dec-saison": {
         "title": "Cambiar la estación",
@@ -1981,7 +1987,8 @@
       }
     },
     "modelName": {
-      "img-klein": "Luma Photon Flash",
+      "img-klein": "GPT Image",
+      "img-luma": "Luma Photon Flash",
       "vid-wan": "Movimiento simple",
       "vid-ltx-image": "Desde tus imágenes",
       "vid-animer": "Movimiento corto",

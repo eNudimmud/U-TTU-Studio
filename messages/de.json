@@ -1269,6 +1269,7 @@
     "routerNeedVideo": "Ein Video fehlt. Nichts wurde gesendet.",
     "routerRefused": "Der Router hat dieses Rendering abgelehnt. Nichts wurde gespeichert.",
     "routerProvider": "Das Modell hat diesmal nicht geantwortet. Nichts wurde berechnet. Das Werkzeug bleibt da: versuch es noch einmal.",
+    "quickFallback": "Luma hat nicht geantwortet. Dieses Bild läuft auf dem schnellen Modell weiter, ≈ 1,5 Credits geschätzt.",
     "routerInvalid": "Diese Anfrage entspricht nicht dem, was das Modell annimmt. Nichts wurde gesendet. Das Werkzeug bleibt da.",
     "routerNoId": "Der Router hat keine Rendering-Nummer gegeben.",
     "routerEmpty": "Das Rendering ist fertig, aber es kam keine Datei zurück.",
@@ -1624,6 +1625,7 @@
     },
     "cost": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "estimate": "≈ {credits} Credits geschätzt",
+    "quickFallback": "Wenn es nicht antwortet: ≈ {credits} Credits geschätzt.",
     "confirmNote": "Ohne diese Geste geht nichts raus.",
     "perBlock": "pro 5 s",
     "count": "{n} Werkzeuge",
@@ -1688,6 +1690,10 @@
       "img-klein": {
         "title": "Schnelles Bild",
         "line": "Ein Bild aus Text, in Sekunden."
+      },
+      "img-luma": {
+        "title": "Schnelles Bild",
+        "line": "Dasselbe schnelle Bild, mit Luma."
       },
       "dec-saison": {
         "title": "Jahreszeit ändern",
@@ -1981,7 +1987,8 @@
       }
     },
     "modelName": {
-      "img-klein": "Luma Photon Flash",
+      "img-klein": "GPT Image",
+      "img-luma": "Luma Photon Flash",
       "vid-wan": "Einfache Bewegung",
       "vid-ltx-image": "Aus deinen Bildern",
       "vid-animer": "Kurze Bewegung",

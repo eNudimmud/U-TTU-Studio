@@ -42,8 +42,15 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 
 const ROUTES: readonly CreditRoute[] = [
   {
-    tool: "img-klein", geste: "outil-img-klein", model: "luma/photon-flash-1", delivery: "queue",
-    credits: 0.57, high: 1,
+    tool: "img-klein", geste: "outil-img-klein", model: "openai/gpt-image-2", delivery: "sync",
+    credits: 1.5, high: 1.5,
+    // Live balance drop on quality low, 1024²: about 0.72 cents, ≈ 1.5 credits. Not the pricing-page 0.57.
+    build: ({ prompt }) => ({ prompt, quality: "low", size: "1024x1024" }),
+  },
+  {
+    tool: "img-luma", geste: "outil-img-luma", model: "luma/photon-flash-1", delivery: "queue",
+    credits: 1.19, high: 1.19,
+    // Submit estimate block, 11 Nov 2026: amount 0.00563 USD, credits 1.19. The page's 0.57 was not credits.
     build: ({ prompt, aspect }) => ({ prompt, aspect_ratio: ratio(aspect) }),
   },
   {
@@ -185,6 +192,11 @@ const ROUTES: readonly CreditRoute[] = [
     build: ({ prompt }) => ({ text: prompt, duration_seconds: 5 }),
   },
 ];
+
+/** Quick image after Luma answers provider_error: the default GPT Image call. */
+export function quickImageFallback(): CreditRoute | null {
+  return creditRoute("img-klein");
+}
 
 const BY_TOOL = new Map(ROUTES.map(route => [route.tool, route]));
 const BY_GESTE = new Map(ROUTES.map(route => [route.geste, route]));

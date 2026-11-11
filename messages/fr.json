@@ -1269,6 +1269,7 @@
     "routerNeedVideo": "Il manque une vidéo. Rien n’a été envoyé.",
     "routerRefused": "Le routeur a refusé ce rendu. Rien n’a été enregistré.",
     "routerProvider": "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.",
+    "quickFallback": "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.",
     "routerInvalid": "Cette demande ne correspond pas à ce que le modèle accepte. Rien n’a été envoyé. L’outil reste disponible.",
     "routerNoId": "Le routeur n’a pas donné de numéro de rendu.",
     "routerEmpty": "Le rendu est fini, mais aucun fichier n’est sorti.",
@@ -1624,6 +1625,7 @@
     },
     "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
     "estimate": "≈ {credits} crédits estimés",
+    "quickFallback": "S’il ne répond pas : ≈ {credits} crédits estimés.",
     "confirmNote": "Rien ne part sans ce geste.",
     "perBlock": "par 5 s",
     "count": "{n} outils",
@@ -1688,6 +1690,10 @@
       "img-klein": {
         "title": "Image rapide",
         "line": "Une image à partir d’un texte, en quelques secondes."
+      },
+      "img-luma": {
+        "title": "Image rapide",
+        "line": "La même image rapide, avec Luma."
       },
       "dec-saison": {
         "title": "Changer la saison",
@@ -1981,7 +1987,8 @@
       }
     },
     "modelName": {
-      "img-klein": "Luma Photon Flash",
+      "img-klein": "GPT Image",
+      "img-luma": "Luma Photon Flash",
       "vid-wan": "Mouvement simple",
       "vid-ltx-image": "Depuis tes images",
       "vid-animer": "Mouvement court",

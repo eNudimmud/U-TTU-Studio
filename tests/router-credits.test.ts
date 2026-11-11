@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { creditQuote, creditRoute, creditsGeste } from "../src/lib/router/catalog.ts";
 import { ROUTER_BALANCE_URL, parseRouterPath, parseRouterSchemaPath, relayRouter } from "../src/lib/router/relay.ts";
-import { INVALID_INPUT_MESSAGE, PROVIDER_ERROR_MESSAGE, filesForRoute, runRouterJob } from "../src/lib/router/run.ts";
+import { INVALID_INPUT_MESSAGE, PROVIDER_ERROR_MESSAGE, QUICK_FALLBACK_LINE, estimateCredits, filesForRoute, runQuickImage, runRouterJob } from "../src/lib/router/run.ts";
+import { firstMedia } from "../src/lib/router/media.ts";
+import { applyLook, lookChoice } from "../src/lib/router/look.ts";
+import { lookAnime } from "../src/lib/look/model.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, SUBSCRIPTION_REQUIRED_MESSAGE } from "../src/lib/render/subscription-required.ts";
 import { RenderError } from "../src/lib/render/client.ts";
 import { failView } from "../src/lib/render/fail.ts";
@@ -15,15 +18,17 @@ test("the GPU queue stays off unless the build asks for it", () => {
   assert.equal(gpuQueueEnabled("on"), true);
 });
 
-test("Image rapide is Luma Photon Flash on the documented Router route", () => {
+test("Quick image defaults to GPT Image low, with Luma second at the live estimate", () => {
   const route = creditRoute("img-klein");
-  assert.ok(route);
-  assert.equal(route.model, "luma/photon-flash-1");
-  assert.equal(route.delivery, "queue");
-  assert.deepEqual(route.build({ prompt: "a red fox", aspect: "horizontal" }), { prompt: "a red fox", aspect_ratio: "16:9" });
-  assert.equal(creditQuote("img-klein")?.credits, 0.57);
-  assert.equal(creditsGeste("outil-img-klein"), true);
-  assert.equal(creditsGeste("prise-plan"), false);
+  const luma = creditRoute("img-luma");
+  assert.ok(route && luma);
+  assert.equal(route.model, "openai/gpt-image-2");
+  assert.equal(route.delivery, "sync");
+  assert.deepEqual(route.build({ prompt: "a red fox", aspect: "horizontal" }), { prompt: "a red fox", quality: "low", size: "1024x1024" });
+  assert.equal(creditQuote("img-klein")?.credits, 1.5);
+  assert.equal(luma.model, "luma/photon-flash-1");
+  assert.equal(luma.credits, 1.19);
+  assert.equal(creditsGeste("outil-img-luma"), true);
 });
 
 test("the credits catalogue shows Router tools and hides Tripo, Vidu and the GPU camera guide", () => {
@@ -139,4 +144,47 @@ test("provider_error and invalid_input stay on the tool, with a retry", async ()
   assert.equal(invalidView.retry, true);
   assert.equal(providerView.message, PROVIDER_ERROR_MESSAGE);
   assert.equal(invalidView.message, INVALID_INPUT_MESSAGE);
+});
+
+test("Quick image falls back to synchronous GPT Image 2 only after Luma's provider_error", async () => {
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  assert.equal(firstMedia({ data: [{ b64_json: png }] })?.startsWith("data:image/png;base64,"), true);
+  assert.equal(estimateCredits({ estimate: { amount: 0.00563, credits: 1.19 } }), 1.19);
+  assert.equal(creditRoute("img-klein")?.credits, 1.5);
+  const route = creditRoute("img-klein")!;
+  const files = await filesForRoute(route, { prompt: "a red fox", aspect: "horizontal" });
+  const order: string[] = [];
+  const bodies: unknown[] = [];
+  const done = await runQuickImage({
+    files,
+    wait: async () => {},
+    onFallback: () => { order.push("notice"); },
+    call: async (path, init) => {
+      order.push(path);
+      bodies.push(JSON.parse(String(init?.body ?? "{}")));
+      if (path.includes("photon-flash-1")) {
+        return new Response(JSON.stringify({ error_type: "provider_error" }), { status: 502, headers: { "content-type": "application/json", "x-comfy-error-type": "provider_error" } });
+      }
+      assert.equal(path, "/v2/models/openai/gpt-image-2");
+      assert.equal(new Headers(init?.headers).get("x-uttu-pull"), "1");
+      return new Response(Uint8Array.from([137, 80, 78, 71]), { status: 200, headers: { "content-type": "image/png" } });
+    },
+  });
+  assert.deepEqual(order, ["/v2/models/luma/photon-flash-1/requests", "notice", "/v2/models/openai/gpt-image-2"]);
+  assert.deepEqual(bodies[1], { prompt: "a red fox", quality: "low", size: "1024x1024" });
+  assert.equal(done.fellBack, true);
+  assert.equal(done.blob.size, 4);
+  assert.equal(QUICK_FALLBACK_LINE.includes("1,5"), true);
+  const anime = applyLook(creditRoute("vid-texte")!, "a fox runs", lookAnime("theatrical"));
+  assert.equal(anime.route.model, creditRoute("vid-texte")?.model);
+  assert.match(anime.prompt, /cel shading/);
+  const cinema = applyLook(creditRoute("img-klein")!, "a fox", null);
+  assert.equal(cinema.route.model, "openai/gpt-image-2");
+  assert.match(cinema.prompt, /cinematic/);
+  assert.equal(lookChoice("vid-finaliser")?.anime.lost.includes("Real-ESRGAN"), true);
+  const credits = runQuickImage({
+    files, wait: async () => {},
+    call: async () => new Response(JSON.stringify({ error_type: "insufficient_credits" }), { status: 402, headers: { "x-comfy-error-type": "insufficient_credits" } }),
+  });
+  await assert.rejects(credits, (error: unknown) => error instanceof RenderError && error.message === INSUFFICIENT_CREDITS_MESSAGE);
 });

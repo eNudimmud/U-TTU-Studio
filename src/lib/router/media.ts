@@ -49,7 +49,8 @@ export function firstMedia(value: unknown, depth = 0): string | null {
   for (const [key, item] of Object.entries(row)) {
     if (!MEDIA_KEY.test(key)) continue;
     if (typeof item === "string" && item.length > 80 && !item.startsWith("http") && !item.startsWith("data:")) {
-      return `data:application/octet-stream;base64,${item.replace(/\s/g, "")}`;
+      const mime = key.toLowerCase() === "b64_json" ? "image/png" : "application/octet-stream";
+      return `data:${mime};base64,${item.replace(/\s/g, "")}`;
     }
     const found = firstMedia(item, depth + 1);
     if (found) return found;

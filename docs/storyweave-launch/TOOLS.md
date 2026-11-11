@@ -26,6 +26,7 @@ Music and effect in the table already have a written line, so nothing else is mi
 | Id | Family | Audio role | State | Template | Needs | Basis | Credits | Ceiling | Per length | Invoke |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | img-klein | creer | — | pret | image_flux3_klein_t2i | text | measured | 3 | 6 | — | runOutil |
+| img-luma | creer | — | masque (openWeights) | api_openai_gpt_image_2_t2i | text | estimated | 1.19 | 1.19 | — | runOutil |
 | img-qwen | creer | — | pret | image_qwen_image_2_1_t2i | text | measured | 3 | 5 | — | runOutil |
 | img-flux3 | creer | — | masque (openWeights) | api_bfl_flux3_t2i | text | measured | 14 | 22 | — | runOutil |
 | img-ideogram | creer | — | masque (openWeights) | api_ideogram_v4_5_t2i | text | measured | 18 | 28 | — | runOutil |

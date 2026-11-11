@@ -104,7 +104,7 @@ export function bubblePriceUnconfirmed(mode: BubbleMode, count: number, engine: 
 }
 export function bubbleQuote(mode: BubbleMode, count: number, s: BubbleSettings, audio = false, engine: BubbleImageEngine | null = null) {
   if (!validBubbleSettings(s) || count < 0 || count > CREATION_REFERENCES_MAX) return null;
-  if (mode === 'image' && count === 0 && !gpuQueueEnabled()) return { credits: 0.57, high: 1, kind: 'estime' as const };
+  if (mode === 'image' && count === 0 && !gpuQueueEnabled()) return { credits: 1.5, high: 1.5, kind: 'estime' as const };
   if (mode === 'image' && count > 0 && engine === 'nano') return { ...NANO_QUOTE[s.resolution], kind: 'estime' as const };
   if (mode === 'image' && count > 0 && engine === 'qwen') {
     const credits = Math.ceil(QWEN_CREDITS_PER_MP * (bubbleSize(s, mode).megapixels + count * bubbleReferenceMegapixels(count)) + count * QWEN_CREDITS_PER_PICTURE);
