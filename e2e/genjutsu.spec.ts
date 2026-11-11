@@ -24,7 +24,8 @@ test("Genjutsu natif : références, devis, confirmation, vidéo et Mes créatio
   await card.tap();
   const panel=page.locator('[data-tool-panel="vid-genjutsu"]');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-model-current]')).toHaveText("Higgsfield Genjutsu");
+  await expect(panel.locator('[data-model-current]')).toContainText("Higgsfield Genjutsu");
+  await expect(panel.locator('[data-model-current]')).toContainText(/crédits estimés/);
   await expect(page.locator("[data-comfy-app], [data-comfy-app-open]")).toHaveCount(0);
   await panel.locator('[data-outil-sample="video"]').tap();
   await panel.locator('[data-outil-sample="image"]').tap();
