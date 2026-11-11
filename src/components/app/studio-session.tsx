@@ -72,7 +72,7 @@ import { takePrompt } from "@/lib/render/take-prompt";
 import { rolesLtx } from "@/lib/render/take-roles";
 import { castReferences } from "@/lib/render/cast-references";
 import { refusTournageStoryboard } from "@/lib/storyboard/film";
-import { reglerPrise } from "@/lib/storyboard/reglement";
+import { cutOwesFirstTake, reglerPrise } from "@/lib/storyboard/reglement";
 import { lireRegistre, registreJson, REGISTRE_FILE } from "@/lib/film/registre";
 import { accountFingerprint, bindPendingJob, clearPending, clearTerminalPending, pendingRefusal, pendingState, readPending, reconcilePendingReceipt, recoverableClient, projectVault, type PendingRender } from "@/lib/render/recovery";
 import { failView, type FailKind } from "@/lib/render/fail";
@@ -873,15 +873,18 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
           : { planId: flight.planId, phrase: flight.line, castIds: [] as string[], decorId: flight.sceneId };
         const before = lireRegistre((await vault.get(projectPath(slug, REGISTRE_FILE)))?.text ?? null);
         // The cut keeps the first take of a plan. Later takes stay in the register only.
-        const firstOnPlan = !before.plans.some(plan => plan.id === flight.planId && plan.prises.length > 0);
-        const filed = reglerPrise(before, { ...envoi, seconds: flight.settings.seconds }, { id, fichier: video });
-        await writeText(vault, projectPath(slug, REGISTRE_FILE), registreJson(filed));
+        // Write the cut before the register: a reload can observe the register and leave the page
+        // in the same turn, and the next finish would then see a prise and skip the cut.
+        const saved = await readMontages(vault, slug);
+        const firstOnPlan = cutOwesFirstTake(before.plans.find(plan => plan.id === flight.planId)?.prises, id, saved.flatMap(edit => edit.video), video);
         if (firstOnPlan) {
           await toMontage.current({
             takeId: id, planId: flight.planId, label: (envoi.phrase || flight.line).slice(0, 80), seconds: flight.settings.seconds,
             aspect: flight.settings.aspect === "vertical" ? "vertical" : "horizontal", still: poster ?? "", video, prompt: flight.prompt, sceneName: flight.sceneName, composeur: "",
           });
         }
+        const filed = reglerPrise(before, { ...envoi, seconds: flight.settings.seconds }, { id, fichier: video });
+        await writeText(vault, projectPath(slug, REGISTRE_FILE), registreJson(filed));
       }
       await completePending(renderClient, flight.jobId);
       saveInFlight(localStorage, null);
