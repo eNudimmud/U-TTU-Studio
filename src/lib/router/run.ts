@@ -46,7 +46,7 @@ async function errorTypeOf(response: Response): Promise<string> {
   return "";
 }
 
-export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; images?: Blob[]; video?: Blob | null; seconds?: number }): Promise<RouterFiles> {
+export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; images?: Blob[]; video?: Blob | null; seconds?: number; transparent?: boolean }): Promise<RouterFiles> {
   const needsImage = ["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max"].includes(route.tool);
   const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle";
   let image: string | undefined;
@@ -68,7 +68,7 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
       throw new RenderError("invalid", FILE_TOO_LARGE);
     }
   }
-  return { prompt: source.prompt, aspect: source.aspect === "vertical" ? "vertical" : "horizontal", image, video, seconds: source.seconds };
+  return { prompt: source.prompt, aspect: source.aspect === "vertical" ? "vertical" : "horizontal", image, video, seconds: source.seconds, transparent: source.transparent };
 }
 
 export async function runRouterJob(options: {

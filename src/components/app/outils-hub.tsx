@@ -313,6 +313,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   });
   const sideChosen = useRef(Boolean(draft?.side && isCadre(draft.side)));
   const [fluide, setFluide] = useState(draft?.fluide ?? false);
+  const [fond, setFond] = useState(false);
   const [mesh, setMesh] = useState<MeshChoix>(meshChoisi(draft?.mesh));
   const [resolution, setResolution] = useState<GenjutsuResolution>(GENJUTSU_RESOLUTIONS.includes(draft?.resolution as GenjutsuResolution) ? draft!.resolution! : GENJUTSU_DEFAULT_RESOLUTION);
   const [camera, setCamera] = useState<OutilCamera>(OUTIL_CAMERAS.includes(draft?.camera as OutilCamera) ? draft!.camera as OutilCamera : OUTIL_CAMERAS[0]);
@@ -554,7 +555,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       let measured: number | null | undefined;
       setCostPending(true);
       const result = await runOutil({
-        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits),
+        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), transparent: reglages.includes("fond") ? fond : undefined,
         onCost: cost => {
           measured = cost;
           setCostPending(false);
@@ -658,6 +659,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       {reglages.includes("mesh") && <div className="u-choice-row" role="group" aria-label={t("outils.settings")}>
         {MESH_CHOIX.map(id => <button key={id} type="button" className="u-chip" aria-pressed={mesh === id} data-tool-mesh={id} {...lock} onClick={() => { setMesh(id); reset(); }}>{t(`outils.mesh.${id}`)}</button>)}
       </div>}
+      {reglages.includes("fond") && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={fond} data-tool-fond="" {...lock} onClick={() => { setFond(value => !value); reset(); }}>
+        <span className="u-final-box" aria-hidden="true">{fond ? "✓" : ""}</span><span>{t("outils.fond")}</span>
+      </button>}
       {reglages.includes("fluide") && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={fluide} data-tool-fluide="" {...lock} onClick={() => { setFluide(value => !value); reset(); }}>
         <span className="u-final-box" aria-hidden="true">{fluide ? "✓" : ""}</span><span>{t("suite.fluide")}</span>
       </button>}

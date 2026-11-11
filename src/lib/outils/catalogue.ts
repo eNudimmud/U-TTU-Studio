@@ -16,7 +16,7 @@ export type Sous = "image" | "video" | "3d" | "son" | "texte";
 export type Sortie = "image" | "video" | "audio" | "mesh";
 /** What the panel asks for. `image2` is an optional second picture (références). `audio2` is the voice a recording takes on (Changer de voix). */
 export type Entree = "image" | "image2" | "video" | "audio" | "audio2";
-export type Reglage = "aspect" | "cadre" | "camera" | "doublage" | "elargir" | "fluide" | "mesh" | "piste" | "resolution";
+export type Reglage = "aspect" | "cadre" | "camera" | "doublage" | "elargir" | "fluide" | "fond" | "mesh" | "piste" | "resolution";
 export type Moteur =
   | { kind: "generique" }
   | { kind: "klein" }
@@ -73,7 +73,7 @@ export const OUTILS: readonly Outil[] = [
   { id: "img-flux3", num: 3, famille: "creer", sous: "image", template: "api_bfl_flux3_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["cast", "decor"], geste: "outil-img-flux3", moteur: G, reglages: ["aspect"] },
   { id: "img-ideogram", num: 4, famille: "creer", sous: "image", template: "api_ideogram_v4_5_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["decor"], geste: "outil-img-ideogram", moteur: G, reglages: ["aspect"] },
   { id: "img-gpt", num: 5, famille: "creer", sous: "image", template: "api_openai_gpt_image_2_t2i", entrees: [], texte: "requis", sortie: "image", onglets: [], geste: "outil-img-gpt", moteur: G },
-  { id: "img-seedream", num: 6, famille: "creer", sous: "image", template: "api_bytedance_seedream_5_0_pro_t2i", entrees: [], texte: "requis", sortie: "image", onglets: [], geste: "outil-img-seedream", moteur: G },
+  { id: "img-seedream", num: 6, famille: "creer", sous: "image", template: "api_bytedance_seedream_5_0_pro_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["cast", "decor"], geste: "outil-img-seedream", moteur: G, reglages: ["fond"] },
   { id: "img-nano", num: 7, famille: "creer", sous: "image", template: "api_nano_banana_2_1_t2i", entrees: [], texte: "requis", sortie: "image", onglets: [], geste: "outil-img-nano", moteur: G },
   { id: "img-refs", num: 8, famille: "creer", sous: "image", template: "image_qwen_image_2_1_image_edit", entrees: ["image", "image2"], texte: "requis", sortie: "image", onglets: ["cast"], geste: "outil-img-refs", moteur: G },
   { id: "img-360", num: 41, famille: "creer", sous: "image", template: "template_qwen_Image_2512_360_lora", entrees: [], texte: "requis", sortie: "image", onglets: ["decor"], geste: "outil-img-360", moteur: G },

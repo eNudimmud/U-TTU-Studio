@@ -58,8 +58,6 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       PLAYWRIGHT_CHANNEL: chrome
-      # Browser specs still open the GPU tools. Production leaves this unset, so visitors get the credits catalogue.
-      NEXT_PUBLIC_GPU_QUEUE: "on"
     steps:
       - name: Checkout
         uses: actions/checkout@v6

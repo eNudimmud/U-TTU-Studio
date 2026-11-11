@@ -1626,6 +1626,7 @@
     "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
     "estimate": "≈ {credits} credits estimated",
     "quickFallback": "If it does not answer: ≈ {credits} credits estimated.",
+    "fond": "Transparent background, for a character or a prop",
     "confirmNote": "Nothing is sent until you confirm.",
     "perBlock": "per 5 s",
     "count": "{n} tools",

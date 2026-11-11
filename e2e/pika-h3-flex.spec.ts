@@ -22,97 +22,70 @@ async function watch(page: Page) {
   return { graphs, cancels: () => cancels };
 }
 
-async function pickPika(page: Page) {
-  await page.goto("/studio/legacy#outils/vid-h3-refs");
-  const panel = page.locator("[data-tool-panel=vid-h3-refs]");
-  await expect(panel.locator("[data-model-current]")).toHaveText("Fidèle, économique");
+async function pickKling(page: Page) {
+  await page.goto("/studio/legacy#outils/vid-wan");
+  const panel = page.locator("[data-tool-panel=vid-wan]");
+  await expect(panel).toBeVisible();
   await panel.locator("[data-model-menu] > button").click();
-  const choice = panel.locator("[data-model=vid-pika]");
-  await expect(choice).toHaveText("Visage et lieu fidèles, son inclus (Pika · MiniMax H3)");
+  const choice = panel.locator("[data-model=vid-kling]");
+  await expect(choice).toBeVisible();
   expect((await choice.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await choice.click();
-  await expect(panel).toHaveAttribute("data-tool-model", "vid-pika");
+  await expect(panel).toHaveAttribute("data-tool-model", "vid-kling");
   return panel;
 }
 
-test("Pika dans « Changer de modèle » : nom simple, MiniMax H3 affiché, deux cases nommées, ≈ 8 crédits estimés", async ({ page }) => {
-  const panel = await pickPika(page);
-  await expect(page).toHaveURL(/#outils\/vid-pika$/);
-  await expect(panel.locator("[data-model-current]")).toHaveText("Visage et lieu fidèles, son inclus (Pika · MiniMax H3)");
-  await expect(panel.locator("[data-model-attribution]")).toHaveText("Pika H3 Flex, construit sur MiniMax H3");
-  await expect(panel.locator("[data-outil-input=image] .u-label")).toHaveText("Personnage");
-  await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Lieu");
+test("Kling dans « Changer de modèle » : une image, une consigne, un devis Router", async ({ page }) => {
+  const panel = await pickKling(page);
+  await expect(page).toHaveURL(/#outils\/vid-kling$/);
+  await expect(panel.locator("[data-outil-input=image]")).toBeVisible();
   await expect(panel.locator("[data-tool-step=consigne] textarea")).toBeVisible();
-  await expect(panel.locator("[data-tool-go]")).toContainText("≈ 8 crédits estimés");
+  await expect(panel.locator("[data-tool-go]")).toContainText("crédits estimés");
   await expect(panel).not.toContainText(/gratuit/i);
-  // H3 and FastH3 are still offered.
-  await panel.locator("[data-model-menu] > button").click();
-  await expect(panel.locator("[data-model=vid-h3-refs]")).toBeVisible();
-  await expect(panel.locator("[data-model=vid-fasth3]")).toBeVisible();
 });
 
-test("choisir Pika envoie le graphe Pika avec les deux références, sans LoRA turbo (Comfy simulé, 0 crédit)", async ({ page }) => {
+test("choisir Kling envoie le modèle Router, Comfy simulé, aucun graphe", async ({ page }) => {
   await simulateComfy(page);
   const seen = await watch(page);
-  const panel = await pickPika(page);
+  const router: string[] = [];
+  await page.route(/\/api\/router\//, route => { router.push(route.request().url()); return route.fallback(); });
+  const panel = await pickKling(page);
   await panel.locator("[data-outil-sample=image]").click();
-  await panel.locator("[data-outil-sample=image2]").click();
   await expect(panel.locator("[data-outil-input=image] img")).toBeVisible();
-  await expect(panel.locator("[data-outil-input=image2] img")).toBeVisible();
   await panel.locator("[data-tool-step=consigne] textarea").fill("Uttu marche lentement le long du quai, la brume se lève.");
   await panel.locator("[data-tool-go]").click();
   await expect(panel.locator("[data-tool-ask]")).toBeVisible();
   await panel.locator("[data-tool-confirm]").click();
   await expect(panel.locator("[data-tool-done]")).toBeVisible({ timeout: 60_000 });
-  expect(seen.graphs).toHaveLength(1);
-  const graph = seen.graphs[0];
-  expect(graph["145"].class_type).toBe("LoraLoaderModelOnly");
-  expect(graph["145"].inputs.lora_name).toBe(PIKA_LORA);
-  expect(graph["147"].class_type).toBe("ManualSigmas");
-  expect(graph["123"].inputs.sampler_name).toBe("lcm");
-  expect(graph["149"].inputs.image).toMatch(/^entree-\d+\.webp$/);
-  expect(graph["150"].inputs.image).toMatch(/^entree-\d+\.webp$/);
-  expect(graph["149"].inputs.image).not.toBe(graph["150"].inputs.image);
-  expect(graph["136"].inputs["ref_images.ref_image_0"]).toEqual(["149", 0]);
-  expect(graph["136"].inputs["ref_images.ref_image_1"]).toEqual(["150", 0]);
-  expect(graph["115"].inputs.megapixels).toBe(0.4);
-  expect(String(graph["138"].inputs.value)).toContain("<Subject 2> is the setting in <Picture 2>.");
-  expect(String(graph["138"].inputs.value)).toContain("Uttu marche lentement");
-  expect(JSON.stringify(graph)).not.toContain(TURBO);
-  expect(Object.values(graph).filter(node => /^Lora/.test(node.class_type))).toHaveLength(1);
+  expect(seen.graphs).toHaveLength(0);
+  expect(router.some(url => url.includes("/kling/"))).toBe(true);
   expect(seen.cancels()).toBe(0);
 });
 
-test("Comfy refuse un poids de Pika : rien ne part, Pika quitte le menu, la carte revient à H3", async ({ page }) => {
+test("Le routeur refuse Kling : le message reste sur l’outil, le modèle ne quitte pas le menu", async ({ page }) => {
   await simulateComfy(page);
-  await page.route(/\/api\/prompt$/, route => route.fulfill({ status: 400, json: { error: { message: "Prompt outputs failed validation" }, node_errors: { "145": { class_type: "LoraLoaderModelOnly", errors: [{ message: "Value not in list", details: `lora_name: '${PIKA_LORA}' not in []` }] } } } }));
-  const panel = await pickPika(page);
+  await page.route(/\/api\/router\//, route => route.fulfill({ status: 502, contentType: "application/json", headers: { "x-comfy-error-type": "provider_error" }, body: JSON.stringify({ error_type: "provider_error" }) }));
+  const panel = await pickKling(page);
   await panel.locator("[data-outil-sample=image]").click();
-  await panel.locator("[data-outil-sample=image2]").click();
   await panel.locator("[data-tool-step=consigne] textarea").fill("Uttu sur le quai.");
   await panel.locator("[data-tool-go]").click();
   await panel.locator("[data-tool-confirm]").click();
-  await expect(panel.locator("[data-tool-fail]")).toContainText("Ce modèle n’est pas disponible aujourd’hui");
-  await expect(panel).toHaveAttribute("data-tool-model", "vid-h3-refs");
-  await expect(panel.locator("[data-model-current]")).toHaveText("Fidèle, économique");
+  await expect(panel.locator("[data-tool-fail]")).toBeVisible({ timeout: 20_000 });
+  await expect(panel).toHaveAttribute("data-tool-model", "vid-kling");
   await panel.locator("[data-model-menu] > button").click();
-  await expect(panel.locator("[data-model=vid-pika]")).toHaveCount(0);
-  await expect(panel.locator("[data-model=vid-fasth3]")).toBeVisible();
+  await expect(panel.locator("[data-model=vid-kling]")).toBeVisible();
 });
 
 for (const size of SIZES) {
   test(`Pika à ${size.width}×${size.height} : rien ne déborde, cibles d’au moins 44 px`, async ({ page }) => {
     await page.setViewportSize(size);
-    const panel = await pickPika(page);
-    await expect(panel.locator("[data-model-attribution]")).toBeVisible();
+    const panel = await pickKling(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     const targets = [
       panel.locator("[data-model-menu] > button"),
       panel.locator("[data-outil-sample=image]"),
-      panel.locator("[data-outil-sample=image2]"),
       panel.locator("[data-outil-file=image]"),
-      panel.locator("[data-outil-file=image2]"),
       panel.locator("[data-tool-go]"),
     ];
     for (const target of targets) {

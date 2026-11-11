@@ -22,6 +22,8 @@ export interface RouterFiles {
   image?: string;
   video?: string;
   seconds?: number;
+  /** Seedream 5.5 RGBA output. Requires png, refused with jpeg. */
+  transparent?: boolean;
 }
 
 export interface CreditRoute {
@@ -74,9 +76,17 @@ const ROUTES: readonly CreditRoute[] = [
     build: ({ prompt, aspect }) => ({ prompt, quality: "low", size: aspect === "vertical" ? "1024x1536" : "1536x1024" }),
   },
   {
-    tool: "img-seedream", geste: "outil-img-seedream", model: "byteplus/seedream-5-0-pro-260628", delivery: "queue",
-    credits: 9.5, high: 18.99,
-    build: ({ prompt }) => ({ prompt, size: "1K", response_format: "url", watermark: false }),
+    tool: "img-seedream", geste: "outil-img-seedream", model: "byteplus/seedream-5-5-261028", delivery: "queue",
+    credits: 6.03, high: 10.56,
+    // Published list: about 6.03 credits at 1.5K, 10.56 at 2K. A submit estimate.credits replaces this.
+    build: ({ prompt, transparent }) => ({
+      prompt,
+      size: "1.5K",
+      response_format: "b64_json",
+      output_format: "png",
+      watermark: false,
+      background: transparent ? "transparent" : "opaque",
+    }),
   },
   {
     tool: "img-nano", geste: "outil-img-nano", model: "vertexai/gemini-nano-banana-2.1", delivery: "queue",
@@ -87,9 +97,17 @@ const ROUTES: readonly CreditRoute[] = [
     }),
   },
   {
-    tool: "ret-modifier", geste: "suite-modifier", model: "bfl/flux-kontext-pro", delivery: "queue",
-    credits: 8.44, high: 16.88,
-    build: ({ prompt, image, aspect }) => ({ prompt, input_image: image, aspect_ratio: ratio(aspect) }),
+    tool: "ret-modifier", geste: "suite-modifier", model: "byteplus/seedream-5-5-261028", delivery: "queue",
+    credits: 8.44, high: 12.97,
+    // 1.5K (6.03) plus one input image (2.41). Seedream 5.5 edits while keeping the rest of the frame.
+    build: ({ prompt, image }) => ({
+      prompt,
+      image: `data:image/png;base64,${image ?? ""}`,
+      size: "1.5K",
+      response_format: "b64_json",
+      output_format: "png",
+      watermark: false,
+    }),
   },
   {
     tool: "ret-elargir", geste: "suite-elargir", model: "bria/image-edit-expand", delivery: "queue",

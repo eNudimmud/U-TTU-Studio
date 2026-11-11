@@ -1626,6 +1626,7 @@
     "cost": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "estimate": "≈ {credits} Credits geschätzt",
     "quickFallback": "Wenn es nicht antwortet: ≈ {credits} Credits geschätzt.",
+    "fond": "Transparenter Hintergrund, für eine Figur oder ein Requisit",
     "confirmNote": "Ohne diese Geste geht nichts raus.",
     "perBlock": "pro 5 s",
     "count": "{n} Werkzeuge",

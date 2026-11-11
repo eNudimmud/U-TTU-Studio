@@ -1626,6 +1626,7 @@
     "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
     "estimate": "≈ {credits} crédits estimés",
     "quickFallback": "S’il ne répond pas : ≈ {credits} crédits estimés.",
+    "fond": "Fond transparent, pour un personnage ou un accessoire",
     "confirmNote": "Rien ne part sans ce geste.",
     "perBlock": "par 5 s",
     "count": "{n} outils",

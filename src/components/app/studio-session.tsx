@@ -448,6 +448,8 @@ export interface OutilRun {
   onNotice?(line: string): void;
   /** Router `estimate.credits`, as soon as the submit body has it. */
   onEstimate?(credits: number): void;
+  /** Seedream 5.5: RGBA, the rest of the frame clear. */
+  transparent?: boolean;
 }
 
 export type FinaliseStage = "envoi" | "file" | "calcul" | "retour" | "mesure";
@@ -1529,7 +1531,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       if (routed) {
         input.onStage("envoi");
         const styled = applyLook(routed, input.prompt, animeLook);
-        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, images: input.images, video: input.video, seconds: input.seconds });
+        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, images: input.images, video: input.video, seconds: input.seconds, transparent: input.transparent });
         input.onStage("calcul");
         const onEstimate = (credits: number) => input.onEstimate?.(credits);
         const done = styled.route.model === "luma/photon-flash-1"

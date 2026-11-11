@@ -18,6 +18,22 @@ test("the GPU queue stays off unless the build asks for it", () => {
   assert.equal(gpuQueueEnabled("on"), true);
 });
 
+test("Photo image is Seedream 5.5, and Modify keeps the frame with the same model", () => {
+  const photo = creditRoute("img-seedream");
+  const edit = creditRoute("ret-modifier");
+  assert.ok(photo && edit);
+  assert.equal(photo.model, "byteplus/seedream-5-5-261028");
+  assert.equal(photo.credits, 6.03);
+  assert.deepEqual(photo.build({ prompt: "a poster", aspect: "horizontal", transparent: true }), {
+    prompt: "a poster", size: "1.5K", response_format: "b64_json", output_format: "png", watermark: false, background: "transparent",
+  });
+  assert.equal(edit.model, photo.model);
+  assert.equal(edit.credits, 8.44);
+  const body = edit.build({ prompt: "change the coat", aspect: "horizontal", image: "abc" });
+  assert.equal(body.image, "data:image/png;base64,abc");
+  assert.equal(body.size, "1.5K");
+});
+
 test("Quick image defaults to GPT Image low, with Luma second at the live estimate", () => {
   const route = creditRoute("img-klein");
   const luma = creditRoute("img-luma");
