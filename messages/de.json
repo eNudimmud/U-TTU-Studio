@@ -7,7 +7,7 @@
   "skip": "Zum Inhalt",
   "meta": {
     "title": "U*TTU Studio — Open-Source-KI-Filmstudio auf ComfyUI",
-    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge mit offenen Gewichten auf deinem Comfy-Konto, eine Kalkulation vor jedem Credit."
+    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge auf deinem Comfy-Konto, eine Kalkulation vor jedem Credit."
   },
   "nav": {
     "character": "Besetzung",
@@ -41,7 +41,7 @@
     "kicker": "Open Source · MIT · auf ComfyUI",
     "h1": "Dein <em>Studio</em> für Kino und Anime.",
     "sub": "Kino und Anime teilen Besetzung, Kulisse, Take, Schnitt und Finalisieren. Nur die Modelle ändern sich: Realfilm oder Animation.",
-    "sub2": "{n} Werkzeuge mit offenen Gewichten auf deinem eigenen Comfy-Konto, mit einer Kalkulation vor jedem Credit.",
+    "sub2": "{n} Werkzeuge auf deinem Comfy-Konto, mit einer Kalkulation vor jedem Credit.",
     "g1": "Eine Figur, dieselbe in jeder Einstellung.",
     "g1Alt": "Uttu, eine verhüllte spinnenartige Göttin der Schöpfung, auf einem nächtlichen Kai",
     "flowTitle": "Dieselben fünf Schritte",

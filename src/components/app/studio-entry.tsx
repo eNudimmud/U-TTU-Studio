@@ -91,7 +91,7 @@ function CreationTools() {
         <span className="sr-only">{t("outils.search")}</span>
         <input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("outils.search")} data-outils-search="" />
       </label>
-      <p className="eyebrow" aria-live="polite" data-outils-count={shown.length}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
+      <p className="eyebrow" aria-live="polite" data-outils-count={total}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
     </div>
     {FAMILLES.map(fam => <Family key={fam} fam={fam} items={shown.filter(item => familleVitrine(item) === fam)} scout={fam === "3d" && scout} />)}
   </>;

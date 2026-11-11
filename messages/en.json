@@ -7,7 +7,7 @@
   "skip": "Skip to content",
   "meta": {
     "title": "U*TTU Studio — Open-source AI film studio on ComfyUI",
-    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} open-weight tools on your own Comfy account, a quote before every credit."
+    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} tools on your Comfy account, a quote before every credit."
   },
   "nav": {
     "character": "Cast",
@@ -41,7 +41,7 @@
     "kicker": "Open source · MIT · on ComfyUI",
     "h1": "One <em>studio</em> for Cinema and Anime.",
     "sub": "Cinema and Anime share Cast, Set, Shoot, Edit and Finish. Only the models change: live action or animation.",
-    "sub2": "{n} open-weight tools on your own Comfy account, with a quote before every credit.",
+    "sub2": "{n} tools on your Comfy account, with a quote before every credit.",
     "g1": "One character, the same in every shot.",
     "g1Alt": "Uttu, a hooded arachnid goddess of creation on a night quay",
     "flowTitle": "The same five steps",

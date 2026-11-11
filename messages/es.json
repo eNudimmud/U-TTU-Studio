@@ -7,7 +7,7 @@
   "skip": "Ir al contenido",
   "meta": {
     "title": "U*TTU Studio — Estudio de cine IA de código abierto en ComfyUI",
-    "description": "Cine y anime comparten cinco pasos: Reparto, Decorado, Toma, Montaje, Finalizar. {n} herramientas de pesos abiertos en tu cuenta de Comfy, un presupuesto antes de cada crédito."
+    "description": "Cine y anime comparten cinco pasos: Reparto, Decorado, Toma, Montaje, Finalizar. {n} herramientas en tu cuenta de Comfy, un presupuesto antes de cada crédito."
   },
   "nav": {
     "character": "Reparto",
@@ -41,7 +41,7 @@
     "kicker": "Código abierto · MIT · en ComfyUI",
     "h1": "Tu <em>estudio</em> para cine y anime.",
     "sub": "Cine y anime comparten Reparto, Decorado, Toma, Montaje y Finalizar. Solo cambian los modelos: imagen real o animación.",
-    "sub2": "{n} herramientas de pesos abiertos en tu propia cuenta de Comfy, con un presupuesto antes de cada crédito.",
+    "sub2": "{n} herramientas en tu cuenta de Comfy, con un presupuesto antes de cada crédito.",
     "g1": "Un personaje, el mismo en cada plano.",
     "g1Alt": "Uttu, diosa arácnida de la creación, encapuchada, en un muelle de noche",
     "flowTitle": "Los mismos cinco pasos",
