@@ -1,5 +1,7 @@
 # Images du studio
 
+Les outils visibles se paient en crédits Comfy, sur le compte du visiteur, sans abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés et demandent un abonnement Comfy Cloud. Un refus 402 propose de continuer avec le modèle standard, payé en crédits. Le studio ne vend rien. Le devis affiché s’écrit « ≈ X crédits estimés ».
+
 ## Décors — illustrations du dépôt
 
 Les vignettes de DÉCOR sont des fichiers SVG dessinés pour ce studio, dans `public/images/decors/`.
@@ -120,7 +122,8 @@ Le repérage 3D et la carte affichent des données ouvertes. Elles ne sont pas g
 | Tuiles vectorielles | [OpenFreeMap](https://openfreemap.org) | OpenFreeMap · © OpenMapTiles ; tuiles BSD-3 / CC-BY 4.0 (schéma OpenMapTiles), données © OpenStreetMap |
 | Relief | [Terrain Tiles (Mapzen, AWS Open Data)](https://registry.opendata.aws/terrain-tiles/) | Sources ouvertes (USGS SRTM / GMTED / 3DEP, Copernicus EU-DEM, NOAA ETOPO1 et autres) : [mentions complètes](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | Données suisses | [swisstopo](https://www.swisstopo.admin.ch/fr/conditions-utilisation-geodonnees-et-geoservices-gratuit) | © swisstopo, OGD (usage libre, source obligatoire) |
-| Bâtiments 3D en Suisse | [swissBUILDINGS3D](https://www.swisstopo.admin.ch/fr/modele-du-territoire-swissbuildings3d-2-0) | Bâtiments : swissBUILDINGS3D © swisstopo, OGD (usage libre, source obligatoire) |
+| Relief en Suisse | [swissALTI3D](https://www.swisstopo.admin.ch/fr/modele-altimetrique-swissalti3d) | Relief : swissALTI3D © swisstopo, OGD (usage libre, source obligatoire) |
+| Bâtiments 3D en Suisse | [swissBUILDINGS3D 3.0](https://www.swisstopo.admin.ch/fr/modele-du-territoire-swissbuildings3d-3-0-beta) | Bâtiments : swissBUILDINGS3D 3.0 © swisstopo, OGD (usage libre, source obligatoire) |
 | Recherche d’un lieu | [Photon (komoot)](https://photon.komoot.io) | Géocodage sur les données © OpenStreetMap (ODbL) |
 | Photos de rue | [Panoramax](https://panoramax.fr) | Licence et auteur de chaque photo affichés ; seules les licences ouvertes identifiées (CC0, CC-BY, CC-BY-SA, etalab-2.0) peuvent être copiées dans un projet |
 

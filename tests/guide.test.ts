@@ -14,6 +14,11 @@ describe("guide", () => {
       assert.match(copy.steps[4]!.body, /regenerat|régénéré|neu erzeugt|regenera/i, locale);
       assert.ok(copy.costs.every(row => /estim|geschätzt|render|rendu/i.test(row.price)), locale);
       assert.equal(copy.faq.some(item => /Nano Banana/.test(item.a)), false, locale);
+      const sub = copy.faq.find(item => /subscription|abonnement|Abo|suscripci[oó]n/i.test(item.q));
+      assert.ok(sub, locale);
+      assert.match(sub.a, /ANIME/, locale);
+      assert.match(sub.a, /cr[eé]dit|Credits/, locale);
+      assert.doesNotMatch(sub.a, /from Standard|à partir de Standard|ab Standard|desde Standard/, locale);
       assert.equal(copy.alpha, "Alpha", locale);
       const weave = copy.faq.find(item => item.q.includes("StoryWeave"));
       assert.ok(weave, locale);

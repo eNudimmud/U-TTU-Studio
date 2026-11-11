@@ -9,6 +9,9 @@ import { LTX_REFS_MAX, ltxTakeGraph } from "./ltx-graph.ts";
 import type { UploadedControls } from "./framed-key.ts";
 import { takeGraph } from "./h3-take.ts";
 import { TAKE_PICTURES_MAX, takeEngine, takeRendu, type ApiGraph, type TakeSettings } from "./take-graph.ts";
+import type { ProjectLook } from "../look/model.ts";
+import { takeSpecialised } from "../look/universe-plan.ts";
+import { sectionVideoGraph } from "../sections/video-graph.ts";
 
 export function referenceLimit(settings: TakeSettings): number { return takeEngine(settings) === "ltx" ? LTX_REFS_MAX : TAKE_PICTURES_MAX; }
 
@@ -33,6 +36,8 @@ export interface TakeRunInput {
   clientId: string;
   /** CE1 slot text for an LTX take with two or more characters. Absent: the historical preamble. */
   roles?: string;
+  /** Anime uses Wan + AniSora for acting, and LTX when the line asks for a travelling camera. */
+  look?: ProjectLook | null;
 }
 
 export type TakeRunEvent =
@@ -115,6 +120,9 @@ export async function submitTake(
   } : undefined;
   if (signal?.aborted) throw new RenderError("cancelled", "Envoi interrompu avant la soumission.");
   onEvent({ stage: "submit" });
+  if (!controls && names[0] && takeSpecialised(input.look ?? null, input.prompt) === "anisora") {
+    return client.submit(sectionVideoGraph({ section: "anime", image: names[0], prompt: input.prompt, seed: input.seed }), input.clientId);
+  }
   const graph = takeGraphFor(input.settings, input.prompt, names, input.seed, controls, input.roles);
   return client.submit(graph, input.clientId);
 }

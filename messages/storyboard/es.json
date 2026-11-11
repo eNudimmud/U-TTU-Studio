@@ -676,6 +676,7 @@
     "track": {
       "video": "Vídeo",
       "voice": "Voz",
+      "sound": "Voz y sonido",
       "music": "Música",
       "text": "Texto"
     },
@@ -707,6 +708,20 @@
     "viewerEmpty": "Aún no hay imagen para este plano.",
     "uncast": "aún sin imagen",
     "toolCount": "{n} herramientas",
-    "toolBusy": "Otra herramienta está en marcha. Espérala o deja de esperar."
+    "toolBusy": "Otra herramienta está en marcha. Espérala o deja de esperar.",
+    "storyboard": "Storyboard",
+    "more": "Más",
+    "placesAndProps": "Lugares y atrezo",
+    "emptySound": "Aún no hay sonido",
+    "decor": "Decorado",
+    "refImage": "Imagen",
+    "refImageLine": "Desde este dispositivo",
+    "refVideo": "Vídeo",
+    "refVideoLine": "Desde este dispositivo",
+    "refSound": "Sonido",
+    "refSoundLine": "Desde este dispositivo",
+    "refCastLine": "Desde la galería del estudio",
+    "refDecorLine": "Desde la galería del estudio",
+    "mentionSeparate": "El reparto y el decorado quedan separados. @ nombra uno de ellos."
   }
 }

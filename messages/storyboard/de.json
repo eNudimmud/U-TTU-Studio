@@ -676,6 +676,7 @@
     "track": {
       "video": "Video",
       "voice": "Stimme",
+      "sound": "Stimme und Ton",
       "music": "Musik",
       "text": "Text"
     },
@@ -707,6 +708,20 @@
     "viewerEmpty": "Noch kein Bild für diese Einstellung.",
     "uncast": "noch kein Bild",
     "toolCount": "{n} Werkzeuge",
-    "toolBusy": "Ein anderes Werkzeug läuft. Warte darauf oder hör auf zu warten."
+    "toolBusy": "Ein anderes Werkzeug läuft. Warte darauf oder hör auf zu warten.",
+    "storyboard": "Storyboard",
+    "more": "Mehr",
+    "placesAndProps": "Orte und Requisiten",
+    "emptySound": "Noch kein Ton",
+    "decor": "Dekor",
+    "refImage": "Bild",
+    "refImageLine": "Von diesem Gerät",
+    "refVideo": "Video",
+    "refVideoLine": "Von diesem Gerät",
+    "refSound": "Ton",
+    "refSoundLine": "Von diesem Gerät",
+    "refCastLine": "Aus der Studiogalerie",
+    "refDecorLine": "Aus der Studiogalerie",
+    "mentionSeparate": "Cast und Dekor bleiben getrennt. @ nennt eines davon."
   }
 }

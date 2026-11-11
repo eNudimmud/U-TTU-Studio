@@ -34,6 +34,7 @@ const ROLE: Record<string, AudioRole> = {
   "son-separer": "process",
   "vid-parler": "align",
   "vid-levres": "align",
+  "vid-levres-sync": "align",
   "vid-doubler": "align",
   "vid-h3-audio": "align",
 };
@@ -84,7 +85,8 @@ function needsOf(outil: Outil): Record<Need, boolean> {
 function basisOf(outil: Outil): Pick<ToolBinding, "basis" | "credits" | "ceiling"> {
   const row = outilRow(outil);
   if (!row || row.credits === null || row.high === null) return { basis: "none", credits: null, ceiling: null };
-  const quoted = outil.parTranche ? null : outilQuote(outil);
+  // A per-length Router price (lip sync, reframe) replaces the flat registry figure, at one 5 s block.
+  const quoted = outilQuote(outil, outil.parTranche ? { seconds: 5 } : {});
   return {
     basis: row.nature === "mesure" ? "measured" : "estimated",
     credits: quoted?.credits ?? row.credits,
@@ -136,9 +138,10 @@ export interface ToolProposal {
  */
 export function proposeAudio(role: AudioRole, have: ToolHave, filters?: FiltreGestes): ToolProposal | null {
   const all = studioToolBindings(filters);
-  const id = OPEN_DEFAULT[role];
-  const binding = all.find(item => item.id === id);
-  if (!binding || !outilParId(id)) return null;
+  const ready = all.find(item => item.audioRole === role && item.state === "pret");
+  if (!ready) return null;
+  const id = ready.id;
+  const binding = ready;
   const hidden = all.filter(item => item.audioRole === role && item.id !== id && item.state === "masque");
   return { binding, missing: missingNeeds(binding, have), hidden };
 }

@@ -1,5 +1,6 @@
 // Tool price estimates. No Comfy template: building the graph stays in graphs.ts.
 
+import { creditQuote } from "../router/catalog.ts";
 import { gesteParId } from "../workflows/registre.ts";
 import { masqueParLicence } from "../open-weights.ts";
 import { finaliserVideoCredits, type FinaliserSource } from "../suite/quote.ts";
@@ -26,7 +27,9 @@ export interface OutilQuote {
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** Estimated from the registry row. Per-length tools count each started block of five seconds. */
-export function outilQuote(outil: Outil, options: { seconds?: number; fluidifier?: boolean; mesh?: "objet" | "perso"; resolution?: GenjutsuResolution; doublage?: Partial<VeedChoix>; source?: FinaliserSource } = {}): OutilQuote | null {
+export function outilQuote(outil: Outil, options: { seconds?: number; fluidifier?: boolean; mesh?: "objet" | "perso"; resolution?: GenjutsuResolution; doublage?: Partial<VeedChoix>; source?: FinaliserSource; prompt?: string; images?: number } = {}): OutilQuote | null {
+  const routed = creditQuote(outil.id, { prompt: options.prompt, seconds: options.seconds, sourceHeight: options.source?.height, images: options.images });
+  if (routed) return { ...routed, kind: "estime" };
   if (outil.template === GENJUTSU_TEMPLATE) return genjutsuQuote(options.seconds, options.resolution);
   if (outil.template === VEED_TEMPLATE) return veedQuote(options.seconds, options.doublage?.tier);
   const row = outil.moteur?.kind === "mesh" ? gesteParId(MESH_GESTE[meshChoisi(options.mesh)]) : outilRow(outil);

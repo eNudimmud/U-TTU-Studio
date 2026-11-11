@@ -9,6 +9,7 @@ import { KLEIN_BASE_CFG, KLEIN_REFS_MAX, kleinNodes, type KleinAspect } from "..
 import { imageVide } from "../render/blank.ts";
 import { noeudSortie } from "../render/sortie.ts";
 import { QWEN_EDIT, QWEN_TEXT, qwenImageGraph } from "../render/qwen-image.ts";
+import { kreaStillGraph } from "../look/krea-graph.ts";
 import type { ApiGraph } from "../render/take-graph.ts";
 import type { CreationQuote } from "./quotes.ts";
 import { CAST_PHOTO_QUOTE, CAST_SHEET_QUOTE, CAST_TEXT_QUOTE, DECOR_PHOTO_QUOTE, DECOR_TEXT_QUOTE } from "./quotes.ts";
@@ -41,6 +42,8 @@ export interface StillRunInput {
   balanceBefore: number;
   /** Cadre-decor only: structure-style (FLUX depth + Redux) is the live path; depth-control is InstantX. */
   cadreLayout?: CadreStillLayout;
+  /** Krea 2 style LoRAs. Empty on a cinema still. */
+  loras?: readonly string[];
 }
 
 export interface StillRunResult {
@@ -178,10 +181,11 @@ function flux3Still(input: { kind: StillKind; prompt: string; images: readonly s
 }
 
 /** The API graph for one template. `images` are already uploaded input names. */
-export function stillGraph(input: { kind: StillKind; prompt: string; images: readonly string[]; seed: number; template?: string; cadreLayout?: CadreStillLayout }): ApiGraph {
+export function stillGraph(input: { kind: StillKind; prompt: string; images: readonly string[]; seed: number; template?: string; cadreLayout?: CadreStillLayout; loras?: readonly string[] }): ApiGraph {
   const prompt = input.prompt.trim();
   if (!prompt) throw new Error("Le texte est vide.");
   const seed = seedOf(input.seed);
+  if (input.template?.startsWith("image_krea2")) return kreaStillGraph({ prompt, seed, loras: input.loras ?? ["krea2_style_reference"] });
   if (input.template === QWEN_EDIT || input.template === QWEN_TEXT) {
     return qwenImageGraph({ prompt, images: input.images, seed, edit: input.template === QWEN_EDIT });
   }
@@ -318,7 +322,7 @@ export async function runStill(client: RenderClient, input: StillRunInput, optio
     names.push(await client.upload(picture.blob, picture.name));
   }
   if (options.signal?.aborted) throw new RenderError("cancelled", "Rendu annulé avant l’envoi.");
-  const graph = stillGraph({ kind: input.kind, prompt: input.prompt, images: names, seed: input.seed, template: input.template, cadreLayout: input.cadreLayout });
+  const graph = stillGraph({ kind: input.kind, prompt: input.prompt, images: names, seed: input.seed, template: input.template, cadreLayout: input.cadreLayout, loras: input.loras });
   const outputNode = noeudSortie(graph, input.template);
   if (!outputNode) throw new RenderError("invalid", "Le graphe ne désigne pas un fichier final unique.");
   const jobId = await client.submit(graph, input.clientId);

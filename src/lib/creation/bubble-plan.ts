@@ -1,5 +1,8 @@
 // Creation-bar decisions and quotes. The Comfy graphs stay in bubble.ts so the studio shell does not load them.
+import type { ProjectLook } from '../look/model.ts';
+import { animeStillQuote } from '../look/universe-plan.ts';
 import { gesteParId } from '../workflows/registre.ts';
+import { creditQuote, standardFallbackTool } from '../router/catalog.ts';
 import { CREATION_REFERENCES_MAX, fileLikeName } from './named-references.ts';
 
 /**
@@ -101,8 +104,23 @@ export const FLUX2_PRICE_CONFIRMED = false;
 export function bubblePriceUnconfirmed(mode: BubbleMode, count: number, engine: BubbleImageEngine | null): boolean {
   return mode === 'image' && count > 0 && engine === 'flux2' && !FLUX2_PRICE_CONFIRMED;
 }
-export function bubbleQuote(mode: BubbleMode, count: number, s: BubbleSettings, audio = false, engine: BubbleImageEngine | null = null) {
+export type BubbleUniverse = 'anime' | 'cinema' | null;
+/** Router quote for the route the bar actually sends when no universe is chosen. */
+function routerBubbleQuote(mode: BubbleMode, count: number, audio: boolean) {
+  const tool = bubbleTool(mode, count, audio);
+  const id = standardFallbackTool(tool, mode === 'image' ? 'image' : 'video', count);
+  const quoted = creditQuote(id, { images: count });
+  if (!quoted) return null;
+  return { credits: quoted.credits, high: quoted.high, kind: 'estime' as const };
+}
+export function bubbleQuote(mode: BubbleMode, count: number, s: BubbleSettings, audio = false, engine: BubbleImageEngine | null = null, look: ProjectLook | null = null, universe: BubbleUniverse = null) {
   if (!validBubbleSettings(s) || count < 0 || count > CREATION_REFERENCES_MAX) return null;
+  const onGpu = universe === 'anime' || universe === 'cinema' || look?.kind === 'anime25d';
+  if (!onGpu) return routerBubbleQuote(mode, count, audio);
+  if (mode === 'image' && look?.kind === 'anime25d' && engine !== 'nano' && engine !== 'flux2') {
+    const anime = animeStillQuote(count);
+    if (anime) return { ...anime, kind: 'estime' as const };
+  }
   if (mode === 'image' && count > 0 && engine === 'nano') return { ...NANO_QUOTE[s.resolution], kind: 'estime' as const };
   if (mode === 'image' && count > 0 && engine === 'qwen') {
     const credits = Math.ceil(QWEN_CREDITS_PER_MP * (bubbleSize(s, mode).megapixels + count * bubbleReferenceMegapixels(count)) + count * QWEN_CREDITS_PER_PICTURE);

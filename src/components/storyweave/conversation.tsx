@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
+import { DialogueBar } from "@/components/app/dialogue-bar";
 import { formatCredits } from "@/lib/credits";
 import { assetPath } from "@/lib/site";
 import type { NameProposal } from "@/lib/storyboard/u11-agent";
@@ -102,15 +103,9 @@ export function Conversation({
   toolBusy?: boolean;
 }) {
   const { t } = useI18n();
-  const [text, setText] = useState("");
-  const [dictateNote, setDictateNote] = useState("");
   const [folded, setFolded] = useState<number | null>(null);
   const [openThought, setOpenThought] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const recRef = useRef<{ stop: () => void } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const sending = useRef(false);
-  useEffect(() => { if (seed) setText(current => current || seed); }, [seed]);
   useEffect(() => {
     const node = scroller.current;
     if (node) node.scrollTop = node.scrollHeight;
@@ -124,41 +119,11 @@ export function Conversation({
 
   const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-  const dictate = () => {
-    const host = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
-    const Ctor = host.SpeechRecognition || host.webkitSpeechRecognition;
-    if (!Ctor) { setDictateNote(t("storyweave.dictateOff")); return; }
-    if (recRef.current) { recRef.current.stop(); recRef.current = null; return; }
-    const rec = new Ctor();
-    rec.lang = document.documentElement.lang || "en";
-    rec.onresult = event => {
-      const said = event.results?.[0]?.[0]?.transcript ?? "";
-      if (said) setText(current => (current ? `${current} ${said}` : said));
-    };
-    rec.onend = () => { recRef.current = null; };
-    rec.start();
-    recRef.current = rec;
-  };
-
-  const send = () => {
-    const value = text.trim();
-    // phase updates on the next render. The ref blocks a second submit in the same turn.
-    if (!value || phase || sending.current) return;
-    sending.current = true;
-    const files = fileRef.current?.files ? [...fileRef.current.files] : [];
-    if (fileRef.current) fileRef.current.value = "";
-    setText("");
-    onSend(value, files);
-  };
-  // A tool request answers with a card, not a turn: phase never changes. The line landing in the
-  // thread frees the composer; a real turn stays blocked by `phase` from its first render on.
-  useEffect(() => { if (!phase) sending.current = false; }, [phase, items.length]);
-
   return <div className="sw-chat">
     <div className="sw-hist" ref={scroller}>
       <div className="sw-hist-in">
         {items.map(item => {
-          if (item.kind === "you") return <div key={item.id} className="sw-you">{item.text}{item.refs?.length ? <small className="sw-faint"> {item.refs.map(path => path.split("/").pop()).join(", ")}</small> : null}</div>;
+          if (item.kind === "you") return <div key={item.id} className="sw-you">{item.text}</div>;
           if (item.kind === "uttu") return <div key={item.id} className="sw-u"><img className="sw-face" src={assetPath("/brand/uttu-mark-h48.png")} alt="" /><div>
             <p>{item.text}</p>
             <div className="sw-acts">
@@ -206,23 +171,9 @@ export function Conversation({
         <button type="button" className="sw-txt" data-sw-stop-waiting="" aria-describedby="sw-wait-why" onClick={waiting.onStop}>{t("storyweave.stopWaiting")}</button>
         <small id="sw-wait-why" className="sw-faint">{t("storyweave.stopWaitingNote")}</small>
       </div>}
-      <form className="sw-ask" onSubmit={event => { event.preventDefault(); send(); }}>
-        <input ref={fileRef} className="sw-sr" type="file" multiple aria-hidden="true" tabIndex={-1} data-sw-file="" onChange={() => undefined} />
-        <button type="button" className="sw-ib" aria-label={t("storyweave.attach")} onClick={() => fileRef.current?.click()}><Icon d={ICON.plus} /></button>
-        <input value={text} placeholder={t("storyweave.ask")} aria-label={t("storyweave.ask")} data-sw-ask="" onChange={event => setText(event.target.value)} />
-        <button type="button" className="sw-ib" aria-label={t("storyweave.dictate")} onClick={dictate}><Icon d={ICON.mic} /></button>
-        {phase && !phase.sent && <button type="button" className="sw-stop" data-sw-stop="" aria-label={t("storyweave.stop")} onClick={onStop}><i />{t("storyweave.stop")}</button>}
-        {!phase && <button type="submit" className="sw-ib" aria-label={t("storyweave.send")} data-sw-send="" disabled={!text.trim()} aria-describedby="sw-send-why"><Icon d={ICON.send} /></button>}
-      </form>
-      <p id="sw-send-why" className="sw-note">{dictateNote || (!text.trim() && !phase ? t("storyweave.sendNeed") : t("storyweave.stopNote"))}</p>
+      <DialogueBar placeholder={t("storyweave.ask")} seed={seed} busy={Boolean(phase)} onStop={phase && !phase.sent ? onStop : undefined} turnKey={items.length} onSend={onSend} />
+      {phase && <p id="sw-send-why" className="sw-note">{t("storyweave.stopNote")}</p>}
     </div></div>
   </div>;
 }
 
-interface SpeechRec {
-  lang: string;
-  onresult: ((event: { results?: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
