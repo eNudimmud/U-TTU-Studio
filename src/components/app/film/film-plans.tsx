@@ -20,7 +20,10 @@ import { ligneDuPlan, lireReglages, reglagesChiffres, reglagesVersTake, REGLAGES
 import { assetPath } from "@/lib/site";
 import { useStudio } from "../studio-session";
 import { coutExemple, EXEMPLE_KEY, EXEMPLES_FILM, type Exemple } from "@/lib/film/exemples";
+import { LienAbonnement } from "../lien-abonnement";
+import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 import { FilmChoix, type CarteChoix } from "./film-choix";
+import { StepTools } from "../step-tools";
 import { FilmExemples } from "./film-exemples";
 import { FilmReglages } from "./film-reglages";
 import "./film-plans.css";
@@ -273,7 +276,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
     <h1 id="u-title" tabIndex={-1} className="u-film-title"><span className="u-film-stage">{t("film2.title")}</span> <span>{t("film2.planN", { n: String(numero) })}</span></h1>
     <div ref={carte} className="u-film-card" data-rempli={rempli ? "" : undefined}>
       <label className="sr-only" htmlFor="u-film-phrase">{t("film2.phrase")}</label>
-      <textarea id="u-film-phrase" ref={field} className="u-film-phrase" data-film-phrase="" rows={2} maxLength={240} value={phrase} placeholder={t("film2.phrasePh")} onChange={event => write(event.target.value)} disabled={running} />
+      <textarea id="u-film-phrase" ref={field} className="u-film-phrase" data-film-phrase="" rows={2} maxLength={240} value={phrase} placeholder={t("film2.phrasePh")} onChange={event => write(event.target.value)} disabled={running} aria-describedby={running ? "u-film-running" : undefined} />
       <div className="u-film-slots">
         <button type="button" className="u-film-slot" data-film-qui="" data-nouveau={plan.qui.some(who => who.nouveau) ? "" : undefined} aria-haspopup="dialog" onClick={() => setOuvert("qui")} disabled={running} aria-describedby={running ? "u-film-running" : undefined}>
           {(() => { const card = castCard(plan.qui[0]?.id ?? null); const src = card ? thumb(card.sheet ?? card.photos[0], card.preview) : ""; return src ? <img src={src} alt="" width={44} height={44} /> : <span className="u-film-slot-ph" aria-hidden="true">?</span>; })()}
@@ -308,7 +311,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
       </div>
     </div>}
     {failed && !running && <div className="u-film-error" role="alert" data-film-error="">
-      <p>{launched ? t("film2.erreur", { raison: failed }) : failed}</p>
+      <p id={failed === SUBSCRIPTION_REQUIRED_MESSAGE ? "u-film-abonnement" : undefined}>{launched ? t("film2.erreur", { raison: say(failed) }) : say(failed)}<LienAbonnement message={failed} /></p>
       {launched && gardes.length > 0 && <p data-film-garde="">{t("film2.garde", { faits: gardes.map(step => step.nom).join(", "), reste: etapes.map((_, index) => labelEtape(index)).join(", ") })}</p>}
     </div>}
     {vide && <FilmExemples exemples={EXEMPLES_FILM} cout={prixExemple} busy={prepare} onRefaire={exemple => void refaire(exemple)} />}
@@ -316,8 +319,8 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
 
     {!landed && <div className="u-film-dock">
       {priseQuote === null && <p id="u-film-sans-prix" className="u-film-note" data-film-sans-prix="">{t("film2.reglages.sansPrixLong")}</p>}
-      <button type="button" className="u-film-gold" data-film-tourner="" disabled={running || priseQuote === null} aria-describedby={running ? "u-film-running" : priseQuote === null ? "u-film-sans-prix" : undefined} onClick={failed && launched ? () => void go() : ask}>
-        <span>{failed && launched ? t("film2.reessayer") : t("film2.tourner")}</span><span className="u-film-price">· {prix}</span>
+      <button type="button" className="u-film-gold" data-film-tourner="" disabled={running || priseQuote === null || failed === SUBSCRIPTION_REQUIRED_MESSAGE} aria-describedby={failed === SUBSCRIPTION_REQUIRED_MESSAGE ? "u-film-abonnement" : running ? "u-film-running" : priseQuote === null ? "u-film-sans-prix" : undefined} onClick={failed && launched && failed !== SUBSCRIPTION_REQUIRED_MESSAGE ? () => void go() : ask}>
+        <span>{failed && launched && failed !== SUBSCRIPTION_REQUIRED_MESSAGE ? t("film2.reessayer") : t("film2.tourner")}</span><span className="u-film-price">· {prix}</span>
       </button>
     </div>}
 
@@ -332,6 +335,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
       onClose={() => setOuvert(null)}
       onBibliotheque={() => { setOuvert(null); if (ouvert === "qui") goCast(); else goDecor(); }}
     />}
+    <StepTools step="shoot" />
     {asking && <div className="u-film-sheet-back" onClick={() => setAsking(false)}>
       <div className="u-film-sheet" role="dialog" aria-modal="true" aria-labelledby="u-film-confirm-title" data-film-confirm="" onClick={event => event.stopPropagation()} onKeyDown={event => { if (event.key === "Escape") setAsking(false); }}>
         <h2 id="u-film-confirm-title">{t("film2.confirmTitle")}</h2>

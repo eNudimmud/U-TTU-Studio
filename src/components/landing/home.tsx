@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
-import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { assetPath, contactEmail, sourceRepo } from "@/lib/site";
 import { landingCopy } from "@/lib/landing/page-copy";
 import { LegacyStudioHash } from "./legacy-hash";
@@ -43,7 +42,7 @@ export function HomeLanding() {
           <source media="(max-width: 700px)" type="image/webp" sizes="100vw" srcSet={heroSet("uttu-fiche-4x5", [640, 1280, 2048], "webp")} />
           <source type="image/avif" sizes="100vw" srcSet={heroSet("uttu-fiche", [640, 1280, 1920, 2560], "avif")} />
           <img src={assetPath("/images/accueil/uttu-fiche-1920.webp")} sizes="100vw" srcSet={heroSet("uttu-fiche", [640, 1280, 1920, 2560], "webp")}
-            alt={t("accueil.g1Alt")} fetchPriority="high" decoding="async" />
+            alt={t("accueil.g1Alt")} width={1920} height={1080} fetchPriority="high" decoding="async" />
         </picture>
         <div className="ln-hero-in">
           <BrandLockup className="hv-lockup" alt="U*TTU Studio" />
@@ -67,7 +66,7 @@ export function HomeLanding() {
           <ol className="ln-steps">
             {copy.steps.map((step, index) => <li key={step.id}>
               <a href={assetPath(step.href)}>
-                <div className="ln-im">{step.image ? <img src={assetPath(step.image)} alt={step.alt} /> : <span className="ln-ph">{step.placeholder}</span>}</div>
+                <div className="ln-im"><img src={assetPath(step.image)} alt={step.alt} width={800} height={600} loading="lazy" decoding="async" /></div>
                 <span className="ln-n">0{index + 1}</span>
                 <b>{step.name}</b>
                 <p>{step.body}</p>
@@ -77,47 +76,32 @@ export function HomeLanding() {
           </ol>
         </section>
 
-        <section id="anime" className="ln-split">
-          <div>
-            <img src={assetPath("/look/anime/hero-key.webp")} alt="" />
-            <div className="ln-strip">
-              <img src={assetPath("/look/anime/shot-1-wide.webp")} alt="" />
-              <img src={assetPath("/look/anime/shot-2-medium.webp")} alt="" />
-              <img src={assetPath("/look/anime/shot-3-closeup.webp")} alt="" />
-            </div>
-          </div>
-          <div>
-            <p className="eyebrow">{copy.animeLook}</p>
-            <h2>{copy.animeTitle}</h2>
-            <p className="ln-lead">{copy.animeBody}</p>
-            <ul>{copy.animePoints.map(point => <li key={point}>{point}</li>)}</ul>
-            <p className="ln-fine">{copy.animeCost}</p>
-            <div className="ln-ctas">
-              <a className="hv-btn hv-glass" href={assetPath("/anime")}>{copy.animeLook}</a>
-              <a className="ln-go" href={assetPath("/anime/bible")}>{copy.animeBible}</a>
-            </div>
+        <section id="looks">
+          <p className="eyebrow">{copy.looksEyebrow}</p>
+          <h2>{copy.looksTitle}</h2>
+          <p className="ln-lead">{copy.looksLead}</p>
+          <div className="ln-pair">
+            <article data-look="cinema">
+              <img src={assetPath(copy.cinemaImage)} alt={copy.cinemaAlt} width={1280} height={720} loading="lazy" decoding="async" />
+              <h3>{copy.cinemaName}</h3>
+              <p>{copy.cinemaBody}</p>
+              <a className="ln-go" href={assetPath(copy.cinemaHref)}>{copy.cinemaGo}</a>
+            </article>
+            <article data-look="anime">
+              <img src={assetPath(copy.animeImage)} alt={copy.animeAlt} width={1280} height={720} loading="lazy" decoding="async" />
+              <h3>{copy.animeName}</h3>
+              <p>{copy.animeBody}</p>
+              <a className="ln-go" href={assetPath(copy.animeHref)}>{copy.animeGo}</a>
+            </article>
           </div>
         </section>
 
-        <section id="h3" className="ln-split">
-          <div>
-            <img src={assetPath("/exemples/vignettes/vid-h3-refs@2x.webp")} alt="" />
-            <div className="ln-strip">
-              <img src={assetPath("/exemples/vignettes/vid-multi@2x.webp")} alt="" />
-              <img src={assetPath("/exemples/vignettes/vid-prolonger@2x.webp")} alt="" />
-            </div>
-          </div>
-          <div>
-            <p className="eyebrow">{copy.h3Badge}</p>
-            <h2>{copy.h3Title}</h2>
-            <p className="ln-lead">{copy.h3Body}</p>
-            <ul className="ln-feat">
-              {copy.h3.map(item => <li key={item.name} data-soon={item.soon ? "" : undefined} data-partner={item.partner ? "" : undefined}>
-                {item.href && !item.soon && !(item.partner && OPEN_WEIGHTS_MODE)
-                  ? <a href={assetPath(item.href)}><b>{item.name}</b><span>{item.body}</span><small>{item.cost}</small></a>
-                  : <div><b>{item.name} {item.soon && <span className="ln-soon">{copy.soonWord}</span>}</b><span>{item.body}{item.partner && OPEN_WEIGHTS_MODE ? ` ${copy.partnerSwapHidden}` : ""}</span><small>{item.cost}</small></div>}
-              </li>)}
-            </ul>
+        <section id="library">
+          <p className="eyebrow">{copy.libraryEyebrow}</p>
+          <h2>{copy.libraryTitle}</h2>
+          <p className="ln-lead">{copy.libraryBody}</p>
+          <div className="ln-ctas">
+            <a className="hv-btn hv-glass" href={assetPath("/glossary")} data-prompt-library="">{copy.libraryGo}</a>
           </div>
         </section>
 
@@ -128,7 +112,7 @@ export function HomeLanding() {
           <div className="ln-duo">
             <picture>
               <source type="image/avif" sizes="(max-width: 700px) 100vw, 50vw" srcSet={mediaSet("loop-map-poster", [640, 1280, 1920, 2560], "avif")} />
-              <img src={assetPath("/media/accueil/loop-map-poster-1280.webp")} sizes="(max-width: 700px) 100vw, 50vw" srcSet={mediaSet("loop-map-poster", [640, 1280, 1920, 2560], "webp")} alt="" loading="lazy" decoding="async" />
+              <img src={assetPath("/media/accueil/loop-map-poster-1280.webp")} sizes="(max-width: 700px) 100vw, 50vw" srcSet={mediaSet("loop-map-poster", [640, 1280, 1920, 2560], "webp")} alt="" width={1280} height={720} loading="lazy" decoding="async" />
             </picture>
             <div>
               <h3>{copy.scoutTitle}</h3>
@@ -141,7 +125,7 @@ export function HomeLanding() {
         <section id="uttu" className="ln-split">
           <img src={assetPath("/images/accueil/uttu-portrait-1280.webp")} sizes="(max-width: 900px) 100vw, 560px"
             srcSet={`${assetPath("/images/accueil/uttu-portrait-960.webp")} 960w, ${assetPath("/images/accueil/uttu-portrait-1280.webp")} 1280w, ${assetPath("/images/accueil/uttu-portrait-1920.webp")} 1920w`}
-            alt={t("accueil.g1Alt")} loading="lazy" />
+            alt={t("accueil.g1Alt")} width={1280} height={1600} loading="lazy" decoding="async" />
           <div>
             <h2>{copy.uttuTitle}</h2>
             <p className="ln-lead">{copy.uttuBody}</p>
@@ -151,8 +135,7 @@ export function HomeLanding() {
         </section>
 
         <section id="storyweave" className="ln-band">
-          <span className="ln-soon">{copy.soonWord}</span>
-          <h3>{copy.swTitle}</h3>
+          <h3>{copy.swTitle} <span className="ln-soon" data-sw-alpha="">{copy.alphaWord}</span></h3>
           <p>{copy.swBody}</p>
           <a className="ln-go" href={assetPath("/storyboard")}>{copy.swLink}</a>
         </section>

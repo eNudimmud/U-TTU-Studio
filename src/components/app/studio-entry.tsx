@@ -5,13 +5,16 @@
 // row per family (the same list as the rail and search).
 
 import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
-import { STUDIO_HERO, THUMB_SIZES } from "@/lib/studio-hero";
+import { lastTake } from "@/lib/barre/thread";
+import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
-import { FAMILLES, cherche, familleVitrine, intentDe, outilRow, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
-import { MAQUETTE_HASH, MAQUETTE_ID, REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
+import { formatEstimate } from "@/lib/credits";
+import { FAMILLES, cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
+import { outilQuote } from "@/lib/outils/quote";
+import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
 import { assetPath } from "@/lib/site";
+import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
@@ -32,24 +35,33 @@ export function openStudioTool(id: string | null, { replace = false }: { replace
 }
 
 
-/** Opens PRISE with its maquette unfolded (free until the take is filmed). */
-export function openMaquette() {
-  if (window.location.hash !== MAQUETTE_HASH) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${MAQUETTE_HASH}`);
-  window.dispatchEvent(new HashChangeEvent("hashchange"));
-}
-
 export function goFilm() {
   // Refonte FILM: the film door opens the plan card (PRISE), CAST and DÉCOR open from Qui and Où.
-  const hash = "#prise";
+  goHash("prise");
+}
+
+function goHash(tab: Tab) {
+  const hash = `#${TAB_HASH[tab]}`;
   if (window.location.hash !== hash) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
+function FilmDoor() {
+  const { t } = useI18n();
+  return <button type="button" className="u-entry-film" data-entry-film="" onClick={goFilm}>
+    <span className="u-entry-film-copy">
+      <strong>{t("entry.film")}</strong>
+      <span>{t("entry.filmLine")}</span>
+    </span>
+    <span className="u-entry-film-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+  </button>;
+}
+
 function titre(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.title`);
+  return t(`outils.t.${id}.title`);
 }
 function ligne(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.line`);
+  return t(`outils.t.${id}.line`);
 }
 
 /** The title with its one gold key word (« créer »), the rest white. */
@@ -71,26 +83,17 @@ function CreationTools() {
   const needle = query.trim();
   const shown = cards.filter(item => !needle || cherche(`${titre(t, item.id)} ${ligne(t, item.id)} ${t(`outils.fam.${familleVitrine(item)}`)}`, query));
   const scout = !needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("outils.fam.3d")}`, query);
-  const maquette = !needle || cherche(`${t(`outils.t.${MAQUETTE_ID}.title`)} ${t(`outils.t.${MAQUETTE_ID}.line`)} ${t("outils.fam.3d")}`, query);
-  const total = shown.length + (scout ? 1 : 0) + (maquette ? 1 : 0);
+  const total = shown.length + (scout ? 1 : 0);
   return <>
-    <button type="button" className="u-entry-film" data-entry-film="" onClick={goFilm}>
-      <img src={STUDIO_HERO.src} srcSet={STUDIO_HERO.srcSet} sizes={STUDIO_HERO.sizes} alt="" width={1600} height={900} loading="eager" fetchPriority="high" decoding="async" data-entry-hero="" />
-      <span className="u-entry-film-copy">
-        <strong>{t("entry.film")}</strong>
-        <span>{t("entry.filmLine")}</span>
-      </span>
-      <span className="u-entry-film-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-    </button>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <p className="eyebrow">{t("outils.entryLead", { n: String(cards.length + OUTILS_HORS_CATALOGUE) })}</p>
       <label className="u-field u-outils-search" htmlFor={searchId}>
         <span className="sr-only">{t("outils.search")}</span>
         <input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("outils.search")} data-outils-search="" />
       </label>
-      <p className="eyebrow" aria-live="polite" data-outils-count={shown.length}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
+      <p className="eyebrow" aria-live="polite" data-outils-count={total}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
     </div>
-    {FAMILLES.map(fam => <Family key={fam} fam={fam} items={shown.filter(item => familleVitrine(item) === fam)} scout={fam === "3d" && scout} maquette={fam === "3d" && maquette} />)}
+    {FAMILLES.map(fam => <Family key={fam} fam={fam} items={shown.filter(item => familleVitrine(item) === fam)} scout={fam === "3d" && scout} />)}
   </>;
 }
 
@@ -102,7 +105,7 @@ export function StudioHome() {
 /** The home: title, the creation bar and its thread, then the film door and every ready tool. */
 export function BarreHome({ tous = false, family = null, early = false }: { tous?: boolean; family?: string | null; early?: boolean } = {}) {
   const { t } = useI18n();
-  const { connected, setSheet } = useStudio();
+  const { connected, setSheet, media } = useStudio();
   // F14 · The home is in the server HTML, where no saved link is known: the server and the hydrating
   // client both show « Relier mon compte », then the client's answer. A linked visitor never sees it
   // flash: the boot script's data-u-linked hides it until then (app.css).
@@ -110,6 +113,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   const askLink = hydrated ? !connected : true;
   const runner = useFil();
   const threaded = runner.fil.messages.length > 0;
+  const work = lastTake(runner.fil.messages, media);
   useEffect(() => {
     if (family) { requestAnimationFrame(() => scrollToFamily(family)); return; }
     if (!tous) { requestAnimationFrame(() => scrollToFamily()); return; }
@@ -117,7 +121,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
   }, [tous, family]);
 
   return <section
-    className="u-entry u-barre-home"
+    className="u-entry u-barre-home u-home-bleed"
     data-studio-entry=""
     data-barre-home=""
     data-barre-v2=""
@@ -129,24 +133,52 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     aria-busy={early || undefined}
     aria-labelledby="u-title"
   >
-    {askLink && <p className="u-entry-link" data-entry-link="">
-      <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
-      <span>{t("entry.linkTitle")}</span>
-      <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
-    </p>}
-    <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
-    <BarreFil runner={runner} />
-    <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
-    <SectionSwitch />
-    <CreationTools />
+    <div className="u-home-float">
+      <div className="u-home-top">
+        <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
+        <div className="u-home-actions">
+          {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
+            <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
+            <span className="sr-only">{t("entry.linkTitle")}</span>
+            <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
+          </p>}
+          <FilmDoor />
+        </div>
+      </div>
+      <div className="u-home-stage" data-home-stage="">
+        <div className="u-home-canvas" data-home-canvas={work ? "work" : "empty"}>
+          {work?.kind === "image" && <img src={work.src} alt={work.alt} data-home-work="" />}
+          {work?.kind === "video" && <video src={work.src} aria-label={work.alt} data-home-work="" controls playsInline muted loop preload="metadata" />}
+        </div>
+        <div className="u-home-glass">
+          <BarreFil runner={runner} />
+          <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
+        </div>
+      </div>
+      <div className="u-home-board">
+        <SectionSwitch />
+      </div>
+    </div>
+    <HomeTools open={tous || Boolean(family)} />
   </section>;
 }
 
-function Family({ fam, items, scout, maquette }: { fam: Famille; items: Outil[]; scout: boolean; maquette: boolean }) {
+/** One door for the catalogue. A family or “all tools” address opens it. */
+function HomeTools({ open }: { open: boolean }) {
+  const { t } = useI18n();
+  const [shown, setShown] = useState(open);
+  useEffect(() => { if (open) setShown(true); }, [open]);
+  return <div className="u-home-tools">
+    <button type="button" className="u-secondary u-home-tools-open" data-home-tools="" aria-expanded={shown} onClick={() => setShown(value => !value)}>{t("entry.tools")}</button>
+    {shown && <CreationTools />}
+  </div>;
+}
+
+function Family({ fam, items, scout }: { fam: Famille; items: Outil[]; scout: boolean }) {
   const { t } = useI18n();
   const [all, setAll] = useState(false);
   const rowId = useId();
-  const count = items.length + (scout ? 1 : 0) + (maquette ? 1 : 0);
+  const count = items.length + (scout ? 1 : 0);
   if (count === 0) return null;
   return <section className="u-outils-family" id={`outils/${fam}`} data-outils-section={fam} aria-labelledby={`${rowId}-h`}>
     <div className="u-family-head">
@@ -155,7 +187,6 @@ function Family({ fam, items, scout, maquette }: { fam: Famille; items: Outil[];
     </div>
     <div id={rowId} className="u-outils-row" data-all={all ? "" : undefined}>
       {items.map(item => <ToolCard key={item.id} outil={item} />)}
-      {maquette && <MaquetteCard />}
       {scout && <ScoutCard />}
     </div>
   </section>;
@@ -177,16 +208,19 @@ function observeLoop(video: HTMLVideoElement): () => void {
   return () => { loopObserver?.unobserve(video); video.pause(); };
 }
 
-/** True unless the visitor asked for reduced motion (then the still poster stays). */
+/** One listener for every card. Reduced motion keeps the still poster. */
+const motionListeners = new Set<() => void>();
+let motionQuery: MediaQueryList | null = null;
+function subscribeMotion(onChange: () => void) {
+  motionListeners.add(onChange);
+  if (!motionQuery) {
+    motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    motionQuery.addEventListener("change", () => { for (const listener of motionListeners) listener(); });
+  }
+  return () => { motionListeners.delete(onChange); };
+}
 function useMotionOk(): boolean {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setOk(!mq.matches);
-    sync(); mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return ok;
+  return useSyncExternalStore(subscribeMotion, () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
 }
 
 function CardLoop({ webm, mp4, poster }: { webm: string; mp4: string; poster: string }) {
@@ -209,13 +243,13 @@ const onLoad = (done: () => void) => {
 };
 const useAfterLoad = () => useSyncExternalStore(onLoad, () => document.readyState === "complete", () => false);
 
-export function CardThumb({ id, fam }: { id: string; fam: Famille | "reperage" | "maquette" }) {
+export function CardThumb({ id, fam }: { id: string; fam: Famille | "reperage" }) {
   const key = intentDe(id);
   const src = vignette(key), src2x = vignette2x(key), loop = vignetteAnimee(key);
   const motion = useMotionOk();
   const loaded = useAfterLoad();
   return <span className="u-outil-thumb" aria-hidden="true">
-    {src ? <img src={loaded ? assetPath(src) : undefined} srcSet={loaded && src2x ? `${assetPath(src)} 640w, ${assetPath(src2x)} 1280w` : undefined} sizes={src2x ? THUMB_SIZES : undefined} alt="" width={640} height={400} loading="lazy" decoding="async" /> : <span className="u-outil-glyph"><FamilyIcon fam={fam === "maquette" ? "3d" : fam} /></span>}
+    {src ? <img src={loaded ? assetPath(src) : undefined} srcSet={loaded && src2x ? `${assetPath(src)} 640w, ${assetPath(src2x)} 1280w` : undefined} sizes={src2x ? THUMB_SIZES : undefined} alt="" width={640} height={400} loading="lazy" decoding="async" /> : <span className="u-outil-glyph"><FamilyIcon fam={fam} /></span>}
     {src && loop && motion && loaded ? <CardLoop webm={assetPath(loop.webm)} mp4={assetPath(loop.mp4)} poster={assetPath(src)} /> : null}
   </span>;
 }
@@ -232,8 +266,8 @@ function ToolCard({ outil }: { outil: Outil }) {
 
 function ToolCost({ outil }: { outil: Outil }) {
   const { t } = useI18n();
-  const credits = outilRow(outil)?.credits ?? null;
-  return credits === null ? null : <span className="u-outil-cost u-cost-est">{t("outils.costEst", { credits: formatCredits(credits) })}</span>;
+  const quote = outilQuote(outil, { seconds: 5, mesh: "objet" });
+  return quote ? <span className="u-outil-cost u-cost-est">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span> : null;
 }
 
 function ScoutCard() {
@@ -246,11 +280,3 @@ function ScoutCard() {
   </button>;
 }
 
-function MaquetteCard() {
-  const { t } = useI18n();
-  return <button type="button" className="u-outil-card" data-outil-maquette="" data-etat="pret" onClick={openMaquette}>
-    <CardThumb id={MAQUETTE_ID} fam="maquette" />
-    <span className="u-outil-name">{t(`outils.t.${MAQUETTE_ID}.title`)}</span>
-    <span className="u-outil-line">{t(`outils.t.${MAQUETTE_ID}.line`)}</span>
-  </button>;
-}

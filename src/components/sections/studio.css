@@ -1129,10 +1129,37 @@
   justify-content: flex-start;
   text-align: left;
   background: var(--ps-panel);
-  padding: 23px;
+  padding: 0 0 16px;
   gap: 0;
   border-radius: 6px;
-  min-height: 205px;
+  min-height: 0;
+  overflow: hidden;
+}
+.ps-style-shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #161616;
+}
+.ps-shot-compare {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.ps-shot-compare img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #161616;
+}
+.ps-shot-compare button,
+.ps-library button,
+.ps-recipe button {
+  min-width: 44px;
+  min-height: 44px;
 }
 .ps-style-card.selected {
   border-color: var(--ps-accent);
@@ -1144,6 +1171,7 @@
   font-size: 9px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
+  margin: 12px 16px 0;
 }
 .ps-style-index small {
   font: 10px monospace;
@@ -1155,15 +1183,15 @@
     serif;
   font-weight: 400;
   max-width: 230px;
-  margin: 24px 0 12px;
+  margin: 12px 16px;
 }
 .ps-style-card p {
   color: var(--ps-muted);
   font-size: 11px;
-  margin: 0 0 24px;
+  margin: 0 16px 16px;
 }
 .ps-style-bottom {
-  margin-top: auto;
+  margin: auto 16px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1244,8 +1272,8 @@
     grid-template-columns: 1fr;
   }
   .ps-library .ps-style-card {
-    min-height: 190px;
-    padding: 20px;
+    min-height: 0;
+    padding: 0 0 16px;
   }
   .ps-style-card h3 {
     max-width: none;

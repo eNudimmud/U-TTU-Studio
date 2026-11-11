@@ -12,6 +12,8 @@ import { chooseEdit } from "@/lib/montage/from-takes";
 import { useProjectLook } from "@/components/look/use-look";
 import { sourceFile } from "@/lib/suite/media";
 import { useStudio } from "../studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
+import { StepTools } from "../step-tools";
 
 export function FilmFinish({ onEdit }: { onEdit(): void }) {
   const { t } = useI18n();
@@ -52,6 +54,7 @@ export function FilmFinish({ onEdit }: { onEdit(): void }) {
       seconds: playSpan(clip),
       fluidifier: false,
       animeFinish: plan.engine === "realesrgan-anime",
+      universe: true,
       from: clip.source,
       onStage() {},
     });
@@ -64,17 +67,18 @@ export function FilmFinish({ onEdit }: { onEdit(): void }) {
       <h1 id="u-title" tabIndex={-1}>{t("nav.finish")}</h1>
       <p>{t("chrome.finishLead")}</p>
     </header>
-    {!edit || edit.video.length === 0 ? <p className="u-film-note" data-finish-empty="">{t("chrome.finishEmpty")} <button type="button" className="u-link" onClick={onEdit}>{t("nav.edit")}</button></p>
+    {!edit || edit.video.length === 0 ? <p className="u-film-note" data-finish-empty="">{t("chrome.finishEmpty")} <button type="button" className="u-link u-finish-edit" onClick={onEdit}>{t("chrome.finishEdit")}</button></p>
       : <ul className="u-finish-list" role="list">
         {edit.video.map((item, index) => <FinishRow key={item.id} clip={item} index={index} anime={anime} on={item.id === picked} onPick={() => { setPicked(item.id); setAsk(false); setNote(""); }} />)}
       </ul>}
     {plan && clip && <div className="u-finish-act">
       <p data-finish-engine="">{plan.engine === "realesrgan-anime" ? t("chrome.finishEngineAnime") : t("chrome.finishEngineSeed")} · {t("chrome.finishQuote", { n: formatCredits(plan.credits), high: formatCredits(plan.high) })}</p>
       {!ask
-        ? <button type="button" className="u-film-gold" data-finish-go="" onClick={() => setAsk(true)}>{t("chrome.finishThis")}</button>
-        : <button type="button" className="u-film-gold" data-finish-confirm="" onClick={() => void confirm()}>{t("chrome.finishConfirm")}</button>}
+        ? <button type="button" className="u-film-gold" data-finish-go="" {...warmIntent("finaliser")} onClick={() => setAsk(true)}>{t("chrome.finishThis")}</button>
+        : <button type="button" className="u-film-gold" data-finish-confirm="" {...warmIntent("finaliser")} onClick={() => void confirm()}>{t("chrome.finishConfirm")}</button>}
     </div>}
     {note && <p role="status" data-finish-note="">{note}</p>}
+    <StepTools step="finish" />
   </section>;
 }
 

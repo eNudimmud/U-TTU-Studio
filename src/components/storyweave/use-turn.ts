@@ -18,12 +18,12 @@ import { reglagesDuPlan } from "@/lib/storyboard/devis";
 import type { ContexteEcriture, Gabarits } from "@/lib/storyboard/ecrire";
 import {
   U11_AGENT_CEILING, agentChange, agentReading, answerOf, boardFromProposal, confirmProposal,
-  describeOperations, shellForStory, withQuotableDurations, withSettings, type NameProposal,
+  describeOperations, durationHolds, shellForStory, withQuotableDurations, withSettings, type NameProposal,
 } from "@/lib/storyboard/u11-agent";
 import { tousLesPlans, type Storyboard } from "@/lib/storyboard/storyboard";
 import { useStudio } from "../app/studio-session";
 import type { Storyboards } from "../storyboard/use-storyboards";
-import { costLine } from "@/lib/storyweave/cost";
+import { agentCost, type ShownCost } from "@/lib/storyweave/cost";
 
 export type ThinkStep = "read" | "library" | "writing" | "fitting" | "quote";
 
@@ -189,12 +189,16 @@ export function useStoryweaveTurn(
     const answer = answerOf(parsed.status, parsed.envelope);
     if (answer.status !== "ready") { sent.current = false; finish(t("storyweave.agentFailed")); return; }
     const format = current.format;
-    const next = withSettings(withQuotableDurations(boardFromProposal(current, answer.envelope, new Date().toISOString()), duree => priced(duree, format, "fidele")), format, "fidele");
+    const proposed = boardFromProposal(current, answer.envelope, new Date().toISOString());
+    const heldBoard = withQuotableDurations(proposed, duree => priced(duree, format, "fidele"));
+    const holds = durationHolds(proposed, heldBoard);
+    const next = withSettings(heldBoard, format, "fidele");
     if (await data.sauver(next, { now: true }) === false) { finish(t("storyboard.writer.failed")); return; }
     const titles = new Map(tousLesPlans(current).map(plan => [plan.id, plan.titre]));
     const lines = describeOperations(answer.envelope.operations, titles);
     const said = answer.envelope.expectedResult || lines.join(" ") || t("storyweave.applied");
-    finish(said, answer.proposals);
+    const note = holds.map(item => t("storyweave.durationHeld", { shot: item.shot, from: String(item.from), to: String(item.to) })).join(" ");
+    finish(note ? `${said} ${note}` : said, answer.proposals);
   };
 
   const dismiss = () => { if (!sent.current) { cancel.current = true; setPending(null); finish(t("storyweave.notNow")); } };
@@ -206,11 +210,7 @@ export function useStoryweaveTurn(
     setProposals(list => list.filter(item => item.name !== proposal.name || item.role !== proposal.role));
   };
 
-  const line = pending ? costLine((() => {
-    const quote = pending.preparation.quote;
-    if (quote.estimatedCredits !== null && quote.basis !== "unavailable") return Math.ceil(quote.estimatedCredits + (quote.uncertaintyCredits ?? 0));
-    return U11_AGENT_CEILING;
-  })()) : null;
+  const line: ShownCost | null = pending ? agentCost(pending.preparation.quote, U11_AGENT_CEILING) : null;
 
   return { phase, pending, proposals, line, send, confirm, dismiss, stop, acceptName, busy: !!phase };
 }

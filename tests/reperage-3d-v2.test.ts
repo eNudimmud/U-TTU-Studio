@@ -58,7 +58,7 @@ describe("swissBUILDINGS3D", () => {
     const far = [0.15, 0.82, 0.151, 0.821, 400, 500];
     const files: Record<string, unknown> = {
       [SWISSBUILDINGS_ROOT]: { root: { boundingVolume: { region: [w - 1, s - 1, e + 1, n + 1, 0, 1] }, children: [{ boundingVolume: { region: [w, s, e, n, 0, 1] }, content: { uri: "v/tileset.json" } }] } },
-      "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/v/tileset.json": { root: { boundingVolume: { region: [w, s, e, n, 0, 1] }, children: [
+      "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/20260520/v/tileset.json": { root: { boundingVolume: { region: [w, s, e, n, 0, 1] }, children: [
         { boundingVolume: { region: far }, content: { uri: "11/1/1.b3dm" } },
         { boundingVolume: { region: near }, content: { uri: "11/2/2.b3dm" } },
         { boundingVolume: { region: near }, content: { uri: "https://evil.example/x.b3dm" } },
@@ -66,10 +66,10 @@ describe("swissBUILDINGS3D", () => {
     };
     const asked: string[] = [];
     const list = await swissContents(46.5206, 6.6326, 400, async url => { asked.push(url); return files[url] ?? null; });
-    assert.deepEqual(list.map(item => item.url), ["https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/v/11/2/2.b3dm"]);
+    assert.deepEqual(list.map(item => item.url), ["https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/20260520/v/11/2/2.b3dm"]);
     assert.equal(asked.length, 2);
     assert.equal(regionHits(far, radianBox(46.5206, 6.6326, 400)), false);
-    assert.equal(safeTileUrl("../x.json", SWISSBUILDINGS_ROOT), "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/x.json");
+    assert.equal(safeTileUrl("../x.json", SWISSBUILDINGS_ROOT), "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/x.json");
     assert.equal(safeTileUrl("http://3d.geo.admin.ch/x.json", SWISSBUILDINGS_ROOT), null);
   });
 
@@ -85,7 +85,7 @@ describe("swissBUILDINGS3D", () => {
   });
 
   it("credits swisstopo for the buildings", () => {
-    assert.match(attributionLine(["swissbuildings"]), /swissBUILDINGS3D © swisstopo/);
+    assert.match(attributionLine(["swissbuildings"]), /swissBUILDINGS3D 3\.0 © swisstopo/);
     assert.match(attributionLine(["swissbuildings"]), /^© contributeurs OpenStreetMap/);
   });
 

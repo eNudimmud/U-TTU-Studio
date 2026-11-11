@@ -1,4 +1,6 @@
 // Words the visitor sees on PRISE. French is the source. No node names.
+// Shot and camera names come from the Framing · shots cards (framing-terms.ts), in every language.
+import { cadrageLabel, cameraMoveLabel } from "./framing-terms.ts";
 
 export const CADRAGES = [
   "large",
@@ -14,17 +16,7 @@ export const CADRAGES = [
 
 export type Cadrage = (typeof CADRAGES)[number];
 
-export const CADRAGE_LABEL: Record<Cadrage, string> = {
-  large: "Plan large",
-  moyen: "Plan moyen",
-  rapproche: "Plan rapproché",
-  americain: "Américain",
-  gros: "Gros plan",
-  tgp: "Très gros plan",
-  plongee: "Plongée",
-  contre: "Contre-plongée",
-  epaule: "Par-dessus l'épaule",
-};
+export const CADRAGE_LABEL = Object.fromEntries(CADRAGES.map(cadrage => [cadrage, cadrageLabel(cadrage, "fr")])) as Record<Cadrage, string>;
 
 export const CAMERAS = [
   "fixe",
@@ -39,16 +31,7 @@ export const CAMERAS = [
 
 export type CameraMove = (typeof CAMERAS)[number];
 
-export const CAMERA_LABEL: Record<CameraMove, string> = {
-  fixe: "Fixe",
-  "travelling-avant": "Travelling avant",
-  "travelling-arriere": "Travelling arrière",
-  panoramique: "Panoramique",
-  dolly: "Dolly",
-  suivi: "Suivi",
-  orbite: "Orbite",
-  epaule: "Caméra à l'épaule",
-};
+export const CAMERA_LABEL = Object.fromEntries(CAMERAS.map(move => [move, cameraMoveLabel(move, "fr")])) as Record<CameraMove, string>;
 
 export const ACTION_EXAMPLES = [
   "marche vers la caméra",

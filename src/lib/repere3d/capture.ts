@@ -32,7 +32,7 @@ export interface CaptureMeta {
   look: Look;
   size: { width: number; height: number };
   depth: { near: number; far: number; encoding: "linéaire, proche = blanc" };
-  files: { color: string; depth: string; lines: string };
+  files: { color: string; depth: string; lines: string; guide?: string };
   sources: SourceId[];
   attribution: string;
   credit: string;
@@ -48,7 +48,7 @@ export interface CaptureInput {
   near: number;
   far: number;
   sources: Iterable<SourceId>;
-  files: { color: string; depth: string; lines: string };
+  files: { color: string; depth: string; lines: string; guide?: string };
   width?: number;
   height?: number;
   at?: Date;
@@ -100,10 +100,31 @@ export function buildCaptureMeta(input: CaptureInput): CaptureMeta {
   };
 }
 
-/** File names inside the project's Lieux folder. One stamp ties the four together. */
-export function captureFiles(sceneId: string, stamp: string): { color: string; depth: string; lines: string; meta: string } {
+/** File names inside the project's Lieux folder. One stamp ties the set together. */
+export function captureFiles(sceneId: string, stamp: string): { color: string; depth: string; lines: string; meta: string; guide: string } {
   const base = `${sceneId}-3d-${stamp.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16) || "cadrage"}`;
-  return { color: `${base}.jpg`, depth: `${base}.depth.png`, lines: `${base}.lines.png`, meta: `${base}.json` };
+  return { color: `${base}.jpg`, depth: `${base}.depth.png`, lines: `${base}.lines.png`, meta: `${base}.json`, guide: `${base}.guide.mp4` };
+}
+
+export interface CaptureBundle {
+  color?: string;
+  depth?: string;
+  lines?: string;
+  camera?: string;
+  guide?: string;
+}
+
+/** Which saved files are the colour, the depth, the outlines, the camera card and the guide. */
+export function captureBundle(paths: readonly string[]): CaptureBundle {
+  const bundle: CaptureBundle = {};
+  for (const path of paths) {
+    if (/\.depth\.png$/i.test(path)) bundle.depth = path;
+    else if (/\.lines\.png$/i.test(path)) bundle.lines = path;
+    else if (/\.guide\.(mp4|webm)$/i.test(path)) bundle.guide = path;
+    else if (/\.json$/i.test(path) && !/\.quartier\.json$/i.test(path)) bundle.camera = path;
+    else if (/\.(png|jpe?g|webp)$/i.test(path) && !bundle.color) bundle.color = path;
+  }
+  return bundle;
 }
 
 /** One readable line for the vault card. Plain words, no tile URL. */

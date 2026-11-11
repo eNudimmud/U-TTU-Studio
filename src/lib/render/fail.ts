@@ -2,6 +2,9 @@
 // network vs a stuck receipt. Keeps French source strings for phrase.ts / say().
 
 import { RenderError, type RenderErrorCode } from "./client.ts";
+import { INSUFFICIENT_CREDITS_MESSAGE, SUBSCRIPTION_REQUIRED_MESSAGE } from "./subscription-required.ts";
+import { CONTENT_POLICY_MESSAGE, NOT_ENABLED_MESSAGE } from "../router/errors.ts";
+import { INVALID_INPUT_MESSAGE, PROVIDER_ERROR_MESSAGE } from "../router/run.ts";
 
 export type FailKind = "auth" | "credits" | "subscription" | "network" | "cloud" | "pending" | "invalid" | "empty" | "other";
 
@@ -58,6 +61,25 @@ export function failView(error: unknown): FailView {
   // A provider HTTP 402 is a submission refusal, not a completed cloud render.
   // Keep its precise classification visible instead of replacing it with the generic
   // cloud-failed / credits-low copy. No raw response body or credential is exposed.
+  if (error instanceof RenderError && error.code === "subscription" && error.message === SUBSCRIPTION_REQUIRED_MESSAGE) {
+    return { kind: "subscription", message: SUBSCRIPTION_REQUIRED_MESSAGE, intact: true, reconnect: false, retry: false };
+  }
+  if (error instanceof RenderError && error.message === INSUFFICIENT_CREDITS_MESSAGE) {
+    return { kind: "credits", message: INSUFFICIENT_CREDITS_MESSAGE, intact: true, reconnect: false, retry: false };
+  }
+  // A provider miss or a rejected body leaves the tool in the list. Retry is the next step.
+  if (error instanceof RenderError && error.message === PROVIDER_ERROR_MESSAGE) {
+    return { kind: "cloud", message: PROVIDER_ERROR_MESSAGE, intact: true, reconnect: false, retry: true };
+  }
+  if (error instanceof RenderError && error.message === INVALID_INPUT_MESSAGE) {
+    return { kind: "invalid", message: INVALID_INPUT_MESSAGE, intact: true, reconnect: false, retry: true };
+  }
+  if (error instanceof RenderError && error.message === NOT_ENABLED_MESSAGE) {
+    return { kind: "invalid", message: NOT_ENABLED_MESSAGE, intact: true, reconnect: false, retry: false };
+  }
+  if (error instanceof RenderError && error.message === CONTENT_POLICY_MESSAGE) {
+    return { kind: "invalid", message: CONTENT_POLICY_MESSAGE, intact: true, reconnect: false, retry: false };
+  }
   if (error instanceof RenderError && /Comfy (a refusé la requête|signale un solde insuffisant).*HTTP 402|Comfy a refusé la requête \(HTTP 402\)|Comfy signale un solde insuffisant/i.test(error.message)) {
     return { kind: error.code === "credits" ? "credits" : "cloud", message: error.message, intact: true, reconnect: false, retry: false };
   }

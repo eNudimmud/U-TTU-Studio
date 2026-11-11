@@ -22,7 +22,6 @@ function session(key: string): string | null { try { return window.sessionStorag
 function setSession(key: string, value: string) { try { window.sessionStorage.setItem(key, value); } catch {} }
 /** A gesture title says what, its tab says where: « Cast · Depuis un texte ». */
 const label = (item: SimItem) => item.kind === "gesture" ? `${item.group} · ${item.title}` : item.title;
-const COMFY_PRICING = "https://www.comfy.org/cloud/pricing";
 
 let cache: Promise<Knowledge> | null = null;
 function loadKnowledge(): Promise<Knowledge> {
@@ -132,7 +131,6 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
   function act(kind: Act, turn: Turn) {
     if (kind === "connect") { setSheet("connect"); return; }
     if (kind === "plan") { onPlan(turn.plan ?? ""); return; }
-    window.open(COMFY_PRICING, "_blank", "noopener,noreferrer");
   }
 
   const perMessage = t("uttu.perMessage", { n: Number(ceiling.toFixed(1)) });
@@ -151,9 +149,11 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
         {turn.tool && knowledge && <ToolLink id={turn.tool} knowledge={knowledge} locale={locale} />}
         {turn.comfy && <p className="u-small u-uttu-spent" data-uttu-spent="">{t(turn.comfy.measured ? "uttu.comfy.spent" : "uttu.comfy.spentMax", { cost: new Intl.NumberFormat(locale === "en" ? "en-GB" : locale, { maximumFractionDigits: 2 }).format(Math.max(0.01, turn.comfy.credits)) })}</p>}
         {turn.local && <p className="u-small">{t("uttu.comfy.local")}</p>}
-        {turn.acts && turn.acts.length > 0 && <div className="u-uttu-acts" data-uttu-error={turn.error}>{turn.acts.map(kind => <button key={kind} type="button" className="u-secondary" data-uttu-act={kind} onClick={() => act(kind, turn)}>
-          {kind === "connect" ? t("uttu.guide.key.button") : kind === "plan" ? t("uttu.planButton") : kind === "guide" ? t("uttu.guide.plan.link") : t("uttu.sim.title")}
-        </button>)}</div>}
+        {turn.acts && turn.acts.length > 0 && <div className="u-uttu-acts" data-uttu-error={turn.error}>{turn.acts.filter(kind => kind !== "sim").map(kind => kind === "guide"
+          ? <a key={kind} className="u-secondary" data-uttu-act={kind} href={assetPath("/guide")}>{t("uttu.guide.plan.link")}</a>
+          : <button key={kind} type="button" className="u-secondary" data-uttu-act={kind} onClick={() => act(kind, turn)}>
+            {kind === "connect" ? t("uttu.guide.key.button") : t("uttu.planButton")}
+          </button>)}</div>}
       </article>)}
       {pending && <p className="u-small" data-uttu-pending="" role="status">{t("uttu.comfy.thinking")}</p>}
       {failed && <p className="u-small" role="alert">{t("uttu.loadError")}</p>}

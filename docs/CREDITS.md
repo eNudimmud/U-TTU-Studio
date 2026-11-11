@@ -1,5 +1,7 @@
 # Images du studio
 
+Les outils visibles se paient en crédits Comfy, sur le compte du visiteur, sans abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés et demandent un abonnement Comfy Cloud. Un refus 402 propose de continuer avec le modèle standard, payé en crédits. Le studio ne vend rien. Le devis affiché s’écrit « ≈ X crédits estimés ».
+
 ## Décors — illustrations du dépôt
 
 Les vignettes de DÉCOR sont des fichiers SVG dessinés pour ce studio, dans `public/images/decors/`.
@@ -40,10 +42,9 @@ Le montage ne copie pas un éditeur. Trois calculs viennent d’OpenCut classic,
 | --- | --- | --- | --- |
 | Aimantation | [OpenCut-app/opencut-classic](https://github.com/OpenCut-app/opencut-classic) `apps/web/src/timeline/snapping/resolve.ts` | MIT | Le point le plus proche dans le seuil. À égalité, le premier reste. Seuil 10 px (`DEFAULT_TIMELINE_SNAP_THRESHOLD_PX`). |
 | Mixage | même dépôt, `apps/web/src/media/audio.ts` (`mixAudioChannels`) | MIT | Interpolation linéaire, un gain par échantillon. Les fondus sont à nous. |
-| Crêtes | même dépôt, `computePeakBuckets` | MIT | Une crête par barre. L’écran dessine la forme avec wavesurfer.js. |
+| Crêtes | même dépôt, `computePeakBuckets` | MIT | Une crête par barre. L’écran dessine la forme avec `peakBars` dans `src/lib/montage/edit.ts`. |
 
-- **wavesurfer.js** 7.9.8, [BSD-3-Clause](https://github.com/katspaugh/wavesurfer.js/blob/main/LICENSE). Forme d’onde des pistes audio.
-- **mediabunny** 1.61.3, [MPL-2.0](https://github.com/Vanilagy/mediabunny/blob/main/LICENSE). Export MP4 dans le navigateur. Le dépôt OpenCut réécrit en Rust n’est pas utilisé.
+- **mediabunny** 1.61.3, [MPL-2.0](https://github.com/Vanilagy/mediabunny/blob/main/LICENSE). Export MP4 dans le navigateur. Le dépôt OpenCut réécrit en Rust n’est pas utilisé. wavesurfer.js n’est pas une dépendance.
 
 ## Exemples — rendus maison
 
@@ -121,7 +122,8 @@ Le repérage 3D et la carte affichent des données ouvertes. Elles ne sont pas g
 | Tuiles vectorielles | [OpenFreeMap](https://openfreemap.org) | OpenFreeMap · © OpenMapTiles ; tuiles BSD-3 / CC-BY 4.0 (schéma OpenMapTiles), données © OpenStreetMap |
 | Relief | [Terrain Tiles (Mapzen, AWS Open Data)](https://registry.opendata.aws/terrain-tiles/) | Sources ouvertes (USGS SRTM / GMTED / 3DEP, Copernicus EU-DEM, NOAA ETOPO1 et autres) : [mentions complètes](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | Données suisses | [swisstopo](https://www.swisstopo.admin.ch/fr/conditions-utilisation-geodonnees-et-geoservices-gratuit) | © swisstopo, OGD (usage libre, source obligatoire) |
-| Bâtiments 3D en Suisse | [swissBUILDINGS3D](https://www.swisstopo.admin.ch/fr/modele-du-territoire-swissbuildings3d-2-0) | Bâtiments : swissBUILDINGS3D © swisstopo, OGD (usage libre, source obligatoire) |
+| Relief en Suisse | [swissALTI3D](https://www.swisstopo.admin.ch/fr/modele-altimetrique-swissalti3d) | Relief : swissALTI3D © swisstopo, OGD (usage libre, source obligatoire) |
+| Bâtiments 3D en Suisse | [swissBUILDINGS3D 3.0](https://www.swisstopo.admin.ch/fr/modele-du-territoire-swissbuildings3d-3-0-beta) | Bâtiments : swissBUILDINGS3D 3.0 © swisstopo, OGD (usage libre, source obligatoire) |
 | Recherche d’un lieu | [Photon (komoot)](https://photon.komoot.io) | Géocodage sur les données © OpenStreetMap (ODbL) |
 | Photos de rue | [Panoramax](https://panoramax.fr) | Licence et auteur de chaque photo affichés ; seules les licences ouvertes identifiées (CC0, CC-BY, CC-BY-SA, etalab-2.0) peuvent être copiées dans un projet |
 

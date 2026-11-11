@@ -15,12 +15,14 @@ import { exportExtension, exportMp4 } from "@/lib/montage/encode";
 import { FINAL_MAX_SECONDS, MASTER, finalQuote, masterSize } from "@/lib/montage/finaliser";
 import { chooseEdit } from "@/lib/montage/from-takes";
 import { suiteQuote } from "@/lib/suite/quote";
-import { ACTIONS, actionPourTouche, agir, ajouterALaFin, placements, pourquoiPas, type ActionId } from "@/lib/film/montage";
+import { ACTIONS, actionPourTouche, agir, ajouterALaFin, ajouterSourceUneFois, placements, pourquoiPas, type ActionId } from "@/lib/film/montage";
 import { Pause, Play, Redo, Split, Trash, Undo, ZoomIn, ZoomOut } from "../glyphs";
 import { useStudio } from "../studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 import { useAgentDraft } from "../use-agent-draft";
 import { appendAgentMedia, localMediaDuration, type TimedResource } from "@/lib/agent/montage";
 import "./film-montage.css";
+import { StepTools } from "../step-tools";
 
 const BULLE_KEY = "u-ttu-film2-montage-bulle";
 const SPEEDS = [0.5, 1, 2] as const;
@@ -128,12 +130,16 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
 
   // « Ajouter au montage » from Mes créations (or a ?asset= link): the held clip goes at the end of the
   // cut once this project's cut is loaded, with its own duration, then is released.
+  const heldOnce = useRef("");
   useEffect(() => {
     if (!pendingClip || loaded !== (studio.project ?? "")) return;
     const pending = pendingClip;
+    const token = `${pending.source}\0${pending.label}`;
+    if (heldOnce.current === token) return;
     const src = media[pending.source];
     // The media map fills after a reload: wait for the blob URL rather than failing empty.
     if (!src && !pending.source.startsWith("/")) return;
+    heldOnce.current = token;
     let cancelled = false;
     void (async () => {
       let seconds = pending.seconds ?? 5;
@@ -151,12 +157,17 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
       if (cancelled) return;
       const id = `plan-${crypto.randomUUID()}`;
       const base = historyRef.current.present;
-      apply(pending.kind === "audio"
-        ? addAudio(base, { id, track: "effets", source: pending.source, label: pending.label, media: seconds, start: 0, end: seconds, at: 0, volume: 0.8, fadeIn: 0, fadeOut: 0 })
-        : ajouterALaFin(base, { id, kind: pending.kind, source: pending.source, label: pending.label, media: seconds, start: 0, end: seconds, takeId: null }));
-      if (pending.kind !== "audio") setSelected(id);
+      const already = pending.kind === "audio"
+        ? base.audio.some(item => item.source === pending.source)
+        : base.video.some(item => item.source === pending.source);
+      if (!already) {
+        apply(pending.kind === "audio"
+          ? addAudio(base, { id, track: "effets", source: pending.source, label: pending.label, media: seconds, start: 0, end: seconds, at: 0, volume: 0.8, fadeIn: 0, fadeOut: 0 })
+          : ajouterSourceUneFois(base, { id, kind: pending.kind, source: pending.source, label: pending.label, media: seconds, start: 0, end: seconds, takeId: null }));
+        if (pending.kind !== "audio") setSelected(id);
+      }
       holdClip(current => current && current.source === pending.source && current.label === pending.label ? null : current);
-    })().catch(() => { if (!cancelled) setError(t("safety.assetMissing")); });
+    })().catch(() => { if (!cancelled) { heldOnce.current = ""; setError(t("safety.assetMissing")); } });
     return () => { cancelled = true; };
   }, [pendingClip, holdClip, loaded, studio.project, media, apply, t]);
   useEffect(() => { onFilled?.(edit.video.length > 0); }, [edit.video.length, onFilled]);
@@ -379,6 +390,13 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
     </div>
 
     <div className="u-fm-timeline">
+      <div className="u-fm-lane-names" aria-hidden="true">
+        <span />
+        <span>{t("film2.montage.piste")}</span>
+        <span>{t("chrome.trackVoice")}</span>
+        <span>{t("chrome.trackMusic")}</span>
+        <span>{t("chrome.trackText")}</span>
+      </div>
       <div className="u-fm-playhead" aria-hidden="true" />
       {bulle && edit.video.length > 0 && <p id={bulleId} className="u-fm-bulle" role="status" onClick={fermerBulle}>{t("film2.montage.bulle")}</p>}
       <div ref={scroller} className="u-fm-scroll" onScroll={onScroll} data-fm-scroll="" tabIndex={0} aria-label={t("film2.montage.timeline")}>
@@ -406,6 +424,7 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
       </div>
     </div>
 
+    <StepTools step="edit" />
     {error && <p className="u-film-error" role="alert" data-fm-error="">{error}</p>}
 
     {sheet && <div className="u-film-sheet-back" onClick={() => { if (sortie.phase !== "run") setSheet(false); }}>
@@ -418,7 +437,7 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
             <small id="u-fm-net-sub">{netWhy || t("film2.montage.netSous")}</small></span>
         </label>
         {sortie.phase !== "idle" && <p className={sortie.phase === "fail" ? "u-film-error" : "u-film-state"} id="u-fm-sortie" role={sortie.phase === "fail" ? "alert" : "status"} data-fm-sortie={sortie.phase}>{sortie.texte}</p>}
-        <button type="button" className="u-film-gold" data-fm-exporter-go="" onClick={exporter} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>
+        <button type="button" className="u-film-gold" data-fm-exporter-go="" {...warmIntent("montage")} onClick={exporter} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>
           <span>{net && !netWhy ? t("film2.montage.exporterNet") : t("film2.montage.exporterLocal")}</span>{net && !netWhy && quoteNet && <span className="u-film-price">· {t("film2.credits", { n: formatCredits(quoteNet.credits) })}</span>}
         </button>
         <div className="u-film-sheet-row"><button type="button" className="u-secondary" onClick={() => setSheet(false)} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>{t("film2.fermer")}</button></div>

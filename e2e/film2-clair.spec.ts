@@ -47,6 +47,8 @@ test('« Réglages du plan » : chaque option dit son effet, le choix part dans 
   expect((await sheet.innerText()).split('\n').filter(line => JARGON.test(line))).toEqual([]);
   expect(await sheet.innerText()).not.toMatch(/gratuit|free\b/i);
   await expect(sheet.locator('[data-film-reglage="rendu-fidele"]')).toHaveAttribute('aria-pressed', 'true');
+  // The camera choices carry the same film term as the Framing · shots card.
+  await expect(sheet.locator('[data-film-reglage="camera-suit"] small')).toContainText(/Travelling d'accompagnement|Follow shot/);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${prefix}-10-reglages.png` });
   await sheet.locator('[data-film-reglage="camera-suit"]').click();
   await sheet.locator('[data-film-reglage="format-portrait"]').click();

@@ -4,7 +4,10 @@
 // under a prefix, so one graph can hold a Klein frame and a video.
 
 import { KLEIN_EDIT_BASE, KLEIN_T2I_BASE } from "./klein-base.ts";
+import { KLEIN_REFS_MAX } from "./klein-limits.ts";
 import type { ApiGraph } from "./take-graph.ts";
+
+export { KLEIN_REFS_MAX } from "./klein-limits.ts";
 
 export const KLEIN_TEMPLATES = { t2i: "image_flux3_klein_t2i", edit: "image_flux3_klein_image_edit" } as const;
 
@@ -24,8 +27,6 @@ export const KLEIN_STEPS = 50;
  */
 export const KLEIN_BASE_CFG = 3.5;
 /** Reference pipeline limit kept by the studio. */
-export const KLEIN_REFS_MAX = 4;
-
 export type KleinAspect = "16:9" | "9:16" | "3:4" | "1:1";
 const ASPECT_LABEL: Record<KleinAspect, string> = {
   "16:9": "16:9 (Widescreen)",

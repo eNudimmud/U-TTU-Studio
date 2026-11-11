@@ -1,0 +1,263 @@
+{
+  "tool": "Grok Imagine (cursor GenerateVideo, GenerateImage); no Comfy",
+  "encode": "ping-pong loop (forward then reversed), 768x432, 24 fps, muted: H.264 MP4 crf 30 faststart + VP9 WebM crf 43, WebP poster from the first frame",
+  "review": "Each clip checked on 6 frames (start to end) plus measured motion: global shift between frames, near-vs-far displacement, and focus sharpness for the rack focus.",
+  "generations": {
+    "videos": 12,
+    "images": 3
+  },
+  "clips": [
+    {
+      "card": "pan",
+      "attempts": [
+        {
+          "attempt": "pan-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Camera pan only. The camera stays fixed on a tripod at the same spot and rotates smoothly horizontally to the left, sweeping across the left wall of workbenches and crates. Pure rotation in place: no forward, backward or sideways travel, no zoom. The two people stand still and do not walk. Same daylight, photorealistic, no cuts, no text.",
+          "verdict": "rejected",
+          "note": "Arch stays centred while near workbenches slide in with parallax: the camera travels sideways (a truck), not a pan."
+        },
+        {
+          "attempt": "pan-v2",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Tripod pan to the right. The camera head swivels horizontally to the right on a fixed tripod, like turning your head. Everything in the picture slides left together: the woman, the man, the cart and the arch all slide out of frame to the left, and the tall factory windows of the right wall swing into view and fill the frame. The camera position never changes: no walking, no dolly, no sideways travel, no zoom, no parallax between near and far objects. The people stand still. Same daylight, photorealistic, one continuous shot, no text.",
+          "verdict": "kept",
+          "note": "Near cart and far arch slide out together at the same rate, the window wall swings in: rotation in place."
+        }
+      ]
+    },
+    {
+      "card": "tilt",
+      "attempts": [
+        {
+          "attempt": "tilt-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/medium-close-up.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Camera tilt only. The camera stays at the same spot and rotates smoothly downward, from the woman's face down her jacket and trousers to her boots on the wooden floor. Pure vertical rotation in place: no travel, no zoom. She stands still. Same daylight, photorealistic, no cuts, no text.",
+          "verdict": "kept",
+          "note": "Face down to boots; the lake horizon climbs out of the top of the frame, so the camera rotates rather than descends."
+        }
+      ]
+    },
+    {
+      "card": "push-in",
+      "attempts": [
+        {
+          "attempt": "push-in-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Dolly push-in. The camera physically travels forward on a dolly at a slow steady speed toward the woman on the left, ending on a medium close-up of her. Real camera travel with parallax: the workbenches and windows at the sides slide past and leave the frame, foreground and background shift relative to each other. Not a zoom. The two people stand still. Same daylight, photorealistic, no cuts, no text.",
+          "verdict": "kept",
+          "note": "Wide to medium close-up; the side benches leave the frame and the near subject grows much faster than the far arch: real travel, not a zoom. The return half of the loop shows the pull-back."
+        }
+      ]
+    },
+    {
+      "card": "tracking",
+      "attempts": [
+        {
+          "attempt": "tracking-v1",
+          "mode": "first-and-last-frame",
+          "first_frame": "public/promptotheque/framing/tracking-start.webp (removed, = eye-level)",
+          "duration_s": 5,
+          "resolution": "480p",
+          "prompt": "Lateral tracking shot. The camera travels sideways on a track, parallel to the two people, at constant distance; both people keep the same size in frame while the background (arch, windows, walls) slides past behind them with strong parallax. The people stand still. Smooth, steady, no cuts, no text.",
+          "verdict": "replaced",
+          "note": "Both people keep their size while the arch slides out left and the window wall passes behind them. Replaced on JD's review (9 Nov, 15:58): the man and the cart skate across the floor (feet and wheels still while the floor slides under them).",
+          "last_frame": "public/promptotheque/framing/tracking-end.webp (removed)"
+        },
+        {
+          "attempt": "tracking-v2",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Lateral truck shot. The camera slides smoothly sideways to the right on a dolly track, parallel to the scene, at a constant distance, without turning. The two people and the cart are completely frozen like statues: nobody walks, no feet move, the cart does not roll, they stay exactly where they stand on the floor. Only the camera moves. Clear parallax: the people and cart in the middle ground pass across the frame faster than the far arch, lake and mountains, which drift slowly. Same daylight, photorealistic, one continuous shot, no text.",
+          "verdict": "rejected",
+          "note": "The man walks off pushing the cart across the frame: subjects not static."
+        },
+        {
+          "attempt": "tracking-v3",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 4,
+          "resolution": "720p",
+          "prompt": "Frozen-time tableau: time is stopped, the woman and the man are motionless like wax figures, holding exactly the same pose for the whole clip; the cart and suitcases are fixed to the floor. The camera alone glides slowly sideways to the left on a straight dolly track, keeping the same distance and direction, never turning. Parallax: the people and the cart shift across the frame more than the distant arch, lake and mountains. No walking, no stepping, no rolling wheels, no gestures. Photorealistic, same daylight, one continuous shot, no text.",
+          "verdict": "rejected",
+          "note": "Subjects stay in place in the frame while the background slides: an orbit, and the soles slip against the planks."
+        },
+        {
+          "attempt": "tracking-v4",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Pure sideways truck to the right, the camera pointing straight ahead the whole time and never turning to follow anyone. Because the camera slides right, the two people and the cart drift steadily toward the left edge of the frame and the woman exits the frame on the left, while the distant arch, lake and mountains move left only slightly and much more slowly. The woman and the man stand completely still in place like statues, feet planted, the cart does not move or roll. No walking. Photorealistic, same daylight, one continuous shot, no text.",
+          "verdict": "rejected",
+          "note": "Same as v3: the model keeps the pair framed instead of letting them pass; tracked soles drift about 30 px against the floor beside them."
+        },
+        {
+          "attempt": "tracking-v5..v8",
+          "mode": "deterministic 2.5D truck (scripts/framing-motion/truck.py)",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "plate": "docs/framing/motion-sources/tracking-plate.jpg",
+          "prompt": "Edit this exact photograph: remove the two people, the woman's bag, the wooden hand cart and its suitcases completely, and fill those areas with what would be behind them (the empty plank floor, the benches and walls of the hall). Keep everything else pixel-identical: the hall, the arch, the lake, the mountains, the windows, the workbenches, the floorboards, the light, the framing and the camera position must not change at all. An empty hall. No text, logos, watermark.",
+          "verdict": "kept",
+          "note": "Grok Imagine still (the shared base) + its Grok Imagine clean plate (empty hall). Subjects are cut out where the plate differs, the hall moves with physically derived parallax for a sideways camera: disparity = T/Z for the floor, both side walls, the ceiling and the end wall (vanishing point measured on the floorboards at 505,317), almost none for the lake through the arch. Each subject moves rigidly at the depth of its ground contact (soles, wheels); its contact shadow moves with the floor row by row. Measured over the move: soles and the planks beside them stay within 1 px of each other over 120 px of travel; arch opening 1.5 px; end wall 30 px. v5-v7 were tuning passes (contact line, travel, arch edge, matte fringe)."
+        }
+      ]
+    },
+    {
+      "card": "crane",
+      "attempts": [
+        {
+          "attempt": "crane-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Crane shot. The camera rises smoothly on a crane arm from eye level to high above the floor, tilting down as it rises so it keeps the two people in frame, revealing the plank floor and the hall below them. The people stand still. Same daylight, photorealistic, no cuts, no text.",
+          "verdict": "kept",
+          "note": "Rises from eye level to high above, tilting down; the floor opens up below the two people."
+        }
+      ]
+    },
+    {
+      "card": "arc",
+      "attempts": [
+        {
+          "attempt": "arc-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/three-quarter.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Arc shot. The camera circles smoothly around the woman at a constant distance, orbiting about 90 degrees to her side, keeping her centered in frame while the background swings around behind her. She stands still. Same daylight, photorealistic, no cuts, no text.",
+          "verdict": "kept",
+          "note": "Orbits from three-quarter to profile; the wall and windows swing behind her while she stays centred."
+        }
+      ]
+    },
+    {
+      "card": "dolly-zoom",
+      "attempts": [
+        {
+          "attempt": "dolly-zoom-v1",
+          "mode": "first-and-last-frame",
+          "first_frame": "public/promptotheque/framing/dolly-zoom-start.webp (removed)",
+          "duration_s": 5,
+          "resolution": "480p",
+          "prompt": "Dolly zoom (Vertigo effect). The camera dollies backward while the lens zooms in at the same rate: the woman stays exactly the same size and position in frame for the whole shot, while the background behind her (the arch, the lake, the mountains, the man and cart) grows and looms closer, perspective compressing. She stands still. Smooth, continuous, no cuts, no text.",
+          "verdict": "kept",
+          "note": "Her head and boots stay at the same height in every frame while the arch, lake and second subject grow behind her.",
+          "last_frame": "public/promptotheque/framing/dolly-zoom-end.webp (removed)"
+        }
+      ]
+    },
+    {
+      "card": "rack-focus",
+      "attempts": [
+        {
+          "attempt": "rack-focus-v1",
+          "mode": "first-and-last-frame",
+          "first_frame": "public/promptotheque/framing/rack-focus-start.webp (removed)",
+          "duration_s": 5,
+          "resolution": "480p",
+          "prompt": "Rack focus on a locked-off camera. The camera does not move at all, framing identical. Only the focus shifts smoothly: the cart wheel and suitcase in the foreground go from sharp to soft blur while the woman in the middle ground goes from blurred to sharp. She stands still. No cuts, no text.",
+          "verdict": "replaced",
+          "note": "Locked frame; measured sharpness: foreground wheel 35 → 8, subject 21 → 285 (Laplacian variance), monotonic over about 3 s. Replaced on JD's review (9 Nov, 15:58): the foreground is never really sharp and the change is too weak to read.",
+          "last_frame": "public/promptotheque/framing/rack-focus-end.webp (removed)"
+        },
+        {
+          "attempt": "rack-focus-v2",
+          "mode": "deterministic focus pull (scripts/framing-motion/rack.py)",
+          "first_frame": "docs/framing/motion-sources/rack-focus-allsharp.jpg",
+          "plate": "docs/framing/motion-sources/rack-focus-plate.jpg",
+          "prompt": "Re-photograph this exact frame with deep focus: same camera position, same framing, same lens. The large wooden cart wheel and suitcase in the left foreground are tack sharp with crisp wood grain and leather detail, AND the woman standing in the middle ground is also fully sharp, AND the arch, lake and mountains are sharp too. Everything in focus from front to back, small aperture, no blur anywhere. Same people, objects, hall and daylight; nothing added or removed. No text, logos, watermark. || Edit this exact photograph: remove the wooden cart, its big wheel and the suitcase in the left foreground completely, and fill that area with what would be behind them (the plank floor continuing, the stone wall and timber posts of the hall). Keep everything else pixel-identical: the woman, her bag, the arch, the lake, the mountains, the floor, the light, the framing and the camera position must not change at all. Everything stays in sharp focus. No text, logos, watermark.",
+          "verdict": "kept",
+          "note": "One Grok Imagine still with everything sharp + its Grok Imagine clean plate (cart removed). The cart is matted where the plate differs; the frame never moves. Real-lens model: disk (bokeh) blur on premultiplied colour and alpha for the foreground, disk blur on the plate behind, so no ghosting and no halo. Hold 0.7 s with the wheel tack sharp and the subject soft (13 px), 2.6 s eased pull, then the wheel very soft (24 px) and the subject sharp."
+        }
+      ]
+    },
+    {
+      "card": "handheld",
+      "attempts": [
+        {
+          "attempt": "handheld-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/medium-shot.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Handheld camera on an operator's shoulder, no stabilizer: small natural irregular shake, slight bobbing and micro reframing drift, as a documentary operator breathing while holding the frame on the woman. The camera stays roughly at the same place, no zoom. She stands still, breathing naturally. Same daylight, photorealistic, no cuts, no text.",
+          "verdict": "rejected",
+          "note": "Measured frame-to-frame motion is almost zero: reads as a static shot, not handheld."
+        },
+        {
+          "attempt": "handheld-v2",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/medium-shot.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "Shaky handheld camera footage, documentary style, filmed by an operator holding the camera on the shoulder while standing: the frame visibly wobbles, bobs and jitters constantly, with small irregular jolts, slight rotations of the horizon and little reframing corrections every second. Clearly unstabilized camera shake, like a news camera. The woman stands still. No zoom, no cut, same daylight, photorealistic, no text.",
+          "verdict": "kept",
+          "note": "Irregular jitter of a few pixels each way with small reframing: an unstabilised shoulder camera."
+        }
+      ]
+    },
+    {
+      "card": "long-take",
+      "attempts": [
+        {
+          "attempt": "long-take-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/eye-level.webp",
+          "duration_s": 8,
+          "resolution": "720p",
+          "prompt": "Long take: one single continuous shot with no cut. A smooth stabilized camera glides forward into the hall, curves around the man and the cart, and keeps moving past the two people toward the open arch, the lake opening up ahead, in one unbroken move through the space. The people stand still. Same daylight, photorealistic, no cuts, no text.",
+          "verdict": "kept",
+          "note": "One unbroken 8 s move from the eye-level view, around the second subject and the cart, toward the arch; no cut. A loop cannot show length, so the card shows continuity instead."
+        }
+      ]
+    }
+  ],
+  "stills_retried": [
+    {
+      "card": "tilt-shift",
+      "attempts": [
+        {
+          "attempt": "tilt-shift-v2",
+          "reference": "public/promptotheque/framing/eye-level.webp",
+          "verdict": "rejected",
+          "note": "Camera stayed near eye level; no miniature band."
+        },
+        {
+          "attempt": "tilt-shift-v3",
+          "reference": "public/promptotheque/framing/eye-level.webp",
+          "verdict": "rejected",
+          "note": "Same: the edit keeps the base camera, only a faint bottom blur."
+        },
+        {
+          "attempt": "tilt-shift-v4",
+          "reference": "public/promptotheque/framing/high-angle.webp",
+          "verdict": "rejected",
+          "note": "High angle kept but almost no blur band."
+        }
+      ],
+      "outcome": "The existing image stays: it already shows the sharp band across the subjects and blurred top and bottom; the miniature feel is modest. Flagged."
+    }
+  ],
+  "generations_round2": {
+    "videos": 3,
+    "images": 3,
+    "note": "9 Nov fix round: tracking v2-v4 rejected (Imagine video), then built from 2 Imagine stills; rack focus built from 2 Imagine stills (the all-sharp frame and its plate)."
+  }
+}

@@ -56,4 +56,12 @@ describe("clés r7 dans le dictionnaire FR", () => {
     const missing = used.filter(key => !hasKey(fr, key));
     assert.deepEqual(missing, [], `clés r7 manquantes dans FR: ${missing.join(", ")}`);
   });
+
+  it("the retired r7 catalogue is gone from the four languages", () => {
+    for (const locale of ["fr", "en", "de", "es"]) {
+      const catalog = JSON.parse(readFileSync(join(root, `messages/${locale}.json`), "utf8")) as Record<string, unknown>;
+      assert.equal(catalog.r7, undefined, locale);
+    }
+    assert.deepEqual(usedR7Keys(), []);
+  });
 });

@@ -74,10 +74,10 @@ test('JD 2026-10-30: an image with a cast sheet and two loose photos is ≥ 1 MP
 
 test('the image estimate follows the measured Comfy Cloud cost of the job it sends',()=>{
   // 2026-10-30, rtx_pro_6000: 1344×768 + 3 refs at 1 MP + upsampler at cfg 3.5 = 38.5 GPU s ≈ 10.5 credits (job fef595a7).
-  const three=bubbleQuote('image',3,BUBBLE_DEFAULTS)!;
+  const three=bubbleQuote('image',3,BUBBLE_DEFAULTS,false,null,null,'cinema')!;
   assert.equal(three.credits,11);assert.ok(three.high>=three.credits);
-  assert.ok(bubbleQuote('image',0,BUBBLE_DEFAULTS)!.credits<three.credits);
-  assert.ok(bubbleQuote('image',3,{...BUBBLE_DEFAULTS,resolution:'720p'})!.credits>three.credits);
+  assert.ok(bubbleQuote('image',0,BUBBLE_DEFAULTS,false,null,null,'cinema')!.credits<three.credits);
+  assert.ok(bubbleQuote('image',3,{...BUBBLE_DEFAULTS,resolution:'720p'},false,null,null,'cinema')!.credits>three.credits);
 });
 
 test('the bubble picker offers only named references, once each; raw imports stay in the vault',async()=>{
@@ -133,8 +133,8 @@ test('prompt alone uses the existing text templates and estimates increase with 
   const video=bubbleGraph({mode:'video',settings:{...BUBBLE_DEFAULTS,duration:10,sound:false,format:'1:1'},images:[],prompt:'Un quai sous la pluie',seed:42});
   assert.equal(video['405:362'].inputs.value,10);assert.match(String(video['409'].inputs.aspect_ratio),/1:1/);
   assert.ok(Object.values(video).every(n=>n.class_type!=='CreateVideo'||!n.inputs.audio));
-  const low=bubbleQuote('video',2,BUBBLE_DEFAULTS)!;
-  const high=bubbleQuote('video',2,{...BUBBLE_DEFAULTS,resolution:'720p',duration:10})!;
+  const low=bubbleQuote('video',2,BUBBLE_DEFAULTS,false,null,null,'cinema')!;
+  const high=bubbleQuote('video',2,{...BUBBLE_DEFAULTS,resolution:'720p',duration:10},false,null,null,'cinema')!;
   assert.ok(high.credits>low.credits);assert.equal(low.kind,'estime');assert.ok(low.high>low.credits);
   assert.equal(bubbleQuote('image',8,BUBBLE_DEFAULTS),null);
 });
@@ -263,9 +263,9 @@ test('JD 2026-10-31: with references, the image bubble composes on Nano Banana 2
   assert.doesNotMatch(NANO_SYSTEM_PROMPT+NANO_SHEET_RULE,/Sujet|Lieu/,'the fixed rules carry no name');
   assert.equal(bubbleGraph({mode:'image',settings:{...BUBBLE_DEFAULTS,resolution:'720p'},images:['a.png'],prompt:'x',seed:1,engine:'nano'}).nano.inputs['model.resolution'],'2K');
   assert.equal(bubbleGraph({mode:'image',settings:BUBBLE_DEFAULTS,images:['a.png'],prompt:'x',seed:1,engine:'klein'}).nano,undefined,'Klein path kept');
-  const quote=bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'nano')!;
+  const quote=bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'nano',null,'cinema')!;
   assert.deepEqual([quote.credits,quote.high,quote.kind],[12,15,'estime']);
-  assert.equal(bubbleQuote('image',7,{...BUBBLE_DEFAULTS,resolution:'720p'},false,'nano')!.credits,17);
+  assert.equal(bubbleQuote('image',7,{...BUBBLE_DEFAULTS,resolution:'720p'},false,'nano',null,'cinema')!.credits,17);
   assert.equal(gesteParId('creation-image-nano')?.template,'api_nano_banana_2_1_image_edit');
   assert.equal(gesteParId('creation-image-nano')?.partenaire,true);
 });
@@ -273,8 +273,8 @@ test('JD 2026-10-31: with references, the image bubble composes on Nano Banana 2
 test('JD 2026-10-31 evening: the Klein still with 7 pictures is quoted at the 14 credits it cost twice, and every run gets its own caption', async () => {
   const { UPSAMPLER_TOP_K } = await import('../src/lib/render/klein-graph.ts');
   // Job 96b0a72b (50.9 GPU s) and the next test: 1344×768 + 7 pictures + upsampler at cfg 3.5 = 14 credits each.
-  assert.equal(bubbleQuote('image',7,BUBBLE_DEFAULTS)!.credits,14);
-  assert.equal(bubbleQuote('image',3,BUBBLE_DEFAULTS)!.credits,11,'3 pictures stay at the measured 10.5 (fef595a7)');
+  assert.equal(bubbleQuote('image',7,BUBBLE_DEFAULTS,false,null,null,'cinema')!.credits,14);
+  assert.equal(bubbleQuote('image',3,BUBBLE_DEFAULTS,false,null,null,'cinema')!.credits,11,'3 pictures stay at the measured 10.5 (fef595a7)');
   // Before: the upsampler decoded greedily (top_k 1, seed 0), so the same pictures always gave the same
   // caption, and every run drew the same pose whatever the sampler seed.
   const chips=[
@@ -344,7 +344,7 @@ test('JD 2026-10-31 night: open weights only. The bubble never offers or points 
   assert.equal(graph['459:458'].inputs.seed,42);
   assert.deepEqual(graph.save.inputs.images,['459:457',0]);
   for(const [id,node] of Object.entries(graph)) for(const v of Object.values(node.inputs)) if(Array.isArray(v)&&typeof v[0]==='string') assert.ok(graph[v[0]],`${id} links to an existing node`);
-  const q7=bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'qwen')!, q1=bubbleQuote('image',1,BUBBLE_DEFAULTS,false,'qwen')!;
+  const q7=bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'qwen',null,'cinema')!, q1=bubbleQuote('image',1,BUBBLE_DEFAULTS,false,'qwen',null,'cinema')!;
   assert.deepEqual([q7.credits,q7.high,q7.kind],[6,12,'estime']);
   assert.equal(q1.credits,3,'above the 2.01 measured for one reference (2ac9e65b)');
   // Klein keeps its path and also hears the pose rule (its upsampler reads the request).
@@ -404,11 +404,11 @@ test('JD 2026-11-01: FLUX.2 dev is a third open engine, multi-reference from the
   assert.equal(graph.sigmas.inputs.steps,20);
   assert.ok(!Object.values(graph).some(n=>/TextGenerate|Gemini|Lora/.test(n.class_type)),'no upsampler, no partner, Turbo LoRA off');
   for(const [id,node] of Object.entries(graph)) for(const v of Object.values(node.inputs)) if(Array.isArray(v)&&typeof v[0]==='string') assert.ok(graph[v[0]],`${id} links to an existing node`);
-  const q=bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'flux2')!;
+  const q=bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'flux2',null,'cinema')!;
   assert.deepEqual([q.credits,q.high,q.kind],[50,100,'estime']);
   // First run (job d107aeb5): 1344×768 + 5 refs = 128 GPU s ≈ 35 credits. The quote at 5 refs stays above it.
-  assert.ok(bubbleQuote('image',5,BUBBLE_DEFAULTS,false,'flux2')!.credits>=Math.ceil(128*0.001295*211),'never under the first billed run');
-  assert.ok(q.credits>bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'klein')!.credits*2,'a cautious upper estimate, well above Klein');
+  assert.ok(bubbleQuote('image',5,BUBBLE_DEFAULTS,false,'flux2',null,'cinema')!.credits>=Math.ceil(128*0.001295*211),'never under the first billed run');
+  assert.ok(q.credits>bubbleQuote('image',7,BUBBLE_DEFAULTS,false,'klein',null,'cinema')!.credits*2,'a cautious upper estimate, well above Klein');
   assert.equal(bubblePriceUnconfirmed('image',7,'flux2'),true);
   assert.equal(bubblePriceUnconfirmed('image',7,'klein'),false);
   for(const lang of ['en','fr','de','es']){

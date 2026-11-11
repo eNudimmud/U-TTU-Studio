@@ -24,7 +24,7 @@ host), and a bonus for "Built with MiniMax H3". This PR:
 
 ## 2. What "Générer" (13 credits) actually did, and does now
 
-**Before.** `src/components/look/bible-page.tsx` rendered a button labelled with a credit
+**Before.** `src/components/look/bible-page.tsx` (removed: nothing mounted it) rendered a button labelled with a credit
 count next to a caption that read (EN) *"Concept art — your project is rendered on Comfy
 with the open anime pipeline."* Tracing the click handler: it called `confirmerLook()`,
 which only writes `.uttu/look.json` (a style *choice*, not a render) — a free, local
@@ -64,8 +64,8 @@ Root cause of *why* nothing downstream used the look either, once chosen:
 - The Bible's button is renamed **"Apply this look to the project"**, with the caption
   *"Free. Nothing is rendered — this only sets how characters and backgrounds you make next
   will look."* It calls the same free `confirmerLook()` write — now the label matches the
-  action exactly. See `src/components/look/bible-page.tsx` (`applyLook`) and
-  `src/lib/look/bible-copy.ts` (`apply`/`applyNote`/`applied`).
+  action exactly. Those two files were removed once nothing mounted the Bible page.
+  The live look is `animeLookPromptSuffix()` below.
 - The caption under the key-visual concept art reads *"Concept art — shows the direction
   only. Nothing here was rendered by this project."* — `"rendu sur Comfy"` /
   `"rendered on Comfy with the open anime pipeline"` is removed everywhere it appeared

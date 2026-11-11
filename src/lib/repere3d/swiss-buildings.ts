@@ -5,7 +5,8 @@
 import type { LocalFrame } from "./geo.ts";
 
 /** Public 3D Tiles of swisstopo, the same ones map.geo.admin.ch shows. CORS open, no key. */
-export const SWISSBUILDINGS_ROOT = "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/tileset.json";
+/** swissBUILDINGS3D 3.0, publication of 20 May 2026. Omitting the date would follow whatever is newest. */
+export const SWISSBUILDINGS_ROOT = "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/20260520/tileset.json";
 const HOST = "3d.geo.admin.ch";
 
 /** Radius of real Swiss buildings around a place. Beyond it, OSM volumes take over. */

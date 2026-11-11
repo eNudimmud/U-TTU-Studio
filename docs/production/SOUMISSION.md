@@ -47,9 +47,9 @@
 
 | Step | What happens | Code / route |
 |---|---|---|
-| Intention | The visitor types (or dictates) a scene in the studio bubble « What are we shooting? », or talks to Uttu in StoryWeave. Characters and places are named references | `/studio`, `/storyboard?storyboard=sw` |
+| Intention | The visitor types (or dictates) a scene in the studio bubble « What are we shooting? », or talks to Uttu in StoryWeave. Characters and places are named references | `/studio`, `/storyboard` |
 | Uttu | The studio agent proposes shots, engine (LTX-2.5 or MiniMax H3), references and a quote. Local mode answers from built-in knowledge; Comfy mode phrases it through Comfy Router (≈ 0.2 credits estimated per message at most). Uttu launches nothing on its own | `src/lib/agent/`, `public/agent/knowledge.json` |
-| Storyboard | StoryWeave: chat, panel (Script, Audio, Cast / Places / Props, Shots), shot sheets, four-track timeline. Every change is journaled and can be undone | `/storyboard?storyboard=sw` (preview behind a flag; `/storyboard` shows « coming soon ») |
+| Storyboard | StoryWeave Alpha: chat, panel (Script, Audio, Cast / Places / Props, Shots), shot sheets, four-track timeline. Every change is journaled and can be undone | `/storyboard` |
 | Workflow | Each gesture maps to one official Comfy template; the exact API graph the studio sends is committed next to it | `workflows/<tab>/<gesture>.json` + `.api.json`, `workflows/index.json` (116 workflows, 40 with partner nodes), `src/lib/workflows/registre.ts` |
 | Comfy Cloud | Upload, prompt, job status, view, through the documented Comfy Cloud API and a same-origin relay that stores nothing. The visitor's session or key stays in their browser | `src/lib/comfy-proxy.ts` |
 | Shot | The take lands on its shot. A missing reference blocks filming (`REFERENCE_MISSING`). Finish (SeedVR2, or Real-ESRGAN anime for the Anime 2.5D look) enhances, never regenerates | `/studio#prise`, `/studio#finaliser` |
@@ -57,7 +57,7 @@
 
 The same graphs run on a visitor's own ComfyUI: `node scripts/run-local.mjs workflows/prise/prise-plan.api.json --text "…" --image …` (refuses partner nodes unless `--allow-partner`).
 
-**Navigation that judges will see** (one global bar everywhere): Studio · Film · My studio · Guide · credits · Uttu. Project chain: Cast › Set › Shoot › Edit › Finish, plus the project Look (Anime 2.5D) and StoryWeave « Soon ». The Guide lives outside the studio at `/guide` and `/guide/tools`.
+**Navigation that judges will see** (one global bar everywhere): Studio · Film · My studio · Guide · credits · Uttu. Project chain: Cast › Set › Shoot › Edit › Finish, plus the project Look (Anime 2.5D) and StoryWeave Alpha. The Guide lives outside the studio at `/guide` and `/guide/tools`.
 
 ## 4. Categories and « Is your stack fully open? »
 
@@ -107,7 +107,7 @@ Script, shot list and captions: `/workspace/hackathon/DEMO-SCRIPT.md` on the age
 | 0:00–0:08 | Hook: an H3 shot of Uttu + title | `UP_K2` / V11 excerpt |
 | 0:08–0:20 | Landing → Enter the studio | prod capture `/` |
 | 0:20–0:38 | Intention in the bubble, Uttu, quote « ≈ X credits estimated » | `/studio` |
-| 0:38–0:58 | StoryWeave: Uttu → storyboard, shot sheet, timeline | `/storyboard?storyboard=sw` |
+| 0:38–0:58 | StoryWeave: Uttu → storyboard, shot sheet, timeline | `/storyboard` |
 | 0:58–1:20 | MiniMax H3 reference-true takes, same character across shots | existing H3 takes |
 | 1:20–1:32 | Edit, Finish, export | `/studio#montage`, `/studio#finaliser` |
 | 1:32–1:50 | How it's built: `workflows/`, Comfy Cloud API, `run-local.mjs`, Guide | GitHub + `/guide` |
@@ -126,10 +126,10 @@ Rules for the edit: never show keys, balances or account pages; Uttu only from h
 | C5 | Social post #OpenSourceHiggsfield | ❌ drafts ready | JD |
 | C6 | Live link | ✅ prod routes answer 200 (2 Nov, 20:25 Zurich) | — |
 | C7 | Landing placeholders « to record on the English UI » (Edit timeline, 3D staging loop, character swap) | ⚠ visible on prod | JD: captures |
-| C8 | Tool count shown (33 open-weights mode vs 44 with partners) | ⚠ `NEXT_PUBLIC_OPEN_WEIGHTS_MODE` is on by default; set `off` on Vercel to show partner tools | JD (Vercel) |
+| C8 | Tool count shown on the home | ✅ the home, the rail and search list the 33 open-weight tools; partner cards stay off that list | — |
 | C9 | No unlicensed IP in the video | ⚠ keep R43 out | JD |
 | C10 | « This is my only submission » | ⚠ do not submit Higgsfield-reperage separately | JD |
-| C11 | StoryWeave as default `/storyboard` | open — it stays behind `?storyboard=sw` until JD says yes | JD |
+| C11 | StoryWeave as default `/storyboard` | ✅ public Alpha. `STORYBOARD_CLOSED` is false | — |
 | C12 | `?storyboard=sw` shows the holding page on prod (2 Nov, 20:40 Zurich) although local builds mount StoryWeave | ❌ fix in PR #245, to confirm on its Vercel preview | JD: merge |
 
 ## 9. Form answers (prepared, JD sends)

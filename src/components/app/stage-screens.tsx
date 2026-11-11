@@ -1,7 +1,7 @@
 "use client";
 
 import { useAgentDraft } from "./use-agent-draft";
-import { OutilsStrip } from "./outils-hub";
+import { StepTools } from "./step-tools";
 import { ConnectLink } from "./connect-link";
 import { useEffect, useState, type ReactNode } from "react";
 import { EXEMPLES_CAST, EXEMPLES_DECOR, exampleText, type ExempleItem } from "@/lib/creation/exemples";
@@ -21,6 +21,7 @@ import { ReperageEntry } from "./reperage/reperage-entry";
 import { lieuNote } from "@/lib/repere/lieu";
 import { SlotBoard, type LocalRef } from "./references";
 import { useStudio } from "./studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 import { EXEMPLE_KEY, lireExempleEnAttente } from "@/lib/film/exemples";
 
 /** PR 4: an example picked on the plan card fills this form once, lit, then its confirmation opens. */
@@ -138,7 +139,7 @@ function CreateConfirm({ title, amount, high, row, name, prompt, refs, onCancel,
       where={t("p0.fiab.whereAsset")}
     />
     <div className="u-sheet-actions">
-      <button type="button" className="u-primary" disabled={!open} aria-describedby="u-create-cost" data-create-confirm="" onClick={onYes}>{t("verb.lancer")}</button>
+      <button type="button" className="u-primary" disabled={!open} aria-describedby="u-create-cost" data-create-confirm="" {...warmIntent(row.onglet === "cast" ? "lora" : "scene")} onClick={onYes}>{t("verb.lancer")}</button>
       <button type="button" className="u-link" onClick={onCancel}>{t("verb.cancel")}</button>
     </div>
   </div>;
@@ -307,7 +308,7 @@ export function CastStage({ onDecor }: { onDecor(): void }) {
       {preview && <div className="u-result-frame" data-ratio="3/4">
         <img src={preview} alt="" />
       </div>}
-      <OutilsStrip onglet="cast" />
+      <StepTools step="cast" />
     </div>
     <div className="u-create-bar">
       {ask && amount !== null && high !== null ? <CreateConfirm title={t("create.confirmTitle")} amount={amount} high={high} row={row} name={name} prompt={prompt} refs={mapped} onCancel={() => setAsk(false)} onYes={() => void confirm()} /> : importedReady ? <>
@@ -472,7 +473,7 @@ export function DecorStage({ onPrise }: { onPrise(): void }) {
       {(apres || preview) && <div className="u-result-frame">
         <img src={apres || preview} alt="" />
       </div>}
-      <OutilsStrip onglet="decor" />
+      <StepTools step="set" />
     </div>
     <div className="u-create-bar">
       {ask && amount !== null && high !== null ? <CreateConfirm title={t("create.confirmTitle")} amount={amount} high={high} row={row} name={name} prompt={prompt} refs={mapped} onCancel={() => setAsk(false)} onYes={() => void confirm()} /> : <>

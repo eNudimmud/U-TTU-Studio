@@ -2,6 +2,7 @@
 // (docs/TEMPLATES-COMFY.md and the catalogs synced 2026-10-08). No node names here.
 // A null `still` means the studio has no graph for it yet: the card stays, Créer stays off.
 import { masqueParLicence } from "../open-weights.ts";
+import { creditsGeste } from "../router/catalog.ts";
 
 export const ROLES = ["visage", "tenue", "style", "lieu", "debut", "fin", "plan", "voix", "clip"] as const;
 export type RoleRef = (typeof ROLES)[number];
@@ -54,6 +55,8 @@ export interface FiltreGestes {
   nanoBanana?: boolean;
   /** Anime 2.5D stages. Hidden until the project look is on. */
   anime25d?: boolean;
+  /** Credits-only catalogue: Router tools, no Cloud GPU queue. */
+  creditsOnly?: boolean;
 }
 
 /** Ids read in the official catalogs or in docs/TEMPLATES-COMFY.md. Nothing else is allowed. */
@@ -433,7 +436,7 @@ export const REGISTRE: readonly Geste[] = [
     fournit: ["asset", "texte"], slots: [{ role: "plan", slot: "image" }],
     template: KLEIN_EDIT, credits: 5, high: 8, nature: "mesure",
     premier: false, still: "suite", minRefs: 1, consigne: "",
-  }), // mesuré 30.10.2026 : 5,19 crédits pour Klein édition 1 MP à cfg 3,5, 18,98 s GPU (job 4044db72 ; avant, cfg 1 : 3,81, job 14bd97c6, neige à peine posée)
+  }), // Router bfl/flux-kontext-pro : 8,44 / run
   geste({
     id: "suite-finaliser-image", onglet: "suite", categorie: "suite", clef: "suiteFinaliserImage",
     fournit: ["asset"], slots: [{ role: "plan", slot: "image" }],
@@ -495,13 +498,13 @@ export const REGISTRE: readonly Geste[] = [
   // « estimé » unless a real job was billed: open weights are guessed from the studio's measured
   // neighbours, partner prices come from Comfy's estimate_credits on the template. Rows marked
   // « mesure » cite the job read in the Comfy billing activity (docs/mesures/test-visiteur-2026-10-27.md).
-  geste({ id: "outil-img-klein", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "image_flux3_klein_t2i", credits: 3, high: 6, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 3,49 crédits pour 16:9 1 MP (f3758996 : 3,12) (job 4c096c0d)
+  geste({ id: "outil-img-klein", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "image_flux3_klein_t2i", credits: 3, high: 6, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 3,49 crédits pour 16:9 1 MP (f3758996 : 3,12) (job 4c096c0d). Le chemin crédits affiche le tarif Router (0,57).
   geste({ id: "outil-img-qwen", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "image_qwen_image_2_1_t2i", credits: 3, high: 5, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 3,00 crédits pour 16:9 1 MP (job 97dffff3)
   geste({ id: "outil-img-flux3", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_bfl_flux3_t2i", credits: 14, high: 22, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 14,48 crédits pour API, 1 image (job 338e614b)
   geste({ id: "outil-img-ideogram", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_ideogram_v4_5_t2i", credits: 18, high: 28, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 18,10 crédits pour API, 1 image (job 02bbd0d4)
   geste({ id: "outil-img-gpt", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_openai_gpt_image_2_t2i", credits: 1, high: 2, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 1,26 crédits pour API, 1 image (job ff433a2a)
   geste({ id: "outil-img-seedream", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_bytedance_seedream_5_0_pro_t2i", credits: 10, high: 15, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 9,50 crédits pour API, 1 image (job f8d6b6d4)
-  geste({ id: "outil-img-nano", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_nano_banana_2_1_t2i", credits: 12, high: 18, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "", option: "nano" }),
+  geste({ id: "outil-img-nano", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_nano_banana_2_1_t2i", credits: 13, high: 18, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "", option: "nano" }),
   geste({ id: "outil-img-refs", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "image_qwen_image_2_1_image_edit", credits: 2, high: 4, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 2,01 crédits pour 1024×1024, 1 référence (job 2ac9e65b)
   geste({ id: "outil-ret-camera", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "template_qwen_multiangle.app", credits: 3, high: 5, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 29.10.2026 : 3,29 crédits pour 1 angle 832×1248 (job 4a23ca60)
   geste({ id: "outil-img-360", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "template_qwen_Image_2512_360_lora", credits: 20, high: 30, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }),
@@ -530,9 +533,15 @@ export const REGISTRE: readonly Geste[] = [
   geste({ id: "outil-ret-eclairer", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "template_character_portrait_relighting", credits: 18, high: 27, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   geste({ id: "outil-vid-prolonger-grok", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_grok_video_extend", credits: 136, high: 204, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   geste({ id: "outil-vid-detourer", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_bria_remove_video_background", credits: 63, high: 95, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 63,30 crédits pour API, 1 clip (job 74567076)
-  geste({ id: "outil-vid-levres", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_sync_so_lip_sync_video", credits: 280, high: 420, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 27.10.2026 : 278 crédits pour ~5 s → registre 280 / high 420
+  geste({ id: "outil-vid-levres", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_sync_so_lip_sync_video", credits: 14.77, high: 14.77, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }), // Kling lip-sync, about 14.77 credits per run. Sync 3 stays the quality option.
+  geste({ id: "outil-vid-levres-sync", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_sync_so_lip_sync_video", credits: 201, high: 201, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // Sync 3, 40.1301 credits/s. A 5 s clip is 200.65.
   geste({ id: "outil-vid-doubler", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_veed_dubbing", credits: 165, high: 248, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }), // 5 s en standard (estimate_credits 30.10.2026 : 33 crédits/s standard, 54 pro) ; le formulaire calcule par seconde et par version. Aucun rendu facturé.
   geste({ id: "outil-son-bruitage-video", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_mirelo_video_to_sfx", credits: 15, high: 18, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 29.10.2026 : 14,26 crédits partenaire pour 5,04 s de prise (job f5d1f00a), 3 crédits/s
+  // Changer de voix (Chatterbox VC, open weights). Not billed yet: estimated from the measured Chatterbox TTS run (2,80 crédits, job 6aba380e).
+  geste({ id: "outil-son-clone", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "audio-chatterbox_vc", credits: 3, high: 5, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  // Vidéo sur un son: the H3 take graph plus one reference sound (ref_audios.ref_audio_0, as the creation bar sends it).
+  // Not billed yet: the measured H3 take (4 / 6) plus the bar's +20 % for a sound.
+  geste({ id: "outil-vid-h3-audio", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "video_minimax_h3_r2v", credits: 5, high: 8, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   geste({ id: "outil-son-separer", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "audio_melbandroformer_audio_separation", credits: 1, high: 1, nature: "mesure", premier: false, still: "outil", minRefs: 0, consigne: "" }), // mesuré 29.10.2026 : 0,43 crédit pour 6,4 s de voix + musique (job 28e6846d)
   geste({ id: "outil-son-musique-video", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_sonilo_v2m", credits: 10, high: 15, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
   // Anime 2.5D. Hidden until the project look is on. Costs are hypotheses except where a neighbour was measured.
@@ -600,6 +609,10 @@ export const REGISTRE: readonly Geste[] = [
     premier: false, still: null, minRefs: 1, option: "anime25d", raison: "gestes.raisons.animeLook",
     consigne: "Sharpen the frames already made. Do not redraw them.",
   }),
+  geste({ id: "outil-vid-veo", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_bfl_flux3_t2i", credits: 25.32, high: 42.2, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  geste({ id: "outil-img-luma", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_openai_gpt_image_2_t2i", credits: 1.19, high: 1.19, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  geste({ id: "outil-dec-saison", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_minimax_h3_max_r2v", credits: 12, high: 12, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
+  geste({ id: "outil-vid-restyle", onglet: "outils", categorie: "outil", clef: "outil", fournit: ["asset"], slots: [], template: "api_grok_video_extend", credits: 45, high: 68, nature: "hypothese", premier: false, still: "outil", minRefs: 0, consigne: "" }),
 ];
 
 export function gesteParId(id: string): Geste | null {
@@ -608,6 +621,16 @@ export function gesteParId(id: string): Geste | null {
 
 /** What a visitor sees with these options. Nano Banana is off unless asked; Open Weights Only drops partner nodes. */
 export function gesteVisible(row: Geste, filtre: FiltreGestes = {}): boolean {
+  // Luma photon-flash-1 always answers provider_error. Prompt-following image is the same GPT Image 2 as Quick image.
+  if (row.id === "outil-img-luma" || row.id === "outil-img-gpt") return false;
+  // Pika music answers 403 not_enabled on Router. Credits visitors do not see that card.
+  if (filtre.creditsOnly && row.id === "mont-musique") return false;
+  if (filtre.creditsOnly) {
+    if (row.option === "anime25d" && !filtre.anime25d) return false;
+    // Nano Banana on Router bills credits (visitor test, 11 Nov 2026). It does not
+    // require a Cloud subscription, so a credits-only visitor still sees the card.
+    return creditsGeste(row.id);
+  }
   if (row.option === "nano" && !filtre.nanoBanana) return false;
   if (row.option === "anime25d" && !filtre.anime25d) return false;
   if (filtre.openWeightsOnly && row.partenaire) return false;
@@ -689,6 +712,7 @@ export const NOEUD_SORTIE: Readonly<Record<string, string>> = {
   api_hunyuan3d_image_to_model: "13",
   api_meshy7_1_image_to_model: "17",
   "audio-chatterbox_tts_multilingual": "3",
+  "audio-chatterbox_vc": "4",
   api_elevenlabs_v4_text_to_dialogue: "220",
   audio_ace_step1_5_xl_turbo: "111",
   audio_stable_audio_3_medium: "57",

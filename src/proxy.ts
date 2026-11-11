@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { proxyComfy } from "@/lib/comfy-proxy";
+import { relayRouter } from "@/lib/router/relay";
 import { studioOriginGate } from "@/lib/studio-origin-gate";
 
 // Every route is public. The proxy serves Comfy media on this host, and sends the studio pages
@@ -7,6 +8,7 @@ import { studioOriginGate } from "@/lib/studio-origin-gate";
 export async function proxy(request: NextRequest) {
   const gate = studioOriginGate(request);
   if (gate) return gate;
+  if (request.nextUrl.pathname.startsWith("/api/router")) return relayRouter(request);
   // Comfy media is same-site only when the frame is this host.
   const comfy = await proxyComfy(request);
   return comfy ?? NextResponse.next();

@@ -20,6 +20,8 @@ test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) =
   await page.goto("/studio");
   await expect(page).not.toHaveURL(/\/studio\/legacy/);
   await expect(page.locator("[data-studio-entry] [data-barre]")).toBeVisible();
+  await expect(page.locator("[data-outils-search]")).toHaveCount(0);
+  await page.locator("[data-home-tools]").click();
   await expect(page.locator("[data-outils-search]")).toBeVisible();
   await expect(page.locator("[data-section=cinema]")).toBeVisible();
   await expect(page.locator("[data-section=anime]")).toBeVisible();
@@ -36,21 +38,14 @@ test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) =
   await expect(page.locator("[data-tool-panel=img-qwen]")).toBeVisible();
 });
 
-test("CINEMA et ANIME gardent la même bulle et un lien Outils distinct de la promptothèque", async ({ page }) => {
+test("CINEMA et ANIME ouvrent la même coquille, avec leur univers", async ({ page }) => {
   for (const section of ["cinema", "anime"]) {
     await page.goto(`/studio/${section}/cast`);
-    await expect(page).not.toHaveURL(/\/legacy/);
-    await expect(page.locator(".ps-chain")).toBeVisible();
-    const dock = page.locator("[data-conversation-dock]");
-    await expect(dock.locator("[data-barre]")).toBeVisible();
-    await expect(page.locator("[data-nav-outils]")).toHaveAttribute("href", "/studio");
-    await expect(dock.locator("[data-dock-outils]")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /Promptothèque/ })).toHaveAttribute("href", `/studio/${section}/prompts`);
-    await dock.locator("[data-barre-input]").fill(`Phrase ${section}`);
-    await dock.locator("[data-barre-send]").click();
-    await expect(dock.locator("[data-fil-user]").last()).toContainText(`Phrase ${section}`);
-    // Le fil est partagé : l’envoi précédent reste visible (souvent annulé au rechargement).
-    // La carte attendue est celle qui vient d’être posée, encore en confirmation.
-    await expect(dock.locator("[data-fil-job=confirm]").last()).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/studio\\?u=${section}&step=personnage#personnage$`));
+    await expect(page.locator(".ps-chain")).toHaveCount(0);
+    await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "lora");
+    await expect(page.locator(`[data-universe-pick=${section}]`)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-promptotheque]")).toBeVisible();
+    await expect(page.locator("[data-top-film]")).toHaveCount(0);
   }
 });

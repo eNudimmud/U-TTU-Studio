@@ -1,7 +1,7 @@
-// U1.1 · the simplified storyboard. It is the default on /storyboard (JD, 2026-11-02: « Oui remplace l'ancienne »).
-// `?storyboard=u11` still opens it. `?storyboard=legacy` is the paper page, kept for this tab (sessionStorage)
-// so a reload stays there. `?storyboard=0` and `?storyboard=1` stay the on/off hatch and do not pick a layout.
+// The paper page is `?storyboard=legacy`, remembered for this tab. The public /storyboard is StoryWeave
+// (`storyboardMount` in src/app/storyboard/closed.ts). `?storyboard=0` and `?storyboard=1` stay the on/off hatch.
 
+import { storyboardMount } from "../../app/storyboard/closed.ts";
 import type { FileTournage } from "./film.ts";
 
 export const U11_SESSION = "u-ttu-storyboard-ui";
@@ -27,11 +27,12 @@ export function persistStoryboardU11(search: string): boolean {
   }
 }
 
-/** Query to keep on in-page links: an explicit flag, or the tab's paper choice. Empty on the default page. */
+/** Query to keep on in-page links. The public StoryWeave address stays `/storyboard`. */
 export function storyboardLayoutQuery(): string {
   if (typeof window === "undefined") return "";
   const asked = new URLSearchParams(window.location.search).get("storyboard");
-  if (asked === "legacy" || asked === "u11" || asked === "sw") return `?storyboard=${encodeURIComponent(asked)}`;
+  if (storyboardMount(asked) === "storyweave") return asked === "sw" ? "?storyboard=sw" : "";
+  if (asked === "legacy" || asked === "u11") return `?storyboard=${encodeURIComponent(asked)}`;
   try {
     if (sessionStorage.getItem(U11_SESSION) === "legacy") return "?storyboard=legacy";
   } catch { /* storage off */ }

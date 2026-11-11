@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_SETTINGS } from "../src/lib/barre/model.ts";
-import { append, busyJob, clearFil, emptyFil, FIL_KEY, lastResult, loadFil, patchJob, planSend, prisePrompt, priseSettings, saveFil, wantsLast, type FilJob, type FilRef } from "../src/lib/barre/thread.ts";
+import { append, busyJob, clearFil, emptyFil, FIL_KEY, lastResult, lastTake, loadFil, patchJob, planSend, prisePrompt, priseSettings, saveFil, wantsLast, type FilJob, type FilRef } from "../src/lib/barre/thread.ts";
 
 function memory() {
   const map = new Map<string, string>();
@@ -71,4 +71,19 @@ test("thread persists in sessionStorage without blob URLs and marks cut runs", (
   assert.equal(lastResult(fil)?.id, "j1");
   assert.equal(clearFil(store).messages.length, 0);
   assert.equal(store.map.has(FIL_KEY), false);
+});
+
+test("the home canvas shows only the visitor's own finished take", () => {
+  const done = { ...image, url: "/media/chat.png" };
+  const older = { ...image, id: "j0", url: "/media/older.png" };
+  const running = { ...image, id: "j2", status: "running" as const, url: "/media/pending.png" };
+  const unresolved = { ...image, id: "j3", url: undefined, path: "Projets/p/Assets/missing.png" };
+  assert.equal(lastTake([], {}), null);
+  assert.equal(lastTake([running], {}), null);
+  assert.equal(lastTake([unresolved], {}), null);
+  assert.deepEqual(lastTake([unresolved], { "Projets/p/Assets/missing.png": "/media/found.png" }), { kind: "image", src: "/media/found.png", alt: "un chat" });
+  assert.deepEqual(lastTake([older, done], {}), { kind: "image", src: "/media/chat.png", alt: "un chat" });
+  const video = { ...image, id: "j4", sortie: "video" as const, url: "/media/take.mp4", poster: "Projets/p/Assets/poster.jpg" };
+  assert.deepEqual(lastTake([video], { "Projets/p/Assets/poster.jpg": "/media/poster.jpg" }), { kind: "image", src: "/media/poster.jpg", alt: "un chat" });
+  assert.deepEqual(lastTake([{ ...video, poster: undefined }], {}), { kind: "video", src: "/media/take.mp4", alt: "un chat" });
 });

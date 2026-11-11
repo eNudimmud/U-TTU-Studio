@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { STORYBOARD_CLOSED } from '../src/app/storyboard/closed';
+import { storyboardMount } from '../src/app/storyboard/closed';
 import { simulateComfy } from './helpers/film2-comfy';
 
 test.beforeEach(() => {
-  test.skip(STORYBOARD_CLOSED, 'the storyboard is closed until StoryWeave; flip STORYBOARD_CLOSED in src/app/storyboard/closed.ts');
+  test.skip(storyboardMount(undefined) === 'storyweave', 'the public /storyboard is StoryWeave; this suite is the previous U1.1 page');
 });
 
 // The agent is mocked: TextGenerate answers are local JSON. No request leaves for Comfy or fal.
@@ -184,7 +184,7 @@ test('U1.1 agent: varied stories, a proposal, a diff, no external paid call', as
   await page.locator('[data-u11-ask]').press('Enter');
   await expect(page.locator('[data-u11-preview]')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-u11-title]')).toHaveText(before);
-  await expect(page.locator('[data-u11-framing]').first()).not.toHaveText('Close');
+  await expect(page.locator('[data-u11-framing]').first()).not.toHaveText('Close-up');
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await target44(page, '[data-u11-apply]');
@@ -193,12 +193,12 @@ test('U1.1 agent: varied stories, a proposal, a diff, no external paid call', as
   await page.locator('[data-u11-apply]').click();
   await expect(page.locator('[data-u11-preview]')).toHaveCount(0);
   await expect(page.locator('[data-u11-title]')).toHaveText(before);
-  await expect(page.locator('[data-u11-framing]').first()).toHaveText('Close');
+  await expect(page.locator('[data-u11-framing]').first()).toHaveText('Close-up');
   await expect(page.locator('[data-u11-refusal]')).toHaveCount(0);
   await shot('step3b-edit');
   await target44(page, '[data-u11-undo]');
   await page.locator('[data-u11-undo]').click();
-  await expect(page.locator('[data-u11-framing]').first()).toHaveText('Wide');
+  await expect(page.locator('[data-u11-framing]').first()).toHaveText('Wide shot');
   await expect(page.locator('[data-u11-title]')).toHaveText(before);
   await page.locator('[data-u11-approve]').click();
   await expect(page.locator('[data-u11-total]')).toContainText(/credits estimated/i);

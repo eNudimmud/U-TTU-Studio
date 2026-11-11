@@ -7,7 +7,7 @@
   "skip": "Aller au contenu",
   "meta": {
     "title": "U*TTU Studio — Studio de cinéma IA open source sur ComfyUI",
-    "description": "Écris ce que tu veux tourner, image ou vidéo : {n} outils ComfyUI, références nommées, mise en scène 3D et montage. Open source (MIT), devis avant chaque crédit, rendus sur ton compte Comfy."
+    "description": "Le cinéma et l’anime partagent cinq étapes : Cast, Décor, Prise, Montage, Finaliser. {n} outils sur ton compte Comfy, payés avec tes crédits, un devis avant chacun."
   },
   "nav": {
     "character": "CAST",
@@ -27,9 +27,6 @@
     "rail": "Outils du studio",
     "finish": "FINALISER"
   },
-  "project": {
-    "lead": "Le nom est déjà écrit : {name}. Un geste crée le projet. Tu peux le changer."
-  },
   "landing": {
     "home": "U*TTU Studio — Accueil",
     "enter": "Entrer dans le studio",
@@ -37,153 +34,44 @@
     "poweredByLabel": "Propulsé par ComfyUI — comfy.org, nouvel onglet",
     "kicker": "Studio de cinéma IA open source sur ComfyUI",
     "contact": "Contacter le studio ↗",
-    "tryFree": "Découvrir avec Uttu",
     "code": "Code source sur GitHub ↗",
     "readGuide": "Lire le guide"
   },
   "accueil": {
     "kicker": "Open source · MIT · sur ComfyUI",
-    "h1": "Ton <em>studio de cinéma</em> IA, open source, sur ComfyUI.",
-    "sub": "Écris ce que tu veux tourner, en image ou en vidéo, avec tes personnages et tes lieux. Puis repère, mets en scène en 3D, tourne et monte ton film.",
-    "sub2": "{n} outils ComfyUI sur ton propre compte Comfy, avec un devis avant chaque crédit.",
-    "caps": {
-      "0": "Un personnage",
-      "1": "Un gros plan",
-      "2": "Un décor, une lumière",
-      "3": "Un village, à l’aube",
-      "4": "Repère un vrai lieu"
-    },
-    "pause": "Mettre le diaporama en pause",
-    "play": "Relancer le diaporama",
-    "showEyebrow": "Ce que tu peux créer",
-    "showTitle": "Tes personnages, tes décors, <em>tes plans</em>.",
-    "showLead": "Un personnage qui garde son visage d’un plan à l’autre, un décor tiré d’un texte ou d’une photo, un vrai lieu repéré sur la carte. Le tout avec les modèles de ComfyUI.",
-    "g1Tag": "CAST",
+    "h1": "Un <em>studio</em> pour le cinéma et l’anime.",
+    "sub": "Le cinéma et l’anime partagent Cast, Décor, Prise, Montage et Finaliser. Seuls les modèles changent : prise de vues réelles ou animation.",
+    "sub2": "{n} outils sur ton compte Comfy, payés avec tes crédits, avec un devis avant chacun.",
     "g1": "Un personnage, le même d’un plan à l’autre.",
     "g1Alt": "Uttu, déesse arachnéenne de la création, encapuchonnée, sur un quai la nuit",
-    "g2Tag": "DÉCOR · PRISE",
-    "g2": "Un décor, une lumière, un mouvement.",
-    "g2Alt": "Un coursier en veste jaune dans une gare abandonnée, rayons de lumière",
-    "g3Tag": "REPÉRAGE",
-    "g3": "Un vrai lieu, vu du ciel.",
-    "g3Alt": "Village du Jura et son abbaye romane à l’aube, dans la brume",
-    "fine": "Images d’inspiration, créées pour cette page.",
-    "flowTitle": "Réaliser un film, en 5 étapes",
+    "flowTitle": "Les mêmes cinq étapes",
     "flow": {
       "cast": {
-        "name": "CAST",
-        "body": "Tes personnages, les mêmes d’un plan à l’autre."
+        "name": "CAST"
       },
       "decor": {
-        "name": "DÉCOR",
-        "body": "Un texte, une photo ou un vrai lieu."
+        "name": "DÉCOR"
       },
       "prise": {
-        "name": "PRISE",
-        "body": "Préparer, plans, prévis, générer, réviser."
+        "name": "PRISE"
       },
       "montage": {
-        "name": "MONTAGE",
-        "body": "Plans, voix, musique, l’export MP4 tourne dans ton navigateur — aucun rendu."
+        "name": "MONTAGE"
       },
       "finaliser": {
-        "name": "FINALISER",
-        "body": "Plus net et plus grand, sans rien refaire."
+        "name": "FINALISER"
       }
     },
-    "toolsTitle": "Ce que tu ne trouves <em>qu’ici</em>.",
-    "toolsLead": "Deux outils de tournage qui tournent dans ton navigateur. Le rendu ne vient qu’ensuite, avec les crédits estimés, et seulement si tu le confirmes.",
-    "inStudio": "Dans le studio",
-    "mapTag": "Repérage 3D",
-    "mapTitle": "Repère un vrai lieu, n’importe où.",
-    "mapBody": "Tape une ville ou une adresse : elle se construit en 3D à partir de données ouvertes. Tourne autour, choisis l’heure et le style, puis capture ton cadrage.",
-    "mapSpecs": {
-      "0": "OpenStreetMap",
-      "1": "vrais toits swisstopo en Suisse",
-      "2": "matin · midi · soir"
-    },
-    "mapAlt": "Village du Jura à l’aube, vu du ciel",
-    "stageTag": "Mise en scène 3D",
-    "stageTitle": "Mets ton plan en scène, au doigt.",
-    "stageBody": "Une phrase place tes personnages devant ton décor. Glisse-les, tourne la caméra, filme ta prévis.",
-    "stageSpecs": {
-      "0": "glisser pour placer",
-      "1": "pincer pour zoomer",
-      "2": "garder la pose ou la caméra"
-    },
-    "stageAlt": "Uttu sur un quai, la nuit, sous la pluie",
-    "ltxTag": "Prévis → prise",
-    "ltxTitle": "Ta prévis devient le plan.",
-    "ltxBody": "Filme ta maquette ; LTX tourne la prise avec le même mouvement de caméra. Devis d’abord : ≈ 15–30 crédits estimés.",
-    "capTag": "Capture → DÉCOR",
-    "capTitle": "Couleur, profondeur et traits, en un clic.",
-    "capBody": "Ton cadrage repart dans DÉCOR pour guider le rendu.",
-    "capAlt": "Capture d’un cadrage : couleur, profondeur, traits",
-    "capParts": {
-      "0": "Couleur",
-      "1": "Profondeur",
-      "2": "Traits"
-    },
-    "alsoTitle": "Aussi dans le studio",
     "also": {
-      "bubble": {
-        "name": "Une bulle, image ou vidéo",
-        "body": "« Qu’est-ce qu’on tourne ? » Image avec Nano Banana 2.1 si tu joins des références, Flux Klein sinon ; vidéo avec MiniMax H3 si tu joins des références, LTX sinon. Dès ≈ 2 crédits estimés, devis avant l’envoi."
-      },
-      "refs": {
-        "name": "Des références nommées",
-        "body": "Un nom et jusqu’à 3 photos, rangés en Personnage, Décor, Objet ou Style. Jusqu’à 7 références par création."
-      },
-      "angles": {
-        "name": "Angles et lumière",
-        "body": "Huit angles d’un personnage (≈ 11 crédits estimés) ou d’un décor (≈ 9), déplacer la caméra (≈ 3), lumière par consigne (≈ 4) ou copiée d’une image (≈ 3)."
-      },
-      "video": {
-        "name": "Vidéo fidèle",
-        "body": "Fidèle aux références avec MiniMax H3 (≈ 4 crédits estimés), FastH3 en second modèle pour mieux garder le lieu (≈ 8). Keyframes fidèles (≈ 14), transition de style (≈ 7)."
-      },
-      "son": {
-        "name": "Le son de ta vidéo",
-        "body": "Un bruitage calé sur l’image (≈ 15 crédits estimés par tranche de 5 s), la voix et la musique séparées (≈ 1)."
-      },
-      "multicam": {
-        "name": "Multi-caméra",
-        "body": "Huit angles du personnage, puis une prise MiniMax H3 sur l’angle choisi : ≈ 14 crédits estimés pour un premier plan, puis ≈ 4 par angle de plus."
-      },
       "library": {
-        "name": "{n} outils, chacun son devis",
-        "body": "Créer, retoucher, vidéo, 3D, son. « Modèles du studio seulement » cache les outils qui passent par un service partenaire payant."
-      },
-      "upload": {
-        "name": "Tes fichiers en qualité originale",
-        "body": "Avec ton compte Comfy relié : photos, vidéos et sons jusqu’à 200 Mo, effacés du stockage dès qu’ils sont chez Comfy."
-      },
-      "guide": {
-        "name": "Uttu, l’agent du studio",
-        "body": "Il connaît chaque outil et son devis, et te propose l’outil ou le plan ; c’est toi qui lances. Via ton compte Comfy : ≈ 0,2 crédit estimé par message au plus."
-      },
-      "creations": {
-        "name": "Mes créations",
-        "body": "Tes projets restent sur ton appareil : export ZIP, et dossier Obsidian sur ordinateur."
-      },
-      "quote": {
-        "name": "Un devis avant chaque crédit",
-        "body": "Chaque bouton payant annonce ses crédits estimés et attend ton accord."
+        "name": "{n} outils, chacun son devis"
       },
       "langs": {
-        "name": "4 langues",
         "body": "Français, English, Deutsch, Español."
       }
     },
-    "endTitle": "Entre, et tourne ton <em>premier plan</em>.",
-    "trust": {
-      "0": "Open source, licence MIT",
-      "1": "Ton compte Comfy, aucune clé gardée chez nous",
-      "2": "Rien ne part sans ta confirmation"
-    },
     "foot": "U*TTU Studio · open source (MIT)",
-    "attrib": "Carte : © contributeurs OpenStreetMap · OpenFreeMap · Terrain Tiles · © swisstopo",
-    "partnerBadge": "Partenaire · API payante"
+    "attrib": "Carte : © contributeurs OpenStreetMap · OpenFreeMap · Terrain Tiles · © swisstopo"
   },
   "guide": {
     "look-photos": "Deux photos, trois au plus. Face, puis trois-quarts. Je tisse le reste.",
@@ -215,9 +103,7 @@
     "needName": "Il manque un nom.",
     "needKey": "Il manque la clé.",
     "planFresh": "Cette prise est déjà au départ.",
-    "hold": "Le devis ou le solde ne laisse pas partir.",
-    "alreadyFiled": "Cette prise est déjà dans {name}.",
-    "running": "Ça tourne déjà."
+    "hold": "Le devis ou le solde ne laisse pas partir."
   },
   "verb": {
     "relier": "Relier",
@@ -319,8 +205,6 @@
     "noTake": "Aucune prise pour ce lieu.",
     "openTake": "Ouvrir la prise {line}",
     "goTake": "Aller à la prise",
-    "setPlace": "Poser ce lieu",
-    "spaceSummary": "Régler l’espace et le trajet",
     "passTake": "Tu peux passer à la prise. Filmer le trajet est un autre geste.",
     "placeFirst": "Pose d’abord un lieu",
     "placeName": "Nom du lieu",
@@ -384,29 +268,13 @@
     "missingTake": "Prise introuvable",
     "created": "Séquence créée.",
     "linked": "Prise ajoutée.",
-    "removed": "Séquence retirée.",
-    "play": "Lire la séquence",
-    "defaultName": "Séquence 1",
-    "exportHint": "Tu peux emporter le ZIP d’ici, sans revenir en arrière.",
-    "playOff": "Aucun plan dans cette séquence. La lecture suit l’ordre des plans.",
-    "now": "Lecture",
-    "stop": "Arrêter",
-    "again": "Revoir",
-    "slate": "Plan sans prise",
-    "slateBody": "Ce plan n’a pas de prise. La lecture continue.",
-    "beat": "{index} sur {count}",
-    "drag": "Déplacer {name}",
-    "dragHandle": "Déplacer",
-    "end": "Fin de la séquence.",
-    "listNote": "La liste de montage est dans Mes créations, à côté de la séquence. Aucun film n’est assemblé.",
-    "listFile": "Liste de montage · {name}"
+    "removed": "Séquence retirée."
   },
   "shot": {
     "title": "Plans",
     "lead": "Un plan est une case du storyboard. Il suit une séquence, puis des prises, dans l’ordre. Une note courte dit le cadre.",
     "name": "Nom du plan",
     "create": "Créer le plan",
-    "defaultName": "Plan 1",
     "empty": "Aucun plan dans ce projet.",
     "emptyHere": "Aucun plan dans cette séquence.",
     "open": "Ouvrir {name}",
@@ -452,20 +320,12 @@
   "take": {
     "kicker": "03 · La prise",
     "title": "La prise.",
-    "reprise": "{project} · {who} · {place}.",
-    "repriseHeld": "Repris. Rien à ressaisir.",
-    "characterHeld": "{name} est repris pour cette prise.",
     "runningRender": "Ton compte de rendu calcule.",
     "stay": "Tu peux rester ici ou revenir plus tard : la prise rejoint mes créations.",
     "inSphere": "Cette prise est dans la sphère et dans mes créations.",
     "debitedRender": "Débité : {amount} crédits, lu sur ton solde.",
     "debitHiddenRender": "Débit pas encore visible sur ton solde.",
-    "filed": "Rangée dans ce projet.",
-    "announcedReal": "Devis annoncé : {announced} crédits. Coût réel lu : {real} crédits.",
     "announcedHigh": "Devis annoncé : {announced} crédits. Coût réel lu : {real} crédits.",
-    "announcedUnread": "Devis annoncé : {announced} crédits. Coût réel non lu.",
-    "announcedUnreadHigh": "Devis annoncé : {announced} crédits. Coût réel non lu.",
-    "overQuote": "Le coût réel dépasse le devis annoncé.",
     "calc": " Calcul : {clock}.",
     "new": "Nouvelle prise",
     "soft": "Ça n’a pas abouti.",
@@ -495,11 +355,6 @@
     "filmedStill": "Image filmée",
     "resetPlan": "Remettre cette prise à zéro",
     "next": "Après Tourner, un geste pose le plan. L’export est sur la séquence.",
-    "nextReturn": "Après Tourner, la prise rejoint la séquence. Lire, puis exporter.",
-    "pose": "Poser le plan",
-    "poseHint": "Un plan, dans une séquence. Les noms sont déjà écrits.",
-    "measuredFold": "Réglage · {seconds} s, {format}, {quality}",
-    "measuredNote": "Le devis mesuré est 5 s, vertical, rapide. Un autre réglage éteint Tourner.",
     "nextLabel": "Après la prise",
     "stayTakes": "Les prises déjà tournées restent.",
     "gapPhotos": "Il manque deux photos et un nom.",
@@ -585,7 +440,7 @@
     "trackers": "La page de connexion de Comfy s’ouvre dans cette feuille. Elle charge ses propres traceurs (Google, LinkedIn). Rien n’est chargé avant ton geste.",
     "openSignIn": "Ouvrir la connexion",
     "keyLabel": "Clé API Comfy Cloud",
-    "keyHint": "La clé reste sur cet appareil. Elle demande un abonnement Comfy Cloud payant. Aucun traceur tiers ne se charge dans ce mode.",
+    "keyHint": "La clé reste sur cet appareil. Elle n’est qu’un recours si la connexion ne marche pas. Aucun traceur tiers ne se charge dans ce mode.",
     "checking": "Vérification…",
     "linkRender": "Relier le compte de rendu",
     "accountsTitle": "Comptes",
@@ -675,7 +530,7 @@
     "file": "Fichier",
     "reread": "Relire le solde",
     "session": "Session déjà ouverte",
-    "connectLead": "Le rendu se paie sur ton compte Comfy. Rien ne part d’ici.",
+    "connectLead": "Connecte-toi avec Comfy. Tes crédits paient chaque outil. Rien ne part avant ta confirmation.",
     "confirmTitle": "Générer la vidéo ?",
     "keyInvalid": "Cette clé n’a pas le bon format. Colle la clé API Comfy Cloud complète.",
     "keyRefused": "Cette clé n’est pas reconnue par Comfy. Vérifie-la et réessaie.",
@@ -698,7 +553,7 @@
     "showKey": "Afficher la clé",
     "hideKey": "Masquer la clé",
     "noAccount": "Pas encore de compte ? Crée-le sur Comfy Cloud",
-    "subscriptionNote": "L’API de Comfy demande un abonnement payant : voir les tarifs",
+    "subscriptionNote": "La connexion utilise tes crédits Comfy. Ces outils ne demandent pas d’abonnement Cloud.",
     "pricingLink": "Voir les tarifs Comfy Cloud",
     "keySubscription": "Comfy reconnaît ton compte, mais il n’a pas d’abonnement actif pour l’API. Choisis un abonnement payant, puis réessaie.",
     "keyCredits": "Comfy reconnaît ton compte, mais il n’a plus de crédits. Recharge-le sur Comfy Cloud, puis réessaie.",
@@ -772,7 +627,6 @@
     "renderEmpty": "Solde vide sur ton compte de rendu.",
     "uncalibrated": "Devis absent. Le total de cette prise n’est pas un nombre. Rien ne part.",
     "notMeasured": "Pas encore mesuré. Cette durée, cette qualité ou ce format n’a pas de prise réelle. Rien ne part.",
-    "notMeasuredShort": "pas encore mesuré",
     "billedMark": "environ {amount} crédits",
     "billedQuote": "Environ {amount} crédits, estimé d’après une prise du {date}. Le prix final peut varier.",
     "billedLow": "Solde trop bas : {have} crédits. Environ {amount} crédits, estimé d’après une prise du {date}. Le prix final peut varier.",
@@ -896,79 +750,27 @@
     "noText": "Aucun texte ne part avec ce geste."
   },
   "stage": {
-    "castLead": "Ajoute 2 photos (face et trois-quarts).",
-    "decorLead": "Choisis un décor, ou ajoute une photo du lieu.",
-    "priseLead": "Choisis qui et où, décris l’action, puis génère la vidéo.",
-    "empty": "Vide",
     "ready": "Prêt",
-    "exampleCast": "Exemple. Ce n’est pas ton personnage.",
-    "exampleCastAlt": "Exemple : personnage fictif, capuche noire, lignes dorées. Pas une photo de toi.",
-    "exampleDecor": "Exemple · Le quai, la nuit",
-    "examplePrise": "Exemple de résultat : ton personnage, en vidéo.",
     "name": "Nom",
-    "photoRule": "2 photos, 3 au plus. Face, puis trois-quarts.",
-    "addPhotos": "Ajoute 2 photos (face et trois-quarts).",
-    "passDecor": "Passer au décor",
-    "passPrise": "Passer à la prise",
-    "addDecor": "Ajouter un décor",
-    "addPlacePhoto": "Ajoute une photo de lieu",
     "chooseDecor": "Choisis un décor",
-    "addCharacter": "Ajouter un personnage",
-    "who": "Qui",
-    "where": "Où",
-    "action": "Décris l’action",
-    "generate": "Générer la vidéo",
-    "generatePriced": "Générer la vidéo · {price}",
-    "aboutCredits": "environ {amount} crédits",
-    "missingPhotos": "Il manque 2 photos.",
-    "missingDecor": "Il manque un décor.",
-    "missingAction": "Décris l’action.",
-    "missingConnect": "Connecte ton compte Comfy. Rien ne part avant.",
-    "goCast": "Aller à CAST",
-    "goDecor": "Aller au décor",
     "connectComfy": "Connecter mon compte Comfy",
-    "hold": "Le devis ou les crédits ne laissent pas générer.",
     "noQuote": "Ce réglage n’a pas de devis. Rien ne part.",
-    "fileCharacter": "Fichier",
-    "photosCharacter": "Photos",
-    "photoCount": "{count} photos",
-    "drawerProject": "Un projet, sous Projets/.",
-    "drawerNotes": "Notes du projet",
-    "drawerLists": "Dans ce projet",
-    "drawerCost": "Détail du devis",
-    "drawerProfile": "Profil {profile}",
-    "closeDrawer": "Fermer",
-    "cameraPath": "Trajet du décor",
-    "cinema": "Gestes de caméra",
-    "decorQuai": "Le quai, la nuit",
-    "decorRue": "Une rue",
-    "decorPiece": "Une pièce",
-    "decorToit": "Un toit",
-    "decorGare": "Une gare",
-    "decorCouloir": "Un couloir",
-    "incomplete": "Incomplet",
     "creditsShort": "Crédits",
-    "photoPlaceName": "Photo de lieu",
     "engine": {
       "ltx": "LTX · Mouvement simple",
       "h3": "MiniMax H3 · Jusqu’à neuf images"
-    }
+    },
+    "next": "Étape suivante"
   },
   "create": {
     "castLead": "Crée ton personnage, puis réutilise-le.",
-    "describe": "Décris ton personnage",
-    "fromPhotos": "À partir de tes photos",
-    "photoRule": "Deux photos, trois au plus.",
     "prompt": "Texte",
     "castPromptPh": "Une femme au manteau sombre, regard calme.",
-    "views": "Face, trois-quarts, profil, en pied.",
     "name": "Nom",
     "castButton": "{amount, select, 1 {Créer le personnage · ≈ 1 crédit estimé} other {Créer le personnage · ≈ {amount} crédits estimés}}",
     "decorButton": "{amount, select, 1 {Créer le décor · ≈ 1 crédit estimé} other {Créer le décor · ≈ {amount} crédits estimés}}",
     "castButtonClosed": "Créer le personnage",
     "decorButtonClosed": "Créer le décor",
-    "ceilingHyp": "Estimation : {high} crédits",
-    "ceilingMeasured": "Mesuré : {high} crédits",
     "confirmTitle": "Créer maintenant ?",
     "confirmBody": "Le devis est là. Rien ne part sans ce geste.",
     "estimate": "Environ {amount} crédits, estimé. Le prix final peut varier.",
@@ -978,26 +780,19 @@
     "running": "Le rendu est en cours.",
     "failed": "Le rendu n’a pas abouti. Rien n’a été rangé.",
     "gallery": "Galerie",
-    "ready": "Prêt",
     "rename": "Renommer",
     "duplicate": "Dupliquer",
     "delete": "Supprimer",
     "deleteYes": "Supprimer pour de bon",
-    "emptyGallery": "Rien ici pour l’instant.",
     "suggestions": "Suggestions",
     "suggestQuai": "Un quai la nuit",
     "suggestPluie": "Une rue sous la pluie",
     "suggestToit": "Un toit au lever du jour",
     "decorLead": "Crée le lieu, puis réutilise-le.",
-    "describeDecor": "Décris ton décor",
-    "fromPhoto": "Une photo du lieu",
-    "examples": "Exemples",
-    "examplesNote": "Un clic charge la référence et le geste. L’après n’est pas encore rendu.",
     "copyProject": "Copier vers {name}",
     "copied": "Copié dans l’autre projet.",
     "imported": "Ajouté : {count}",
     "noPicture": "Il manque une image pour la prise.",
-    "sessionMissing": "La session n’est pas ouverte.",
     "deleted": "« {name} » retiré",
     "importName": {
       "lead": "{name} est dans ton CAST et choisi pour PRISE. Vérifie son nom : il sert dans le texte du plan et au montage.",
@@ -1008,100 +803,17 @@
     }
   },
   "montage": {
-    "lead": "Les plans se suivent. La voix, les effets et la musique se posent dessous.",
-    "exampleNote": "Exemple. Trois décors du studio, une voix et une musique synthétiques. Rien n’est envoyé.",
-    "empty": "Aucun plan. Pose une prise, ou ouvre l’exemple.",
-    "openExample": "Ouvrir l’exemple",
-    "clear": "Partir de zéro",
-    "play": "Lecture",
-    "pause": "Pause",
-    "fullscreen": "Plein écran",
     "time": "{now} / {total}",
-    "video": "Vidéo",
-    "voix": "Voix",
-    "effets": "Effets",
     "musique": "Musique",
-    "split": "Scinder",
-    "splitOff": "Place la tête de lecture dans un plan.",
-    "delete": "Supprimer",
-    "deleteOff": "Choisis un plan ou un son.",
-    "undo": "Annuler",
-    "undoOff": "Rien à annuler.",
-    "redo": "Rétablir",
-    "redoOff": "Rien à rétablir.",
-    "zoomIn": "Agrandir la timeline",
-    "zoomOut": "Réduire la timeline",
-    "drop": "Déposer un son · {track}",
-    "addVoice": "Ajouter une voix",
-    "addSfx": "Ajouter un effet sonore",
     "needLink": "Relie ton compte de rendu pour créer.",
-    "voiceLead": "Une voix à partir d’un texte.",
-    "sfxLead": "Un effet sonore à partir d’un texte.",
-    "musicLead": "Une musique de 30 secondes à partir d’un texte.",
-    "musicQuote": "{amount, select, 1 {≈ 1 crédit pour {seconds} s} other {≈ {amount} crédits pour {seconds} s}}",
-    "musicRate": "≈ 16 crédits pour 30 secondes.",
-    "createMusic": "Créer la musique",
-    "addMusic": "Ajouter une musique",
-    "needScript": "Écris le texte.",
-    "voiceQuote": "{amount, select, 1 {≈ 1 crédit pour {count} caractères} other {≈ {amount} crédits pour {count} caractères}}",
-    "voiceRate": "≈ 24,1 crédits pour 1 000 caractères.",
-    "sfxQuote": "{amount, select, 1 {≈ 1 crédit pour {seconds} s} other {≈ {amount} crédits pour {seconds} s}}",
-    "sfxRate": "≈ 29,5 crédits par minute.",
-    "createOff": "Pas encore de prix pour ceci. Rien ne part.",
-    "createVoice": "Créer la voix",
-    "createSfx": "Créer l’effet",
-    "script": "Texte",
-    "volume": "Volume",
-    "fadeIn": "Fondu d’entrée",
-    "fadeOut": "Fondu de sortie",
     "export": "Exporter le MP4",
-    "exportAnnounce": "{seconds} s · environ {size}",
-    "exportOff": "Aucun plan à exporter.",
     "exportLong": "Soixante secondes au plus dans le navigateur.",
-    "exportRun": "Écriture du MP4…",
-    "exportFail": "L’export n’a pas abouti.",
     "exportStopped": "Export interrompu.",
     "exportName": "Film exporté",
-    "exportDone": "Le MP4 est sur cet appareil et dans Mes créations. Rien n’a été envoyé.",
-    "sizeMb": "{amount} Mo",
-    "sizeKb": "{amount} Ko",
-    "slate": "Plan sans prise",
-    "end": "Fin de la séquence.",
-    "trimStart": "Rogner le début",
-    "trimEnd": "Rogner la fin",
-    "playhead": "Tête de lecture",
-    "fromTake": "Poser {name} sur les effets",
-    "addTake": "Ajouter {name}",
-    "savedHint": "Durée des plans : {time}. Le montage s’écrit dans Mes créations.",
-    "exportShort": "Exporter",
-    "more": "Plus",
-    "clearAsk": "Effacer ce montage ? Les plans et les sons quittent la timeline.",
-    "clearYes": "Effacer",
-    "dropFile": "Déposer un fichier",
-    "addOnTrack": "Ajouter sur {track}",
     "bin": "Chutier",
-    "medias": "Médias",
-    "fadeShort": "Fondu",
-    "context": "Sur ce plan",
-    "duplicate": "Dupliquer",
-    "speed": "Vitesse",
-    "fade": "Fondu vers le plan suivant",
-    "title": "Titre",
-    "titlePh": "Un titre sur l’image",
-    "shortcuts": "Raccourcis",
-    "shortcutHelp": "Espace lecture. S scinde. Suppr retire. Ctrl+Z annule, Ctrl+Y rétablit. Flèches : une image.",
-    "snap": "Aimanté",
-    "exportQuality": "Export rapide : {height}p, {fps} images par seconde, {max} s au plus.",
-    "exportBetter": "Plus net : Finaliser",
-    "exportQualityShort": "{height}p · {fps} images/s · {max} s max"
+    "title": "Titre"
   },
   "atelier": {
-    "lead": "Tout ce que tu as créé, sur cet appareil.",
-    "search": "Chercher",
-    "all": "Tout",
-    "characters": "Personnages",
-    "places": "Lieux",
-    "takes": "Prises",
     "sequences": "Séquences",
     "notes": "Notes",
     "linkFolder": "Relier mon coffre Obsidian",
@@ -1112,38 +824,24 @@
     "importFolder": "Importer un dossier",
     "linked": "Dossier relié : {name}",
     "askAgain": "Autoriser à nouveau",
-    "empty": "Rien dans ce projet pour l’instant.",
-    "open": "Ouvrir",
     "reuse": "Réutiliser dans le studio",
     "stays": "Rien ne quitte cet appareil. Le studio ne garde rien.",
-    "auto": "Les créations du studio se rangent ici toutes seules.",
-    "projects": "Projets",
-    "close": "Fermer",
-    "vaultTitle": "Ton coffre Obsidian"
+    "auto": "Les créations du studio se rangent ici toutes seules."
   },
   "gestes": {
     "ask": "Que veux-tu faire ?",
     "more": "Plus d’outils",
     "less": "Moins d’outils",
-    "soon": "Bientôt",
-    "soonQuiet": "Bientôt · {names}",
-    "seeExample": "Voir un exemple",
     "startExample": "Partir de cet exemple",
-    "cost": "Environ {amount} crédits, estimé. Le prix final peut varier.",
-    "costMeasured": "Mesuré : environ {amount} crédits",
-    "costUnknown": "Devis non mesuré. Rien ne part.",
     "need": "Il faut : {list}",
-    "exampleSoon": "Exemple à venir",
     "unwired": "Cet outil n’est pas encore disponible. Rien ne part.",
     "needRefs": "Il manque une référence.",
     "needOutfit": "Il manque la photo de tenue.",
     "raisons": {
-      "castAngle": "Bientôt : prix pas encore vérifié.",
       "castExpression": "Bientôt : prix pas encore vérifié.",
       "castLight": "Bientôt : prix pas encore vérifié.",
       "castUpscale": "Dans « Et ensuite ? » : ouvre une image ou une prise.",
       "castVolume": "Bientôt : prix pas encore vérifié.",
-      "decorAngles": "Bientôt : prix pas encore vérifié.",
       "decorWiden": "Bientôt : prix pas encore vérifié.",
       "decorVolume": "Bientôt : prix pas encore vérifié.",
       "priseStill": "Dans « Et ensuite ? » : ouvre une image ou une prise.",
@@ -1168,14 +866,6 @@
       "son": "Son",
       "image": "Image",
       "vfx": "Effets"
-    },
-    "fournit": {
-      "texte": "un texte",
-      "photo": "une photo",
-      "photos": "plusieurs photos",
-      "asset": "une image, une vidéo ou un son",
-      "video": "une vidéo",
-      "audio": "un son"
     },
     "castPhotos": {
       "title": "Depuis des photos",
@@ -1287,24 +977,18 @@
     },
     "montLips": {
       "title": "Synchro labiale",
-      "phrase": "La bouche suit le son.",
-      "quiet": "Synchro labiale"
+      "phrase": "La bouche suit le son."
     },
     "montUpscale": {
       "title": "Agrandir la vidéo",
-      "phrase": "Plus de détail sur le plan.",
-      "quiet": "Agrandir"
+      "phrase": "Plus de détail sur le plan."
     },
     "montFrames": {
       "title": "Fluidifier",
-      "phrase": "Plus d’images entre les images.",
-      "quiet": "Fluidifier"
+      "phrase": "Plus d’images entre les images."
     },
     "options": {
-      "title": "Modèles",
-      "openWeights": "Modèles du studio seulement",
-      "openWeightsHint": "Cache les outils qui passent par un service extérieur payant.",
-      "nano": "Modèle polyvalent (option)"
+      "title": "Modèles"
     },
     "castRefs": {
       "title": "Plusieurs références",
@@ -1352,48 +1036,39 @@
     },
     "suiteModifier": {
       "title": "Modifier",
-      "phrase": "Change un détail en une phrase. Le reste de l’image ne bouge pas.",
-      "quiet": "Modifier"
+      "phrase": "Change un détail en une phrase. Le reste de l’image ne bouge pas."
     },
     "suiteFinaliserImage": {
       "title": "Améliorer l’image",
-      "phrase": "Plus net et deux fois plus grand. L’image est restaurée, jamais refaite.",
-      "quiet": "Finaliser"
+      "phrase": "Plus net et deux fois plus grand. L’image est restaurée, jamais refaite."
     },
     "suiteDetourer": {
       "title": "Détourer",
-      "phrase": "Retire le fond. Une image transparente, prête pour un décor.",
-      "quiet": "Détourer"
+      "phrase": "Retire le fond. Une image transparente, prête pour un décor."
     },
     "suiteElargir": {
       "title": "Élargir",
-      "phrase": "Agrandit le cadre et invente ce qu’il y a autour.",
-      "quiet": "Élargir"
+      "phrase": "Agrandit le cadre et invente ce qu’il y a autour."
     },
     "suiteAnimer": {
       "title": "Animer",
-      "phrase": "L’image devient un plan de 5 secondes, avec son.",
-      "quiet": "Animer"
+      "phrase": "L’image devient un plan de 5 secondes, avec son."
     },
     "suiteFinaliserVideo": {
       "title": "Améliorer la vidéo",
-      "phrase": "Restaure la prise en 1080p, sans changer le mouvement. Rien n’est refait.",
-      "quiet": "Finaliser"
+      "phrase": "Restaure la prise en 1080p, sans changer le mouvement. Rien n’est refait."
     },
     "suiteFluidifier": {
       "title": "Fluidifier",
-      "phrase": "Ajoute des images intermédiaires : le mouvement devient plus fluide.",
-      "quiet": "Fluidifier"
+      "phrase": "Ajoute des images intermédiaires : le mouvement devient plus fluide."
     },
     "suiteProlonger": {
       "title": "Prolonger",
-      "phrase": "5 secondes de plus, à partir de la dernière image de la prise.",
-      "quiet": "Prolonger"
+      "phrase": "5 secondes de plus, à partir de la dernière image de la prise."
     },
     "suiteParler": {
       "title": "Faire parler",
-      "phrase": "Le personnage dit la voix choisie, lèvres synchronisées (5 s).",
-      "quiet": "Faire parler"
+      "phrase": "Le personnage dit la voix choisie, lèvres synchronisées (5 s)."
     }
   },
   "refs": {
@@ -1420,17 +1095,11 @@
   "assets": {
     "count": "{count, plural, one {# création} other {# créations}}",
     "search": "Chercher",
-    "all": "Tout",
-    "personnages": "Personnages",
-    "decors": "Décor",
-    "plans": "Plans",
-    "sons": "Sons",
     "importes": "Importés",
     "useRef": "Utiliser comme référence",
     "toPrise": "Mettre dans la prise",
     "toMontage": "Ajouter au montage",
     "close": "Fermer",
-    "path": "Chemin",
     "geste": "Origine",
     "cost": "Coût",
     "date": "Date",
@@ -1448,130 +1117,18 @@
     "sansImageGo": "Les créer",
     "credit": "Crédit"
   },
-  "r7": {
-    "maquette": "Maquette",
-    "pairShort": "Deux personnages",
-    "rendre": "Rendre cette prise",
-    "devis": "{credits, select, 1 {Devis avant envoi : ≈ 1 crédit (hypothèse, estimation à mesurer)} other {Devis avant envoi : ≈ {credits} crédits (hypothèse, estimation à mesurer)}}",
-    "envoyer": "Envoyer au montage",
-    "allerBusy": "Recherche en cours.",
-    "repere": "Repérage · un vrai lieu",
-    "lieuPh": "Nom, lien, ou coordonnées",
-    "ou": "Où ?",
-    "aller": "Y aller",
-    "allerOff": "Écris un lieu.",
-    "autour": "Inclure les alentours",
-    "debout": "Debout dans la rue",
-    "dessus": "Vue du dessus",
-    "habiller": "Habiller ce décor",
-    "habillerWhy": "estimation à mesurer",
-    "habillerQuote": "{credits, select, 1 {Devis avant envoi : ≈ 1 crédit (hypothèse, estimation à mesurer)} other {Devis avant envoi : ≈ {credits} crédits (hypothèse, estimation à mesurer)}}",
-    "credit": "© contributeurs OpenStreetMap, ODbL",
-    "saved": "Enregistré dans Mes créations.",
-    "rate": "Une recherche à la fois.",
-    "introuvable": "Ce lieu n'a pas été trouvé.",
-    "garderLieu": "Garder ce lieu",
-    "garderOff": "Cherche d'abord un lieu.",
-    "fichier": "Fichier",
-    "fichierOff": "Ce fichier ne contient pas de lieu.",
-    "creditMap": "OpenFreeMap",
-    "creditCarteMini": "Mini-carte :",
-    "creditPhoton": "Recherche : Photon",
-    "lienCourt": "Ce lien court ne s'ouvre pas d'ici. Colle le lien complet, ou des coordonnées.",
-    "creditRelief": "Relief : Terrarium, AWS Open Data",
-    "quartierFail": "Le quartier n'a pas pu être chargé.",
-    "pasCarte": "1. Touche un point sur la carte.",
-    "pasSol": "2. Dans la rue",
-    "pasAngle": "Glisse pour regarder autour de toi, puis avance de photo en photo.",
-    "prendreVue": "Prendre cette vue",
-    "vueSuivante": "Photo suivante",
-    "vuePrecedente": "Photo précédente",
-    "vueQuitter": "Quitter la vue",
-    "vueSeule": "Une seule photo par ici.",
-    "vueDebut": "C'est la première photo.",
-    "vueFin": "C'est la dernière photo.",
-    "pasCreer": "3. Créer le décor",
-    "creerDecor": "Créer le décor",
-    "creerOff": "Choisis d'abord un point sur la carte.",
-    "creerDemo": "En démo, créer le décor reste éteint. Rien n'est envoyé.",
-    "creerMesure": "Le devis n'est pas mesuré. Rien n'est envoyé.",
-    "creditOverture": "Bâtiments : Overture Maps, ODbL",
-    "creditBatiments": "Bâtiments : OpenStreetMap",
-    "photosDroit": "© {author}, Panoramax, {license}",
-    "mapillaryOff": "Mapillary reste éteint : le jeton manque.",
-    "photosLieu": "Photos du lieu",
-    "photosOff": "Le jeton Mapillary manque. Les photos de rue restent éteintes.",
-    "photosEmpty": "Aucune photo de rue à moins de 300 mètres. La vue 3D du quartier prend le relais.",
-    "photosFail": "Les photos n'ont pas pu être chargées.",
-    "photosCredit": "© {author}, Mapillary, CC BY-SA",
-    "photosAdded": "Photo ajoutée aux références.",
-    "photosBusy": "Chargement des photos.",
-    "cadrage": {
-      "large": "Plan large",
-      "americain": "Plan américain",
-      "moyen": "Plan moyen",
-      "gros": "Gros plan",
-      "tgp": "Très gros plan",
-      "plongee": "Plongée",
-      "contre": "Contre-plongée"
-    }
-  },
   "finaliser": {
-    "open": "Finaliser le montage",
     "title": "Finaliser le montage",
-    "lead": "Tout le film devient plus grand et plus net, en une seule fois. Rien n’est refait : le jeu, le son et le rythme restent.",
-    "resolution": "Résolution",
-    "nettoyer": "Nettoyer",
-    "aucun": "Aucun",
-    "bruit": "Bruit",
-    "flou": "Flou",
-    "quote": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
-    "measured": "Mesuré sur une vraie passe.",
-    "estimate": "Estimation, pas encore mesurée.",
-    "seconds": "Montage de {seconds} s.",
-    "confirm": "Je confirme cette estimation. Le prix final peut varier.",
-    "go": "{credits, select, 1 {Finaliser · ≈ 1 crédit estimé} other {Finaliser · ≈ {credits} crédits estimés}}",
-    "empty": "Le montage est vide : ajoute au moins un plan.",
-    "long": "Le montage dépasse 60 s : coupe-le avant de finaliser.",
-    "needLink": "Relie ton compte de rendu (Comfy) pour finaliser.",
-    "needConfirm": "Confirme pour lancer.",
     "needCeiling": "Le solde ne couvre pas cette estimation.",
-    "busy": "Une finalisation est déjà en cours.",
     "noQuote": "Pas de devis pour ce montage.",
-    "prepare": "Préparation du montage dans l'onglet…",
-    "envoi": "Envoi du montage…",
-    "file": "En file d'attente sur ton compte…",
-    "calcul": "Agrandissement en cours…",
-    "retour": "Récupération de la vidéo…",
     "mesure": "Lecture du coût réel…",
     "keepOpen": "Garde cet onglet ouvert. Le rendu va au bout, il n'est jamais annulé.",
-    "done": "Montage finalisé, enregistré dans Mes créations.",
     "cost": "Coût réel : {credits} crédits.",
     "costUnknown": "Coût réel pas encore lisible sur le solde.",
-    "costGpu": "≈ {credits} crédits estimés d’après le temps de calcul ({seconds} s) ; le solde ne montre pas encore cette prise.",
-    "again": "Finaliser autrement",
-    "fail": "La finalisation n'a pas abouti : {message}",
-    "close": "Fermer",
-    "download": "Télécharger",
-    "openLead": "La vidéo est restaurée en plus grand, sans être refaite. Estimé par tranche de 5 secondes.",
-    "openShort": "Finaliser",
-    "tagApercu": "Aperçu",
-    "tagFinale": "Qualité finale",
-    "planOpen": "Finaliser ce plan",
-    "planTitle": "Finaliser ce plan",
-    "planLead": "Ce plan devient plus grand et plus net. Rien n’est refait : le jeu et le son restent. Il remplace l’aperçu dans ton montage.",
-    "summary": "{count, plural, =0 {Aucun plan en aperçu} one {# plan en aperçu} other {# plans en aperçu}} · {seconds} s",
-    "compare": "{one, select, 1 {Un plan seul : ≈ 1 crédit estimé. Le montage entier revient moins cher.} other {Un plan seul : ≈ {one} crédits estimés. Le montage entier revient moins cher.}}",
-    "planDone": "Plan finalisé : il remplace l’aperçu dans ton montage.",
-    "planSeconds": "Plan de {seconds} s."
+    "costGpu": "≈ {credits} crédits estimés d’après le temps de calcul ({seconds} s) ; le solde ne montre pas encore cette prise."
   },
   "depart": {
-    "label": "Exemple — refais-le",
-    "aria": "Partir de l’exemple {title}",
-    "cast": "Un vrai résultat du studio. Touche-le : photo, nom et texte se remplissent, tu n’as plus qu’à changer.",
-    "decor": "Un vrai décor du studio. Touche-le : la référence, le nom et le geste se remplissent.",
-    "prise": "La coursière sur le quai, déjà cadrée. Touche-la : personnage, décor, cadrage et action se remplissent.",
-    "montage": "Trois plans, une voix et une musique. Touche-le : le montage se remplit, rien n’est envoyé."
+    "label": "Exemple — refais-le"
   },
   "videoGeste": {
     "needFiles": "Il manque un fichier ou le texte.",
@@ -1579,34 +1136,13 @@
   },
   "previs": {
     "title": "Prévis au doigt",
-    "touch": "Un doigt : tourner la caméra, ou déplacer une personne, un objet. Deux doigts : pincer pour rapprocher.",
-    "props": "Objets",
     "glb": "Importer un .glb",
-    "glbNote": "Le modèle et ses textures intégrées restent dans ton coffre et dans tes sauvegardes ZIP. Un modèle léger convient mieux au téléphone.",
-    "propsFull": "{max} objets au plus.",
-    "path": "Trajet caméra ({seconds} s)",
-    "pathLead": "Cadre au doigt, choisis l’instant, ajoute un point-clé. La caméra glisse d’un point à l’autre.",
-    "keyAt": "Point-clé à {t} s",
-    "addKey": "＋ Point-clé ici",
-    "clearPath": "Effacer le trajet",
-    "removeKey": "Retirer le point-clé à {t} s",
-    "noPath": "Pas encore de point-clé : la prévis suivra tes gestes.",
-    "film": "Filmer la prévis ({seconds} s)",
-    "filmPath": "La caméra suit tes points-clés ; le clip part dans Caméra maîtrisée.",
-    "filmFree": "Bouge la caméra pendant le film ; le clip part dans Caméra maîtrisée.",
-    "keysFull": "{max} points-clés au plus.",
     "invalidModel": "Ce fichier n’est pas un modèle GLB ou glTF 2.0 lisible.",
     "externalModel": "Ce modèle dépend de fichiers séparés. Exporte un GLB avec les textures intégrées, puis importe-le.",
-    "savedModels": "Modèles 3D enregistrés",
-    "chooseModel": "Ajouter un modèle enregistré…",
     "downloadModel": "Télécharger le modèle 3D",
-    "modelFailed": "Impossible d’afficher « {name} ». Le fichier reste disponible dans Mes créations.",
     "localClip": "Prévisualisation locale",
     "localClipNote": "Enregistrement local de la maquette ; ce n’est pas une prise générée.",
-    "savedClip": "Prévisualisation enregistrée dans Mes créations.",
     "downloadClip": "Télécharger la vidéo",
-    "modelTerms": "Lire la licence du modèle",
-    "hunyuanTerms": "Ce volume a des conditions particulières : sa licence communautaire exclut l’Union européenne, le Royaume-Uni et la Corée du Sud. Vérifie les droits applicables avec ton fournisseur avant utilisation.",
     "downloadImage": "Télécharger l’image",
     "downloadAudio": "Télécharger le son"
   },
@@ -1628,9 +1164,6 @@
     "failed": "Impossible de récupérer ce rendu pour le moment.",
     "corrupt": "Le reçu est illisible. Conserve les données de ce navigateur et vérifie ton historique Comfy.",
     "blocked": "Un rendu précédent attend encore sa récupération. Ouvre Crédits, puis Récupérer le rendu.",
-    "cloudFailed": "Le rendu a échoué dans le cloud. Vérifie ton historique Comfy pour tout coût éventuel.",
-    "sessionElsewhere": "Ta session Comfy a expiré (connexion ouverte ailleurs ?). Reconnecte-toi.",
-    "network": "Le compte de rendu ne répond pas. Vérifie ta connexion, puis réessaie.",
     "retry": "Réessayer",
     "reconnect": "Reconnecter",
     "watchRunning": "Rendu en cours dans le cloud : {name}.",
@@ -1639,7 +1172,6 @@
   },
   "safety": {
     "modelBlocked": "Cet outil est masqué par tes choix de modèles. Rien n’est envoyé.",
-    "finalBlocked": "Cette finition n’est pas encore disponible. L’export de la vidéo reste possible.",
     "projectMissing": "Le projet de ce lien est absent de cet appareil. Importe sa sauvegarde pour le retrouver.",
     "sequenceMissing": "Cette séquence est absente du projet. Aucun autre montage n’a été ouvert à sa place.",
     "referencesMax": "Ce style accepte au plus {max} images. Réduis-les avant de lancer.",
@@ -1660,12 +1192,6 @@
     "backup": "Cette protection ne remplace pas une sauvegarde. « Exporter mon studio » conserve une copie indépendante ; effacer les données du navigateur supprime toujours les projets locaux."
   },
   "audit": {
-    "mapillaryFail": "Mapillary ne répond pas. Les résultats Panoramax restent disponibles.",
-    "source": "Voir la source",
-    "licenseMissing": "Auteur ou licence incomplet : cette photo ne peut pas être ajoutée aux références.",
-    "photosEmpty": "Aucune photo disponible dans les {radius} m recherchés.",
-    "expand": "Chercher dans un rayon de {radius} m",
-    "retry": "Réessayer",
     "flatPhoto": "Photo entière : la vue panoramique est indisponible dans ce navigateur."
   },
   "runtimeSafe": {
@@ -1707,7 +1233,7 @@
     "videoFrame": "Une image de la vidéo ne peut pas être lue.",
     "audioTrack": "Une piste son est illisible. Corrige-la avant l’export.",
     "videoMissing": "Une vidéo du montage manque.",
-    "videoUnreadable": "Une vidéo est illisible.",
+    "videoUnreadable": "Vidéo illisible ({status}).",
     "twoVersions": "Deux versions différentes de {name}. La synchronisation est suspendue pour conserver les deux versions. Exporte le coffre avant de les rapprocher.",
     "sentNoReceipt": "Le rendu {job} a été envoyé, mais son reçu n’a pas pu être sauvegardé. Conserve cet identifiant et vérifie ton espace disque. Ne relance pas la génération.",
     "encodeMaster": "Ce navigateur ne peut pas écrire le fichier maître H.264. Exporte d’abord le montage (il marche sur ce téléphone), ou relance Finaliser depuis un navigateur à jour.",
@@ -1720,6 +1246,9 @@
     "submitRefused": "Le compte de rendu a refusé la prise. Rien n’a été envoyé.",
     "creditsLow": "Crédits insuffisants sur ton compte de rendu.",
     "subscriptionInactive": "Ton abonnement de rendu est inactif, ou la file est pleine.",
+    "comfySubscriptionOff": "Ton abonnement Comfy Cloud est inactif, même si des crédits s’affichent. Comfy refuse le rendu tant qu’il n’est pas réactivé.",
+    "universeSubscription": "Les sections ANIME et CINEMA utilisent des modèles spécialisés, qui demandent un abonnement Comfy Cloud. Tu peux continuer avec le modèle standard, payé en crédits.",
+    "reactivateSubscription": "Réactiver l’abonnement",
     "pendingRunning": "Un rendu est encore en cours dans le cloud : {name}. Attends qu’il finisse avant d’en lancer un autre. Rien n’est perdu, rien n’est renvoyé.",
     "pendingDone": "Le rendu précédent est terminé : {name}. Range-le d’abord avec Récupérer le rendu (dans Crédits), sans nouvel envoi.",
     "opInterrupted": "Opération interrompue.",
@@ -1733,7 +1262,55 @@
     "launchCancelled": "Lancement annulé dans le studio. Rien n’est parti.",
     "comfyNotConnected": "Compte de rendu non connecté.",
     "requestRefused": "Requête refusée.",
-    "pathRefused": "Chemin refusé."
+    "pathRefused": "Chemin refusé.",
+    "http402Credits": "Comfy signale un solde insuffisant pour cette requête. Vérifie que le compte de rendu connecté est celui qui affiche tes crédits.",
+    "http402Insufficient": "Tes crédits Comfy ne couvrent pas ce rendu. Ce n'est pas un abonnement : recharge le compte, puis réessaie.",
+    "routerFileLarge": "Ce fichier est trop lourd pour un envoi par crédits. Rien n’a été envoyé.",
+    "routerNeedImage": "Il manque une image. Rien n’a été envoyé.",
+    "routerNeedVideo": "Il manque une vidéo. Rien n’a été envoyé.",
+    "routerRefused": "Le routeur a refusé ce rendu. Rien n’a été enregistré.",
+    "routerProvider": "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.",
+    "quickFallback": "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.",
+    "routerInvalid": "Cette demande ne correspond pas à ce que le modèle accepte. Rien n’a été envoyé. L’outil reste disponible.",
+    "routerNotEnabled": "Ce modèle n’est pas encore au routeur. Rien n’a été envoyé.",
+    "routerRefusedContent": "Le fournisseur a refusé ce contenu.",
+    "routerNoId": "Le routeur n’a pas donné de numéro de rendu.",
+    "routerEmpty": "Le rendu est fini, mais aucun fichier n’est sorti.",
+    "http402Unknown": "Comfy a refusé la requête (HTTP 402). La cause exacte n'a pas été transmise ; un manque de crédits n'est pas confirmé.",
+    "http402Typed": "Comfy a refusé la requête (HTTP 402, type : {type}). Ce n'est pas un solde insuffisant confirmé.",
+    "renderSilent": "Le compte de rendu ne répond pas.",
+    "renderRefusedLogin": "Le compte de rendu refuse la connexion. Reconnecte-toi.",
+    "renderUnreadable": "Réponse illisible du compte de rendu.",
+    "photoNoName": "Photo envoyée sans nom.",
+    "sessionInvalid": "Session Comfy invalide. Reconnecte-toi.",
+    "renderRefusedTake": "Le compte de rendu a refusé la prise.",
+    "accountMissing": "Compte de rendu introuvable.",
+    "notOpenWeights": "Ce workflow n'est pas open weights.",
+    "balanceUnreadShort": "Solde illisible sur ce compte.",
+    "balanceUnreadTiny": "Solde illisible.",
+    "photoRefused": "Photo refusée ({status}).",
+    "statusUnreadable": "Statut illisible ({status}).",
+    "takeUnreadable": "Prise illisible ({status}).",
+    "renderCancelledBeforeSend": "Rendu annulé avant l’envoi.",
+    "trackStoppedRender": "Suivi arrêté sur cet appareil. Le rendu continue chez Comfy ; son résultat se récupère plus tard depuis la médiathèque.",
+    "renderTooLong": "Le rendu dépasse la durée permise.",
+    "renderCancelledCloud": "Le rendu a été annulé dans le cloud.",
+    "renderNoSound": "Le rendu est fini, mais aucun son n’est sorti.",
+    "graphNoSingleFile": "Le graphe ne désigne pas un fichier final unique.",
+    "renderNoImage": "Le rendu est fini, mais aucune image n’est sortie.",
+    "renderEmptyFile": "Le rendu est vide, illisible ou corrompu. Il n’a pas été ajouté au projet.",
+    "renderNoMesh": "Le rendu est fini, mais aucun modèle 3D n’est sorti.",
+    "renderNoVideo": "Le rendu est fini, mais aucune vidéo n’est sortie.",
+    "framingNeedsLtx": "Le cadrage gardé demande ses deux contrôles et le moteur LTX.",
+    "framingIncomplete": "Les contrôles de cadrage sont incomplets.",
+    "takeCancelledBeforeSend": "Prise annulée avant l’envoi.",
+    "sendInterrupted": "Envoi interrompu avant la soumission.",
+    "trackStoppedTake": "Suivi arrêté sur cet appareil. La prise continue chez Comfy ; son résultat se récupère plus tard (Récupérer le rendu, ou la médiathèque).",
+    "takeTooLong": "La prise dépasse la durée permise.",
+    "takeCancelledCloud": "La prise a été annulée dans le cloud.",
+    "takeFailed": "La prise n’a pas abouti.",
+    "renderNotFiled": "Le rendu n’a pas abouti. Rien n’a été rangé.",
+    "refsMax": "Ce moteur accepte au plus {n} images de référence. Réduis les références avant de générer."
   },
   "p0": {
     "importCast": "Importer un personnage",
@@ -1741,9 +1318,6 @@
     "importDecor": "Importer un décor",
     "importDecorAria": "Importer un décor",
     "confirmGo": "Confirmer et tourner",
-    "plans": {
-      "deleted": "« {name} » supprimé."
-    },
     "yes": "oui",
     "no": "non",
     "engine": {
@@ -1799,30 +1373,11 @@
       "range": "{low} à {high}"
     }
   },
-  "p1": {
-    "hint": "Une phrase suffit : qui, où, ce qui se passe, la caméra, l’ambiance.",
-    "chips": "Ce que j’ai compris",
-    "chip": {
-      "format": "Format"
-    },
-    "uttu": "Assistant du studio",
-    "fiab": {
-      "graph": "Gabarit Comfy",
-      "identityplanche": "planche de vues",
-      "identityphoto": "photo",
-      "identityaucune": "aucune référence"
-    },
-    "mem": {
-      "history": "Historique"
-    },
-    "engineAuto": "Auto"
-  },
   "rep3d": {
     "entryTitle": "Un vrai lieu en décor",
     "entryLead": "Choisis un lieu et une vue 3D : le studio en fait ton décor. Tu peux préciser avec un texte ou des photos.",
     "open": "Choisir un lieu",
     "cardCost": "Vue 3D sur la carte",
-    "toolLine": "Un vrai lieu devient ton décor : une vue 3D, plus des photos de la rue.",
     "stepPick": "Où ? Tape une adresse ou une ville.",
     "stepLook": "Ta vue : tourne la 3D et garde la vue. Aucun rendu à ce stade.",
     "stepKeep": "Créer : Comfy mélange ta vue et les photos en une image de décor.",
@@ -1903,8 +1458,6 @@
       "rue1": "1 photo de rue prise ici",
       "mix": "{n} photos du lieu",
       "mix1": "1 photo du lieu",
-      "loadPhotos": "On cherche des photos de rue près d'ici…",
-      "none": "Ajoute une photo du lieu pour créer le décor.",
       "change": "Changer les photos",
       "add": "Préciser avec des photos",
       "options": "Options",
@@ -1946,7 +1499,6 @@
     "pk": {
       "title": "Préciser avec des photos",
       "import": "Importer ta photo",
-      "mine": "Mes images",
       "ok": "OK",
       "none": "Pas de photo autour de ta vue. Importe la tienne, ou crée le décor sans photo.",
       "fail": "Cette image ne se lit pas. Essaie une autre.",
@@ -1958,8 +1510,7 @@
       "add": "Ajouter {n} photos",
       "pano": "Vue 360° de ce point",
       "panoAt": "à {m} m de ta caméra",
-      "panoGo": "Tourner et cadrer",
-      "mly": "© Mapillary contributors, CC BY-SA"
+      "panoGo": "Tourner et cadrer"
     },
     "ask": {
       "title": "Créer ce décor ?",
@@ -2003,89 +1554,71 @@
       "tours": "Gratte-ciel",
       "immeubles": "Immeubles",
       "bas": "Bâtiments bas"
+    },
+    "cam": {
+      "label": "Caméra",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "heading": "Cap",
+      "tilt": "Inclinaison",
+      "focal": "Focale",
+      "height": "Hauteur"
+    },
+    "path": {
+      "label": "Trajet de caméra",
+      "add": "Ajouter une pose",
+      "play": "Aperçu du trajet",
+      "clear": "Effacer le trajet",
+      "count": "{n} poses",
+      "need": "Ajoute deux poses pour voir le mouvement.",
+      "guide": "Le guide brut est prêt. Il reste sur cet appareil et ne coûte rien.",
+      "fail": "Ce navigateur n’a pas pu écrire le guide. Les poses sont toujours là."
+    },
+    "clear": {
+      "ground": "La caméra est dans le sol. Relève-la.",
+      "inside": "La caméra est dans un volume. Éloigne-la.",
+      "close": "La caméra est trop près d’un mur. Recule.",
+      "overhead": "La caméra est sous un toit. La vue au sol sort du volume quand elle peut."
+    },
+    "exports": {
+      "color": "Couleur",
+      "depth": "Profondeur",
+      "lines": "Contours",
+      "camera": "Caméra",
+      "guide": "Guide"
+    },
+    "previs": {
+      "go": "Filmer ce mouvement",
+      "title": "Filmer ce mouvement ?",
+      "line": "≈ {credits} crédits estimés, {high} crédits au plus. Le guide brut n’est pas facturé.",
+      "yes": "Oui, filmer",
+      "cancel": "Annuler",
+      "prompt": "Ce qui se passe dans le plan",
+      "need": "Écris une ligne sur le plan."
     }
   },
   "suite": {
     "title": "Et ensuite ?",
-    "chip": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
-    "quote": "Environ {credits} crédits, estimé. Le prix final peut varier.",
-    "safe": "Le résultat s’ajoute à Mon studio. L’original n’est jamais remplacé.",
-    "go": "{credits, select, 1 {Lancer · ≈ 1 crédit (estimé)} other {Lancer · ≈ {credits} crédits (estimé)}}",
     "done": "Enregistré dans Mes créations, à côté de l’original.",
     "intact": "L’original reste intact.",
     "optional": "(facultatif)",
-    "needVoice": "Ajoute une voix (fichier audio).",
     "noFrame": "La dernière image de la prise n’a pas pu être lue sur cet appareil. Rien n’est parti.",
     "emptyResult": "Le rendu est revenu vide. L’original reste intact.",
     "blankResult": "Le rendu est vide, illisible ou corrompu. Il n’a pas été ajouté au projet.",
     "toPrise": "Ouvrir dans un plan",
     "fluide": "Rendre le mouvement plus doux",
-    "voice": "Voix (5 premières secondes)",
     "side": "Où élargir",
     "sides": {
       "cotes": "Côtés",
       "haut-bas": "Haut et bas",
       "tout": "Tout autour"
-    },
-    "mesh": {
-      "objet": "Objet ou décor",
-      "perso": "Personnage"
-    },
-    "tools": {
-      "suite-modifier": {
-        "title": "Modifier",
-        "phrase": "Change un détail en une phrase. Le reste de l’image ne bouge pas.",
-        "text": "Ce qui change"
-      },
-      "suite-finaliser-image": {
-        "title": "Améliorer l’image",
-        "phrase": "Plus net et deux fois plus grand. L’image est restaurée, jamais refaite."
-      },
-      "suite-detourer": {
-        "title": "Détourer",
-        "phrase": "Retire le fond. Une image transparente, prête pour un décor."
-      },
-      "suite-elargir": {
-        "title": "Élargir",
-        "phrase": "Agrandit le cadre et invente ce qu’il y a autour.",
-        "text": "Ce qui apparaît autour"
-      },
-      "suite-3d": {
-        "title": "Passer en 3D",
-        "phrase": "Un modèle 3D léger à partir de l’image, pour la maquette."
-      },
-      "suite-animer": {
-        "title": "Animer",
-        "phrase": "L’image devient un plan de 5 secondes, avec son.",
-        "text": "Ce qui bouge"
-      },
-      "suite-parler": {
-        "title": "Faire parler",
-        "phrase": "Le personnage dit la voix choisie, lèvres synchronisées (5 s).",
-        "text": "La scène et le ton"
-      },
-      "suite-finaliser-video": {
-        "title": "Améliorer la vidéo",
-        "phrase": "Restaure la prise en 1080p, sans changer le mouvement. Rien n’est refait."
-      },
-      "suite-fluidifier": {
-        "title": "Fluidifier",
-        "phrase": "Ajoute des images intermédiaires : le mouvement devient plus fluide."
-      },
-      "suite-prolonger": {
-        "title": "Prolonger",
-        "phrase": "5 secondes de plus, à partir de la dernière image de la prise.",
-        "text": "Ce qui se passe ensuite"
-      }
-    },
-    "voicePick": "Choisir un fichier audio"
+    }
   },
   "outils": {
     "title": "Outils",
     "entry": "Que veux-tu créer ?",
     "entryLead": "{n} outils Comfy, rangés par famille.",
     "search": "Chercher un outil",
-    "all": "Tout",
     "fam": {
       "creer": "Créer",
       "retoucher": "Retoucher",
@@ -2093,24 +1626,15 @@
       "3d": "3D",
       "son": "Son"
     },
-    "sous": {
-      "image": "Image",
-      "video": "Vidéo",
-      "3d": "3D",
-      "son": "Son",
-      "texte": "Texte"
-    },
-    "open": "Ouvert",
-    "partner": "Partenaire",
-    "soon": "Bientôt",
-    "estimate": "estimé",
     "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
+    "estimate": "≈ {credits} crédits estimés",
+    "quickFallback": "S’il ne répond pas : ≈ {credits} crédits estimés.",
+    "refusalBilled": "Un refus du fournisseur est quand même facturé.",
+    "seedanceFaces": "Seedance refuse les vrais visages. Un portrait est écarté.",
+    "h3Frame": "Avec une première image, le plan suit cette image. Le ratio choisi n’est pas envoyé.",
+    "fond": "Fond transparent, pour un personnage ou un accessoire",
+    "confirmNote": "Rien ne part sans ce geste.",
     "perBlock": "par 5 s",
-    "partnerPrice": "{credits, select, 1 {Prix partenaire ≈ 1 crédit estimé} other {Prix partenaire ≈ {credits} crédits estimés}}",
-    "hidden": {
-      "nano": "Masqué : à activer dans tes réglages de modèles.",
-      "openWeights": "Masqué : tu as choisi les modèles du studio seulement."
-    },
     "count": "{n} outils",
     "none": "Aucun outil ne correspond.",
     "back": "Tous les outils",
@@ -2129,7 +1653,8 @@
       "sujet": "un portrait",
       "lumiere": "une image dont prendre la lumière",
       "personnage": "un personnage",
-      "lieu": "un lieu"
+      "lieu": "un lieu",
+      "audio2": "la voix à prendre"
     },
     "prompt": "Consigne",
     "refs": "Références",
@@ -2156,11 +1681,8 @@
     },
     "result": "Ta création",
     "inLibrary": "Voir toutes tes créations",
-    "tabTools": "Outils de cet onglet",
     "seeAll": "Voir tous les outils",
-    "openTool": "Ouvrir",
     "download": "Télécharger",
-    "busy": "Un calcul est en cours.",
     "why": {
       "multi": "Cet outil n’est pas encore disponible.",
       "h3Audio": "Le plan calé sur un son n’est pas encore disponible.",
@@ -2175,6 +1697,22 @@
       "img-klein": {
         "title": "Image rapide",
         "line": "Une image à partir d’un texte, en quelques secondes."
+      },
+      "img-luma": {
+        "title": "Image rapide",
+        "line": "La même image rapide, avec Luma."
+      },
+      "dec-saison": {
+        "title": "Changer la saison",
+        "line": "Même lieu, autre saison."
+      },
+      "vid-restyle": {
+        "title": "Restyler un plan",
+        "line": "Même mouvement, autre style."
+      },
+      "vid-veo": {
+        "title": "Plan Veo",
+        "line": "Un plan de 4 s à partir d’une phrase."
       },
       "img-qwen": {
         "title": "Image détaillée",
@@ -2206,7 +1744,7 @@
       },
       "img-360": {
         "title": "Panorama 360°",
-        "line": "Un lieu entier en image équirectangulaire."
+        "line": "Un lieu entier, en une image enveloppante."
       },
       "img-croquis": {
         "title": "Du croquis à l’image",
@@ -2392,7 +1930,11 @@
       },
       "vid-levres": {
         "title": "Synchroniser les lèvres",
-        "line": "Cale la bouche sur une nouvelle voix."
+        "line": "Cale la bouche sur une nouvelle voix. Un prix par envoi."
+      },
+      "vid-levres-sync": {
+        "title": "Synchroniser les lèvres",
+        "line": "L’option qualité. Le devis suit la durée du plan."
       },
       "vid-effacer": {
         "title": "Effacer un objet",
@@ -2409,10 +1951,6 @@
       "reperage": {
         "title": "Repérer un lieu",
         "line": "Un vrai lieu devient ton décor : une vue 3D, plus des photos de la rue."
-      },
-      "maquette": {
-        "title": "Maquette 3D et cadrage",
-        "line": "Place tes personnages au doigt, choisis l'angle de caméra, puis tourne le plan. Les crédits ne comptent qu’au rendu."
       },
       "vid-genjutsu": {
         "title": "Genjutsu — remplacer un personnage",
@@ -2459,15 +1997,17 @@
         "line": "Ton personnage dans ton lieu, visage et décor gardés, avec le son."
       }
     },
-    "latest": "Derniers résultats",
-    "reserve": "",
     "modelName": {
-      "vid-wan": "Mouvement simple",
+      "img-klein": "GPT Image 2",
+      "img-luma": "Luma Photon Flash",
+      "vid-wan": "Wan 2.7",
       "vid-ltx-image": "Depuis tes images",
       "vid-animer": "Mouvement court",
-      "vid-kling": "Cinéma, avec le son",
-      "vid-seedance": "Très fidèle à l'image",
-      "vid-h3max": "Plus net",
+      "vid-kling": "Kling",
+      "vid-seedance": "Seedance",
+      "vid-h3max": "MiniMax H3",
+      "vid-levres": "Kling",
+      "vid-levres-sync": "Sync 3",
       "vid-prolonger": "Quelques secondes de plus",
       "vid-prolonger-grok": "Selon ta consigne",
       "3d-ouvert": "Volume simple",
@@ -2475,11 +2015,11 @@
       "3d-hunyuan": "Volume avec matières",
       "3d-meshy": "Volume pour un jeu",
       "son-voix-ouverte": "À partir d'un extrait",
-      "son-voix": "À partir du texte",
+      "son-voix": "HeyGen",
       "son-musique-ouverte": "Musique simple",
-      "son-musique": "Musique soignée",
+      "son-musique": "Pika",
       "son-bruitage-ouvert": "Bruitage simple",
-      "son-bruitage": "Bruitage soigné",
+      "son-bruitage": "ElevenLabs",
       "vid-genjutsu": "Higgsfield Genjutsu",
       "ret-eclairer-ouvert": "Lumière par consigne",
       "ret-eclairer": "Portrait studio",
@@ -2487,7 +2027,23 @@
       "vid-vidu": "Deux images mêlées",
       "ret-lumiere-image": "Lumière d’une image",
       "vid-fasth3": "Lieu plus fidèle (multi-références)",
-      "vid-pika": "Visage et lieu fidèles, son inclus (Pika · MiniMax H3)"
+      "vid-pika": "Visage et lieu fidèles, son inclus (Pika · MiniMax H3)",
+      "img-qwen": "Qwen Image 3",
+      "img-flux3": "FLUX 3 Image",
+      "img-ideogram": "Ideogram 4.5",
+      "img-gpt": "GPT Image 2",
+      "img-seedream": "Seedream 5.5",
+      "img-nano": "Nano Banana 2.1",
+      "ret-modifier": "Seedream 5.5",
+      "ret-elargir": "Bria",
+      "ret-detourer": "Bria",
+      "dec-saison": "Bria",
+      "ret-finaliser": "SeedVR2",
+      "vid-texte": "Pruna",
+      "vid-veo": "Veo 3.1 lite",
+      "vid-restyle": "BFL video edit",
+      "vid-finaliser": "FlashVSR",
+      "son-dialogue": "ElevenLabs"
     },
     "model": "Modèle",
     "modelChange": "Changer de modèle",
@@ -2497,14 +2053,14 @@
       "vid-h3-refs": "Construit sur MiniMax H3",
       "vid-fasth3": "FastH3, construit sur MiniMax H3",
       "vid-multi": "Construit sur MiniMax H3",
-      "vid-prolonger": "Construit sur MiniMax H3"
+      "vid-prolonger": "Construit sur MiniMax H3",
+      "vid-h3-audio": "Construit sur MiniMax H3"
     },
     "modelGone": "Ce modèle n’est pas disponible aujourd’hui sur ton compte de rendu. Rien n’est parti : la carte revient à son modèle par défaut.",
     "confirmTitle": "Lancer ce rendu ?",
     "confirmBody": "Environ {credits} crédits, estimé. Le prix final peut varier.",
     "confirmYes": "Confirmer",
     "confirmNo": "Annuler",
-    "entryKey": "créer",
     "costEst": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
     "rowAll": "Tout voir",
     "rowLess": "Réduire",
@@ -2514,7 +2070,9 @@
       "sujet": "Portrait",
       "lumiere": "Lumière à copier",
       "personnage": "Personnage",
-      "lieu": "Lieu"
+      "lieu": "Lieu",
+      "performance": "Enregistrement à redire",
+      "voix": "Voix à prendre"
     },
     "costWait": "durée en cours de lecture…",
     "camera": {
@@ -2550,10 +2108,6 @@
   },
   "top": {
     "nav": "Navigation du studio",
-    "home": "Accueil",
-    "create": "Créer",
-    "make": "Réaliser",
-    "edit": "Montage",
     "creations": "Mon studio",
     "menu": "Menu",
     "close": "Fermer le menu",
@@ -2562,32 +2116,7 @@
     "searchPlaceholder": "Un outil, une création…",
     "paletteTools": "Outils",
     "paletteNone": "Aucune création ne correspond.",
-    "paletteEmpty": "Tes créations apparaîtront ici.",
-    "apps": "Pour commencer",
-    "app": {
-      "perso": {
-        "title": "Un personnage cohérent",
-        "line": "Photo ou texte, puis sa planche de vues."
-      },
-      "lieu": {
-        "title": "Repérer un lieu en 3D",
-        "line": "Sur la carte, en 3D."
-      },
-      "plan": {
-        "title": "Un plan de 5 s",
-        "line": "Personnage, lieu, une phrase."
-      },
-      "parler": {
-        "title": "Faire parler une image",
-        "line": "Une image et une voix."
-      },
-      "montage": {
-        "title": "Finir un montage",
-        "line": "Tes plans, le son, l'export."
-      }
-    },
-    "film": "Film",
-    "creationsShort": "Studio"
+    "paletteEmpty": "Tes créations apparaîtront ici."
   },
   "projects": {
     "label": "Projet",
@@ -2621,24 +2150,10 @@
   },
   "assistant": {
     "title": "Assistant du studio",
-    "short": "Assistant",
-    "toggle": "Afficher ou masquer l'assistant du studio",
     "close": "Fermer l'assistant",
-    "nextTitle": "Étape suivante",
-    "go": "Y aller",
-    "ask": "Que veux-tu faire ?",
-    "placeholder": "ex. faire parler mon personnage",
-    "none": "Aucun outil ne correspond : essaie un autre mot.",
-    "local": "L'assistant lit ton projet sur cet appareil ; il n'envoie rien et ne dépense rien.",
-    "next": {
-      "cast": "Commence par ton personnage.",
-      "decor": "Ajoute un lieu.",
-      "prise": "Tourne un premier plan.",
-      "montage": "Assemble tes plans."
-    }
+    "ask": "Que veux-tu faire ?"
   },
   "creations": {
-    "all": "Tout voir",
     "title": "Mon studio",
     "type": {
       "tout": "Tout",
@@ -2663,9 +2178,7 @@
       "recent": "Récents",
       "nom": "Nom"
     },
-    "noSuite": "Convertir et Retoucher s'ouvrent sur une image ou une vidéo.",
-    "inTool": "Ouvrir dans un outil",
-    "settings": "Réglages de la bibliothèque",
+    "settings": "Dossier Obsidian",
     "search": "Chercher une création",
     "emptyCta": "Créer quelque chose"
   },
@@ -2690,16 +2203,9 @@
   "entry": {
     "linkTitle": "Pour lancer un rendu, relie ton compte Comfy.",
     "link": "Relier",
-    "promptPh": "Décris une image, une vidéo, ou un film…",
-    "go": "Continuer",
-    "chip": {
-      "portrait": "Un portrait, regard calme",
-      "anim": "Animer un portrait",
-      "film": "Un court film"
-    },
     "film": "Réaliser un film",
     "filmLine": "Personnage, lieu, plan, puis montage.",
-    "uttuAlt": "Uttu, le personnage du studio"
+    "tools": "Outils"
   },
   "agent": {
     "noProject": "Choisir un projet",
@@ -2785,20 +2291,7 @@
       "jobs": "Récupération d’un job existant ; jamais de renvoi automatique"
     },
     "inline": {
-      "title": "Assistant U*TTU",
-      "askImage": "Que veux-tu faire avec cette image ?",
-      "askVideo": "Que veux-tu faire avec cette vidéo ?",
-      "aria": "Demande à U*TTU",
-      "placeholder": "Ex. Détoure cette image",
-      "propose": "Proposer",
-      "notAccessible": "Cette image n’est pas encore accessible dans le Studio. Enregistre-la dans le coffre ou attends son chargement avant de changer d’outil.",
-      "ready": "Détourage BiRefNet prêt à préparer. Aucun crédit ne sera dépensé ici.",
-      "open": "Ouvrir l’outil et vérifier le devis",
-      "decision": {
-        "unrecognized": "Précise l’opération créative à réaliser dans le Studio.",
-        "unavailable": "Le détourage n’est pas disponible dans le Studio actuellement.",
-        "missing_asset": "Sélectionne une image à détourer."
-      }
+      "title": "Assistant U*TTU"
     }
   },
   "media": {
@@ -2851,16 +2344,17 @@
       "mesh": "3D",
       "other": "Autre"
     },
+    "guidance": "Choisis un projet. Sélectionne les médias avant de vérifier ou classer ; renseigne au moins un champ de classement. Les actions attendent la fin de la synchronisation.",
+    "lead": "Tes créations Comfy, rangées par projet.",
+    "helpTitle": "Comment ça marche ?",
+    "cloud": "cloud",
+    "selectFirst": "Choisis d’abord un fichier.",
     "states": {
       "available": "Vu sur Comfy Cloud",
       "unknown": "Disponibilité à vérifier",
       "missing": "Indisponible sur Comfy",
       "expired": "Expiration annoncée dépassée"
-    },
-    "guidance": "Choisis un projet. Sélectionne les médias avant de vérifier ou classer ; renseigne au moins un champ de classement. Les actions attendent la fin de la synchronisation.",
-    "lead": "Tes créations Comfy, rangées par projet.",
-    "helpTitle": "Comment ça marche ?",
-    "cloud": "cloud"
+    }
   },
   "demoNames": {
     "demo-coursiere": "La coursière",
@@ -2910,13 +2404,13 @@
         "link": "Ouvrir Comfy Cloud"
       },
       "plan": {
-        "title": "Choisis un abonnement Comfy avec l’API",
-        "body": "Les rendus du studio passent par l’API de Comfy Cloud. D’après la page tarifs de Comfy, l’accès API est inclus dans les abonnements à partir de Standard. Les prix sont sur cette page : vérifie-les là.",
-        "link": "Voir les tarifs Comfy Cloud"
+        "title": "Des crédits, pas un abonnement",
+        "body": "Connecte-toi avec Comfy, ou colle une clé. Les outils tournent avec tes crédits. Les générations ANIME et CINÉMA utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Si Comfy refuse, continue avec le modèle standard, payé en crédits. Le studio ne vend rien.",
+        "link": "Ouvrir le guide"
       },
       "credits": {
         "title": "Garde des crédits sur ton compte",
-        "body": "Chaque abonnement inclut des crédits. Tu peux en racheter à tout moment sur ton compte Comfy (Settings → Plans & Credits). Le studio ne vend rien."
+        "body": "Ton compte Comfy paie en crédits. Tu peux en ajouter sur ton compte Comfy (Settings → Plans & Credits). Le studio ne vend rien, et les outils ne demandent pas d’abonnement Cloud."
       },
       "key": {
         "title": "Relie ton compte Comfy",
@@ -2958,27 +2452,27 @@
       "start": {
         "q": "Comment commencer ?",
         "k": "commencer démarrer début premier pas inscription débuter marche fonctionne guide",
-        "a": "Choisis un outil, ou commence par CAST pour créer ton personnage. Pour lancer un rendu, touche « Se connecter avec Comfy » : le rendu passe par ton compte Comfy Cloud, et chaque bouton t’annonce ≈ combien de crédits il coûte avant de partir. Le guide « Bien démarrer » ci-dessous te montre les 4 étapes."
+        "a": "Choisis un outil, ou commence par CAST. Connecte-toi avec Comfy, ou colle une clé. Chaque bouton annonce ≈ combien de crédits il coûte. ANIME et CINÉMA demandent un abonnement Comfy Cloud."
       },
       "free": {
         "q": "Qu’est-ce qui coûte des crédits ?",
         "k": "gratuit gratuite payer payant argent sans payer essai",
-        "a": "Les rendus d’image, de vidéo, de son et de 3D tournent sur ton compte Comfy Cloud et se paient en crédits Comfy. Uttu, l’estimateur, la visite du studio et le repérage d’un lieu sur la carte ne lancent aucun rendu. Le studio n’encaisse rien."
+        "a": "Les rendus d’image, de vidéo et de son tournent sur ton compte Comfy et se paient en crédits Comfy. Ces outils ne demandent pas d’abonnement Cloud. Uttu, l’estimateur, la visite du studio et le repérage d’un lieu sur la carte ne lancent aucun rendu. Le studio n’encaisse rien."
       },
       "subscription": {
         "q": "Faut-il un abonnement Comfy ?",
         "k": "abonnement standard plan offre tarif tarifs prix mensuel api",
-        "a": "Oui pour lancer des rendus : ils passent par l’API de Comfy Cloud. D’après la page tarifs de Comfy, l’accès API est inclus dans les abonnements à partir de Standard. Les prix sont sur comfy.org/cloud/pricing : vérifie-les là, je n’en invente pas."
+        "a": "Non pour les outils : tes crédits Comfy, via Router. Connecte-toi, ou colle une clé. ANIME et CINÉMA demandent un abonnement Comfy Cloud. Si Comfy refuse, continue avec le modèle standard, payé en crédits."
       },
       "credits": {
         "q": "Comment acheter des crédits ?",
         "k": "acheter crédits recharger solde recharge top-up",
-        "a": "Chaque abonnement Comfy Cloud inclut des crédits, et tu peux en racheter à tout moment sur ton compte Comfy (Settings → Plans & Credits). Le studio ne vend pas de crédits ; ton solde s’affiche dans « Crédits » une fois ton compte relié."
+        "a": "Les outils d’image, de vidéo et de son se paient avec les crédits de ton compte Comfy. Tu peux en ajouter sur ce compte (Settings → Plans & Credits). Le studio ne vend pas de crédits ; ton solde s’affiche dans « Crédits » une fois ton compte relié."
       },
       "key": {
         "q": "Où coller ma clé API ?",
         "k": "clé api coller relier connecter compte lier token",
-        "a": "Crée une clé sur platform.comfy.org (API Keys → + New) et copie-la tout de suite : elle ne s’affiche qu’une fois. Puis touche « Connecter mon compte Comfy » dans le guide ci-dessous et colle-la."
+        "a": "Le plus simple : « Se connecter avec Comfy », aucune clé à copier. Sinon, crée une clé sur platform.comfy.org (API Keys → + New) et colle-la. Elle reste sur cet appareil."
       },
       "keySafe": {
         "q": "Ma clé est-elle en sécurité ?",
@@ -2988,7 +2482,7 @@
       "cost": {
         "q": "Combien coûte un rendu ?",
         "k": "coût coûte prix combien crédits cher estimation tarif",
-        "a": "Chaque outil affiche son estimation avant le geste, en « crédits estimés ». Pour un total, écris-moi par exemple « 3 portraits + 2 prises LTX », ou ouvre l’estimateur ci-dessous."
+        "a": "Chaque outil affiche son estimation avant le geste, écrite « ≈ X crédits estimés ». Pour un total, écris par exemple « 3 images rapides + 1 voix », ou ouvre l’estimateur ci-dessous."
       },
       "estimate": {
         "q": "Que veut dire « estimé » ?",
@@ -3013,12 +2507,12 @@
       "bubble": {
         "q": "Image ou vidéo : comment créer ?",
         "k": "créer bulle image vidéo photo clip choisir différence générer tourne",
-        "a": "Dans « Qu’est-ce qu’on tourne ? », choisis Image ou Vidéo avant d’écrire. La vidéo avec références tourne sur MiniMax H3, sinon sur LTX. Le devis « ≈ X crédits estimés » s’affiche sous la bulle avant tout envoi."
+        "a": "Dans « Qu’est-ce qu’on tourne ? », choisis Image ou Vidéo. Une image rapide, c’est GPT Image 2. Une photo, c’est Seedream 5.5. La vidéo depuis le texte, c’est Pruna. ANIME et CINÉMA gardent des modèles spécialisés, dont LTX et MiniMax H3, et demandent un abonnement Comfy Cloud. Le devis « ≈ X crédits estimés » s’affiche avant tout envoi."
       },
       "refs": {
         "q": "Comment utiliser des références ?",
         "k": "références référence nommée nom personnage décor objet style joindre photos bibliothèque même visage",
-        "a": "Une référence nommée, c’est un nom et jusqu’à 3 photos du même sujet, rangée en Personnage, Décor, Objet ou Style. Crée-la depuis « Références » dans la bulle, puis touche sa carte pour la joindre à ta création. Elle reste dans ton projet et garde le même visage ou le même lieu d’un rendu à l’autre. Pour une vidéo à partir de références : « Vidéo fidèle aux références ». « Deux images mêlées » (≈ 100 crédits) reste derrière « Changer de modèle », seulement si on le demande."
+        "a": "Une référence nommée, c’est un nom et jusqu’à 3 photos du même sujet, rangée en Personnage, Décor, Objet ou Style. Crée-la depuis « Références » dans la bulle, puis touche sa carte pour la joindre à ta création. Elle reste dans ton projet et garde le même visage ou le même lieu d’un rendu à l’autre. Pour une vidéo à partir de références : « Vidéo fidèle aux références ». « Deux images mêlées » (≈ 100 crédits estimés) reste derrière « Changer de modèle », seulement si on le demande."
       },
       "prise5": {
         "q": "Comment tourner une PRISE ?",
@@ -3038,7 +2532,7 @@
       "which": {
         "q": "Quel outil choisir ?",
         "k": "quel outil outils choisir besoin bibliothèque famille conseil lequel recommander angle angles caméra multi-caméra lumière bruitage séparer transition clés",
-        "a": "Une image : Image rapide. Garder un personnage ou un lieu : CAST, DÉCOR, références. D’autres points de vue : Huit angles du personnage, Huit angles du décor, Déplacer la caméra. Une vidéo : la bulle en Vidéo, ou PRISE ; avec références : Vidéo fidèle aux références ; deux images clés : Keyframes fidèles ; un style qui change : Transition de style. Multi-caméra : Huit angles du personnage, puis « Plan, second moteur » sur l’angle choisi : ≈ 14 crédits, puis ≈ 4 par angle de plus. Retoucher : Modifier, Élargir, Détourer, Agrandir et rendre net, Changer la lumière (« Lumière par consigne », ou « Portrait studio » en second modèle). Son : Voix, Musique, Bruitage, Bruitage d’une vidéo, Séparer voix et musique."
+        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédits estimés. Image photo : Seedream 5.5, fond transparent sur CAST et DÉCOR. ANIME et CINÉMA demandent un abonnement ; continue avec le modèle standard si Comfy refuse."
       },
       "projects": {
         "q": "Où sont mes projets ?",
@@ -3063,7 +2557,7 @@
       "openWeights": {
         "q": "Que sont les modèles ouverts ?",
         "k": "open weights ouverts partenaire propriétaire masqué option réglages",
-        "a": "Un outil « partenaire » appelle un modèle propriétaire payant via Comfy. Dans tes réglages de modèles, tu peux ne garder que les modèles ouverts : les outils partenaires sont alors masqués."
+        "a": "Les outils que tu vois tournent sur Comfy Router et se paient avec tes crédits. Les outils absents de Router restent cachés. Les générations ANIME et CINÉMA sont l’exception : elles utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Si Comfy refuse, continue avec le modèle standard, payé en crédits."
       },
       "language": {
         "q": "Comment changer de langue ?",
@@ -3073,7 +2567,7 @@
       "hello": {
         "q": "Bonjour",
         "k": "salut bonjour coucou hello hey aide",
-        "a": "Salut ! Pose-moi une question sur le studio, ou demande-moi un coût, par exemple « 3 portraits + 2 prises LTX »."
+        "a": "Salut ! Pose-moi une question sur le studio, ou demande-moi un coût, par exemple « 3 images rapides + 1 voix »."
       },
       "version": {
         "q": "Quelle version ?",
@@ -3168,66 +2662,25 @@
       "photo": "Photo",
       "photoLine": "Depuis ton appareil",
       "reference": "Référence",
-      "referenceLine": "Un personnage ou un décor à toi",
-      "lieu": "Lieu réel",
-      "lieuLine": "Une vraie adresse, en 3D",
-      "son": "Son",
-      "sonLine": "Voix, musique, bruitages",
       "storyboard": "Faire un storyboard",
       "storyboardLine": "Uttu en fait un storyboard que tu peux regarder. Rien n'est filmé tant que tu n'as pas approuvé.",
       "storyboardSoon": "Bientôt",
-      "storyboardSoonLine": "StoryWeave arrive. Tes storyboards restent où ils sont."
+      "storyboardSoonLine": "StoryWeave Alpha arrive. Tes storyboards restent où ils sont."
     },
     "settings": "Réglages",
-    "rendu": {
-      "label": "Qualité",
-      "apercu": "Aperçu",
-      "finale": "Qualité finale"
-    },
     "duree": "Durée",
-    "seconds": "{n} s",
     "format": "Format",
     "send": "Envoyer",
     "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
-    "route": "S’ouvre dans {where}, déjà rempli. Rien ne part sans ton accord.",
     "where": {
       "agent": "l’assistant",
       "agentHere": "U*TTU",
       "needRef": "—"
     },
-    "ideas": "Idées",
-    "back": "Créer",
-    "idea": {
-      "quai": {
-        "title": "Uttu sur le quai, la nuit",
-        "text": "Uttu marche sur le quai, la nuit. La caméra la suit."
-      },
-      "lieu": {
-        "title": "Un vrai lieu en décor"
-      },
-      "portrait": {
-        "title": "Un portrait, regard calme",
-        "text": "Un portrait, regard calme, lumière du soir."
-      }
-    },
     "refs": {
-      "title": "Références",
       "filter": "Filtrer",
-      "tout": "Tout",
-      "cast": "Personnage",
-      "decor": "Décor",
-      "lieuReel": "lieu réel",
-      "example": "exemple",
-      "new": "Nouvelle référence",
-      "newCast": "Nouveau personnage",
-      "newDecor": "Nouveau décor",
-      "joinNone": "Ne rien joindre",
-      "joinOne": "Joindre 1 référence",
-      "join": "Joindre {n} références"
+      "tout": "Tout"
     },
-    "routeHere": "Se crée ici avec {where}. Rien ne part sans ton accord.",
-    "routeAgent": "U*TTU te répond ici. Rien ne se lance sans ton accord.",
-    "routeNote": "Pour une vidéo, joins un personnage, un décor ou une photo, ou crée d'abord une image.",
     "fil": {
       "title": "Ta conversation",
       "new": "Nouvelle conversation",
@@ -3302,7 +2755,15 @@
       "toit": {
         "title": "Un toit au lever du jour"
       }
-    }
+    },
+    "needText": "Écris ce qu’il faut créer avant d’envoyer.",
+    "opening": "La barre s’ouvre encore.",
+    "sending": "Envoi.",
+    "about": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
+    "styleOn": "Style ajouté. Ton texte reste tel que tu l’as écrit.",
+    "styleClear": "Retirer le style",
+    "cameraOn": "Caméra : {name}. Ton texte reste tel que tu l’as écrit.",
+    "cameraClear": "Retirer la caméra"
   },
   "shell": {
     "source": "Source",
@@ -3314,7 +2775,37 @@
     "removeSlot": "Retirer {name}",
     "slider": "Curseur",
     "dropSource": "Ta source s’affiche ici",
-    "dropSourceLead": "Joins une photo, ou pars d’un exemple."
+    "dropSourceLead": "Joins une photo, ou pars d’un exemple.",
+    "universe": "Univers",
+    "cinema": "Cinéma",
+    "anime": "Anime",
+    "promptotheque": "Promptothèque",
+    "promptLead": "On consulte, on copie. Rien ne part en rendu.",
+    "promptMotion": "Mouvement",
+    "promptSearch": "Rechercher un style, un artiste, une matière",
+    "promptSearchPh": "une matière, une ambiance, une référence",
+    "promptFamily": "Famille",
+    "promptAll": "Toutes",
+    "promptCount": "{n} directions artistiques",
+    "promptCountOne": "{n} direction artistique",
+    "promptExplore": "Explorer la recette",
+    "promptEmpty": "Aucune fiche pour cette recherche dans {section}. Essaie un autre mot ou change d’univers.",
+    "promptMore": "Afficher les {n} suivantes",
+    "promptCloseRecipe": "Fermer la recette",
+    "promptRefs": "Repères",
+    "promptCompare": "Comparer avec la scène de base",
+    "promptReady": "Prompt prêt à utiliser · anglais",
+    "promptCopied": "Prompt copié.",
+    "promptCopyFail": "Sélectionne le texte pour le copier.",
+    "promptCopy": "Copier le prompt",
+    "glossaryCopy": "Copier",
+    "glossaryBack": "Retour au studio",
+    "promptBible": "Ajouter à la bible",
+    "promptBibleDone": "Direction artistique ajoutée à la bible du projet.",
+    "promptUseIn": "Utiliser dans {step}",
+    "promptNote": "Recettes originales inspirées de ces repères artistiques. Le texte copié est un traitement de style et laisse intacts le sujet, le lieu, l’action et le cadrage déjà choisis.",
+    "useInBar": "Utiliser dans la barre",
+    "libraryFull": "Ouvrir la page complète"
   },
   "progress": {
     "elapsed": "Écoulé {time}",
@@ -3324,7 +2815,86 @@
   "framing": {
     "kept": "Cadrage gardé",
     "missing": "Les images du cadrage sont introuvables. Garde à nouveau le cadrage avant de générer.",
-    "failed": "Le cadrage n’a pas pu être enregistré. Attends le chargement du décor, puis réessaie."
+    "failed": "Le cadrage n’a pas pu être enregistré. Attends le chargement du décor, puis réessaie.",
+    "tab": "Cadrage · plans",
+    "category": "Catégorie",
+    "styles": "Styles · {universe}",
+    "search": "Chercher un plan, une optique, un mouvement",
+    "searchPh": "gros plan, low angle, Schwenk…",
+    "count": "{n} fiches de cadrage",
+    "countOne": "{n} fiche de cadrage",
+    "empty": "Aucune fiche de cadrage pour cette recherche. Essaie le terme dans une autre langue.",
+    "clipTag": "Exemple animé",
+    "play": "Lire : {term}",
+    "pause": "Pause : {term}",
+    "details": "Détails",
+    "close": "Fermer la fiche",
+    "terms": "Le terme en quatre langues",
+    "aliases": "Aussi appelé",
+    "variants": "Variantes",
+    "copyVariant": "Copier cette variante",
+    "arrow": "Sens du mouvement",
+    "note": "Le texte copié ne change que la caméra. Sujet, décor, action et style restent tels quels.",
+    "uses": "Plan · Mouvement",
+    "usePlan": "Plan",
+    "useMotion": "Mouvement",
+    "family": {
+      "shot-size": "Valeurs de plan",
+      "angle": "Angles et hauteurs de caméra",
+      "relational": "Point de vue et plans relationnels",
+      "composition": "Composition",
+      "lens-focus": "Optique et mise au point",
+      "movement": "Mouvements de caméra"
+    },
+    "def": {
+      "extreme-wide-shot": "Le lieu domine ; le sujet est minuscule ou à peine visible.",
+      "wide-shot": "Tout l’espace se lit ; le sujet est petit mais reconnaissable.",
+      "full-shot": "Le sujet en entier, de haut en bas, sur presque toute la hauteur de l’image.",
+      "cowboy-shot": "Coupé à mi-cuisse.",
+      "medium-shot": "Coupé à la taille.",
+      "medium-close-up": "Coupé à mi-poitrine.",
+      "close-up": "Le visage remplit l’essentiel de l’image, des épaules ou du menton vers le haut.",
+      "extreme-close-up": "Une partie du visage seulement, comme les yeux ou la bouche.",
+      "insert": "Un petit détail seul, isolé pour qu’il se lise.",
+      "eye-level": "La caméra est à hauteur des yeux du sujet ; angle neutre.",
+      "high-angle": "La caméra est au-dessus du sujet et regarde vers le bas.",
+      "low-angle": "La caméra est sous le sujet et regarde vers le haut.",
+      "overhead": "À la verticale, à 90 degrés, comme une carte.",
+      "worms-eye": "Depuis le sol, en regardant presque à la verticale.",
+      "dutch-angle": "La caméra est basculée : l’horizon penche.",
+      "frontal": "La caméra fait face au sujet.",
+      "three-quarter": "Le sujet tourné d’environ 45 degrés par rapport à la caméra.",
+      "profile": "Vu exactement de côté.",
+      "from-behind": "Vu de dos ; on regarde là où regarde le sujet.",
+      "over-the-shoulder": "Derrière l’épaule d’un sujet, en regardant l’autre.",
+      "pov": "Ce que voit un personnage, depuis ses propres yeux.",
+      "two-shot": "Deux sujets cadrés ensemble.",
+      "rule-of-thirds": "Les éléments clés sont posés sur les lignes qui divisent l’image en tiers.",
+      "centered-symmetric": "Sujet au centre exact, l’espace en miroir à gauche et à droite.",
+      "frame-within-frame": "Une ouverture ou une forme dans l’image recadre le sujet une seconde fois.",
+      "negative-space": "Un petit sujet entouré d’une grande zone vide.",
+      "leading-lines": "Des lignes de l’image conduisent l’œil vers le sujet.",
+      "foreground-frame": "Un élément flou au tout premier plan encadre le plan.",
+      "wide-angle": "Courte focale : plus d’espace dans l’image, plus de profondeur entre les plans.",
+      "telephoto": "Longue focale de loin : l’arrière-plan paraît plus proche et plus grand, les plans s’écrasent.",
+      "fisheye": "Objectif extrêmement large, à forte distorsion ronde.",
+      "anamorphic": "Objectif scope : bokeh ovale, flares horizontaux, légère courbure des bords.",
+      "shallow-dof": "Seule une fine tranche est nette ; le reste se dissout.",
+      "deep-focus": "Tout est net, du premier plan jusqu’au lointain.",
+      "rack-focus": "Pendant le plan, la netteté passe d’une couche à une autre.",
+      "split-diopter": "Bonnette demi-lentille : un sujet proche et un sujet lointain tous deux nets, une couture floue entre eux.",
+      "tilt-shift": "Plan de netteté incliné : une fine bande nette, haut et bas flous, effet maquette.",
+      "pan": "La caméra pivote à gauche ou à droite sur son axe, sans se déplacer.",
+      "tilt": "La caméra pivote vers le haut ou le bas sur son axe, sans se déplacer.",
+      "push-in": "La caméra avance physiquement vers le sujet.",
+      "tracking": "La caméra se déplace latéralement, parallèlement à l’action.",
+      "crane": "La caméra monte ou descend dans l’espace sur un bras.",
+      "arc": "La caméra tourne autour du sujet.",
+      "dolly-zoom": "Travelling et zoom en sens inverse : le sujet garde sa taille, l’arrière-plan s’étire ou se resserre.",
+      "handheld": "Tenue à l’épaule ou à la main ; un léger tremblé organique.",
+      "long-take": "Toute une scène en un seul plan continu, sans coupe."
+    },
+    "barHint": "Dans la barre, seuls les mots de caméra sont ajoutés. Copier garde la ligne complète, pour retoucher une image existante."
   },
   "namedRefs": {
     "title": "Références",
@@ -3347,7 +2917,6 @@
     "deleteQuestion": "Supprimer « {name} » de ta bibliothèque ? Les médias utilisés ailleurs sont conservés.",
     "editName": "Modifier {name}",
     "deleteName": "Supprimer {name}",
-    "shared": "Une seule bibliothèque pour tes personnages, décors, objets et styles. Touche une carte pour la joindre.",
     "search": "Chercher une référence",
     "empty": "Crée ta première référence avec un nom et jusqu’à trois photos.",
     "photosHelp": "Ajoute jusqu’à 3 photos du même sujet. Elles sont réunies en une planche pour le rendu.",
@@ -3360,7 +2929,6 @@
     "invalid": "Ajoute un nom et de 1 à 3 images valides.",
     "changed": "Cette référence a changé. Rouvre-la avant de continuer.",
     "missing": "Une image manque sur cet appareil. Ajoute-la à nouveau.",
-    "manageHelp": "Tes références sont sauvegardées dans ce projet. Touche une carte pour la modifier.",
     "requiredHelp": "Un nom et au moins une photo sont requis. Trois photos maximum.",
     "capacity": "Crée autant de références que tu veux. {n} référence(s) enregistrée(s) dans ce projet.",
     "selectionLimit": "Tu as déjà joint {max} références à cette création. Tu peux continuer à créer et gérer tes fiches ; retire une puce pour en joindre une autre.",
@@ -3381,9 +2949,6 @@
     "soundOff": "Son désactivé",
     "referenceCount": "{n} / {max} références jointes à cette création",
     "imageEngine": "Image · Klein · Propulsé par ComfyUI",
-    "referenceVideoEngine": "Vidéo · MiniMax H3 · Propulsé par ComfyUI",
-    "textVideoEngine": "Vidéo · LTX · Propulsé par ComfyUI",
-    "askUttu": "Demander à Uttu",
     "imageTitle": "Créer une image",
     "videoTitle": "Créer une vidéo",
     "rendering": "Création en cours",
@@ -3402,7 +2967,6 @@
     "invalid": "Vérifie tes options : au plus 7 références visuelles et un son en mode Vidéo.",
     "asImageReference": "Utiliser la dernière image comme référence",
     "runningConversation": "Attends le résultat pour commencer une nouvelle conversation. Tu peux continuer à parcourir le Studio.",
-    "imageEngineNano": "Image · Nano Banana 2.1 · Propulsé par ComfyUI",
     "imageEngineQwen": "Image · Qwen Image 2.1 · Propulsé par ComfyUI",
     "imageEngineFlux2": "Image · FLUX.2 dev · Propulsé par ComfyUI",
     "priceUnconfirmed": "prix à confirmer",
@@ -3507,7 +3071,7 @@
     "depuisPhrase": "Image · depuis ta phrase",
     "etapePriseSous": "Vidéo {s} s · {qui}",
     "total": "Total",
-    "soldeApres": "Solde après : ≈ {n} crédits. Le plan sera rangé dans Mes créations et ajouté au montage.",
+    "soldeApres": "Solde après : ≈ {n} crédits estimés. Le plan sera rangé dans Mes créations et ajouté au montage.",
     "soldeInconnu": "Le plan sera rangé dans Mes créations et ajouté au montage.",
     "lancer": "Lancer",
     "modifier": "Modifier",
@@ -3590,7 +3154,7 @@
         "phrase": "Comme dans ma phrase",
         "phraseSous": "Le studio suit ce que tu as écrit",
         "fixe": "Ne bouge pas",
-        "fixeSous": "Plan posé, comme sur un pied",
+        "fixeSous": "Posé, comme sur un pied",
         "suit": "Suit le personnage",
         "suitSous": "La caméra marche avec lui",
         "approche": "S’approche",
@@ -3665,7 +3229,6 @@
       "bulle": "Fais glisser pour te déplacer, touche un plan pour le modifier.",
       "timeline": "Film : fais glisser pour te déplacer",
       "piste": "Plans",
-      "son": "Son",
       "clipAria": "Plan {n} : {nom}, {s}",
       "exporterTitre": "Exporter le film",
       "exporterLead": "Ton film de {d} est assemblé sur ton appareil, puis enregistré dans Mes créations.",
@@ -3693,14 +3256,10 @@
         "supprimer": "Suppr"
       }
     },
-    "nav": {
-      "plans": "Plans",
-      "vide": "vide"
-    },
     "autrePrise": "Autre prise",
     "modifierRefaire": "Modifier et refaire",
     "finiAutre": "Prise {n} de ce plan. Elle est dans Mes créations et dans « Mes plans » au MONTAGE ; le montage garde la première.",
-    "soldeApresAutre": "Solde après : ≈ {n} crédits. La prise sera rangée dans Mes créations et dans « Mes plans » ; le montage garde la première.",
+    "soldeApresAutre": "Solde après : ≈ {n} crédits estimés. La prise sera rangée dans Mes créations et dans « Mes plans » ; le montage garde la première.",
     "soldeInconnuAutre": "La prise sera rangée dans Mes créations et dans « Mes plans » ; le montage garde la première.",
     "exemples": {
       "titre": "Ou pars d’un exemple",
@@ -3778,11 +3337,10 @@
     "mine": "Mon studio",
     "guide": "Guide",
     "uttu": "Uttu",
-    "soon": "Bientôt",
     "storyweave": "StoryWeave",
+    "alpha": "Alpha",
     "look": "ANIME Studio",
-    "lookStandard": "Cinéma",
-    "lookAnime": "Anime 2.5D",
+    "lookAnime": "Anime",
     "openGuide": "Ouvrir le guide",
     "nextFinish": "Ensuite : Finaliser — rendre les prises gardées plus nettes",
     "finishLead": "Plus net et plus grand. Rien n’est régénéré.",
@@ -3795,21 +3353,28 @@
     "finishMissing": "Le fichier gardé n’est pas encore dans ce navigateur.",
     "finishDone": "La prise plus nette est dans Mon studio. L’originale reste.",
     "finishQuote": "≈ {n}–{high} crédits estimés",
-    "menuAria": "Menu : Studio, Mon studio, Guide, langue, crédits",
+    "menuAria": "Menu : Studio, Mon studio, langue, crédits",
     "places": "Lieux",
     "trackVoice": "Voix",
     "trackMusic": "Musique",
-    "trackText": "Texte"
+    "trackText": "Texte",
+    "finishEdit": "Ouvrir le montage"
+  },
+  "universe": {
+    "exception": "Tous les outils du studio marchent sans abonnement Comfy, avec des crédits seulement, sauf les sections ANIME et CINEMA, qui utilisent des modèles spécialisés.",
+    "continueStandard": "Continuer avec le modèle standard",
+    "standardLabel": "Modèle standard",
+    "savedStandard": "Enregistré avec le modèle standard."
   },
   "doors": {
     "label": "Choisir une section",
     "cinema": {
       "name": "Cinéma",
-      "line": "CGI photoréaliste, en cinq étapes."
+      "line": "Mêmes cinq étapes · modèles pour le réel"
     },
     "anime": {
-      "name": "ANIME Studio",
-      "line": "Style illustré, les mêmes cinq étapes."
+      "name": "Anime",
+      "line": "Mêmes cinq étapes · modèles pour l’animation"
     }
   }
 }

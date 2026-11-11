@@ -7,7 +7,7 @@ import { quoteWords } from "../src/lib/render/quote-words.ts";
 
 const fr = JSON.parse(readFileSync("messages/fr.json", "utf8"));
 const t = (key: string, values: Record<string, string | number> = {}) => {
-  const text = key.split(".").reduce((node: any, part) => node[part], fr) as string;
+  const text = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], fr) as string;
   return text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
 };
 const H3 = BILLED_MEASURE.profile;

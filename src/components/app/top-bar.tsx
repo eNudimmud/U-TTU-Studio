@@ -1,8 +1,8 @@
 "use client";
 
 // One top bar for every studio page:
-// logo · Accueil · Créer ▾ · Film ▾ · Mes créations ▾ | search · account and credits · language menu.
-// The project switcher lives only in Film. Below 1024 px the same items live in one drawer.
+// logo · Studio · Mes créations | search · account and credits · language menu.
+// The five steps and the universe live under it. Below 1024 px the same items live in one drawer.
 // The rail (from 768 px) and the bottom bar (phones) come with it: see studio-nav.tsx.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -13,12 +13,15 @@ import { cherche, familleVitrine, outilsPublics } from "@/lib/outils/catalogue";
 import { clearTasks, listTasks, subscribeTasks, type Task } from "@/lib/tasks";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { Brand } from "@/components/brand";
-import { resumeTab, TAB_HASH, type Tab } from "@/lib/studio-route";
+import type { Tab } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
 import { toggleAssistant, useAssistantOpen } from "./assistant-panel";
 import { StudioTabs, useTopHeight } from "./studio-nav";
 import { useStudioHome } from "./studio-home-context";
 import { ProjectChain } from "./project-chain";
+import { PromptLibraryLink, ShellRow } from "./shell-row";
+import { LienAbonnement } from "./lien-abonnement";
+import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
 
 
 const ICON = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
@@ -31,8 +34,6 @@ export type Place = "accueil" | "creer" | "realiser" | "montage" | "finish" | "c
 
 export const CREATION_TYPES = ["images", "videos", "3d", "sons", "personnages", "lieux", "prises"] as const;
 export type CreationType = (typeof CREATION_TYPES)[number];
-
-const FILM_PLACE: Place[] = ["realiser", "montage", "finish"];
 
 /** Closes a popover on Escape and on a press outside `root`. */
 function useDismiss(open: boolean, close: () => void, root: React.RefObject<HTMLElement | null>) {
@@ -59,12 +60,6 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
   const castReady = cast.some(card => own(card.id) && Boolean(card.sheet || card.preview || card.photos.length));
   const decorReady = decor.some(card => own(card.id) && Boolean(card.sheet || card.preview));
   const assistantOpen = useAssistantOpen();
-  const lookReady = cast.some(card => Boolean(card.sheet || card.preview || card.photos.length));
-  const hasScene = decor.some(card => Boolean(card.sheet || card.preview || card.geste === "repere"));
-  const home = useStudioHome();
-  const resumeHref = `${home}#${TAB_HASH[resumeTab({ lookReady, hasScene })]}`;
-  const here = step && ["lora", "scene", "prise", "montage", "finaliser"].includes(step) ? `${home}#${TAB_HASH[step as Tab]}` : null;
-  const filmHref = here ?? resumeHref;
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   useTopHeight();
@@ -97,25 +92,27 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <Brand className="u-mark" href={assetPath("/")} />
       </div>
       <nav className="u-top-nav" aria-label={t("top.nav")}>
-        <MainNav place={place} filmHref={filmHref} />
+        <MainNav place={place} />
       </nav>
       <div className="u-top-tools">
         <button type="button" className="u-top-icon u-top-search" data-top-search="" aria-label={t("top.searchAria")} onClick={() => setPalette(true)}>
           <SearchIcon /><span className="u-tool-label">{t("top.search")}</span><kbd className="u-kbd">Ctrl K</kbd>
         </button>
-        <a className="u-top-guide" href={assetPath("/guide")} data-top-guide="">{t("chrome.guide")} <span aria-hidden="true">↗</span></a>
         <LangMenu />
         <button type="button" className="u-credit" onClick={() => setSheet("credits")} aria-label={t("sheet.walletAria", { render: renderAria })} aria-busy={creditsLoading || undefined}>
           <span className="u-tool-full">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("sheet.walletTitle")}</span>
-          <span className="u-tool-short">{connected && balance ? formatCredits(balance.credits) : creditsLoading ? "…" : t("stage.creditsShort")}</span>
+          <span className="u-tool-short">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("stage.creditsShort")}</span>
         </button>
-        <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(!assistantOpen)}>
+        {place === "creer" && <a className="u-guide-link" data-studio-guide="" href={assetPath("/guide")} aria-label={t("chrome.openGuide")}>{t("chrome.guide")}</a>}
+        <PromptLibraryLink />
+        <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(document.getElementById("u-assistant") ? false : true)}>
           <img src={assetPath("/images/uttu-portrait.webp")} alt="" width={36} height={36} /><span className="u-uttu-name">{t("chrome.uttu")}</span>
         </button>
         <button type="button" className="u-top-icon u-burger" data-top-burger="" aria-expanded={drawer} aria-controls="u-drawer" aria-label={t("chrome.menuAria")} onClick={() => setDrawer(true)}><MenuIcon /></button>
       </div>
     </header>
-    <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} uttuOpen={assistantOpen} onUttu={() => toggleAssistant(!assistantOpen)} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
+    <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
+    <ShellRow home={place === "creer"} />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
       <aside id="u-drawer" className="u-drawer" data-drawer="" role="dialog" aria-modal="true" aria-label={t("top.menu")} onClick={event => event.stopPropagation()}>
         <div className="u-drawer-head">
@@ -123,29 +120,25 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
           <button type="button" className="u-top-icon" aria-label={t("top.close")} onClick={() => setDrawer(false)}><CloseIcon /></button>
         </div>
         <nav aria-label={t("top.nav")} className="u-drawer-nav">
-          <MainNav place={place} filmHref={filmHref} onPick={() => setDrawer(false)} />
-          <a className="u-top-guide" href={assetPath("/guide")} data-top-guide="" onClick={() => setDrawer(false)}>{t("chrome.guide")} ↗</a>
+          <MainNav place={place} onPick={() => setDrawer(false)} />
         </nav>
         <div className="u-drawer-foot">
           <TasksBell />
           <button type="button" className="u-secondary" data-drawer-search="" onClick={() => { setDrawer(false); setPalette(true); }}>{t("top.search")}</button>
-          <button type="button" className="u-secondary" data-drawer-assistant="" onClick={() => { setDrawer(false); toggleAssistant(true); }}>{t("uttu.title")}</button>
           <LanguageSwitcher />
         </div>
       </aside>
     </div>}
-    <StudioTabs place={place} filmHref={filmHref} />
+    <StudioTabs place={place} />
     {palette && <SearchPalette onClose={() => setPalette(false)} />}
   </>;
 }
 
-function MainNav({ place, filmHref, onPick }: { place: Place; filmHref: string; onPick?(): void }) {
+function MainNav({ place, onPick }: { place: Place; onPick?(): void }) {
   const { t } = useI18n();
   const home = useStudioHome();
-  const film = FILM_PLACE.includes(place);
   return <ul className="u-top-links" role="list">
     <li><a href={assetPath(home)} onClick={onPick} data-top-studio="" aria-current={place === "creer" ? "page" : undefined}>{t("chrome.studio")}</a></li>
-    <li><a href={assetPath(filmHref)} onClick={onPick} data-top-film="" aria-current={film ? "page" : undefined}>{t("top.film")}</a></li>
     <li><a href={assetPath("/mon-studio")} onClick={onPick} data-top-creations="" aria-current={place === "creations" ? "page" : undefined}>{t("chrome.mine")}</a></li>
   </ul>;
 }
@@ -231,8 +224,8 @@ function TasksBell() {
         {all.map(task => <li key={task.id} className="u-task" data-task-state={task.state}>
           <strong>{task.plain ? task.label : t(task.label)}</strong>
           <span className="u-task-state">{t(`taches.state.${task.state}`)}</span>
-          {task.reason && <span className="u-task-why">{say(task.reason)}</span>}
-          {(task.state === "failed" || task.state === "interrupted") && <TaskRelaunch task={task} close={close} />}
+          {task.reason && <span className="u-task-why">{say(task.reason)}<LienAbonnement message={task.reason} /></span>}
+          {(task.state === "failed" || task.state === "interrupted") && task.reason !== SUBSCRIPTION_REQUIRED_MESSAGE && <TaskRelaunch task={task} close={close} />}
         </li>)}
       </ul>}
       {tasks.some(task => task.state !== "running") && <button type="button" className="u-link" onClick={() => clearTasks()}>{t("taches.clear")}</button>}

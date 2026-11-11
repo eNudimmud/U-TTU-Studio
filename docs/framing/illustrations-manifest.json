@@ -1,0 +1,427 @@
+{
+  "tool": "Grok Imagine (cursor GenerateImage), image edits of the fixed base; no text-to-image fallback was needed",
+  "new_generation_attempts": 70,
+  "images": [
+    {
+      "card": "extreme-wide-shot",
+      "file": "public/promptotheque/framing/extreme-wide-shot.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Whole hall, arch and lake; people about one fifth of frame height, clearly far smaller than wide shot.",
+      "kind": "generated"
+    },
+    {
+      "card": "wide-shot",
+      "file": "public/promptotheque/framing/wide-shot.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Both head to toe, full hall width and arch visible.",
+      "kind": "generated"
+    },
+    {
+      "card": "full-shot",
+      "file": "public/promptotheque/framing/full-shot.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Head to toe with floor below boots, about 85-90 percent of frame height; man and cart at right.",
+      "kind": "generated"
+    },
+    {
+      "card": "cowboy-shot",
+      "file": "public/promptotheque/framing/cowboy-shot.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Bottom edge around mid-thigh, knees not visible, man cut at right edge.",
+      "kind": "generated"
+    },
+    {
+      "card": "medium-shot",
+      "file": "public/promptotheque/framing/medium-shot.webp",
+      "attempts": 3,
+      "verdict": "ok",
+      "note": "Round 2 redo: bottom edge cuts right at the belt buckle; clearly lower than the medium close-up chest cut.",
+      "kind": "generated"
+    },
+    {
+      "card": "medium-close-up",
+      "file": "public/promptotheque/framing/medium-close-up.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Cut at mid-chest, no hands or bag, arch and lake soft behind.",
+      "kind": "generated"
+    },
+    {
+      "card": "close-up",
+      "file": "public/promptotheque/framing/close-up.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Face fills the frame, sliver of collar; top of hair slightly cut (borders on tight close-up).",
+      "kind": "generated"
+    },
+    {
+      "card": "extreme-close-up",
+      "file": "public/promptotheque/framing/extreme-close-up.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Eyes and eyebrows across the frame, bottom edge at the nostrils; no mouth, chin, ears. Fixes the earlier full-face test.",
+      "kind": "generated"
+    },
+    {
+      "card": "insert",
+      "file": "public/promptotheque/framing/insert.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Hand on navy bag handle, brass clasp sharp, rust sleeve, no face. Bag reads slightly more like a briefcase.",
+      "kind": "generated"
+    },
+    {
+      "card": "high-angle",
+      "file": "public/promptotheque/framing/high-angle.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Moderate high angle from above and behind, both whole, faces visible, arch and lake at top. Gentle (about 25 degrees) but clearly a plongee vs base.",
+      "kind": "generated"
+    },
+    {
+      "card": "low-angle",
+      "file": "public/promptotheque/framing/low-angle.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Camera near floor looking up, roof beams visible above both, arch and lake low in frame.",
+      "kind": "generated"
+    },
+    {
+      "card": "worms-eye",
+      "file": "public/promptotheque/framing/worms-eye.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Round 2 redo: both boots flat on the floorboards with contact, lens at floor level looking up, roof beams above; man and cart wheels on the floor. Replaces the round-1 image whose feet floated.",
+      "kind": "generated"
+    },
+    {
+      "card": "dutch-angle",
+      "file": "public/promptotheque/framing/dutch-angle.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Obvious roll of about 20 degrees, horizon, floor and pillars all diagonal; same scene and light.",
+      "kind": "generated"
+    },
+    {
+      "card": "frontal",
+      "file": "public/promptotheque/framing/frontal.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Woman straight on, shoulders square to lens; man out of frame (behind camera); cart kept. Full-figure size.",
+      "kind": "generated"
+    },
+    {
+      "card": "three-quarter",
+      "file": "public/promptotheque/framing/three-quarter.webp",
+      "attempts": 3,
+      "verdict": "ok",
+      "note": "Classic three-quarter front: both eyes, jacket front; reverse angle so the stone side wall is behind her (expected), man visible behind.",
+      "kind": "generated"
+    },
+    {
+      "card": "profile",
+      "file": "public/promptotheque/framing/profile.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Clean side profile, one eye, nose against the bright arch. Kept from three-quarter attempt 2; the own profile attempt added a golden backlight.",
+      "kind": "generated"
+    },
+    {
+      "card": "from-behind",
+      "file": "public/promptotheque/framing/from-behind.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Her back and back of head fill the left third, looking toward the man and cart; same light.",
+      "kind": "generated"
+    },
+    {
+      "card": "pov",
+      "file": "public/promptotheque/framing/pov.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "She looks straight into the lens from his eye height; no hands or body of the viewer; cart kept.",
+      "kind": "generated"
+    },
+    {
+      "card": "rule-of-thirds",
+      "file": "public/promptotheque/framing/rule-of-thirds.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Body on left third, eyes near upper third, open space to the right where she looks; man out of frame.",
+      "kind": "generated"
+    },
+    {
+      "card": "centered-symmetric",
+      "file": "public/promptotheque/framing/centered-symmetric.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Dead-center under the centered arch, one-point perspective; side walls not perfectly mirrored (windows only on the right) but the framing reads clearly.",
+      "kind": "generated"
+    },
+    {
+      "card": "frame-within-frame",
+      "file": "public/promptotheque/framing/frame-within-frame.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Woman stands inside the bright arch, arch outline frames her; low camera, man and cart at right.",
+      "kind": "generated"
+    },
+    {
+      "card": "negative-space",
+      "file": "public/promptotheque/framing/negative-space.webp",
+      "attempts": 3,
+      "verdict": "ok",
+      "note": "Woman small (about a quarter of frame height) in the lower left of a vast empty floor; man out of frame.",
+      "kind": "generated"
+    },
+    {
+      "card": "leading-lines",
+      "file": "public/promptotheque/framing/leading-lines.webp",
+      "attempts": 4,
+      "verdict": "ok",
+      "note": "Level one-point view: floorboards, workbench row, beams and windows converge on her at the center. The far end wall (looking away from the arch) is inferred, not in the base.",
+      "kind": "generated"
+    },
+    {
+      "card": "foreground-frame",
+      "file": "public/promptotheque/framing/foreground-frame.webp",
+      "attempts": 3,
+      "verdict": "ok",
+      "note": "Cart wheel and suitcase as a soft blur filling the left third, woman sharp beyond; man behind camera; nothing added.",
+      "kind": "generated"
+    },
+    {
+      "card": "wide-angle",
+      "file": "public/promptotheque/framing/wide-angle.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Clear wide-angle look: deep stretched hall, small far arch, bowed windows. Framed to mid-thigh, not head to toe.",
+      "kind": "generated"
+    },
+    {
+      "card": "telephoto",
+      "file": "public/promptotheque/framing/telephoto.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Strong compression: the mountain fills the whole background right behind her; plank floor kept, hall walls out of frame. Fixes the earlier barely-visible test. Note: she is full figure while the wide-angle image is cut at mid-thigh, so the dolly-zoom pair sizes do not match exactly.",
+      "kind": "generated"
+    },
+    {
+      "card": "fisheye",
+      "file": "public/promptotheque/framing/fisheye.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Circular vignette, strongly curved beams, windows and floor; both people and cart kept.",
+      "kind": "generated"
+    },
+    {
+      "card": "anamorphic",
+      "file": "public/promptotheque/framing/anamorphic.webp",
+      "attempts": 5,
+      "verdict": "ok",
+      "note": "Edit of round-2 attempt 1: 2.39 letterbox, horizontal blue flare streak, window highlights rendered as tall oval bokeh, man and background soft, woman sharp. No lamps added.",
+      "kind": "generated"
+    },
+    {
+      "card": "shallow-dof",
+      "file": "public/promptotheque/framing/shallow-dof.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Her face sharp, man, cart and arch reduced to soft blur.",
+      "kind": "generated"
+    },
+    {
+      "card": "deep-focus",
+      "file": "public/promptotheque/framing/deep-focus.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Recheck redo: attempt 1 had an ambiguous second cart handle. New frame: cart, people and mountains all sharp, one handle held by the man, wheels round. Depth layering milder than attempt 1.",
+      "kind": "generated"
+    },
+    {
+      "card": "split-diopter",
+      "file": "public/promptotheque/framing/split-diopter.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "One continuous frame: man's head in sharp profile at right, woman sharp far away at left, soft blurred transition band between. His hair reads slightly longer than in the base.",
+      "kind": "generated"
+    },
+    {
+      "card": "tilt-shift",
+      "file": "public/promptotheque/framing/tilt-shift.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Raised view with a sharp band across the two people and cart, near floor and far arch blurred: reads as a miniature. Angle more modest than asked.",
+      "kind": "generated"
+    },
+    {
+      "card": "eye-level",
+      "file": "public/promptotheque/framing/eye-level.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Fixed base image reused (eye level, normal lens, static).",
+      "kind": "reuse-base"
+    },
+    {
+      "card": "two-shot",
+      "file": "public/promptotheque/framing/two-shot.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Fixed base image reused (50/50 two-shot).",
+      "kind": "reuse-base"
+    },
+    {
+      "card": "overhead",
+      "file": "public/promptotheque/framing/overhead.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Earlier successful test output reused.",
+      "kind": "tested"
+    },
+    {
+      "card": "over-the-shoulder",
+      "file": "public/promptotheque/framing/over-the-shoulder.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Earlier successful test output reused.",
+      "kind": "tested"
+    },
+    {
+      "card": "pan",
+      "file": "public/promptotheque/framing/pan-start.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Left wall workbenches fill the frame, woman entering at right edge, arch at right. She is walking (pose change), acceptable for a pan start.",
+      "kind": "generated"
+    },
+    {
+      "card": "pan",
+      "file": "public/promptotheque/framing/pan-end.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Fixed base image.",
+      "kind": "base"
+    },
+    {
+      "card": "tilt",
+      "file": "public/promptotheque/framing/tilt-start.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Boots, trousers, bag and floorboards fill the frame, no face; man and cart at right. Camera is lower than a true downward tilt, but reads as the start of a tilt up.",
+      "kind": "generated"
+    },
+    {
+      "card": "tilt",
+      "file": "public/promptotheque/framing/tilt-end.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Reused from card medium-close-up",
+      "kind": "reuse:medium-close-up",
+      "pair_note": "Start frame camera is low rather than tilted down from 150 cm; end frame is the medium close-up."
+    },
+    {
+      "card": "push-in",
+      "file": "public/promptotheque/framing/push-in-start.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Reused from card wide-shot",
+      "kind": "reuse:wide-shot"
+    },
+    {
+      "card": "push-in",
+      "file": "public/promptotheque/framing/push-in-end.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Reused from card medium-close-up",
+      "kind": "reuse:medium-close-up"
+    },
+    {
+      "card": "tracking",
+      "file": "public/promptotheque/framing/tracking-start.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Fixed base image.",
+      "kind": "base"
+    },
+    {
+      "card": "tracking",
+      "file": "public/promptotheque/framing/tracking-end.webp",
+      "attempts": 3,
+      "verdict": "ok",
+      "note": "Strong parallax at same subject sizes: arch reduced to a sliver at the left edge, window wall now behind both people.",
+      "kind": "generated",
+      "pair_note": "End frame moved to the right rather than to the left as drafted; parallax reads clearly (arch reduced to a sliver)."
+    },
+    {
+      "card": "crane",
+      "file": "public/promptotheque/framing/crane-start.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Reused from card medium-shot",
+      "kind": "reuse:medium-shot"
+    },
+    {
+      "card": "crane",
+      "file": "public/promptotheque/framing/crane-end.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Reused from card high-angle",
+      "kind": "reuse:high-angle",
+      "pair_note": "High-angle end frame is from behind the people; the rise reads, the direction is approximate."
+    },
+    {
+      "card": "arc",
+      "file": "public/promptotheque/framing/arc-start.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Reused from card three-quarter",
+      "kind": "reuse:three-quarter"
+    },
+    {
+      "card": "arc",
+      "file": "public/promptotheque/framing/arc-end.webp",
+      "attempts": 0,
+      "verdict": "ok",
+      "note": "Reused from card profile",
+      "kind": "reuse:profile"
+    },
+    {
+      "card": "dolly-zoom",
+      "file": "public/promptotheque/framing/dolly-zoom-start.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Wide-angle, full figure in profile, boots flat on the floor, hall recedes deep, arch small and far.",
+      "kind": "generated"
+    },
+    {
+      "card": "dolly-zoom",
+      "file": "public/promptotheque/framing/dolly-zoom-end.webp",
+      "attempts": 1,
+      "verdict": "ok",
+      "note": "Made from the dolly-zoom start: woman kept at the same size and position (head top and boots at matching heights), background compressed: arch, mountains, man and cart now large and close.",
+      "kind": "generated",
+      "pair_note": "End frame generated from the start frame so the subject keeps the same size; only the background perspective changes."
+    },
+    {
+      "card": "rack-focus",
+      "file": "public/promptotheque/framing/rack-focus-start.webp",
+      "attempts": 2,
+      "verdict": "ok",
+      "note": "Round 2 redo: cart wheel and suitcase tack sharp, woman strongly blurred, face unreadable.",
+      "kind": "generated"
+    },
+    {
+      "card": "rack-focus",
+      "file": "public/promptotheque/framing/rack-focus-end.webp",
+      "attempts": 3,
+      "verdict": "ok",
+      "note": "Woman sharp, foreground wheel and suitcase clearly defocused; versus the start frame (wheel sharp, woman blurred) the focus swap reads at thumbnail size. Spokes still faintly visible.",
+      "kind": "generated",
+      "pair_note": "End frame generated from the start frame: same composition, focus moved from the foreground wheel to the woman."
+    }
+  ]
+}

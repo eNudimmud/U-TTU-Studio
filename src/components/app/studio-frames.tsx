@@ -9,6 +9,7 @@ import { protocole } from "@/lib/fiabilite";
 import { FiabiliteCard } from "./fiabilite-card";
 import { Close } from "./glyphs";
 import { useStudio } from "./studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 import { RecoveryPanel } from "./recovery-panel";
 import { toggleAssistant } from "./assistant-panel";
 import { isSessionStorageKey } from "@/lib/render/session";
@@ -175,7 +176,7 @@ export function ConnectSheet() {
     </div>
     <ul className="u-connect-links">
       <li><a href={COMFY_SIGNUP_URL} target="_blank" rel="noopener noreferrer">{t("sheet.noAccount")} ↗</a></li>
-      <li><a href={COMFY_PRICING_URL} target="_blank" rel="noopener noreferrer" data-connect-pricing="">{t("sheet.subscriptionNote")} ↗</a></li>
+      <li data-universe-exception="">{t("universe.exception")}</li>
       <li><button type="button" className="u-link" onClick={() => busy || void run(async () => (await sessionLinked()) ? null : t("sheet.loginMissing"))}>{t("sheet.session")}</button></li>
     </ul>
   </Frame>;
@@ -214,7 +215,7 @@ export function ConfirmTake() {
       />
       <p className="sr-only" id="u-confirm-sent">{text}</p>
       <div className="u-confirm-actions">
-        <button type="button" className="u-primary" data-confirm-gold="" disabled={!canConfirm} aria-describedby="u-confirm-cost u-confirm-sent" onClick={() => void confirmRun()}>{t("p0.confirmGo")}</button>
+        <button type="button" className="u-primary" data-confirm-gold="" disabled={!canConfirm} aria-describedby="u-confirm-cost u-confirm-sent" {...warmIntent("prise")} onClick={() => void confirmRun()}>{t("p0.confirmGo")}</button>
         <button type="button" className="u-link" onClick={() => setSheet(null)}>{t("verb.cancel")}</button>
       </div>
     </div>

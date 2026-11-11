@@ -4,8 +4,7 @@
 // L'ancien chemin InstantX (vue seule, photos dans le texte) reste pour les reçus « depth-control ».
 // Pure: no network, no storage. The graph itself is built by still.ts (kind "cadre-decor").
 
-import { DECOR_3D_TEMPLATE } from "../render/decor-3d.ts";
-import { INSTANTX_CADRE_TEMPLATE } from "../render/instantx-cadre.ts";
+import { DECOR_3D_TEMPLATE, INSTANTX_CADRE_TEMPLATE } from "../render/decor-templates.ts";
 
 /** Photos du lieu (apparence seulement, via Redux). */
 export const CADRE_PHOTOS_MAX = 3;
@@ -49,7 +48,7 @@ const AMBIANCE: Record<CadreAmbiance, string> = {
 export const CADRE_DETAIL_MAX = 240;
 
 /** Negative text, kept on the graph for the record (no effect at cfg 1). */
-export { DECOR_3D_NEGATIVE as CADRE_NEGATIVE } from "../render/decor-3d.ts";
+export { DECOR_3D_NEGATIVE as CADRE_NEGATIVE } from "../render/decor-templates.ts";
 
 /**
  * Text for FLUX (English). Descriptive only: the geometry comes from the 3D depth, the look

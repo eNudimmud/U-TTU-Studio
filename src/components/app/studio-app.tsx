@@ -1,16 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import type { AbstractIntlMessages } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { liftDelta, openBand } from "@/lib/mobile-band";
 import { isFamille } from "@/lib/outils/catalogue";
 import { TAB_HASH, tabFromLocation, type Tab } from "@/lib/studio-route";
 import { useI18n } from "@/components/i18n/provider";
-import { FilmMontage } from "./film/film-montage";
-import { FilmFinish } from "./film/film-finish";
 import { FormatProvider } from "./format-switch";
-import { CastStage, DecorStage } from "./stage-screens";
 import { outilFromHash, OutilsHub } from "./outils-hub";
-import { StoryboardEntry } from "../storyboard/storyboard-entry";
 import { ConfirmTake, ConnectSheet, CreditSheet } from "./studio-frames";
 import { StudioProvider, useStudio } from "./studio-session";
 import { RenduSuivi } from "./rendu-suivi";
@@ -19,8 +17,19 @@ import { StudioSplash } from "./splash";
 import { BOOT_MARKS } from "@/lib/studio-boot";
 import { StudioHomeProvider } from "./studio-home-context";
 import { TopBar } from "./top-bar";
+import { useUniverse } from "./universe";
+import { useCreateBarReserve } from "./create-bar-reserve";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
-import { FilmPlans } from "./film/film-plans";
+import { LienAbonnement } from "./lien-abonnement";
+import { StoryboardEntry } from "../storyboard/storyboard-entry";
+import { prefetchPanel } from "@/lib/render/template-warm";
+
+/** Cast, décor, PRISE, montage and finish each carry their own panel. The home (Outils) does not wait for them. */
+const FilmMontage = dynamic(() => import("./film/film-montage").then(m => m.FilmMontage));
+const FilmFinish = dynamic(() => import("./film/film-finish").then(m => m.FilmFinish));
+const FilmPlans = dynamic(() => import("./film/film-plans").then(m => m.FilmPlans));
+const CastStage = dynamic(() => import("./stage-screens").then(m => m.CastStage));
+const DecorStage = dynamic(() => import("./stage-screens").then(m => m.DecorStage));
 
 type Stage = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils";
 
@@ -28,16 +37,16 @@ function stageOf(tab: Tab): Stage {
   return tab === "scene" || tab === "prise" || tab === "montage" || tab === "finaliser" || tab === "outils" ? tab : "lora";
 }
 
-export function StudioApp({ initialTab = null, home = "/studio" }: { initialTab?: Tab | null; home?: string }) {
-  return <StudioHomeProvider home={home}><StudioProvider><AppFrame initialTab={initialTab ?? null} /></StudioProvider></StudioHomeProvider>;
+export function StudioApp({ initialTab = null, home = "/studio", storyboardMessages = null }: { initialTab?: Tab | null; home?: string; storyboardMessages?: AbstractIntlMessages | null }) {
+  return <StudioHomeProvider home={home}><StudioProvider><AppFrame initialTab={initialTab ?? null} storyboardMessages={storyboardMessages} /></StudioProvider></StudioHomeProvider>;
 }
 
 const TYPING = "textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]):not([type=color]):not([type=hidden])";
 
-function AppFrame({ initialTab }: { initialTab: Tab | null }) {
+function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; storyboardMessages: AbstractIntlMessages | null }) {
   const studio = useStudio();
-  const { say } = useI18n();
-  const { ready, sheet, notice, setNotice } = studio;
+  const { say, t } = useI18n();
+  const { ready, sheet, notice, setNotice, offerStandard, continueStandard } = studio;
   const [asked, setAsked] = useState<Tab | null>(initialTab);
   const [outil, setOutil] = useState<string | null>(null);
   const [cutReady, setCutReady] = useState(false);
@@ -108,8 +117,8 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
       const visibleTop = viewport ? viewport.offsetTop : 0;
       const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
       // Bars that stay on screen: the header, the chain (bottom on a phone held upright,
-      // top in MONTAGE, landscape and large screens) and the MONTAGE bar.
-      const bars = [...document.querySelectorAll<HTMLElement>(".u-top, .u-tabs, .u-chain, .u-montage-bar")]
+      // top in MONTAGE, landscape and large screens), the MONTAGE bar and the phone's create bar.
+      const bars = [...document.querySelectorAll<HTMLElement>(".u-top, .u-tabs, .u-chain, .u-montage-bar, .u-desk .u-create-bar")]
         .filter(bar => !bar.contains(el) && ["fixed", "sticky"].includes(getComputedStyle(bar).position))
         .map(bar => bar.getBoundingClientRect())
         .map(box => ({ top: box.top, bottom: box.bottom }));
@@ -158,8 +167,11 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
     if (ready) for (const mark of BOOT_MARKS) document.documentElement.removeAttribute(mark);
   }, [ready]);
 
+  useEffect(() => { prefetchPanel(section); }, [section]);
+  useCreateBarReserve();
   const place = section === "montage" ? "montage" : section === "finaliser" ? "finish" : section === "outils" ? "creer" : "realiser";
-  return <FormatProvider><div className="u-app" data-studio={section}>
+  const { active: universe } = useUniverse();
+  return <FormatProvider><div className="u-app" data-studio={section} data-universe={universe}>
     <TopBar place={place} step={section === "outils" ? null : section} onStep={go} cutReady={cutReady} />
     <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || switching} data-switching={switching ? "" : undefined}>
       {ready && <RenduSuivi />}
@@ -175,10 +187,12 @@ function AppFrame({ initialTab }: { initialTab: Tab | null }) {
         : <CastStage onDecor={() => go("scene")} />}
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}
       {!ready && section === "outils" && !outil && <StudioSplash early />}
-      {ready && section === "outils" && !outil && <StoryboardEntry />}
+      {section === "outils" && !outil && <StoryboardEntry messages={storyboardMessages} />}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
-    {notice && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}</p>}
+    {notice && !((section === "prise" || section === "montage") && !studio.sheet) && (offerStandard
+      ? <p className="u-toast" role="status" data-universe-subscription="">{say(notice)} <button type="button" className="u-secondary" data-standard-model="" onClick={() => void continueStandard()}>{t("universe.continueStandard")}</button></p>
+      : <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>)}
     <AssistantPanel />
     {sheet === "credits" && <CreditSheet />}
     {sheet === "connect" && <ConnectSheet />}

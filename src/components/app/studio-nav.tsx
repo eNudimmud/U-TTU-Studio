@@ -4,8 +4,8 @@
 // - from 768 px, a left rail: search, the five tool families with their counts, « Repérer un lieu »,
 //   « Réaliser un film », « Mes créations », and the « Propulsé par ComfyUI » badge. Icons only up
 //   to 1279 px, icons and names from 1280 px.
-// - below 768 px, a bottom bar: Accueil · Créer · Film · Mes créations. The account menu and the
-//   drawer stay in the top bar.
+// - below 768 px, a bottom bar: Studio · Mes créations · Guide. The account menu and the
+//   drawer stay in the top bar. Film left this bar; the five steps are the chain.
 
 import { useEffect, useMemo } from "react";
 import { assetPath } from "@/lib/site";
@@ -83,11 +83,18 @@ export function useTopHeight() {
     const bar = document.querySelector<HTMLElement>(".u-top");
     if (!bar) return;
     const root = document.documentElement;
-    const set = () => root.style.setProperty("--u-top-h", `${Math.round(bar.getBoundingClientRect().height)}px`);
+    // --u-top-reach: how far the header reaches in from the right edge. On a phone held sideways the
+    // header floats at the end of the steps row, and the row stops short of it.
+    const set = () => {
+      const box = bar.getBoundingClientRect();
+      root.style.setProperty("--u-top-h", `${Math.round(box.height)}px`);
+      root.style.setProperty("--u-top-reach", `${Math.max(0, Math.round(window.innerWidth - box.left))}px`);
+    };
     set();
     const watch = new ResizeObserver(set);
     watch.observe(bar);
-    return () => watch.disconnect();
+    window.addEventListener("resize", set);
+    return () => { watch.disconnect(); window.removeEventListener("resize", set); };
   }, []);
 }
 
@@ -96,7 +103,7 @@ function useCounts() {
   return useMemo(() => {
     const counts = Object.fromEntries(FAMILLES.map(fam => [fam, 0])) as Record<Famille, number>;
     for (const item of outilsPublics(outilsFiltre)) counts[familleVitrine(item)] += 1;
-    counts["3d"] += OUTILS_HORS_CATALOGUE; // « Maquette 3D et cadrage » and « Repérer un lieu » sit in the 3D row.
+    counts["3d"] += OUTILS_HORS_CATALOGUE; // « Repérer un lieu » sits in the 3D row, outside the catalogue.
     return counts;
   }, [outilsFiltre]);
 }
@@ -137,14 +144,12 @@ export function StudioRail({ place, onSearch }: { place: Place; onSearch(): void
   </aside>;
 }
 
-export function StudioTabs({ place, filmHref }: { place: Place; filmHref: string }) {
+export function StudioTabs({ place }: { place: Place }) {
   const { t } = useI18n();
   const home = useStudioHome();
   const tabs: { id: string; href: string; label: string; full?: string; icon: Parameters<typeof FamilyIcon>[0]["fam"]; on: boolean }[] = [
     { id: "creer", href: home, label: t("chrome.studio"), icon: "home", on: place === "creer" },
-    { id: "film", href: filmHref, label: t("top.film"), icon: "film", on: place === "realiser" || place === "montage" || place === "finish" },
     { id: "creations", href: "/mon-studio", label: t("chrome.mine"), full: t("chrome.mine"), icon: "creations", on: place === "creations" },
-    { id: "guide", href: "/guide", label: t("chrome.guide"), icon: "guide", on: false },
   ];
   return <nav className="u-tabs" aria-label={t("top.nav")} data-tabs="">
     {tabs.map(tab => <a key={tab.id} href={assetPath(tab.href)} data-tab={tab.id} aria-label={tab.full} aria-current={tab.on ? "page" : undefined}>
