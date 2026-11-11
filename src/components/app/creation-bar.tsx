@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/components/i18n/provider';
-import { formatCredits } from '@/lib/credits';
+import { formatEstimate } from '@/lib/credits';
 import { DEMO_CAST, DEMO_DECOR } from '@/lib/creation/demo';
 import { insertMention, mentionedReferences, opensPicker, removeMention } from '@/lib/creation/mentions';
 import { BUBBLE_DEFAULTS, bubbleEngineChoices, bubblePriceUnconfirmed, bubbleImageEngine, bubblePictureCount, bubbleQuote, chipReference, bubbleResolutionLabel, bubbleTool, validBubbleSettings, type BubbleSettings } from '@/lib/creation/bubble-plan';
@@ -97,7 +97,7 @@ function StudioCreationBar({ onSend, preview }: { onSend?(input: FilSend): void;
   const chosenEngine = settings.engine && engines.includes(settings.engine) ? settings.engine : engines[0];
   const here = preview?.(input), quote = bubbleQuote(mode, pictures, settings, Boolean(currentAudio), engine);
   const credits = here ? here.quote : quote?.credits ?? null;
-  const cost = credits !== null ? t('barre.cost', { credits: formatCredits(credits) }) : null;
+  const cost = credits !== null ? t('barre.cost', { credits: formatEstimate(credits) }) : null;
   // FLUX.2 dev is not measured yet: its estimate says so until a real run confirms it.
   const unconfirmed = !here && bubblePriceUnconfirmed(mode, pictures, engine);
   const full = attached.length >= CREATION_REFERENCES_MAX;
@@ -207,7 +207,7 @@ function StudioCreationBar({ onSend, preview }: { onSend?(input: FilSend): void;
       <p className="u-bubble-limit" id={attachmentsId}>{busy ? t('namedRefs.saving') : t('bubble.referenceCount', { n: attached.length, max: CREATION_REFERENCES_MAX })} · {settings.format}{all.some(a => a.path) && <> · <span data-bubble-mention-hint="">{t('bubble.mentionHint')}</span></>}</p>
       {sendWhy && <p id={whyId} className="sr-only" data-barre-why="">{sendWhy}</p>}
     </form>
-    <p className="u-barre-route" id={routeId} data-barre-route={here?.route ?? bubbleTool(mode, attached.length, Boolean(currentAudio))}>{credits !== null && <strong data-barre-cost="">{t('barre.about', { credits: formatCredits(credits) })}{unconfirmed && <> ({t('bubble.priceUnconfirmed')})</>} · </strong>}{t(`barre.mode.${mode}`)}</p>
+    <p className="u-barre-route" id={routeId} data-barre-route={here?.route ?? bubbleTool(mode, attached.length, Boolean(currentAudio))}>{credits !== null && <strong data-barre-cost="">{t('barre.about', { credits: formatEstimate(credits) })}{unconfirmed && <> ({t('bubble.priceUnconfirmed')})</>} · </strong>}{t(`barre.mode.${mode}`)}</p>
     {error && <p role="alert">{error}</p>}
     {sheet && <ReferenceLibrary onClose={() => setSheet(false)} onPick={pickReference} onUnpick={r => setRefs(a => a.filter(x => x.id !== r.id || x.kind !== r.category))} atLimit={full} selected={selected.map(r => `${r.kind}:${r.id}`)} />}
   </>;
