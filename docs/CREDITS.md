@@ -1,5 +1,7 @@
 # Images du studio
 
+Les outils visibles se paient en crédits Comfy, sur le compte du visiteur, sans abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés et demandent un abonnement Comfy Cloud. Un refus 402 propose de continuer avec le modèle standard, payé en crédits. Le studio ne vend rien. Le devis affiché s’écrit « ≈ X crédits estimés ».
+
 ## Décors — illustrations du dépôt
 
 Les vignettes de DÉCOR sont des fichiers SVG dessinés pour ce studio, dans `public/images/decors/`.

@@ -60,6 +60,8 @@ interface BuildInput {
   publicTools: readonly string[];
   /** The other models of a public card, in « Changer de modèle » order. */
   variants?(id: string): readonly string[];
+  /** Router models that « Change model » offers on a credits card. Empty outside the credits catalogue. */
+  creditVariants?: ReadonlySet<string>;
   toolRow(id: string): { credits: number | null; high: number | null; nature: string; partenaire: boolean } | null;
   gestures: readonly { id: string; onglet: string; clef: string; credits: number | null; high: number | null; nature: string; partenaire: boolean; option?: string }[];
   gestureOpen(id: string): boolean;
@@ -111,11 +113,17 @@ export function buildKnowledge(input: BuildInput): Knowledge {
       nature: row?.nature ?? null, tranche: Boolean(tool.parTranche), partenaire: Boolean(row?.partenaire), variantes: [],
     };
   });
-  // A variant is told only when it opens and runs on open weights; partner models stay unnamed.
+  // Open-weight variants stay. A Router model of the same card is named too, because
+  // « Change model » offers it on a credits tool. Other partner models stay unnamed.
   const byId = new Map(tools.map(t => [t.id, t]));
   for (const t of tools) {
     if (!t.public || t.etat !== "pret") continue;
-    t.variantes = (input.variants?.(t.id) ?? []).filter(id => id !== t.id && byId.get(id)?.etat === "pret" && !byId.get(id)?.public && !byId.get(id)?.partenaire);
+    t.variantes = (input.variants?.(t.id) ?? []).filter(id => {
+      const other = byId.get(id);
+      if (!other || id === t.id || other.etat !== "pret" || other.public) return false;
+      if (!other.partenaire) return true;
+      return input.creditVariants?.has(id) ?? false;
+    });
   }
   // Closed gestures have no price and no graph: Uttu never offers them.
   const gestures: KnowledgeGesture[] = input.gestures.filter(g => g.onglet !== "outils" && input.gestureOpen(g.id)).map(g => {
