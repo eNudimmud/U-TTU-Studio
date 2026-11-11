@@ -9,25 +9,26 @@
 
 import { useAgentDraft } from "./use-agent-draft";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { useI18n } from "@/components/i18n/provider";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { LienAbonnement } from "./lien-abonnement";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, formatEstimate } from "@/lib/credits";
 import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
 import { failView } from "@/lib/render/fail";
-import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/graphs";
+import { modelPrice, modelPriceLabel, type ModelQuoteOptions } from "@/lib/outils/model-label";
+import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
 import { videoFacts } from "@/lib/render/prepare-upload";
 import type { FinaliserSource } from "@/lib/suite/quote";
 import { GENJUTSU_DEFAULT_RESOLUTION, GENJUTSU_RESOLUTIONS, genjutsuSeconds, type GenjutsuResolution } from "@/lib/outils/genjutsu";
 import { VEED_CIBLES, VEED_CREDITS_PER_SECOND, VEED_DEFAULT, VEED_MAX_SECONDS, VEED_SOURCES, VEED_TIERS, veedMemeLangue, veedSeconds, type VeedChoix } from "@/lib/outils/veed";
 import { loadDraft, saveDraft } from "@/lib/outils/brouillon";
-import { OUTIL_CAMERAS, OUTIL_PISTES, type OutilCamera, type OutilPiste } from "@/lib/outils/generique";
+import { OUTIL_CAMERAS, OUTIL_PISTES, type OutilCamera, type OutilPiste } from "@/lib/outils/choices";
 import { assetPath } from "@/lib/site";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { audioSeconds, lastFrame, mediaSize, sourceFile, typeFromName, videoSeconds } from "@/lib/suite/media";
 import { CADRES, CADRES_VIDEO, VIDEO_CADRE_TAILLE, cadreDefaut, isCadre, videoCadre, type Cadre } from "@/lib/outils/cadre";
-import { ELARGIR_BANDES, type Elargir } from "@/lib/suite/graphs";
+import { ELARGIR_BANDES, type Elargir } from "@/lib/suite/meta";
 import { EtEnsuite, SOURCE_KEY, type HandedSource } from "./et-ensuite";
 import { MeshViewer } from "./mesh-viewer";
 import { MontageButton } from "./montage-button";
@@ -40,15 +41,17 @@ import { ReperageTool } from "./reperage/reperage-tool";
 import { REPERAGE_ID, UTTU_PORTRAIT_HD } from "@/lib/outils/vignettes";
 import { marquerModeleAbsent, modeleAbsent, pikaRefusModele } from "@/lib/outils/pika-h3-flex";
 import { useStudio, type FinaliseOutcome, type FinaliseStage } from "./studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 
 export const SAMPLES: Record<Entree, { url: string; name: string }> = {
   image: { url: "/exemples/cast-coursiere.webp", name: "exemple-personnage.webp" },
   image2: { url: "/exemples/decor-quai-nuit.webp", name: "exemple-lieu.webp" },
   video: { url: "/exemples/outils/prise-uttu-quai.mp4", name: "prise-uttu-quai.mp4" },
   audio: { url: "/exemples/voix-exemple.wav", name: "exemple-voix.wav" },
+  audio2: { url: "/exemples/voix-exemple.wav", name: "exemple-voix-cible.wav" },
 };
 
-const MEDIA: Record<Entree, "image" | "video" | "audio"> = { image: "image", image2: "image", video: "video", audio: "audio" };
+const MEDIA: Record<Entree, "image" | "video" | "audio"> = { image: "image", image2: "image", video: "video", audio: "audio", audio2: "audio" };
 
 /** The hash that opens the hub, optionally on one tool: #outils or #outils/<id>. */
 export function outilFromHash(hash: string): string | null {
@@ -69,14 +72,15 @@ function backToTools(id: string | null) {
 }
 
 function titreCarte(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.title`);
+  return t(`outils.t.${id}.title`);
 }
 
 function ligneCarte(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.line`);
+  return t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu"]);
+const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync"]);
+const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
   return NAMED_MODELS.has(id) ? t(`outils.modelName.${id}`) : t(`outils.t.${id}.title`);
@@ -84,11 +88,12 @@ function nomModele(t: (key: string) => string, id: string) {
 
 /** `early`: the studio is still opening (F14), only the home is asked for then. */
 export function OutilsHub({ tool, early = false }: { tool: string | null; early?: boolean }) {
+  const { outilsFiltre } = useStudio();
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
   const outil = tool ? outilParId(tool) : null;
-  if (!outil || outil.bientot) return <BarreHome early={early} />;
+  if (!outil || outil.bientot || outilEtat(outil, outilsFiltre).kind !== "pret") return <BarreHome early={early} />;
   const head = intentDe(outil.id);
   return <OutilWork key={head} outil={outil} head={head} />;
 }
@@ -240,8 +245,9 @@ function InputSlot({ entree, label, sample, value, busy, busyId, onChange }: { e
 
 const MODELS = "u-ttu-modeles-recents";
 
-function ModelMenu({ current, onPick }: { current: string; onPick(id: string): void }) {
+function ModelMenu({ current, options, onPick }: { current: string; options: ModelQuoteOptions; onPick(id: string): void }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const { outilsFiltre } = useStudio();
   const models = modelesIntent(current, outilsFiltre);
   const modelKey = models.map(item => item.id).join(" ");
@@ -272,7 +278,7 @@ function ModelMenu({ current, onPick }: { current: string; onPick(id: string): v
     <div id={menuId} className="u-model-panel" hidden={!open}>
       {recent.length > 0 && <p className="u-label">{t("toolswitch.recent")}</p>}
       <ul role="list" className="u-dd-list">
-        {ordered.map(item => <li key={item.id}><button type="button" aria-current={item.id === current ? "true" : undefined} data-model={item.id} onClick={() => { setOpen(false); onPick(item.id); }}>{nomModele(t, item.id)}</button></li>)}
+        {ordered.map(item => <li key={item.id}><button type="button" aria-current={item.id === current ? "true" : undefined} data-model={item.id} onClick={() => { setOpen(false); onPick(item.id); }}>{modelPriceLabel(nomModele(t, item.id), modelPrice(item, options), locale)}</button></li>)}
       </ul>
     </div>
   </div>;
@@ -289,6 +295,7 @@ function Fold({ step, label, children }: { step: string; label: string; children
 
 export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil: Outil; onResult?(run: ToolRun | null): void; onPreview?(url: string | null): void; onBusy?(busy: { stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null): void }) {
   const { t, say } = useI18n();
+  const { locale } = useLocaleSwitch();
   const { connected, creating, runOutil, balance, setSheet, outilsFiltre, media } = useStudio();
   const [modelId, setModelId] = useState(asked.id);
   const picked = outilParId(modelId) ?? asked;
@@ -309,6 +316,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   });
   const sideChosen = useRef(Boolean(draft?.side && isCadre(draft.side)));
   const [fluide, setFluide] = useState(draft?.fluide ?? false);
+  const [fond, setFond] = useState(false);
   const [mesh, setMesh] = useState<MeshChoix>(meshChoisi(draft?.mesh));
   const [resolution, setResolution] = useState<GenjutsuResolution>(GENJUTSU_RESOLUTIONS.includes(draft?.resolution as GenjutsuResolution) ? draft!.resolution! : GENJUTSU_DEFAULT_RESOLUTION);
   const [camera, setCamera] = useState<OutilCamera>(OUTIL_CAMERAS.includes(draft?.camera as OutilCamera) ? draft!.camera as OutilCamera : OUTIL_CAMERAS[0]);
@@ -323,6 +331,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const [consent, setConsent] = useState(false);
   const [seconds, setSeconds] = useState<number | null>(null);
   const [ask, setAsk] = useState(false);
+  const [fallbackLine, setFallbackLine] = useState("");
+  const [liveQuote, setLiveQuote] = useState<number | null>(null);
   const [why, setWhy] = useState("");
   const [stage, setStage] = useState<{ stage: FinaliseStage; seconds?: number } | null>(null);
   const outilElapsed = useComfyElapsed(Boolean(stage));
@@ -422,6 +432,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   // A light pair (subject, then the picture whose light it takes) or a character and its place
   // (FastH3) also needs both, named.
   const pair = bridge || Boolean(outil.paire);
+  // Changer de voix: the recording to re-say, then the voice it takes on.
+  const revoice = outil.entrees.includes("audio2");
   const main = pair ? outil.entrees : outil.entrees.filter(item => item !== "image2");
   const refs = pair ? [] : outil.entrees.filter(item => item === "image2");
   const slotName = (entree: Entree) => bridge ? (entree === "image" ? "start" : entree === "image2" ? "end" : entree)
@@ -471,14 +483,16 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     })().catch(() => { if (!gone) setSource(null); });
     return () => { gone = true; };
   }, [video, outil.id]);
-  const quote = useMemo(() => outilQuote(outil, { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined }), [outil, seconds, fluide, mesh, resolution, doublage, source]);
+  const imageCount = (["image", "image2"] as const).filter(slot => inputs[slot]).length;
+  const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount };
+  const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount]);
   const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined));
   const sameLang = doubler && veedMemeLangue(doublage);
   const tooShort = genjutsu && seconds !== null && seconds < 4;
   const busy = stage !== null;
   const missingInput = main.find(item => !inputs[item]);
   const missingText = outil.texte === "requis" && !text.trim();
-  const needConsent = Boolean(outil.consentement && inputs.audio && !consent);
+  const needConsent = Boolean(outil.consentement && (inputs.audio || inputs.audio2) && !consent);
   const lowBalance = Boolean(quote && balance && balance.credits < quote.high);
   const action = genjutsu ? t("genjutsu.action") : doubler ? t("doublage.action") : outil.entrees.length === 0 || outil.famille === "3d" ? t(`outils.do.${outil.sortie}`) : titreCarte(t, outil.id);
   const lock = { disabled: busy, "aria-describedby": busy ? busyId : undefined };
@@ -513,6 +527,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     sending.current = true;
     setAsk(false);
     setOutcome(null);
+    setFallbackLine("");
+    setLiveQuote(null);
     setStage({ stage: "envoi" });
     const onStage = (next: FinaliseStage, at?: number) => setStage({ stage: next, seconds: at });
     try {
@@ -544,7 +560,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       let measured: number | null | undefined;
       setCostPending(true);
       const result = await runOutil({
-        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined, source: source ?? undefined, consent, from, onStage,
+        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), transparent: reglages.includes("fond") ? fond : undefined,
         onCost: cost => {
           measured = cost;
           setCostPending(false);
@@ -577,21 +593,24 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       <ToolSwitch current={outil.id} />
     </header>
     <p className="u-small">{ligneCarte(t, outil.id)}</p>
+    {REFUSAL_BILLED.has(outil.id) && <p className="u-small" data-refusal-billed="">{t("outils.refusalBilled")}</p>}
+    {outil.id === "vid-seedance" && <p className="u-small" data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
+    {outil.id === "vid-h3max" && <p className="u-small" data-h3-frame="">{t("outils.h3Frame")}</p>}
     {genjutsu && <p className="u-small" data-genjutsu-info="">{t("genjutsu.info")}</p>}
     {doubler && <p className="u-small" data-doublage-info="">{t("doublage.info")}</p>}
     <div className="u-tool-step u-model-card" data-tool-step="modele">
       <span className="u-label">{t("outils.model")}</span>
-      <strong data-model-current="">{nomModele(t, outil.id)}</strong>
+      <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
       {outil.attribution && <span className="u-small" data-model-attribution="">{t(`outils.attribution.${outil.id}`)}</span>}
-      <ModelMenu current={outil.id} onPick={pickModel} />
+      <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} />
     </div>
     {main.length > 0 && <fieldset className="u-tool-step" data-tool-step="entree">
       <legend className="u-label">{t("outils.input")}</legend>
-      {main.map(entree => <InputSlot key={entree} entree={entree} label={genjutsu ? t(`genjutsu.${entree}`) : pair ? t(`outils.slot.${slotName(entree)}`) : undefined} sample={genjutsu && entree === "image" ? { url: UTTU_PORTRAIT_HD, name: "uttu-personnage.webp" } : undefined} value={inputs[entree] ?? null} busy={busy} busyId={busyId} onChange={next => set(entree, next)} />)}
+      {main.map(entree => <InputSlot key={entree} entree={entree} label={genjutsu ? t(`genjutsu.${entree}`) : pair ? t(`outils.slot.${slotName(entree)}`) : revoice && (entree === "audio" || entree === "audio2") ? t(`outils.slot.${entree === "audio" ? "performance" : "voix"}`) : undefined} sample={genjutsu && entree === "image" ? { url: UTTU_PORTRAIT_HD, name: "uttu-personnage.webp" } : undefined} value={inputs[entree] ?? null} busy={busy} busyId={busyId} onChange={next => set(entree, next)} />)}
       {tooShort && <p className="u-why" role="alert" data-genjutsu-short="">{t("genjutsu.tooShort")}</p>}
       {genjutsu && seconds !== null && seconds > 30 && <p className="u-small" role="status" data-genjutsu-trim="">{t("genjutsu.trim")}</p>}
       {doubler && seconds !== null && seconds > VEED_MAX_SECONDS && <p className="u-small" role="status" data-doublage-trim="">{t("doublage.trim")}</p>}
-      {outil.consentement && inputs.audio && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={consent} data-tool-consent="" {...lock} onClick={() => { setConsent(value => !value); reset(); }}>
+      {outil.consentement && (inputs.audio || inputs.audio2) && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={consent} data-tool-consent="" {...lock} onClick={() => { setConsent(value => !value); reset(); }}>
         <span className="u-final-box" aria-hidden="true">{consent ? "✓" : ""}</span><span>{t("outils.consent")}</span>
       </button>}
     </fieldset>}
@@ -648,15 +667,20 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       {reglages.includes("mesh") && <div className="u-choice-row" role="group" aria-label={t("outils.settings")}>
         {MESH_CHOIX.map(id => <button key={id} type="button" className="u-chip" aria-pressed={mesh === id} data-tool-mesh={id} {...lock} onClick={() => { setMesh(id); reset(); }}>{t(`outils.mesh.${id}`)}</button>)}
       </div>}
+      {reglages.includes("fond") && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={fond} data-tool-fond="" {...lock} onClick={() => { setFond(value => !value); reset(); }}>
+        <span className="u-final-box" aria-hidden="true">{fond ? "✓" : ""}</span><span>{t("outils.fond")}</span>
+      </button>}
       {reglages.includes("fluide") && <button type="button" role="checkbox" className="u-final-confirm" aria-checked={fluide} data-tool-fluide="" {...lock} onClick={() => { setFluide(value => !value); reset(); }}>
         <span className="u-final-box" aria-hidden="true">{fluide ? "✓" : ""}</span><span>{t("suite.fluide")}</span>
       </button>}
     </Fold>}
-    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} onClick={press}>
+    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
-      {quote && <span className="u-tool-go-cost">{t("outils.cost", { credits: formatCredits(quote.credits) })}</span>}
+      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
+    {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { credits: formatEstimate(liveQuote) })}</p>}
+    {fallbackLine && <p className="u-small" role="status" data-quick-fallback-live="">{say(fallbackLine)}</p>}
     {why && !busy && <p className="u-why" id={whyId} data-tool-why="">{why}</p>}
     {stage && !onBusy && <div id={busyId} data-tool-progress-host=""><ComfyProgress label={t(`barre.fil.stage.${stage.stage}`)} elapsedSec={outilElapsed} typicalSec={typicalFor(typicalKey)} note={t("finaliser.keepOpen")} marker="outil" /></div>}{stage && onBusy && <span id={busyId} className="u-sr-only" role="status">{t(`barre.fil.stage.${stage.stage}`)}</span>}
     {outcome && !outcome.ok && <div className="u-why" role="alert" data-tool-fail="" data-fail-kind={outcome.kind ?? "other"}>
@@ -670,11 +694,14 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     {ask && quote && <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
-        <p>{t(genjutsu || doubler ? "outils.cost" : "outils.confirmBody", { credits: formatCredits(quote.credits) })}</p>
+        <p data-tool-quote="">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</p>
+        {REFUSAL_BILLED.has(outil.id) && <p data-refusal-billed="">{t("outils.refusalBilled")}</p>}
+        {outil.id === "vid-seedance" && <p data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
+        <p>{t("outils.confirmNote")}</p>
         {doubler && <p data-doublage-quote="">{t("doublage.quoteFor", { seconds: new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }).format(veedSeconds(seconds ?? undefined) ?? 0), tier: t(`doublage.tierName.${doublage.tier}`), from: t(`doublage.langues.${doublage.source}`), to: t(`doublage.langues.${doublage.cible}`) })}</p>}
         {genjutsu && <p>{t("genjutsu.quoteFor", { seconds: String(Math.round((genjutsuSeconds(seconds ?? undefined) ?? 0) * 100) / 100), resolution })}</p>}
         <div className="u-confirm-actions">
-          <button type="button" className="u-primary" data-tool-confirm="" onClick={() => void launch()}>{t("outils.confirmYes")}</button>
+          <button type="button" className="u-primary" data-tool-confirm="" {...warmIntent("outils")} onClick={() => void launch()}>{t("outils.confirmYes")}</button>
           <button type="button" className="u-link" data-tool-cancel="" onClick={() => setAsk(false)}>{t("outils.confirmNo")}</button>
         </div>
       </div>

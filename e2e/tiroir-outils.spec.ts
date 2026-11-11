@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 // The overflow menu (phone landscape, and anywhere the burger is shown): Studio, My studio,
-// Guide, search, language. Targets stay at 44 px and the page does not scroll sideways.
+// search, language. The guide is a workbench link, not a slot in that menu.
+// Targets stay at 44 px and the page does not scroll sideways.
 
 const SIZES = [[390, 844], [844, 390], [880, 1024]] as const;
 
@@ -19,7 +20,7 @@ for (const [width, height] of SIZES) {
       const drawer = page.locator("[data-drawer]");
       await expect(drawer.locator("[data-top-studio]")).toBeVisible();
       await expect(drawer.locator("[data-top-creations]")).toBeVisible();
-      await expect(drawer.locator("[data-top-guide]")).toBeVisible();
+      await expect(drawer.locator("[data-top-guide]")).toHaveCount(0);
       const targets = await drawer.evaluate(root => [...root.querySelectorAll("a, button, select")].map(item => item.getBoundingClientRect()).filter(r => r.width && r.height).every(r => r.height >= 44 && r.width >= 44));
       expect(targets).toBe(true);
     }

@@ -5,39 +5,16 @@
 import { seedOf } from "../seed.ts";
 import type { ApiGraph } from "../render/take-graph.ts";
 import { OUTIL_BASES } from "./base.ts";
+import { CAMERAS, PISTES, type OutilAspect, type OutilCamera, type OutilFiles, type OutilPiste } from "./choices.ts";
 import { genjutsuResolution, type GenjutsuResolution } from "./genjutsu.ts";
 import { fastH3Prompt } from "./fasth3-prompt.ts";
 import { pikaGraphProblem } from "./pika-h3-flex.ts";
 import { veedChoix, veedLangues, veedMemeLangue, type VeedChoix } from "./veed.ts";
 
+export type { OutilAspect, OutilCamera, OutilFiles, OutilPiste } from "./choices.ts";
+export { CAMERAS, OUTIL_CAMERAS, OUTIL_PISTES, PISTES } from "./choices.ts";
+
 type At = readonly [node: string, input: string];
-export type OutilAspect = "horizontal" | "vertical";
-
-export interface OutilFiles {
-  /** Uploaded input names. images[0] is required when the tool takes an image. */
-  images?: readonly string[];
-  video?: string;
-  audio?: string;
-}
-
-/** Novice camera choices for the one-angle tool (CameraAngle: h 0–360, v −30…60, zoom 0–10). */
-export const CAMERAS = {
-  "trois-quarts": { horizontal_angle: 45, vertical_angle: 0, zoom: 5 },
-  face: { horizontal_angle: 0, vertical_angle: 0, zoom: 5 },
-  profil: { horizontal_angle: 90, vertical_angle: 0, zoom: 5 },
-  dos: { horizontal_angle: 180, vertical_angle: 0, zoom: 5 },
-  plongee: { horizontal_angle: 0, vertical_angle: 45, zoom: 5 },
-  "contre-plongee": { horizontal_angle: 0, vertical_angle: -30, zoom: 5 },
-  "gros-plan": { horizontal_angle: 0, vertical_angle: 0, zoom: 8 },
-  large: { horizontal_angle: 0, vertical_angle: 0, zoom: 2 },
-} as const;
-export type OutilCamera = keyof typeof CAMERAS;
-export const OUTIL_CAMERAS = Object.keys(CAMERAS) as OutilCamera[];
-
-/** Which stem the separation keeps (MelBandRoFormerSampler outputs: 0 vocals, 1 instruments). */
-export const PISTES = { voix: 0, musique: 1 } as const;
-export type OutilPiste = keyof typeof PISTES;
-export const OUTIL_PISTES = Object.keys(PISTES) as OutilPiste[];
 
 export interface GeneriqueInput {
   template: string;
@@ -57,6 +34,7 @@ interface Spec {
   images?: readonly At[];
   video?: At;
   audio?: At;
+  audio2?: At;
   prompt?: readonly At[];
   seed?: readonly At[];
   save: At;
@@ -121,6 +99,7 @@ export const GENERIQUE: Readonly<Record<string, Spec>> = {
   api_hunyuan3d_image_to_model: { images: [["1", "image"]], seed: [["2", "seed"]], save: ["13", "filename_prefix"] },
   api_meshy7_1_image_to_model: { images: [["8", "image"]], seed: [["13", "seed"]], save: ["17", "filename_prefix"] },
   "audio-chatterbox_tts_multilingual": { audio: ["2", "audio"], prompt: [["1", "text"]], seed: [["1", "seed"]], save: ["3", "filename_prefix"], needsText: true },
+  "audio-chatterbox_vc": { audio: ["3", "audio"], audio2: ["2", "audio"], seed: [["1", "seed"]], save: ["4", "filename_prefix"] },
   api_elevenlabs_v4_text_to_dialogue: {
     seed: [["218", "seed"]], save: ["220", "filename_prefix"], needsText: true,
     patch(graph, prompt) {
@@ -284,6 +263,7 @@ export function generiqueGraph(input: GeneriqueInput): ApiGraph {
   });
   if (spec.video) put(graph, spec.video, safeName(input.files.video, "Vidéo"));
   if (spec.audio) put(graph, spec.audio, safeName(input.files.audio, "Audio"));
+  if (spec.audio2) put(graph, spec.audio2, safeName(input.files.audio2, "Voix"));
   for (const at of spec.prompt ?? []) put(graph, at, prompt);
   const seed = seedOf(input.seed);
   for (const at of spec.seed ?? []) put(graph, at, seed);

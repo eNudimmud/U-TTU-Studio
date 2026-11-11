@@ -7,7 +7,7 @@ import { buildPrompt } from "../prise/prompt.ts";
 import { decide, emptyPlan } from "../prise/decision.ts";
 import type { TakeSettings } from "../render/take-graph.ts";
 import { MAX_CAST, MAX_REFS_IMAGE, type BarreMode, type BarreSettings } from "./model.ts";
-import { bubbleTool, validBubbleSettings, type BubbleSettings } from '../creation/bubble.ts';
+import { bubbleTool, validBubbleSettings, type BubbleSettings } from '../creation/bubble-plan.ts';
 import { CREATION_REFERENCES_MAX } from '../creation/named-references.ts';
 
 export const FIL_KEY = "u-ttu-barre-fil";
@@ -62,6 +62,8 @@ export interface FilJob {
   project?: string;
   favorite?: boolean;
   kept?: boolean;
+  /** Set when the visitor continued on the credits model after a 402. */
+  model?: "standard";
 }
 
 export interface FilLink { label: string; href: string; quote?: string }

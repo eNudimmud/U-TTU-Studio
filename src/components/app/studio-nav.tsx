@@ -84,11 +84,18 @@ export function useTopHeight() {
     const bar = document.querySelector<HTMLElement>(".u-top");
     if (!bar) return;
     const root = document.documentElement;
-    const set = () => root.style.setProperty("--u-top-h", `${Math.round(bar.getBoundingClientRect().height)}px`);
+    // --u-top-reach: how far the header reaches in from the right edge. On a phone held sideways the
+    // header floats at the end of the steps row, and the row stops short of it.
+    const set = () => {
+      const box = bar.getBoundingClientRect();
+      root.style.setProperty("--u-top-h", `${Math.round(box.height)}px`);
+      root.style.setProperty("--u-top-reach", `${Math.max(0, Math.round(window.innerWidth - box.left))}px`);
+    };
     set();
     const watch = new ResizeObserver(set);
     watch.observe(bar);
-    return () => watch.disconnect();
+    window.addEventListener("resize", set);
+    return () => { watch.disconnect(); window.removeEventListener("resize", set); };
   }, []);
 }
 
@@ -97,7 +104,7 @@ function useCounts() {
   return useMemo(() => {
     const counts = Object.fromEntries(FAMILLES.map(fam => [fam, 0])) as Record<Famille, number>;
     for (const item of outilsPublics(outilsFiltre)) counts[familleVitrine(item)] += 1;
-    counts["3d"] += OUTILS_HORS_CATALOGUE; // « Maquette 3D et cadrage » and « Repérer un lieu » sit in the 3D row.
+    counts["3d"] += OUTILS_HORS_CATALOGUE; // « Repérer un lieu » sits in the 3D row, outside the catalogue.
     return counts;
   }, [outilsFiltre]);
 }
@@ -165,7 +172,6 @@ export function StudioTabs({ place }: { place: Place }) {
   const tabs: { id: string; href: string; label: string; full?: string; icon: Parameters<typeof FamilyIcon>[0]["fam"]; on: boolean }[] = [
     { id: "creer", href: home, label: t("chrome.studio"), icon: "home", on: place === "creer" },
     { id: "creations", href: "/mon-studio", label: t("chrome.mine"), full: t("chrome.mine"), icon: "creations", on: place === "creations" },
-    { id: "guide", href: "/guide", label: t("chrome.guide"), icon: "guide", on: false },
   ];
   return <nav className="u-tabs" aria-label={t("top.nav")} data-tabs="">
     {tabs.map(tab => <a key={tab.id} href={assetPath(tab.href)} data-tab={tab.id} aria-label={tab.full} aria-current={tab.on ? "page" : undefined}>

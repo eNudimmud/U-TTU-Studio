@@ -23,12 +23,9 @@ test("Agrandir une vidéo: longer clips and higher frame rates cost more", () =>
   assert.ok(finaliserVideoCredits(5, { width: 1280, height: 720, fps: 30 }).credits > base);
 });
 
-test("Agrandir une vidéo: the tool quote uses the clip's size and fps", () => {
-  const measured = outilQuote(finaliser, { seconds: 5.17, source: { width: 1280, height: 736, fps: 24 } })!;
-  assert.ok(measured.credits >= 41 && measured.credits <= 43, `outil ${measured.credits}`);
-  const small = outilQuote(finaliser, { seconds: 5, source: { width: 832, height: 480, fps: 16 } })!;
-  assert.ok(small.credits < measured.credits);
-  // Without facts the default (24 fps, 1080p out) never under-quotes the measured case.
-  assert.ok(outilQuote(finaliser, { seconds: 5.17 })!.credits >= 41);
-  assert.ok(suiteQuote("suite-finaliser-video", { seconds: 5.17, source: { width: 1280, height: 736, fps: 24 } })!.credits >= 41);
+test("Agrandir une vidéo: the credits path prices FlashVSR per second", () => {
+  assert.equal(outilQuote(finaliser, { seconds: 5 })!.credits, 25.32);
+  assert.equal(outilQuote(finaliser, { seconds: 5, source: { width: 832, height: 480, fps: 16 } })!.credits, 25.32);
+  assert.equal(outilQuote(finaliser, { seconds: 10 })!.credits, 50.64);
+  assert.equal(suiteQuote("suite-finaliser-video", { seconds: 5 })!.credits, 25.3);
 });

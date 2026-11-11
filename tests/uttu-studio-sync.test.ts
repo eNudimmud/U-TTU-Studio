@@ -35,8 +35,9 @@ test("sync: no closed or hidden tool is named to the model or accepted as an act
   for (const locale of UTTU_LOCALES) {
     const pack = buildPack(k, locale, "Quel outil pour une vidéo ?");
     for (const id of closed) assert.doesNotMatch(pack, word(id), `${locale} ${id}`);
-    // Engines that only closed tools use are not named either. The bubble guide names MiniMax H3 and LTX.
-    assert.doesNotMatch(pack, /\b(Kling|Seedance|Tripo|Meshy|Hunyuan)\b/i, locale);
+    // Engines that only closed tools use are not named. Kling lip sync is an open card, so that name travels.
+    // The bubble guide names MiniMax H3 and LTX.
+    assert.doesNotMatch(pack, /\b(Seedance|Tripo|Meshy|Hunyuan)\b/i, locale);
     const body = routerBody(k, locale, "Quel outil ?", []);
     for (const id of closed) assert.ok(!body.text.format.schema.properties.tool.enum.includes(id), id);
   }
@@ -95,8 +96,9 @@ test("sync: top 10 paths are guided, unintegrated workflows are never proposed",
       assert.ok(pack.includes(k.locales[locale].tools[id].title), `${locale} ${id}`);
     }
     const which = k.locales[locale].faq.find(f => f.id === "which")!.a;
-    assert.match(which, /≈ 14 /, `${locale} multi-camera recipe`);
-    assert.ok(which.includes(k.locales[locale].tools["ret-angles-perso"].title), locale);
+    assert.match(which, /GPT Image 2/, `${locale} quick image`);
+    assert.match(which, /Seedream 5\.5/, `${locale} photo image`);
+    assert.match(which, /subscription|abonnement|Abo|suscripci[oó]n/i, `${locale} universe exception`);
     // Not integrated (docs/mesures/workflows-top10-2026-10-29.md, LTX reference sheet) and the merged card is gone.
     assert.doesNotMatch(pack, /planche LTX|LTX reference sheet|ic_lora_ingredients|Vidéo à références multiples|vid-vidu/i, locale);
   }

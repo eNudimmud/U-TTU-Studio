@@ -24,16 +24,16 @@ function links(graph: Record<string, { inputs: Record<string, unknown> }>): stri
 
 describe("hub Outils", () => {
   it("lists 69 template cards, every one in a family", () => {
-    assert.equal(OUTILS.length, 69);
-    assert.equal(new Set(OUTILS.map(item => item.id)).size, 69);
-    assert.equal(new Set(OUTILS.map(item => item.num)).size, 62);
+    assert.equal(OUTILS.length, 74);
+    assert.equal(new Set(OUTILS.map(item => item.id)).size, 74);
+    assert.equal(new Set(OUTILS.map(item => item.num)).size, 66);
     for (const item of OUTILS) assert.ok(FAMILLES.includes(item.famille), item.id);
     for (const famille of FAMILLES) assert.ok(OUTILS.some(item => dansFamille(item, famille)), famille);
   });
 
-  it("wires 60 cards and says « bientôt » with a reason for the other 9", () => {
-    assert.equal(wired.length, 60);
-    assert.equal(soon.length, 9);
+  it("wires 62 cards and says « bientôt » with a reason for the other 7", () => {
+    assert.equal(wired.length, 65);
+    assert.equal(soon.length, 7);
     for (const item of soon) assert.ok(item.bientot, item.id);
     for (const item of wired) {
       const row = outilRow(item)!;
@@ -71,8 +71,12 @@ describe("hub Outils", () => {
       assert.equal(quote.kind, "estime");
     }
     const lips = OUTILS.find(item => item.id === "vid-levres")!;
-    assert.equal(outilQuote(lips, { seconds: 5 })!.credits * 2, outilQuote(lips, { seconds: 7 })!.credits);
-    assert.equal(outilQuote(lips, { seconds: 5.04 })!.credits, outilQuote(lips, { seconds: 5 })!.credits);
+    assert.equal(outilQuote(lips)!.credits, 14.77);
+    const quality = OUTILS.find(item => item.id === "vid-levres-sync")!;
+    // Sync 3 is billed per output second (40.1301). 5 s is 200.65; 7 s is 280.91.
+    assert.equal(outilQuote(quality, { seconds: 5 })!.credits, 200.65);
+    assert.equal(outilQuote(quality, { seconds: 7 })!.credits, 280.91);
+    assert.ok(outilQuote(quality, { seconds: 5.04 })!.credits > outilQuote(quality, { seconds: 5 })!.credits);
     const musique = OUTILS.find(item => item.id === "son-musique-video")!;
     assert.equal(outilQuote(musique), null);
     assert.equal(outilQuote(musique, { seconds: 5 })!.credits, 10);
@@ -104,9 +108,9 @@ describe("hub Outils", () => {
     }
   });
 
-  it("publishes one card per intent and hides the nine unwired tools", () => {
+  it("publishes one card per intent and hides the seven unwired tools", () => {
     const cards = outilsPublics();
-    assert.equal(cards.length, 42);
+    assert.equal(cards.length, 45);
     const ids = cards.map(item => item.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(cards.length < OUTILS.length);
@@ -121,7 +125,7 @@ describe("hub Outils", () => {
     assert.equal(intentDe("vid-prolonger-grok"), "vid-prolonger");
     assert.equal(cards.filter(item => item.id === "vid-wan").length, 1);
     assert.equal(cards.some(item => item.id === "vid-kling"), false);
-    assert.equal(Object.values(INTENT_MODELES).flat().length, 6 + 2 + 4 + 2 + 2 + 2 + 3 + 4);
+    assert.equal(Object.values(INTENT_MODELES).flat().length, 6 + 2 + 4 + 2 + 2 + 2 + 3 + 4 + 2 + 2);
     // Doublon retiré de la grille : Vidu (100 crédits) est un modèle de « Vidéo fidèle aux références », après FastH3 (audit n° 8) et Pika H3 Flex (30.10.2026).
     assert.equal(intentDe("vid-vidu"), "vid-h3-refs");
     assert.deepEqual(modelesIntent("vid-h3-refs").map(item => item.id), ["vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu"]);
@@ -147,5 +151,29 @@ describe("hub Outils", () => {
         assert.doesNotMatch(reason, /flux|qwen|kling|seedance|hunyuan|tripo|meshy|chatterbox|eleven|grok|wan|ltx|minimax|vidu|bria|sync/i, reason);
       }
     }
+  });
+});
+
+describe("Changer de voix and Vidéo sur un son are wired from their official templates", () => {
+  it("son-clone sends the recording to node 3 and the voice to node 2, one save node", async () => {
+    const { outilGraph } = await import("../src/lib/outils/graphs.ts");
+    const outil = OUTILS.find(item => item.id === "son-clone")!;
+    const graph = outilGraph(outil, { files: { audio: "rec.wav", audio2: "voice.wav" }, prompt: "", seed: 7 });
+    assert.equal(graph["3"].inputs.audio, "rec.wav");
+    assert.equal(graph["2"].inputs.audio, "voice.wav");
+    assert.deepEqual(graph["1"].inputs.input_audio, ["5", 0]);
+    assert.deepEqual(graph["1"].inputs.target_voice, ["2", 0]);
+    assert.equal(graph["4"].inputs.filename_prefix, "audio/uttu-son-clone");
+    assert.throws(() => outilGraph(outil, { files: { audio: "rec.wav" }, prompt: "", seed: 7 }));
+  });
+  it("vid-h3-audio is the H3 take with the sound as reference audio", async () => {
+    const { outilGraph } = await import("../src/lib/outils/graphs.ts");
+    const outil = OUTILS.find(item => item.id === "vid-h3-audio")!;
+    const graph = outilGraph(outil, { files: { images: ["a.png"], audio: "line.wav" }, prompt: "She answers.", seed: 7 });
+    const h3 = Object.values(graph).find(node => node.class_type === "MiniMaxH3ReferenceToVideo")!;
+    assert.deepEqual(h3.inputs["ref_audios.ref_audio_0"], ["reference_audio", 0]);
+    assert.equal(graph.reference_audio.inputs.audio, "line.wav");
+    assert.match(JSON.stringify(graph), /Use <Audio 1> exactly as it is/);
+    assert.throws(() => outilGraph(outil, { files: { images: ["a.png"] }, prompt: "x", seed: 7 }));
   });
 });

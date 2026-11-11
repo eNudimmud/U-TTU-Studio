@@ -25,6 +25,11 @@
 .ln-go { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
 .ln-ph { padding: 16px; color: var(--fg-3); font: 12px var(--font-mono); text-align: center; }
 .ln-split, .ln-duo, .ln-models { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.ln-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px; }
+.ln-pair article { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.ln-pair img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
+.ln-pair h3 { margin: 4px 0 0; }
+.ln-pair p { margin: 0; color: var(--fg-2); font-size: 15px; }
 .ln-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .ln-strip img, .ln-strip .ln-ph { aspect-ratio: 16/9; border-radius: 10px; }
 .ln-feat { list-style: none; padding: 0; margin: 18px 0 0; }
@@ -32,6 +37,7 @@
 .ln-feat span { grid-column: 1; color: var(--fg-2); font-size: 13px; }
 .ln-feat small { font: 12px var(--font-mono); color: var(--fg-3); }
 .ln-soon { font: 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 999px; padding: 2px 6px; }
+.ln h3 .ln-soon { vertical-align: 0.4em; margin-inline-start: 8px; }
 .ln-band { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0 !important; }
 .ln-band p { flex: 1; min-width: 220px; color: var(--fg-2); margin: 0; }
 .ln-models { align-items: start; }
@@ -52,7 +58,7 @@
 .ln-licence { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fg-2); font-size: 14px; max-width: 80ch; }
 @media (max-width: 900px) {
   .ln-hide { display: none; }
-  .ln-steps, .ln-split, .ln-duo, .ln-models { grid-template-columns: 1fr; }
+  .ln-steps, .ln-split, .ln-duo, .ln-models, .ln-pair { grid-template-columns: 1fr; }
   .ln-hero { min-height: 100svh; }
 }
 /* Phone portrait: Uttu sits in a sharp 4:5 band above the title instead of a blown-up landscape cover. */
@@ -68,13 +74,17 @@
 @media (max-width: 480px) {
   .ln-top .hv-gold { display: none; }
 }
-/* A short landscape screen (844×390): the title and both doors stay on the first screen. */
+/* A short landscape screen (844×390): title, five-step lead and both doors stay on the first screen. */
 @media (max-height: 520px) {
   .ln-hero { min-height: 100svh; align-items: center; }
-  .ln-hero-in { padding: 56px max(16px, 4vw) 12px; }
-  .ln h1 { font-size: clamp(28px, 5vw, 40px); margin: 4px 0; }
-  .ln-lead, .ln-fine { display: none; }
+  .ln-hero-in { padding: 52px max(16px, 4vw) 10px; }
+  .ln-hero-in .hv-lockup { height: 40px; margin: 0 0 4px -3px; }
+  .ln-hero-in .eyebrow { margin: 0 0 4px; }
+  .ln h1 { font-size: clamp(26px, 4.8vw, 36px); margin: 2px 0 6px; }
+  .ln-lead { display: block; font-size: 13px; line-height: 1.35; max-width: 54ch; margin: 0; }
+  .ln-fine { display: none; }
   .ln-ctas { margin-top: 8px; }
+  .ln-hero-in .hv-badge { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ln img { scroll-behavior: auto; }

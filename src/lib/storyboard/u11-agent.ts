@@ -111,6 +111,19 @@ export function boardFromProposal(current: Storyboard, envelope: IntentEnvelope,
   return title ? { ...applied.state.storyboard, titre: title } : applied.state.storyboard;
 }
 
+/** Lengths that changed because the take cannot store them. Compared by shot order. */
+export function durationHolds(before: Storyboard, after: Storyboard): { shot: string; from: number; to: number }[] {
+  const left = tousLesPlans(before);
+  const right = tousLesPlans(after);
+  const holds: { shot: string; from: number; to: number }[] = [];
+  for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
+    const from = left[index]!;
+    const to = right[index]!;
+    if (from.duree !== to.duree) holds.push({ shot: to.titre.trim() || String(index + 1), from: from.duree, to: to.duree });
+  }
+  return holds;
+}
+
 /** Keeps only durations the studio can quote. Anything else becomes 5 s, which always has a price path. */
 export function withQuotableDurations(sb: Storyboard, priced: (duree: DureePlan) => boolean): Storyboard {
   return {

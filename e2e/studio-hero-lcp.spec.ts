@@ -13,6 +13,7 @@ test('/studio/legacy does not preload a stock wallpaper, and tool thumbs stay si
   await expect(page.locator('[data-home-canvas="empty"]')).toBeVisible();
   await expect(page.locator('[data-home-canvas] img')).toHaveCount(0);
 
+  await page.locator("[data-home-tools]").click();
   const thumbs = page.locator('.u-outil-thumb img');
   await expect(thumbs.first()).toBeVisible();
   await thumbs.first().scrollIntoViewIfNeeded();
@@ -40,12 +41,16 @@ test("perf/lcp: the storyboard paints from the server HTML, and the studio's car
     expect(board).toMatch(/uttu-portrait\.webp/);
     expect(board).not.toMatch(/data-u11/);
   } else {
-    expect(board).toMatch(/data-u11/);
-    expect(board).toMatch(/class="u11-lede"/);
+    expect(board).toMatch(/data-storyweave/);
+    expect(board).toMatch(/data-storyboard-gate="open"/);
+    expect(board).not.toMatch(/data-storyboard-holding/);
+    expect(board).not.toMatch(/data-u11/);
+    expect(board).not.toMatch(/is coming/);
   }
   expect(board).toMatch(/name="theme-color" content="#0f0f11"/);
   const studio = await (await request.get("/studio/legacy")).text();
   expect(studio).not.toMatch(/<img[^>]*src="[^"]*\/exemples\/vignettes\//);
   await page.goto("/studio/legacy");
+  await page.locator("[data-home-tools]").click();
   await expect(page.locator(".u-outil-thumb img").first()).toHaveAttribute("src", /\/exemples\/vignettes\/[a-z0-9-]+\.webp$/, { timeout: 20_000 });
 });

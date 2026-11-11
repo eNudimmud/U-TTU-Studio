@@ -8,7 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FAMILLES, OUTILS, modelesIntent, outilEtat, outilRow, outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { REGISTRE, gesteOuvert, gesteVisible } from "../src/lib/workflows/registre.ts";
+import { gpuQueueEnabled } from "../src/lib/gpu-queue.ts";
 import { OPEN_WEIGHTS_MODE } from "../src/lib/open-weights.ts";
+import { creditQuote, creditRoute } from "../src/lib/router/catalog.ts";
 import { UTTU_LOCALES, buildKnowledge } from "../src/lib/agent/uttu.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,17 +24,27 @@ function commitSha() {
 
 export function knowledge(sha = commitSha(), openWeightsMode = OPEN_WEIGHTS_MODE) {
   // Open-weights mode (contest build): Uttu neither names, links nor prices a partner-node tool.
-  const filtre = openWeightsMode ? { openWeightsOnly: true } : {};
+  const filtre = openWeightsMode
+    ? (gpuQueueEnabled() ? { openWeightsOnly: true } : { creditsOnly: true })
+    : {};
   const byId = new Map(OUTILS.map(tool => [tool.id, tool]));
   const gestures = new Map(REGISTRE.map(row => [row.id, row]));
+  // The button shows the Router quote. Uttu quotes the same figure, as an estimate.
+  const priced = (row) => {
+    if (!row) return row;
+    const routed = creditQuote(row.id);
+    if (!routed) return row;
+    return { ...row, credits: routed.credits, high: routed.high, nature: "hypothese" };
+  };
   return buildKnowledge({
     sha,
     tools: OUTILS,
     toolState: id => outilEtat(byId.get(id), filtre).kind,
     publicTools: outilsPublics(filtre).map(tool => tool.id),
     variants: id => modelesIntent(id, filtre).map(tool => tool.id),
-    toolRow: id => outilRow(byId.get(id)),
-    gestures: REGISTRE.filter(row => gesteVisible(row, filtre)),
+    creditVariants: filtre.creditsOnly ? new Set(OUTILS.filter(tool => creditRoute(tool.id)).map(tool => tool.id)) : undefined,
+    toolRow: id => priced(outilRow(byId.get(id))),
+    gestures: REGISTRE.filter(row => gesteVisible(row, filtre)).map(priced),
     gestureOpen: id => gesteOuvert(gestures.get(id)),
     families: FAMILLES,
     messages: Object.fromEntries(UTTU_LOCALES.map(locale => [locale, JSON.parse(readFileSync(join(root, `messages/${locale}.json`), "utf8"))])),

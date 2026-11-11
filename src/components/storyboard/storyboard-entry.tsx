@@ -15,21 +15,22 @@ import { assetPath } from "@/lib/site";
 function Door() {
   const { t } = useI18n();
   return <p className="u-entry-link" data-storyboard-entry="" data-storyboard-soon={STORYBOARD_CLOSED ? "" : undefined}>
-    <span><strong>{t("storyboard.entry.title")}{STORYBOARD_CLOSED && <em data-storyboard-soon="">{t("storyboard.entry.soon")}</em>}</strong> · {t(STORYBOARD_CLOSED ? "storyboard.entry.soonLead" : "storyboard.entry.lead")}</span>
+    <span><strong>{t("storyboard.entry.title")}{STORYBOARD_CLOSED ? <em data-storyboard-soon="">{t("storyboard.entry.soon")}</em> : <em data-sw-alpha="">{t("storyweave.alpha")}</em>}</strong> · {t(STORYBOARD_CLOSED ? "storyboard.entry.soonLead" : "storyboard.entry.lead")}</span>
     <a className="u-secondary" href={assetPath("/storyboard")} style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>{t(STORYBOARD_CLOSED ? "storyboard.entry.soonOpen" : "storyboard.entry.open")}</a>
   </p>;
 }
 
-export function StoryboardEntry() {
+/** `messages` is the storyboard catalog from the server, so the door is in the first HTML. */
+export function StoryboardEntry({ messages = null }: { messages?: AbstractIntlMessages | null }) {
   const { locale } = useLocaleSwitch();
   const base = useMessages();
-  const [extra, setExtra] = useState<AbstractIntlMessages | null>(null);
+  const [extra, setExtra] = useState<AbstractIntlMessages | null>(messages);
   useEffect(() => {
-    if (!storyboardDansCePoste()) return;
+    if (extra || !storyboardDansCePoste()) return;
     let gone = false;
-    void loadStoryboardCatalog(locale).then(messages => { if (!gone) setExtra(messages); });
+    void loadStoryboardCatalog(locale).then(next => { if (!gone) setExtra(next); });
     return () => { gone = true; };
-  }, [locale]);
+  }, [locale, extra]);
   if (!extra) return null;
   return <NextIntlClientProvider locale={htmlLang(locale)} messages={{ ...base, ...extra }} timeZone="Europe/Zurich"><Door /></NextIntlClientProvider>;
 }

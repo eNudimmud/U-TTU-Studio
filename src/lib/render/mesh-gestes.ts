@@ -8,8 +8,9 @@ import { measuredCost } from "../credits.ts";
 import type { ApiGraph } from "./take-graph.ts";
 import { MESH_HUNYUAN_BASE, MESH_TRELLIS_BASE } from "./mesh-base.ts";
 
-export const MESH_GESTES = ["prise-volume-perso", "prise-volume-objet"] as const;
-export type MeshGesteId = (typeof MESH_GESTES)[number];
+export type { MeshGesteId } from "./mesh-meta.ts";
+export { MESH_GESTES, isMeshGeste } from "./mesh-meta.ts";
+import { type MeshGesteId } from "./mesh-meta.ts";
 
 export const MESH_PREFIX: Record<MeshGesteId, string> = {
   "prise-volume-perso": "uttu/maquette-perso",
@@ -18,10 +19,6 @@ export const MESH_PREFIX: Record<MeshGesteId, string> = {
 
 /** Faces TRELLIS.2 keeps before it saves. The template keeps 700 000; a phone draws this. */
 export const MOBILE_FACES = 40_000;
-
-export function isMeshGeste(id: string): id is MeshGesteId {
-  return (MESH_GESTES as readonly string[]).includes(id);
-}
 
 export interface MeshGesteInput {
   geste: MeshGesteId;

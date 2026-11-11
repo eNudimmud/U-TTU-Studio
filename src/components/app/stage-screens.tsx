@@ -21,6 +21,7 @@ import { ReperageEntry } from "./reperage/reperage-entry";
 import { lieuNote } from "@/lib/repere/lieu";
 import { SlotBoard, type LocalRef } from "./references";
 import { useStudio } from "./studio-session";
+import { warmIntent } from "@/lib/render/template-warm";
 import { EXEMPLE_KEY, lireExempleEnAttente } from "@/lib/film/exemples";
 
 /** PR 4: an example picked on the plan card fills this form once, lit, then its confirmation opens. */
@@ -138,7 +139,7 @@ function CreateConfirm({ title, amount, high, row, name, prompt, refs, onCancel,
       where={t("p0.fiab.whereAsset")}
     />
     <div className="u-sheet-actions">
-      <button type="button" className="u-primary" disabled={!open} aria-describedby="u-create-cost" data-create-confirm="" onClick={onYes}>{t("verb.lancer")}</button>
+      <button type="button" className="u-primary" disabled={!open} aria-describedby="u-create-cost" data-create-confirm="" {...warmIntent(row.onglet === "cast" ? "lora" : "scene")} onClick={onYes}>{t("verb.lancer")}</button>
       <button type="button" className="u-link" onClick={onCancel}>{t("verb.cancel")}</button>
     </div>
   </div>;

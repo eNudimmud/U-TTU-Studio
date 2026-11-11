@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BALANCE_URL, RenderError, chargeFromEvents, createRenderClient, executionSeconds, jobStage, videoOutput } from "../src/lib/render/client.ts";
+import { RenderError, chargeFromEvents, createRenderClient, executionSeconds, jobStage, videoOutput } from "../src/lib/render/client.ts";
 import { SUBSCRIPTION_REQUIRED_MESSAGE } from "../src/lib/render/subscription-required.ts";
 import { followTake, runTake, type TakeRunEvent } from "../src/lib/render/run.ts";
 
@@ -74,13 +74,21 @@ describe("client du compte de rendu", () => {
     assert.equal(calls[0].headers.get("x-api-key"), "comfyui-0123456789abcdef");
   });
 
-  it("uses the session token, and reads the balance where Comfy's own app reads it", async () => {
-    const { calls, fetchImpl } = fakeCloud(call => (call.url === BALANCE_URL ? json({ amount_micros: 1000, currency: "usd" }) : undefined));
+  it("uses the session token, and reads the prepaid balance through this host", async () => {
+    const { calls, fetchImpl } = fakeCloud(call => (call.url === "/api/router/customers/balance" ? json({ amount_micros: 1000, currency: "usd" }) : undefined));
     const client = createRenderClient({ auth: { kind: "session", token: async () => "firebase-id-token" }, fetch: fetchImpl });
     assert.equal(await client.balance(), 2110);
+    assert.equal(calls[0].url, "/api/router/customers/balance");
     assert.equal(calls[0].headers.get("authorization"), "Bearer firebase-id-token");
+    assert.equal(calls[0].headers.get("x-api-key"), null);
+    assert.ok(calls.every(call => !String(call.url).startsWith("https://")), "the page never calls api.comfy.org itself");
     const signedOut = createRenderClient({ auth: { kind: "session", token: async () => null }, fetch: fetchImpl });
     await assert.rejects(() => signedOut.user(), (error: unknown) => error instanceof RenderError && error.code === "auth");
+    const routed = createRenderClient({ auth: { kind: "session", token: async () => "firebase-id-token" }, fetch: fetchImpl });
+    await routed.router("/v2/models/luma/photon-flash-1/requests", { method: "POST", body: "{}" });
+    const routerCall = calls.find(call => call.url.includes("/api/router/v2/models/luma/"));
+    assert.equal(routerCall?.headers.get("authorization"), "Bearer firebase-id-token");
+    assert.equal(routerCall?.headers.get("x-api-key"), null);
   });
 
   it("puts the session token in extra_data for partner API nodes, never in logs", async () => {
@@ -125,10 +133,10 @@ describe("client du compte de rendu", () => {
       error instanceof RenderError && error.code === "failed" && error.message.includes("billing_account_mismatch") && !error.message.includes("Crédits insuffisants"));
     statuses["/api/prompt"] = json({ error_type: "insufficient_credits" }, 402);
     await assert.rejects(() => client.submit({}, "c"), (error: unknown) =>
-      error instanceof RenderError && error.code === "credits" && error.message.includes("Comfy signale"));
+      error instanceof RenderError && error.code === "credits" && error.message.includes("Ce n'est pas un abonnement"));
     statuses["/api/prompt"] = new Response("{}", { status: 402, headers: { "x-comfy-error-type": "payment_required" } });
     await assert.rejects(() => client.submit({}, "c"), (error: unknown) =>
-      error instanceof RenderError && error.code === "failed" && error.message.includes("payment_required"));
+      error instanceof RenderError && error.code === "subscription" && error.message === SUBSCRIPTION_REQUIRED_MESSAGE);
     statuses["/api/prompt"] = json({ error_type: "secret=token-sensitive" }, 402);
     await assert.rejects(() => client.submit({}, "c"), (error: unknown) =>
       error instanceof RenderError && !error.message.includes("token-sensitive"));

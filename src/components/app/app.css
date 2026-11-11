@@ -110,7 +110,7 @@
 .u-marks li[data-held="true"] { color: var(--u-gold-soft); }
 .u-marks li[data-held="true"]::before { background: var(--u-gold); border-color: var(--u-gold); }
 
-.u-primary, .u-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 18px; border-radius: var(--radius-control); font: 600 15px/1.2 var(--font-body); text-decoration: none; transition: background .15s var(--ease), border-color .15s var(--ease), opacity .15s var(--ease); }
+.u-primary, .u-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 18px; border-radius: var(--radius-control); font: 600 15px/1.2 var(--font-body); text-decoration: none; text-wrap: balance; transition: background .15s var(--ease), border-color .15s var(--ease), opacity .15s var(--ease); }
 .u-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .u-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 .u-primary:disabled { opacity: .4; }
@@ -118,6 +118,7 @@
 .u-secondary:hover:not(:disabled) { background: var(--hover); }
 .u-secondary:disabled { opacity: .45; }
 .u-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--link); font-size: 14px; text-decoration: none; }
+.u-finish-edit { min-width: 44px; padding: 8px 12px; justify-content: center; }
 .u-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .u-muted { color: var(--u-muted); }
 .u-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
@@ -424,6 +425,7 @@
 
 .u-modes, .u-suggest, .u-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .u-modes button, .u-suggest button, .u-card-actions button, .u-gallery button, .u-filter button { min-height: 44px; }
+.u-card-actions a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .u-modes button, .u-suggest button, .u-filter button {
   min-height: 44px; padding: 8px 14px; border: 1px solid var(--u-line); border-radius: 999px;
   background: transparent; color: var(--fg); font: 500 14px/1.2 var(--font-body);
@@ -891,6 +893,13 @@
 .u-rv-presets svg { width: 34px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--fg-2); }
 .u-rv-presets button[aria-pressed="true"] { border-color: var(--fg); background: var(--surface-2); }
 .u-rv-presets button[aria-pressed="true"] svg { color: var(--fg); }
+.u-rv-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 640px); justify-self: center; }
+.u-rv-numbers label { display: grid; gap: 2px; min-width: 0; font-size: 12px; color: var(--fg-2); }
+.u-rv-numbers input { box-sizing: border-box; min-height: 44px; width: 100%; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--fg); font: inherit; font-size: 16px; }
+.u-rv-path, .u-rv-exports { display: flex; flex-wrap: wrap; gap: 8px; width: min(100%, 640px); justify-self: center; }
+.u-rv-exports button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); cursor: pointer; }
+.u-rv-guide { width: min(100%, 640px); justify-self: center; }
+.u-rv-guide video { width: 100%; border-radius: 12px; background: #111; }
 
 /* 3 · Crée ton décor */
 .u-rv-mix { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; align-items: start; }
@@ -1078,8 +1087,8 @@
 @media (min-width: 1024px) { .u-app[data-studio="outils"] .u-main { overflow: auto; padding: 16px 24px 32px; } }
 .u-entry { display: grid; gap: 22px; width: min(1080px, 100%); margin: 0 auto; }
 .u-entry-link { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid var(--u-line); border-radius: 14px; }
-em[data-storyboard-soon] { display: inline-flex; align-items: center; margin-inline-start: 8px; color: var(--accent); font: 600 11px/1 var(--font-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
-.u-entry-link .u-secondary { min-height: 44px; width: auto; }
+em[data-storyboard-soon], em[data-sw-alpha] { display: inline-flex; align-items: center; margin-inline-start: 8px; color: var(--accent); font: 600 11px/1 var(--font-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+.u-entry-link .u-secondary { min-height: 44px; width: auto; scroll-margin-bottom: calc(var(--u-tabs-h, 0px) + 12px); }
 .u-entry-ask { display: grid; gap: 12px; justify-items: center; }
 .u-entry-ask h1 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 42px); text-align: center; }
 .u-entry-form { display: grid; gap: 8px; width: min(720px, 100%); }
@@ -1126,6 +1135,10 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-outils-split { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 960px) { .u-outils-split { grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); } .u-outils-split:not([data-has-result]) { grid-template-columns: minmax(340px, 560px); } }
 .u-tool-panel { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--u-line-strong); border-radius: var(--radius-card); background: var(--surface); }
+@media (max-width: 767px) and (orientation: portrait) {
+  .u-outils-work { padding-bottom: calc(var(--u-tabs-h, 64px) + 24px); }
+  .u-tool-panel [data-tool-cadre], .u-tool-panel .u-tool-go { scroll-margin-bottom: calc(var(--u-tabs-h, 64px) + 16px); }
+}
 .u-tool-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .u-tool-head h1 { margin: 0; font-size: 20px; }
 .u-tool-step { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -1145,10 +1158,13 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-step-tools button.u-outil-card { min-width: 44px; min-height: 44px; }
 .u-tool-fold > div { display: grid; gap: 10px; padding-bottom: 12px; }
 .u-tool-fold > div[hidden] { display: none; }
-.u-model-card { padding: 10px 12px; border: 1px solid var(--u-line); border-radius: 12px; }
-.u-model-menu { position: relative; }
-.u-model-panel { position: absolute; z-index: 24; left: 0; right: 0; top: calc(100% + 4px); display: grid; gap: 4px; padding: 8px; border: 1px solid var(--u-line); border-radius: 12px; background: var(--surface); box-shadow: none; max-height: 280px; overflow: auto; }
+.u-model-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--u-line); border-radius: 12px; }
+.u-model-card [data-model-current] { display: block; max-width: 100%; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+.u-model-menu { position: relative; align-self: stretch; width: 100%; max-width: 100%; min-width: 0; }
+.u-model-menu > .u-chip { width: auto; max-width: 100%; height: auto; min-height: 44px; white-space: normal; }
+.u-model-panel { position: absolute; z-index: 24; left: 0; right: 0; top: calc(100% + 4px); display: grid; gap: 4px; padding: 8px; border: 1px solid var(--u-line); border-radius: 12px; background: var(--surface); box-shadow: none; max-height: 280px; max-width: 100%; overflow-x: hidden; overflow-y: auto; }
 .u-model-panel[hidden] { display: none; }
+.u-model-panel .u-dd-list button { min-height: 44px; height: auto; align-items: center; padding: 8px 12px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
 .u-confirm-layer { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(15, 15, 17, .55); }
 .u-confirm { width: min(420px, 100%); display: grid; gap: 12px; padding: 20px; border: 1px solid var(--u-line); border-radius: 16px; background: var(--surface); }
 .u-confirm h2 { margin: 0; font-size: 18px; }
@@ -1387,11 +1403,13 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 
 /* Phones: bottom bar Studio · Mes créations · Guide, above the home indicator. */
 @media (max-width: 767px) {
+  .u-top-nav { display: none; }
+  .u-tile-scroll > .u-tile { flex-basis: calc(100% - 16px); }
   .u-barre-settings-wrap { max-width: 48px; }
   .u-barre-settings-pill { max-width: 48px; padding: 0; justify-content: center; gap: 0; }
   .u-barre-settings-pill span { display: none; }
   :root { --u-tabs-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
+  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
   .u-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 4px 2px; border-radius: 10px; color: var(--fg-2); font: 500 12px/1.15 var(--font-body); text-align: center; overflow-wrap: anywhere; }
   .u-tabs a span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .u-tabs a[aria-current="page"] { color: var(--fg); background: var(--surface); }
@@ -1502,6 +1520,9 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-entry-film-go { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--control); border-radius: 999px; background: rgba(15, 15, 17, .6); }
 .u-app .u-entry-film:hover { background: var(--surface); border-color: var(--control); }
 
+.u-home-tools-open { width: auto; min-width: 44px; margin: 8px 16px 0; }
+.u-barre-style { display: grid; gap: 8px; }
+.u-barre-style .u-secondary { justify-self: start; width: auto; min-width: 44px; }
 .u-entry .u-outils-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px; }
 .u-entry .u-outils-search { flex: 1 1 260px; max-width: 480px; }
 .u-outils-family { display: grid; gap: 8px; min-width: 0; }
@@ -1515,10 +1536,14 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-outils-row > * { scroll-snap-align: start; }
 .u-outils-row[data-all] { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); overflow: visible; }
 @media (min-width: 768px) { .u-outils-row { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } .u-outils-row[data-all] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+/* The track's 100% is the row's content box. With 16 px of end padding and a 12 px gap, 2 px leaves a 6 px peek, inside the card's 8 px text padding. */
+@media (max-width: 767px) { .u-outils-row:not([data-all]) { grid-auto-columns: calc(100% - 2px); } }
 @media (min-width: 1920px) { .u-outils-row { grid-auto-columns: 256px; } }
 
 .u-app .u-outil-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.u-app button.u-outil-card { min-height: 44px; }
 .u-app button.u-outil-card:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.u-confirm .u-primary, .u-confirm .u-link, .u-confirm-actions button { min-height: 44px; min-width: 44px; }
 .u-outil-thumb { display: block; aspect-ratio: 16 / 10; margin-bottom: 6px; border-radius: var(--radius-thumb); overflow: hidden; background: var(--surface-2); position: relative; }
 .u-outil-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .u-outil-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
@@ -2096,20 +2121,21 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-app .u-chain.u-steps::-webkit-scrollbar { display: none; }
 .u-step-pair { display: inline-flex; align-items: center; gap: 2px; flex: none; }
 .u-app .u-chain.u-steps .u-step { flex: none; width: auto; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-2); font: 500 14px/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; }
-.u-step i { font: 500 10px/1 var(--font-mono); font-style: normal; color: var(--fg-3); }
+.u-step i { font: 500 12px/1 var(--font-mono); font-style: normal; color: var(--fg-3); }
 .u-step[aria-current="page"] { color: var(--fg); background: var(--surface-2); }
 .u-step[aria-current="page"] i { color: var(--accent); }
 .u-step-arrow { color: var(--fg-3); font-size: 12px; flex: none; }
 .u-step-div { flex: none; width: 1px; height: 22px; background: var(--line-strong); margin: 0 8px; }
 .u-step-look b { font-weight: 500; color: var(--accent); }
 .u-step-soon { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--fg-3); font-size: 14px; white-space: nowrap; }
-.u-soon { font: 500 10px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; padding: 3px 6px; }
+.u-soon { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; padding: 3px 6px; }
 .u-step-mini, .u-step-tail, .u-step-look-label { display: none; }
 .u-step-proj { flex: none; margin-right: 6px; }
 .u-step-proj .u-proj-label { display: none; }
-.u-step-proj .u-proj-toggle { min-height: 44px; min-width: 44px; max-width: 160px; }
+.u-step-proj .u-proj-toggle { min-height: 44px; min-width: 44px; max-width: 160px; border-radius: var(--radius-pill); }
 .u-top-guide { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; color: var(--fg-2); text-decoration: none; white-space: nowrap; }
 .u-uttu-face { gap: 8px; padding: 0 12px 0 4px; border-radius: 999px; }
+.u-guide-link { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 0; background: none; color: var(--fg-2); font: 500 14px/1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .u-uttu-face img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 52% 30%; }
 .u-finish { display: grid; gap: 16px; max-width: 880px; margin: 0 auto; padding: 8px 0 32px; }
 .u-finish-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -2131,14 +2157,13 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-assistant { top: auto; left: 0; right: 0; width: 100%; height: 50dvh; bottom: var(--u-tabs-h, 0px); border-left: 0; border-top: 1px solid var(--line); z-index: 60; box-shadow: none; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  /* One Uttu control stays on screen: the header one, pinned at the end of the 48 px chain.
-     display:none on .u-top would hide it, and a second button fails the unfiltered locator. */
+  /* The header face is the only Uttu. It stays pinned at the end of the 48 px chain. */
   .u-top { position: fixed; z-index: 50; top: 0; right: 0; left: auto; width: auto; height: 48px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; }
   .u-top-left, .u-top-nav, .u-top .u-top-search, .u-top-guide, .u-top-lang, .u-credit, .u-burger, .u-uttu-name { display: none; }
   .u-top .u-uttu { min-width: 44px; min-height: 44px; }
-  .u-step-tail .u-uttu { display: none; }
   .u-tabs { display: none; }
   .u-app .u-chain.u-steps { position: sticky; top: 0; height: 48px; border-top: 0; padding-right: 52px; }
+  .u-app[data-studio="outils"] .u-chain.u-steps { padding-right: 124px; }
   .u-step-mini { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
   .u-step-mini .brand-mark { width: 26px; height: auto; }
   .u-step-proj, .u-step i, .u-step-arrow, .u-step-look-label { display: none; }
@@ -2185,42 +2210,19 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-step-proj { margin-right: 2px; }
   .u-step-proj .u-proj-toggle { max-width: 96px; padding: 2px 6px; }
 }
-/* A 390 px phone was hiding 5 FINALISER past the edge, with the scrollbar turned off.
-   The five words share the row, and a fade plus chevron appears only while more remains. */
+/* A 390 px phone keeps the five steps on the page grid. The row scrolls if a long project name needs it. */
 @media (max-width: 480px) and (orientation: portrait) {
-  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 2px; scroll-padding-inline: 28px; }
+  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 16px; scroll-padding-inline: 28px; }
   .u-step-proj { flex: 0 0 auto; margin-right: 0; }
-  .u-step-proj .u-proj-toggle { position: relative; width: 44px; max-width: 44px; min-width: 44px; padding: 0; justify-content: center; }
-  .u-chain .u-proj-label, .u-chain .u-project-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .u-step-proj .u-proj-toggle { position: relative; width: auto; max-width: 148px; min-width: 44px; height: 44px; padding: 0 12px; border-radius: var(--radius-pill); }
+  .u-chain .u-proj-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .u-chain .u-project-name { position: static; width: auto; height: auto; margin: 0; overflow: hidden; font: 500 14px/1 var(--font-body); color: var(--fg-2); text-overflow: ellipsis; }
   .u-step-pair { flex: 0 0 auto; min-width: 0; }
-  .u-app .u-chain.u-steps .u-step { width: auto; min-width: 44px; padding: 0 5px; gap: 3px; font-size: 11px; letter-spacing: 0; justify-content: center; }
+  .u-app .u-chain.u-steps .u-step { width: auto; min-width: 44px; height: 44px; padding: 0 8px; gap: 4px; font-size: 14px; letter-spacing: 0; justify-content: center; }
+  .u-chain .u-dd-caret { display: none; }
   .u-app .u-chain.u-steps .u-step span { overflow: visible; text-overflow: clip; }
-  .u-chain.u-steps[data-chain-more]::after {
-    content: "";
-    position: sticky;
-    right: 0;
-    flex: none;
-    width: 36px;
-    align-self: stretch;
-    margin-left: -28px;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(8, 9, 12, .92));
-  }
-  .u-chain.u-steps[data-chain-more]::before {
-    content: "›";
-    position: sticky;
-    right: 2px;
-    z-index: 1;
-    flex: none;
-    width: 22px;
-    margin-left: -22px;
-    align-self: center;
-    color: #f6f3ec;
-    font-size: 18px;
-    line-height: 1;
-    text-align: center;
-    pointer-events: none;
-  }
+  .u-chain.u-steps[data-chain-more]::before,
+  .u-chain.u-steps[data-chain-more]::after { content: none; }
 }
 
 /* SectionSwitch: the studio's one door into Cinema and Anime. Whitespace over boxes: a single
@@ -2237,10 +2239,10 @@ button.u-section-door { width: 100%; border: 0; font: inherit; color: inherit; t
 button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 
 /* Universe and the prompt library, under the five steps. Hidden on the plan so that first screen stays within its action budget. */
-.u-shell-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 6px 12px 8px; background: var(--bg); }
+.u-shell-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 0; background: var(--bg); }
 .u-universe { display: flex; flex-wrap: wrap; gap: 8px; }
 .u-shell-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; text-decoration: none; cursor: pointer; }
-.u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--fg); color: var(--fg); }
+.u-shell-btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--accent); color: var(--fg); box-shadow: none; outline: none; }
 .u-app[data-studio="prise"] .u-shell-row { display: none; }
 /* A phone on its side already fills 390 px with the chain and the stage. The row stays on the tools home. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -2252,55 +2254,84 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 /* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
 .u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
 .u-home-float, .u-home-tools { position: relative; }
-.u-home-float { display: grid; gap: 14px; align-content: start; }
-.u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
+.u-home-float { display: grid; gap: 16px; align-content: start; }
+.u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; }
 .u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(28px, 4vw, 48px); }
+.u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(32px, 3vw, 40px); line-height: 1.1; }
 /* The stage is the page itself. A bordered panel here would put a second frame around the bar. */
-.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: min(48vh, 480px); border: 0; background: transparent; }
+.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 0; background: transparent; }
 .u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background: transparent; }
 .u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { padding: 0; }
 .u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border: 0; border-radius: 12px; background: transparent; }
 .u-home-stage:has([data-home-canvas="work"]) .u-fil-media { display: none; }
-.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 4px 0 12px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
-.u-connect-chip img { flex: none; }
-.u-connect-chip .u-secondary { min-height: 44px; border-radius: 999px; padding: 0 14px; }
+.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 16px; min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+.u-connect-chip img { flex: none; width: 16px; height: 16px; filter: brightness(0) invert(1); }
+.u-connect-chip .u-secondary { width: auto; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--fg); font: 500 14px/1 var(--font-body); }
 .u-home-glass {
   position: relative;
   display: flex;
   flex-direction: column;
   flex: none;
-  width: min(760px, calc(100% - 24px));
-  margin: 0 auto 16px;
-  border-radius: 22px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-2);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
 }
 .u-home-glass .u-barre { flex: none; }
-.u-home-glass .u-barre { margin: 0; padding: 10px 12px; border: 0; border-radius: 22px; background: transparent; box-shadow: none; }
-.u-home-glass .u-barre-field textarea { min-height: 44px; }
-.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: 45px; min-width: 45px; min-height: 45px; margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); overflow: visible; color: var(--fg); box-sizing: border-box; }
+.u-home-glass .u-barre { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.u-home-glass .u-fil { gap: 12px; }
+.u-home-glass .u-fil-head { min-height: 44px; align-items: center; }
+.u-home-glass .u-label,
+.u-home-glass .u-fil-who,
+.u-home-glass .u-fil-mode { color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
+.u-home-glass .u-fil-cost { color: var(--fg-2); font: 500 12px/1.35 var(--font-body); font-variant-caps: normal; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+.u-home-glass .u-fil-user,
+.u-home-glass .u-fil-job,
+.u-home-glass .u-fil-agent,
+.u-home-glass .u-fil-note { max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-nested); box-shadow: none; }
+.u-home-glass .u-fil-job,
+.u-home-glass .u-fil-agent,
+.u-home-glass .u-fil-note { width: 100%; }
+.u-home-glass .u-fil-user { width: auto; }
+.u-home-glass .u-fil-new,
+.u-home-glass .u-fil-actions .u-primary,
+.u-home-glass .u-fil-actions .u-secondary { border-radius: var(--radius-pill); font: 500 14px/1 var(--font-body); }
+.u-home-glass .u-fil-new { border: 1px solid var(--line); background: transparent; }
+.u-home-glass:has(.u-fil) .u-barre { margin-top: 16px; padding-top: 0; border-top: 1px solid var(--line); }
+.u-home-glass .u-barre-field textarea { min-height: 44px; padding-inline: 0; font-size: 16px; }
+.u-home-glass .u-bubble-limit,
+.u-home-glass .u-barre-route,
+.u-home-glass .u-barre-route strong { margin: 0; padding: 0; color: var(--fg-2); font: 500 12px/1.4 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+.u-home-glass .u-bubble-limit { margin-top: 8px; }
+.u-home-glass .u-barre-route { margin-top: 4px; }
+.u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); box-shadow: none; overflow: visible; color: var(--fg); box-sizing: border-box; animation: none; opacity: 1; }
 .u-app .u-home-bleed .u-entry-film::after { content: none; }
 .u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
-.u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font-size: 15px; }
-.u-app .u-home-bleed .u-entry-film-copy span { color: var(--fg-2); font-size: 12px; }
-.u-app .u-home-bleed .u-entry-film-go { position: static; width: 36px; height: 36px; border-color: var(--line-strong); background: var(--surface); color: var(--fg); }
-.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, .7fr); gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0; }
+.u-app .u-home-bleed .u-entry-film-copy strong { color: var(--fg); font: 500 14px/1.2 var(--font-body); }
+.u-app .u-home-bleed .u-entry-film-copy span { color: var(--fg-2); font: 400 12px/1.3 var(--font-body); }
+.u-app .u-home-bleed .u-entry-film-go { position: static; display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: var(--fg); }
+.u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .u-home-board .u-sections { display: contents; }
-.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: 0 14px 36px rgba(0, 0, 0, .32); }
-button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 12px; overflow: visible; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); }
+.u-home-board .u-section-note { grid-column: 1 / -1; margin: 0; min-width: 0; color: var(--fg-2); font: 400 13px/1.45 var(--font-body); }
+.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: none; }
+button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 72px; padding: 12px 16px; overflow: visible; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
 button.u-section-door.u-universe-card img { position: static; flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 button.u-section-door.u-universe-card .u-section-copy { position: static; display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; background: none; }
 button.u-section-door.u-universe-card .u-section-copy strong { color: var(--fg); font-size: 16px; line-height: 1.25; }
-button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font-size: 13px; line-height: 1.3; }
-button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 2px; }
-.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; min-height: 72px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--fg); text-align: start; cursor: pointer; }
-.u-prompt-card strong { font: 600 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
-.u-prompt-card > span { color: var(--fg-2); font-size: 13px; line-height: 1.35; }
+button.u-section-door.u-universe-card .u-section-copy span { color: var(--fg-2); font: 400 14px/1.3 var(--font-body); overflow-wrap: break-word; }
+button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; border: 1px solid var(--accent); background: var(--surface-2); box-shadow: none; }
+.u-prompt-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; min-height: 72px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--fg); text-align: start; cursor: pointer; }
+.u-prompt-card strong { font: 600 16px/1.25 var(--font-body); letter-spacing: 0; }
+.u-prompt-card > span { color: var(--fg-2); font: 400 14px/1.35 var(--font-body); }
 .u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
-.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 14px 36px rgba(0, 0, 0, .28); }
-.u-home-tools .u-outil-card { box-shadow: 0 8px 20px rgba(0, 0, 0, .22); }
+/* The card paints every span grey. This rule wins, so Open stays a real action. */
+.u-prompt-card > .u-prompt-card-go { background: var(--fg); color: var(--bg); opacity: 1; }
+.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+.u-home-tools .eyebrow { margin: 0; color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
+.u-home-tools .u-outil-card { box-shadow: none; border: 1px solid var(--line); }
 @media (max-width: 700px) {
   .u-home-top { align-items: flex-start; flex-direction: column; }
   .u-home-actions { width: 100%; justify-content: space-between; }
@@ -2312,7 +2343,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
   button.u-section-door.u-universe-card { min-height: 72px; align-items: flex-start; }
   button.u-section-door.u-universe-card img { width: 44px; height: 44px; }
-  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 15px; }
+  button.u-section-door.u-universe-card .u-section-copy strong { font-size: 16px; }
 }
 @media (max-height: 700px) {
   .u-home-bleed .u-bubble-agent { display: none; }
@@ -2333,19 +2364,201 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: 2px solid 
   .u-prompt-card { grid-column: auto; min-height: 56px; }
   .u-home-stage { min-height: 0; }
   .u-home-canvas { min-height: 0; padding: 8px; }
-  .u-home-bleed .u-barre-title { font-size: 22px; line-height: 1.1; }
-  .u-home-glass .u-barre { padding: 6px 10px; }
+  .u-home-bleed .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
+  .u-home-glass { padding: 8px; }
+  .u-home-glass .u-barre { padding: 0; }
+  .u-home-glass:has(.u-fil) .u-barre { margin-top: 4px; padding-top: 0; }
+  /* A quote on a short phone must keep the steps, the title and Start in one screen.
+     The shell row repeats the doors already in the side column, so it yields. */
+  .u-app:has([data-barre-home][data-threaded]) .u-shell-row { display: none; }
+  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 4px; }
+  .u-barre-home[data-threaded] .u-home-bleed { gap: 4px; }
+  .u-barre-home[data-threaded] .u-home-float { gap: 4px; }
+  .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
+  .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { display: none; }
+  .u-barre-home[data-threaded] .u-home-glass { margin-bottom: 0; }
+  .u-barre-home[data-threaded] .u-fil,
+  .u-barre-home[data-threaded] .u-fil-list,
+  .u-barre-home[data-threaded] .u-fil-confirm { gap: 4px; }
+  .u-barre-home[data-threaded] .u-fil-job,
+  .u-barre-home[data-threaded] .u-fil-user { padding: 6px 10px; gap: 4px; }
+  .u-barre-home[data-threaded] .u-fil-confirm { gap: 4px; }
+  .u-barre-home[data-threaded] .u-fil-head { min-height: 0; }
+  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
+  .u-barre-home[data-threaded] .u-barre { gap: 4px; }
+  .u-barre-home[data-threaded] .u-barre-route,
+  .u-barre-home[data-threaded] .u-bubble-limit { margin-top: 2px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
   .u-home-tools { animation-delay: .08s; }
   .u-universe-card, .u-prompt-card, .u-home-tools .u-outil-card { transition: transform .22s ease, box-shadow .22s ease; }
-  .u-universe-card:hover, .u-prompt-card:hover, .u-home-tools .u-outil-card:hover { transform: translateY(-3px); box-shadow: 0 22px 48px rgba(0, 0, 0, .46); }
+  .u-universe-card:hover, .u-prompt-card:hover, .u-home-tools .u-outil-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
 }
 @media (prefers-reduced-motion: reduce) {
   .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: none; }
 }
+/* A phone quote used to land under the fixed tabs: the empty canvas kept 120 px. Once a thread
+   is open and the canvas has no take, that reserved gap yields so the agreement stays above the tabs.
+   The same 8 px rhythm keeps the composer’s credit line above the tab bar. */
+@media (max-width: 767px) {
+  .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
+  .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .u-shell-row { padding-block: 8px; }
+  .u-barre-home[data-threaded] .u-home-float,
+  .u-barre-home[data-threaded] .u-home-top,
+  .u-barre-home[data-threaded] .u-fil { gap: 8px; }
+  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 4px; }
+  .u-barre-home[data-threaded] .u-home-glass { padding: 12px; }
+  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; }
+  .u-barre-home[data-threaded] .u-barre { gap: 8px; }
+  .u-barre-home[data-threaded] .u-fil-job,
+  .u-barre-home[data-threaded] .u-fil-user { padding: 8px 12px; }
+  .u-barre-home[data-threaded] .u-fil-confirm { gap: 8px; }
+  .u-barre-home[data-threaded] .u-barre-route { margin-top: 4px; }
+}
 @keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* An empty canvas used to reserve up to half the screen, so the cards fell below the fold.
+   It keeps one grid step so the home still has a canvas to land on. */
+.u-home-stage:has([data-home-canvas="empty"]) { min-height: 0; }
+.u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 8px; padding: 0; }
+/* Header, steps, selector, title, panel and cards share one inset. */
+.u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { padding-inline: 16px; }
+.u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 16px; padding-right: 16px; }
+@media (min-width: 800px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { padding-left: 28px; padding-right: 28px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { padding-inline: 28px; min-height: 56px; align-items: center; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { height: 56px; padding-left: 28px; align-items: center; }
+}
+@media (min-width: 800px) and (min-height: 501px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-right: 28px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { height: 48px; }
+  .u-barre-home[data-threaded] .u-home-glass { padding: 0 8px 4px; }
+  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 0; }
+}
+/* A 390 px phone: the steps scroll inside the page inset, and the selector sits a grid step under them. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps {
+    box-sizing: border-box; width: calc(100% - 32px); margin-inline: 16px; padding-inline: 0;
+  }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps .u-step { padding-inline: 4px; gap: 4px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-step-proj .u-proj-toggle { padding-inline: 8px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps[data-chain-more] {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+  }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row,
+  .u-app:has([data-barre-home][data-threaded]) .u-shell-row { padding-top: 16px; padding-bottom: 8px; }
+}
+@media (max-height: 700px) and (min-height: 501px) {
+  .u-barre-home.u-home-bleed[data-threaded] { padding-top: 0; }
+  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { font-size: 24px; line-height: 1.15; }
+  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 8px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps,
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { height: 48px; min-height: 48px; }
+  .u-barre-home[data-threaded] .u-home-glass { padding: 8px; }
+  .u-barre-home[data-threaded] .u-home-float,
+  .u-barre-home[data-threaded] .u-fil { gap: 8px; }
+  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; padding-top: 0; }
+  .u-barre-home[data-threaded] .u-fil-job,
+  .u-barre-home[data-threaded] .u-fil-user { padding: 8px 12px; }
+}
+
+/* Anime keeps the studio's shapes. These rules only recolour marks that are painted white or yellow,
+   keep every step at 44 px, and sit a take on flat paper instead of the dark checker. */
+.u-app[data-universe="anime"] .brand-mark { filter: brightness(0); }
+.u-app[data-universe="anime"] .u-connect-chip img { filter: brightness(0); }
+.u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { background: var(--accent); color: var(--on-accent); }
+.u-app[data-universe="anime"] .u-chain.u-steps .u-step { box-sizing: border-box; height: 44px; min-height: 44px; min-width: 44px; }
+.u-app[data-universe="anime"] .u-create-bar { background: var(--surface); color: var(--fg); border-color: var(--line-strong); }
+.u-app[data-universe="anime"] .u-suite-done img,
+.u-app[data-universe="anime"] .u-suite-done video,
+.u-app[data-universe="anime"] .u-fm-preview,
+.u-app[data-universe="anime"] .u-film-result video,
+.u-app[data-universe="anime"] .u-home-canvas[data-home-canvas="work"],
+.u-app[data-universe="anime"] .u-home-canvas [data-home-work] { background-color: var(--canvas); background-image: none; }
+
+/* The two cards are the only universe selector on the home. One quiet line says what the choice changes:
+   the dedicated models, never the five steps. The line never takes more than two lines. */
+.u-home-board button.u-section-door.u-universe-card .u-section-copy span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font: 400 13px/1.35 var(--font-body); overflow-wrap: normal; hyphens: none; }
+@media (max-width: 767px) and (orientation: portrait) {
+  /* Side by side on a phone: a small thumb beside the title, the line under both across the card. */
+  .u-home-board button.u-section-door.u-universe-card { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 6px; min-height: 44px; padding: 12px; }
+  .u-home-board button.u-section-door.u-universe-card img { width: 32px; height: 32px; border-radius: 8px; }
+  .u-home-board button.u-section-door.u-universe-card .u-section-copy { display: contents; }
+  .u-home-board button.u-section-door.u-universe-card .u-section-copy strong { font-size: 15px; line-height: 1.2; }
+  .u-home-board button.u-section-door.u-universe-card .u-section-copy span { grid-column: 1 / -1; font-size: 12px; line-height: 1.35; }
+  /* Guide and the prompt library share the bar with credits and Uttu: the web mark stays, its name yields. */
+  .u-topbar:has([data-studio-guide]) .u-mark .brand-name { display: none; }
+}
+/* A phone on its side: the header links (prompt library, Guide on the home, Uttu) float at the end of the 48 px chain.
+   The chain ends before them, so its menu button sits beside them, never under them. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-app .u-chain.u-steps,
+  .u-app[data-studio="outils"] .u-chain.u-steps,
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { box-sizing: border-box; width: auto; margin-right: var(--u-top-reach, 276px); padding-right: 8px; }
+  /* The header carries on the row's rule, so the line under the steps still spans the window. */
+  .u-app .u-top { box-sizing: border-box; border-bottom: 1px solid var(--line-strong); background: var(--bg); }
+  /* The longest step names (German) still fit beside the header links, menu button included. */
+  .u-app .u-chain.u-steps .u-step { padding-inline: 7px; min-width: 44px; justify-content: center; }
+  .u-app .u-chain.u-steps .u-step-div { margin-inline: 4px; }
+}
+
+/* One rhythm on the home: the cards sit 16 px above Tools on a phone too. The page already keeps its end above the tabs. */
+@media (max-width: 700px) {
+  .u-home-board { padding-bottom: 0; }
+}
+/* A short desktop window (1024×600): the title sits one grid step under the five steps, like the bar above the cards. */
+@media (min-width: 800px) and (max-height: 700px) and (min-height: 501px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-main { padding-top: 8px; }
+  .u-barre-home.u-home-bleed { padding-top: 0; }
+}
+/* The universe pills on a step page share the page inset. */
+.u-app:not([data-studio="outils"]) .u-shell-row { padding-inline: 16px; }
+/* Phone: the create bar is fixed above the tabs. The page reserves its real height, so every field,
+   its focus ring and the end of the page scroll above it. */
+@media (max-width: 799px) {
+  .u-desk { padding-bottom: calc(var(--u-create-reserve, 150px) + 16px); }
+  html { scroll-padding-bottom: calc(var(--u-create-reserve, 0px) + 12px); }
+}
+@media (min-width: 768px) {
+  .u-app:not([data-studio="outils"]) .u-shell-row { padding-inline: 12px; }
+}
+/* Cast and Set on a phone have no tab bar: the create bar sits on the bottom edge, with no strip of page under it. */
+@media (max-width: 767px) {
+  .u-app:is([data-studio="lora"], [data-studio="scene"]) .u-desk .u-create-bar { bottom: var(--u-safe); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-app:is([data-studio="lora"], [data-studio="scene"]) .u-desk .u-create-bar { bottom: var(--u-safe); }
+}
+/* Shoot keeps its action budget for the plan and its example. The reference library lives on the home and other steps, not in the shooting screen. */
+.u-app[data-studio="prise"] .u-library-link { display: none; }
+
+/* The prompt library over the studio (top-bar link). One sheet for both skins: the --ps-* material
+   reads the shell's own colours, so Cinema and Anime differ only by surface and accent. */
+.u-library-sheet { box-sizing: border-box; width: min(1120px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--bg); color: var(--fg); overflow: hidden; }
+.u-library-sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.u-library-sheet::backdrop { background: rgba(0, 0, 0, .55); }
+.u-library-sheet-head { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.u-library-sheet-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; color: var(--fg); font: 600 18px/1.2 var(--font-heading); text-overflow: ellipsis; white-space: nowrap; }
+.u-library-sheet-head .u-top-icon { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--fg); cursor: pointer; }
+.u-library-sheet-head .u-top-icon svg { width: 22px; height: 22px; }
+.u-library-sheet .production-studio { --ps-bg: var(--bg); --ps-panel: var(--surface); --ps-ink: var(--fg); --ps-muted: var(--fg-2); --ps-line: var(--line); --ps-accent: var(--accent); --ps-wash: var(--surface-2); min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 32px; background: var(--bg); background-image: none; color-scheme: dark; }
+.u-library-sheet[data-universe="anime"] .production-studio { color-scheme: light; }
+.u-library-sheet .ps-library-search { grid-template-columns: minmax(0, 1fr) minmax(140px, 220px); gap: 12px; margin-bottom: 16px; }
+.u-library-sheet .ps-style-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+@media (max-width: 520px) {
+  .u-library-sheet { border-left: 0; }
+  .u-library-sheet .production-studio { padding: 12px 12px 24px; }
+  .u-library-sheet .ps-library-search { grid-template-columns: minmax(0, 1fr); }
+  .u-library-sheet .ps-style-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Vault projects in the rail. Names stay readable; the tool-family rail stays unmounted.
    Linking a folder, export and import stay on /mon-studio. */

@@ -44,6 +44,18 @@ export async function simulateComfy(page: Page) {
     outputs[job?.save ?? 'save'] = { images: [{ filename: `${id}.${job?.kind === 'video' ? 'mp4' : 'webp'}`, subfolder: '', type: 'output' }] };
     return route.fulfill({ json: { status: 'success', outputs } });
   });
+  // Router stands in for the partner tools. Nothing reaches api.comfy.org.
+  await page.route(/\/api\/router\//, route => {
+    const url = route.request().url();
+    if (url.includes("/customers/balance")) return route.fulfill({ json: { amount_micros: 500_000_000, currency: "usd" } });
+    if (route.request().method() === "POST" && /\/requests$/.test(url)) {
+      return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ request_id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", status: "IN_QUEUE", estimate: { credits: 1.5, amount: 0.007 } }) });
+    }
+    if (url.endsWith("/status")) return route.fulfill({ json: { status: "COMPLETED" } });
+    const png = still;
+    if (url.includes("/file") || route.request().method() === "POST") return route.fulfill({ contentType: "image/png", body: png });
+    return route.fulfill({ json: { status: "COMPLETED" } });
+  });
   await page.route(/\/api\/view\?/, route => {
     const file = new URL(route.request().url()).searchParams.get('filename') ?? '';
     if (file.endsWith('.mp4')) return route.fulfill({ contentType: 'video/mp4', body: jobs.get(file.split('.')[0])?.video ?? video });

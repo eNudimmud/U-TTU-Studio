@@ -51,7 +51,7 @@ const POSE_RELAY_BITRATE = 1_500_000;
 const AUDIO_MIN_BITRATE = 64_000;
 const AUDIO_MAX_BITRATE = 128_000;
 /** Bits we let the re-encoded file use: 8 % below the ceiling, for container overhead. */
-const BUDGET_BITS = UPLOAD_MAX_BYTES * 8 * 0.92;
+const budgetBits = (ceiling: number) => ceiling * 8 * 0.92;
 
 /** Need per Comfy template; anything else is read from the file type. */
 export function needForTemplate(template: string | undefined, kind: UploadNeed["kind"]): UploadNeed {
@@ -93,10 +93,11 @@ function planPose(facts: MediaFacts, mode: UploadMode): UploadPlan {
 }
 
 /** Decides what to do with a file. Pure. */
-export function planUpload(facts: MediaFacts, need: UploadNeed, mode: UploadMode = "relay"): UploadPlan {
+export function planUpload(facts: MediaFacts, need: UploadNeed, mode: UploadMode = "relay", ceiling = UPLOAD_MAX_BYTES): UploadPlan {
   if (need.kind === "video" && need.pose) return planPose(facts, mode);
   if (mode === "direct") return { action: "keep" };
-  const heavy = uploadTooHeavy(facts.bytes);
+  const heavy = facts.bytes > ceiling;
+  const bits = budgetBits(ceiling);
   if (need.kind === "image") {
     if (!heavy) return { action: "keep" };
     if (need.keepQuality) {
@@ -110,7 +111,7 @@ export function planUpload(facts: MediaFacts, need: UploadNeed, mode: UploadMode
     if (!heavy) return { action: "keep" };
     const seconds = facts.seconds && facts.seconds > 0 ? Math.min(facts.seconds, need.maxSeconds ?? Infinity) : null;
     if (!seconds) return { action: "audio", bitrate: AUDIO_MIN_BITRATE, end: need.maxSeconds };
-    const bitrate = Math.min(AUDIO_MAX_BITRATE, Math.floor(BUDGET_BITS / seconds / 1000) * 1000);
+    const bitrate = Math.min(AUDIO_MAX_BITRATE, Math.floor(bits / seconds / 1000) * 1000);
     if (bitrate < AUDIO_MIN_BITRATE) return { action: "refuse", message: AUDIO_TOO_LONG };
     return { action: "audio", bitrate, end: need.maxSeconds && facts.seconds && facts.seconds > need.maxSeconds ? need.maxSeconds : undefined };
   }
@@ -124,7 +125,7 @@ export function planUpload(facts: MediaFacts, need: UploadNeed, mode: UploadMode
   const end = full && need.maxSeconds && full > need.maxSeconds ? need.maxSeconds : undefined;
   if (!seconds) return { action: "refuse", message: PREPARE_FAILED };
   const audio = Boolean(facts.hasAudio);
-  const videoBits = BUDGET_BITS / seconds - (audio ? AUDIO_IN_VIDEO : 0);
+  const videoBits = bits / seconds - (audio ? AUDIO_IN_VIDEO : 0);
   if (videoBits < VIDEO_MIN_BITRATE) return { action: "refuse", message: VIDEO_TOO_LONG };
   const side = need.maxSide ?? VIDEO_SIDE;
   const scale = width && height ? Math.min(1, side / Math.max(width, height)) : 1;
@@ -178,7 +179,7 @@ async function probe(file: Blob, kind: UploadNeed["kind"]): Promise<MediaFacts> 
   return facts;
 }
 
-async function encodeImage(file: Blob, name: string, attempts: { maxSide: number; quality: number }[]): Promise<File | null> {
+async function encodeImage(file: Blob, name: string, attempts: { maxSide: number; quality: number }[], ceiling: number): Promise<File | null> {
   const bitmap = await createImageBitmap(file);
   try {
     for (const attempt of attempts) {
@@ -188,7 +189,7 @@ async function encodeImage(file: Blob, name: string, attempts: { maxSide: number
       canvas.height = Math.max(1, Math.round(bitmap.height * scale));
       canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", attempt.quality));
-      if (blob && !uploadTooHeavy(blob.size)) return new File([blob], `${baseName(name, "photo")}.jpg`, { type: "image/jpeg" });
+      if (blob && blob.size <= ceiling) return new File([blob], `${baseName(name, "photo")}.jpg`, { type: "image/jpeg" });
     }
     return null;
   } finally {
@@ -233,7 +234,7 @@ async function convert(file: Blob, name: string, plan: Extract<UploadPlan, { act
  * takes it whole, re-encoded to what the workflow consumes otherwise, or
  * refused with a clear line. The returned File carries the right type and name.
  */
-export async function prepareUpload(file: Blob, name: string, need?: UploadNeed, mode: UploadMode = "relay"): Promise<File> {
+export async function prepareUpload(file: Blob, name: string, need?: UploadNeed, mode: UploadMode = "relay", ceiling = UPLOAD_MAX_BYTES): Promise<File> {
   const kind = need?.kind ?? kindOf(file.type);
   const wanted: UploadNeed = need ?? ({ kind } as UploadNeed);
   const asFile = file instanceof File && file.name === name ? file : new File([file], name, { type: file.type });
@@ -251,20 +252,20 @@ export async function prepareUpload(file: Blob, name: string, need?: UploadNeed,
     }
   }
   // Light files that the workflow takes whole skip probing entirely.
-  if (!uploadTooHeavy(file.size) && !(wanted.kind === "video" && wanted.pose)) return asFile;
+  if (file.size <= ceiling && !(wanted.kind === "video" && wanted.pose)) return asFile;
   // Finaliser never re-encodes its video: refuse before any decoding.
   if (wanted.kind === "video" && wanted.keepQuality) throw new Error(FINAL_TOO_HEAVY);
   let plan: UploadPlan;
   try {
-    plan = planUpload(await probe(file, kind), wanted);
+    plan = planUpload(await probe(file, kind), wanted, "relay", ceiling);
   } catch {
     plan = uploadTooHeavy(file.size) ? { action: "refuse", message: PREPARE_FAILED } : { action: "keep" };
   }
   if (plan.action === "keep") return asFile;
   if (plan.action === "refuse") throw new Error(plan.message);
   try {
-    const out = plan.action === "image" ? await encodeImage(file, name, plan.attempts) : await convert(file, name, plan);
-    if (out && !uploadTooHeavy(out.size)) return out;
+    const out = plan.action === "image" ? await encodeImage(file, name, plan.attempts, ceiling) : await convert(file, name, plan);
+    if (out && out.size <= ceiling) return out;
     if (!out && wanted.kind === "image" && wanted.keepQuality) throw new Error(FINAL_IMAGE_TOO_HEAVY);
     throw new Error(UPLOAD_HEAVY);
   } catch (error) {

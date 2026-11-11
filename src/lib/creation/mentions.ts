@@ -34,6 +34,18 @@ export function removeMention(text: string, name: string): string {
 export function opensPicker(previous: string, next: string, caret: number): boolean {
   return next.length === previous.length + 1 && next[caret - 1] === '@' && !word(next[caret - 2]);
 }
+/**
+ * Mentions of one catalogue only. Cast and decor stay apart: a name that also
+ * exists in another catalogue is not attached, so « @Kai » never picks both.
+ */
+export function mentionsInKind<T extends { name: string; kind: string }>(text: string, library: readonly T[], kind: string): T[] {
+  const mine = library.filter(item => item.kind === kind);
+  const elsewhere = new Set(
+    mentionedReferences(text, library.filter(item => item.kind !== kind)).map(item => fold(item.name.trim())),
+  );
+  return mentionedReferences(text, mine).filter(item => !elsewhere.has(fold(item.name.trim())));
+}
+
 /** Saved references the text mentions with « @Name » (longest names first, so « @Ana Maria » beats « @Ana »). */
 export function mentionedReferences<T extends { name: string }>(text: string, library: readonly T[]): T[] {
   const taken: [number, number][] = [];

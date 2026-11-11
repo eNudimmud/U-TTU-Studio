@@ -1,5 +1,7 @@
 # Gestes du studio
 
+Les outils qu’un visiteur voit tournent sur Comfy Router et se paient avec ses crédits Comfy. Ils ne demandent pas d’abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés (Anime : Krea 2 Turbo et un LoRA de style, Wan 2.2 avec AniSora, Real-ESRGAN anime ; Cinéma : Klein, Qwen, LTX, MiniMax H3, SeedVR2) et demandent un abonnement Comfy Cloud. Un 402 propose « Continuer avec le modèle standard », payé en crédits. Les outils absents de Router restent cachés.
+
 ## Bulle de création — P0-0
 
 Les graphes de la bulle réutilisent les templates officiels déjà intégrés. Les noms, les photos et les options restent dans une seule demande ; chaque dépense attend sa confirmation. [Fonctionnement, sources et validation](CREATION-REFERENCES.md).
@@ -124,6 +126,10 @@ Le hub « Outils » (barre du haut de /studio et de Mes créations) range chaque
 | outil-img-360 | `template_qwen_Image_2512_360_lora` | 20 / 30, mesuré | ouvert, open weights |
 | outil-img-croquis | `image_qwen_Image_2512_controlnet` | 17 / 26, mesuré | ouvert, open weights |
 | outil-vid-texte | `video_ltx2_5_t2v` | 5 / 8, mesuré | ouvert, open weights |
+| outil-vid-veo | `api_bfl_flux3_t2i` | 25,32 / 42,2, estimé | partenaire ; second modèle de « Vidéo depuis un texte » (Veo 3.1 lite, 4 s, 720p muet) |
+| outil-img-luma | `api_openai_gpt_image_2_t2i` | 1,19 / 1,19, estimé | partenaire ; second modèle de « Image rapide » (Luma Photon Flash) |
+| outil-dec-saison | `api_minimax_h3_max_r2v` | 12,07 / 12,07, estimé | partenaire ; carte « Changer la saison » (DÉCOR) |
+| outil-vid-restyle | `api_grok_video_extend` | 45,25 / 67,88, estimé | partenaire ; carte « Restyler un plan » (PRISE), 9,05 crédits/s |
 | outil-vid-kling | `api_kling_v3_video` | 177 / 266, estimé | partenaire |
 | outil-vid-seedance | `api_seedance2_5_r2v` | 352 / 528, estimé | partenaire |
 | outil-vid-wan | `video_wan2_2_14B_i2v` | 8 / 13, mesuré | ouvert, open weights |
@@ -146,8 +152,11 @@ Le hub « Outils » (barre du haut de /studio et de Mes créations) range chaque
 | outil-ret-eclairer | `template_character_portrait_relighting` | 18 / 27, estimé | partenaire ; troisième modèle de la carte « Changer la lumière » |
 | outil-vid-prolonger-grok | `api_grok_video_extend` | 136 / 204, estimé | partenaire |
 | outil-vid-detourer | `api_bria_remove_video_background` | 63 / 95 par 5 s, mesuré | partenaire |
-| outil-vid-levres | `api_sync_so_lip_sync_video` | 280 / 420 par 5 s, mesuré | partenaire |
+| outil-vid-levres | `api_sync_so_lip_sync_video` | ≈ 14,77 crédits estimés par envoi (Kling) | partenaire |
+| outil-vid-levres-sync | `api_sync_so_lip_sync_video` | 200,65 / 200,65 pour 5 s, mesuré (Sync 3) | partenaire, option qualité |
 | outil-son-bruitage-video | `api_mirelo_video_to_sfx` | 15 / 18 par 5 s, mesuré | partenaire (Mirelo, 3 crédits/s) ; carte « Bruitage d’une vidéo » (MONTAGE), sortie : la piste de bruitage seule, voix gardée |
+| outil-son-clone | `audio-chatterbox_vc` | 3 / 5, hypothèse | ouvert, open weights ; carte « Changer de voix » : l’enregistrement à redire (audio 1, coupé à 30 s) prend la voix de référence (audio 2), consentement requis ; devis tiré de Chatterbox TTS mesuré, pas encore facturé |
+| outil-vid-h3-audio | `video_minimax_h3_r2v` | 5 / 8, hypothèse | ouvert, open weights ; carte « Vidéo sur un son » : le graphe de la prise H3 plus une `LoadAudio` sur `ref_audios.ref_audio_0`, consigne « Use <Audio 1> exactly as it is. » ; devis = prise H3 mesurée (4 / 6) + 20 %, pas encore facturé |
 | outil-son-separer | `audio_melbandroformer_audio_separation` | 1 / 1, mesuré | ouvert, open weights ; carte « Séparer voix et musique » (MONTAGE), choix Voix ou Musique |
 | outil-son-musique-video | `api_sonilo_v2m` | 10 / 15 par 5 s, estimé | partenaire |
 

@@ -13,7 +13,7 @@ import {
   selectableForDemo, validateManifest,
 } from "../src/lib/cinema/intent-workflow.ts";
 import { BUBBLE_DEFAULTS, bubbleGraph } from "../src/lib/creation/bubble.ts";
-import { takeGraph } from "../src/lib/render/take-graph.ts";
+import { takeGraph } from "../src/lib/render/h3-take.ts";
 import { finalGraph } from "../src/lib/montage/finaliser.ts";
 import { outilGraph } from "../src/lib/outils/graphs.ts";
 import { outilsPublics, outilPartenaire, OUTILS } from "../src/lib/outils/catalogue.ts";
@@ -121,7 +121,7 @@ describe("open-weights guard: every effective graph the studio builds", () => {
 
   it("tools: every public tool in open-weights mode builds a graph the guard accepts", () => {
     const tools = outilsPublics({ openWeightsOnly: true, nanoBanana: false });
-    const files = { images: ["a.png", "b.png", "c.png"], video: "v.mp4", audio: "a.wav" };
+    const files = { images: ["a.png", "b.png", "c.png"], video: "v.mp4", audio: "a.wav", audio2: "b.wav" };
     let built = 0;
     for (const tool of tools) {
       let graph: unknown;

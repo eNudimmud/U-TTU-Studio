@@ -7,7 +7,7 @@ import { ecrireStoryboard, type Gabarits } from "../src/lib/storyboard/ecrire.ts
 import { CADRAGES, DUREES_PLAN, etatDuPlan, lireStoryboard, majPlan, progression, storyboardJson, tousLesPlans } from "../src/lib/storyboard/storyboard.ts";
 import { finDuPlan, fileVide, planFilmId, suivantDeLaFile, versPlanFilm } from "../src/lib/storyboard/film.ts";
 import { ajouterPlan, ajouterPrise, auMontage, garderPrise, lireRegistre, nouveauPlan, priseGardee, refsDuClip, registreJson, registreVide } from "../src/lib/film/registre.ts";
-import { chooseExportRoute, exportExtension } from "../src/lib/montage/encode.ts";
+import { audioLead, chooseExportRoute, exportExtension } from "../src/lib/montage/encode.ts";
 
 const gabarits = (lang: string): Gabarits => JSON.parse(readFileSync(`messages/storyboard/${lang}.json`, "utf8")).storyboard.gabarits;
 const CTX = { cast: [{ id: "c-ada", name: "Ada" }, { id: "c-pip", name: "Pip" }], decor: [{ id: "d-port", name: "Harbour" }] };
@@ -121,5 +121,14 @@ describe("P0 · montage et export", () => {
     assert.equal(chooseExportRoute({ video: null, audio: null, recorder: [] }).kind, "none");
     assert.equal(exportExtension(new Blob([], { type: "video/webm" })), "webm");
     assert.equal(exportExtension(new Blob([], { type: "video/mp4" })), "mp4");
+  });
+
+  it("places AAC priming one sample after zero so picture and tone share that lead", () => {
+    const priming = -1024 / 48_000;
+    assert.equal(priming, -0.021333333333333333);
+    assert.equal(audioLead(priming, 48_000), 1025 / 48_000);
+    assert.equal(audioLead(0, 48_000), 0);
+    assert.equal(audioLead(0.01, 48_000), 0);
+    assert.equal(audioLead(Number.NaN, 48_000), 0);
   });
 });

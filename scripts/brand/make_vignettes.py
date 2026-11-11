@@ -402,6 +402,30 @@ def _(W, H, s, t):
     eq_bars(im, (18 * s, H - 70 * s, W - 18 * s, H - 26 * s), 0.21 if t is None else t, s, n=26, seed=8)
     timeline(im, s, .45 if t is None else t); return im
 
+@tool("son-clone")
+def _(W, H, s, t):
+    # Changer de voix: the recording (ivory, above) comes out in the chosen voice (gold, below); the voice is the inset.
+    im = fit(lift(src("son-voix"), .5), W, H, .72, .38, 1.45); im = scrim(im, int(H * .42), .78)
+    e = wave_env(400, 21)
+    h = 66 * s; x0 = 14 * s; y0 = H - h - 16 * s
+    inset(im, src("ref-uttu-portrait"), (x0, y0, x0 + h, y0 + h), s, .62, .38)
+    wx = x0 + h + 14 * s
+    waveform(im, (wx, y0, W - 18 * s, y0 + 26 * s), e * .8, s, 0, color=(240, 232, 216))
+    d = ImageDraw.Draw(im); ax = wx + 6 * s; d.line((ax, y0 + 30 * s, ax, y0 + 40 * s), fill=GOLD, width=2 * s)
+    d.polygon([(ax - 4 * s, y0 + 38 * s), (ax + 4 * s, y0 + 38 * s), (ax, y0 + 44 * s)], fill=GOLD)
+    waveform(im, (wx, y0 + 44 * s, W - 18 * s, y0 + h), e, s, 0)
+    return im
+
+def h3_audio_extra(im, W, H, s):
+    # one picture plus one voice track: the take speaks with that sound
+    h = 74 * s; x = 14 * s; y = H - h - 32 * s
+    inset(im, src("ref-uttu-portrait"), (x, y, x + h, y + h), s, .62, .38)
+    bx0 = x + h + 8 * s; bx1 = bx0 + round(h * 1.9)
+    panel = Image.new("RGB", (bx1 - bx0, h), (18, 18, 20))
+    waveform(panel, (8 * s, 10 * s, panel.size[0] - 8 * s, h - 10 * s), wave_env(400, 31), s, 0)
+    inset(im, panel, (bx0, y, bx1, y + h), s)
+R["vid-h3-audio"] = (still_video("vid-h3-refs", .5, .35, extra=h3_audio_extra), False)
+
 # ---------------------------------------------------------------- render
 def save_still(id, fn):
     for (W, H, s, suf) in ((640, 400, 1, ""), (1280, 800, 2, "@2x")):

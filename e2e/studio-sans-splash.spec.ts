@@ -11,9 +11,9 @@ const COPY = {
   es: { title: "¿Qué rodamos?", film: "Hacer una película" },
 } as const;
 
-/** The page as the server sends it: no script of the app runs (the inline boot script still does). */
+/** The page as the server sends it: no script of the app runs (the inline boot script still does). Styles stay; they share the chunks path. */
 async function serverHtmlOnly(page: Page) {
-  await page.route(/\/_next\/static\/chunks\//, route => route.abort());
+  await page.route(/\/_next\/static\/chunks\/.*\.js(?:\?|$)/, route => route.abort());
 }
 
 for (const [locale, copy] of Object.entries(COPY)) {

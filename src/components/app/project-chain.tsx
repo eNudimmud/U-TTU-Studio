@@ -2,7 +2,7 @@
 
 // One project chain on every studio page: the five steps, then StoryWeave when it is open.
 
-import { STORYBOARD_CLOSED } from "@/app/storyboard/closed";
+import { STORYBOARD_CLOSED, storyweaveHref } from "@/app/storyboard/closed";
 import { useI18n } from "@/components/i18n/provider";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
@@ -26,16 +26,12 @@ export function ProjectChain({
   step,
   onStep,
   onMenu,
-  onUttu,
-  uttuOpen,
   project,
   ready,
 }: {
   step?: string | null;
   onStep?(tab: Tab): void;
   onMenu?(): void;
-  onUttu?(): void;
-  uttuOpen?: boolean;
   project?: ReactNode;
   /** Filled stages. The word stays in the button (the reliability contract) without a second control. */
   ready?: Partial<Record<ChainId, boolean>>;
@@ -54,6 +50,7 @@ export function ProjectChain({
     watch.observe(el);
     return () => { el.removeEventListener("scroll", check); watch.disconnect(); };
   }, []);
+  const nextId = CHAIN.find(item => !ready?.[item.id])?.id;
   const go = (id: (typeof CHAIN)[number]["id"]) => {
     if (onStep) { onStep(id); return; }
     window.location.assign(assetPath(`${home}#${TAB_HASH[id]}`));
@@ -65,17 +62,14 @@ export function ProjectChain({
       {index > 0 && <span className="u-step-arrow" aria-hidden="true">›</span>}
       <button type="button" className="u-step" data-film-nav-to={item.id} data-state={ready?.[item.id] ? "pret" : "vide"} aria-current={step === item.id ? "page" : undefined} onClick={() => go(item.id)}>
         <i>{index + 1}</i><span>{t(item.key)}</span>
-        <small className="sr-only">{t(ready?.[item.id] ? "stage.ready" : "stage.empty")}</small>
+        {(ready?.[item.id] || item.id === nextId) && <small className="sr-only">{t(ready?.[item.id] ? "stage.ready" : "stage.next")}</small>}
       </button>
     </span>)}
     <span className="u-step-div" aria-hidden="true" />
-    {/* A closed StoryWeave is not a step: the landing announces it, the bar stays for working. */}
-    {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath("/storyboard?storyboard=sw")} data-chain-weave="open">{t("chrome.storyweave")}</a>}
+    {/* StoryWeave is a step once the public gate is open. */}
+    {!STORYBOARD_CLOSED && <a className="u-step-soon" href={assetPath(storyweaveHref())} data-chain-weave="open">{t("chrome.storyweave")}<em data-sw-alpha="">{t("chrome.alpha")}</em></a>}
     <span className="u-step-tail">
       <button type="button" className="u-top-icon" data-chain-menu="" aria-label={t("chrome.menuAria")} onClick={onMenu}><MenuIcon /></button>
-      <button type="button" className="u-uttu u-uttu-face" data-chain-uttu="" aria-expanded={uttuOpen ? true : false} aria-label={t("uttu.openAria")} onClick={onUttu}>
-        <img src={assetPath("/images/uttu-portrait.webp")} alt="" width={34} height={34} />
-      </button>
     </span>
   </nav>;
 }

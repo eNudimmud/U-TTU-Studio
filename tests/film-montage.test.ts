@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ACTIONS, actionPourTouche, agir, ajouterALaFin, placements, pourquoiPas } from "../src/lib/film/montage.ts";
+import { ACTIONS, actionPourTouche, agir, ajouterALaFin, ajouterSourceUneFois, placements, pourquoiPas } from "../src/lib/film/montage.ts";
 import type { Edit, VideoClip } from "../src/lib/montage/edit.ts";
 
 const clip = (id: string, media = 5): VideoClip => ({ id, kind: "video", source: `${id}.mp4`, label: id, media, start: 0, end: media, takeId: id });
@@ -50,6 +50,16 @@ test("P6: a bin tap appends at the end, even a plan already in the film", () => 
   assert.equal(next.video.at(-1)!.takeId, null);
 });
 
+test("a held clip is not placed twice when the file is already on the timeline", () => {
+  const base = film();
+  const once = ajouterSourceUneFois(base, { ...clip("a"), id: "again" });
+  assert.equal(once, base);
+  assert.equal(once.video.length, 3);
+  const fresh = ajouterSourceUneFois(base, { ...clip("d"), id: "d" });
+  assert.equal(fresh.video.length, 4);
+  assert.equal(fresh.video.at(-1)!.id, "d");
+});
+
 test("shortcut labels are English by default and every localised key exists in all four catalogs", async () => {
   const { readFileSync } = await import("node:fs");
   assert.deepEqual(ACTIONS.map(action => action.touche).filter(label => /Espace|Maj|Suppr/.test(label)), []);
@@ -57,7 +67,7 @@ test("shortcut labels are English by default and every localised key exists in a
     const catalog = JSON.parse(readFileSync(new URL(`../messages/${lang}.json`, import.meta.url), "utf8"));
     for (const action of ACTIONS) {
       if (!action.toucheCle) continue;
-      const value = action.toucheCle.split(".").reduce((node: any, part) => node?.[part], catalog);
+      const value = action.toucheCle.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), catalog);
       assert.equal(typeof value, "string", `${lang} ${action.toucheCle}`);
       if (lang === "en") assert.equal(value, action.touche);
     }

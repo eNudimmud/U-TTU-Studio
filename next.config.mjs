@@ -14,15 +14,21 @@ if (process.env.GITHUB_PAGES === "true") {
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
-  allowedDevOrigins: ["terminal.local", "127.0.0.1", "localhost"],
+  allowedDevOrigins: ["terminal.local", "127.0.0.1", "localhost", "uttu-studio.test"],
   devIndicators: false,
   basePath,
   images: { formats: ["image/avif", "image/webp"] },
-  transpilePackages: ["three", "maplibre-gl"],
+  transpilePackages: ["three"],
   // The paid agent route reads the knowledge pack built by `npm run knowledge`.
   outputFileTracingIncludes: { "/studio-agent/chat": ["./public/agent/knowledge.json"] },
   async headers() {
-    return [{ source: "/comfy-media-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] }];
+    const week = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }];
+    // Static pictures and loops only. Page routes (/studio, /guide, /glossary) stay uncached.
+    const media = ["/images/:path*", "/media/:path*", "/promptotheque/:path*", "/exemples/:path*", "/look/:path*", "/brand/:path*", "/og/:path*", "/draco/:path*"];
+    return [
+      { source: "/comfy-media-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
+      ...media.map(source => ({ source, headers: week })),
+    ];
   },
 };
 

@@ -27,7 +27,8 @@ et Photorealistic 3D Tiles, et de les envoyer à un modèle d'IA (voir
 | Bâtiments, routes, eau, parcs (monde) | OpenStreetMap via les tuiles vectorielles OpenFreeMap (schéma OpenMapTiles, z14) | ODbL 1.0, « © contributeurs OpenStreetMap », « OpenFreeMap © OpenMapTiles » |
 | Relief (monde) | Terrain Tiles, Mapzen / Tilezen sur AWS Open Data (Terrarium, z13) | Attribution requise : voir https://github.com/tilezen/joerd/blob/master/docs/attribution.md |
 | Sol en Photo-carte (Suisse) | SWISSIMAGE, WMTS swisstopo (z16) | OGD swisstopo, « © swisstopo » |
-| Bâtiments réels, toits compris (Suisse) | swissBUILDINGS3D 2.0, 3D Tiles publiques de swisstopo (`3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/`), b3dm + Draco | OGD swisstopo, « Bâtiments : swissBUILDINGS3D © swisstopo » |
+| Relief (Suisse) | swissALTI3D, profil DTM2 de geo.admin (au plus 16 lignes, 40 requêtes/min, cache par lieu). Terrain Tiles reste le repli. | OGD swisstopo, « Relief : swissALTI3D © swisstopo » |
+| Bâtiments réels, toits compris (Suisse) | swissBUILDINGS3D 3.0, 3D Tiles `3d.geo.admin.ch/.../v1/20260520/`, b3dm + Draco | OGD swisstopo, « Bâtiments : swissBUILDINGS3D 3.0 © swisstopo » |
 | Recherche de lieu | Photon (komoot), données OSM | Utilisation raisonnable : envoi à la validation seulement, 1 requête/s, cache 10 min |
 | Photo de rue compagne | Panoramax (puis Mapillary si un jeton est configuré) | Auteur et licence affichés sous la photo |
 | Rendu | three.js (MIT), décodage @mapbox/vector-tile (BSD-3) et pbf (BSD-3) | — |
@@ -49,8 +50,9 @@ swisstopo la remplacent autour du lieu (« Toits réels swisstopo en chargement�
 - **Décodage** : b3dm → glTF (Draco) avec `GLTFLoader` + `DRACOLoader` de three ; le décodeur Draco est
   servi par le site (`public/draco/`, Apache-2.0), aucun CDN. Les sommets passent de glTF (Y en haut) à
   ECEF (+ `RTC_CENTER`), puis en latitude, longitude et hauteur ellipsoïdale, puis dans le repère local.
-- **Calage en hauteur** : la médiane de l'écart entre la base de chaque bâtiment et le relief Terrain Tiles
-  sous lui (le géoïde, ~50 m, plus l'erreur locale) est retirée une fois.
+- **Calage en hauteur** : en Suisse le sol est swissALTI3D (LN02). La médiane de l'écart entre la base
+  de chaque bâtiment (hauteur ellipsoïdale) et ce relief retire le géoïde une fois. Sans swissALTI3D,
+  la même médiane se calcule sur Terrain Tiles.
 - **Couture** : bâtiments swisstopo dans le rayon, volumes OSM au-delà (centre de l'emprise), un seul
   maillage. Les couleurs swisstopo sont adoucies (toits brique, murs clairs) pour rester sobres.
 - **Repli** : réseau refusé, tuile manquante ou rien de trouvé → volumes OSM, message « Toits réels
@@ -75,6 +77,20 @@ swisstopo la remplacent autour du lieu (« Toits réels swisstopo en chargement�
 
 Réglages (repliés) : azimut et hauteur du soleil, focale (FOV), épaisseur du trait, densité de trame.
 Préréglages lumière : matin, midi, soir (position solaire réelle du jour, bornée au-dessus de l'horizon).
+
+## Champs et dégagement
+
+Sous la vue, six champs numériques : latitude, longitude, cap, inclinaison, focale (équivalent 36×24,
+`focalFor = 12 / tan(fov / 2)` sur le champ vertical), hauteur au-dessus du sol. Un rayon autour de
+l'œil refuse la capture s'il est dans le sol, dans un volume, trop près d'un mur, ou sous un toit.
+La vue « Au sol » avance le long de la rue (puis sur le côté) jusqu'à un point dégagé, pour ne plus
+se poser sous la gare de Lausanne.
+
+## Trajet et guide
+
+« Ajouter une pose » garde jusqu'à 8 keyframes. « Aperçu du trajet » les joue dans le navigateur.
+« Garder cette vue » écrit alors aussi un MP4 muet de 5 s (640×360). Le bouton « Filmer ce mouvement »
+ouvre le devis de `prise-previs` (« ≈ X credits estimated ») et n'appelle Comfy qu'après confirmation.
 
 ## Capture
 
@@ -126,5 +142,4 @@ des sources du relief) est sous « Sources et licences ». OpenStreetMap est tou
 
 ## Suites possibles
 
-- Terrain 3D swisstopo (swissALTI3D) à la place de Terrain Tiles en Suisse.
 - Toits réels ailleurs quand une source ouverte existe (ex. bâtiments 3D ouverts d'autres pays).
