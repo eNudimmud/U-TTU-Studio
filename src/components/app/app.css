@@ -2560,22 +2560,47 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-library-sheet .ps-style-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Closed door for Cinema and Anime. Same graphite and gold as the studio. No purchase control. */
+/* Closed door for Cinema and Anime. The web sits behind the card; gold veins stay quiet. No purchase control. */
 .u-universe-closed {
+  position: relative;
+  isolation: isolate;
   display: grid;
   align-content: start;
   gap: 14px;
   width: min(640px, 100%);
-  margin: 12px auto 24px;
-  padding: 28px 22px 32px;
+  min-height: min(68dvh, 560px);
+  margin: 8px auto 24px;
+  padding: 36px 22px 32px;
+  overflow: hidden;
   border: 1px solid var(--line-strong);
-  border-top: 2px solid var(--accent);
   border-radius: var(--radius-card);
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 46%),
-    var(--surface);
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 46%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 42%),
+    linear-gradient(165deg, color-mix(in srgb, var(--accent) 10%, var(--surface)) 0%, var(--bg) 58%);
   box-sizing: border-box;
 }
+.u-universe-closed::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: calc(var(--radius-card) - 6px);
+  pointer-events: none;
+}
+.u-universe-closed-web {
+  position: absolute;
+  z-index: 0;
+  top: -8%;
+  right: -6%;
+  width: min(280px, 58%);
+  height: auto;
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+}
+.u-universe-closed > :not(.u-universe-closed-web) { position: relative; z-index: 1; }
 .u-universe-closed .u-label { color: var(--accent); }
 .u-universe-closed h1 {
   margin: 0;

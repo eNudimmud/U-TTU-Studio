@@ -5,10 +5,12 @@
 
 import { useI18n } from "@/components/i18n/provider";
 import { BrandMark } from "@/components/brand";
+import { assetPath } from "@/lib/site";
 
 export function UniverseClosed({ reason, onBack, onRetry }: { reason: "closed" | "retry"; onBack(): void; onRetry(): void }) {
   const { t } = useI18n();
   return <section className="u-universe-closed" data-universe-closed="" data-universe-closed-reason={reason} aria-labelledby="u-universe-closed-title">
+    <img className="u-universe-closed-web" src={assetPath("/brand/uttu-mark-h64@2x.webp")} alt="" />
     <BrandMark />
     <p className="u-label">{t("universe.closed.eyebrow")}</p>
     <h1 id="u-universe-closed-title">{t("universe.closed.title")}</h1>

@@ -86,17 +86,17 @@ export interface ProbeInput {
 }
 
 /**
- * One free GET, or the cached answer. No headers means the visitor is not signed in:
- * closed, and nothing is sent. A retry is not cached, so the next click can try again.
+ * One free GET, or the cached answer. A visitor who is not signed in still asks:
+ * Comfy answers 401, and the studio stays closed. A test can answer the same GET
+ * with `is_active: true` without planting a key. A retry is not cached.
  * This function never posts a prompt.
  */
 export async function probeCloudSubscription(input: ProbeInput): Promise<SubscriptionProbe> {
   const cached = input.cache.get(input.now);
   if (cached) return cached;
-  if (!input.headers) return "closed";
   let response: Response;
   try {
-    response = await input.fetch(input.path ?? CLOUD_SUBSCRIPTION_PATH, { method: "GET", headers: input.headers });
+    response = await input.fetch(input.path ?? CLOUD_SUBSCRIPTION_PATH, { method: "GET", headers: input.headers ?? {} });
   } catch {
     return "retry";
   }

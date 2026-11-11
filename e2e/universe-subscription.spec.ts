@@ -72,17 +72,22 @@ test("a credits-only account does not open Cinema, and no prompt is sent", async
   await context.close();
 });
 
-test("a visitor who is not signed in sees the same screen, with no Comfy call", async ({ page }) => {
+test("a visitor who is not signed in sees the same screen, and no prompt is sent", async ({ page }) => {
   const prompts = watchPrompts(page);
   const checks: string[] = [];
   page.on("request", request => {
-    if (request.url().includes("cloud-subscription-status") || request.url().includes("/api/prompt")) checks.push(request.url());
+    if (request.url().includes("cloud-subscription-status")) checks.push(request.method());
+  });
+  await page.route("**/api/router/customers/cloud-subscription-status", route => {
+    if (route.request().method() !== "GET") return route.abort();
+    return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ message: "No Authorization header found" }) });
   });
   await page.goto("/studio");
   await page.locator("[data-section=anime]").click();
   await expect(page.locator("[data-universe-closed]")).toBeVisible();
+  await expect(page.locator("[data-universe-closed]")).toHaveAttribute("data-universe-closed-reason", "closed");
   await expect(page).not.toHaveURL(/[?&]u=/);
-  expect(checks).toEqual([]);
+  expect(checks).toEqual(["GET"]);
   expect(prompts).toEqual([]);
 });
 

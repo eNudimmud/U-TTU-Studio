@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 export const SUBSCRIPTION_PROBE = "**/api/router/customers/cloud-subscription-status";
 const KEY = "comfyui-test-key-0001";
 
-/** A Comfy key in this browser, so the gate has someone to ask about. */
+/** A Comfy key in this browser, so a signed-in visitor can be asked about. */
 export async function linkComfyKey(page: Page) {
   await page.addInitScript(key => {
     localStorage.setItem("u-ttu-rendu", JSON.stringify({ mode: "key", key }));
@@ -32,8 +32,10 @@ export async function mockSubscription(page: Page, active: boolean | "down") {
   });
 }
 
-/** Existing specs that open Cinema or Anime are a subscribed visitor. */
+/**
+ * Cinema and Anime specs that are not about the gate. Answers the status read
+ * as subscribed and does not sign the visitor in, so the connect chip stays.
+ */
 export async function allowSubscribedUniverse(page: Page) {
-  await linkComfyKey(page);
   await mockSubscription(page, true);
 }

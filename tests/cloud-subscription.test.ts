@@ -59,11 +59,18 @@ test("a credits-only account is cached closed, and a failed check is not", async
   assert.equal(fresh.get(9_100), null);
 });
 
-test("a visitor who is not signed in is closed without a request", async () => {
+test("a visitor who is not signed in still asks, and 401 stays closed", async () => {
   let calls = 0;
-  const fetchImpl: typeof fetch = async () => { calls += 1; return new Response("no"); };
-  assert.equal(await probeCloudSubscription({ fetch: fetchImpl, now: 1, cache: createSubscriptionCache(), headers: null }), "closed");
-  assert.equal(calls, 0);
+  const fetchImpl: typeof fetch = async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ message: "No Authorization header found" }), { status: 401 });
+  };
+  const cache = createSubscriptionCache();
+  assert.equal(await probeCloudSubscription({ fetch: fetchImpl, now: 1, cache, headers: null }), "closed");
+  assert.equal(await probeCloudSubscription({ fetch: fetchImpl, now: 2, cache, headers: null }), "closed");
+  assert.equal(calls, 2);
+  const open: typeof fetch = async () => new Response(JSON.stringify({ is_active: true }), { status: 200 });
+  assert.equal(await probeCloudSubscription({ fetch: open, now: 3, cache: createSubscriptionCache(), headers: null }), "subscribed");
 });
 
 test("the relay GETs the customer subscription status and refuses a prompt", async () => {
