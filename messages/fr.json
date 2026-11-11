@@ -1247,6 +1247,7 @@
     "creditsLow": "Crédits insuffisants sur ton compte de rendu.",
     "subscriptionInactive": "Ton abonnement de rendu est inactif, ou la file est pleine.",
     "comfySubscriptionOff": "Ton abonnement Comfy Cloud est inactif, même si des crédits s’affichent. Comfy refuse le rendu tant qu’il n’est pas réactivé.",
+    "universeSubscription": "Les sections ANIME et CINEMA utilisent des modèles spécialisés, qui demandent un abonnement Comfy Cloud. Tu peux continuer avec le modèle standard, payé en crédits.",
     "reactivateSubscription": "Réactiver l’abonnement",
     "pendingRunning": "Un rendu est encore en cours dans le cloud : {name}. Attends qu’il finisse avant d’en lancer un autre. Rien n’est perdu, rien n’est renvoyé.",
     "pendingDone": "Le rendu précédent est terminé : {name}. Range-le d’abord avec Récupérer le rendu (dans Crédits), sans nouvel envoi.",
@@ -3331,6 +3332,12 @@
     "trackMusic": "Musique",
     "trackText": "Texte",
     "finishEdit": "Ouvrir le montage"
+  },
+  "universe": {
+    "exception": "Tous les outils du studio marchent sans abonnement Comfy, avec des crédits seulement, sauf les sections ANIME et CINEMA, qui utilisent des modèles spécialisés.",
+    "continueStandard": "Continuer avec le modèle standard",
+    "standardLabel": "Modèle standard",
+    "savedStandard": "Enregistré avec le modèle standard."
   },
   "doors": {
     "label": "Choisir une section",

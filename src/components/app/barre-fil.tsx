@@ -28,11 +28,13 @@ import {
 } from "@/lib/barre/thread";
 import { EtEnsuite } from "./et-ensuite";
 import { LienAbonnement } from "./lien-abonnement";
-import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
+import { SUBSCRIPTION_REQUIRED_MESSAGE, UNIVERSE_SUBSCRIPTION_MESSAGE } from "@/lib/render/subscription-required";
 import { fillBarre } from "./creation-bar";
 import { toggleAssistant } from "./assistant-panel";
 import { MontageButton } from "./montage-button";
 import { useStudio, type MontageInput } from "./studio-session";
+import { useUniverse } from "./universe";
+import { lookAnime } from "@/lib/look/model";
 import { warmIntent } from "@/lib/render/template-warm";
 import { pictureIsSheet, withoutSheets } from '@/lib/creation/sheet';
 import { bubbleImageEngine, bubblePictureCount, bubblePriceUnconfirmed, bubblePrompt, bubbleQuote, bubbleReferenceSlots, chipReference, bubbleResolutionLabel, bubbleSize, type BubbleSettings } from '@/lib/creation/bubble-plan';
@@ -62,6 +64,7 @@ export interface FilRunner {
   confirm(id: string): void;
   cancel(id: string): void;
   retry(id: string): void;
+  useStandard(id: string): void;
   reset(): void;
   mark(id: string, patch: { favorite?: boolean; kept?: boolean }): void;
   /** What a send would start, for the bar's button and route line: the tool and its estimate. */
@@ -73,6 +76,7 @@ export function useFil(): FilRunner {
   const { t } = useI18n();
   const { locale: uiLocale } = useLocaleSwitch();
   const session = useStudio();
+  const universe = useUniverse().active;
   const { ready, studio, prefs, connected, setSheet, sheet, run, requestRun, resetRun, runOutil, media, cast } = session;
   const [fil, setFil] = useState<Fil>(emptyFil);
   const live = useRef(fil); live.current = fil;
@@ -125,11 +129,11 @@ export function useFil(): FilRunner {
   const quoteOf = useCallback((route: FilRoute): number | null => {
     if (route.kind === 'outil' && route.creation) {
       const count = bubblePictureCount(route.creation.mode, route.images.map(r => chipReference(r, p => Boolean(media[p]))));
-      return bubbleQuote(route.creation.mode, count, route.creation.settings, Boolean(route.audio), bubbleImageEngine(route.creation.mode, count, route.creation.settings, prefs.openWeightsOnly))?.credits ?? null;
+      return bubbleQuote(route.creation.mode, count, route.creation.settings, Boolean(route.audio), bubbleImageEngine(route.creation.mode, count, route.creation.settings, prefs.openWeightsOnly), universe === "anime" ? lookAnime() : null)?.credits ?? null;
     }
     if (route.kind === "outil") { const outil = outilParId(route.id); return outil ? outilQuote(outil)?.credits ?? null : null; }
     return quoteCredits(resolveTakeQuote(takeProfile(priseSettings(route.settings, prefs.engineManual ? prefs.engine : "ltx")), quotesToRecords(studio.quotes)));
-  }, [media, prefs.engine, prefs.engineManual, prefs.openWeightsOnly, studio.quotes]);
+  }, [media, prefs.engine, prefs.engineManual, prefs.openWeightsOnly, studio.quotes, universe]);
 
   const startPrise = useCallback(async (job: FilJob) => {
     if (job.route.kind !== "prise") return;
@@ -179,7 +183,7 @@ export function useFil(): FilRunner {
     }
   }, [media, run, sheet, studio.takes, update]);
 
-  const startOutil = useCallback(async (job: FilJob) => {
+  const startOutil = useCallback(async (job: FilJob, standard = false) => {
     if (job.route.kind !== "outil") return;
     let project = job.project ?? scope;
     const patch = (fields: Partial<Omit<FilJob, 'id' | 'role'>>) => update(current => {
@@ -208,14 +212,14 @@ export function useFil(): FilRunner {
       const audio = job.route.audio ? await sourceFile((job.route.audio.path ? media[job.route.audio.path] : '') || job.route.audio.src, job.route.audio.name, 'audio') : undefined;
       const single = job.route.images.length === 1 ? job.route.images[0].path : undefined;
       const result = await runOutil({
-        outil: outil.id, images, audio, creation: job.route.creation,
+        outil: outil.id, images, audio, creation: job.route.creation, universe: Boolean(job.route.creation), standardModel: standard,
         originRefs: job.route.creation ? [...new Set([...job.route.images.flatMap(r => r.path ? [r.path] : []), ...slots.flatMap(s => s.picture.startsWith('Projets/') ? [s.picture] : []), ...(job.route.audio?.path ? [job.route.audio.path] : [])])] : undefined,
         prompt: job.route.creation ? bubblePrompt(job.text, chips, job.route.creation.mode, slots, bubbleImageEngine(job.route.creation.mode, slots.length, job.route.creation.settings, prefs.openWeightsOnly)) : job.text, confirmed: true, from: job.route.creation ? undefined : single,
         onSubmitted: receipt => { project = receipt.project; patch({ jobId: receipt.jobId, renderId: receipt.assetId, project: receipt.project }); },
         onCost: (cost, gpu) => patch({ cost, costGpu: cost === null ? gpu ?? null : null }),
         onStage: (stage, seconds) => { if (stage !== "mesure") patch({ stage, seconds }); },
       });
-      if (result.ok) patch({ status: "done", url: result.url, path: result.path, cost: result.cost ?? null });
+      if (result.ok) patch({ status: "done", url: result.url, path: result.path, cost: result.cost ?? null, model: standard ? "standard" : undefined });
       else patch({ status: "error", message: result.message });
     } catch {
       patch({ status: "error", message: t("barre.fil.readFailed") });
@@ -272,6 +276,13 @@ export function useFil(): FilRunner {
     update(f => patchJob(f, id, { status: "cancelled" }));
   }, [setSheet, sheet, update]);
 
+  const useStandard = useCallback((id: string) => {
+    const job = findJob(live.current, id);
+    if (!job || job.route.kind !== "outil" || busyJob(live.current)) return;
+    update(f => patchJob(f, id, { status: "running", message: undefined, model: "standard" }));
+    void startOutil({ ...job, status: "running" }, true);
+  }, [startOutil, update]);
+
   const retry = useCallback((id: string) => {
     const job = findJob(live.current, id);
     if (!job || busyJob(live.current)) return;
@@ -306,7 +317,7 @@ export function useFil(): FilRunner {
     return { route: plan.route.kind === "prise" ? "prise" : plan.route.id, where: plan.route.kind === "prise" ? t("nav.take") : t(`outils.t.${plan.route.id}.title`), quote: quoteOf(plan.route) };
   }, [fil, quoteOf, t]);
 
-  return useMemo(() => ({ fil, send, confirm, cancel, retry, reset, preview, mark }), [fil, send, confirm, cancel, retry, reset, preview, mark]);
+  return useMemo(() => ({ fil, send, confirm, cancel, retry, useStandard, reset, preview, mark }), [fil, send, confirm, cancel, retry, useStandard, reset, preview, mark]);
 }
 
 /** « Ouvrir dans l'outil »: the same tool page, already filled, for fine control. */
@@ -461,7 +472,7 @@ function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
         ? <img src={url} alt={job.text} className="u-fil-media" data-fil-media="" />
         : <video src={url} poster={poster} className="u-fil-media" data-fil-media="" controls playsInline muted loop preload="metadata" aria-label={job.text} />)
         : <p className="u-small">{t("barre.fil.inCreations")}</p>}
-      <p className="u-small" data-fil-saved="">{t("barre.fil.saved")} {typeof job.cost === "number" ? t("finaliser.cost", { credits: formatCredits(job.cost) }) : job.costGpu ? t("finaliser.costGpu", { credits: formatCredits(job.costGpu.credits), seconds: Math.round(job.costGpu.seconds) }) : t("finaliser.costUnknown")}</p>
+      <p className="u-small" data-fil-saved="">{job.model === "standard" ? <>{t("universe.standardLabel")} · </> : null}{t("barre.fil.saved")} {typeof job.cost === "number" ? t("finaliser.cost", { credits: formatCredits(job.cost) }) : job.costGpu ? t("finaliser.costGpu", { credits: formatCredits(job.costGpu.credits), seconds: Math.round(job.costGpu.seconds) }) : t("finaliser.costUnknown")}</p>
       <div className="u-fil-actions">
         <button type="button" className="u-secondary" data-fil-favorite="" aria-pressed={Boolean(job.favorite)} onClick={() => runner.mark(job.id, { favorite: !job.favorite })}>{t(job.favorite ? 'bubble.favorited' : 'bubble.favorite')}</button>
         <button type="button" className="u-secondary" data-fil-keep="" aria-pressed={Boolean(job.kept)} onClick={() => runner.mark(job.id, { kept: true })}>{t(job.kept ? 'bubble.kept' : 'bubble.keep')}</button>
@@ -490,7 +501,8 @@ function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
     {(job.status === "error" || job.status === "cancelled" || job.status === "interrupted") && <div className="u-fil-confirm" data-fil-stopped={job.status}>
       <p>{job.status === "error" ? <>{say(job.message || t("create.failed"))}<LienAbonnement message={job.message ?? ""} /></> : t(`barre.fil.${job.status}`)}</p>
       <div className="u-fil-actions">
-        {job.status !== "interrupted" && job.message !== SUBSCRIPTION_REQUIRED_MESSAGE && <button type="button" className="u-secondary" data-fil-retry="" onClick={() => runner.retry(job.id)}>{t("barre.fil.retry")}</button>}
+        {job.message === UNIVERSE_SUBSCRIPTION_MESSAGE && <button type="button" className="u-secondary" data-standard-model="" onClick={() => runner.useStandard(job.id)}>{t("universe.continueStandard")}</button>}
+        {job.status !== "interrupted" && job.message !== SUBSCRIPTION_REQUIRED_MESSAGE && job.message !== UNIVERSE_SUBSCRIPTION_MESSAGE && <button type="button" className="u-secondary" data-fil-retry="" onClick={() => runner.retry(job.id)}>{t("barre.fil.retry")}</button>}
         {job.status === "interrupted" && <a className="u-secondary" href={assetPath("/mon-studio")} data-fil-creations="">{t("barre.fil.toCreations")}</a>}
       </div>
     </div>}

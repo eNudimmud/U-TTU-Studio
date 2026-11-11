@@ -1247,6 +1247,7 @@
     "creditsLow": "Créditos insuficientes en tu cuenta de render.",
     "subscriptionInactive": "Tu suscripción de render está inactiva, o la cola está llena.",
     "comfySubscriptionOff": "Tu suscripción de Comfy Cloud está inactiva, aunque se muestren créditos. Comfy rechaza el render hasta que la reactives.",
+    "universeSubscription": "Las secciones ANIME y CINEMA usan modelos especializados, que necesitan una suscripción de Comfy Cloud. Puedes seguir con el modelo estándar, pagado con créditos.",
     "reactivateSubscription": "Reactivar la suscripción",
     "pendingRunning": "Un render sigue en curso en la nube: {name}. Espera a que termine antes de lanzar otro. No se pierde nada ni se reenvía nada.",
     "pendingDone": "El render anterior ha terminado: {name}. Guárdalo primero con Recuperar el render (en Créditos), sin un nuevo envío.",
@@ -3331,6 +3332,12 @@
     "trackMusic": "Música",
     "trackText": "Texto",
     "finishEdit": "Abrir el montaje"
+  },
+  "universe": {
+    "exception": "Todas las herramientas del estudio funcionan sin una suscripción de Comfy, solo con créditos, excepto las secciones ANIME y CINEMA, que usan modelos especializados.",
+    "continueStandard": "Seguir con el modelo estándar",
+    "standardLabel": "Modelo estándar",
+    "savedStandard": "Guardado con el modelo estándar."
   },
   "doors": {
     "label": "Elige una sección",

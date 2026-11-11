@@ -1247,6 +1247,7 @@
     "creditsLow": "Nicht genug Credits auf deinem Render-Konto.",
     "subscriptionInactive": "Dein Render-Abo ist inaktiv, oder die Warteschlange ist voll.",
     "comfySubscriptionOff": "Dein Comfy-Cloud-Abo ist inaktiv, auch wenn noch Credits angezeigt werden. Comfy lehnt das Rendern ab, bis es wieder aktiv ist.",
+    "universeSubscription": "Die Bereiche ANIME und CINEMA nutzen spezielle Modelle, die ein Comfy-Cloud-Abo brauchen. Du kannst mit dem Standardmodell weitermachen, bezahlt in Credits.",
     "reactivateSubscription": "Abo reaktivieren",
     "pendingRunning": "Ein Render läuft noch in der Cloud: {name}. Warte, bis er fertig ist, bevor du einen neuen startest. Nichts geht verloren, nichts wird erneut gesendet.",
     "pendingDone": "Der vorherige Render ist fertig: {name}. Speichere ihn zuerst mit Render abrufen (unter Credits), ohne neuen Versand.",
@@ -3331,6 +3332,12 @@
     "trackMusic": "Musik",
     "trackText": "Text",
     "finishEdit": "Zum Schnitt"
+  },
+  "universe": {
+    "exception": "Alle Studio-Werkzeuge laufen ohne Comfy-Abo, nur mit Credits, außer den Bereichen ANIME und CINEMA, die spezielle Modelle nutzen.",
+    "continueStandard": "Mit dem Standardmodell weitermachen",
+    "standardLabel": "Standardmodell",
+    "savedStandard": "Mit dem Standardmodell gespeichert."
   },
   "doors": {
     "label": "Bereich wählen",

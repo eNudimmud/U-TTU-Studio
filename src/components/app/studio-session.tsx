@@ -79,7 +79,9 @@ import { readMontages, writeMontageEdit } from "@/lib/montage/vault";
 import { namedReferenceNote, readNamedReferences, referenceNotePath, REFERENCE_CATEGORIES, REFERENCE_PHOTOS_MAX, type NamedReference, type ReferenceCategory } from "@/lib/creation/named-references";
 import { confirmerLook, lireLookProjet } from "@/lib/look/persist";
 import { animeLookPromptSuffix } from "@/lib/look/prompt-suffix";
-import type { ProjectLook } from "@/lib/look/model";
+import { lookAnime, type ProjectLook } from "@/lib/look/model";
+import { specialisedImageGraph, specialisedStill } from "@/lib/look/universe-plan";
+import { UNIVERSE_SUBSCRIPTION_MESSAGE } from "@/lib/render/subscription-required";
 import { referenceBoard } from "@/lib/creation/reference-board";
 import { bubbleGeste, bubbleImageEngine, bubbleQuote, bubbleTool, type BubbleMode, type BubbleSettings } from "@/lib/creation/bubble-plan";
 
@@ -196,6 +198,9 @@ export interface StudioSession {
   setLine(line: string): void;
   notice: string;
   setNotice(text: string): void;
+  /** A universe generation got 402. The button continues on the credits model. */
+  offerStandard: boolean;
+  continueStandard(): Promise<void>;
   sheet: SheetName;
   setSheet(sheet: SheetName): void;
   connected: boolean;
@@ -450,6 +455,10 @@ export interface OutilRun {
   onEstimate?(credits: number): void;
   /** Seedream 5.5: RGBA, the rest of the frame clear. */
   transparent?: boolean;
+  /** Home bar and the five steps. They use the GPU workflows, not the credits catalogue. */
+  universe?: boolean;
+  /** After a 402, the same request on Router, labelled standard model. */
+  standardModel?: boolean;
 }
 
 export type FinaliseStage = "envoi" | "file" | "calcul" | "retour" | "mesure";
@@ -473,7 +482,7 @@ const judgeOutcome = (outcome: FinaliseOutcome) => outcome.ok ? { ok: true } : {
 
 export type FinaliseOutcome =
   | { ok: true; path: string; url: string; cost: number | null; extras?: { path: string; url: string }[] }
-  | { ok: false; message: string; kind?: FailKind; intact?: boolean; reconnect?: boolean; retry?: boolean };
+  | { ok: false; message: string; kind?: FailKind; intact?: boolean; reconnect?: boolean; retry?: boolean; offerStandard?: boolean };
 
 export interface HeldRef {
   id: string;
@@ -559,6 +568,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
   const [pickedDecor, setPickedDecor] = useState<string | null>(null);
   const [line, setLineState] = useState("");
   const [notice, setNoticeState] = useState("");
+  const [offerStandard, setOfferStandard] = useState(false);
+  const standardJob = useRef<{ prompt: string; files: File[]; video: boolean } | null>(null);
   // The last notice, read synchronously by chained steps (tournerPlan) before React renders it.
   const lastNotice = useRef("");
   const setNotice = useCallback((text: string) => { lastNotice.current = text; setNoticeState(text); }, []);
@@ -581,6 +592,19 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
   const [pendingRef, setPendingRef] = useState<HeldRef | null>(null);
   const [pendingClip, setPendingClip] = useState<HeldClip | null>(null);
   const [animeLook, setAnimeLookState] = useState<ProjectLook | null>(null);
+  const activeLook = useCallback((): ProjectLook | null => {
+    if (typeof window !== "undefined") {
+      const asked = new URLSearchParams(window.location.search).get("u");
+      if (asked === "cinema") return null;
+      if (asked === "anime") return animeLook?.kind === "anime25d" ? animeLook : lookAnime();
+    }
+    return animeLook;
+  }, [animeLook]);
+  const rememberStandard = useCallback((job: { prompt: string; files: File[]; video: boolean }) => {
+    standardJob.current = job;
+    setOfferStandard(true);
+    setNotice(UNIVERSE_SUBSCRIPTION_MESSAGE);
+  }, [setNotice]);
 
   const store = useCallback((): VaultStore => {
     const base = baseRef.current ?? idbVault();
@@ -1040,7 +1064,9 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const kind = row?.still === "photo-cast" || row?.still === "planche" || row?.still === "texte-cast"
       ? row.still
       : input.source === "photos" ? "planche" : "texte-cast";
-    const sent = [input.prompt.trim(), row?.consigne ?? "", animeLookPromptSuffix(animeLook)].filter(Boolean).join("\n\n");
+    const lookNow = activeLook();
+    const still = specialisedStill({ look: lookNow, stage: "cast", refs: input.files.length, fallbackTemplate: quote.template });
+    const sent = [input.prompt.trim(), row?.consigne ?? "", animeLookPromptSuffix(lookNow)].filter(Boolean).join("\n\n");
     setCreating(true);
     try {
       const refs: string[] = [];
@@ -1049,10 +1075,11 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         await writeBlob(vault, path, file);
         refs.push(path);
       }
-      const receipt: PendingRender = { version: 1, kind: "cast", project: slug, id, name, prompt: input.prompt.trim(), at: new Date().toISOString(), account: await fingerprint(), refs, template: quote.template, quote: quote.credits, balanceBefore: fresh?.credits ?? 0, jobId: null };
+      const receipt: PendingRender = { version: 1, kind: "cast", project: slug, id, name, prompt: input.prompt.trim(), at: new Date().toISOString(), account: await fingerprint(), refs, template: still.template, quote: quote.credits, balanceBefore: fresh?.credits ?? 0, jobId: null };
       const result = await (await readyTemplate<StillApi>("still")).runStill(recoverableClient(client, localStorage, receipt), {
         kind,
-        template: quote.template,
+        template: still.template,
+        loras: still.loras,
         prompt: sent,
         pictures: input.files.slice(0, row ? Math.max(3, row.slots.length) : 3).map((file, index) => ({ blob: file, name: pictureName(index, file) })),
         seed: randomSeed(),
@@ -1066,7 +1093,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const at = new Date().toISOString();
       await writeText(vault, `Projets/${slug}/Cast/${id}.md`, castNote({
         id, name, at, prompt: input.prompt.trim(), source: input.source, photos, sheet,
-        template: quote.template, quote: quote.credits, cost: result.costCredits, project: slug, geste: row?.id ?? "",
+        template: still.template, quote: quote.credits, cost: result.costCredits, project: slug, geste: row?.id ?? "",
       }));
       await writeLook(vault, { ...held.look, name, photos: [sheet, ...photos].slice(0, 3) });
       if (result.balanceAfter !== null) setBalance({ credits: result.balanceAfter, readAt: Date.now() });
@@ -1077,13 +1104,17 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       input.onFiled?.({ id, name });
       return true;
     } catch (error) {
+      if (error instanceof RenderError && error.code === "subscription") {
+        rememberStandard({ prompt: input.prompt, files: input.files, video: false });
+        return false;
+      }
       const failure = error instanceof RenderError ? error : new RenderError("failed", error instanceof Error ? error.message : t("create.failed"));
       setNotice(failure.message || t("create.failed"));
       return false;
     } finally {
       setCreating(false);
     }
-  }, [animeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, rememberStandard, store, t]);
 
   const createDecor = useCallback(async (input: DecorInput) => {
     const row = input.geste ? gesteParId(input.geste) : null;
@@ -1131,7 +1162,9 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       : row?.still === "photo-decor" || row?.still === "texte-decor"
         ? row.still
         : input.source === "photo" ? "photo-decor" : "texte-decor";
-    const sent = cadre ? input.prompt.trim() : [input.prompt.trim(), row?.consigne ?? "", animeLookPromptSuffix(animeLook)].filter(Boolean).join("\n\n");
+    const lookNow = activeLook();
+    const still = cadre ? { template: quote.template, loras: [] as readonly string[] } : specialisedStill({ look: lookNow, stage: "decor", refs: pictures.length, fallbackTemplate: quote.template });
+    const sent = cadre ? input.prompt.trim() : [input.prompt.trim(), row?.consigne ?? "", animeLookPromptSuffix(lookNow)].filter(Boolean).join("\n\n");
     setCreating(true);
     try {
       const refs: string[] = [];
@@ -1140,7 +1173,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         await writeBlob(vault, path, file);
         refs.push(path);
       }
-      const receipt: PendingRender = { version: 1, kind: "decor", project: slug, id, name, prompt: input.prompt.trim(), at: new Date().toISOString(), account: await fingerprint(), refs, template: quote.template, quote: quote.credits, balanceBefore: fresh?.credits ?? 0, jobId: null };
+      const receipt: PendingRender = { version: 1, kind: "decor", project: slug, id, name, prompt: input.prompt.trim(), at: new Date().toISOString(), account: await fingerprint(), refs, template: still.template, quote: quote.credits, balanceBefore: fresh?.credits ?? 0, jobId: null };
       const pictureName = (index: number) => {
         if (!cadre) return `uttu-lieu-${index + 1}.jpg`;
         if (layout === "depth-control") return "uttu-cadre-3d.png";
@@ -1153,7 +1186,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       };
       const result = await (await readyTemplate<StillApi>("still")).runStill(recoverableClient(client, localStorage, receipt), {
         kind,
-        template: quote.template,
+        template: still.template,
+        loras: still.loras,
         prompt: sent,
         pictures: pictures.map((file, index) => ({ blob: file, name: pictureName(index) })),
         seed: randomSeed(),
@@ -1167,7 +1201,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const scene: Scene = {
         ...emptySceneDraft(),
         id, name, note: [input.prompt.trim(), ...(input.credits?.length ? [`Photos : ${input.credits.join(" · ")}`] : [])].join("\n\n"), stills: [sheet], render: sheet,
-        prompt: input.prompt.trim(), template: quote.template, devis: quote.credits, cout: result.costCredits, home: "Decors", source: input.source,
+        prompt: input.prompt.trim(), template: still.template, devis: quote.credits, cout: result.costCredits, home: "Decors", source: input.source,
         geste: cadre ? "decor-cadre" : row?.id,
       };
       await writeScene(vault, scene);
@@ -1180,13 +1214,17 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       input.onFiled?.({ id, name, cost: result.costCredits, quote: quote.credits, image: result.image });
       return true;
     } catch (error) {
+      if (error instanceof RenderError && error.code === "subscription") {
+        rememberStandard({ prompt: input.prompt, files: pictures, video: false });
+        return false;
+      }
       const failure = error instanceof RenderError ? error : new RenderError("failed", error instanceof Error ? error.message : t("create.failed"));
       setNotice(failure.message || t("create.failed"));
       return false;
     } finally {
       setCreating(false);
     }
-  }, [animeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, rememberStandard, store, t]);
 
   const createStem = useCallback(async (input: { geste: string; text: string; confirmed: boolean }) => {
     const row = gesteParId(input.geste);
@@ -1496,7 +1534,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!outil || !row || !outil.moteur || outil.bientot) return { ok: false, message: t(outil?.bientot ? `outils.why.${outil.bientot}` : "gestes.unwired") };
     if (creation && input.outil !== bubbleTool(creation.mode, input.images.length, Boolean(input.audio))) return { ok: false, message: t("bubble.invalid") };
     if (!gesteVisible(row, creation ? prefs : outilsFiltre)) return { ok: false, message: t("safety.modelBlocked") };
-    if (outil.moteur.kind === "suite" && !creation && !input.animeFinish && (gpuQueueEnabled() || !routeForTool(outil.id))) {
+    const universe = (Boolean(creation) || Boolean(input.universe)) && !input.standardModel;
+    if (outil.moteur.kind === "suite" && !creation && !input.animeFinish && !input.universe && (gpuQueueEnabled() || !routeForTool(outil.id))) {
       const source = outil.entrees.includes("video") && row.id !== "suite-prolonger" ? input.video : input.images[0];
       if (!source) return { ok: false, message: t("videoGeste.needFiles") };
       return runSuite({ geste: row.id, source, audio: input.audio, prompt: input.prompt, confirmed: input.confirmed, aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, from: input.from, onStage: input.onStage, onCost: input.onCost });
@@ -1516,7 +1555,10 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
     if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
-    const routed = !gpuQueueEnabled() && !input.animeFinish ? routeForTool(outil.id) : null;
+    const standardTool = input.standardModel ? (routeForTool(outil.id) ? outil.id : (outil.sortie === "video" ? "vid-texte" : "img-klein")) : "";
+    const routed = input.standardModel
+      ? routeForTool(standardTool)
+      : (!universe && !gpuQueueEnabled() && !input.animeFinish ? routeForTool(outil.id) : null);
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1526,7 +1568,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const when = new Date(at);
       const stamp = `${String(when.getDate()).padStart(2, "0")}/${String(when.getMonth() + 1).padStart(2, "0")} ${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}:${String(when.getSeconds()).padStart(2, "0")}`;
       const subject = (input.prompt || "").replace(/\s+/g, " ").trim().slice(0, 40);
-      const toolTitle = t(`outils.t.${outil.id}.title`);
+      const toolTitle = input.standardModel ? t("universe.standardLabel") : t(`outils.t.${outil.id}.title`);
       const name = cleanCardName(subject ? `${toolTitle} · ${subject} · ${stamp}` : `${toolTitle} · ${stamp}`) || `${outil.id}-${stamp}`;
       if (routed) {
         input.onStage("envoi");
@@ -1568,13 +1610,19 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const audio = input.audio ? await send(input.audio, "son") : undefined;
       const audio2 = input.audio2 && outil.entrees.includes("audio2") ? await send(input.audio2, "voix") : undefined;
       const built = creation ? (await readyTemplate<BubbleApi>("bubble")).bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : (await readyTemplate<GraphsApi>("graphs")).outilGraph(outil, { files: { images, video, audio, audio2 }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
+      const lookNow = activeLook();
+      const styledPrompt = [input.prompt.trim(), animeLookPromptSuffix(lookNow)].filter(Boolean).join("\n\n");
+      const seed = randomSeed();
+      const special = universe && creation?.mode === "image"
+        ? specialisedImageGraph({ look: lookNow, prompt: styledPrompt, images, seed })
+        : null;
       const animeGraph = input.animeFinish && video ? grapheFinition({ video, prefix: "video/uttu-anime-finish" }) : null;
       if (animeGraph && Object.values(animeGraph).some(node => /KSampler|SamplerCustom|EmptyLatent|WanImageToVideo/.test(node.class_type))) return { ok: false, message: t("finaliser.noQuote") };
-      const graph = animeGraph ?? built;
+      const graph = animeGraph ?? special ?? built;
       const sortie = outil.sortie;
       const kind: PendingRender["kind"] = sortie === "audio" ? "son" : sortie;
       // The final save node by id (registry), never « the first video »: Comfy lists the source clip too.
-      const outputNode = noeudSortie(graph, creation ? undefined : row.template);
+      const outputNode = special ? noeudSortie(graph) : noeudSortie(graph, creation ? undefined : row.template);
       const receipt: PendingRender = { version: 1, kind, geste: row.id, project: slug, id, name, prompt: input.prompt, at, account: await fingerprint(), refs, template: row.template, quote: quote.credits, balanceBefore: fresh.credits, jobId: null, outputNode };
       const jobId = await recoverableClient(client, localStorage, receipt).submit(graph, crypto.randomUUID());
       input.onSubmitted?.({ jobId, assetId: id, project: slug });
@@ -1624,13 +1672,17 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       await reload();
       return { ok: true, path: mediaPath, url: URL.createObjectURL(result.video), cost: result.costCredits, ...(extras.length ? { extras } : {}) };
     } catch (error) {
+      if ((universe || input.universe) && !input.standardModel && error instanceof RenderError && error.code === "subscription") {
+        if (!creation) rememberStandard({ prompt: input.prompt, files: input.images, video: outil.sortie === "video" });
+        return { ok: false, message: UNIVERSE_SUBSCRIPTION_MESSAGE, kind: "subscription", offerStandard: true };
+      }
       const outcome = failOutcome(error);
       // Never a silent switch: a Nano Banana failure says so, and Klein is the visitor's explicit choice.
       return engine === "nano" ? { ...outcome, message: t("bubble.nanoFailed", { reason: outcome.message }) } : outcome;
     } finally {
       setCreating(false);
     }
-  }, [animeLook, client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, runSuite, store, t]);
+  }, [activeLook, animeLook, client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, rememberStandard, runSuite, store, t]);
 
   const rewriteCast = useCallback(async (cards: CastCard[]) => {
     const vault = store();
@@ -1858,20 +1910,30 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       };
       const receipt: PendingRender = { version: 1, kind: "take", project: slug, id: takeId(new Date(at), place?.name || "prise"), name: flightData.line, prompt, at, account: await fingerprint(), refs: sentRefs, template: takeProfile(settings), quote: freshQuote.source === "balance" ? freshQuote.credits : freshQuote.source === "billed" ? freshQuote.measure.credits : freshQuote.source === "estimated" ? freshQuote.estimate.credits : 0, balanceBefore: fresh.credits, jobId: null, flight: flightData };
       const jobId = await (await readyTemplate<RunApi>("run")).submitTake(recoverableClient(client, localStorage, receipt), {
-        pictures, controls, prompt, settings, seed: randomSeed(), clientId: crypto.randomUUID(), ...(pendingTake?.roles ? { roles: pendingTake.roles } : {}),
+        pictures, controls, prompt, settings, seed: randomSeed(), clientId: crypto.randomUUID(), look: activeLook(), ...(pendingTake?.roles ? { roles: pendingTake.roles } : {}),
       }, event => setRun({ phase: "running", event }), abort.current.signal);
       const flight: InFlight = { ...flightData, jobId };
       saveInFlight(localStorage, flight);
       await finish(flight, client);
       return true;
     } catch (error) {
+      if (error instanceof RenderError && error.code === "subscription") {
+        rememberStandard({
+          prompt,
+          files: pictures.map(picture => new File([picture.blob], picture.name, { type: picture.blob.type || "image/png" })),
+          video: true,
+        });
+        setRun({ phase: "error", code: "subscription", message: UNIVERSE_SUBSCRIPTION_MESSAGE, detail: [] });
+        abort.current = null;
+        return false;
+      }
       const failure = error instanceof RenderError ? error : new RenderError("failed", error instanceof Error ? error.message : "La prise n’a pas abouti.");
       setRun({ phase: "error", code: failure.code, message: failure.message, detail: failure.detail });
       setNotice(failure.message);
       abort.current = null;
       return false;
     }
-  }, [client, completePending, fingerprint, finish, line, outgoing, pendingHeld, pickedCast, pickedDecor, refreshBalance, run.phase, sheetSettings, store, t]);
+  }, [activeLook, client, completePending, fingerprint, finish, line, outgoing, pendingHeld, pickedCast, pickedDecor, refreshBalance, rememberStandard, run.phase, sheetSettings, store, t]);
 
   const tournerPlan = useCallback(async (input: PlanShoot): Promise<boolean> => {
     if (run.phase === "running") return false;
@@ -2718,11 +2780,29 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
   const agentAuth = (): Promise<Record<string, string> | null> => getComfyAuthHeaders(
     link.mode === "key" ? { kind: "key", key: link.key } : link.mode === "session" ? { kind: "session", token: () => tokens.token() } : null,
   );
+  const continueStandard = useCallback(async () => {
+    const job = standardJob.current;
+    standardJob.current = null;
+    setOfferStandard(false);
+    setNotice("");
+    if (!job) return;
+    const outil = job.video ? (job.files.length ? "vid-wan" : "vid-texte") : "img-klein";
+    const result = await runOutil({
+      outil,
+      images: job.files,
+      prompt: job.prompt,
+      confirmed: true,
+      standardModel: true,
+      onStage() {},
+    });
+    setNotice(result.ok ? t("universe.savedStandard") : result.message);
+  }, [runOutil, setNotice, t]);
+
   const value: StudioSession = {
     catalog, syncMedia, verifyMedia: checkMedia, cacheMedia: fetchMedia, previewMedia, classifyMedia, importManifest,
     prefs, outilsFiltre, setPrefs,
     animeLook, confirmLook,
-    ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
+    ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, offerStandard, continueStandard, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
     pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
     loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,

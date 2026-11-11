@@ -13,6 +13,10 @@ export function isSubscriptionRequiredType(raw: string): boolean {
 export const SUBSCRIPTION_REQUIRED_MESSAGE =
   "Ton abonnement Comfy Cloud est inactif, même si des crédits s\u2019affichent. Comfy refuse le rendu tant qu\u2019il n\u2019est pas réactivé.";
 
+/** Anime and Cinema GPU workflows. Offers the credits model. No plan, no buy button. */
+export const UNIVERSE_SUBSCRIPTION_MESSAGE =
+  "Les sections ANIME et CINEMA utilisent des modèles spécialisés, qui demandent un abonnement Comfy Cloud. Tu peux continuer avec le modèle standard, payé en crédits.";
+
 /** 402 insufficient_credits: the balance is too low. A plan is not the cause. */
 export const INSUFFICIENT_CREDITS_MESSAGE =
   "Tes crédits Comfy ne couvrent pas ce rendu. Ce n'est pas un abonnement : recharge le compte, puis réessaie.";

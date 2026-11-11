@@ -6,6 +6,8 @@ import { formatEstimate } from '@/lib/credits';
 import { DEMO_CAST, DEMO_DECOR } from '@/lib/creation/demo';
 import { insertMention, mentionedReferences, opensPicker, removeMention } from '@/lib/creation/mentions';
 import { BUBBLE_DEFAULTS, bubbleEngineChoices, bubblePriceUnconfirmed, bubbleImageEngine, bubblePictureCount, bubbleQuote, chipReference, bubbleResolutionLabel, bubbleTool, validBubbleSettings, type BubbleSettings } from '@/lib/creation/bubble-plan';
+import { lookAnime } from '@/lib/look/model';
+import { useUniverse } from './universe';
 import { BARRE_CAMERA_KEY, BARRE_SLOT_EVENT, BARRE_STYLE_KEY, composeCreation, readCameraSlot, type BarreCamera, type BarreSlot } from '@/lib/creation/style-slot';
 import { CREATION_REFERENCES_MAX, type NamedReference } from '@/lib/creation/named-references';
 import { assetPath } from '@/lib/site';
@@ -42,6 +44,7 @@ export function CreationBar({ onSend, preview, dialogue }: { onSend?(input: FilS
 
 function StudioCreationBar({ onSend, preview }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null } }) {
   const { t } = useI18n(); const { ready, studio, media, storeCreationInput, prefs } = useStudio(); const all = useReferences();
+  const universe = useUniverse().active;
   const [mode, setMode] = useState<'image' | 'video'>('image'), [text, setText] = useState(''), [style, setStyle] = useState(''), [camera, setCamera] = useState<BarreCamera | null>(null);
   const [refs, setRefs] = useState<BarreRef[]>([]), [photos, setPhotos] = useState<Attachment[]>([]), [audio, setAudio] = useState<Attachment | null>(null);
   const [settings, setSettings] = useState<BubbleSettings>(BUBBLE_DEFAULTS);
@@ -95,7 +98,7 @@ function StudioCreationBar({ onSend, preview }: { onSend?(input: FilSend): void;
   // points to a partner engine. A neutral line says which family runs.
   const engines = bubbleEngineChoices(prefs.openWeightsOnly);
   const chosenEngine = settings.engine && engines.includes(settings.engine) ? settings.engine : engines[0];
-  const here = preview?.(input), quote = bubbleQuote(mode, pictures, settings, Boolean(currentAudio), engine);
+  const here = preview?.(input), quote = bubbleQuote(mode, pictures, settings, Boolean(currentAudio), engine, universe === 'anime' ? lookAnime() : null);
   const credits = here ? here.quote : quote?.credits ?? null;
   const cost = credits !== null ? t('barre.cost', { credits: formatEstimate(credits) }) : null;
   // FLUX.2 dev is not measured yet: its estimate says so until a real run confirms it.

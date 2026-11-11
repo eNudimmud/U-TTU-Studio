@@ -1,8 +1,6 @@
-// Anime vs Cinema on Router. The GPU look swaps checkpoints and LoRAs
-// (Krea style, AniSora, Real-ESRGAN anime). Router has no those weights.
-// Cinema keeps the tool's model and a photoreal prefix. Anime keeps that
-// model too, except a text-to-video shot, which moves to Wan (the family
-// the GPU acting path used) and adds the project look's style sentence.
+// Standard-model fallback. Anime and Cinema generations use the GPU workflows
+// (Krea, AniSora, Real-ESRGAN, the cinema graphs). This sentence is only what
+// Router adds when the visitor continues after a 402, labelled standard model.
 
 import type { ProjectLook } from "../look/model.ts";
 import { animeLookPromptSuffix } from "../look/prompt-suffix.ts";
