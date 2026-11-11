@@ -25,10 +25,12 @@ async function watch(page: Page) {
 async function pickPika(page: Page) {
   await page.goto("/studio/legacy#outils/vid-h3-refs");
   const panel = page.locator("[data-tool-panel=vid-h3-refs]");
-  await expect(panel.locator("[data-model-current]")).toHaveText("Fidèle, économique");
+  await expect(panel.locator("[data-model-current]")).toContainText("Fidèle, économique");
+  await expect(panel.locator("[data-model-current]")).toContainText(/crédits estimés/);
   await panel.locator("[data-model-menu] > button").click();
   const choice = panel.locator("[data-model=vid-pika]");
-  await expect(choice).toHaveText("Visage et lieu fidèles, son inclus (Pika · MiniMax H3)");
+  await expect(choice).toContainText("Visage et lieu fidèles, son inclus (Pika · MiniMax H3)");
+  await expect(choice).toContainText(/crédits estimés/);
   expect((await choice.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await choice.click();
   await expect(panel).toHaveAttribute("data-tool-model", "vid-pika");
@@ -38,7 +40,8 @@ async function pickPika(page: Page) {
 test("Pika dans « Changer de modèle » : nom simple, MiniMax H3 affiché, deux cases nommées, ≈ 8 crédits estimés", async ({ page }) => {
   const panel = await pickPika(page);
   await expect(page).toHaveURL(/#outils\/vid-pika$/);
-  await expect(panel.locator("[data-model-current]")).toHaveText("Visage et lieu fidèles, son inclus (Pika · MiniMax H3)");
+  await expect(panel.locator("[data-model-current]")).toContainText("Visage et lieu fidèles, son inclus (Pika · MiniMax H3)");
+  await expect(panel.locator("[data-model-current]")).toContainText(/crédits estimés/);
   await expect(panel.locator("[data-model-attribution]")).toHaveText("Pika H3 Flex, construit sur MiniMax H3");
   await expect(panel.locator("[data-outil-input=image] .u-label")).toHaveText("Personnage");
   await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Lieu");
@@ -94,7 +97,8 @@ test("Comfy refuse un poids de Pika : rien ne part, Pika quitte le menu, la cart
   await panel.locator("[data-tool-confirm]").click();
   await expect(panel.locator("[data-tool-fail]")).toContainText("Ce modèle n’est pas disponible aujourd’hui");
   await expect(panel).toHaveAttribute("data-tool-model", "vid-h3-refs");
-  await expect(panel.locator("[data-model-current]")).toHaveText("Fidèle, économique");
+  await expect(panel.locator("[data-model-current]")).toContainText("Fidèle, économique");
+  await expect(panel.locator("[data-model-current]")).toContainText(/crédits estimés/);
   await panel.locator("[data-model-menu] > button").click();
   await expect(panel.locator("[data-model=vid-pika]")).toHaveCount(0);
   await expect(panel.locator("[data-model=vid-fasth3]")).toBeVisible();

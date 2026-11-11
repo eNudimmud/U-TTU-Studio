@@ -194,8 +194,8 @@ test("card copy exists in four languages and the model line carries a price key"
     assert.doesNotMatch(JSON.stringify(messages.outils.t["vid-avatar"]), /Mira|\bAAA\b/);
   }
   const hub = readFileSync(new URL("../src/components/app/outils-hub.tsx", import.meta.url), "utf8");
-  assert.match(hub, /data-model-price/);
-  assert.match(hub, /outils\.estimate/);
+  assert.match(hub, /modelPriceLabel\(/);
+  assert.match(hub, /data-model-current/);
 });
 
 test("uploadRouterImage returns the download URL and does not call the model", async () => {
