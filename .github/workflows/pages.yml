@@ -58,6 +58,8 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       PLAYWRIGHT_CHANNEL: chrome
+      # The Chrome suite still drives the GPU tools. Production leaves this unset.
+      NEXT_PUBLIC_GPU_QUEUE: "on"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -104,6 +106,7 @@ jobs:
     timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_GPU_QUEUE: "on"
     steps:
       - name: Checkout
         uses: actions/checkout@v6

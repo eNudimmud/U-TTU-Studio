@@ -5,10 +5,10 @@
 // a silent 3 to 4 s loop (webm + mp4); the still stays its poster and the reduced-motion fallback.
 
 const VIGNETTES = new Set([
-  "img-klein", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "img-refs", "img-360", "img-croquis",
-  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer",
+  "img-klein", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-seedream-fond", "img-nano", "img-refs", "img-360", "img-croquis",
+  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "dec-saison",
   "ret-angles-perso", "ret-angles-decor", "ret-camera",
-  "vid-wan", "vid-texte", "vid-raccord", "vid-h3-refs", "vid-multi", "vid-transition-style", "vid-vidu", "vid-prolonger", "vid-parler", "vid-finaliser",
+  "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-h3-refs", "vid-multi", "vid-transition-style", "vid-vidu", "vid-prolonger", "vid-parler", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer", "vid-fluidifier", "vid-mouvement",
   "3d-ouvert", "reperage",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
@@ -21,14 +21,19 @@ export const REPERAGE_ID = "reperage";
 /** Cards whose thumbnail also has a silent loop. */
 const ANIMEES = new Set([
   "img-360", "img-croquis",
-  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer",
-  "vid-wan", "vid-texte", "vid-raccord", "vid-prolonger", "vid-parler", "vid-finaliser",
+  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "dec-saison",
+  "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-prolonger", "vid-parler", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
 ]);
 
 /** Open-weight heads that reuse the thumbnail of the card they now lead. */
-const MEME_VIGNETTE: Record<string, string> = { "ret-eclairer-ouvert": "ret-eclairer", "ret-lumiere-image": "ret-eclairer", "vid-fasth3": "vid-h3-refs", "vid-pika": "vid-h3-refs", "vid-doubler": "vid-levres" };
+const MEME_VIGNETTE: Record<string, string> = {
+  "ret-eclairer-ouvert": "ret-eclairer", "ret-lumiere-image": "ret-eclairer",
+  "vid-fasth3": "vid-h3-refs", "vid-pika": "vid-h3-refs", "vid-doubler": "vid-levres",
+  "img-luma": "img-klein",
+  "son-voix": "son-voix-ouverte", "son-musique": "son-musique-ouverte", "son-bruitage": "son-bruitage-ouvert",
+};
 const nom = (id: string) => MEME_VIGNETTE[id] ?? id;
 
 /** Public path of a tool's thumbnail, or null (a tool without a thumbnail yet). */

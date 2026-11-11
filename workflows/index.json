@@ -930,6 +930,18 @@
       "api_file": "workflows/outils/outil-vid-levres.api.json"
     },
     {
+      "id": "outil-vid-levres-sync",
+      "onglet": "outils",
+      "template": "api_sync_so_lip_sync_video",
+      "partner": true,
+      "partnerNodes": [
+        "SyncLipSyncNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-levres-sync.json",
+      "api_file": "workflows/outils/outil-vid-levres-sync.api.json"
+    },
+    {
       "id": "outil-son-bruitage-video",
       "onglet": "outils",
       "template": "api_mirelo_video_to_sfx",
@@ -1266,6 +1278,54 @@
       "sentPartner": null,
       "template_file": "workflows/suite/anime-finish.json",
       "api_file": null
+    },
+    {
+      "id": "outil-vid-veo",
+      "onglet": "outils",
+      "template": "api_bfl_flux3_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "Flux3ImageNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-veo.json",
+      "api_file": "workflows/outils/outil-vid-veo.api.json"
+    },
+    {
+      "id": "outil-dec-saison",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-dec-saison.json",
+      "api_file": "workflows/outils/outil-dec-saison.api.json"
+    },
+    {
+      "id": "outil-vid-restyle",
+      "onglet": "outils",
+      "template": "api_grok_video_extend",
+      "partner": true,
+      "partnerNodes": [
+        "GrokVideoExtendNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-restyle.json",
+      "api_file": "workflows/outils/outil-vid-restyle.api.json"
+    },
+    {
+      "id": "outil-img-luma",
+      "onglet": "outils",
+      "template": "api_openai_gpt_image_2_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "OpenAIGPTImageNodeV2"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-img-luma.json",
+      "api_file": "workflows/outils/outil-img-luma.api.json"
     }
   ]
 }

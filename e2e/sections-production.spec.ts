@@ -72,7 +72,18 @@ test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est da
   await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
   await expect(page.locator("[data-topbar] [data-promptotheque]")).toBeVisible();
   await expect(page.locator("[data-tabs] [data-promptotheque]")).toHaveCount(0);
-  await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("[data-section=anime]")).toHaveAttribute("aria-pressed", "false");
+  const widths = await page.evaluate(() => {
+    const note = document.querySelector(".u-home-board .u-section-note");
+    const board = document.querySelector(".u-home-board");
+    if (!note || !board) return null;
+    const noteBox = note.getBoundingClientRect();
+    const boardBox = board.getBoundingClientRect();
+    return { note: noteBox.width, board: boardBox.width };
+  });
+  expect(widths).not.toBeNull();
+  expect(widths!.note).toBeGreaterThan(widths!.board * 0.9);
   await page.locator("[data-section=anime]").click();
   await expect(page).toHaveURL(/[?&]u=anime(?:&|$|#)/);
   await expect(page).not.toHaveURL(/#personnage$/);

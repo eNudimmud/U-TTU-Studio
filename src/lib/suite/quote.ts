@@ -2,6 +2,8 @@
 // marked « mesure » were billed once on 27.10.2026 (docs/mesures/test-visiteur-2026-10-27.md),
 // a next run can still differ. The reserve (high) is what the balance must cover before anything leaves.
 
+import { gpuQueueEnabled } from "../gpu-queue.ts";
+import { creditQuote } from "../router/catalog.ts";
 import { gesteParId, type Geste } from "../workflows/registre.ts";
 import { FINAL_SHORTER, SUITE_SECONDS, type SuiteGeste } from "./meta.ts";
 
@@ -48,6 +50,10 @@ export function finaliserVideoCredits(seconds: number, source: FinaliserSource =
  * five seconds. Fluidifier inside Finaliser adds its own estimate.
  */
 export function suiteQuote(geste: SuiteGeste, options: { seconds?: number; fluidifier?: boolean; source?: FinaliserSource } = {}): SuiteQuote | null {
+  if (!gpuQueueEnabled()) {
+    const routed = creditQuote(geste, { seconds: options.seconds, sourceHeight: options.source?.height });
+    if (routed) return { credits: round1(routed.credits), high: round1(routed.high), kind: "estime" };
+  }
   const row: Geste | null = gesteParId(geste);
   if (!row || row.credits === null || row.high === null) return null;
   const perLength = geste === "suite-finaliser-video" || geste === "suite-fluidifier";

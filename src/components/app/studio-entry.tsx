@@ -9,8 +9,9 @@ import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
-import { FAMILLES, cherche, familleVitrine, intentDe, outilRow, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
+import { formatEstimate } from "@/lib/credits";
+import { FAMILLES, cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
+import { outilQuote } from "@/lib/outils/quote";
 import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
@@ -57,10 +58,10 @@ function FilmDoor() {
 }
 
 function titre(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.title`);
+  return t(`outils.t.${id}.title`);
 }
 function ligne(t: (key: string) => string, id: string) {
-  return t(`outils.t.${intentDe(id)}.line`);
+  return t(`outils.t.${id}.line`);
 }
 
 /** The title with its one gold key word (« créer »), the rest white. */
@@ -90,7 +91,7 @@ function CreationTools() {
         <span className="sr-only">{t("outils.search")}</span>
         <input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("outils.search")} data-outils-search="" />
       </label>
-      <p className="eyebrow" aria-live="polite" data-outils-count={shown.length}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
+      <p className="eyebrow" aria-live="polite" data-outils-count={total}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
     </div>
     {FAMILLES.map(fam => <Family key={fam} fam={fam} items={shown.filter(item => familleVitrine(item) === fam)} scout={fam === "3d" && scout} />)}
   </>;
@@ -265,8 +266,8 @@ function ToolCard({ outil }: { outil: Outil }) {
 
 function ToolCost({ outil }: { outil: Outil }) {
   const { t } = useI18n();
-  const credits = outilRow(outil)?.credits ?? null;
-  return credits === null ? null : <span className="u-outil-cost u-cost-est">{t("outils.costEst", { credits: formatCredits(credits) })}</span>;
+  const quote = outilQuote(outil, { seconds: 5, mesh: "objet" });
+  return quote ? <span className="u-outil-cost u-cost-est">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span> : null;
 }
 
 function ScoutCard() {

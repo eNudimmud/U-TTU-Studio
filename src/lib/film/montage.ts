@@ -98,6 +98,12 @@ export function agir(id: Exclude<ActionId, "lecture" | "annuler" | "retablir">, 
   return { edit: next, time: Math.min(time, total), selected: null };
 }
 
+/** A clip handed from the library or a link: the same file is not placed a second time. */
+export function ajouterSourceUneFois(edit: Edit, clip: VideoClip): Edit {
+  if (clip.source && edit.video.some(item => item.source === clip.source)) return edit;
+  return ajouterALaFin(edit, clip);
+}
+
 /** « Mes plans » tap: the plan goes at the end of the track, even when it is already in the film. */
 export function ajouterALaFin(edit: Edit, clip: VideoClip): Edit {
   if (edit.video.some(item => item.id === clip.id)) return edit;

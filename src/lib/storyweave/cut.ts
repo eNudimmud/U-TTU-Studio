@@ -1,7 +1,7 @@
 // The montage StoryWeave hands to the studio encoder. Picture, voice, music and
 // text keep the timeline placement already stored on the board.
 
-import type { AudioClip, Edit, VideoClip } from "../montage/edit.ts";
+import type { AudioClip, AudioTrackId, Edit, VideoClip } from "../montage/edit.ts";
 import type { Storyboard } from "../storyboard/storyboard.ts";
 import { buildTimeline, shotRows, type SwEdit } from "./timeline.ts";
 
@@ -89,7 +89,8 @@ export function buildCut(sb: Storyboard, edit: SwEdit, media: CutMedia): BuiltCu
       continue;
     }
     const length = Math.min(clip.duration, Math.max(0.1, source.seconds));
-    const track = clip.track === "music" ? "musique" : "voix";
+    // The score stays music. A sound effect is not a second voice laid on the picture.
+    const track: AudioTrackId = clip.id === "music" ? "musique" : clip.track === "music" ? "effets" : "voix";
     audio.push({
       id: clip.id,
       track,
@@ -106,7 +107,7 @@ export function buildCut(sb: Storyboard, edit: SwEdit, media: CutMedia): BuiltCu
   }
 
   return {
-    edit: { id: sb.id, name: sb.titre || "edit", video, audio },
+    edit: { id: sb.id, name: sb.titre || "edit", video, audio, integrated: true },
     captions,
     missing,
   };

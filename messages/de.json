@@ -7,7 +7,7 @@
   "skip": "Zum Inhalt",
   "meta": {
     "title": "U*TTU Studio — Open-Source-KI-Filmstudio auf ComfyUI",
-    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge mit offenen Gewichten auf deinem Comfy-Konto, eine Kalkulation vor jedem Credit."
+    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, eine Kalkulation vor jedem."
   },
   "nav": {
     "character": "Besetzung",
@@ -41,7 +41,7 @@
     "kicker": "Open Source · MIT · auf ComfyUI",
     "h1": "Dein <em>Studio</em> für Kino und Anime.",
     "sub": "Kino und Anime teilen Besetzung, Kulisse, Take, Schnitt und Finalisieren. Nur die Modelle ändern sich: Realfilm oder Animation.",
-    "sub2": "{n} Werkzeuge mit offenen Gewichten auf deinem eigenen Comfy-Konto, mit einer Kalkulation vor jedem Credit.",
+    "sub2": "{n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, mit einer Kalkulation vor jedem.",
     "g1": "Eine Figur, dieselbe in jeder Einstellung.",
     "g1Alt": "Uttu, eine verhüllte spinnenartige Göttin der Schöpfung, auf einem nächtlichen Kai",
     "flowTitle": "Dieselben fünf Schritte",
@@ -440,7 +440,7 @@
     "trackers": "Comfys Anmeldeseite öffnet sich in diesem Blatt. Sie lädt ihre eigenen Tracker (Google, LinkedIn). Nichts lädt vor deiner Geste.",
     "openSignIn": "Anmeldung öffnen",
     "keyLabel": "Comfy-Cloud-API-Schlüssel",
-    "keyHint": "Der Schlüssel bleibt auf diesem Gerät. Er verlangt ein bezahltes Comfy-Cloud-Abo. Kein Drittanbieter-Tracker lädt in diesem Modus.",
+    "keyHint": "Der Schlüssel bleibt auf diesem Gerät. Er ist nur ein Ausweg, wenn die Anmeldung nicht klappt. Kein Drittanbieter-Tracker lädt in diesem Modus.",
     "checking": "Prüfung…",
     "linkRender": "Render-Konto verbinden",
     "accountsTitle": "Konten",
@@ -530,7 +530,7 @@
     "file": "Datei",
     "reread": "Guthaben erneut lesen",
     "session": "Sitzung schon offen",
-    "connectLead": "Das Rendern wird auf deinem Comfy-Konto bezahlt. Hier geht nichts raus.",
+    "connectLead": "Melde dich mit Comfy an. Deine Credits zahlen jedes Werkzeug. Nichts geht raus, bevor du bestätigst.",
     "confirmTitle": "Das Video erzeugen?",
     "keyInvalid": "Dieser Schlüssel hat nicht das richtige Format. Füge deinen vollständigen Comfy-Cloud-API-Schlüssel ein.",
     "keyRefused": "Comfy erkennt diesen Schlüssel nicht. Prüf ihn und versuch es noch einmal.",
@@ -553,7 +553,7 @@
     "showKey": "Schlüssel zeigen",
     "hideKey": "Schlüssel verbergen",
     "noAccount": "Noch kein Konto? Erstelle es auf Comfy Cloud",
-    "subscriptionNote": "Die Comfy-API braucht ein kostenpflichtiges Abo: Preise ansehen",
+    "subscriptionNote": "Die Anmeldung nutzt deine Comfy-Credits. Diese Werkzeuge brauchen kein Cloud-Abo.",
     "pricingLink": "Comfy-Cloud-Preise ansehen",
     "keySubscription": "Comfy erkennt dein Konto, aber es hat kein aktives Abo für die API. Wähle ein kostenpflichtiges Abo und versuch es dann erneut.",
     "keyCredits": "Comfy erkennt dein Konto, aber es hat keine Credits mehr. Lade es auf Comfy Cloud auf und versuch es dann erneut.",
@@ -1247,6 +1247,7 @@
     "creditsLow": "Nicht genug Credits auf deinem Render-Konto.",
     "subscriptionInactive": "Dein Render-Abo ist inaktiv, oder die Warteschlange ist voll.",
     "comfySubscriptionOff": "Dein Comfy-Cloud-Abo ist inaktiv, auch wenn noch Credits angezeigt werden. Comfy lehnt das Rendern ab, bis es wieder aktiv ist.",
+    "universeSubscription": "Die Bereiche ANIME und CINEMA nutzen spezielle Modelle, die ein Comfy-Cloud-Abo brauchen. Du kannst mit dem Standardmodell weitermachen, bezahlt in Credits.",
     "reactivateSubscription": "Abo reaktivieren",
     "pendingRunning": "Ein Render läuft noch in der Cloud: {name}. Warte, bis er fertig ist, bevor du einen neuen startest. Nichts geht verloren, nichts wird erneut gesendet.",
     "pendingDone": "Der vorherige Render ist fertig: {name}. Speichere ihn zuerst mit Render abrufen (unter Credits), ohne neuen Versand.",
@@ -1263,6 +1264,18 @@
     "requestRefused": "Anfrage abgelehnt.",
     "pathRefused": "Pfad abgelehnt.",
     "http402Credits": "Comfy meldet zu wenig Credits für diese Anfrage. Prüfe, ob das verbundene Render-Konto das Konto mit deinen Credits ist.",
+    "http402Insufficient": "Deine Comfy-Credits decken dieses Rendering nicht. Das ist kein Abo: lade Credits auf, dann versuche es erneut.",
+    "routerFileLarge": "Diese Datei ist zu gross für einen Credit-Upload. Nichts wurde gesendet.",
+    "routerNeedImage": "Ein Bild fehlt. Nichts wurde gesendet.",
+    "routerNeedVideo": "Ein Video fehlt. Nichts wurde gesendet.",
+    "routerRefused": "Der Router hat dieses Rendering abgelehnt. Nichts wurde gespeichert.",
+    "routerProvider": "Das Modell hat diesmal nicht geantwortet. Nichts wurde berechnet. Das Werkzeug bleibt da: versuch es noch einmal.",
+    "quickFallback": "Luma hat nicht geantwortet. Dieses Bild läuft auf dem schnellen Modell weiter, ≈ 1,5 Credits geschätzt.",
+    "routerInvalid": "Diese Anfrage entspricht nicht dem, was das Modell annimmt. Nichts wurde gesendet. Das Werkzeug bleibt da.",
+    "routerNotEnabled": "Dieses Modell ist noch nicht im Router. Nichts wurde gesendet.",
+    "routerRefusedContent": "Der Anbieter hat diesen Inhalt abgelehnt.",
+    "routerNoId": "Der Router hat keine Rendering-Nummer gegeben.",
+    "routerEmpty": "Das Rendering ist fertig, aber es kam keine Datei zurück.",
     "http402Unknown": "Comfy hat die Anfrage abgelehnt (HTTP 402). Die genaue Ursache wurde nicht übermittelt; fehlende Credits sind nicht bestätigt.",
     "http402Typed": "Comfy hat die Anfrage abgelehnt (HTTP 402, Typ: {type}). Das ist kein bestätigter Credit-Mangel.",
     "renderSilent": "Dein Comfy-Konto antwortet nicht.",
@@ -1541,6 +1554,47 @@
       "tours": "Wolkenkratzer",
       "immeubles": "Wohnblöcke",
       "bas": "Niedrige Bauten"
+    },
+    "cam": {
+      "label": "Kamera",
+      "lat": "Breite",
+      "lon": "Länge",
+      "heading": "Richtung",
+      "tilt": "Neigung",
+      "focal": "Brennweite",
+      "height": "Höhe"
+    },
+    "path": {
+      "label": "Kameraweg",
+      "add": "Keyframe setzen",
+      "play": "Weg ansehen",
+      "clear": "Weg löschen",
+      "count": "{n} Keyframes",
+      "need": "Setze zwei Keyframes, um die Bewegung zu sehen.",
+      "guide": "Der grobe Guide ist bereit. Er bleibt auf diesem Gerät und kostet nichts.",
+      "fail": "Dieser Browser konnte den Guide nicht schreiben. Die Keyframes bleiben."
+    },
+    "clear": {
+      "ground": "Die Kamera steckt im Boden. Hebe sie an.",
+      "inside": "Die Kamera steht in einem Volumen. Bewege sie heraus.",
+      "close": "Die Kamera ist zu nah an einer Wand. Tritt zurück.",
+      "overhead": "Die Kamera steht unter einem Dach. Die Strassenansicht geht hinaus, wenn sie kann."
+    },
+    "exports": {
+      "color": "Farbe",
+      "depth": "Tiefe",
+      "lines": "Konturen",
+      "camera": "Kamera",
+      "guide": "Guide"
+    },
+    "previs": {
+      "go": "Diese Bewegung filmen",
+      "title": "Diese Bewegung filmen?",
+      "line": "≈ {credits} Credits geschätzt, höchstens {high} Credits. Der grobe Guide wird nicht berechnet.",
+      "yes": "Ja, filmen",
+      "cancel": "Abbrechen",
+      "prompt": "Was in der Einstellung passiert",
+      "need": "Schreib eine Zeile zur Einstellung."
     }
   },
   "suite": {
@@ -1573,6 +1627,13 @@
       "son": "Ton"
     },
     "cost": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
+    "estimate": "≈ {credits} Credits geschätzt",
+    "quickFallback": "Wenn es nicht antwortet: ≈ {credits} Credits geschätzt.",
+    "refusalBilled": "Eine Ablehnung des Anbieters wird trotzdem berechnet.",
+    "seedanceFaces": "Seedance lehnt echte Gesichter ab. Ein Porträt wird abgewiesen.",
+    "h3Frame": "Mit einem ersten Bild folgt der Clip diesem Bild. Das gewählte Seitenverhältnis wird nicht gesendet.",
+    "fond": "Transparenter Hintergrund, für eine Figur oder ein Requisit",
+    "confirmNote": "Ohne diese Geste geht nichts raus.",
     "perBlock": "pro 5 s",
     "count": "{n} Werkzeuge",
     "none": "Kein Werkzeug passt.",
@@ -1636,6 +1697,22 @@
       "img-klein": {
         "title": "Schnelles Bild",
         "line": "Ein Bild aus Text, in Sekunden."
+      },
+      "img-luma": {
+        "title": "Schnelles Bild",
+        "line": "Dasselbe schnelle Bild, mit Luma."
+      },
+      "dec-saison": {
+        "title": "Jahreszeit ändern",
+        "line": "Derselbe Ort, eine andere Jahreszeit."
+      },
+      "vid-restyle": {
+        "title": "Eine Einstellung umstylen",
+        "line": "Gleiche Bewegung, anderer Look."
+      },
+      "vid-veo": {
+        "title": "Veo-Einstellung",
+        "line": "Eine Einstellung von 4 s aus einem Satz."
       },
       "img-qwen": {
         "title": "Detailliertes Bild",
@@ -1853,7 +1930,11 @@
       },
       "vid-levres": {
         "title": "Lippensynchron",
-        "line": "Passt den Mund an eine neue Stimme an."
+        "line": "Passt den Mund an eine neue Stimme an. Ein Preis pro Lauf."
+      },
+      "vid-levres-sync": {
+        "title": "Lippensynchron",
+        "line": "Die Qualitätsoption. Die Kalkulation folgt der Länge der Einstellung."
       },
       "vid-effacer": {
         "title": "Objekt entfernen",
@@ -1917,12 +1998,16 @@
       }
     },
     "modelName": {
-      "vid-wan": "Einfache Bewegung",
+      "img-klein": "GPT Image 2",
+      "img-luma": "Luma Photon Flash",
+      "vid-wan": "Wan 2.7",
       "vid-ltx-image": "Aus deinen Bildern",
       "vid-animer": "Kurze Bewegung",
-      "vid-kling": "Kino, mit Ton",
-      "vid-seedance": "Sehr nah am Bild",
-      "vid-h3max": "Schärfer",
+      "vid-kling": "Kling",
+      "vid-seedance": "Seedance",
+      "vid-h3max": "MiniMax H3",
+      "vid-levres": "Kling",
+      "vid-levres-sync": "Sync 3",
       "vid-prolonger": "Ein paar Sekunden mehr",
       "vid-prolonger-grok": "Nach deiner Anweisung",
       "3d-ouvert": "Einfaches Volumen",
@@ -1930,11 +2015,11 @@
       "3d-hunyuan": "Volumen mit Materialien",
       "3d-meshy": "Volumen für ein Spiel",
       "son-voix-ouverte": "Aus einem Clip",
-      "son-voix": "Aus dem Text",
+      "son-voix": "HeyGen",
       "son-musique-ouverte": "Einfache Musik",
-      "son-musique": "Feine Musik",
+      "son-musique": "Pika",
       "son-bruitage-ouvert": "Einfaches Geräusch",
-      "son-bruitage": "Feines Geräusch",
+      "son-bruitage": "ElevenLabs",
       "vid-genjutsu": "Higgsfield Genjutsu",
       "ret-eclairer-ouvert": "Licht nach Anweisung",
       "ret-eclairer": "Studioporträt",
@@ -1942,7 +2027,23 @@
       "vid-vidu": "Zwei Bilder vereint",
       "ret-lumiere-image": "Licht aus einem Bild",
       "vid-fasth3": "Ort treuer (mehrere Referenzen)",
-      "vid-pika": "Gesicht und Ort treu, mit Ton (Pika · MiniMax H3)"
+      "vid-pika": "Gesicht und Ort treu, mit Ton (Pika · MiniMax H3)",
+      "img-qwen": "Qwen Image 3",
+      "img-flux3": "FLUX 3 Image",
+      "img-ideogram": "Ideogram 4.5",
+      "img-gpt": "GPT Image 2",
+      "img-seedream": "Seedream 5.5",
+      "img-nano": "Nano Banana 2.1",
+      "ret-modifier": "Seedream 5.5",
+      "ret-elargir": "Bria",
+      "ret-detourer": "Bria",
+      "dec-saison": "Bria",
+      "ret-finaliser": "SeedVR2",
+      "vid-texte": "Pruna",
+      "vid-veo": "Veo 3.1 lite",
+      "vid-restyle": "BFL video edit",
+      "vid-finaliser": "FlashVSR",
+      "son-dialogue": "ElevenLabs"
     },
     "model": "Modell",
     "modelChange": "Modell wechseln",
@@ -2303,13 +2404,13 @@
         "link": "Comfy Cloud öffnen"
       },
       "plan": {
-        "title": "Wähl ein Comfy-Abo mit API-Zugang",
-        "body": "Die Renders des Studios laufen über die API von Comfy Cloud. Laut der Preisseite von Comfy ist der API-Zugang in den Abos ab Standard enthalten. Die Preise stehen auf dieser Seite: Prüf sie dort.",
-        "link": "Preise von Comfy Cloud ansehen"
+        "title": "Credits, kein Abo",
+        "body": "Melde dich mit Comfy an, oder füge einen Schlüssel ein. Die Werkzeuge laufen mit deinen Credits. ANIME- und KINO-Generationen nutzen spezielle Modelle und brauchen ein Comfy-Cloud-Abo. Wenn Comfy ablehnt, mach mit dem Standardmodell weiter, bezahlt in Credits. Das Studio verkauft nichts.",
+        "link": "Guide öffnen"
       },
       "credits": {
         "title": "Halte Credits auf deinem Konto",
-        "body": "Jedes Abo enthält Credits. Du kannst jederzeit in deinem Comfy-Konto nachkaufen (Settings → Plans & Credits). Das Studio verkauft nichts."
+        "body": "Dein Comfy-Konto zahlt in Credits. Du kannst Credits auf deinem Comfy-Konto hinzufügen (Settings → Plans & Credits). Das Studio verkauft nichts, und die Werkzeuge verlangen kein Cloud-Abo."
       },
       "key": {
         "title": "Verbinde dein Comfy-Konto",
@@ -2351,27 +2452,27 @@
       "start": {
         "q": "Wie fange ich an?",
         "k": "anfangen starten einstieg erste schritte anmelden funktioniert guide",
-        "a": "Wähl ein Werkzeug, oder fang mit CAST an, um deine Figur zu erstellen. Für einen Render tippst du auf „Mit Comfy anmelden“: Der Render läuft über dein Comfy-Cloud-Konto, und jeder Button sagt dir vorher, ≈ wie viele Credits er kostet. Der Guide „Einstieg“ unten zeigt dir die 4 Schritte."
+        "a": "Wähl ein Werkzeug, oder fang mit CAST an. Melde dich mit Comfy an, oder füge einen Schlüssel ein. Jeder Button nennt ≈ die Credits. ANIME und KINO brauchen ein Comfy-Cloud-Abo."
       },
       "free": {
         "q": "Was kostet Credits?",
         "k": "kostenlos gratis bezahlen zahlen geld test",
-        "a": "Bild-, Video-, Ton- und 3D-Renders laufen über dein Comfy-Cloud-Konto und werden mit Comfy-Credits bezahlt. Uttu, der Kostenrechner, der Rundgang durchs Studio und das Erkunden eines Orts auf der Karte starten kein Rendering. Das Studio kassiert nichts."
+        "a": "Bild-, Video- und Ton-Renders laufen über dein Comfy-Konto und werden mit Comfy-Credits bezahlt. Diese Werkzeuge verlangen kein Cloud-Abo. Uttu, der Kostenrechner, der Rundgang durchs Studio und das Erkunden eines Orts auf der Karte starten kein Rendering. Das Studio kassiert nichts."
       },
       "subscription": {
         "q": "Brauche ich ein Comfy-Abo?",
         "k": "abo abonnement standard tarif preise preis monatlich api",
-        "a": "Ja, für Renders: Sie laufen über die API von Comfy Cloud. Laut der Preisseite von Comfy ist der API-Zugang in den Abos ab Standard enthalten. Die Preise stehen auf comfy.org/cloud/pricing: Prüf sie dort, ich erfinde keine."
+        "a": "Nein für die Werkzeuge: deine Comfy-Credits, über Router. Melde dich an, oder füge einen Schlüssel ein. ANIME und KINO brauchen ein Comfy-Cloud-Abo. Wenn Comfy ablehnt, mach mit dem Standardmodell weiter, bezahlt in Credits."
       },
       "credits": {
         "q": "Wie kaufe ich Credits?",
         "k": "kaufen credits aufladen guthaben nachkaufen",
-        "a": "Jedes Comfy-Cloud-Abo enthält Credits, und du kannst jederzeit in deinem Comfy-Konto nachkaufen (Settings → Plans & Credits). Das Studio verkauft keine Credits; dein Guthaben steht unter „Meine Credits“, sobald dein Konto verbunden ist."
+        "a": "Bild-, Video- und Tonwerkzeuge werden mit den Credits auf deinem Comfy-Konto bezahlt. Du kannst dort Credits hinzufügen (Settings → Plans & Credits). Das Studio verkauft keine Credits; dein Guthaben steht unter „Meine Credits“, sobald dein Konto verbunden ist."
       },
       "key": {
         "q": "Wo füge ich meinen API-Schlüssel ein?",
         "k": "api schlüssel einfügen verbinden konto token",
-        "a": "Erstell einen Schlüssel auf platform.comfy.org (API Keys → + New) und kopier ihn sofort: Er wird nur einmal angezeigt. Tipp dann im Guide unten auf „Mein Comfy-Konto verbinden“ und füg ihn ein."
+        "a": "Am einfachsten: „Mit Comfy anmelden“, kein Schlüssel zum Kopieren. Sonst erstell einen Schlüssel auf platform.comfy.org (API Keys → + New) und füg ihn ein. Er bleibt auf diesem Gerät."
       },
       "keySafe": {
         "q": "Ist mein Schlüssel sicher?",
@@ -2381,7 +2482,7 @@
       "cost": {
         "q": "Was kostet ein Render?",
         "k": "kosten kostet preis wie viel credits teuer schätzung",
-        "a": "Jedes Werkzeug zeigt seine Schätzung vor der Geste, in „Credits geschätzt“. Für eine Summe schreib mir zum Beispiel „3 Porträts + 2 LTX-Takes“ oder öffne den Kostenrechner unten."
+        "a": "Jedes Werkzeug zeigt seine Schätzung vor der Geste, geschrieben „≈ X Credits geschätzt“. Für eine Summe schreib zum Beispiel „3 schnelle Bilder + 1 Stimme“, oder öffne den Kostenrechner unten."
       },
       "estimate": {
         "q": "Was heißt „geschätzt“?",
@@ -2406,12 +2507,12 @@
       "bubble": {
         "q": "Bild oder Video: wie erstelle ich etwas?",
         "k": "erstellen blase bild video foto clip wählen unterschied erzeugen drehen",
-        "a": "Unter „Was drehen wir?“ wählst du Bild oder Video, bevor du schreibst. Video mit Referenzen läuft auf MiniMax H3, sonst auf LTX. Die Kalkulation „≈ X Credits geschätzt“ steht unter der Blase, bevor etwas gesendet wird."
+        "a": "Unter „Was drehen wir?“ wählst du Bild oder Video. Ein schnelles Bild ist GPT Image 2. Ein Foto ist Seedream 5.5. Video aus Text ist Pruna. ANIME und KINO behalten spezielle Modelle, darunter LTX und MiniMax H3, und brauchen ein Comfy-Cloud-Abo. Die Kalkulation „≈ X Credits geschätzt“ steht da, bevor etwas gesendet wird."
       },
       "refs": {
         "q": "Wie nutze ich Referenzen?",
         "k": "referenzen referenz benannte name figur schauplatz objekt stil anhängen fotos bibliothek gesicht",
-        "a": "Eine benannte Referenz ist ein Name und bis zu 3 Fotos desselben Motivs, eingeordnet als Figur, Schauplatz, Objekt oder Stil. Leg sie unter „Referenzen“ in der Blase an und tippe auf ihre Karte, um sie anzuhängen. Sie bleibt in deinem Projekt und hält dasselbe Gesicht oder denselben Ort von Rendering zu Rendering. Für ein Video aus Referenzen: „Referenztreues Video“. „Zwei Bilder vereint“ (≈ 100 Credits) bleibt hinter „Modell wechseln“, nur auf Wunsch."
+        "a": "Eine benannte Referenz ist ein Name und bis zu 3 Fotos desselben Motivs, eingeordnet als Figur, Schauplatz, Objekt oder Stil. Leg sie unter „Referenzen“ in der Blase an und tippe auf ihre Karte, um sie anzuhängen. Sie bleibt in deinem Projekt und hält dasselbe Gesicht oder denselben Ort von Rendering zu Rendering. Für ein Video aus Referenzen: „Referenztreues Video“. „Zwei Bilder vereint“ (≈ 100 Credits geschätzt) bleibt hinter „Modell wechseln“, nur auf Wunsch."
       },
       "prise5": {
         "q": "Wie drehe ich einen Take?",
@@ -2431,7 +2532,7 @@
       "which": {
         "q": "Welches Werkzeug soll ich nehmen?",
         "k": "welches werkzeug werkzeuge wählen bedarf bibliothek familie rat empfehlen Winkel Kamera Mehrkamera Licht Geräusch trennen Übergang Schlüsselbilder",
-        "a": "Ein Bild: Schnelles Bild. Figur oder Ort beibehalten: Besetzung, Kulisse, Referenzen. Andere Blickwinkel: Acht Figurenwinkel, Acht Kulissenwinkel, Kamera bewegen. Ein Video: die Blase auf Video, oder Take; mit Referenzen: Referenztreues Video; zwei Schlüsselbilder: Treue Keyframes; wechselnder Stil: Stilübergang. Mehrere Kameras: Acht Figurenwinkel, dann „Einstellung, zweites Modell“: ≈ 14 Credits, je weiterer Winkel ≈ 4. Retusche: Ändern, Erweitern, Freistellen, Größer und schärfer, Licht ändern („Licht nach Anweisung“, oder „Studioporträt“ als zweites Modell). Ton: Stimme, Musik, Geräusch, Geräusche für ein Video, Stimme und Musik trennen."
+        "a": "Schnelles Bild: GPT Image 2, ≈ 1,5 Credits geschätzt. Fotobild: Seedream 5.5, transparent in Besetzung und Kulisse. ANIME und KINO brauchen ein Abo; mach mit dem Standardmodell weiter, wenn Comfy ablehnt."
       },
       "projects": {
         "q": "Wo sind meine Projekte?",
@@ -2456,7 +2557,7 @@
       "openWeights": {
         "q": "Was sind offene Modelle?",
         "k": "open weights offen partner proprietär ausgeblendet option einstellungen",
-        "a": "Ein „Partner“-Werkzeug ruft über Comfy ein kostenpflichtiges proprietäres Modell auf. In deinen Modelleinstellungen kannst du nur offene Modelle behalten: Partner-Werkzeuge werden dann ausgeblendet."
+        "a": "Die Werkzeuge, die du siehst, laufen auf Comfy Router und werden mit deinen Credits bezahlt. Werkzeuge, die nicht auf Router liegen, bleiben verborgen. ANIME- und KINO-Generationen sind die Ausnahme: sie nutzen spezielle Modelle und brauchen ein Comfy-Cloud-Abo. Wenn Comfy ablehnt, mach mit dem Standardmodell weiter, bezahlt in Credits."
       },
       "language": {
         "q": "Wie ändere ich die Sprache?",
@@ -2466,7 +2567,7 @@
       "hello": {
         "q": "Hallo",
         "k": "hallo hi servus grüezi hilfe",
-        "a": "Hallo! Stell mir eine Frage zum Studio oder frag mich nach Kosten, zum Beispiel „3 Porträts + 2 LTX-Takes“."
+        "a": "Hallo! Stell mir eine Frage zum Studio oder frag mich nach Kosten, zum Beispiel „3 schnelle Bilder + 1 Stimme“."
       },
       "version": {
         "q": "Welche Version?",
@@ -3258,6 +3359,12 @@
     "trackMusic": "Musik",
     "trackText": "Text",
     "finishEdit": "Zum Schnitt"
+  },
+  "universe": {
+    "exception": "Alle Studio-Werkzeuge laufen ohne Comfy-Abo, nur mit Credits, außer den Bereichen ANIME und CINEMA, die spezielle Modelle nutzen.",
+    "continueStandard": "Mit dem Standardmodell weitermachen",
+    "standardLabel": "Standardmodell",
+    "savedStandard": "Mit dem Standardmodell gespeichert."
   },
   "doors": {
     "label": "Bereich wählen",

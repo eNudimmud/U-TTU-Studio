@@ -9,7 +9,7 @@ const TERRAIN = readFileSync("e2e/fixtures/reperage-terrain.png");
 const JPG = readFileSync("public/og.jpg");
 // One real swissBUILDINGS3D tile of Lausanne (swisstopo, OGD, « © swisstopo »), 12 KB, Draco.
 const SWISS = readFileSync("e2e/fixtures/swissbuildings-lausanne.b3dm");
-const SWISS_ROOT = "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/";
+const SWISS_ROOT = "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/20260520/";
 const ALL_CH = [0.10, 0.79, 0.19, 0.84, 0, 5000];
 const TILE_REGION = [0.115794, 0.811893, 0.115833, 0.811911, 473, 504];
 
@@ -20,6 +20,21 @@ async function offline(page: Page) {
   await page.route("https://tiles.openfreemap.org/planet/fixture/**", route => route.fulfill({ body: TILE, contentType: "application/x-protobuf", headers: { "access-control-allow-origin": "*" } }));
   await page.route("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/**", route => route.fulfill({ body: TERRAIN, contentType: "image/png", headers: { "access-control-allow-origin": "*" } }));
   await page.route("https://wmts.geo.admin.ch/**", route => route.fulfill({ body: JPG, contentType: "image/jpeg", headers: { "access-control-allow-origin": "*" } }));
+  await page.route("https://api3.geo.admin.ch/rest/services/profile.json**", route => {
+    const url = new URL(route.request().url());
+    let coords: number[][] = [];
+    try { coords = (JSON.parse(url.searchParams.get("geom") || "{}") as { coordinates?: number[][] }).coordinates ?? []; } catch { coords = []; }
+    const count = Math.max(2, Math.min(24, Number(url.searchParams.get("nb_points")) || coords.length));
+    const start = coords[0];
+    const end = coords[coords.length - 1] ?? start;
+    const body = start && end ? Array.from({ length: count }, (_, index) => {
+      const t = count === 1 ? 0 : index / (count - 1);
+      const easting = start[0] + (end[0] - start[0]) * t;
+      const northing = start[1] + (end[1] - start[1]) * t;
+      return { alts: { DTM2: 430 + (easting - start[0]) / 12 }, easting, northing };
+    }) : [];
+    return route.fulfill({ json: body, headers: { "access-control-allow-origin": "*" } });
+  });
   await page.route("**/photon.komoot.io/api/**", route => route.fulfill({ json: { features: [{ geometry: { coordinates: [6.6326, 46.5206] }, properties: { name: "Place d'essai", city: "Lausanne", country: "Suisse" } }] }, headers: { "access-control-allow-origin": "*" } }));
   await page.route("**/api.panoramax.xyz/api/**", route => route.fulfill({ json: { type: "FeatureCollection", features: [], instances: [] }, headers: { "access-control-allow-origin": "*" } }));
   const cors = { "access-control-allow-origin": "*" };
@@ -91,13 +106,21 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(page.locator("[data-rep3d-place]")).toContainText("Place d'essai");
   await expect(sheet).toHaveAttribute("data-rep3d-roofs", "ready", { timeout: 20_000 });
 
-  // One base look, no style choice, no numbers on screen.
+  // One base look, no style sliders. The camera is typed in the six number fields.
   await expect(sheet).toHaveAttribute("data-look", "volumes");
   await expect(sheet.locator("[data-look-pick], input[type=range], output, [data-sun]")).toHaveCount(0);
   await expect(sheet.getByText(/°|mm\b|bâtiments/)).toHaveCount(0);
   await expect(page.locator("[data-rep3d-hint]")).toBeVisible();
-  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]"]);
+  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]"]);
+  await expect(page.locator("[data-rep3d-numbers] input")).toHaveCount(6);
   await expect(page.locator("[data-framing=moyen]")).toHaveAttribute("aria-pressed", "true");
+  const height = page.locator("[data-cam=height]");
+  await height.fill("0");
+  await height.blur();
+  await expect(sheet).toHaveAttribute("data-rep3d-clearance", "ground");
+  await expect(page.locator("[data-rep3d-capture]")).toBeDisabled();
+  await page.locator("[data-framing=moyen]").click();
+  await expect(sheet).toHaveAttribute("data-rep3d-clearance", "clear");
 
   // Credits sit behind ©; Escape shuts the card first, then the sheet.
   await page.locator("[data-rep3d-credits]").click();
@@ -105,7 +128,7 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(credit).toContainText("© contributeurs OpenStreetMap");
   await expect(credit).toContainText("OpenFreeMap");
   await expect(credit).toContainText("Terrain Tiles");
-  await expect(credit).toContainText("swissBUILDINGS3D © swisstopo");
+  await expect(credit).toContainText("swissBUILDINGS3D 3.0 © swisstopo");
   await expect(credit).not.toContainText(/google/i);
   await page.keyboard.press("Escape");
   await expect(credit).toBeHidden();

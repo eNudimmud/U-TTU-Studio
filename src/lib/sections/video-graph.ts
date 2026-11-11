@@ -1,5 +1,7 @@
 import { generiqueGraph } from "../outils/generique.ts";
-import { ANISORA_HIGH, ANISORA_LOW } from "../look/graphs.ts";
+
+const ANISORA_HIGH = "Wan2_2-I2V_AniSoraV3_2_HIGH_14B_fp8_e4m3fn_scaled_KJ.safetensors";
+const ANISORA_LOW = "Wan2_2-I2V_AniSoraV3_2_LOW_14B_fp8_e4m3fn_scaled_KJ.safetensors";
 import { outilGraph } from "../outils/graphs.ts";
 import { outilParId } from "../outils/catalogue.ts";
 import { noeudSortie } from "../render/sortie.ts";

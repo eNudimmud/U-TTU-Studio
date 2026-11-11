@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { ajouterPlan, lireRegistre, nouveauPlan, registreJson, registreVide, type Registre } from "../src/lib/film/registre.ts";
 import { readInFlight, saveInFlight, type InFlight } from "../src/lib/render/settings.ts";
-import { reglerPrise, type EnvoiReglement } from "../src/lib/storyboard/reglement.ts";
+import { cutOwesFirstTake, reglerPrise, type EnvoiReglement } from "../src/lib/storyboard/reglement.ts";
 
 const envoi = (planId: string, phrase = "They sit on the terrace."): EnvoiReglement => ({
   planId,
@@ -90,11 +90,21 @@ describe("B2 · reglerPrise", () => {
     assert.equal(readInFlight(storage)?.planId, "sb-shot-2");
   });
 
+  it("owes the cut for a first take that is not on it yet, including one already in the register", () => {
+    const video = take.fichier;
+    assert.equal(cutOwesFirstTake(undefined, take.id, [], video), true);
+    assert.equal(cutOwesFirstTake([{ id: take.id }], take.id, [], video), true);
+    assert.equal(cutOwesFirstTake([{ id: take.id }], take.id, [{ takeId: take.id, source: video }], video), false);
+    assert.equal(cutOwesFirstTake([{ id: take.id }], take.id, [{ takeId: null, source: video }], video), false);
+    assert.equal(cutOwesFirstTake([{ id: "prise-2" }, { id: take.id }], take.id, [], video), false);
+  });
+
   it("the session settles from finish, and the storyboard page no longer writes the register", () => {
     const session = readFileSync("src/components/app/studio-session.tsx", "utf8");
     const finish = session.slice(session.indexOf("const finish = useCallback"), session.indexOf("useEffect(() => {\n    const params"));
     assert.match(finish, /reglerPrise\(/);
     assert.match(finish, /firstOnPlan/);
+    assert.ok(finish.indexOf("toMontage.current") < finish.indexOf("registreJson(filed)"), "the cut is durable before the register the test polls");
     assert.match(finish, /flight\.planId|envoi\.planId/);
     const resume = session.slice(session.indexOf("const resumeRun"), session.indexOf("useEffect(() => {\n    if (!ready || !client)"));
     assert.match(resume, /finish\(/);

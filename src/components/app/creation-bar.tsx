@@ -2,10 +2,13 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/components/i18n/provider';
-import { formatCredits } from '@/lib/credits';
+import { formatEstimate } from '@/lib/credits';
 import { DEMO_CAST, DEMO_DECOR } from '@/lib/creation/demo';
 import { insertMention, mentionedReferences, opensPicker, removeMention } from '@/lib/creation/mentions';
 import { BUBBLE_DEFAULTS, bubbleEngineChoices, bubblePriceUnconfirmed, bubbleImageEngine, bubblePictureCount, bubbleQuote, chipReference, bubbleResolutionLabel, bubbleTool, validBubbleSettings, type BubbleSettings } from '@/lib/creation/bubble-plan';
+import { lookAnime } from '@/lib/look/model';
+import { creationQuoteUniverse } from '@/lib/look/universe-plan';
+import { useUniverse } from './universe';
 import { BARRE_CAMERA_KEY, BARRE_SLOT_EVENT, BARRE_STYLE_KEY, composeCreation, readCameraSlot, type BarreCamera, type BarreSlot } from '@/lib/creation/style-slot';
 import { CREATION_REFERENCES_MAX, type NamedReference } from '@/lib/creation/named-references';
 import { assetPath } from '@/lib/site';
@@ -14,6 +17,7 @@ import { storyboardDansCePoste } from '@/lib/storyboard/drapeau';
 import { AGENT_HANDOFF_EVENT, AGENT_HANDOFF_KEY, DEFAULT_SETTINGS, writeHandoff, type BarreMode, type BarreRef } from '@/lib/barre/model';
 import type { FilRef } from '@/lib/barre/thread';
 import { openBand, placeMenu } from '@/lib/mobile-band';
+import { DialogueBar, type DialogueBarProps } from './dialogue-bar';
 import { Close, Plus } from './glyphs';
 import { toggleAssistant } from './assistant-panel';
 import { FamilyIcon } from './studio-nav';
@@ -33,9 +37,16 @@ export function useReferences(): BarreRef[] {
   ], [references, media, t]);
 }
 
-/** One native creation bubble. Local drafts and reference photos belong to the active project. */
-export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null } } = {}) {
-  const { t } = useI18n(); const { ready, studio, media, storeCreationInput, prefs } = useStudio(); const all = useReferences();
+/** One native creation bubble. A dialogue uses the same ask bar, without launching an image. */
+export function CreationBar({ onSend, preview, dialogue }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null }; dialogue?: DialogueBarProps } = {}) {
+  if (dialogue) return <DialogueBar {...dialogue} />;
+  return <StudioCreationBar onSend={onSend} preview={preview} />;
+}
+
+function StudioCreationBar({ onSend, preview }: { onSend?(input: FilSend): void; preview?(input: FilSend): { route: string; where: string; quote: number | null } }) {
+  const { t } = useI18n();   const { ready, studio, media, storeCreationInput, prefs, animeLook } = useStudio(); const all = useReferences();
+  const { picked } = useUniverse();
+  const quoteUniverse = creationQuoteUniverse({ picked, animeLook: animeLook?.kind === 'anime25d' });
   const [mode, setMode] = useState<'image' | 'video'>('image'), [text, setText] = useState(''), [style, setStyle] = useState(''), [camera, setCamera] = useState<BarreCamera | null>(null);
   const [refs, setRefs] = useState<BarreRef[]>([]), [photos, setPhotos] = useState<Attachment[]>([]), [audio, setAudio] = useState<Attachment | null>(null);
   const [settings, setSettings] = useState<BubbleSettings>(BUBBLE_DEFAULTS);
@@ -89,9 +100,9 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
   // points to a partner engine. A neutral line says which family runs.
   const engines = bubbleEngineChoices(prefs.openWeightsOnly);
   const chosenEngine = settings.engine && engines.includes(settings.engine) ? settings.engine : engines[0];
-  const here = preview?.(input), quote = bubbleQuote(mode, pictures, settings, Boolean(currentAudio), engine);
+  const here = preview?.(input), quote = bubbleQuote(mode, pictures, settings, Boolean(currentAudio), engine, quoteUniverse === 'anime' ? lookAnime() : null, quoteUniverse);
   const credits = here ? here.quote : quote?.credits ?? null;
-  const cost = credits !== null ? t('barre.cost', { credits: formatCredits(credits) }) : null;
+  const cost = credits !== null ? t('barre.cost', { credits: formatEstimate(credits) }) : null;
   // FLUX.2 dev is not measured yet: its estimate says so until a real run confirms it.
   const unconfirmed = !here && bubblePriceUnconfirmed(mode, pictures, engine);
   const full = attached.length >= CREATION_REFERENCES_MAX;
@@ -201,7 +212,7 @@ export function CreationBar({ onSend, preview }: { onSend?(input: FilSend): void
       <p className="u-bubble-limit" id={attachmentsId}>{busy ? t('namedRefs.saving') : t('bubble.referenceCount', { n: attached.length, max: CREATION_REFERENCES_MAX })} · {settings.format}{all.some(a => a.path) && <> · <span data-bubble-mention-hint="">{t('bubble.mentionHint')}</span></>}</p>
       {sendWhy && <p id={whyId} className="sr-only" data-barre-why="">{sendWhy}</p>}
     </form>
-    <p className="u-barre-route" id={routeId} data-barre-route={here?.route ?? bubbleTool(mode, attached.length, Boolean(currentAudio))}>{credits !== null && <strong data-barre-cost="">{t('barre.about', { credits: formatCredits(credits) })}{unconfirmed && <> ({t('bubble.priceUnconfirmed')})</>} · </strong>}{t(`barre.mode.${mode}`)}</p>
+    <p className="u-barre-route" id={routeId} data-barre-route={here?.route ?? bubbleTool(mode, attached.length, Boolean(currentAudio))}>{credits !== null && <strong data-barre-cost="">{t('barre.about', { credits: formatEstimate(credits) })}{unconfirmed && <> ({t('bubble.priceUnconfirmed')})</>} · </strong>}{t(`barre.mode.${mode}`)}</p>
     {error && <p role="alert">{error}</p>}
     {sheet && <ReferenceLibrary onClose={() => setSheet(false)} onPick={pickReference} onUnpick={r => setRefs(a => a.filter(x => x.id !== r.id || x.kind !== r.category))} atLimit={full} selected={selected.map(r => `${r.kind}:${r.id}`)} />}
   </>;

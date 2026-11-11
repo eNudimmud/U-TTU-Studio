@@ -72,7 +72,6 @@ export function StoryWeave({
   const picture = useRefPicture();
   const [view, setView] = useState<SwView>("overview");
   const [panel, setPanel] = useState(false);
-  const [focus, setFocus] = useState(false);
   const [shotId, setShotId] = useState<string | null>(null);
   const [element, setElement] = useState<SwElement | null>(null);
   const [edit, setEdit] = useState<SwEdit>(emptySwEdit());
@@ -539,18 +538,41 @@ export function StoryWeave({
   const online = studio.connected && !!studio.studio.project;
   const libraryCount = known.cast.length + known.decor.length;
 
-  return <div className="sw-app" data-universe={universe} data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-focus={focus ? "panel" : "split"} data-quoting={turn.line ? "true" : "false"}>
+  const soundOf = (clip: SwClip): { url: string; role: "picture" | "voice" | "effect" | "music"; volume?: number } | null => {
+    const gain = edit.volume[clip.id];
+    const volume = typeof gain === "number" ? gain : 1;
+    if (clip.id === "music") {
+      const url = href(edit.sources.music);
+      return url ? { url, role: "music", volume } : null;
+    }
+    if (clip.track === "music") {
+      const url = href(edit.sources[clip.id]);
+      return url ? { url, role: "effect", volume } : null;
+    }
+    if (clip.track === "voice" || clip.id.startsWith("sound:")) {
+      const url = href(edit.sources[clip.id]);
+      return url ? { url, role: "voice", volume } : null;
+    }
+    if (clip.track !== "video" || !clip.shotId) return null;
+    const plan = planById(clip.shotId);
+    const url = plan ? shotTake(plan) : "";
+    return url ? { url, role: "picture", volume: 1 } : null;
+  };
+
+  return <div className="sw-app" data-universe={universe} data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-script={panel && view === "script" ? "open" : "closed"} data-quoting={turn.line ? "true" : "false"}>
     <header className="sw-top">
       <div className="sw-brand"><b>U<i>*</i>TTU</b><span className="sw-name">{t("storyweave.name")}</span><em data-sw-alpha="">{t("storyweave.alpha")}</em><span className="sw-title">{sb?.titre || t("storyweave.untitled")}</span></div>
       <UniverseSync />
       <span className="sw-universe" data-sw-universe=""><UniverseSwitch /></span>
       <span className="sw-sp" />
+      <button type="button" className="sw-txt" data-sw-open-panel="" aria-pressed={panel} aria-label={t("storyweave.storyboard")} onClick={() => setPanel(open => { if (open) setView("overview"); return !open; })}><Icon d={ICON.panel} /><span className="sw-open-name">{t("storyweave.storyboard")}</span></button>
       <span className="sw-lang">
-        <button type="button" className="sw-txt" aria-label={t("storyweave.lang")} aria-expanded={lang} onClick={() => setLang(open => !open)}>{locale.toUpperCase()}</button>
-        {lang && <span className="sw-menu" role="menu">{LOCALES.map(code => <button key={code} type="button" role="menuitemradio" aria-checked={locale === code} onClick={() => { setLocale(code); setLang(false); }}>{code.toUpperCase()}</button>)}</span>}
+        <button type="button" className="sw-ib" aria-label={t("storyweave.more")} aria-expanded={lang} data-sw-more="" onClick={() => setLang(open => !open)}>⋯</button>
+        {lang && <span className="sw-menu" role="menu">
+          {LOCALES.map(code => <button key={code} type="button" role="menuitemradio" aria-checked={locale === code} onClick={() => { setLocale(code); setLang(false); }}>{t("storyweave.lang")} · {code.toUpperCase()}</button>)}
+          <a href={assetPath("/studio")}>{t("storyboard.studio")}</a>
+        </span>}
       </span>
-      <button type="button" className="sw-txt sw-show-narrow" data-sw-open-panel="" aria-label={t("storyweave.panel")} onClick={() => { setPanel(true); setView("overview"); }}><Icon d={ICON.panel} /><span className="sw-open-name">{t("storyweave.panel")}</span></button>
-      <a className="sw-ib sw-show-wide" href={assetPath("/studio")} aria-label={t("storyboard.studio")}><Icon d={ICON.back} /></a>
     </header>
     <div className="sw-stage">
       <Conversation
@@ -584,14 +606,13 @@ export function StoryWeave({
           })();
         }}
       />
-      <Panel
+      {panel && <Panel
         sb={sb} data={data} edit={edit} view={view} shotId={shotId} element={element} versions={versions} savedLabel={savedLabel}
         pictureOf={(ref: RefPlan) => picture(ref)} filesFor={filesFor} shotPicture={shotFrame} shotVideo={shotTake}
         missingPicture={plan => plan.refs.some(ref => (ref.role === "qui" || ref.role === "ou") && !picture(ref))}
         locked={id => (locks[id]?.length ?? 0) > 0} filming={filming}
         filmNote={filmNote} filmArmed={filmArmed === shotId} toolBusy={toolBusy}
         onView={openView} onShot={openShot} onElement={item => { setElement(item); openView("element"); }}
-        onClose={() => setPanel(false)} onLayout={() => setFocus(value => !value)}
         onPublish={onPublish} onRestore={version => {
           if (!sb) return;
           void data.sauver({ ...version.board, id: sb.id, creeLe: sb.creeLe });
@@ -606,22 +627,16 @@ export function StoryWeave({
           if (!proposeTool(text, [])) void turn.send(text);
           setPanel(false);
         }}
-      />
-    </div>
-    {banner && <p className="sw-alert" role="alert" data-sw-corrupt="">{banner}</p>}
-    <Timeline sb={sb} edit={edit} filmed={filmed} locked={new Set(Object.keys(locks))} clipUrl={clip => {
-      if (!sb) return "";
-      if (clip.track === "voice" || clip.track === "music" || clip.id.startsWith("sound:")) return href(edit.sources[clip.id]);
-      if (clip.track !== "video" || !clip.shotId) return "";
-      const plan = planById(clip.shotId);
-      return plan ? shotTake(plan) || shotFrame(plan) : "";
-    }} frameOf={id => {
+        dock={view === "script" ? null : <Timeline sb={sb} edit={edit} filmed={filmed} locked={new Set(Object.keys(locks))} soundOf={soundOf} frameOf={id => {
       const plan = planById(id);
       if (!plan) return null;
       const take = shotTake(plan);
       if (take) return { kind: "video", url: take };
       const frame = shotFrame(plan);
       return frame ? { kind: "image", url: frame } : null;
-    }} thumbOf={id => { const plan = planById(id); return plan ? shotFrame(plan) : ""; }} playheadRef={playhead} onOpenShot={openShot} onTrim={onTrim} onReorder={onReorder} onSplit={onSplit} onDelete={onDelete} onAddText={at => persistEdit(addText(edit, at, sb?.titre || t("storyweave.text"), `t${Date.now().toString(36)}`))} />
+    }} thumbOf={id => { const plan = planById(id); return plan ? shotFrame(plan) : ""; }} playheadRef={playhead} onOpenShot={openShot} onTrim={onTrim} onReorder={onReorder} onSplit={onSplit} onDelete={onDelete} onAddText={at => persistEdit(addText(edit, at, sb?.titre || t("storyweave.text"), `t${Date.now().toString(36)}`))} />}
+      />}
+    </div>
+    {banner && <p className="sw-alert" role="alert" data-sw-corrupt="">{banner}</p>}
   </div>;
 }

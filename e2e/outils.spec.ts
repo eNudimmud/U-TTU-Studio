@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { simulateComfy } from "./helpers/simulate-comfy";
 import { openToolsHub } from "./helpers/top-bar";
-import { NOMBRE_OUTILS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
+import { NOMBRE_OUTILS_OPEN_WEIGHTS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
 // « Outils » : the hub, one panel for every tool, results with « Et ensuite ? » open.
 // Comfy is simulated: nothing leaves, nothing is spent, nothing is cancelled.
 
@@ -19,7 +19,7 @@ test("hub : un clic depuis la barre du haut, une carte par intention, recherche,
   await page.goto("/studio/legacy#outils/tous");
   const hub = page.locator("[data-studio-entry]");
   await expect(hub.getByRole("heading", { name: "Qu’est-ce qu’on tourne ?" })).toBeVisible();
-  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS - OUTILS_HORS_CATALOGUE);
+  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   await expect(hub.locator("article[data-outil][data-etat=bientot]")).toHaveCount(0);
   await expect(hub.locator("[data-outil=ret-gommer]")).toHaveCount(0);
   await expect(hub.locator("[data-outil=vid-kling]")).toHaveCount(0);
@@ -50,7 +50,7 @@ test("panneau unique : entrée, exemple, bouton nommé d'après l'action, le ré
   expect(steps).not.toContain("protocole");
   const go = panel.locator("[data-tool-go]");
   await expect(go).toContainText("Détourer");
-  await expect(go).toContainText("≈ 1 crédit");
+  await expect(go).toContainText("3,8");
   await expect(go).toBeEnabled();
   await panel.locator("[data-outil-sample=image]").click();
   await expect(panel.locator("[data-outil-input=image] img")).toBeVisible();
@@ -157,9 +157,9 @@ test("compteur : l’annonce compte toutes les cartes affichées", async ({ page
   await page.goto("/studio/legacy#outils/tous");
   // F14 · the home paints before the studio opens; count once it is open (its prefs are read).
   const hub = page.locator("[data-studio-entry]:not([data-early])");
-  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS - OUTILS_HORS_CATALOGUE);
+  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   const cards = await hub.locator(".u-outils-row > .u-outil-card").count();
-  expect(cards).toBe(NOMBRE_OUTILS);
+  expect(cards).toBe(NOMBRE_OUTILS_OPEN_WEIGHTS);
   await expect(hub.locator("[data-outils-tools] .eyebrow").first()).toContainText(`${cards} outils`);
 });
 
