@@ -1538,7 +1538,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       return runSuite({ geste: row.id, source, audio: input.audio, prompt: input.prompt, confirmed: input.confirmed, aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, from: input.from, onStage: input.onStage, onCost: input.onCost });
     }
     const quoteUniverse = input.specialised !== undefined ? input.specialised : creationQuoteUniverse({ picked: universe ? "cinema" : null, animeLook: animeLook?.kind === "anime25d" });
-    const quoted = creation ? bubbleQuote(creation.mode, input.images.length, creation.settings, Boolean(input.audio), engine, quoteUniverse === "anime" ? animeLook : null, quoteUniverse) : outilQuote(outil, { seconds: input.seconds, fluidifier: input.fluidifier, mesh: input.mesh, resolution: input.resolution, doublage: input.doublage, source: input.source, prompt: input.prompt });
+    const quoted = creation ? bubbleQuote(creation.mode, input.images.length, creation.settings, Boolean(input.audio), engine, quoteUniverse === "anime" ? animeLook : null, quoteUniverse) : outilQuote(outil, { seconds: input.seconds, fluidifier: input.fluidifier, mesh: input.mesh, resolution: input.resolution, doublage: input.doublage, source: input.source, prompt: input.prompt, images: input.images.length });
     const animeRow = input.animeFinish ? gesteParId("anime-finish") : null;
     const quote = animeRow && animeRow.credits !== null && animeRow.high !== null ? { credits: animeRow.credits, high: animeRow.high, kind: "estime" as const } : quoted;
     if (!quote || !spendAllowed(quote.credits, input.confirmed)) return { ok: false, message: t("finaliser.noQuote") };
