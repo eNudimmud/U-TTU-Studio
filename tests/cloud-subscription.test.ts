@@ -8,10 +8,60 @@ import {
   probeCloudSubscription,
   SUBSCRIPTION_TTL_MS,
   SUBSCRIPTION_WAIT_MS,
+  bindUniverseAuth, runUniverseCheck, holdUniverse, cancelUniverseCheck, readUniverseGate,
 } from "../src/lib/render/cloud-subscription.ts";
 import { UNIVERSE_SUBSCRIPTION_MESSAGE } from "../src/lib/render/subscription-required.ts";
 
 const STUDIO = "https://www.uttu-studio.app";
+
+test("changing accounts or signing out cannot reuse another account's subscription", async () => {
+  let account: string | null = "subscriber";
+  bindUniverseAuth(async () => account ? { "x-api-key": account } : null);
+  const seen: (string | null)[] = [];
+  const fetchImpl: typeof fetch = async (_input, init) => {
+    const key = new Headers(init?.headers).get("x-api-key");
+    seen.push(key);
+    return new Response(JSON.stringify({ is_active: key === "subscriber" }), { status: key ? 200 : 401 });
+  };
+  assert.equal(await runUniverseCheck(fetchImpl), "subscribed");
+  assert.equal(await runUniverseCheck(fetchImpl), "subscribed");
+  account = "credits-only";
+  assert.equal(await runUniverseCheck(fetchImpl), "closed");
+  account = "subscriber";
+  assert.equal(await runUniverseCheck(fetchImpl), "subscribed");
+  account = null;
+  assert.equal(await runUniverseCheck(fetchImpl), "closed");
+  assert.deepEqual(seen, ["subscriber", "credits-only", "subscriber", null]);
+});
+
+test("a GPU refusal invalidates an earlier active answer", async () => {
+  bindUniverseAuth(async () => ({ "x-api-key": "revoked-account" }));
+  let active = true;
+  const fetchImpl: typeof fetch = async () => new Response(JSON.stringify({ is_active: active }));
+  assert.equal(await runUniverseCheck(fetchImpl), "subscribed");
+  holdUniverse("closed");
+  active = false;
+  assert.equal(await runUniverseCheck(fetchImpl), "closed");
+});
+
+test("leaving while a check is in flight keeps the tools open", async () => {
+  bindUniverseAuth(async () => ({ "x-api-key": "slow-account" }));
+  let finish!: (response: Response) => void;
+  let started!: () => void;
+  const pending = new Promise<void>(resolve => { started = resolve; });
+  const check = runUniverseCheck(async () => { started(); return new Promise<Response>(resolve => { finish = resolve; }); });
+  await pending;
+  cancelUniverseCheck();
+  finish(new Response(JSON.stringify({ is_active: false })));
+  assert.equal(await check, "retry");
+  assert.deepEqual(readUniverseGate(), { held: null, slow: false });
+});
+
+test("a token read failure offers a retry instead of rejecting the click", async () => {
+  bindUniverseAuth(async () => { throw new Error("expired token"); });
+  assert.equal(await runUniverseCheck(async () => { throw new Error("must not fetch"); }), "retry");
+  assert.deepEqual(readUniverseGate(), { held: "retry", slow: false });
+});
 
 test("an active subscription is the only open answer", () => {
   assert.equal(classifySubscriptionResponse(200, { is_active: true }), "subscribed");

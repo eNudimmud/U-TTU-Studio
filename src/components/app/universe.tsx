@@ -7,7 +7,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { lookAnime } from "@/lib/look/model";
 import { useI18n } from "@/components/i18n/provider";
 import {
-  bindUniverseAuth, clearUniverseHold, noteUniverse, pendingUniverseId, readUniverseGate,
+  bindUniverseAuth, cancelUniverseCheck, noteUniverse, pendingUniverseId, readUniverseGate,
   runUniverseCheck, serverUniverseGate, subscribeUniverseGate,
 } from "@/lib/render/cloud-subscription";
 import { UniverseCheckWait } from "./universe-closed";
@@ -16,6 +16,7 @@ import { useStudio } from "./studio-session";
 export type Universe = "cinema" | "anime";
 
 let asked: Universe | null = null;
+let entryRequest = 0;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -50,8 +51,10 @@ function dropUniverseParam() {
  * Subscribed: the address gains `u`. Otherwise the universe stays shut and the closed screen is up.
  */
 export async function enterUniverse(next: Universe) {
+  const request = ++entryRequest;
   noteUniverse(next);
   const result = await runUniverseCheck((input, init) => globalThis.fetch(input, init));
+  if (request !== entryRequest) return;
   if (result === "subscribed") {
     chooseUniverse(next);
     return;
@@ -62,7 +65,8 @@ export async function enterUniverse(next: Universe) {
 
 /** Leaves the closed screen for the tools. Does not open Cinema or Anime. */
 export function leaveClosedUniverse() {
-  clearUniverseHold();
+  entryRequest += 1;
+  cancelUniverseCheck();
   publishUniverse(null);
   const url = new URL(window.location.href);
   url.searchParams.delete("u");

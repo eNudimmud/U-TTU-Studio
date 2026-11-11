@@ -83,6 +83,7 @@ export interface ProbeInput {
   cache: SubscriptionCache;
   headers?: Record<string, string> | null;
   path?: string;
+  shouldCache?: () => boolean;
 }
 
 /**
@@ -103,7 +104,7 @@ export async function probeCloudSubscription(input: ProbeInput): Promise<Subscri
   let body: unknown = null;
   try { body = await response.json(); } catch { body = null; }
   const result = classifySubscriptionResponse(response.status, body);
-  if (response.ok && (result === "subscribed" || result === "closed")) input.cache.set(result, input.now);
+  if (response.ok && (result === "subscribed" || result === "closed") && (input.shouldCache?.() ?? true)) input.cache.set(result, input.now);
   return result;
 }
 
@@ -115,7 +116,9 @@ let flight = 0;
 let pendingUniverse: "cinema" | "anime" = "cinema";
 const gateListeners = new Set<() => void>();
 let headersOf: () => Promise<Record<string, string> | null> = async () => null;
-const sessionCache = createSubscriptionCache(typeof sessionStorage === "undefined" ? null : sessionStorage);
+// Never carry an account-blind grant across reloads or persist credentials.
+let sessionCache = createSubscriptionCache();
+let sessionAuth: string | null = null;
 
 function emitGate() {
   for (const listener of gateListeners) listener();
@@ -154,7 +157,14 @@ export function pendingUniverseId() {
 
 /** Safety net when a GPU submit still comes back 402. Shows the closed screen. Does not start another job. */
 export function holdUniverse(reason: "closed" | "retry") {
+  flight += 1;
+  if (reason === "closed") sessionCache = createSubscriptionCache();
   setGate({ held: reason, slow: false });
+}
+
+export function cancelUniverseCheck() {
+  flight += 1;
+  clearUniverseHold();
 }
 
 export function clearUniverseHold() {
@@ -164,26 +174,25 @@ export function clearUniverseHold() {
 /** The click check. Cached answers return before any wait. A slow check sets `slow` after 300 ms. */
 export async function runUniverseCheck(fetchImpl: typeof fetch = globalThis.fetch): Promise<SubscriptionProbe> {
   const token = ++flight;
-  const now = Date.now();
-  const cached = sessionCache.get(now);
-  if (cached === "subscribed") {
-    if (token === flight) clearUniverseHold();
-    return "subscribed";
-  }
-  if (cached === "closed") {
-    if (token === flight) holdUniverse("closed");
-    return "closed";
-  }
   const timer = setTimeout(() => {
     if (token === flight && gate.held === null) setGate({ held: null, slow: true });
   }, SUBSCRIPTION_WAIT_MS);
   try {
     const headers = await headersOf();
-    const result = await probeCloudSubscription({ fetch: fetchImpl, now: Date.now(), cache: sessionCache, headers });
-    if (token !== flight) return result;
+    if (token !== flight) return "retry";
+    const identity = JSON.stringify(Object.entries(headers ?? {}).sort(([a], [b]) => a.localeCompare(b)));
+    if (sessionAuth !== identity) {
+      sessionCache = createSubscriptionCache();
+      sessionAuth = identity;
+    }
+    const result = await probeCloudSubscription({ fetch: fetchImpl, now: Date.now(), cache: sessionCache, headers, shouldCache: () => token === flight });
+    if (token !== flight) return "retry";
     if (result === "subscribed") clearUniverseHold();
-    else holdUniverse(result === "retry" ? "retry" : "closed");
+    else setGate({ held: result === "retry" ? "retry" : "closed", slow: false });
     return result;
+  } catch {
+    if (token === flight) setGate({ held: "retry", slow: false });
+    return "retry";
   } finally {
     clearTimeout(timer);
     if (token === flight && gate.slow) setGate({ held: gate.held, slow: false });
