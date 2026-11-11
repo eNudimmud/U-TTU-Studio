@@ -1629,6 +1629,9 @@
     "cost": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "estimate": "≈ {credits} Credits geschätzt",
     "quickFallback": "Wenn es nicht antwortet: ≈ {credits} Credits geschätzt.",
+    "refusalBilled": "Eine Ablehnung des Anbieters wird trotzdem berechnet.",
+    "seedanceFaces": "Seedance lehnt echte Gesichter ab. Ein Porträt wird abgewiesen.",
+    "h3Frame": "Mit einem ersten Bild folgt der Clip diesem Bild. Das gewählte Seitenverhältnis wird nicht gesendet.",
     "fond": "Transparenter Hintergrund, für eine Figur oder ein Requisit",
     "confirmNote": "Ohne diese Geste geht nichts raus.",
     "perBlock": "pro 5 s",
@@ -1927,7 +1930,11 @@
       },
       "vid-levres": {
         "title": "Lippensynchron",
-        "line": "Passt den Mund an eine neue Stimme an."
+        "line": "Passt den Mund an eine neue Stimme an. Ein Preis pro Lauf."
+      },
+      "vid-levres-sync": {
+        "title": "Lippensynchron",
+        "line": "Die Qualitätsoption. Die Kalkulation folgt der Länge der Einstellung."
       },
       "vid-effacer": {
         "title": "Objekt entfernen",
@@ -1999,6 +2006,8 @@
       "vid-kling": "Kling",
       "vid-seedance": "Seedance",
       "vid-h3max": "MiniMax H3",
+      "vid-levres": "Kling",
+      "vid-levres-sync": "Sync 3",
       "vid-prolonger": "Ein paar Sekunden mehr",
       "vid-prolonger-grok": "Nach deiner Anweisung",
       "3d-ouvert": "Einfaches Volumen",
@@ -2503,7 +2512,7 @@
       "refs": {
         "q": "Wie nutze ich Referenzen?",
         "k": "referenzen referenz benannte name figur schauplatz objekt stil anhängen fotos bibliothek gesicht",
-        "a": "Eine benannte Referenz ist ein Name und bis zu 3 Fotos desselben Motivs, eingeordnet als Figur, Schauplatz, Objekt oder Stil. Leg sie unter „Referenzen“ in der Blase an und tippe auf ihre Karte, um sie anzuhängen. Sie bleibt in deinem Projekt und hält dasselbe Gesicht oder denselben Ort von Rendering zu Rendering. Für ein Video aus Referenzen: „Referenztreues Video“. „Zwei Bilder vereint“ (≈ 100 Credits) bleibt hinter „Modell wechseln“, nur auf Wunsch."
+        "a": "Eine benannte Referenz ist ein Name und bis zu 3 Fotos desselben Motivs, eingeordnet als Figur, Schauplatz, Objekt oder Stil. Leg sie unter „Referenzen“ in der Blase an und tippe auf ihre Karte, um sie anzuhängen. Sie bleibt in deinem Projekt und hält dasselbe Gesicht oder denselben Ort von Rendering zu Rendering. Für ein Video aus Referenzen: „Referenztreues Video“. „Zwei Bilder vereint“ (≈ 100 Credits geschätzt) bleibt hinter „Modell wechseln“, nur auf Wunsch."
       },
       "prise5": {
         "q": "Wie drehe ich einen Take?",

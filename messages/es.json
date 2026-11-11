@@ -1629,6 +1629,9 @@
     "cost": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
     "estimate": "≈ {credits} créditos estimados",
     "quickFallback": "Si no responde: ≈ {credits} créditos estimados.",
+    "refusalBilled": "Un rechazo del proveedor se cobra igual.",
+    "seedanceFaces": "Seedance rechaza los rostros reales. Un retrato se descarta.",
+    "h3Frame": "Con un primer fotograma, el plano sigue esa imagen. La proporción elegida no se envía.",
     "fond": "Fondo transparente, para un personaje o un accesorio",
     "confirmNote": "Nada sale sin este gesto.",
     "perBlock": "por 5 s",
@@ -1927,7 +1930,11 @@
       },
       "vid-levres": {
         "title": "Sincronizar labios",
-        "line": "Ajusta la boca a una nueva voz."
+        "line": "Ajusta la boca a una nueva voz. Un precio por envío."
+      },
+      "vid-levres-sync": {
+        "title": "Sincronizar labios",
+        "line": "La opción de calidad. El presupuesto sigue la duración del plano."
       },
       "vid-effacer": {
         "title": "Borrar un objeto",
@@ -1999,6 +2006,8 @@
       "vid-kling": "Kling",
       "vid-seedance": "Seedance",
       "vid-h3max": "MiniMax H3",
+      "vid-levres": "Kling",
+      "vid-levres-sync": "Sync 3",
       "vid-prolonger": "Unos segundos más",
       "vid-prolonger-grok": "Según tu consigna",
       "3d-ouvert": "Volumen simple",
@@ -2503,7 +2512,7 @@
       "refs": {
         "q": "¿Cómo uso referencias?",
         "k": "referencias referencia nombrada nombre personaje escenario objeto estilo adjuntar fotos biblioteca cara",
-        "a": "Una referencia con nombre es un nombre y hasta 3 fotos del mismo tema, clasificada como Personaje, Escenario, Objeto o Estilo. Créala desde «Referencias» en la burbuja y toca su tarjeta para adjuntarla. Se queda en tu proyecto y mantiene la misma cara o el mismo lugar de un render a otro. Para un vídeo a partir de referencias: «Vídeo fiel a referencias». «Dos imágenes combinadas» (≈ 100 créditos) queda tras «Cambiar de modelo», solo si se pide."
+        "a": "Una referencia con nombre es un nombre y hasta 3 fotos del mismo tema, clasificada como Personaje, Escenario, Objeto o Estilo. Créala desde «Referencias» en la burbuja y toca su tarjeta para adjuntarla. Se queda en tu proyecto y mantiene la misma cara o el mismo lugar de un render a otro. Para un vídeo a partir de referencias: «Vídeo fiel a referencias». «Dos imágenes combinadas» (≈ 100 créditos estimados) queda tras «Cambiar de modelo», solo si se pide."
       },
       "prise5": {
         "q": "¿Cómo ruedo una Toma?",

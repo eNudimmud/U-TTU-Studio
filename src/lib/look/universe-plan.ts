@@ -39,6 +39,13 @@ export function creationUsesGpu(input: { picked: "anime" | "cinema" | null; anim
   return input.animeLook || input.picked === "anime" || input.picked === "cinema";
 }
 
+/** Which quote the creation bar shows. Null stays on Router, the same route the render sends. */
+export function creationQuoteUniverse(input: { picked: "anime" | "cinema" | null; animeLook: boolean; standardModel?: boolean }): "anime" | "cinema" | null {
+  if (!creationUsesGpu(input)) return null;
+  if (input.animeLook || input.picked === "anime") return "anime";
+  return "cinema";
+}
+
 /** The GPU still for this universe. Cinema keeps the caller's template. */
 export function specialisedStill(input: {
   look: ProjectLook | null;

@@ -51,7 +51,7 @@ test("sound tools keep their real roles, and a text-only voice is not run", () =
   assert.equal(music, null);
   const align = proposeAudio("align", { ...none, text: true, image: true }, filters);
   assert.equal(align?.binding.id, "vid-levres");
-  assert.equal(align?.binding.credits, 200.65);
+  assert.equal(align?.binding.credits, 14.77);
   assert.ok(align?.missing.includes("video") && align.missing.includes("audio"));
 });
 

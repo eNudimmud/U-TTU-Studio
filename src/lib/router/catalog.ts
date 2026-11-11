@@ -55,6 +55,11 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /** Published Router list: Sync 3 is $0.19019/s → 40.1301 credits/s. A 5 s clip is 200.65; 278 was a longer clip at this same rate. */
 export const SYNC3_PER_SECOND = 40.1301;
+/** Kling lip-sync, published list: about 14.77 credits for one run, not per second. */
+export const KLING_LIPSYNC_CREDITS = 14.77;
+/** Seedream 5.5 edit: 1.5K still (6.03) plus 2.41 credits for each input image. One image is 8.44. */
+export const SEEDREAM_STILL = 6.03;
+export const SEEDREAM_PER_IMAGE = 2.41;
 /** Luma Ray 3.2 video reframe, 720p: $0.12/s → 25.32 credits/s. https://docs.comfy.org/development/comfy-router/pricing */
 export const REFRAME_PER_SECOND = 25.32;
 const FRAME = new Set(["16:9", "9:16", "1:1", "4:3", "21:9"]);
@@ -119,12 +124,6 @@ const ROUTES: readonly CreditRoute[] = [
     build: (input) => ({ prompt: input.prompt, quality: "low", size: gptImageSize(input) }),
   },
   {
-    tool: "img-luma", geste: "outil-img-luma", model: "luma/photon-flash-1", delivery: "queue",
-    credits: 1.19, high: 1.19,
-    // Submit estimate block, 11 Nov 2026: amount 0.00563 USD, credits 1.19. The page's 0.57 was not credits.
-    build: (input) => ({ prompt: input.prompt, aspect_ratio: frameOf(input) }),
-  },
-  {
     tool: "img-qwen", geste: "outil-img-qwen", model: "qwen/qwen-image-3.0", delivery: "queue",
     credits: 9.05, high: 12.07,
     build: ({ prompt }) => ({ input: { messages: [{ role: "user", content: [{ text: prompt }] }] } }),
@@ -139,11 +138,6 @@ const ROUTES: readonly CreditRoute[] = [
     credits: 9.05, high: 18.1,
     // `size` of 1536x1024 is invalid_input. Omitting it works. magic_prompt off keeps the visitor's sentence.
     build: ({ prompt }) => ({ prompt, quality: "low", magic_prompt: "off" }),
-  },
-  {
-    tool: "img-gpt", geste: "outil-img-gpt", model: "openai/gpt-image-2", delivery: "queue",
-    credits: 1.26, high: 2.11,
-    build: (input) => ({ prompt: input.prompt, quality: "low", size: gptImageSize(input) }),
   },
   {
     tool: "img-seedream", geste: "outil-img-seedream", model: "byteplus/seedream-5-5-261028", delivery: "queue",
@@ -161,7 +155,7 @@ const ROUTES: readonly CreditRoute[] = [
   },
   {
     tool: "img-nano", geste: "outil-img-nano", model: "vertexai/gemini-nano-banana-2.1", delivery: "queue",
-    credits: 12, high: 18,
+    credits: 13, high: 18,
     build: ({ prompt, aspect }) => ({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio(aspect) } },
@@ -264,7 +258,7 @@ const ROUTES: readonly CreditRoute[] = [
   {
     tool: "vid-h3max", geste: "outil-vid-h3max", model: "minimax/minimax-h3", delivery: "queue",
     credits: 135.8, high: 196.12,
-    // ratio is required for text-to-video. A first frame ignores it (treated as adaptive).
+    // ratio is required for text-to-video. A first frame follows the picture, so the ratio is not sent.
     build: (input) => {
       const frame = imageData(input);
       return {
@@ -272,7 +266,8 @@ const ROUTES: readonly CreditRoute[] = [
           { type: "text", text: input.prompt },
           ...(frame ? [{ type: "image_url", role: "first_frame", image_url: { url: frame } }] : []),
         ],
-        duration: 5, resolution: "768P", ratio: frameOf(input),
+        duration: 5, resolution: "768P",
+        ...(frame ? {} : { ratio: frameOf(input) }),
       };
     },
   },
@@ -301,9 +296,22 @@ const ROUTES: readonly CreditRoute[] = [
     }),
   },
   {
-    tool: "vid-levres", geste: "outil-vid-levres", model: "synclabs/sync-3", delivery: "queue",
+    tool: "vid-levres", geste: "outil-vid-levres", model: "kling/videos-lip-sync", delivery: "queue",
+    credits: KLING_LIPSYNC_CREDITS, high: KLING_LIPSYNC_CREDITS,
+    // audio2video: video_url plus audio_url. One run, not a per-second rate.
+    build: ({ videoUrl, audioUrl }) => ({
+      input: {
+        mode: "audio2video",
+        video_url: videoUrl ?? "",
+        audio_url: audioUrl ?? "",
+        audio_type: "url",
+      },
+    }),
+  },
+  {
+    tool: "vid-levres-sync", geste: "outil-vid-levres-sync", model: "synclabs/sync-3", delivery: "queue",
     credits: round2(SYNC3_PER_SECOND * 5), high: round2(SYNC3_PER_SECOND * 5),
-    // Schema requires input[].url. sync_mode bounce is the node default. Price is per output second.
+    // Quality option. Schema requires input[].url. Price is per output second.
     build: ({ videoUrl, audioUrl }) => ({
       input: [
         { type: "video", url: videoUrl ?? "" },
@@ -324,18 +332,13 @@ const ROUTES: readonly CreditRoute[] = [
     build: ({ prompt }) => ({ inputs: [{ text: prompt, voice_id: "21m00Tcm4TlvDq8ikWAM" }] }),
   },
   {
-    tool: "son-musique", geste: "mont-musique", model: "pika/pika-music", delivery: "queue",
-    credits: 2.27, high: 4.53,
-    build: ({ prompt }) => ({ prompt, duration: 30, mode: "text_to_music" }),
-  },
-  {
     tool: "son-bruitage", geste: "mont-effet", model: "elevenlabs/eleven_sfx_v2", delivery: "sync",
     credits: 2.46, high: 4,
     build: ({ prompt }) => ({ text: prompt, duration_seconds: 5 }),
   },
 ];
 
-/** Quick image after Luma answers provider_error: the default GPT Image call. */
+/** Quick image: synchronous GPT Image 2. Luma photon-flash-1 is not on this path. */
 export function quickImageFallback(): CreditRoute | null {
   return creditRoute("img-klein");
 }
@@ -347,8 +350,8 @@ export function creditRoute(id: string): CreditRoute | null {
   return BY_TOOL.get(id) ?? BY_GESTE.get(id) ?? null;
 }
 
-/** The LTX outpaint graph stays portrait, and Sync’s partner node billed a flat figure. Both run on Router even when the GPU queue is on. */
-const ROUTER_EVEN_ON_GPU = new Set(["vid-recadrer", "vid-levres", "prise-elargir", "outil-vid-levres"]);
+/** The LTX outpaint graph stays portrait. Lip sync (Kling, and Sync 3 as the quality option) runs on Router even when the GPU queue is on. */
+const ROUTER_EVEN_ON_GPU = new Set(["vid-recadrer", "vid-levres", "vid-levres-sync", "prise-elargir", "outil-vid-levres", "outil-vid-levres-sync"]);
 
 export function routeForRun(id: string, gpu: boolean): CreditRoute | null {
   const route = creditRoute(id);
@@ -366,11 +369,19 @@ export function creditsGeste(gesteId: string): boolean {
 }
 
 /** Quote for the text and length the visitor has typed. Falls back to the route's typical figure. */
-export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number } = {}): { credits: number; high: number } | null {
+/** Seedream 5.5 edit: 6.03 for the still, plus 2.41 for every input image. One image stays 8.44. */
+export function seedreamEditCredits(images = 1): { credits: number; high: number } {
+  const count = Math.max(1, Math.round(images));
+  const credits = round2(SEEDREAM_STILL + SEEDREAM_PER_IMAGE * count);
+  return { credits, high: round2(credits * 12.97 / 8.44) };
+}
+
+export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
   const chars = (options.prompt ?? "").trim().length;
-  if (!chars && (route.model === "heygen/starfish" || route.model === "elevenlabs/eleven_v4" || route.model === "elevenlabs/eleven_sfx_v2")) {
+  if (route.tool === "ret-modifier") return seedreamEditCredits(options.images ?? 1);
+  if (!chars && (route.model === "heygen/starfish" || route.model === "elevenlabs/eleven_sfx_v2")) {
     return { credits: route.credits, high: route.high };
   }
   if (route.model === "heygen/starfish") {
@@ -379,6 +390,8 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
     return { credits, high: round2(credits * 1.5) };
   }
   if (route.model === "elevenlabs/eleven_v4") {
+    // The 24.14 figure is per 1 000 characters. An empty card does not pretend that length.
+    if (!chars) return null;
     const credits = Math.max(0.01, round2(24.14 * chars / 1000));
     return { credits, high: round2(credits * 1.5) };
   }

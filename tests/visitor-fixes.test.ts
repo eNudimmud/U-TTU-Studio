@@ -87,7 +87,7 @@ test("Wan, Seedance and Ideogram bodies match the probes", () => {
 });
 
 test("not_enabled is not a sign-in error, and content policy names the refusal", async () => {
-  const route = creditRoute("son-musique")!;
+  const route = creditRoute("son-voix")!;
   const files = await filesForRoute(route, { prompt: "a piano" });
   await assert.rejects(runRouterJob({
     route, files, wait: async () => {},
@@ -136,6 +136,11 @@ test("Finish video asks above the source, and the chosen frame is sent where the
   assert.equal((veo.parameters as { durationSeconds: number }).durationSeconds, 4);
   assert.equal(creditRoute("vid-kling")!.build({ prompt: "run", aspect: "horizontal", ratio: "1:1" }).aspect_ratio, "1:1");
   assert.equal((creditRoute("vid-h3max")!.build({ prompt: "run", aspect: "vertical" }).ratio), "9:16");
+  const framed = creditRoute("vid-h3max")!.build({ prompt: "run", aspect: "vertical", image: "abc" });
+  assert.equal("ratio" in framed, false);
+  assert.equal(creditQuote("img-nano")?.credits, 13);
+  assert.equal(creditQuote("son-dialogue"), null);
+  assert.equal(creditQuote("son-dialogue", { prompt: "x".repeat(133) })?.credits, 3.21);
   assert.equal(standardFallbackTool("img-refs", "image", 2), "ret-modifier");
   assert.equal(standardFallbackTool("img-klein", "image", 0), "img-klein");
   assert.equal(standardFallbackTool("vid-h3-refs", "video", 1), "vid-wan");

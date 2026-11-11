@@ -46,6 +46,12 @@ export function chooseUniverse(next: Universe, hash?: string) {
   } else window.history.replaceState(window.history.state, "", nextUrl);
 }
 
+/** Gold border only after a real choice. A project already on Anime stays pressed. Cinema is not selected by default. */
+export function universeChosen(id: Universe, picked: Universe | null, active: Universe): boolean {
+  if (picked === id) return true;
+  return picked === null && id === "anime" && active === "anime";
+}
+
 export function useUniverse() {
   const askedNow = useSyncExternalStore(subscribe, () => asked, () => null);
   const { studio, animeLook } = useStudio();
@@ -74,14 +80,14 @@ export function UniverseSync() {
 
 export function UniverseSwitch() {
   const { t } = useI18n();
-  const { active } = useUniverse();
+  const { active, picked } = useUniverse();
   return <div className="u-universe" role="group" aria-label={t("shell.universe")} data-universe={active}>
     {(["cinema", "anime"] as const).map(id => <button
       key={id}
       type="button"
       className="u-shell-btn"
       data-universe-pick={id}
-      aria-pressed={active === id}
+      aria-pressed={universeChosen(id, picked, active)}
       onClick={() => chooseUniverse(id)}
     >{t(id === "cinema" ? "shell.cinema" : "shell.anime")}</button>)}
   </div>;

@@ -5,15 +5,15 @@
     "img": null,
     "en": {
       "name": "Quick image · GPT Image 2",
-      "one": "A still from one sentence. Luma Photon Flash is tried first; if it does not answer, the same card continues on GPT Image 2.",
-      "tip": "Say who, wearing what, where, and which light. The quote before you confirm is the GPT Image 2 figure.",
-      "cost": "≈ 1.19 credits estimated (Luma) · ≈ 1.5 credits estimated (GPT Image 2)"
+      "one": "A still from one sentence, on GPT Image 2.",
+      "tip": "Say who, wearing what, where, and which light. The quote before you confirm is the figure on the card.",
+      "cost": "≈ 1.5 credits estimated"
     },
     "fr": {
       "name": "Image rapide · GPT Image 2",
-      "one": "Une image à partir d’une phrase. Luma Photon Flash est essayé d’abord ; s’il ne répond pas, la même carte continue sur GPT Image 2.",
-      "tip": "Dis qui, habillé comment, où, et quelle lumière. Le devis avant ta confirmation est celui de GPT Image 2.",
-      "cost": "≈ 1,19 crédits estimés (Luma) · ≈ 1,5 crédits estimés (GPT Image 2)"
+      "one": "Une image à partir d’une phrase, sur GPT Image 2.",
+      "tip": "Dis qui, habillé comment, où, et quelle lumière. Le devis avant ta confirmation est celui de la carte.",
+      "cost": "≈ 1,5 crédits estimés"
     }
   },
   {
@@ -22,13 +22,13 @@
     "img": null,
     "en": {
       "name": "Photo image · Seedream 5.5",
-      "one": "A photographic still. On Cast and Set you can ask for a transparent background, for a character or a prop.",
+      "one": "A photographic still. On Cast and Set you can ask for a transparent background, for a character or a prop. A provider refusal is still billed.",
       "tip": "Name the subject, the lens and the light. Transparent output is PNG, not JPEG.",
       "cost": "≈ 6.03 credits estimated"
     },
     "fr": {
       "name": "Image photo · Seedream 5.5",
-      "one": "Une image photographique. Sur CAST et DÉCOR, tu peux demander un fond transparent, pour un personnage ou un accessoire.",
+      "one": "Une image photographique. Sur CAST et DÉCOR, tu peux demander un fond transparent, pour un personnage ou un accessoire. Un refus du fournisseur est quand même facturé.",
       "tip": "Nomme le sujet, l’objectif et la lumière. La sortie transparente est un PNG, pas un JPEG.",
       "cost": "≈ 6,03 crédits estimés"
     }
@@ -39,13 +39,13 @@
     "img": null,
     "en": {
       "name": "Modify · Seedream 5.5",
-      "one": "Changes what you describe and keeps the rest of the frame. Same model as Photo image.",
+      "one": "Changes what you describe and keeps the rest of the frame. Same model as Photo image. A provider refusal is still billed.",
       "tip": "Describe the finished picture, not a list of deletions.",
       "cost": "≈ 8.44 credits estimated"
     },
     "fr": {
       "name": "Modifier · Seedream 5.5",
-      "one": "Change ce que tu décris et garde le reste du cadre. Le même modèle que l’image photo.",
+      "one": "Change ce que tu décris et garde le reste du cadre. Le même modèle que l’image photo. Un refus du fournisseur est quand même facturé.",
       "tip": "Décris l’image finie, pas une liste de suppressions.",
       "cost": "≈ 8,44 crédits estimés"
     }
@@ -56,13 +56,13 @@
     "img": null,
     "en": {
       "name": "Detailed image · Qwen Image 3",
-      "one": "An image that follows a long prompt, readable text included.",
+      "one": "An image that follows a long prompt, readable text included. A provider refusal is still billed.",
       "tip": "Write the sentence you want on the picture in quotes, and say where it sits.",
       "cost": "≈ 9.05–12.07 credits estimated"
     },
     "fr": {
       "name": "Image détaillée · Qwen Image 3",
-      "one": "Une image fidèle à un long prompt, texte lisible compris.",
+      "one": "Une image fidèle à un long prompt, texte lisible compris. Un refus du fournisseur est quand même facturé.",
       "tip": "Écris la phrase voulue sur l’image entre guillemets, et dis où elle se place.",
       "cost": "≈ 9,05–12,07 crédits estimés"
     }
@@ -192,32 +192,15 @@
     "img": null,
     "en": {
       "name": "Video from text · Pruna",
-      "one": "A short shot from one sentence, with no reference picture.",
+      "one": "A short shot from one sentence, with no reference picture. Change model also offers Veo 3.1 lite.",
       "tip": "Write the shot, the action and the camera in a few present-tense sentences.",
-      "cost": "≈ 22.65–37.7 credits estimated"
+      "cost": "≈ 22.65–37.7 credits estimated · Veo ≈ 25.32–42.2 credits estimated"
     },
     "fr": {
       "name": "Vidéo depuis le texte · Pruna",
-      "one": "Un plan court à partir d’une phrase, sans image de référence.",
+      "one": "Un plan court à partir d’une phrase, sans image de référence. Changer de modèle propose aussi Veo 3.1 lite.",
       "tip": "Écris le cadre, l’action et la caméra en quelques phrases au présent.",
-      "cost": "≈ 22,65–37,7 crédits estimés"
-    }
-  },
-  {
-    "id": "veo",
-    "fam": "prise",
-    "img": null,
-    "en": {
-      "name": "Veo shot · Veo 3.1 lite",
-      "one": "The other model on Video from text: a short shot from one sentence.",
-      "tip": "Open Change model on Video from text when you want Veo instead of Pruna.",
-      "cost": "≈ 25.32–42.2 credits estimated"
-    },
-    "fr": {
-      "name": "Plan Veo · Veo 3.1 lite",
-      "one": "L’autre modèle de Vidéo depuis le texte : un plan court à partir d’une phrase.",
-      "tip": "Ouvre Changer de modèle sur Vidéo depuis le texte quand tu veux Veo plutôt que Pruna.",
-      "cost": "≈ 25,32–42,2 crédits estimés"
+      "cost": "≈ 22,65–37,7 crédits estimés · Veo ≈ 25,32–42,2 crédits estimés"
     }
   },
   {
@@ -260,13 +243,13 @@
     "img": null,
     "en": {
       "name": "Voice · HeyGen",
-      "one": "A voice-over from the text you write.",
+      "one": "A voice-over from the text you write. A provider refusal is still billed.",
       "tip": "Short sentences. Punctuation sets the pauses. The quote follows the length of the text.",
       "cost": "≈ 2.26 credits estimated"
     },
     "fr": {
       "name": "Voix · HeyGen",
-      "one": "Une voix off à partir du texte que tu écris.",
+      "one": "Une voix off à partir du texte que tu écris. Un refus du fournisseur est quand même facturé.",
       "tip": "Des phrases courtes. La ponctuation fait les pauses. Le devis suit la longueur du texte.",
       "cost": "≈ 2,26 crédits estimés"
     }
@@ -279,13 +262,13 @@
       "name": "Dialogue",
       "one": "Two voices answering each other, one line each.",
       "tip": "Write short lines. The quote follows the length of the text.",
-      "cost": "≈ 24.14 credits estimated"
+      "cost": "≈ 24.14 credits estimated per 1,000 characters"
     },
     "fr": {
       "name": "Dialogue",
       "one": "Deux voix qui se répondent, une réplique chacune.",
       "tip": "Écris des répliques courtes. Le devis suit la longueur du texte.",
-      "cost": "≈ 24,14 crédits estimés"
+      "cost": "≈ 24,14 crédits estimés pour 1 000 caractères"
     }
   },
   {
@@ -327,16 +310,16 @@
     "fam": "finish",
     "img": null,
     "en": {
-      "name": "Lip sync · Sync 3",
-      "one": "Matches the mouth to a new voice. The rest of the shot stays.",
-      "tip": "Bring the shot and the voice. The quote follows the length of the shot.",
-      "cost": "≈ 200.65 credits estimated for 5 s"
+      "name": "Lip sync · Kling",
+      "one": "Matches the mouth to a new voice. The rest of the shot stays. Sync 3 stays under Change model.",
+      "tip": "Bring the shot and the voice. Kling is one price per run.",
+      "cost": "≈ 14.77 credits estimated · Sync 3 ≈ 200.65 credits estimated for 5 s"
     },
     "fr": {
-      "name": "Synchroniser les lèvres · Sync 3",
-      "one": "Cale la bouche sur une nouvelle voix. Le reste du plan reste.",
-      "tip": "Apporte le plan et la voix. Le devis suit la durée du plan.",
-      "cost": "≈ 200,65 crédits estimés pour 5 s"
+      "name": "Synchroniser les lèvres · Kling",
+      "one": "Cale la bouche sur une nouvelle voix. Le reste du plan reste. Sync 3 reste sous Changer de modèle.",
+      "tip": "Apporte le plan et la voix. Kling a un prix par envoi.",
+      "cost": "≈ 14,77 crédits estimés · Sync 3 ≈ 200,65 crédits estimés pour 5 s"
     }
   },
   {

@@ -47,8 +47,8 @@ async function errorTypeOf(response: Response): Promise<string> {
 
 export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number }): Promise<RouterFiles> {
   const needsImage = ["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max"].includes(route.tool);
-  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres";
-  const needsAudio = route.tool === "vid-levres";
+  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync";
+  const needsAudio = route.tool === "vid-levres" || route.tool === "vid-levres-sync";
   let image: string | undefined;
   let mime: string | undefined;
   const imageUrl = source.imageUrl?.startsWith("https://") ? source.imageUrl : undefined;
@@ -170,12 +170,9 @@ export function routeForTool(toolId: string): CreditRoute | null {
   return creditRoute(toolId);
 }
 
-/** One line when Quick image leaves Luma for the synchronous GPT Image 2 call. */
-export const QUICK_FALLBACK_LINE = "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.";
-
 /**
- * Quick image tries Luma, then, only on provider_error, the synchronous GPT Image 2
- * call. The fallback line is delivered before that second request.
+ * Quick image is the synchronous GPT Image 2 call. Luma photon-flash-1 is not tried:
+ * its render answers provider_error, so the fallback used to run on every send.
  */
 export async function runQuickImage(options: {
   call: RouterCaller;
@@ -185,23 +182,15 @@ export async function runQuickImage(options: {
   onFallback?: () => void | Promise<void>;
   onEstimate?: (credits: number) => void;
 }): Promise<{ blob: Blob; credits: number | null; fellBack: boolean }> {
-  const luma = creditRoute("img-luma");
   const gpt = quickImageFallback();
-  if (!luma || !gpt) throw new RenderError("failed", "Le routeur a refusé ce rendu. Rien n’a été enregistré.");
-  try {
-    const done = await runRouterJob({ call: options.call, route: luma, files: options.files, wait: options.wait, now: options.now, onEstimate: options.onEstimate });
-    return { ...done, fellBack: false };
-  } catch (error) {
-    if (!(error instanceof RenderError) || error.message !== PROVIDER_ERROR_MESSAGE) throw error;
-    await options.onFallback?.();
-    const done = await runRouterJob({
-      call: options.call,
-      route: gpt,
-      files: { prompt: options.files.prompt, aspect: options.files.aspect },
-      wait: options.wait,
-      now: options.now,
-      onEstimate: options.onEstimate,
-    });
-    return { ...done, fellBack: true };
-  }
+  if (!gpt) throw new RenderError("failed", "Le routeur a refusé ce rendu. Rien n’a été enregistré.");
+  const done = await runRouterJob({
+    call: options.call,
+    route: gpt,
+    files: { prompt: options.files.prompt, aspect: options.files.aspect, ratio: options.files.ratio },
+    wait: options.wait,
+    now: options.now,
+    onEstimate: options.onEstimate,
+  });
+  return { ...done, fellBack: false };
 }

@@ -43,7 +43,7 @@ describe("home: one universe selector", () => {
     assert.match(row, /className="u-guide-link u-library-link" data-promptotheque=""/);
     assert.match(row, /from=\$\{encodeURIComponent\(here\)\}/);
     const cards = read("src/components/app/section-switch.tsx");
-    assert.match(cards, /aria-pressed=\{active === section\.id\} onClick=\{\(\) => chooseUniverse\(section\.id\)\}/);
+    assert.match(cards, /aria-pressed=\{universeChosen\(section\.id, picked, active\)\} onClick=\{\(\) => chooseUniverse\(section\.id\)\}/);
   });
 
   it("keeps one rhythm and keeps fields above the phone create bar", () => {

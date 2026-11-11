@@ -35,8 +35,9 @@ test("sync: no closed or hidden tool is named to the model or accepted as an act
   for (const locale of UTTU_LOCALES) {
     const pack = buildPack(k, locale, "Quel outil pour une vidéo ?");
     for (const id of closed) assert.doesNotMatch(pack, word(id), `${locale} ${id}`);
-    // Engines that only closed tools use are not named either. The bubble guide names MiniMax H3 and LTX.
-    assert.doesNotMatch(pack, /\b(Kling|Seedance|Tripo|Meshy|Hunyuan)\b/i, locale);
+    // Engines that only closed tools use are not named. Kling lip sync is an open card, so that name travels.
+    // The bubble guide names MiniMax H3 and LTX.
+    assert.doesNotMatch(pack, /\b(Seedance|Tripo|Meshy|Hunyuan)\b/i, locale);
     const body = routerBody(k, locale, "Quel outil ?", []);
     for (const id of closed) assert.ok(!body.text.format.schema.properties.tool.enum.includes(id), id);
   }
