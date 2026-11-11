@@ -84,7 +84,8 @@ function needsOf(outil: Outil): Record<Need, boolean> {
 function basisOf(outil: Outil): Pick<ToolBinding, "basis" | "credits" | "ceiling"> {
   const row = outilRow(outil);
   if (!row || row.credits === null || row.high === null) return { basis: "none", credits: null, ceiling: null };
-  const quoted = outil.parTranche ? null : outilQuote(outil);
+  // A per-length Router price (lip sync, reframe) replaces the flat registry figure, at one 5 s block.
+  const quoted = outilQuote(outil, outil.parTranche ? { seconds: 5 } : {});
   return {
     basis: row.nature === "mesure" ? "measured" : "estimated",
     credits: quoted?.credits ?? row.credits,

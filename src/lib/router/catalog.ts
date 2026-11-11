@@ -21,6 +21,11 @@ export interface RouterFiles {
   /** Raw base64, no data: prefix. */
   image?: string;
   video?: string;
+  /** data: URI, when the schema asks for a URL. */
+  videoUrl?: string;
+  audioUrl?: string;
+  /** Chosen frame, "16:9" | "9:16" | "1:1" | "4:3". Absent: the horizontal/vertical pair. */
+  ratio?: string;
   seconds?: number;
   /** Seedream 5.5 RGBA output. Requires png, refused with jpeg. */
   transparent?: boolean;
@@ -41,6 +46,16 @@ export interface CreditRoute {
 
 const ratio = (aspect: RouterFiles["aspect"]) => (aspect === "vertical" ? "9:16" : "16:9");
 const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/** Published Router list: Sync 3 is $0.19019/s → 40.1301 credits/s. A 5 s clip is 200.65; 278 was a longer clip at this same rate. */
+export const SYNC3_PER_SECOND = 40.1301;
+/** Luma Ray 3.2 video reframe, 720p: $0.12/s → 25.32 credits/s. https://docs.comfy.org/development/comfy-router/pricing */
+export const REFRAME_PER_SECOND = 25.32;
+const FRAME = new Set(["16:9", "9:16", "1:1", "4:3", "21:9"]);
+
+function frameOf(input: RouterFiles): string {
+  return input.ratio && FRAME.has(input.ratio) ? input.ratio : ratio(input.aspect);
+}
 
 const ROUTES: readonly CreditRoute[] = [
   {
@@ -189,6 +204,31 @@ const ROUTES: readonly CreditRoute[] = [
     build: ({ video, seconds }) => ({ video: `data:video/mp4;base64,${video ?? ""}`, duration: Math.max(1, Math.round(seconds ?? 5)), target_resolution: "720p" }),
   },
   {
+    tool: "vid-recadrer", geste: "prise-elargir", model: "luma_2/ray-3.2", delivery: "queue",
+    credits: round2(REFRAME_PER_SECOND * 5), high: round2(REFRAME_PER_SECOND * 5),
+    // Schema: type video_reframe, aspect_ratio, source.data + media_type. The LTX outpaint graph kept a portrait.
+    build: ({ prompt, video, videoUrl, aspect, ratio: asked }) => ({
+      prompt: prompt.trim() || "Continue the scene beyond the original frame: same place, light, colours and style, steady camera.",
+      type: "video_reframe",
+      model: "ray-3.2",
+      aspect_ratio: frameOf({ prompt, aspect, ratio: asked }),
+      source: { data: video ?? "", media_type: videoUrl?.slice(5, videoUrl.indexOf(";")) || "video/mp4" },
+      video: { resolution: "720p" },
+    }),
+  },
+  {
+    tool: "vid-levres", geste: "outil-vid-levres", model: "synclabs/sync-3", delivery: "queue",
+    credits: round2(SYNC3_PER_SECOND * 5), high: round2(SYNC3_PER_SECOND * 5),
+    // Schema requires input[].url. sync_mode bounce is the node default. Price is per output second.
+    build: ({ videoUrl, audioUrl }) => ({
+      input: [
+        { type: "video", url: videoUrl ?? "" },
+        { type: "audio", url: audioUrl ?? "" },
+      ],
+      options: { sync_mode: "bounce" },
+    }),
+  },
+  {
     tool: "son-voix", geste: "mont-voix", model: "heygen/starfish", delivery: "queue",
     credits: 2.26, high: 4,
     // voice_id is the one in the published Router example for this model.
@@ -221,6 +261,16 @@ const BY_GESTE = new Map(ROUTES.map(route => [route.geste, route]));
 
 export function creditRoute(id: string): CreditRoute | null {
   return BY_TOOL.get(id) ?? BY_GESTE.get(id) ?? null;
+}
+
+/** The LTX outpaint graph stays portrait, and Sync’s partner node billed a flat figure. Both run on Router even when the GPU queue is on. */
+const ROUTER_EVEN_ON_GPU = new Set(["vid-recadrer", "vid-levres", "prise-elargir", "outil-vid-levres"]);
+
+export function routeForRun(id: string, gpu: boolean): CreditRoute | null {
+  const route = creditRoute(id);
+  if (!route) return null;
+  if (!gpu || ROUTER_EVEN_ON_GPU.has(id) || ROUTER_EVEN_ON_GPU.has(route.tool) || ROUTER_EVEN_ON_GPU.has(route.geste)) return route;
+  return null;
 }
 
 export function creditModels(): readonly string[] {
@@ -257,6 +307,13 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
     const seconds = options.seconds && options.seconds > 0 ? options.seconds : 5;
     const credits = round2(perSecond * seconds);
     return { credits, high: round2(credits * 1.5) };
+  }
+  if (route.model === "synclabs/sync-3" || route.model === "luma_2/ray-3.2") {
+    // No duration yet: the card waits, so a 5 s guess cannot be confirmed against a longer bill.
+    if (!(options.seconds && options.seconds > 0)) return null;
+    const perSecond = route.model === "synclabs/sync-3" ? SYNC3_PER_SECOND : REFRAME_PER_SECOND;
+    const credits = round2(perSecond * options.seconds);
+    return { credits, high: credits };
   }
   return { credits: route.credits, high: route.high };
 }

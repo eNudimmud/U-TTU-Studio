@@ -46,9 +46,10 @@ async function errorTypeOf(response: Response): Promise<string> {
   return "";
 }
 
-export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; images?: Blob[]; video?: Blob | null; seconds?: number; transparent?: boolean }): Promise<RouterFiles> {
+export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; seconds?: number; transparent?: boolean }): Promise<RouterFiles> {
   const needsImage = ["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max"].includes(route.tool);
-  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle";
+  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres";
+  const needsAudio = route.tool === "vid-levres";
   let image: string | undefined;
   if (source.images?.[0]) {
     try {
@@ -60,15 +61,34 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
   }
   let video: string | undefined;
+  let videoUrl: string | undefined;
   if (needsVideo) {
     if (!source.video) throw new RenderError("invalid", "Il manque une vidéo. Rien n’a été envoyé.");
     try {
-      video = (await encodeFile(source.video, "video", VIDEO_MAX)).base64;
+      const encoded = await encodeFile(source.video, "video", VIDEO_MAX);
+      video = encoded.base64;
+      videoUrl = encoded.dataUrl;
     } catch {
       throw new RenderError("invalid", FILE_TOO_LARGE);
     }
   }
-  return { prompt: source.prompt, aspect: source.aspect === "vertical" ? "vertical" : "horizontal", image, video, seconds: source.seconds, transparent: source.transparent };
+  let audioUrl: string | undefined;
+  if (needsAudio) {
+    if (!source.audio) throw new RenderError("invalid", "Il manque un son. Rien n’a été envoyé.");
+    try {
+      audioUrl = (await encodeFile(source.audio, "audio", VIDEO_MAX)).dataUrl;
+    } catch {
+      throw new RenderError("invalid", FILE_TOO_LARGE);
+    }
+  }
+  return {
+    prompt: source.prompt,
+    aspect: source.aspect === "vertical" ? "vertical" : "horizontal",
+    ratio: source.ratio,
+    image, video, videoUrl, audioUrl,
+    seconds: source.seconds,
+    transparent: source.transparent,
+  };
 }
 
 export async function runRouterJob(options: {

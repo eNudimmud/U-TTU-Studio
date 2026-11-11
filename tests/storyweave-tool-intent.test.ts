@@ -27,7 +27,8 @@ test("plain requests reach every family of the shared catalogue, in four languag
   assert.equal(pick("Upscale this picture"), "ret-finaliser");
   assert.equal(pick("Remove the background"), "ret-detourer");
   assert.equal(pick("Make the shot longer", true), "vid-prolonger");
-  assert.equal(pick("Widen the frame", true), "ret-elargir");
+  assert.equal(pick("Widen the frame", true), "vid-recadrer");
+  assert.equal(pick("Widen the frame"), "ret-elargir");
   assert.equal(pick("Relight the portrait warmer"), "ret-eclairer-ouvert");
   assert.equal(pick("Slow motion please", true), "vid-fluidifier");
   assert.equal(pick("Show it from other angles"), "ret-camera");
