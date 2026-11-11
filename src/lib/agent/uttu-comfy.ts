@@ -79,7 +79,7 @@ export function quoteText(locale: UttuLocale, cost: readonly [number, number] | 
 }
 
 /** Guide entries sent with every message, so the model always knows the studio's main paths. */
-export const GUIDE_FAQ = ["tabs", "bubble", "refs", "prise5", "upload", "finaliser", "which", "start", "cost", "cancel", "who"] as const;
+export const GUIDE_FAQ = ["tabs", "bubble", "refs", "prise5", "upload", "finaliser", "which", "start", "subscription", "cost", "cancel", "who"] as const;
 
 /**
  * The knowledge the model sees for one question: tabs, every open tool (output kind and its
