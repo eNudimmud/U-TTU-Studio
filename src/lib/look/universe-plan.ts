@@ -29,6 +29,23 @@ function anime(look: ProjectLook | null): look is ProjectLook {
   return look?.kind === "anime25d";
 }
 
+/**
+ * Specialised GPU graphs only when Anime is the project look or Cinema was chosen
+ * on purpose. The default screen shows Cinema without that choice, and then the
+ * creation bar stays on Router.
+ */
+export function creationUsesGpu(input: { picked: "anime" | "cinema" | null; animeLook: boolean; standardModel?: boolean }): boolean {
+  if (input.standardModel) return false;
+  return input.animeLook || input.picked === "anime" || input.picked === "cinema";
+}
+
+/** Which quote the creation bar shows. Null stays on Router, the same route the render sends. */
+export function creationQuoteUniverse(input: { picked: "anime" | "cinema" | null; animeLook: boolean; standardModel?: boolean }): "anime" | "cinema" | null {
+  if (!creationUsesGpu(input)) return null;
+  if (input.animeLook || input.picked === "anime") return "anime";
+  return "cinema";
+}
+
 /** The GPU still for this universe. Cinema keeps the caller's template. */
 export function specialisedStill(input: {
   look: ProjectLook | null;

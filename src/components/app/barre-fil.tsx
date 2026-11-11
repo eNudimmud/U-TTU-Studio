@@ -34,6 +34,7 @@ import { toggleAssistant } from "./assistant-panel";
 import { MontageButton } from "./montage-button";
 import { useStudio, type MontageInput } from "./studio-session";
 import { useUniverse } from "./universe";
+import { creationQuoteUniverse, creationUsesGpu } from "@/lib/look/universe-plan";
 import { lookAnime } from "@/lib/look/model";
 import { warmIntent } from "@/lib/render/template-warm";
 import { pictureIsSheet, withoutSheets } from '@/lib/creation/sheet';
@@ -76,7 +77,7 @@ export function useFil(): FilRunner {
   const { t } = useI18n();
   const { locale: uiLocale } = useLocaleSwitch();
   const session = useStudio();
-  const universe = useUniverse().active;
+  const { picked: universePicked } = useUniverse();
   const { ready, studio, prefs, connected, setSheet, sheet, run, requestRun, resetRun, runOutil, media, cast } = session;
   const [fil, setFil] = useState<Fil>(emptyFil);
   const live = useRef(fil); live.current = fil;
@@ -129,11 +130,12 @@ export function useFil(): FilRunner {
   const quoteOf = useCallback((route: FilRoute): number | null => {
     if (route.kind === 'outil' && route.creation) {
       const count = bubblePictureCount(route.creation.mode, route.images.map(r => chipReference(r, p => Boolean(media[p]))));
-      return bubbleQuote(route.creation.mode, count, route.creation.settings, Boolean(route.audio), bubbleImageEngine(route.creation.mode, count, route.creation.settings, prefs.openWeightsOnly), universe === "anime" ? lookAnime() : null)?.credits ?? null;
+      const quoteUniverse = creationQuoteUniverse({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d" });
+      return bubbleQuote(route.creation.mode, count, route.creation.settings, Boolean(route.audio), bubbleImageEngine(route.creation.mode, count, route.creation.settings, prefs.openWeightsOnly), quoteUniverse === "anime" ? lookAnime() : null, quoteUniverse)?.credits ?? null;
     }
     if (route.kind === "outil") { const outil = outilParId(route.id); return outil ? outilQuote(outil)?.credits ?? null : null; }
     return quoteCredits(resolveTakeQuote(takeProfile(priseSettings(route.settings, prefs.engineManual ? prefs.engine : "ltx")), quotesToRecords(studio.quotes)));
-  }, [media, prefs.engine, prefs.engineManual, prefs.openWeightsOnly, studio.quotes, universe]);
+  }, [media, prefs.engine, prefs.engineManual, prefs.openWeightsOnly, session.animeLook, studio.quotes, universePicked]);
 
   const startPrise = useCallback(async (job: FilJob) => {
     if (job.route.kind !== "prise") return;
@@ -212,7 +214,12 @@ export function useFil(): FilRunner {
       const audio = job.route.audio ? await sourceFile((job.route.audio.path ? media[job.route.audio.path] : '') || job.route.audio.src, job.route.audio.name, 'audio') : undefined;
       const single = job.route.images.length === 1 ? job.route.images[0].path : undefined;
       const result = await runOutil({
-        outil: outil.id, images, audio, creation: job.route.creation, universe: Boolean(job.route.creation), standardModel: standard,
+        outil: outil.id, images, audio, creation: job.route.creation,
+        universe: Boolean(job.route.creation) && creationUsesGpu({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d", standardModel: standard }),
+        specialised: job.route.creation ? creationQuoteUniverse({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d", standardModel: standard }) : null,
+        standardModel: standard,
+        aspect: job.aspect,
+        ratio: job.route.creation?.settings.format,
         originRefs: job.route.creation ? [...new Set([...job.route.images.flatMap(r => r.path ? [r.path] : []), ...slots.flatMap(s => s.picture.startsWith('Projets/') ? [s.picture] : []), ...(job.route.audio?.path ? [job.route.audio.path] : [])])] : undefined,
         prompt: job.route.creation ? bubblePrompt(job.text, chips, job.route.creation.mode, slots, bubbleImageEngine(job.route.creation.mode, slots.length, job.route.creation.settings, prefs.openWeightsOnly)) : job.text, confirmed: true, from: job.route.creation ? undefined : single,
         onSubmitted: receipt => { project = receipt.project; patch({ jobId: receipt.jobId, renderId: receipt.assetId, project: receipt.project }); },
@@ -224,7 +231,7 @@ export function useFil(): FilRunner {
     } catch {
       patch({ status: "error", message: t("barre.fil.readFailed") });
     }
-  }, [media, prefs, runOutil, t, update, scope]);
+  }, [media, prefs, runOutil, session.animeLook, t, universePicked, update, scope]);
 
   const agentReply = useCallback((of: string, text: string) => {
     const operations = studioActionRegistry(prefs, t);

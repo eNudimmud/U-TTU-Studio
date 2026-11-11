@@ -10,10 +10,10 @@ const bindings = studioToolBindings(filtreOutils(open));
 const pick = (text: string, take = false) => toolForRequest(text, bindings, take)?.toolId ?? null;
 
 test("plain requests reach every family of the shared catalogue, in four languages", () => {
-  assert.equal(pick("Add some soft piano music under the ending"), "son-musique");
-  assert.equal(pick("Ajoute une musique douce sur la fin"), "son-musique");
-  assert.equal(pick("Füge leise Musik hinzu"), "son-musique");
-  assert.equal(pick("Añade música suave al final"), "son-musique");
+  assert.equal(pick("Add some soft piano music under the ending"), "son-musique-ouverte");
+  assert.equal(pick("Ajoute une musique douce sur la fin"), "son-musique-ouverte");
+  assert.equal(pick("Füge leise Musik hinzu"), "son-musique-ouverte");
+  assert.equal(pick("Añade música suave al final"), "son-musique-ouverte");
   assert.equal(pick("Record the narration for shot 2"), "son-voix");
   assert.equal(pick("Enregistre la voix off du plan 2"), "son-voix");
   assert.equal(pick("Change the voice of Kai"), "son-clone");
@@ -27,7 +27,8 @@ test("plain requests reach every family of the shared catalogue, in four languag
   assert.equal(pick("Upscale this picture"), "ret-finaliser");
   assert.equal(pick("Remove the background"), "ret-detourer");
   assert.equal(pick("Make the shot longer", true), "vid-prolonger");
-  assert.equal(pick("Widen the frame", true), "ret-elargir");
+  assert.equal(pick("Widen the frame", true), "vid-recadrer");
+  assert.equal(pick("Widen the frame"), "ret-elargir");
   assert.equal(pick("Relight the portrait warmer"), "ret-eclairer-ouvert");
   assert.equal(pick("Slow motion please", true), "vid-fluidifier");
   assert.equal(pick("Show it from other angles"), "ret-camera");

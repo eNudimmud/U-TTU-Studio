@@ -12,6 +12,7 @@ import { directContentType, readDirectState, sendDirect, type BlobUpload, type D
 import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
 import { ROUTER_BALANCE_PATH } from "../router/relay.ts";
 import { graphVerdict } from "../cinema/workflow-policy.ts";
+import { readErrorType, routerHttpFailure } from "../router/errors.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "./subscription-required.ts";
 
 export type RenderAuth =
@@ -255,7 +256,12 @@ export function createRenderClient(options: RenderClientOptions) {
     } catch {
       throw new RenderError("network", "Le compte de rendu ne répond pas.");
     }
-    if (response.status === 401 || response.status === 403) throw new RenderError("auth", "Le compte de rendu refuse la connexion. Reconnecte-toi.");
+    if (response.status === 401) throw new RenderError("auth", "Le compte de rendu refuse la connexion. Reconnecte-toi.");
+    if (response.status === 403 || (response.status === 413 && path.startsWith("/api/router"))) {
+      const named = routerHttpFailure(response.status, await readErrorType(response));
+      if (named) throw new RenderError(named.code, named.message);
+      if (response.status === 403) throw new RenderError("auth", "Le compte de rendu refuse la connexion. Reconnecte-toi.");
+    }
     if (response.status === 402) {
       // A 402 from the relay is not proof that the user's visible balance is empty.
       // Preserve only a short provider error classification; never echo arbitrary

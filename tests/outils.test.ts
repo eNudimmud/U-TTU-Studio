@@ -24,15 +24,15 @@ function links(graph: Record<string, { inputs: Record<string, unknown> }>): stri
 
 describe("hub Outils", () => {
   it("lists 69 template cards, every one in a family", () => {
-    assert.equal(OUTILS.length, 73);
-    assert.equal(new Set(OUTILS.map(item => item.id)).size, 73);
+    assert.equal(OUTILS.length, 74);
+    assert.equal(new Set(OUTILS.map(item => item.id)).size, 74);
     assert.equal(new Set(OUTILS.map(item => item.num)).size, 66);
     for (const item of OUTILS) assert.ok(FAMILLES.includes(item.famille), item.id);
     for (const famille of FAMILLES) assert.ok(OUTILS.some(item => dansFamille(item, famille)), famille);
   });
 
   it("wires 62 cards and says « bientôt » with a reason for the other 7", () => {
-    assert.equal(wired.length, 66);
+    assert.equal(wired.length, 65);
     assert.equal(soon.length, 7);
     for (const item of soon) assert.ok(item.bientot, item.id);
     for (const item of wired) {
@@ -71,8 +71,12 @@ describe("hub Outils", () => {
       assert.equal(quote.kind, "estime");
     }
     const lips = OUTILS.find(item => item.id === "vid-levres")!;
-    assert.equal(outilQuote(lips, { seconds: 5 })!.credits * 2, outilQuote(lips, { seconds: 7 })!.credits);
-    assert.equal(outilQuote(lips, { seconds: 5.04 })!.credits, outilQuote(lips, { seconds: 5 })!.credits);
+    assert.equal(outilQuote(lips)!.credits, 14.77);
+    const quality = OUTILS.find(item => item.id === "vid-levres-sync")!;
+    // Sync 3 is billed per output second (40.1301). 5 s is 200.65; 7 s is 280.91.
+    assert.equal(outilQuote(quality, { seconds: 5 })!.credits, 200.65);
+    assert.equal(outilQuote(quality, { seconds: 7 })!.credits, 280.91);
+    assert.ok(outilQuote(quality, { seconds: 5.04 })!.credits > outilQuote(quality, { seconds: 5 })!.credits);
     const musique = OUTILS.find(item => item.id === "son-musique-video")!;
     assert.equal(outilQuote(musique), null);
     assert.equal(outilQuote(musique, { seconds: 5 })!.credits, 10);
@@ -106,7 +110,7 @@ describe("hub Outils", () => {
 
   it("publishes one card per intent and hides the seven unwired tools", () => {
     const cards = outilsPublics();
-    assert.equal(cards.length, 46);
+    assert.equal(cards.length, 45);
     const ids = cards.map(item => item.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(cards.length < OUTILS.length);

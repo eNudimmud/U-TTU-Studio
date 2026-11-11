@@ -45,3 +45,18 @@ export function reglerPrise(registre: Registre, envoi: EnvoiReglement, take: Pri
   next = ajouterPrise(next, envoi.planId, { id: take.id, fichier: take.fichier });
   return seconds > 0 ? auMontage(next, envoi.planId, seconds) : next;
 }
+
+/**
+ * The cut keeps the first take of a plan. A later take stays in the register only.
+ * The first take is still owed when the register already lists it but the cut does not:
+ * the page can be left after the register write and before the cut write.
+ */
+export function cutOwesFirstTake(
+  prises: readonly { id: string }[] | undefined,
+  takeId: string,
+  clips: readonly { source?: string | null; takeId?: string | null }[],
+  video: string,
+): boolean {
+  if ((prises ?? []).some(prise => prise.id !== takeId)) return false;
+  return !clips.some(clip => clip.takeId === takeId || (video.length > 0 && clip.source === video));
+}

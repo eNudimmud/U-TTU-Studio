@@ -9,15 +9,15 @@
 
 import { useAgentDraft } from "./use-agent-draft";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { useI18n } from "@/components/i18n/provider";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { LienAbonnement } from "./lien-abonnement";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, formatEstimate } from "@/lib/credits";
 import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
 import { failView } from "@/lib/render/fail";
+import { modelPrice, modelPriceLabel, type ModelQuoteOptions } from "@/lib/outils/model-label";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
-import { creditRoute } from "@/lib/router/catalog";
 import { videoFacts } from "@/lib/render/prepare-upload";
 import type { FinaliserSource } from "@/lib/suite/quote";
 import { GENJUTSU_DEFAULT_RESOLUTION, GENJUTSU_RESOLUTIONS, genjutsuSeconds, type GenjutsuResolution } from "@/lib/outils/genjutsu";
@@ -79,7 +79,8 @@ function ligneCarte(t: (key: string) => string, id: string) {
   return t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["img-klein", "img-luma", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu"]);
+const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync"]);
+const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
   return NAMED_MODELS.has(id) ? t(`outils.modelName.${id}`) : t(`outils.t.${id}.title`);
@@ -244,8 +245,9 @@ function InputSlot({ entree, label, sample, value, busy, busyId, onChange }: { e
 
 const MODELS = "u-ttu-modeles-recents";
 
-function ModelMenu({ current, onPick }: { current: string; onPick(id: string): void }) {
+function ModelMenu({ current, options, onPick }: { current: string; options: ModelQuoteOptions; onPick(id: string): void }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const { outilsFiltre } = useStudio();
   const models = modelesIntent(current, outilsFiltre);
   const modelKey = models.map(item => item.id).join(" ");
@@ -276,7 +278,7 @@ function ModelMenu({ current, onPick }: { current: string; onPick(id: string): v
     <div id={menuId} className="u-model-panel" hidden={!open}>
       {recent.length > 0 && <p className="u-label">{t("toolswitch.recent")}</p>}
       <ul role="list" className="u-dd-list">
-        {ordered.map(item => <li key={item.id}><button type="button" aria-current={item.id === current ? "true" : undefined} data-model={item.id} onClick={() => { setOpen(false); onPick(item.id); }}>{nomModele(t, item.id)}</button></li>)}
+        {ordered.map(item => <li key={item.id}><button type="button" aria-current={item.id === current ? "true" : undefined} data-model={item.id} onClick={() => { setOpen(false); onPick(item.id); }}>{modelPriceLabel(nomModele(t, item.id), modelPrice(item, options), locale)}</button></li>)}
       </ul>
     </div>
   </div>;
@@ -293,6 +295,7 @@ function Fold({ step, label, children }: { step: string; label: string; children
 
 export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil: Outil; onResult?(run: ToolRun | null): void; onPreview?(url: string | null): void; onBusy?(busy: { stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null): void }) {
   const { t, say } = useI18n();
+  const { locale } = useLocaleSwitch();
   const { connected, creating, runOutil, balance, setSheet, outilsFiltre, media } = useStudio();
   const [modelId, setModelId] = useState(asked.id);
   const picked = outilParId(modelId) ?? asked;
@@ -480,7 +483,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     })().catch(() => { if (!gone) setSource(null); });
     return () => { gone = true; };
   }, [video, outil.id]);
-  const quote = useMemo(() => outilQuote(outil, { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text }), [outil, seconds, fluide, mesh, resolution, doublage, source, text]);
+  const imageCount = (["image", "image2"] as const).filter(slot => inputs[slot]).length;
+  const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount };
+  const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount]);
   const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined));
   const sameLang = doubler && veedMemeLangue(doublage);
   const tooShort = genjutsu && seconds !== null && seconds < 4;
@@ -588,13 +593,16 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       <ToolSwitch current={outil.id} />
     </header>
     <p className="u-small">{ligneCarte(t, outil.id)}</p>
+    {REFUSAL_BILLED.has(outil.id) && <p className="u-small" data-refusal-billed="">{t("outils.refusalBilled")}</p>}
+    {outil.id === "vid-seedance" && <p className="u-small" data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
+    {outil.id === "vid-h3max" && <p className="u-small" data-h3-frame="">{t("outils.h3Frame")}</p>}
     {genjutsu && <p className="u-small" data-genjutsu-info="">{t("genjutsu.info")}</p>}
     {doubler && <p className="u-small" data-doublage-info="">{t("doublage.info")}</p>}
     <div className="u-tool-step u-model-card" data-tool-step="modele">
       <span className="u-label">{t("outils.model")}</span>
-      <strong data-model-current="">{nomModele(t, outil.id)}</strong>
+      <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
       {outil.attribution && <span className="u-small" data-model-attribution="">{t(`outils.attribution.${outil.id}`)}</span>}
-      <ModelMenu current={outil.id} onPick={pickModel} />
+      <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} />
     </div>
     {main.length > 0 && <fieldset className="u-tool-step" data-tool-step="entree">
       <legend className="u-label">{t("outils.input")}</legend>
@@ -671,7 +679,6 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       {quote && <span className="u-tool-go-cost">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
-    {outil.id === "img-luma" && <p className="u-small" data-quick-fallback="">{t("outils.quickFallback", { credits: formatEstimate(creditRoute("img-klein")?.credits ?? 1.5) })}</p>}
     {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { credits: formatEstimate(liveQuote) })}</p>}
     {fallbackLine && <p className="u-small" role="status" data-quick-fallback-live="">{say(fallbackLine)}</p>}
     {why && !busy && <p className="u-why" id={whyId} data-tool-why="">{why}</p>}
@@ -688,7 +695,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
         <p data-tool-quote="">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</p>
-        {outil.id === "img-luma" && <p data-quick-fallback="">{t("outils.quickFallback", { credits: formatEstimate(creditRoute("img-klein")?.credits ?? 1.5) })}</p>}
+        {REFUSAL_BILLED.has(outil.id) && <p data-refusal-billed="">{t("outils.refusalBilled")}</p>}
+        {outil.id === "vid-seedance" && <p data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
         <p>{t("outils.confirmNote")}</p>
         {doubler && <p data-doublage-quote="">{t("doublage.quoteFor", { seconds: new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }).format(veedSeconds(seconds ?? undefined) ?? 0), tier: t(`doublage.tierName.${doublage.tier}`), from: t(`doublage.langues.${doublage.source}`), to: t(`doublage.langues.${doublage.cible}`) })}</p>}
         {genjutsu && <p>{t("genjutsu.quoteFor", { seconds: String(Math.round((genjutsuSeconds(seconds ?? undefined) ?? 0) * 100) / 100), resolution })}</p>}

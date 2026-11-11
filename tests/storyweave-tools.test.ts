@@ -40,6 +40,7 @@ test("sound tools keep their real roles, and a text-only voice is not run", () =
   assert.equal(role("vid-parler")?.audioRole, "align");
   assert.equal(role("vid-levres")?.audioRole, "align");
   assert.equal(role("vid-doubler")?.audioRole, "align");
+  assert.equal(role("son-musique")?.state, "masque");
   assert.equal(role("son-voix")?.state, "pret");
   assert.equal(role("son-voix-ouverte")?.state, "masque");
   const voice = proposeAudio("voice", { ...none, text: true }, filters);
@@ -47,11 +48,11 @@ test("sound tools keep their real roles, and a text-only voice is not run", () =
   assert.deepEqual(voice?.missing, []);
   assert.equal(voice?.hidden.some(item => item.id === "son-voix-ouverte"), true);
   const music = proposeAudio("music", { ...none, text: true }, filters);
-  assert.equal(music?.binding.id, "son-musique");
-  assert.deepEqual(music?.missing, []);
-  assert.equal(music?.binding.state, "pret");
+  assert.equal(music, null);
   const align = proposeAudio("align", { ...none, text: true, image: true }, filters);
-  assert.equal(align, null);
+  assert.equal(align?.binding.id, "vid-levres");
+  assert.equal(align?.binding.credits, 14.77);
+  assert.ok(align?.missing.includes("video") && align.missing.includes("audio"));
 });
 
 test("the mapping doc names every catalogue tool", () => {

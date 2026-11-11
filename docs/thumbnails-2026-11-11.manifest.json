@@ -1,0 +1,146 @@
+{
+ "generated": "2026-11-11",
+ "format": "640x400 webp + 1280x800 @2x webp; animated: 640x400 3 s webm(VP9)+mp4(H.264), composed by compose_new.py with the repo's scripts/brand/make_vignettes.py helpers",
+ "total_credits_billed_part_B": 165.84,
+ "code_changes_needed": [
+  "vignettes.ts: add dec-saison, vid-veo, vid-restyle to VIGNETTES and remove them (and img-luma stays) from MEME_VIGNETTE; add dec-saison, vid-veo, vid-restyle, ret-modifier etc. to ANIMEES as listed (animated=files with webm)",
+  "vignettes.ts: MEME_VIGNETTE son-voix->son-voix-ouverte, son-musique->son-musique-ouverte, son-bruitage->son-bruitage-ouvert (these credits-only cards have NO thumbnail today)",
+  "copy out/* to public/exemples/vignettes/ and sources/* to scripts/brand/vignettes-sources/"
+ ],
+ "tools": {
+  "img-klein": {
+   "reason": "model changed in #311 (Klein -> GPT Image 2 low)",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/img-klein.webp",
+    "/workspace/thumbnails_2026-11-11/out/img-klein@2x.webp"
+   ],
+   "prompt": "Photorealistic cinematic film still, real skin, real fabric, real materials. A red fox curled in tall golden grass at sunrise, dew sparkling on the blades, soft warm haze behind",
+   "credits_billed": 1.54,
+   "source": "raw/img-klein.png"
+  },
+  "img-qwen": {
+   "reason": "model changed (Qwen Image 2.1 open -> qwen-image-3.0 Router)",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/img-qwen.webp",
+    "/workspace/thumbnails_2026-11-11/out/img-qwen@2x.webp"
+   ],
+   "prompt": "Photorealistic cinematic film still, real skin, real fabric, real materials. A cozy mountain hut interior, crackling fireplace, wool blankets on an armchair, a steaming mug on a wooden table, snowy peaks glowing through the window",
+   "credits_billed": 9.05,
+   "source": "raw/img-qwen.png"
+  },
+  "img-seedream": {
+   "reason": "model changed (Seedream 5.0 pro -> Seedream 5.5)",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/img-seedream.webp",
+    "/workspace/thumbnails_2026-11-11/out/img-seedream@2x.webp"
+   ],
+   "prompt": "Photorealistic cinematic film still, real skin, real fabric, real materials. Close portrait of a smiling young woman with freckles and windswept auburn hair on the deck of a sailboat, turquoise sea behind her, bright warm sunlight",
+   "credits_billed": 6.03,
+   "source": "raw/img-seedream.png"
+  },
+  "img-seedream-fond": {
+   "reason": "new: Transparent background option of Seedream 5.5 (no card id yet; optional thumbnail for the option/guide)",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/img-seedream-fond.webp",
+    "/workspace/thumbnails_2026-11-11/out/img-seedream-fond@2x.webp"
+   ],
+   "prompt": "Photorealistic cinematic film still, real skin, real fabric, real materials. Full-length young man in a mustard wool coat, cream scarf, dark jeans and brown leather boots, standing relaxed with hands in pockets, isolated figure, no background",
+   "credits_billed": 6.03,
+   "source": "raw/img-seedream-fond.png (RGBA)"
+  },
+  "ret-modifier": {
+   "reason": "model changed (Klein edit -> Seedream 5.5 edit); before/after wipe",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/ret-modifier.webp",
+    "/workspace/thumbnails_2026-11-11/out/ret-modifier@2x.webp",
+    "/workspace/thumbnails_2026-11-11/out/ret-modifier.webm",
+    "/workspace/thumbnails_2026-11-11/out/ret-modifier.mp4"
+   ],
+   "prompt": {
+    "before (img-seedream)": "Photorealistic cinematic film still, real skin, real fabric, real materials. A sunny cafe terrace on a cobbled lane, small round bistro tables, flower pots, a blue bicycle leaning on a stone wall, warm morning light",
+    "edit (ret-modifier)": "Photorealistic cinematic film still, real skin, real fabric, real materials. Paint the bicycle bright red and put a sleeping ginger cat on the nearest cafe chair, keep everything else identical"
+   },
+   "credits_billed": 14.48
+  },
+  "ret-elargir": {
+   "reason": "model changed (Klein extend -> Bria expand); square source expanded to 16:9",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/ret-elargir.webp",
+    "/workspace/thumbnails_2026-11-11/out/ret-elargir@2x.webp",
+    "/workspace/thumbnails_2026-11-11/out/ret-elargir.webm",
+    "/workspace/thumbnails_2026-11-11/out/ret-elargir.mp4"
+   ],
+   "prompt": {
+    "source (img-klein)": "Photorealistic cinematic film still, real skin, real fabric, real materials. A white lighthouse on a rocky point under a bright blue sky, waves breaking white on the rocks below",
+    "expand": "(no prompt)"
+   },
+   "credits_billed": 7.57
+  },
+  "ret-detourer": {
+   "reason": "model changed (BiRefNet -> Bria remove background); real alpha on checkerboard",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/ret-detourer.webp",
+    "/workspace/thumbnails_2026-11-11/out/ret-detourer@2x.webp",
+    "/workspace/thumbnails_2026-11-11/out/ret-detourer.webm",
+    "/workspace/thumbnails_2026-11-11/out/ret-detourer.mp4"
+   ],
+   "prompt": {
+    "source (img-seedream)": "Photorealistic cinematic film still, real skin, real fabric, real materials. Full-length woman in a cobalt blue trench coat and white sneakers standing against a plain light grey studio backdrop, soft even light",
+    "cut-out": "(no prompt)"
+   },
+   "credits_billed": 9.83
+  },
+  "dec-saison": {
+   "reason": "new card (was borrowing ret-elargir); summer -> winter wipe",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/dec-saison.webp",
+    "/workspace/thumbnails_2026-11-11/out/dec-saison@2x.webp",
+    "/workspace/thumbnails_2026-11-11/out/dec-saison.webm",
+    "/workspace/thumbnails_2026-11-11/out/dec-saison.mp4"
+   ],
+   "prompt": {
+    "source (img-seedream)": "Photorealistic cinematic film still, real skin, real fabric, real materials. An alpine village of wooden chalets along a clear river in a green summer valley, flower meadows, bright sun, mountains behind",
+    "reseason": "hiver -> season=winter"
+   },
+   "credits_billed": 18.1
+  },
+  "vid-texte": {
+   "reason": "model changed (LTX 2.5 -> Pruna p-video-2)",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/vid-texte.webp",
+    "/workspace/thumbnails_2026-11-11/out/vid-texte@2x.webp",
+    "/workspace/thumbnails_2026-11-11/out/vid-texte.webm",
+    "/workspace/thumbnails_2026-11-11/out/vid-texte.mp4"
+   ],
+   "prompt": "Cinematic live-action shot, natural motion, real light. A hot-air balloon drifting low over lavender fields at sunrise, its shadow gliding across the purple rows, warm mist on the hills",
+   "credits_billed": 22.63,
+   "source": "raw/vid-texte.mp4"
+  },
+  "vid-veo": {
+   "reason": "new card (was borrowing vid-texte); Veo 3.1 lite",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/vid-veo.webp",
+    "/workspace/thumbnails_2026-11-11/out/vid-veo@2x.webp",
+    "/workspace/thumbnails_2026-11-11/out/vid-veo.webm",
+    "/workspace/thumbnails_2026-11-11/out/vid-veo.mp4"
+   ],
+   "prompt": "Cinematic live-action shot, natural motion, real light. Waves rolling onto a black sand beach at golden hour, foam sliding over the sand, sea spray glowing in the sun",
+   "credits_billed": 25.32,
+   "source": "raw/vid-veo.mp4 (extracted from JSON, see bug 4)"
+  },
+  "vid-restyle": {
+   "reason": "new card (was borrowing vid-finaliser); original vs restyled video wipe",
+   "files": [
+    "/workspace/thumbnails_2026-11-11/out/vid-restyle.webp",
+    "/workspace/thumbnails_2026-11-11/out/vid-restyle@2x.webp",
+    "/workspace/thumbnails_2026-11-11/out/vid-restyle.webm",
+    "/workspace/thumbnails_2026-11-11/out/vid-restyle.mp4"
+   ],
+   "prompt": {
+    "source": "vid-texte clip above, recompressed to 0.5 MB (413 limit)",
+    "restyle": "Photorealistic cinematic film still, real skin, real fabric, real materials. Turn the whole scene into a hand-painted watercolor illustration with soft paper texture and gentle color washes"
+   },
+   "credits_billed": 45.26
+  }
+ }
+}

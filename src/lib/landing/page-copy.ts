@@ -71,13 +71,13 @@ const en: LandingCopy = {
   looksTitle: "Two looks, one studio.",
   looksLead: "They stay side by side. Choosing one starts no render.",
   cinemaName: "Cinema",
-  cinemaBody: "A photographic look. The five steps, with models chosen for live action.",
+  cinemaBody: "A photographic look. These generations use specialised models and need a Comfy Cloud subscription. You can continue with the standard model, paid in credits.",
   cinemaGo: "Open Cinema",
   cinemaHref: "/studio?u=cinema",
   cinemaImage: "/exemples/decor-quai-nuit.webp",
   cinemaAlt: "A cobbled quay at night, the Cinema look",
   animeName: "Anime",
-  animeBody: "A stylised look. The same five steps, with models chosen for animation.",
+  animeBody: "A stylised look. The same five steps, with specialised models for animation. They need a Comfy Cloud subscription, or you continue with the standard model, paid in credits.",
   animeGo: "Open Anime",
   animeHref: "/studio?u=anime",
   animeImage: "/look/anime/hero-key.webp",
@@ -100,7 +100,7 @@ const en: LandingCopy = {
   swBody: "Talk with Uttu. A panel for each character, place and scene, and a four-track timeline.",
   swLink: "Open StoryWeave",
   endTitle: "Come in, and shoot your first shot.",
-  trust: ["Open source, MIT licence", "Your own account, no key kept by us", "Nothing runs without your OK"],
+  trust: ["Open source, MIT licence", "Sign in with Comfy, or paste a key. We keep neither", "Nothing runs without your OK"],
 };
 
 function tr(base: LandingCopy, patch: Partial<LandingCopy> & { steps?: LandingStep[] }): LandingCopy {
@@ -125,11 +125,11 @@ const fr = tr(en, {
   looksTitle: "Deux regards, un studio.",
   looksLead: "Ils restent côte à côte. Choisir l’un ne lance aucun rendu.",
   cinemaName: "Cinéma",
-  cinemaBody: "Un regard photographique. Les cinq étapes, avec des modèles choisis pour la prise de vues réelles.",
+  cinemaBody: "Un regard photographique. Ces générations utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Tu peux continuer avec le modèle standard, payé en crédits.",
   cinemaGo: "Ouvrir Cinéma",
   cinemaAlt: "Un quai pavé, de nuit, le regard Cinéma",
   animeName: "Anime",
-  animeBody: "Un regard stylisé. Les mêmes cinq étapes, avec des modèles choisis pour l’animation.",
+  animeBody: "Un regard stylisé. Les mêmes cinq étapes, avec des modèles spécialisés pour l’animation. Ils demandent un abonnement Comfy Cloud, ou tu continues avec le modèle standard, payé en crédits.",
   animeGo: "Ouvrir Anime",
   animeAlt: "Une image clé peinte, le regard Anime",
   libraryEyebrow: "Promptothèque",
@@ -148,7 +148,7 @@ const fr = tr(en, {
   swBody: "Parle avec Uttu. Un panneau par personnage, lieu et scène, et une timeline à quatre pistes.",
   swLink: "Ouvrir StoryWeave",
   endTitle: "Entre, et tourne ton premier plan.",
-  trust: ["Open source, licence MIT", "Ton propre compte, aucune clé gardée chez nous", "Rien ne part sans ton accord"],
+  trust: ["Open source, licence MIT", "Connexion Comfy, ou une clé collée. Nous ne gardons ni l’une ni l’autre", "Rien ne part sans ton accord"],
 });
 
 const de = tr(en, {
@@ -167,11 +167,11 @@ const de = tr(en, {
   looksTitle: "Zwei Blicke, ein Studio.",
   looksLead: "Sie stehen nebeneinander. Die Wahl startet kein Rendering.",
   cinemaName: "Kino",
-  cinemaBody: "Ein fotografischer Blick. Die fünf Schritte, mit Modellen für Realfilm.",
+  cinemaBody: "Ein fotografischer Blick. Diese Generationen nutzen spezielle Modelle und brauchen ein Comfy-Cloud-Abo. Du kannst mit dem Standardmodell weiter, bezahlt in Credits.",
   cinemaGo: "Kino öffnen",
   cinemaAlt: "Ein gepflasterter Kai bei Nacht, der Kino-Blick",
   animeName: "Anime",
-  animeBody: "Ein stilisierter Blick. Dieselben fünf Schritte, mit Modellen für Animation.",
+  animeBody: "Ein stilisierter Blick. Dieselben fünf Schritte, mit speziellen Modellen für Animation. Sie brauchen ein Comfy-Cloud-Abo, oder du machst mit dem Standardmodell weiter, bezahlt in Credits.",
   animeGo: "Anime öffnen",
   animeAlt: "Ein gemaltes Schlüsselbild, der Anime-Blick",
   libraryEyebrow: "Promptothek",
@@ -190,7 +190,7 @@ const de = tr(en, {
   swBody: "Sprich mit Uttu. Ein Panel je Figur, Ort und Szene, und eine Timeline mit vier Spuren.",
   swLink: "StoryWeave öffnen",
   endTitle: "Komm rein und dreh deine erste Einstellung.",
-  trust: ["Open Source, MIT-Lizenz", "Dein eigenes Konto, kein Schlüssel bei uns", "Nichts läuft ohne dein OK"],
+  trust: ["Open Source, MIT-Lizenz", "Mit Comfy anmelden, oder einen Schlüssel einfügen. Wir behalten keins von beiden", "Nichts läuft ohne dein OK"],
 });
 
 const es = tr(en, {
@@ -209,11 +209,11 @@ const es = tr(en, {
   looksTitle: "Dos miradas, un estudio.",
   looksLead: "Quedan una al lado de la otra. Elegir una no lanza ningún render.",
   cinemaName: "Cine",
-  cinemaBody: "Una mirada fotográfica. Los cinco pasos, con modelos elegidos para imagen real.",
+  cinemaBody: "Una mirada fotográfica. Estas generaciones usan modelos especializados y necesitan una suscripción de Comfy Cloud. Puedes seguir con el modelo estándar, pagado en créditos.",
   cinemaGo: "Abrir Cine",
   cinemaAlt: "Un muelle empedrado de noche, la mirada Cine",
   animeName: "Anime",
-  animeBody: "Una mirada estilizada. Los mismos cinco pasos, con modelos elegidos para animación.",
+  animeBody: "Una mirada estilizada. Los mismos cinco pasos, con modelos especializados para animación. Necesitan una suscripción de Comfy Cloud, o sigues con el modelo estándar, pagado en créditos.",
   animeGo: "Abrir Anime",
   animeAlt: "Un fotograma clave pintado, la mirada Anime",
   libraryEyebrow: "Promptoteca",
@@ -232,7 +232,7 @@ const es = tr(en, {
   swBody: "Habla con Uttu. Un panel por personaje, lugar y escena, y una línea de tiempo de cuatro pistas.",
   swLink: "Abrir StoryWeave",
   endTitle: "Entra y rueda tu primer plano.",
-  trust: ["Código abierto, licencia MIT", "Tu propia cuenta, ninguna clave guardada por nosotros", "Nada corre sin tu OK"],
+  trust: ["Código abierto, licencia MIT", "Entra con Comfy, o pega una clave. No guardamos ninguna", "Nada corre sin tu OK"],
 });
 
 export const LANDING: Record<LandingLocale, LandingCopy> = { en, fr, de, es };

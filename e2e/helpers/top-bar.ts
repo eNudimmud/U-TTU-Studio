@@ -40,15 +40,23 @@ export const openCreations = async (page: Page) => {
   await page.goto("/mon-studio");
 };
 
-/** Opens Uttu from the bar. The panel starts closed. */
+/** Opens Uttu from the bar. The panel starts closed. A click can land before the button is
+ *  hydrated, or close a bar that still thinks the panel is open after a navigation, so retry. */
 export async function openAssistant(page: Page) {
-  const uttu = page.locator("[data-top-uttu], [data-chain-uttu]").filter({ visible: true }).first();
-  await uttu.click();
+  const panel = page.locator("[data-assistant-panel]");
+  await expect(async () => {
+    if (!(await panel.isVisible())) {
+      const uttu = page.locator("[data-top-uttu], [data-chain-uttu]").filter({ visible: true }).first();
+      await uttu.click({ timeout: 2000 });
+    }
+    await expect(panel).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20000 });
 }
 
 /** Uttu's panel is minimal; the production plan waits behind « Plus d’options ». */
 export async function showPlan(page: Page) {
   const more = page.locator("[data-assistant-panel] [data-uttu-more]");
+  await expect(more).toBeAttached();
   if ((await more.getAttribute("open")) === null) await more.locator("> summary").click();
 }
 

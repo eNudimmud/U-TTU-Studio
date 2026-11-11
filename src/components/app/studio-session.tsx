@@ -37,7 +37,9 @@ import { FINAL_MAX_SECONDS, finalFileId, finalGraph, finalQuote, type FinalChoic
 import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed-quote";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { applyLook } from "@/lib/router/look";
-import { QUICK_FALLBACK_LINE, filesForRoute, routeForTool, runQuickImage, runRouterJob } from "@/lib/router/run";
+import { filesForRoute, routeForTool, runRouterJob } from "@/lib/router/run";
+import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
+import { fitRouterFile } from "@/lib/router/fit";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
 import { grapheFinition } from "@/lib/look/finish-graph";
 import { noeudSortie } from "@/lib/render/sortie";
@@ -70,7 +72,7 @@ import { takePrompt } from "@/lib/render/take-prompt";
 import { rolesLtx } from "@/lib/render/take-roles";
 import { castReferences } from "@/lib/render/cast-references";
 import { refusTournageStoryboard } from "@/lib/storyboard/film";
-import { reglerPrise } from "@/lib/storyboard/reglement";
+import { cutOwesFirstTake, reglerPrise } from "@/lib/storyboard/reglement";
 import { lireRegistre, registreJson, REGISTRE_FILE } from "@/lib/film/registre";
 import { accountFingerprint, bindPendingJob, clearPending, clearTerminalPending, pendingRefusal, pendingState, readPending, reconcilePendingReceipt, recoverableClient, projectVault, type PendingRender } from "@/lib/render/recovery";
 import { failView, type FailKind } from "@/lib/render/fail";
@@ -80,7 +82,7 @@ import { namedReferenceNote, readNamedReferences, referenceNotePath, REFERENCE_C
 import { confirmerLook, lireLookProjet } from "@/lib/look/persist";
 import { animeLookPromptSuffix } from "@/lib/look/prompt-suffix";
 import { lookAnime, type ProjectLook } from "@/lib/look/model";
-import { specialisedImageGraph, specialisedStill } from "@/lib/look/universe-plan";
+import { creationQuoteUniverse, creationUsesGpu, specialisedImageGraph, specialisedStill } from "@/lib/look/universe-plan";
 import { UNIVERSE_SUBSCRIPTION_MESSAGE } from "@/lib/render/subscription-required";
 import { referenceBoard } from "@/lib/creation/reference-board";
 import { bubbleGeste, bubbleImageEngine, bubbleQuote, bubbleTool, type BubbleMode, type BubbleSettings } from "@/lib/creation/bubble-plan";
@@ -430,6 +432,8 @@ export interface OutilRun {
   prompt: string;
   confirmed: boolean;
   aspect?: "horizontal" | "vertical";
+  /** "16:9" | "9:16" | "1:1" | "4:3" when the visitor picked a frame. */
+  ratio?: string;
   elargir?: Elargir;
   fluidifier?: boolean;
   seconds?: number;
@@ -459,6 +463,8 @@ export interface OutilRun {
   universe?: boolean;
   /** After a 402, the same request on Router, labelled standard model. */
   standardModel?: boolean;
+  /** Anime, Cinema, or null when the bar stays on Router. */
+  specialised?: "anime" | "cinema" | null;
 }
 
 export type FinaliseStage = "envoi" | "file" | "calcul" | "retour" | "mesure";
@@ -869,15 +875,18 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
           : { planId: flight.planId, phrase: flight.line, castIds: [] as string[], decorId: flight.sceneId };
         const before = lireRegistre((await vault.get(projectPath(slug, REGISTRE_FILE)))?.text ?? null);
         // The cut keeps the first take of a plan. Later takes stay in the register only.
-        const firstOnPlan = !before.plans.some(plan => plan.id === flight.planId && plan.prises.length > 0);
-        const filed = reglerPrise(before, { ...envoi, seconds: flight.settings.seconds }, { id, fichier: video });
-        await writeText(vault, projectPath(slug, REGISTRE_FILE), registreJson(filed));
+        // Write the cut before the register: a reload can observe the register and leave the page
+        // in the same turn, and the next finish would then see a prise and skip the cut.
+        const saved = await readMontages(vault, slug);
+        const firstOnPlan = cutOwesFirstTake(before.plans.find(plan => plan.id === flight.planId)?.prises, id, saved.flatMap(edit => edit.video), video);
         if (firstOnPlan) {
           await toMontage.current({
             takeId: id, planId: flight.planId, label: (envoi.phrase || flight.line).slice(0, 80), seconds: flight.settings.seconds,
             aspect: flight.settings.aspect === "vertical" ? "vertical" : "horizontal", still: poster ?? "", video, prompt: flight.prompt, sceneName: flight.sceneName, composeur: "",
           });
         }
+        const filed = reglerPrise(before, { ...envoi, seconds: flight.settings.seconds }, { id, fichier: video });
+        await writeText(vault, projectPath(slug, REGISTRE_FILE), registreJson(filed));
       }
       await completePending(renderClient, flight.jobId);
       saveInFlight(localStorage, null);
@@ -1534,13 +1543,14 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!outil || !row || !outil.moteur || outil.bientot) return { ok: false, message: t(outil?.bientot ? `outils.why.${outil.bientot}` : "gestes.unwired") };
     if (creation && input.outil !== bubbleTool(creation.mode, input.images.length, Boolean(input.audio))) return { ok: false, message: t("bubble.invalid") };
     if (!gesteVisible(row, creation ? prefs : outilsFiltre)) return { ok: false, message: t("safety.modelBlocked") };
-    const universe = (Boolean(creation) || Boolean(input.universe)) && !input.standardModel;
+    const universe = Boolean(input.universe) && !input.standardModel;
     if (outil.moteur.kind === "suite" && !creation && !input.animeFinish && !input.universe && (gpuQueueEnabled() || !routeForTool(outil.id))) {
       const source = outil.entrees.includes("video") && row.id !== "suite-prolonger" ? input.video : input.images[0];
       if (!source) return { ok: false, message: t("videoGeste.needFiles") };
       return runSuite({ geste: row.id, source, audio: input.audio, prompt: input.prompt, confirmed: input.confirmed, aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, from: input.from, onStage: input.onStage, onCost: input.onCost });
     }
-    const quoted = creation ? bubbleQuote(creation.mode, input.images.length, creation.settings, Boolean(input.audio), engine) : outilQuote(outil, { seconds: input.seconds, fluidifier: input.fluidifier, mesh: input.mesh, resolution: input.resolution, doublage: input.doublage, source: input.source });
+    const quoteUniverse = input.specialised !== undefined ? input.specialised : creationQuoteUniverse({ picked: universe ? "cinema" : null, animeLook: animeLook?.kind === "anime25d", standardModel: input.standardModel });
+    const quoted = creation ? bubbleQuote(creation.mode, input.images.length, creation.settings, Boolean(input.audio), engine, quoteUniverse === "anime" ? animeLook : null, quoteUniverse) : outilQuote(outil, { seconds: input.seconds, fluidifier: input.fluidifier, mesh: input.mesh, resolution: input.resolution, doublage: input.doublage, source: input.source, prompt: input.prompt, images: input.images.length });
     const animeRow = input.animeFinish ? gesteParId("anime-finish") : null;
     const quote = animeRow && animeRow.credits !== null && animeRow.high !== null ? { credits: animeRow.credits, high: animeRow.high, kind: "estime" as const } : quoted;
     if (!quote || !spendAllowed(quote.credits, input.confirmed)) return { ok: false, message: t("finaliser.noQuote") };
@@ -1555,10 +1565,12 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
     if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
-    const standardTool = input.standardModel ? (routeForTool(outil.id) ? outil.id : (outil.sortie === "video" ? "vid-texte" : "img-klein")) : "";
-    const routed = input.standardModel
-      ? routeForTool(standardTool)
-      : (!universe && !gpuQueueEnabled() && !input.animeFinish ? routeForTool(outil.id) : null);
+    const creditId = input.standardModel
+      ? standardFallbackTool(outil.id, outil.sortie, input.images.length)
+      : (!universe && !input.animeFinish
+        ? (routeForRun(outil.id, gpuQueueEnabled()) ? outil.id : (!gpuQueueEnabled() && creation ? standardFallbackTool(outil.id, outil.sortie, input.images.length) : ""))
+        : "");
+    const routed = creditId ? routeForRun(creditId, false) ?? routeForTool(creditId) : null;
     setCreating(true);
     try {
       const slug = await ensureActiveProject(store());
@@ -1573,12 +1585,14 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       if (routed) {
         input.onStage("envoi");
         const styled = applyLook(routed, input.prompt, animeLook);
-        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, images: input.images, video: input.video, seconds: input.seconds, transparent: input.transparent });
+        const images = await Promise.all(input.images.map(file => fitRouterFile(file, "image")));
+        const video = input.video ? await fitRouterFile(input.video, "video") : input.video;
+        const audio = input.audio ? await fitRouterFile(input.audio, "audio") : input.audio;
+        const frame = input.ratio ?? (typeof input.elargir === "string" && input.elargir.includes(":") ? input.elargir : undefined);
+        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, seconds: input.seconds, transparent: input.transparent, sourceHeight: input.source?.height });
         input.onStage("calcul");
         const onEstimate = (credits: number) => input.onEstimate?.(credits);
-        const done = styled.route.model === "luma/photon-flash-1"
-          ? await runQuickImage({ call: (path, init) => client.router(path, init), files, onFallback: () => input.onNotice?.(QUICK_FALLBACK_LINE), onEstimate })
-          : await runRouterJob({ call: (path, init) => client.router(path, init), route: styled.route, files, onEstimate });
+        const done = await runRouterJob({ call: (path, init) => client.router(path, init), route: styled.route, files, onEstimate });
         input.onStage("retour");
         const sortie = outil.sortie;
         const ext = sortie === "image" ? "png" : sortie === "video" ? "mp4" : sortie === "audio" ? (done.blob.type.includes("wav") ? "wav" : "mp3") : "glb";
