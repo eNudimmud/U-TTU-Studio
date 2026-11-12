@@ -82,7 +82,8 @@ import { namedReferenceNote, readNamedReferences, referenceNotePath, REFERENCE_C
 import { confirmerLook, lireLookProjet } from "@/lib/look/persist";
 import { animeLookPromptSuffix } from "@/lib/look/prompt-suffix";
 import { lookAnime, type ProjectLook } from "@/lib/look/model";
-import { creationQuoteUniverse, creationUsesGpu, specialisedImageGraph, specialisedStill } from "@/lib/look/universe-plan";
+import { creationQuoteUniverse, specialisedImageGraph, specialisedStill } from "@/lib/look/universe-plan";
+import { holdUniverse } from "@/lib/render/cloud-subscription";
 import { UNIVERSE_SUBSCRIPTION_MESSAGE } from "@/lib/render/subscription-required";
 import { referenceBoard } from "@/lib/creation/reference-board";
 import { bubbleGeste, bubbleImageEngine, bubbleQuote, bubbleTool, type BubbleMode, type BubbleSettings } from "@/lib/creation/bubble-plan";
@@ -200,9 +201,6 @@ export interface StudioSession {
   setLine(line: string): void;
   notice: string;
   setNotice(text: string): void;
-  /** A universe generation got 402. The button continues on the credits model. */
-  offerStandard: boolean;
-  continueStandard(): Promise<void>;
   sheet: SheetName;
   setSheet(sheet: SheetName): void;
   connected: boolean;
@@ -461,8 +459,6 @@ export interface OutilRun {
   transparent?: boolean;
   /** Home bar and the five steps. They use the GPU workflows, not the credits catalogue. */
   universe?: boolean;
-  /** After a 402, the same request on Router, labelled standard model. */
-  standardModel?: boolean;
   /** Anime, Cinema, or null when the bar stays on Router. */
   specialised?: "anime" | "cinema" | null;
 }
@@ -488,7 +484,7 @@ const judgeOutcome = (outcome: FinaliseOutcome) => outcome.ok ? { ok: true } : {
 
 export type FinaliseOutcome =
   | { ok: true; path: string; url: string; cost: number | null; extras?: { path: string; url: string }[] }
-  | { ok: false; message: string; kind?: FailKind; intact?: boolean; reconnect?: boolean; retry?: boolean; offerStandard?: boolean };
+  | { ok: false; message: string; kind?: FailKind; intact?: boolean; reconnect?: boolean; retry?: boolean };
 
 export interface HeldRef {
   id: string;
@@ -574,8 +570,6 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
   const [pickedDecor, setPickedDecor] = useState<string | null>(null);
   const [line, setLineState] = useState("");
   const [notice, setNoticeState] = useState("");
-  const [offerStandard, setOfferStandard] = useState(false);
-  const standardJob = useRef<{ prompt: string; files: File[]; video: boolean } | null>(null);
   // The last notice, read synchronously by chained steps (tournerPlan) before React renders it.
   const lastNotice = useRef("");
   const setNotice = useCallback((text: string) => { lastNotice.current = text; setNoticeState(text); }, []);
@@ -606,12 +600,6 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     }
     return animeLook;
   }, [animeLook]);
-  const rememberStandard = useCallback((job: { prompt: string; files: File[]; video: boolean }) => {
-    standardJob.current = job;
-    setOfferStandard(true);
-    setNotice(UNIVERSE_SUBSCRIPTION_MESSAGE);
-  }, [setNotice]);
-
   const store = useCallback((): VaultStore => {
     const base = baseRef.current ?? idbVault();
     baseRef.current = base;
@@ -1114,7 +1102,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       return true;
     } catch (error) {
       if (error instanceof RenderError && error.code === "subscription") {
-        rememberStandard({ prompt: input.prompt, files: input.files, video: false });
+        holdUniverse("closed");
         return false;
       }
       const failure = error instanceof RenderError ? error : new RenderError("failed", error instanceof Error ? error.message : t("create.failed"));
@@ -1123,7 +1111,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } finally {
       setCreating(false);
     }
-  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, rememberStandard, store, t]);
+  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   const createDecor = useCallback(async (input: DecorInput) => {
     const row = input.geste ? gesteParId(input.geste) : null;
@@ -1224,7 +1212,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       return true;
     } catch (error) {
       if (error instanceof RenderError && error.code === "subscription") {
-        rememberStandard({ prompt: input.prompt, files: pictures, video: false });
+        holdUniverse("closed");
         return false;
       }
       const failure = error instanceof RenderError ? error : new RenderError("failed", error instanceof Error ? error.message : t("create.failed"));
@@ -1233,7 +1221,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } finally {
       setCreating(false);
     }
-  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, rememberStandard, store, t]);
+  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   const createStem = useCallback(async (input: { geste: string; text: string; confirmed: boolean }) => {
     const row = gesteParId(input.geste);
@@ -1543,13 +1531,13 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!outil || !row || !outil.moteur || outil.bientot) return { ok: false, message: t(outil?.bientot ? `outils.why.${outil.bientot}` : "gestes.unwired") };
     if (creation && input.outil !== bubbleTool(creation.mode, input.images.length, Boolean(input.audio))) return { ok: false, message: t("bubble.invalid") };
     if (!gesteVisible(row, creation ? prefs : outilsFiltre)) return { ok: false, message: t("safety.modelBlocked") };
-    const universe = Boolean(input.universe) && !input.standardModel;
+    const universe = Boolean(input.universe);
     if (outil.moteur.kind === "suite" && !creation && !input.animeFinish && !input.universe && (gpuQueueEnabled() || !routeForTool(outil.id))) {
       const source = outil.entrees.includes("video") && row.id !== "suite-prolonger" ? input.video : input.images[0];
       if (!source) return { ok: false, message: t("videoGeste.needFiles") };
       return runSuite({ geste: row.id, source, audio: input.audio, prompt: input.prompt, confirmed: input.confirmed, aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, from: input.from, onStage: input.onStage, onCost: input.onCost });
     }
-    const quoteUniverse = input.specialised !== undefined ? input.specialised : creationQuoteUniverse({ picked: universe ? "cinema" : null, animeLook: animeLook?.kind === "anime25d", standardModel: input.standardModel });
+    const quoteUniverse = input.specialised !== undefined ? input.specialised : creationQuoteUniverse({ picked: universe ? "cinema" : null, animeLook: animeLook?.kind === "anime25d" });
     const quoted = creation ? bubbleQuote(creation.mode, input.images.length, creation.settings, Boolean(input.audio), engine, quoteUniverse === "anime" ? animeLook : null, quoteUniverse) : outilQuote(outil, { seconds: input.seconds, fluidifier: input.fluidifier, mesh: input.mesh, resolution: input.resolution, doublage: input.doublage, source: input.source, prompt: input.prompt, images: input.images.length });
     const animeRow = input.animeFinish ? gesteParId("anime-finish") : null;
     const quote = animeRow && animeRow.credits !== null && animeRow.high !== null ? { credits: animeRow.credits, high: animeRow.high, kind: "estime" as const } : quoted;
@@ -1565,11 +1553,9 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const fresh = await refreshBalance();
     if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling") };
     if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
-    const creditId = input.standardModel
-      ? standardFallbackTool(outil.id, outil.sortie, input.images.length)
-      : (!universe && !input.animeFinish
-        ? (routeForRun(outil.id, gpuQueueEnabled()) ? outil.id : (!gpuQueueEnabled() && creation ? standardFallbackTool(outil.id, outil.sortie, input.images.length) : ""))
-        : "");
+    const creditId = !universe && !input.animeFinish
+      ? (routeForRun(outil.id, gpuQueueEnabled()) ? outil.id : (!gpuQueueEnabled() && creation ? standardFallbackTool(outil.id, outil.sortie, input.images.length) : ""))
+      : "";
     const routed = creditId ? routeForRun(creditId, false) ?? routeForTool(creditId) : null;
     setCreating(true);
     try {
@@ -1580,7 +1566,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const when = new Date(at);
       const stamp = `${String(when.getDate()).padStart(2, "0")}/${String(when.getMonth() + 1).padStart(2, "0")} ${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}:${String(when.getSeconds()).padStart(2, "0")}`;
       const subject = (input.prompt || "").replace(/\s+/g, " ").trim().slice(0, 40);
-      const toolTitle = input.standardModel ? t("universe.standardLabel") : t(`outils.t.${outil.id}.title`);
+      const toolTitle = t(`outils.t.${outil.id}.title`);
       const name = cleanCardName(subject ? `${toolTitle} · ${subject} · ${stamp}` : `${toolTitle} · ${stamp}`) || `${outil.id}-${stamp}`;
       if (routed) {
         input.onStage("envoi");
@@ -1686,9 +1672,9 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       await reload();
       return { ok: true, path: mediaPath, url: URL.createObjectURL(result.video), cost: result.costCredits, ...(extras.length ? { extras } : {}) };
     } catch (error) {
-      if ((universe || input.universe) && !input.standardModel && error instanceof RenderError && error.code === "subscription") {
-        if (!creation) rememberStandard({ prompt: input.prompt, files: input.images, video: outil.sortie === "video" });
-        return { ok: false, message: UNIVERSE_SUBSCRIPTION_MESSAGE, kind: "subscription", offerStandard: true };
+      if ((universe || input.universe) && error instanceof RenderError && error.code === "subscription") {
+        holdUniverse("closed");
+        return { ok: false, message: UNIVERSE_SUBSCRIPTION_MESSAGE, kind: "subscription" };
       }
       const outcome = failOutcome(error);
       // Never a silent switch: a Nano Banana failure says so, and Klein is the visitor's explicit choice.
@@ -1696,7 +1682,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } finally {
       setCreating(false);
     }
-  }, [activeLook, animeLook, client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, rememberStandard, runSuite, store, t]);
+  }, [activeLook, animeLook, client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, runSuite, store, t]);
 
   const rewriteCast = useCallback(async (cards: CastCard[]) => {
     const vault = store();
@@ -1932,11 +1918,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       return true;
     } catch (error) {
       if (error instanceof RenderError && error.code === "subscription") {
-        rememberStandard({
-          prompt,
-          files: pictures.map(picture => new File([picture.blob], picture.name, { type: picture.blob.type || "image/png" })),
-          video: true,
-        });
+        holdUniverse("closed");
         setRun({ phase: "error", code: "subscription", message: UNIVERSE_SUBSCRIPTION_MESSAGE, detail: [] });
         abort.current = null;
         return false;
@@ -1947,7 +1929,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       abort.current = null;
       return false;
     }
-  }, [activeLook, client, completePending, fingerprint, finish, line, outgoing, pendingHeld, pickedCast, pickedDecor, refreshBalance, rememberStandard, run.phase, sheetSettings, store, t]);
+  }, [activeLook, client, completePending, fingerprint, finish, line, outgoing, pendingHeld, pickedCast, pickedDecor, refreshBalance, run.phase, sheetSettings, store, t]);
 
   const tournerPlan = useCallback(async (input: PlanShoot): Promise<boolean> => {
     if (run.phase === "running") return false;
@@ -2794,29 +2776,11 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
   const agentAuth = (): Promise<Record<string, string> | null> => getComfyAuthHeaders(
     link.mode === "key" ? { kind: "key", key: link.key } : link.mode === "session" ? { kind: "session", token: () => tokens.token() } : null,
   );
-  const continueStandard = useCallback(async () => {
-    const job = standardJob.current;
-    standardJob.current = null;
-    setOfferStandard(false);
-    setNotice("");
-    if (!job) return;
-    const outil = job.video ? (job.files.length ? "vid-wan" : "vid-texte") : "img-klein";
-    const result = await runOutil({
-      outil,
-      images: job.files,
-      prompt: job.prompt,
-      confirmed: true,
-      standardModel: true,
-      onStage() {},
-    });
-    setNotice(result.ok ? t("universe.savedStandard") : result.message);
-  }, [runOutil, setNotice, t]);
-
   const value: StudioSession = {
     catalog, syncMedia, verifyMedia: checkMedia, cacheMedia: fetchMedia, previewMedia, classifyMedia, importManifest,
     prefs, outilsFiltre, setPrefs,
     animeLook, confirmLook,
-    ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, offerStandard, continueStandard, sheet, setSheet,
+    ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
     pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
     loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,

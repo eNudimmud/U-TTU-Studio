@@ -1247,7 +1247,7 @@
     "creditsLow": "Not enough credits on your Comfy account.",
     "subscriptionInactive": "Your render subscription is inactive, or the queue is full.",
     "comfySubscriptionOff": "Your Comfy Cloud subscription is inactive, even if credits still show. Comfy refuses the render until it is reactivated.",
-    "universeSubscription": "The ANIME and CINEMA sections use specialised models, which need a Comfy Cloud subscription. You can continue with the standard model, paid in credits.",
+    "universeSubscription": "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription. Every other studio tool works with credits only.",
     "reactivateSubscription": "Reactivate the subscription",
     "pendingRunning": "A render is still running in the cloud: {name}. Wait for it to finish before starting another. Nothing is lost, nothing is sent again.",
     "pendingDone": "The previous render is finished: {name}. Save it first with Recover render (in Credits), without a new send.",
@@ -2407,7 +2407,7 @@
       },
       "plan": {
         "title": "Credits, not a subscription",
-        "body": "Sign in with Comfy, or paste a key. The tools run on your credits. ANIME and CINEMA generations use specialised models and need a Comfy Cloud subscription. If Comfy refuses, continue with the standard model, paid in credits. The studio sells nothing.",
+        "body": "Sign in with Comfy, or paste a key. The tools run on your credits. ANIME and CINEMA generations use specialised models and need a Comfy Cloud subscription. Every other tool works with credits only. The studio sells nothing.",
         "link": "Open the guide"
       },
       "credits": {
@@ -2464,7 +2464,7 @@
       "subscription": {
         "q": "Do I need a Comfy subscription?",
         "k": "subscription standard plan tier pricing price monthly api",
-        "a": "No for the tools: your Comfy credits, via Router. Sign in, or paste a key. ANIME and CINEMA need a Comfy Cloud subscription. If Comfy refuses, continue with the standard model, paid in credits."
+        "a": "No for the tools: your Comfy credits, via Router. Sign in, or paste a key. ANIME and CINEMA need a Comfy Cloud subscription. Every other tool works with credits only."
       },
       "credits": {
         "q": "How do I buy credits?",
@@ -2534,7 +2534,7 @@
       "which": {
         "q": "Which tool should I pick?",
         "k": "which tool tools pick choose need library family advice recommend angle angles camera multi-camera light relight sound split transition keyframes",
-        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5, transparent on Cast and Set. ANIME and CINEMA need a subscription; continue with the standard model if Comfy refuses."
+        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5, transparent on Cast and Set. ANIME and CINEMA need a subscription. Every other tool works with credits only."
       },
       "projects": {
         "q": "Where are my projects?",
@@ -2559,7 +2559,7 @@
       "openWeights": {
         "q": "What are open models?",
         "k": "open weights open partner proprietary hidden option settings",
-        "a": "The tools you see run on Comfy Router and are paid with your credits. Tools that are not on Router stay hidden. ANIME and CINEMA generations are the exception: they use specialised models and need a Comfy Cloud subscription. If Comfy refuses, continue with the standard model, paid in credits."
+        "a": "The tools you see run on Comfy Router and are paid with your credits. Tools that are not on Router stay hidden. ANIME and CINEMA generations are the exception: they use specialised models and need a Comfy Cloud subscription. Every other tool works with credits only."
       },
       "language": {
         "q": "How do I change the language?",
@@ -3364,9 +3364,16 @@
   },
   "universe": {
     "exception": "All studio tools work without a Comfy subscription, with credits only, except the ANIME and CINEMA sections, which use specialised models.",
-    "continueStandard": "Continue with the standard model",
-    "standardLabel": "Standard model",
-    "savedStandard": "Saved with the standard model."
+    "closed": {
+      "eyebrow": "Cinema · Anime",
+      "title": "Dedicated GPU models",
+      "lead": "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription.",
+      "tools": "Every other studio tool works with credits only.",
+      "back": "Back to the tools",
+      "checking": "Checking the subscription",
+      "retry": "Try the check again",
+      "retryNote": "The subscription check did not answer. Nothing was sent."
+    }
   },
   "doors": {
     "label": "Choose a section",

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { simulateComfy } from "./helpers/simulate-comfy";
+import { allowSubscribedUniverse } from "./helpers/universe-subscription";
 
 // Two skins, one DOM. Comfy is never called. The render ground stays a flat colour.
 
@@ -9,6 +10,10 @@ const SIZES = [
   { width: 1024, height: 600 },
   { width: 1280, height: 800 },
 ] as const;
+
+test.beforeEach(async ({ page }) => {
+  await allowSubscribedUniverse(page);
+});
 
 test("cinéma et anime habillent le même écran, sans image de fond", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "the test sets every window itself");

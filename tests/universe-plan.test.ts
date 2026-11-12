@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lookAnime } from "../src/lib/look/model.ts";
 import { KREA_CLIP, KREA_UNET, kreaStillGraph } from "../src/lib/look/krea-graph.ts";
-import { specialisedImageGraph, specialisedStill, standardPlan, takeSpecialised } from "../src/lib/look/universe-plan.ts";
+import { specialisedImageGraph, specialisedStill, takeSpecialised } from "../src/lib/look/universe-plan.ts";
 import { gpuQueueEnabled } from "../src/lib/gpu-queue.ts";
 import { UNIVERSE_SUBSCRIPTION_MESSAGE } from "../src/lib/render/subscription-required.ts";
 import { phrase } from "../src/lib/i18n/phrase.ts";
@@ -39,15 +39,10 @@ test("anime acting uses AniSora and a travelling line stays on LTX", () => {
   assert.equal(takeSpecialised(null, "a crane rises over the street"), "cinema");
 });
 
-test("the standard model is the Router path, labelled, and only after the specialised one", () => {
-  const image = standardPlan("image", lookAnime(), "a quiet street");
-  assert.equal(image.label, "standard");
-  assert.equal(image.model, "openai/gpt-image-2");
-  assert.match(image.prompt, /cel shading/);
-  const cinema = standardPlan("image", null, "a quiet street");
-  assert.match(cinema.prompt, /Photorealistic cinematic film still/);
-  assert.match(UNIVERSE_SUBSCRIPTION_MESSAGE, /modèle standard/);
-  assert.equal(UNIVERSE_SUBSCRIPTION_MESSAGE.includes("acheter"), false);
-  const english = phrase(key => key === "runtimeSafe.universeSubscription" ? "The ANIME and CINEMA sections use specialised models." : key, UNIVERSE_SUBSCRIPTION_MESSAGE);
-  assert.match(english, /specialised models/);
+test("a universe refusal names the dedicated models and does not offer a credits fallback", () => {
+  assert.match(UNIVERSE_SUBSCRIPTION_MESSAGE, /modèles GPU dédiés/);
+  assert.equal(/modèle standard|acheter/i.test(UNIVERSE_SUBSCRIPTION_MESSAGE), false);
+  const english = phrase(key => key === "runtimeSafe.universeSubscription" ? "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription. Every other studio tool works with credits only." : key, UNIVERSE_SUBSCRIPTION_MESSAGE);
+  assert.match(english, /dedicated GPU models/);
+  assert.equal(/standard model/i.test(english), false);
 });

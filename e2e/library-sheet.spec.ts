@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { allowSubscribedUniverse } from "./helpers/universe-subscription";
+
+test.beforeEach(async ({ page }) => {
+  await allowSubscribedUniverse(page);
+});
 
 // The top-bar « Prompt library » opens over the studio, Framing first, in both skins.
 for (const universe of ["cinema", "anime"] as const) {

@@ -17,7 +17,8 @@ import { StudioSplash } from "./splash";
 import { BOOT_MARKS } from "@/lib/studio-boot";
 import { StudioHomeProvider } from "./studio-home-context";
 import { TopBar } from "./top-bar";
-import { useUniverse } from "./universe";
+import { leaveClosedUniverse, retryClosedUniverse, useUniverse, useUniverseGate } from "./universe";
+import { UniverseClosed } from "./universe-closed";
 import { useCreateBarReserve } from "./create-bar-reserve";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { LienAbonnement } from "./lien-abonnement";
@@ -45,8 +46,8 @@ const TYPING = "textarea, select, input:not([type=checkbox]):not([type=radio]):n
 
 function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; storyboardMessages: AbstractIntlMessages | null }) {
   const studio = useStudio();
-  const { say, t } = useI18n();
-  const { ready, sheet, notice, setNotice, offerStandard, continueStandard } = studio;
+  const { say } = useI18n();
+  const { ready, sheet, notice, setNotice } = studio;
   const [asked, setAsked] = useState<Tab | null>(initialTab);
   const [outil, setOutil] = useState<string | null>(null);
   const [cutReady, setCutReady] = useState(false);
@@ -171,9 +172,11 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
   useCreateBarReserve();
   const place = section === "montage" ? "montage" : section === "finaliser" ? "finish" : section === "outils" ? "creer" : "realiser";
   const { active: universe } = useUniverse();
+  const gate = useUniverseGate();
   return <FormatProvider><div className="u-app" data-studio={section} data-universe={universe}>
     <TopBar place={place} step={section === "outils" ? null : section} onStep={go} cutReady={cutReady} />
-    <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || switching} data-switching={switching ? "" : undefined}>
+    <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || switching || gate.slow} data-switching={switching ? "" : undefined}>
+      {gate.held ? <UniverseClosed reason={gate.held} onBack={leaveClosedUniverse} onRetry={() => void retryClosedUniverse()} /> : <>
       {ready && <RenduSuivi />}
       {/* F14 · The home (title, bar, the film door with the LCP picture) is in the server HTML and does
           not wait for the local studio. A stage or a tool still opens behind the splash. Same slot before
@@ -188,11 +191,10 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}
       {!ready && section === "outils" && !outil && <StudioSplash early />}
       {section === "outils" && !outil && <StoryboardEntry messages={storyboardMessages} />}
+      </>}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
-    {notice && !((section === "prise" || section === "montage") && !studio.sheet) && (offerStandard
-      ? <p className="u-toast" role="status" data-universe-subscription="">{say(notice)} <button type="button" className="u-secondary" data-standard-model="" onClick={() => void continueStandard()}>{t("universe.continueStandard")}</button></p>
-      : <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>)}
+    {notice && !gate.held && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
     <AssistantPanel />
     {sheet === "credits" && <CreditSheet />}
     {sheet === "connect" && <ConnectSheet />}

@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { allowSubscribedUniverse } from "./helpers/universe-subscription";
 
 // Section routes are aliases of the one shell. Nothing here submits a Comfy job.
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context, page }) => {
   await context.route("**/*", route => {
     const url = new URL(route.request().url());
     if (url.hostname !== "127.0.0.1" || /^\/(cloud|api\/comfy|studio-agent)/.test(url.pathname))
       return route.abort("blockedbyclient");
     return route.continue();
   });
+  await allowSubscribedUniverse(page);
 });
 
 test("les anciennes adresses atterrissent sur le bon pas, avec le projet", async ({ page }) => {

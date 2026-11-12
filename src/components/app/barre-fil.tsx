@@ -65,7 +65,6 @@ export interface FilRunner {
   confirm(id: string): void;
   cancel(id: string): void;
   retry(id: string): void;
-  useStandard(id: string): void;
   reset(): void;
   mark(id: string, patch: { favorite?: boolean; kept?: boolean }): void;
   /** What a send would start, for the bar's button and route line: the tool and its estimate. */
@@ -185,7 +184,7 @@ export function useFil(): FilRunner {
     }
   }, [media, run, sheet, studio.takes, update]);
 
-  const startOutil = useCallback(async (job: FilJob, standard = false) => {
+  const startOutil = useCallback(async (job: FilJob) => {
     if (job.route.kind !== "outil") return;
     let project = job.project ?? scope;
     const patch = (fields: Partial<Omit<FilJob, 'id' | 'role'>>) => update(current => {
@@ -215,9 +214,8 @@ export function useFil(): FilRunner {
       const single = job.route.images.length === 1 ? job.route.images[0].path : undefined;
       const result = await runOutil({
         outil: outil.id, images, audio, creation: job.route.creation,
-        universe: Boolean(job.route.creation) && creationUsesGpu({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d", standardModel: standard }),
-        specialised: job.route.creation ? creationQuoteUniverse({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d", standardModel: standard }) : null,
-        standardModel: standard,
+        universe: Boolean(job.route.creation) && creationUsesGpu({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d" }),
+        specialised: job.route.creation ? creationQuoteUniverse({ picked: universePicked, animeLook: session.animeLook?.kind === "anime25d" }) : null,
         aspect: job.aspect,
         ratio: job.route.creation?.settings.format,
         originRefs: job.route.creation ? [...new Set([...job.route.images.flatMap(r => r.path ? [r.path] : []), ...slots.flatMap(s => s.picture.startsWith('Projets/') ? [s.picture] : []), ...(job.route.audio?.path ? [job.route.audio.path] : [])])] : undefined,
@@ -226,7 +224,7 @@ export function useFil(): FilRunner {
         onCost: (cost, gpu) => patch({ cost, costGpu: cost === null ? gpu ?? null : null }),
         onStage: (stage, seconds) => { if (stage !== "mesure") patch({ stage, seconds }); },
       });
-      if (result.ok) patch({ status: "done", url: result.url, path: result.path, cost: result.cost ?? null, model: standard ? "standard" : undefined });
+      if (result.ok) patch({ status: "done", url: result.url, path: result.path, cost: result.cost ?? null });
       else patch({ status: "error", message: result.message });
     } catch {
       patch({ status: "error", message: t("barre.fil.readFailed") });
@@ -283,13 +281,6 @@ export function useFil(): FilRunner {
     update(f => patchJob(f, id, { status: "cancelled" }));
   }, [setSheet, sheet, update]);
 
-  const useStandard = useCallback((id: string) => {
-    const job = findJob(live.current, id);
-    if (!job || job.route.kind !== "outil" || busyJob(live.current)) return;
-    update(f => patchJob(f, id, { status: "running", message: undefined, model: "standard" }));
-    void startOutil({ ...job, status: "running" }, true);
-  }, [startOutil, update]);
-
   const retry = useCallback((id: string) => {
     const job = findJob(live.current, id);
     if (!job || busyJob(live.current)) return;
@@ -324,7 +315,7 @@ export function useFil(): FilRunner {
     return { route: plan.route.kind === "prise" ? "prise" : plan.route.id, where: plan.route.kind === "prise" ? t("nav.take") : t(`outils.t.${plan.route.id}.title`), quote: quoteOf(plan.route) };
   }, [fil, quoteOf, t]);
 
-  return useMemo(() => ({ fil, send, confirm, cancel, retry, useStandard, reset, preview, mark }), [fil, send, confirm, cancel, retry, useStandard, reset, preview, mark]);
+  return useMemo(() => ({ fil, send, confirm, cancel, retry, reset, preview, mark }), [fil, send, confirm, cancel, retry, reset, preview, mark]);
 }
 
 /** « Ouvrir dans l'outil »: the same tool page, already filled, for fine control. */
@@ -479,7 +470,7 @@ function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
         ? <img src={url} alt={job.text} className="u-fil-media" data-fil-media="" />
         : <video src={url} poster={poster} className="u-fil-media" data-fil-media="" controls playsInline muted loop preload="metadata" aria-label={job.text} />)
         : <p className="u-small">{t("barre.fil.inCreations")}</p>}
-      <p className="u-small" data-fil-saved="">{job.model === "standard" ? <>{t("universe.standardLabel")} · </> : null}{t("barre.fil.saved")} {typeof job.cost === "number" ? t("finaliser.cost", { credits: formatCredits(job.cost) }) : job.costGpu ? t("finaliser.costGpu", { credits: formatCredits(job.costGpu.credits), seconds: Math.round(job.costGpu.seconds) }) : t("finaliser.costUnknown")}</p>
+      <p className="u-small" data-fil-saved="">{t("barre.fil.saved")} {typeof job.cost === "number" ? t("finaliser.cost", { credits: formatCredits(job.cost) }) : job.costGpu ? t("finaliser.costGpu", { credits: formatCredits(job.costGpu.credits), seconds: Math.round(job.costGpu.seconds) }) : t("finaliser.costUnknown")}</p>
       <div className="u-fil-actions">
         <button type="button" className="u-secondary" data-fil-favorite="" aria-pressed={Boolean(job.favorite)} onClick={() => runner.mark(job.id, { favorite: !job.favorite })}>{t(job.favorite ? 'bubble.favorited' : 'bubble.favorite')}</button>
         <button type="button" className="u-secondary" data-fil-keep="" aria-pressed={Boolean(job.kept)} onClick={() => runner.mark(job.id, { kept: true })}>{t(job.kept ? 'bubble.kept' : 'bubble.keep')}</button>
@@ -508,7 +499,6 @@ function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
     {(job.status === "error" || job.status === "cancelled" || job.status === "interrupted") && <div className="u-fil-confirm" data-fil-stopped={job.status}>
       <p>{job.status === "error" ? <>{say(job.message || t("create.failed"))}<LienAbonnement message={job.message ?? ""} /></> : t(`barre.fil.${job.status}`)}</p>
       <div className="u-fil-actions">
-        {job.message === UNIVERSE_SUBSCRIPTION_MESSAGE && <button type="button" className="u-secondary" data-standard-model="" onClick={() => runner.useStandard(job.id)}>{t("universe.continueStandard")}</button>}
         {job.status !== "interrupted" && job.message !== SUBSCRIPTION_REQUIRED_MESSAGE && job.message !== UNIVERSE_SUBSCRIPTION_MESSAGE && <button type="button" className="u-secondary" data-fil-retry="" onClick={() => runner.retry(job.id)}>{t("barre.fil.retry")}</button>}
         {job.status === "interrupted" && <a className="u-secondary" href={assetPath("/mon-studio")} data-fil-creations="">{t("barre.fil.toCreations")}</a>}
       </div>

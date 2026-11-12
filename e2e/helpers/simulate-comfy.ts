@@ -48,6 +48,10 @@ export async function simulateComfy(page: Page) {
   await page.route(/\/api\/router\//, route => {
     const url = route.request().url();
     if (url.includes("/customers/balance")) return route.fulfill({ json: { amount_micros: 500_000_000, currency: "usd" } });
+    if (url.includes("/customers/cloud-subscription-status")) {
+      if (route.request().method() !== "GET") return route.fulfill({ status: 405, body: "GET" });
+      return route.fulfill({ json: { is_active: true } });
+    }
     if (route.request().method() === "POST" && /\/requests$/.test(url)) {
       return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ request_id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", status: "IN_QUEUE", estimate: { credits: 1.5, amount: 0.007 } }) });
     }

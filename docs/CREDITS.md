@@ -1,6 +1,6 @@
 # Images du studio
 
-Les outils visibles se paient en crédits Comfy, sur le compte du visiteur, sans abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés et demandent un abonnement Comfy Cloud. Un refus 402 propose de continuer avec le modèle standard, payé en crédits. Le studio ne vend rien. Le devis affiché s’écrit « ≈ X crédits estimés ».
+Les outils visibles se paient en crédits Comfy, sur le compte du visiteur, sans abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés et demandent un abonnement Comfy Cloud. Sans abonnement, Cinéma et Anime restent fermés. Un refus 402 ne propose pas un autre modèle. Le studio ne vend rien. Le devis affiché s’écrit « ≈ X crédits estimés ».
 
 ## Décors — illustrations du dépôt
 
