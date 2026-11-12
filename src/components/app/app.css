@@ -2540,6 +2540,48 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 /* Shoot keeps its action budget for the plan and its example. The reference library lives on the home and other steps, not in the shooting screen. */
 .u-app[data-studio="prise"] .u-library-link { display: none; }
 
+/* Vault projects in the rail. Names stay readable; the tool-family rail stays unmounted.
+   Linking a folder, export and import stay on /mon-studio. */
+.u-rail-folder-label { margin: 10px 12px 4px; }
+.u-rail-empty { margin: 4px 12px 8px; color: var(--fg-2); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.u-rail-folder .u-rail-list { margin: 0; padding: 0; list-style: none; }
+.u-rail-folder .u-rail-project { display: flex; align-items: center; gap: 12px; min-width: 44px; min-height: 44px; cursor: pointer; }
+.u-rail-folder .u-rail-project svg { flex: none; }
+.u-rail-folder .u-rail-project-name { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-rail-folder .u-rail-project[aria-current="true"] { background: var(--surface-2); color: var(--fg); }
+.u-rail-folder .u-rail-list li { min-width: 0; max-width: 100%; }
+@media (min-width: 768px) {
+  .u-app:has(.u-rail-folder) { --rail-w: 220px; padding-left: var(--rail-w); }
+  .u-app:has(.u-rail-folder) > .u-top { margin-left: calc(-1 * var(--rail-w)); }
+  .u-rail-folder .u-rail-folder-label,
+  .u-rail-folder .u-rail-project-name { display: block; }
+  .u-rail-folder .u-rail-project { justify-content: flex-start; padding: 0 12px; }
+}
+@media (min-width: 1280px) {
+  .u-app:has(.u-rail-folder) { --rail-w: 248px; }
+}
+@media (max-width: 767px) {
+  .u-rail-folder {
+    position: relative; display: block; width: 100%; height: auto; top: auto; left: auto; bottom: auto;
+    border-right: 0; border-bottom: 1px solid var(--line);
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    overflow: visible; background: var(--bg);
+  }
+  .u-rail-folder .u-rail-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .u-rail-folder .u-rail-folder-label { display: block; margin: 0 4px 4px; }
+  .u-rail-folder .u-rail-project { width: auto; flex: 0 1 auto; justify-content: flex-start; padding: 0 12px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-app:has(.u-rail-folder) > .u-top { margin-left: 0; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  html:has(.u-app:is([data-studio="lora"], [data-studio="scene"], [data-studio="prise"], [data-studio="montage"])) .u-rail-folder .u-rail-project {
+    justify-content: flex-start; padding: 0 12px;
+  }
+  html:has(.u-app:is([data-studio="lora"], [data-studio="scene"], [data-studio="prise"], [data-studio="montage"])) .u-rail-folder .u-rail-project-name,
+  html:has(.u-app:is([data-studio="lora"], [data-studio="scene"], [data-studio="prise"], [data-studio="montage"])) .u-rail-folder .u-rail-folder-label { display: block; }
+}
+
 /* The prompt library over the studio (top-bar link). One sheet for both skins: the --ps-* material
    reads the shell's own colours, so Cinema and Anime differ only by surface and accent. */
 .u-library-sheet { box-sizing: border-box; width: min(1120px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--bg); color: var(--fg); overflow: hidden; }
