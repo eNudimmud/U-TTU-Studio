@@ -37,7 +37,7 @@
     "@types/three": "^0.160.0",
     "puppeteer-core": "25.16.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=22.0.0"
