@@ -31,6 +31,8 @@ export interface VideoClip {
   fadeOut?: number;
   /** Short title drawn on the picture. */
   title?: string;
+  /** Luma generation id, when this clip can be extended without a seed. */
+  lumaId?: string;
 }
 
 export interface AudioClip {
@@ -75,6 +77,24 @@ export function span(clip: { start: number; end: number }): number {
 export function playSpan(clip: { start: number; end: number; speed?: number }): number {
   const rate = clip.speed === undefined ? 1 : clipSpeed({ speed: clip.speed });
   return span(clip) / rate;
+}
+
+/** The extended file is the whole clip. It replaces the source instead of being appended. */
+export function replaceClipMedia(edit: Edit, clipId: string, next: { source: string; media: number; lumaId?: string }): Edit {
+  if (!edit.video.some(clip => clip.id === clipId)) return edit;
+  const media = Math.max(MIN_CLIP, next.media);
+  return {
+    ...edit,
+    video: edit.video.map(clip => clip.id !== clipId ? clip : {
+      ...clip,
+      source: next.source,
+      kind: "video",
+      media,
+      start: Math.min(clip.start, media - MIN_CLIP),
+      end: media,
+      lumaId: next.lumaId,
+    }),
+  };
 }
 
 export function videoDuration(edit: Pick<Edit, "video">): number {

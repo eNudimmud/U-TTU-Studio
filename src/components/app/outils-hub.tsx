@@ -18,6 +18,8 @@ import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilPar
 import { failView } from "@/lib/render/fail";
 import { modelPrice, modelPriceLabel, type ModelQuoteOptions } from "@/lib/outils/model-label";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
+import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, DEFAULT_DIRECTION, DEFAULT_LIGHT, LIGHT_DIRECTIONS, LIGHT_TYPES, STRUCTURE_STRENGTH, type LightDirection, type LightType } from "@/lib/router/new-tools";
+import { MaskPainter } from "./mask-painter";
 import { videoFacts } from "@/lib/render/prepare-upload";
 import type { FinaliserSource } from "@/lib/suite/quote";
 import { GENJUTSU_DEFAULT_RESOLUTION, GENJUTSU_RESOLUTIONS, genjutsuSeconds, type GenjutsuResolution } from "@/lib/outils/genjutsu";
@@ -79,7 +81,7 @@ function ligneCarte(t: (key: string) => string, id: string) {
   return t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync"]);
+const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-avatar"]);
 const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
@@ -321,6 +323,12 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const [resolution, setResolution] = useState<GenjutsuResolution>(GENJUTSU_RESOLUTIONS.includes(draft?.resolution as GenjutsuResolution) ? draft!.resolution! : GENJUTSU_DEFAULT_RESOLUTION);
   const [camera, setCamera] = useState<OutilCamera>(OUTIL_CAMERAS.includes(draft?.camera as OutilCamera) ? draft!.camera as OutilCamera : OUTIL_CAMERAS[0]);
   const [piste, setPiste] = useState<OutilPiste>(OUTIL_PISTES.includes(draft?.piste as OutilPiste) ? draft!.piste as OutilPiste : OUTIL_PISTES[0]);
+  const [light, setLight] = useState<LightType>(DEFAULT_LIGHT);
+  const [direction, setDirection] = useState<LightDirection>(DEFAULT_DIRECTION);
+  const [strength, setStrength] = useState(STRUCTURE_STRENGTH);
+  const [mask, setMask] = useState<string | null>(null);
+  const [lumaId, setLumaId] = useState("");
+  const continueTarget = useRef<{ clipId?: string; editId?: string } | null>(null);
   const [doublage, setDoublage] = useState<VeedChoix>(() => {
     const saved = draft?.doublage;
     return saved && VEED_TIERS.includes(saved.tier) && VEED_CIBLES.includes(saved.cible) && VEED_SOURCES.includes(saved.source) ? saved : VEED_DEFAULT;
@@ -360,6 +368,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       placed[slot] = { url: media[r.path], path: r.path, name: r.name };
     }
     setInputs(placed);
+    setLumaId("");
+    continueTarget.current = null;
+    setMask(null);
     setText(outil.texte === "aucun" ? "" : draft.prompt);
     setConsent(false);
     setAsk(false);
@@ -396,6 +407,14 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       try { sessionStorage.removeItem(SOURCE_KEY); } catch { /* ignore */ }
       const placed = saved;
       setInputs(current => ({ ...current, [slot]: { url, name: placed.name || "creation", path: placed.path } }));
+      if (outil.id === "vid-continuer") {
+        try {
+          const raw = sessionStorage.getItem("u-ttu-continue");
+          const parsed = raw ? JSON.parse(raw) as { clipId?: string; editId?: string; lumaId?: string } : null;
+          continueTarget.current = parsed;
+          setLumaId(parsed?.lumaId ?? "");
+        } catch { continueTarget.current = null; }
+      }
       if ((placed.aspect === "horizontal" || placed.aspect === "vertical") && outil.reglages?.includes("aspect")) setAspect(placed.aspect);
     }
     apply();
@@ -483,10 +502,17 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     })().catch(() => { if (!gone) setSource(null); });
     return () => { gone = true; };
   }, [video, outil.id]);
+  const relight = outil.id === "ret-relight";
+  const erase = outil.id === "ret-effacer-texte";
+  const fill = outil.id === "ret-remplir";
+  const structure = outil.id === "dec-structure";
+  const extend = outil.id === "vid-continuer";
+  const avatar = outil.id === "vid-avatar";
+  const replaceBg = outil.id === "dec-fond";
   const imageCount = (["image", "image2"] as const).filter(slot => inputs[slot]).length;
-  const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount };
-  const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount]);
-  const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined));
+  const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount, luma: extend ? Boolean(lumaId) : undefined };
+  const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount, extend, lumaId]);
+  const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined)) || Boolean(avatar && inputs.audio && seconds == null);
   const sameLang = doubler && veedMemeLangue(doublage);
   const tooShort = genjutsu && seconds !== null && seconds < 4;
   const busy = stage !== null;
@@ -497,7 +523,12 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const action = genjutsu ? t("genjutsu.action") : doubler ? t("doublage.action") : outil.entrees.length === 0 || outil.famille === "3d" ? t(`outils.do.${outil.sortie}`) : titreCarte(t, outil.id);
   const lock = { disabled: busy, "aria-describedby": busy ? busyId : undefined };
 
-  function set(entree: Entree, next: Picked | null) { setInputs(current => ({ ...current, [entree]: next })); setAsk(false); setOutcome(null); setWhy(""); }
+  function set(entree: Entree, next: Picked | null) {
+    if (entree === "video") { setLumaId(""); continueTarget.current = null; }
+    if (entree === "audio" || entree === "video") setSeconds(null);
+    if (entree === "image") setMask(null);
+    setInputs(current => ({ ...current, [entree]: next })); setAsk(false); setOutcome(null); setWhy("");
+  }
   function reset() { setAsk(false); setOutcome(null); setWhy(""); }
   function pickModel(id: string) {
     setAsk(false);
@@ -515,6 +546,11 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     if (missingText) { setWhy(t("videoGeste.needText")); return; }
     if (needConsent) { setWhy(t("outils.needConsent")); return; }
     if (tooShort) { setWhy(t("genjutsu.tooShort")); return; }
+    if (fill && !mask) { setWhy(t("outils.fill.empty")); return; }
+    if (avatar && seconds === null) { setWhy(t("outils.costWait")); return; }
+    if (replaceBg && !text.trim() && !inputs.image2) { setWhy(t("videoGeste.needText")); return; }
+    if (avatar && seconds !== null && seconds < AVATAR_MIN_SECONDS) { setWhy(t("outils.avatar.short")); return; }
+    if (avatar && seconds !== null && seconds > AVATAR_MAX_SECONDS) { setWhy(t("outils.avatar.long")); return; }
     if (sameLang) { setWhy(t("doublage.same")); return; }
     if (!quote) return;
     if (lowBalance) { setWhy(t("finaliser.needCeiling", { ceiling: formatCredits(quote.high) })); return; }
@@ -549,6 +585,11 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
         if (!frame) throw new Error(t("suite.noFrame"));
         images.push(frame);
       }
+      if (extend && inputs.video && !lumaId) {
+        const frame = await lastFrame(inputs.video.url, inputs.video.name);
+        if (!frame) throw new Error(t("suite.noFrame"));
+        images.push(frame);
+      }
       for (const entree of ["image", "image2"] as const) {
         const file = await toFile(entree);
         if (file) images.push(file);
@@ -561,6 +602,12 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       setCostPending(true);
       const result = await runOutil({
         outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), transparent: reglages.includes("fond") ? fond : undefined,
+        lightType: relight ? light : undefined, lightDirection: relight ? direction : undefined,
+        mask: fill && mask ? base64File(mask, "mask.png", "image/png") : undefined,
+        controlStrength: structure ? strength : undefined,
+        generationId: extend ? lumaId : undefined,
+        continueClip: extend ? continueTarget.current?.clipId : undefined,
+        continueEdit: extend ? continueTarget.current?.editId : undefined,
         onCost: cost => {
           measured = cost;
           setCostPending(false);
@@ -577,7 +624,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       }
       setOutcome(result.ok && measured !== undefined ? { ...result, cost: measured } : result);
       if (!result.ok) setCostPending(false);
-      if (result.ok) onResult?.({ url: result.url, path: result.path, extras: result.extras, kind: outil.sortie, poster: inputs.image?.url, seconds: genjutsu ? genjutsuSeconds(seconds ?? undefined) ?? undefined : doubler ? veedSeconds(seconds ?? undefined) ?? undefined : undefined, aspect: outil.reglages?.includes("aspect") ? aspect : undefined });
+      if (result.ok) onResult?.({ url: result.url, path: result.path, extras: result.extras, kind: outil.sortie, poster: inputs.image?.url, seconds: result.seconds ?? (genjutsu ? genjutsuSeconds(seconds ?? undefined) ?? undefined : doubler ? veedSeconds(seconds ?? undefined) ?? undefined : avatar && seconds ? Math.min(seconds, AVATAR_MAX_SECONDS) : undefined), aspect: outil.reglages?.includes("aspect") ? aspect : undefined, lumaId: result.lumaId });
     } catch (error) {
       const view = failView(error);
       setOutcome({ ok: false, message: view.message, kind: view.kind, intact: view.intact, reconnect: view.reconnect, retry: view.retry });
@@ -615,9 +662,31 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       </button>}
     </fieldset>}
     {outil.texte !== "aucun" && <label className="u-field u-tool-step" data-tool-step="consigne">
-      <span className="u-label">{t("outils.prompt")}{outil.texte === "facultatif" ? ` ${t("suite.optional")}` : ""}</span>
+      <span className="u-label">{erase ? t("outils.erase.object") : t("outils.prompt")}{outil.texte === "facultatif" ? ` ${t("suite.optional")}` : ""}</span>
       <textarea rows={3} value={text} maxLength={1200} {...lock} onChange={event => { setText(event.target.value); reset(); }} />
     </label>}
+    {relight && <fieldset className="u-tool-step" data-tool-step="lumiere">
+      <legend className="u-label">{t("outils.relight.light")}</legend>
+      <div className="u-choice-row" role="group" aria-label={t("outils.relight.light")}>
+        {LIGHT_TYPES.map(id => <button key={id} type="button" className="u-chip" aria-pressed={light === id} data-light-type={id} {...lock} onClick={() => { setLight(id); reset(); }}>{t(`outils.relight.types.${id}`)}</button>)}
+      </div>
+      <span className="u-label">{t("outils.relight.direction")}</span>
+      <div className="u-choice-row" role="group" aria-label={t("outils.relight.direction")}>
+        {LIGHT_DIRECTIONS.map(id => <button key={id} type="button" className="u-chip" aria-pressed={direction === id} data-light-direction={id} {...lock} onClick={() => { setDirection(id); reset(); }}>{t(`outils.relight.directions.${id}`)}</button>)}
+      </div>
+    </fieldset>}
+    {erase && <p className="u-small" data-erase-hint="">{t("outils.erase.hint")} <button type="button" className="u-link" data-erase-fill="" onClick={() => openTool("ret-remplir")}>{t("outils.erase.useFill")}</button></p>}
+    {fill && inputs.image?.url && <MaskPainter url={inputs.image.url} onMask={value => { setMask(value); reset(); }} />}
+    {replaceBg && <p className="u-small" data-replace-ref="">{t("outils.replaceRef")}</p>}
+    {structure && <fieldset className="u-tool-step" data-tool-step="structure">
+      <legend className="u-label">{t("outils.structure.strength")}</legend>
+      <div className="u-choice-row" role="group" aria-label={t("outils.structure.strength")}>
+        {[0.7, 0.85, 0.9].map(value => <button key={value} type="button" className="u-chip" aria-pressed={strength === value} data-structure-strength={value} {...lock} onClick={() => { setStrength(value); reset(); }}>{String(value)}</button>)}
+      </div>
+      <p className="u-small">{t("outils.structure.hint")}</p>
+    </fieldset>}
+    {extend && <p className="u-small" data-extend-note="">{lumaId ? t("outils.extend.luma") : t("outils.extend.seed")}</p>}
+    {avatar && <p className="u-small" data-avatar-hint="">{t("outils.avatar.hint")}</p>}
     {doubler && <fieldset className="u-tool-step u-doublage" data-tool-step="doublage">
       <legend className="u-label">{t("doublage.cible")}</legend>
       <div className="u-choice-row" role="group" aria-label={t("doublage.cible")}>
@@ -710,6 +779,13 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
 }
 
 
+function base64File(base64: string, name: string, type: string): File {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new File([bytes], name, { type });
+}
+
 /** Prefer a real .glb/.gltf name from the vault path (never a raw blob id). */
 function meshDownloadName(path: string, label: string): string {
   const base = path.split("/").pop()?.trim() || "";
@@ -719,7 +795,7 @@ function meshDownloadName(path: string, label: string): string {
 }
 
 /** The run just made in this tool: what came back, shown big, never a file name. */
-export interface ToolRun { url: string; path: string; extras?: { url: string; path: string }[]; kind: Sortie; poster?: string; seconds?: number; aspect?: "horizontal" | "vertical" }
+export interface ToolRun { url: string; path: string; extras?: { url: string; path: string }[]; kind: Sortie; poster?: string; seconds?: number; aspect?: "horizontal" | "vertical"; lumaId?: string }
 
 /** The fresh result, big, with « Et ensuite ? » open and a way to Mes créations. Earlier runs stay in Mes créations. */
 function ToolResult({ run, label }: { run: ToolRun; label: string }) {
@@ -753,7 +829,7 @@ function ToolResult({ run, label }: { run: ToolRun; label: string }) {
       </button></li>)}
     </ul>}
     {run.kind === "video" && run.path && <div className="u-fil-actions" data-tool-result-actions="">
-      <MontageButton input={{ planId: "outils", label, seconds: run.seconds ?? 5, aspect: run.aspect ?? "horizontal", still: "", video: run.path, prompt: "", sceneName: "", composeur: "" }} />
+      <MontageButton input={{ planId: "outils", label, seconds: run.seconds ?? 5, aspect: run.aspect ?? "horizontal", still: "", video: run.path, prompt: "", sceneName: "", composeur: "", lumaId: run.lumaId }} />
     </div>}
     {(run.kind === "image" || run.kind === "video") && <EtEnsuite source={{ kind: run.kind, url: shown.url, name: t("outils.result"), path: shown.path || undefined, aspect: run.aspect }} defaultOpen />}
     <a className="u-link u-tool-result-lib" data-tool-result-lib="" href={assetPath("/mon-studio")}>{t("outils.inLibrary")}</a>

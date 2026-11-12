@@ -29,6 +29,8 @@ export interface ModelQuoteOptions {
   source?: FinaliserSource;
   prompt?: string;
   images?: number;
+  /** Continue a shot: the source is already a Luma generation, so no seed clip is added. */
+  luma?: boolean;
 }
 
 const PHRASE: Record<Locale, { estimate: string; second: string; image: string }> = {

@@ -23,6 +23,9 @@ import { useAgentDraft } from "../use-agent-draft";
 import { appendAgentMedia, localMediaDuration, type TimedResource } from "@/lib/agent/montage";
 import "./film-montage.css";
 import { StepTools } from "../step-tools";
+import { openStudioTool } from "../studio-entry";
+import { rememberSource } from "../et-ensuite";
+import { outilEtat, outilParId } from "@/lib/outils/catalogue";
 
 const BULLE_KEY = "u-ttu-film2-montage-bulle";
 const SPEEDS = [0.5, 1, 2] as const;
@@ -43,7 +46,7 @@ type Sortie = { phase: "idle" } | { phase: "run"; texte: string } | { phase: "do
 export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled: boolean): void; onPlans?(): void; onFinish?(): void }) {
   const { t, say } = useI18n();
   const locale = useLocale();
-  const { ready, studio, media, connected, balance, prefs, loadMontages, saveMontage, writeProjectFile, saveExport, finaliseMontage, pendingClip, holdClip } = useStudio();
+  const { ready, studio, media, connected, balance, prefs, loadMontages, saveMontage, writeProjectFile, saveExport, finaliseMontage, pendingClip, holdClip, outilsFiltre } = useStudio();
   const [history, setHistory] = useState<History<Edit>>(() => historyOf(emptyEdit("suite", "Séquence")));
   const historyRef = useRef(history);
   historyRef.current = history;
@@ -368,6 +371,17 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
           <div className="u-fm-chips" role="group" aria-label={t("film2.montage.vitesse")}>
             {SPEEDS.map(speed => <button key={speed} type="button" className="u-film-chip" aria-pressed={clipSpeed(choisi) === speed} data-fm-vitesse={speed} onClick={() => apply(setVideoSpeed(historyRef.current.present, choisi.id, speed))}>{t("film2.montage.vitesseN", { n: locale === "en" ? String(speed) : String(speed).replace(".", ",") })}</button>)}
             <button type="button" className="u-film-chip" aria-pressed={(choisi.fadeOut ?? 0) > 0} data-fm-fondu="" onClick={() => apply(setVideoFade(historyRef.current.present, choisi.id, (choisi.fadeOut ?? 0) > 0 ? 0 : Math.min(0.5, playSpan(choisi) / 2)))}>{t("film2.montage.fondu")}</button>
+            {(() => {
+              const tool = outilParId("vid-continuer");
+              if (!tool || outilEtat(tool, outilsFiltre).kind !== "pret" || !choisi.source) return null;
+              const url = media[choisi.source] ?? "";
+              if (!url) return null;
+              return <button type="button" className="u-film-chip" data-fm-continuer="" onClick={() => {
+                rememberSource({ kind: "video", url, name: choisi.label, path: choisi.source ?? undefined });
+                try { sessionStorage.setItem("u-ttu-continue", JSON.stringify({ clipId: choisi.id, editId: edit.id, lumaId: choisi.lumaId ?? "" })); } catch { /* the tool still opens */ }
+                openStudioTool("vid-continuer");
+              }}>{t("outils.t.vid-continuer.title")}</button>;
+            })()}
           </div>
         </> : <p className="u-film-note" data-fm-props-vide="">{t("film2.montage.toucheUnPlan")}</p>}
       </aside>

@@ -1995,6 +1995,34 @@
       "vid-pika": {
         "title": "Vidéo fidèle, son inclus",
         "line": "Ton personnage dans ton lieu, visage et décor gardés, avec le son."
+      },
+      "ret-relight": {
+        "title": "Rééclairer",
+        "line": "Change la lumière d’une image : l’heure et la direction."
+      },
+      "ret-effacer-texte": {
+        "title": "Effacer un objet",
+        "line": "Nomme-le, il disparaît. Pas de masque à dessiner."
+      },
+      "dec-fond": {
+        "title": "Remplacer le fond",
+        "line": "Garde le sujet, peint un nouveau lieu derrière."
+      },
+      "ret-remplir": {
+        "title": "Remplir une zone",
+        "line": "Peins une zone et dis ce qui s’y place."
+      },
+      "dec-structure": {
+        "title": "Garder le lieu",
+        "line": "Les mêmes rues et bâtiments, une autre saison, heure ou style."
+      },
+      "vid-continuer": {
+        "title": "Prolonger le plan",
+        "line": "Ajoute environ 5 secondes après la fin du plan."
+      },
+      "vid-avatar": {
+        "title": "Portrait parlant",
+        "line": "Un portrait dit ta piste de voix."
       }
     },
     "modelName": {
@@ -2043,7 +2071,14 @@
       "vid-veo": "Veo 3.1 lite",
       "vid-restyle": "BFL video edit",
       "vid-finaliser": "FlashVSR",
-      "son-dialogue": "ElevenLabs"
+      "son-dialogue": "ElevenLabs",
+      "ret-relight": "Bria",
+      "ret-effacer-texte": "Bria",
+      "dec-fond": "Bria",
+      "ret-remplir": "Bria",
+      "dec-structure": "Stability",
+      "vid-continuer": "Luma Ray 3.2",
+      "vid-avatar": "Kling"
     },
     "model": "Modèle",
     "modelChange": "Changer de modèle",
@@ -2104,7 +2139,50 @@
       "bande": "Bandes fixes : le format final dépend de ton image.",
       "avance": "Ou des bandes fixes (avancé)"
     },
-    "costUnread": "Coût réel non lu : le solde Comfy n’a pas bougé dans la minute. Le débit reste visible dans ton historique Comfy."
+    "costUnread": "Coût réel non lu : le solde Comfy n’a pas bougé dans la minute. Le débit reste visible dans ton historique Comfy.",
+    "relight": {
+      "light": "Lumière",
+      "direction": "Direction",
+      "types": {
+        "midday": "Midi",
+        "blue hour light": "Heure bleue",
+        "low-angle sunlight": "Soleil rasant",
+        "sunrise light": "Lever du soleil",
+        "spotlight on subject, keep background settings": "Projecteur sur le sujet",
+        "overcast light": "Ciel couvert",
+        "soft overcast daylight lighting": "Jour doux et couvert",
+        "cloud-filtered lighting": "Lumière filtrée"
+      },
+      "directions": {
+        "front": "Face",
+        "side": "Côté",
+        "bottom": "Bas",
+        "top-down": "Dessus"
+      }
+    },
+    "erase": {
+      "object": "Objet à effacer",
+      "hint": "Pas ce que tu voulais ?",
+      "useFill": "Remplir une zone"
+    },
+    "fill": {
+      "brush": "Taille du pinceau",
+      "empty": "Peins la zone à remplir avant d’envoyer."
+    },
+    "structure": {
+      "strength": "À quel point garder le lieu",
+      "hint": "Un lieu du repérage garde ses rues quand ce réglage reste haut."
+    },
+    "extend": {
+      "seed": "Ce plan ne vient pas de Luma : un court plan d’amorce s’ajoute au devis.",
+      "luma": "Ce plan Luma se prolonge directement."
+    },
+    "avatar": {
+      "hint": "Utilise un portrait fictif de trois-quarts, de face. Pas de personne réelle.",
+      "short": "La piste de voix doit durer au moins 2 secondes.",
+      "long": "La piste de voix est limitée à 30 secondes."
+    },
+    "replaceRef": "Ou une image de décor, à la place de la phrase"
   },
   "top": {
     "nav": "Navigation du studio",

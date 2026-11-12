@@ -9,6 +9,7 @@ export interface StoryboardPlan {
   label: string;
   seconds: number;
   source: string;
+  lumaId?: string;
 }
 
 function imageSource(source: string): boolean {
@@ -26,6 +27,7 @@ export function storyboardClip(plan: StoryboardPlan): VideoClip {
     start: 0,
     end: seconds,
     takeId: plan.id,
+    ...(plan.lumaId ? { lumaId: plan.lumaId } : {}),
   };
 }
 

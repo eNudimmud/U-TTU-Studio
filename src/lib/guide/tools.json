@@ -347,13 +347,132 @@
       "name": "Uttu",
       "one": "She knows the tools, the quotes and the Anime and Cinema exception. She suggests. You launch.",
       "tip": "Say who, where, what happens. With a Comfy account, a message is paid by that account.",
-      "cost": "≈ 0.2 credits estimated at most"
+      "cost": "≈ 0.3 credits estimated at most"
     },
     "fr": {
       "name": "Uttu",
       "one": "Elle connaît les outils, les devis et l’exception Anime et Cinéma. Elle propose. Tu lances.",
       "tip": "Dis qui, où, ce qui se passe. Avec un compte Comfy, un message est payé par ce compte.",
-      "cost": "≈ 0,2 crédit estimé au plus"
+      "cost": "≈ 0,3 crédit estimé au plus"
+    }
+  },
+  {
+    "id": "bria-relight",
+    "fam": "cast",
+    "img": null,
+    "en": {
+      "name": "Relight · Bria",
+      "one": "Changes the light on a picture: time of day and direction.",
+      "tip": "Pick a light and a direction. There is no free prompt.",
+      "cost": "≈ 12.07 credits estimated"
+    },
+    "fr": {
+      "name": "Rééclairer · Bria",
+      "one": "Change la lumière d’une image : l’heure et la direction.",
+      "tip": "Choisis une lumière et une direction. Pas de phrase libre.",
+      "cost": "≈ 12,07 crédits estimés"
+    }
+  },
+  {
+    "id": "bria-erase",
+    "fam": "cast",
+    "img": null,
+    "en": {
+      "name": "Erase an object · Bria",
+      "one": "Name it, it disappears. No mask to draw.",
+      "tip": "A short noun phrase. If it misses, fill an area instead.",
+      "cost": "≈ 12.07 credits estimated"
+    },
+    "fr": {
+      "name": "Effacer un objet · Bria",
+      "one": "Nomme-le, il disparaît. Pas de masque à dessiner.",
+      "tip": "Un court groupe nominal. S’il se trompe, remplis une zone.",
+      "cost": "≈ 12,07 crédits estimés"
+    }
+  },
+  {
+    "id": "bria-replace",
+    "fam": "decor",
+    "img": null,
+    "en": {
+      "name": "Replace background · Bria",
+      "one": "Keeps the subject, paints a new place behind it.",
+      "tip": "Describe the place, or give a décor picture. Not both.",
+      "cost": "≈ 12.07 credits estimated"
+    },
+    "fr": {
+      "name": "Remplacer le fond · Bria",
+      "one": "Garde le sujet, peint un nouveau lieu derrière.",
+      "tip": "Décris le lieu, ou donne une image de décor. Pas les deux.",
+      "cost": "≈ 12,07 crédits estimés"
+    }
+  },
+  {
+    "id": "bria-fill",
+    "fam": "cast",
+    "img": null,
+    "en": {
+      "name": "Fill an area · Bria",
+      "one": "Paint over a spot and say what goes there.",
+      "tip": "White paint is filled. Black is kept. An empty mask does not send.",
+      "cost": "≈ 9.05 credits estimated"
+    },
+    "fr": {
+      "name": "Remplir une zone · Bria",
+      "one": "Peins une zone et dis ce qui s’y place.",
+      "tip": "Le blanc est rempli. Le noir est gardé. Un masque vide ne part pas.",
+      "cost": "≈ 9,05 crédits estimés"
+    }
+  },
+  {
+    "id": "stability-layout",
+    "fam": "decor",
+    "img": null,
+    "en": {
+      "name": "Keep the layout · Stability",
+      "one": "Same streets and buildings, new season, hour or style.",
+      "tip": "The picture is uploaded for you. The hold starts at 0.85.",
+      "cost": "≈ 10.55 credits estimated"
+    },
+    "fr": {
+      "name": "Garder le lieu · Stability",
+      "one": "Les mêmes rues et bâtiments, une autre saison, heure ou style.",
+      "tip": "L’image est envoyée pour toi. La tenue commence à 0,85.",
+      "cost": "≈ 10,55 crédits estimés"
+    }
+  },
+  {
+    "id": "luma-continue",
+    "fam": "prise",
+    "img": null,
+    "en": {
+      "name": "Continue the shot · Luma Ray 3.2",
+      "one": "Adds about 5 seconds after the end of the clip.",
+      "tip": "Luma clips continue directly. Others start from a short seed clip. The result replaces the clip.",
+      "cost": "≈ 31.65 credits estimated, plus ≈ 12.66 when a seed clip is needed"
+    },
+    "fr": {
+      "name": "Prolonger le plan · Luma Ray 3.2",
+      "one": "Ajoute environ 5 secondes après la fin du plan.",
+      "tip": "Un plan Luma se prolonge directement. Les autres partent d’un court plan d’amorce. Le résultat remplace le plan.",
+      "cost": "≈ 31,65 crédits estimés, plus ≈ 12,66 si un plan d’amorce est nécessaire"
+    }
+  },
+  {
+    "id": "kling-avatar",
+    "fam": "cast",
+    "img": null,
+    "en": {
+      "name": "Talking portrait · Kling",
+      "one": "A portrait speaks your voice track.",
+      "tip": "A fictional front three-quarter portrait. The voice track is 2 to 30 seconds.",
+      "cost": "≈ max(23.63, 9.85 × seconds) credits estimated"
+    },
+    "fr": {
+      "name": "Portrait parlant · Kling",
+      "one": "Un portrait dit ta piste de voix.",
+      "tip": "Un portrait fictif de trois-quarts, de face. La piste de voix dure de 2 à 30 secondes.",
+      "cost": "≈ max(23,63, 9,85 × secondes) crédits estimés"
     }
   }
 ]

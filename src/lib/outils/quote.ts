@@ -27,8 +27,8 @@ export interface OutilQuote {
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** Estimated from the registry row. Per-length tools count each started block of five seconds. */
-export function outilQuote(outil: Outil, options: { seconds?: number; fluidifier?: boolean; mesh?: "objet" | "perso"; resolution?: GenjutsuResolution; doublage?: Partial<VeedChoix>; source?: FinaliserSource; prompt?: string; images?: number } = {}): OutilQuote | null {
-  const routed = creditQuote(outil.id, { prompt: options.prompt, seconds: options.seconds, sourceHeight: options.source?.height, images: options.images });
+export function outilQuote(outil: Outil, options: { seconds?: number; fluidifier?: boolean; mesh?: "objet" | "perso"; resolution?: GenjutsuResolution; doublage?: Partial<VeedChoix>; source?: FinaliserSource; prompt?: string; images?: number; luma?: boolean } = {}): OutilQuote | null {
+  const routed = creditQuote(outil.id, { prompt: options.prompt, seconds: options.seconds, sourceHeight: options.source?.height, images: options.images, luma: options.luma });
   if (routed) return { ...routed, kind: "estime" };
   if (outil.template === GENJUTSU_TEMPLATE) return genjutsuQuote(options.seconds, options.resolution);
   if (outil.template === VEED_TEMPLATE) return veedQuote(options.seconds, options.doublage?.tier);

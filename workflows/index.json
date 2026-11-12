@@ -1326,6 +1326,90 @@
       "sentPartner": true,
       "template_file": "workflows/outils/outil-img-luma.json",
       "api_file": "workflows/outils/outil-img-luma.api.json"
+    },
+    {
+      "id": "outil-ret-relight",
+      "onglet": "outils",
+      "template": "api_hunyuan3d_image_to_model",
+      "partner": true,
+      "partnerNodes": [
+        "TencentImageToModelNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-relight.json",
+      "api_file": "workflows/outils/outil-ret-relight.api.json"
+    },
+    {
+      "id": "outil-ret-effacer-texte",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-effacer-texte.json",
+      "api_file": "workflows/outils/outil-ret-effacer-texte.api.json"
+    },
+    {
+      "id": "outil-ret-remplir",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-remplir.json",
+      "api_file": "workflows/outils/outil-ret-remplir.api.json"
+    },
+    {
+      "id": "outil-dec-fond",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-dec-fond.json",
+      "api_file": "workflows/outils/outil-dec-fond.api.json"
+    },
+    {
+      "id": "outil-dec-structure",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-dec-structure.json",
+      "api_file": "workflows/outils/outil-dec-structure.api.json"
+    },
+    {
+      "id": "outil-vid-continuer",
+      "onglet": "outils",
+      "template": "api_grok_video_extend",
+      "partner": true,
+      "partnerNodes": [
+        "GrokVideoExtendNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-continuer.json",
+      "api_file": "workflows/outils/outil-vid-continuer.api.json"
+    },
+    {
+      "id": "outil-vid-avatar",
+      "onglet": "outils",
+      "template": "api_kling_v3_video",
+      "partner": true,
+      "partnerNodes": [
+        "KlingVideoNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-avatar.json",
+      "api_file": "workflows/outils/outil-vid-avatar.api.json"
     }
   ]
 }

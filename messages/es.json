@@ -1995,6 +1995,34 @@
       "vid-pika": {
         "title": "Vídeo fiel, con sonido",
         "line": "Tu personaje en tu lugar, rostro y decorado intactos, con sonido."
+      },
+      "ret-relight": {
+        "title": "Reiluminar",
+        "line": "Cambia la luz de una imagen: la hora y la dirección."
+      },
+      "ret-effacer-texte": {
+        "title": "Borrar un objeto",
+        "line": "Nómbralo y desaparece. Sin máscara que dibujar."
+      },
+      "dec-fond": {
+        "title": "Cambiar el fondo",
+        "line": "Conserva el sujeto y pinta un lugar nuevo detrás."
+      },
+      "ret-remplir": {
+        "title": "Rellenar una zona",
+        "line": "Pinta una zona y di qué va ahí."
+      },
+      "dec-structure": {
+        "title": "Mantener el lugar",
+        "line": "Las mismas calles y edificios, otra estación, hora o estilo."
+      },
+      "vid-continuer": {
+        "title": "Prolongar el plano",
+        "line": "Añade unos 5 segundos después del final del clip."
+      },
+      "vid-avatar": {
+        "title": "Retrato que habla",
+        "line": "Un retrato dice tu pista de voz."
       }
     },
     "modelName": {
@@ -2043,7 +2071,14 @@
       "vid-veo": "Veo 3.1 lite",
       "vid-restyle": "BFL video edit",
       "vid-finaliser": "FlashVSR",
-      "son-dialogue": "ElevenLabs"
+      "son-dialogue": "ElevenLabs",
+      "ret-relight": "Bria",
+      "ret-effacer-texte": "Bria",
+      "dec-fond": "Bria",
+      "ret-remplir": "Bria",
+      "dec-structure": "Stability",
+      "vid-continuer": "Luma Ray 3.2",
+      "vid-avatar": "Kling"
     },
     "model": "Modelo",
     "modelChange": "Cambiar de modelo",
@@ -2104,7 +2139,50 @@
       "bande": "Bandas fijas: el formato final depende de tu imagen.",
       "avance": "O bandas fijas (avanzado)"
     },
-    "costUnread": "Coste real no leído: el saldo de Comfy no se movió en un minuto. El cargo sigue visible en tu historial de Comfy."
+    "costUnread": "Coste real no leído: el saldo de Comfy no se movió en un minuto. El cargo sigue visible en tu historial de Comfy.",
+    "relight": {
+      "light": "Luz",
+      "direction": "Dirección",
+      "types": {
+        "midday": "Mediodía",
+        "blue hour light": "Hora azul",
+        "low-angle sunlight": "Sol bajo",
+        "sunrise light": "Amanecer",
+        "spotlight on subject, keep background settings": "Foco sobre el sujeto",
+        "overcast light": "Nublado",
+        "soft overcast daylight lighting": "Día suave y nublado",
+        "cloud-filtered lighting": "Luz filtrada"
+      },
+      "directions": {
+        "front": "Frente",
+        "side": "Lado",
+        "bottom": "Abajo",
+        "top-down": "Desde arriba"
+      }
+    },
+    "erase": {
+      "object": "Objeto a borrar",
+      "hint": "¿No era eso?",
+      "useFill": "Rellenar una zona"
+    },
+    "fill": {
+      "brush": "Tamaño del pincel",
+      "empty": "Pinta la zona antes de enviar."
+    },
+    "structure": {
+      "strength": "Cuánto se conserva el lugar",
+      "hint": "Un lugar del localizador conserva sus calles si este valor se queda alto."
+    },
+    "extend": {
+      "seed": "Este clip no lo hizo Luma: un clip semilla corto se suma al presupuesto.",
+      "luma": "Este clip de Luma se prolonga directamente."
+    },
+    "avatar": {
+      "hint": "Usa un retrato ficticio de tres cuartos, de frente. Ninguna persona real.",
+      "short": "La pista de voz necesita al menos 2 segundos.",
+      "long": "La pista de voz se limita a 30 segundos."
+    },
+    "replaceRef": "O una imagen de decorado, en vez de la frase"
   },
   "top": {
     "nav": "Navegación del estudio",

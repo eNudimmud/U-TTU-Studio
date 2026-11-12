@@ -99,3 +99,10 @@ Music and effect in the table already have a written line, so nothing else is mi
 | vid-fluidifier | video | — | pret | utility_video_frame_interpolation | video | measured | 2 | 4 | yes | runOutil |
 | vid-mouvement | video | — | pret | video_wan_animate2 | image, video | measured | 17 | 25 | — | runOutil |
 | vid-genjutsu | video | — | masque (openWeights) | api_higgsfield_genjutsu_motion_transfer | image, image2, video | estimated | 480 | 720 | — | runOutil |
+| ret-relight | retoucher | — | masque (openWeights) | api_hunyuan3d_image_to_model | image | estimated | 12.07 | 12.07 | — | runOutil |
+| ret-effacer-texte | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 12.07 | 12.07 | — | runOutil |
+| ret-remplir | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 9.05 | 9.05 | — | runOutil |
+| dec-fond | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | image, image2 | estimated | 12.07 | 12.07 | — | runOutil |
+| dec-structure | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 10.55 | 10.55 | — | runOutil |
+| vid-continuer | video | — | masque (openWeights) | api_grok_video_extend | video | estimated | 44.31 | 44.31 | — | runOutil |
+| vid-avatar | video | — | masque (openWeights) | api_kling_v3_video | text, image, audio | estimated | 23.63 | 23.63 | — | runOutil |

@@ -44,6 +44,8 @@ export interface AssetRecord {
   /** Public preview, not a vault file. */
   preview: string | null;
   loose: boolean;
+  /** Luma generation id, kept so a later extend can continue this clip. */
+  luma?: string;
 }
 
 export function assetFolder(kind: AssetKind): string {
@@ -71,6 +73,7 @@ export function assetNote(card: AssetRecord): string {
     nom: card.name,
     media: card.media,
     statut: "pret",
+    ...(card.luma ? { luma: card.luma } : {}),
   }, body);
 }
 
@@ -106,6 +109,7 @@ export function readAssetNote(id: string, source: string, fallbackMedia = ""): A
     note: "",
     preview: null,
     loose: false,
+    ...(text(fields.luma) ? { luma: text(fields.luma) } : {}),
   };
 }
 

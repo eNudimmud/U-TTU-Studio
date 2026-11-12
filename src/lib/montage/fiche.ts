@@ -37,6 +37,7 @@ function videoLine(clip: VideoClip): string {
     speed: clip.speed ?? 1,
     fadeOut: clip.fadeOut ?? 0,
     title: clip.title ?? "",
+    ...(clip.lumaId ? { lumaId: clip.lumaId } : {}),
   });
 }
 
@@ -128,6 +129,7 @@ function asVideo(raw: string): VideoClip | null {
       speed: finite(value.speed, 1),
       fadeOut: Math.max(0, finite(value.fadeOut, 0)),
       title: cleanLabel(typeof value.title === "string" ? value.title : ""),
+      ...(typeof value.lumaId === "string" && /^[0-9a-f-]{36}$/i.test(value.lumaId) ? { lumaId: value.lumaId } : {}),
     };
   } catch {
     return null;

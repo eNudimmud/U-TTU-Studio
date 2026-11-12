@@ -4,7 +4,7 @@ import { tracked } from "@/lib/tasks";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { orderSequence, placeStoryboard } from "@/lib/montage/arrivee";
-import type { Edit } from "@/lib/montage/edit";
+import { replaceClipMedia, type Edit } from "@/lib/montage/edit";
 import { assetPath } from "@/lib/site";
 import { assetNote, assetPaths, importNotes, looseAssets, type AssetRecord } from "@/lib/creation/assets";
 import { importMediaItems, type ImportedItem } from "@/lib/creation/import-media";
@@ -37,7 +37,8 @@ import { FINAL_MAX_SECONDS, finalFileId, finalGraph, finalQuote, type FinalChoic
 import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed-quote";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { applyLook } from "@/lib/router/look";
-import { filesForRoute, routeForTool, runRouterJob } from "@/lib/router/run";
+import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterImage } from "@/lib/router/run";
+import { joinContinuation } from "@/lib/router/continue";
 import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
 import { fitRouterFile } from "@/lib/router/fit";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
@@ -330,7 +331,7 @@ export interface LieuCaptureInput {
 }
 
 /** One plan for the cut: a PRISE take, a video already in the project (a tool's result), or a still. */
-export interface MontageInput { takeId?: string; planId: string; label: string; seconds: number; aspect: "horizontal" | "vertical"; still: string; video?: string; prompt: string; sceneName: string; composeur: string }
+export interface MontageInput { takeId?: string; planId: string; label: string; seconds: number; aspect: "horizontal" | "vertical"; still: string; video?: string; prompt: string; sceneName: string; composeur: string; lumaId?: string }
 
 /** Plans (film2): one sentence shot with one confirmation. Missing characters and the missing place are
  * created first, in this order, then the take; a step already done is found again on retry. */
@@ -455,6 +456,16 @@ export interface OutilRun {
   onNotice?(line: string): void;
   /** Router `estimate.credits`, as soon as the submit body has it. */
   onEstimate?(credits: number): void;
+  lightType?: string;
+  lightDirection?: string;
+  /** Fill-an-area mask PNG. */
+  mask?: Blob;
+  controlStrength?: number;
+  /** Luma generation to extend. Absent: a 360p seed is made from the last frame. */
+  generationId?: string;
+  /** Montage clip the extended file replaces. */
+  continueClip?: string;
+  continueEdit?: string;
   /** Seedream 5.5: RGBA, the rest of the frame clear. */
   transparent?: boolean;
   /** Home bar and the five steps. They use the GPU workflows, not the credits catalogue. */
@@ -483,7 +494,7 @@ export interface FinaliseInput {
 const judgeOutcome = (outcome: FinaliseOutcome) => outcome.ok ? { ok: true } : { ok: false, reason: outcome.message };
 
 export type FinaliseOutcome =
-  | { ok: true; path: string; url: string; cost: number | null; extras?: { path: string; url: string }[] }
+  | { ok: true; path: string; url: string; cost: number | null; extras?: { path: string; url: string }[]; lumaId?: string; seconds?: number }
   | { ok: false; message: string; kind?: FailKind; intact?: boolean; reconnect?: boolean; retry?: boolean };
 
 export interface HeldRef {
@@ -1572,13 +1583,18 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         input.onStage("envoi");
         const styled = applyLook(routed, input.prompt, animeLook);
         const images = await Promise.all(input.images.map(file => fitRouterFile(file, "image")));
-        const video = input.video ? await fitRouterFile(input.video, "video") : input.video;
+        const video = outil.id === "vid-continuer" ? undefined : input.video ? await fitRouterFile(input.video, "video") : input.video;
         const audio = input.audio ? await fitRouterFile(input.audio, "audio") : input.audio;
         const frame = input.ratio ?? (typeof input.elargir === "string" && input.elargir.includes(":") ? input.elargir : undefined);
-        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, seconds: input.seconds, transparent: input.transparent, sourceHeight: input.source?.height });
+        let imageUrl: string | undefined;
+        if (outil.id === "dec-structure") imageUrl = await uploadRouterImage((path, init) => client.router(path, init), images[0]);
+        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, imageUrl, seconds: input.seconds, transparent: input.transparent, sourceHeight: input.source?.height, mask: input.mask, lightType: input.lightType, lightDirection: input.lightDirection, controlStrength: input.controlStrength, generationId: input.generationId });
         input.onStage("calcul");
         const onEstimate = (credits: number) => input.onEstimate?.(credits);
-        const done = await runRouterJob({ call: (path, init) => client.router(path, init), route: styled.route, files, onEstimate });
+        const call = (path: string, init?: RequestInit) => client.router(path, init);
+        const done = outil.id === "vid-continuer"
+          ? await runContinueShot({ call, route: styled.route, files, onEstimate })
+          : await runRouterJob({ call, route: styled.route, files, onEstimate });
         input.onStage("retour");
         const sortie = outil.sortie;
         const ext = sortie === "image" ? "png" : sortie === "video" ? "mp4" : sortie === "audio" ? (done.blob.type.includes("wav") ? "wav" : "mp3") : "glb";
@@ -1586,10 +1602,44 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         const notePath = `Projets/${slug}/Assets/${id}.md`;
         const kindNote = sortie === "video" ? "plan" as const : sortie === "audio" ? "son" as const : "importe" as const;
         await writeBlob(vault, mediaPath, done.blob);
-        await writeText(vault, notePath, assetNote({ id, kind: kindNote, name, at, prompt: styled.prompt, geste: row.id, template: styled.route.model, refs: input.from ? [input.from] : [], devis: done.credits ?? quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false }));
+        const record: AssetRecord = { id, kind: kindNote, name, at, prompt: styled.prompt, geste: row.id, template: styled.route.model, refs: input.from ? [input.from] : [], devis: done.credits ?? quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false, ...(done.generationId ? { luma: done.generationId } : {}) };
+        await writeText(vault, notePath, assetNote(record));
         input.onCost?.(done.credits);
+        let resultBlob = done.blob;
+        let resultPath = mediaPath;
+        let lumaId = done.generationId;
+        if ("seedBlob" in done && done.seedBlob instanceof Blob) {
+          try {
+            if (!input.video) throw new Error("Le plan original manque. La prolongation reste enregistrée.");
+            resultBlob = await joinContinuation(input.video, done.seedBlob, done.blob);
+            const extension = resultBlob.type.includes("webm") ? "webm" : "mp4";
+            resultPath = `Projets/${slug}/Assets/${id}-joined.${extension}`;
+            await writeBlob(vault, resultPath, resultBlob);
+            const joinedNote = `Projets/${slug}/Assets/${id}-joined.md`;
+            await writeText(vault, joinedNote, assetNote({ ...record, id: `${id}-joined`, media: resultPath, note: joinedNote, luma: undefined }));
+            // This id only describes the provider's seed and tail, not our assembly.
+            lumaId = null;
+          } catch (error) {
+            await reload();
+            throw error;
+          }
+        }
+        const preview = URL.createObjectURL(resultBlob);
+        const measured = sortie === "video" ? await videoSeconds(preview) : null;
+        if (input.continueClip && sortie === "video") {
+          const edits = await readMontages(vault, slug);
+          const edit = edits.find(item => item.id === input.continueEdit) ?? edits.find(item => item.video.some(clip => clip.id === input.continueClip));
+          if (edit && input.continueClip) {
+            if (!measured || measured <= 0) {
+              URL.revokeObjectURL(preview);
+              await reload();
+              throw new Error("La prolongation est enregistrée, mais sa durée est illisible. Le plan original est conservé.");
+            }
+            await writeMontageEdit(vault, replaceClipMedia(edit, input.continueClip, { source: resultPath, media: measured, lumaId: lumaId ?? undefined }));
+          }
+        }
         await reload();
-        return { ok: true, path: mediaPath, url: URL.createObjectURL(done.blob), cost: done.credits };
+        return { ok: true, path: resultPath, url: preview, cost: done.credits, ...(lumaId ? { lumaId } : {}), ...(measured ? { seconds: measured } : {}) };
       }
       input.onStage("envoi");
       const refs: string[] = [...new Set([...(input.originRefs ?? []), ...(input.from ? [input.from] : [])])];
@@ -2737,7 +2787,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const existing = saved.find(edit => edit.id === sequence.id);
     const base: Edit = existing ?? { id: sequence.id, name: sequence.name, video: [], audio: [] };
     if (!base.video.some(clip => clip.source === source)) {
-      await writeMontageEdit(vault, placeStoryboard(base, { id: clipId, label, seconds, source }, demoOn && !existing), {});
+      await writeMontageEdit(vault, placeStoryboard(base, { id: clipId, label, seconds, source, lumaId: input.lumaId }, demoOn && !existing), {});
     }
     await reload();
   }, [demoOn, prepareMontageClip, reload, store]);

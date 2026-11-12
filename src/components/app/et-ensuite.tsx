@@ -26,10 +26,10 @@ export interface SuiteSource {
   aspect?: "horizontal" | "vertical";
 }
 
-type Outil = "suite-modifier" | "suite-finaliser-image" | "suite-detourer" | "suite-elargir" | "suite-3d" | "suite-animer" | "suite-parler" | "suite-finaliser-video" | "suite-fluidifier" | "suite-prolonger";
+type Outil = "suite-modifier" | "suite-finaliser-image" | "suite-detourer" | "suite-elargir" | "suite-3d" | "suite-animer" | "suite-parler" | "suite-finaliser-video" | "suite-fluidifier" | "suite-prolonger" | "relight" | "erase-text" | "fill-area" | "replace-bg" | "keep-layout" | "continue-shot" | "talking";
 
-const IMAGE_TOOLS: Outil[] = ["suite-modifier", "suite-finaliser-image", "suite-detourer", "suite-elargir", "suite-3d", "suite-animer", "suite-parler"];
-const VIDEO_TOOLS: Outil[] = ["suite-finaliser-video", "suite-fluidifier", "suite-prolonger"];
+const IMAGE_TOOLS: Outil[] = ["suite-modifier", "suite-finaliser-image", "suite-detourer", "suite-elargir", "relight", "erase-text", "fill-area", "replace-bg", "keep-layout", "talking", "suite-3d", "suite-animer", "suite-parler"];
+const VIDEO_TOOLS: Outil[] = ["suite-finaliser-video", "suite-fluidifier", "suite-prolonger", "continue-shot"];
 
 /** The public tool page each action opens. */
 export const SUITE_PAGE: Record<Outil, string> = {
@@ -43,11 +43,18 @@ export const SUITE_PAGE: Record<Outil, string> = {
   "suite-finaliser-video": "vid-finaliser",
   "suite-fluidifier": "vid-fluidifier",
   "suite-prolonger": "vid-prolonger",
+  relight: "ret-relight",
+  "erase-text": "ret-effacer-texte",
+  "fill-area": "ret-remplir",
+  "replace-bg": "dec-fond",
+  "keep-layout": "dec-structure",
+  "continue-shot": "vid-continuer",
+  talking: "vid-avatar",
 };
 
 /** Item sheet split: what turns the asset into another medium, and what refines it in place. */
-export const SUITE_CONVERTIR: Outil[] = ["suite-3d", "suite-animer", "suite-parler", "suite-prolonger", "suite-fluidifier"];
-export const SUITE_RETOUCHER: Outil[] = ["suite-modifier", "suite-finaliser-image", "suite-detourer", "suite-elargir", "suite-finaliser-video"];
+export const SUITE_CONVERTIR: Outil[] = ["suite-3d", "suite-animer", "suite-parler", "suite-prolonger", "suite-fluidifier", "continue-shot", "talking"];
+export const SUITE_RETOUCHER: Outil[] = ["suite-modifier", "suite-finaliser-image", "suite-detourer", "suite-elargir", "suite-finaliser-video", "relight", "erase-text", "fill-area", "replace-bg", "keep-layout"];
 
 export const SOURCE_KEY = "u-ttu-source";
 
