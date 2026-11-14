@@ -2751,7 +2751,6 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-credits-space > .u-outils-family:first-of-type { order: 1; }
   .u-credits-space > .u-outils-family:first-of-type h2 { margin: 2px 0 4px; }
   .u-credits-space > .u-clair-filters { order: 2; display: grid; gap: 8px; }
-  .u-home-glass { padding: 10px 12px; }
   .u-credits-space .u-outils-tools { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-items: stretch; }
   .u-credits-space .u-outils-search { max-width: none; width: 100%; }
   .u-credits-space .u-clair-lead, .u-credits-space .u-clair-head { min-width: 0; max-width: 100%; }
