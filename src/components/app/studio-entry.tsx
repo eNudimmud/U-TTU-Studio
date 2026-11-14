@@ -250,7 +250,7 @@ function EditCard() {
       <h2 id="u-edit-h" tabIndex={-1}>{t("clair.fam.montage")} <span className="u-family-n">1</span></h2>
     </div>
     <div className="u-edit-row">
-      <button type="button" className="u-outil-card u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
+      <button type="button" className="u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
         <span className="u-outil-thumb" aria-hidden="true"><span className="u-outil-glyph"><FamilyIcon fam="film" /></span></span>
         <span className="u-outil-name">{t("clair.montageTitle")}</span>
         <span className="u-outil-line">{t("clair.montageLine")}</span>

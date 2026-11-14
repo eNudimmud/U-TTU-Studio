@@ -89,11 +89,14 @@ test("the seven credits tools show a model and a price, and stay off the open-we
     return;
   }
   for (const id of CARDS) {
-    const card = hub.locator(`[data-outil="${id}"]`);
-    await card.scrollIntoViewIfNeeded();
-    await expect(card).toBeVisible();
-    const box = await card.boundingBox();
-    expect(box && box.height >= 44 && box.width >= 44).toBe(true);
+    // The catalogue re-renders when a card scrolls into view (thumbnails). Re-query until the node stays.
+    await expect(async () => {
+      const card = hub.locator(`[data-outil="${id}"]`);
+      await card.scrollIntoViewIfNeeded();
+      await expect(card).toBeVisible();
+      const box = await card.boundingBox();
+      expect(box && box.height >= 44 && box.width >= 44).toBe(true);
+    }).toPass();
   }
   await hub.locator("[data-outil=ret-detourer]").scrollIntoViewIfNeeded();
   await expect(hub.locator("[data-outil=ret-detourer]")).toBeVisible();

@@ -1546,8 +1546,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 @media (max-width: 767px) { .u-outils-row:not([data-all]) { grid-auto-columns: calc(100% - 2px); } }
 @media (min-width: 1920px) { .u-outils-row { grid-auto-columns: 256px; } }
 
-.u-app .u-outil-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-.u-app button.u-outil-card { min-height: 44px; }
+.u-app .u-outil-card, .u-app button.u-local-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); text-align: start; }
+.u-app button.u-outil-card, .u-app button.u-local-card { min-height: 44px; }
 .u-app button.u-outil-card:hover { border-color: var(--line-strong); background: var(--surface-2); }
 .u-confirm .u-primary, .u-confirm .u-link, .u-confirm-actions button { min-height: 44px; min-width: 44px; }
 .u-outil-thumb { display: block; aspect-ratio: 16 / 10; margin-bottom: 6px; border-radius: var(--radius-thumb); overflow: hidden; background: var(--surface-2); position: relative; }
@@ -2261,9 +2261,10 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 /* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
 .u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
 .u-home-float, .u-home-tools { position: relative; }
-.u-home-float { display: grid; gap: 16px; align-content: start; }
-.u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; }
-.u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.u-home-float { display: grid; gap: 16px; align-content: start; min-width: 0; max-width: 100%; }
+.u-home-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; max-width: 100%; }
+.u-home-titleblock { min-width: 0; flex: 1 1 16rem; max-width: 100%; }
+.u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; max-width: 100%; }
 .u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(32px, 3vw, 40px); line-height: 1.1; }
 /* The stage is the page itself. A bordered panel here would put a second frame around the bar. */
 .u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 0; background: transparent; }
@@ -2339,6 +2340,9 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
 .u-home-tools .eyebrow { margin: 0; color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
 .u-home-tools .u-outil-card { box-shadow: none; border: 1px solid var(--line); }
+@media (max-width: 1024px) {
+  .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
+}
 @media (max-width: 700px) {
   .u-home-top { align-items: flex-start; flex-direction: column; }
   .u-home-actions { width: 100%; justify-content: space-between; }
@@ -2365,8 +2369,9 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 @media (max-height: 500px) and (orientation: landscape) {
   .u-home-bleed { gap: 8px; }
   .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); gap: 6px; }
-  .u-home-top, .u-home-stage { grid-column: 1; }
+  .u-home-top, .u-home-stage { grid-column: 1; align-self: start; }
   .u-home-top { align-items: center; }
+  .u-universes { align-self: start; }
   .u-home-tools { grid-column: 1 / -1; }
   .u-universes { grid-column: 2; grid-row: 1 / span 2; align-self: start; min-width: 0; }
   .u-universes .u-home-board { grid-template-columns: 1fr; }
