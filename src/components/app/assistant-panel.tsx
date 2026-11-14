@@ -21,9 +21,13 @@ const KEY = 'u-ttu-assistant';
 /** « Plus d’options » of the panel: closed by default, remembered once opened. */
 const MORE_KEY = 'u-ttu-uttu-more';
 const FILE = '.uttu/agent-conversation.json';
+/** A click can land before the panel has subscribed. That one answer is kept until it does. */
+let missedOpen: boolean | null = null;
+let assistantListening = false;
 export function toggleAssistant(force?: boolean) {
   let next = force ?? true;
   try { next = force ?? window.localStorage.getItem(KEY) !== '1'; window.localStorage.setItem(KEY, next ? '1' : '0'); } catch {}
+  if (!assistantListening) missedOpen = next;
   window.dispatchEvent(new CustomEvent(KEY, { detail: next }));
 }
 /** Closes the panel and gives the keyboard back to the U*TTU button that opened it. */
@@ -87,8 +91,11 @@ export function useAssistantOpen(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     // Closed on every arrival. ?uttu=1 still opens it once. A previous visit does not leave it covering the work.
+    assistantListening = true;
+    if (missedOpen !== null) { setOpen(missedOpen); missedOpen = null; }
     const sync = (event: Event) => setOpen(Boolean((event as CustomEvent<boolean>).detail));
-    window.addEventListener(KEY, sync); return () => window.removeEventListener(KEY, sync);
+    window.addEventListener(KEY, sync);
+    return () => { assistantListening = false; window.removeEventListener(KEY, sync); };
   }, []);
   return open;
 }
