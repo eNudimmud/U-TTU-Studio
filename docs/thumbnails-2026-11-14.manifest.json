@@ -1,0 +1,134 @@
+{
+  "generated": "2026-11-14",
+  "format": "640x400 webp + 1280x800 @2x webp; animated: 640x400 3 s webm(VP9)+mp4(H.264), composed by compose_new.py with the repo's scripts/brand/make_vignettes.py helpers",
+  "timezone": "Europe/Zurich (UTC+1)",
+  "balance_before_cents": 3873.462747585014,
+  "balance_after_cents": 3797.652747585014,
+  "total_credits_billed": 159.96,
+  "hard_cap_credits": 200,
+  "note": "credits = cents × 2.11. Retight (Bria) and Erase (Bria) settled together on the balance (12.07 + 12.07 = 24.14); the first collect saw a pending 0.00. All other calls matched their estimate to the cent. Kling avatar estimate is not_quotable; billed 23.63 for 2.4 s of audio as assumed.",
+  "code_changes": [
+    "vignettes.ts: add ret-relight, ret-effacer-texte, dec-fond, ret-remplir, dec-structure, vid-continuer, vid-avatar to VIGNETTES and ANIMEES",
+    "copy out/* to public/exemples/vignettes/ and sources/* (named stills and clips) to scripts/brand/vignettes-sources/",
+    "make_vignettes.py: add the 7 recipes so the house composer can regenerate them"
+  ],
+  "tools": {
+    "ret-relight": {
+      "card": "Relight",
+      "files": [
+        "out/ret-relight.webp",
+        "out/ret-relight@2x.webp",
+        "out/ret-relight.webm",
+        "out/ret-relight.mp4"
+      ],
+      "model": "bria/image-edit-relight",
+      "prompt": {
+        "source (byteplus/seedream-5-5-261028, 1888x1248)": "Photorealistic cinematic film still, real skin, real fabric, real materials. Close three-quarter portrait of a young woman with warm brown skin and dark coiled hair loosely gathered, a heavy charcoal wool coat with a high collar, her face turned slightly toward the light, standing beside a tall window in cool overcast daylight, soft grey-blue light across her face, faint muted city color in the glass.",
+        "relight": "light_type=sunrise light, light_direction=side (no free prompt)"
+      },
+      "credits_billed": 12.07,
+      "source": "sources/ret-relight-avant.png + sources/ret-relight-apres.png"
+    },
+    "ret-effacer-texte": {
+      "card": "Erase an object",
+      "files": [
+        "out/ret-effacer-texte.webp",
+        "out/ret-effacer-texte@2x.webp",
+        "out/ret-effacer-texte.webm",
+        "out/ret-effacer-texte.mp4"
+      ],
+      "model": "bria/image-edit-erase-by-text",
+      "prompt": {
+        "source (byteplus/seedream-5-5-261028, 1888x1248)": "Photorealistic cinematic film still, real skin, real fabric, real materials. A quiet living room in late afternoon, a moss-green velvet armchair, a low wooden side table with a closed book, a tall brass floor lamp with a linen shade standing beside the chair, honey-colored sunlight on the oak floor, linen curtains at a wide window.",
+        "erase": "object_name=the floor lamp"
+      },
+      "credits_billed": 12.07,
+      "source": "sources/ret-effacer-texte-avant.png + sources/ret-effacer-texte-apres.png"
+    },
+    "dec-fond": {
+      "card": "Replace background",
+      "files": [
+        "out/dec-fond.webp",
+        "out/dec-fond@2x.webp",
+        "out/dec-fond.webm",
+        "out/dec-fond.mp4"
+      ],
+      "model": "bria/image-edit-replace-background",
+      "prompt": {
+        "source (byteplus/seedream-5-5-261028, 1888x1248)": "Photorealistic cinematic film still, real skin, real fabric, real materials. A young woman in a rust-red linen dress and worn leather sandals, standing in a sunlit white-walled courtyard, a clay pot of geraniums at her feet, clear midday light on pale stone.",
+        "replace": "A misty pine forest at dawn, pale gold light between tall trunks, soft fog close to the ground, a carpet of needles"
+      },
+      "credits_billed": 12.07,
+      "source": "sources/dec-fond-avant.png + sources/dec-fond-apres.png"
+    },
+    "ret-remplir": {
+      "card": "Fill an area",
+      "files": [
+        "out/ret-remplir.webp",
+        "out/ret-remplir@2x.webp",
+        "out/ret-remplir.webm",
+        "out/ret-remplir.mp4"
+      ],
+      "model": "bria/image-edit-gen-fill",
+      "prompt": {
+        "source (byteplus/seedream-5-5-261028, 1888x1248)": "Photorealistic cinematic film still, real skin, real fabric, real materials. A rustic wooden kitchen table beside a window, a crumpled linen cloth to one side, a ceramic jug, the center of the table bare, warm morning light, a rough stone wall behind.",
+        "fill": "a shallow bowl of ripe figs and dark grapes on the wooden table"
+      },
+      "credits_billed": 9.05,
+      "source": "sources/ret-remplir-avant.png + sources/ret-remplir-apres.png"
+    },
+    "dec-structure": {
+      "card": "Keep the layout",
+      "files": [
+        "out/dec-structure.webp",
+        "out/dec-structure@2x.webp",
+        "out/dec-structure.webm",
+        "out/dec-structure.mp4"
+      ],
+      "model": "stability/control-structure",
+      "prompt": {
+        "source (byteplus/seedream-5-5-261028, 1888x1248)": "Photorealistic cinematic film still, real skin, real fabric, real materials. A quiet European square of pale stone buildings with shuttered windows and a small stone fountain, late summer afternoon, long warm shadows on the flagstones, a few parked bicycles, a clear blue sky.",
+        "structure": "Snow-covered stone roofs and a quiet square at dusk in winter, warm light in the windows, low grey clouds, a thin crust of ice on the fountain (control_strength=0.85)"
+      },
+      "credits_billed": 10.55,
+      "source": "sources/dec-structure-avant.png + sources/dec-structure-apres.png"
+    },
+    "vid-continuer": {
+      "card": "Continue the shot",
+      "files": [
+        "out/vid-continuer.webp",
+        "out/vid-continuer@2x.webp",
+        "out/vid-continuer.webm",
+        "out/vid-continuer.mp4"
+      ],
+      "model": "luma_2/ray-3.2",
+      "prompt": {
+        "source still (byteplus/seedream-5-5-261028, 1888x1248)": "Photorealistic cinematic film still, real skin, real fabric, real materials. A wooden rowboat on a quiet river at sunrise, tall green reeds on both banks, thin mist over the water, warm light along the ripples, an empty worn bench in the boat.",
+        "seed 360p 5s": "Cinematic live-action shot, natural motion, real light. The wooden rowboat drifts slowly forward down the quiet river, reeds swaying gently, thin mist sliding over the water, warm sunrise light on the ripples.",
+        "extend 540p": "Cinematic live-action shot, natural motion, real light. The river bends gently ahead and the mist thins, a low stone bridge appearing in the distance, the boat keeps drifting forward, same warm sunrise light."
+      },
+      "credits_billed": 50.34,
+      "credits_detail": {"source_still": 6.03, "seed_360p": 12.66, "extend_540p": 31.65},
+      "source": "sources/vid-continuer.mp4 + sources/vid-continuer.png"
+    },
+    "vid-avatar": {
+      "card": "Talking portrait",
+      "files": [
+        "out/vid-avatar.webp",
+        "out/vid-avatar@2x.webp",
+        "out/vid-avatar.webm",
+        "out/vid-avatar.mp4"
+      ],
+      "model": "kling/videos-avatar-image2video",
+      "prompt": {
+        "image": "the Relight source portrait (cool window light)",
+        "audio": "public/exemples/voix-exemple.wav (2.4 s)",
+        "gesture": "She speaks quietly, a slight nod, her gaze steady"
+      },
+      "credits_billed": 23.63,
+      "source": "sources/vid-avatar.png + sources/vid-avatar-clip.mp4"
+    }
+  },
+  "source_stills_shared_credits": 36.21,
+  "source_stills_note": "Six Seedream 5.5 stills at 1888x1248, 6.03 each. The relight/avatar portrait is one still; the Luma seed uses its own still. Tool totals above already include those source-still credits for continuer (6.03 in the 50.34). The other five stills (30.15) sit with their tool rows only as sources, and are included in the 159.96 grand total."
+}

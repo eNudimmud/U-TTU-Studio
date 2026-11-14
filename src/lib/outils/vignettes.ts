@@ -6,9 +6,9 @@
 
 const VIGNETTES = new Set([
   "img-klein", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-seedream-fond", "img-nano", "img-refs", "img-360", "img-croquis",
-  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "dec-saison",
+  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-relight", "ret-effacer-texte", "ret-remplir", "dec-fond", "dec-saison", "dec-structure",
   "ret-angles-perso", "ret-angles-decor", "ret-camera",
-  "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-h3-refs", "vid-multi", "vid-transition-style", "vid-vidu", "vid-prolonger", "vid-parler", "vid-finaliser",
+  "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-h3-refs", "vid-multi", "vid-transition-style", "vid-vidu", "vid-prolonger", "vid-continuer", "vid-parler", "vid-avatar", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer", "vid-fluidifier", "vid-mouvement",
   "3d-ouvert", "reperage",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
@@ -21,8 +21,8 @@ export const REPERAGE_ID = "reperage";
 /** Cards whose thumbnail also has a silent loop. */
 const ANIMEES = new Set([
   "img-360", "img-croquis",
-  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "dec-saison",
-  "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-prolonger", "vid-parler", "vid-finaliser",
+  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-relight", "ret-effacer-texte", "ret-remplir", "dec-fond", "dec-saison", "dec-structure",
+  "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-prolonger", "vid-continuer", "vid-parler", "vid-avatar", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
 ]);
