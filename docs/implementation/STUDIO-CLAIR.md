@@ -4,6 +4,15 @@ Proposition du 12 novembre 2026 pour JD. **Conception à valider, pas une modifi
 
 [Maquette interactive](../../public/previews/studio-clair.html) · [Inventaire exploitable](studio-catalogue-2026-11-12.json) · [Suivi partagé #216](https://github.com/eNudimmud/U-TTU-Studio/issues/216)
 
+## Révision du 14 novembre 2026
+
+Retour de JD : l’usage reste simple et organisé. La maquette du 12 novembre mélangeait les accès dans une seule liste et traitait Cinéma et Anime comme des styles. Ce n’est plus le cas.
+
+- **Crédits d’abord.** L’accueil ouvre sur « Works with credits » : Comfy Router et nœuds partenaires, utilisables avec des crédits et sans abonnement. Le repérage et le montage, sans crédits, y sont aussi. Vingt-trois workflows seulement Cloud forment plus bas le groupe « Needs a subscription ». Plus de filtre d’accès sur une liste unique.
+- **CINEMA et ANIME sont des univers d’abonnement**, pas des styles et pas des outils du catalogue. Chacun choisit ses modèles ; personne ne choisit un moteur dedans. CINEMA : Klein, Qwen, LTX, MiniMax H3, SeedVR2. ANIME : Krea 2 Turbo avec un LoRA de style, Wan 2.2 avec AniSora, LTX-2.5, finition Real-ESRGAN anime. Au clic, vérification d’abonnement sans écran d’achat. Sans abonnement, l’écran fermé de #317, dans les quatre langues : pas de repli vers un modèle à crédits, pas de bouton d’achat.
+- **Conservé.** Création compacte, recherche, familles dans la zone crédits, variantes dans la fiche avec le nom du modèle et « ≈ X credits estimated », projet facultatif.
+- **Allégé.** Les filtres d’accès, le menu des essentiels et les favoris quittent le premier écran. Les cibles tactiles font au moins 44 px. Copie en anglais par défaut, avec le sélecteur English / Français / Deutsch / Español. Le personnage est Uttu.
+
 ## Résultat recherché
 
 Commencer par une intention ou un fichier, trouver une action immédiatement, connaître ses conditions d’accès avant de l’ouvrir et conserver ses sources en passant d’un outil à l’autre. Aucun projet obligatoire. Les étapes d’un film restent des repères facultatifs. Les fonctions avancées restent disponibles à la demande.
@@ -20,7 +29,7 @@ L’accueil, le catalogue, la fiche Détourer, le changement de langue et le ref
 | Rail « Pas encore de projet » et chaîne CAST/DÉCOR/PRISE/MONTAGE/FINALISER présents même pour détourer une image. | De l’espace utilisé sans aider l’action en cours ; impression de parcours obligatoire. | Projet facultatif dans un sélecteur ; étapes affichées dans le contexte du film. |
 | Six cartes d’image textuelle, différenciées par leurs modèles. | Il faut connaître les moteurs pour choisir un geste simple. | Une action « Créer une image », modèles et spécialisations à l’intérieur. |
 | La fiche Détourer présente une grande zone vide avant la source, puis plusieurs cadres imbriqués. | Action et entrée repoussées ; densité visuelle inutile. | Titre, source et action réunis ; aperçu seulement lorsqu’une source existe ; séparateurs légers. |
-| Cinéma/Anime remplacent l’espace par un écran de refus pour un visiteur non connecté. | Le style et l’accès au calcul se confondent. | Styles consultables librement ; autorisation vérifiée par moteur au moment de préparer le rendu. |
+| Cinéma et Anime sont des univers, pas des styles. Depuis #317, un compte sans abonnement voit l’écran fermé au clic, sans repli. | La maquette du 12 novembre les avait réduits à un menu Style. | Deux entrées distinctes, marquées univers d’abonnement. Le clic vérifie l’abonnement et, sans abonnement, montre l’écran fermé en quatre langues. Aucun choix de moteur, aucun bouton d’achat. |
 | « Repérer un lieu » figure dans les 28 « outils Comfy », alors que le repérage lui-même ne consomme pas de crédits Comfy. | Le libellé global ne décrit pas toutes les opérations. | Trois accès : Sans crédits / Crédits seuls / Abonnement + crédits. La génération d’un décor est distincte du repérage gratuit. |
 | Le bloc d’entrée Storyboard reste en anglais après passage en français pendant cette session. | Rupture de compréhension. | Vérifier le rechargement des messages et les quatre langues dans le lot d’intégration. |
 
@@ -67,9 +76,9 @@ Ces candidats existent dans l’index officiel consulté. Ils ne sont **pas** pr
 
 ## Proposition d’interface
 
-Navigation principale : **Créer · Mes créations · Projets**. L’accueil contient le champ de création compact puis le catalogue visible. Six familles : Image, Retouche, Vidéo, Son & voix, 3D & décor, Montage. Deux filtres indépendants : fonction et accès. Les essentiels sont une sélection, pas une restriction ; la recherche porte toujours sur tout le catalogue. Les favoris restent facultatifs.
+Navigation principale : **Créer · Mes créations · Projets**. L’accueil contient le champ de création compact, puis l’espace **Works with credits**. La recherche et les familles (Image, Retouche, Vidéo, Son & voix, 3D & décor, Montage) agissent dans cet espace. Les essentiels restent la première sélection, derrière un seul lien, pas un second filtre d’accès. Les favoris ne sont pas sur le premier écran.
 
-Une fiche outil affiche titre, résultat attendu, sources, modèle choisi, coût et action au même endroit. « Modèle et options » révèle formats, styles et variantes sans multiplier les cadres. Une source importée peut être réutilisée dans un autre outil. Retour préserve la demande et le modèle sélectionné. Cinéma/Anime restent des choix artistiques ; changer de style ne doit ni acheter un abonnement ni basculer silencieusement sur un autre moteur. Pour une alternative, montrer le changement de modèle, les limites et le devis puis demander l’accord au lancement.
+Une fiche crédits liste seulement les variantes Router : nom du modèle et « ≈ X credits estimated » sur la même ligne. Le format reste replié. Une fiche Cloud ne promet pas un montant de crédits. Une source importée peut être réutilisée. Retour préserve la demande et le modèle. CINEMA et ANIME ne figurent pas dans ce sélecteur. Sous la zone crédits, deux cartes d’univers, puis le groupe **Needs a subscription**.
 
 Le parcours film et le storyboard validé U1 restent disponibles dans Projets. Cette proposition ne remplace pas leur architecture. Un seul agent Uttu, contextuel, s’appuie sur les services existants. L’import d’un workflow personnel passe par l’espace avancé : analyser le JSON au format API, mapper les entrées et sorties, vérifier la compatibilité, afficher le devis. Aucun code arbitraire ni nœud manquant n’est supposé exécutable.
 
@@ -104,7 +113,7 @@ Le catalogue Router authentifié fournit pagination et ETag ; l’inventaire pub
 
 | Lot | Livrable | Acceptation |
 | --- | --- | --- |
-| 1 — Catalogue et accès | Manifeste, recherche, familles, crédits/abonnement, cartes regroupées | Détourer, Genjutsu, voix, 3D et montage trouvables ; aucun mauvais moteur ou changement de prix silencieux. |
+| 1 — Catalogue et accès | Manifeste, recherche, familles dans l’espace crédits, univers CINEMA et ANIME à part, workflows Cloud groupés plus bas | Détourer, voix et montage trouvables sans abonnement ; Genjutsu reste dans le groupe abonnement ; aucun moteur d’univers proposé comme style. |
 | 2 — Surface de travail | En-tête réduit, projets facultatifs, fiche outil simplifiée, contexte préservé | Du fichier à l’action en deux interactions hors saisie ; retour et changement d’outil sans perte. Quatre langues. |
 | 3 — Fluidité | Mesure initiale puis découpage ciblé, vignettes fixes sur mobile, chargement à la demande | Aucune dépendance 3D/export ou série de vidéos chargée pour consulter le catalogue. Comparaison avant/après sur même build et mêmes conditions. |
 | 4 — Couverture fonctionnelle | Candidats P1 puis P2, et import de workflow | Disponibilité, coût, qualité de sortie, reprise et archivage prouvés avant ouverture d’un outil. |
@@ -117,6 +126,6 @@ Objectifs de performance à mesurer, pas résultats acquis : LCP ≤ 2,5 s, INP 
 - Inventaire produit à partir des modules du commit audité, puis rapproché de l’index officiel. Le mode crédits a bien 27 actions de catalogue et un repérage.
 - Prototype : filtres, recherche sans accents, favoris, fiche, choix du moteur, demande, récapitulatif sans envoi, sources locales, projet de démonstration et analyse locale d’un workflow.
 - CSP interdit les connexions réseau de script et les soumissions de formulaires. Aucun SDK, police externe, vidéo automatique ou appel payant ajouté.
-- Déploiement Vercel de la première version : réussi ; HTML récupéré avec HTTP 200 par le connecteur autorisé. Validation visuelle et parcours dans le navigateur : **non effectués**. Le contrôle automatique d’autorisation a refusé la création d’un lien de partage, puis l’ouverture de l’aperçu protégé ; accord de JD nécessaire pour un lien temporaire accessible à ses détenteurs. Les quatre dimensions sont proposées dans le sélecteur de la maquette mais ne sont pas déclarées validées. Aucun rendu Comfy réel exécuté. Disponibilité GPU, tarifs finaux et qualité des sorties restent à vérifier avec le compte Comfy et un budget convenu.
+- Déploiement Vercel de la première version : réussi ; HTML récupéré avec HTTP 200 par le connecteur autorisé. La révision du 14 novembre a été relue dans un navigateur local, hors preview protégée : accueil 1440×900, fiche crédits avec les variantes, cartes CINEMA et ANIME, accueil 390×844 et fiche mobile. Le clic sur un univers aboutit à l’écran fermé en anglais, français, allemand et espagnol, sans bouton d’achat. Aucun rendu Comfy réel exécuté. Disponibilité GPU, tarifs finaux et qualité des sorties restent à vérifier avec le compte Comfy et un budget convenu.
 
 La décision demandée à JD porte sur cette organisation et la légèreté de l’interface. La fusion et les tests payants restent des décisions distinctes. Aucun changement de #112.

@@ -14,6 +14,43 @@
     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/index.json",
     "fileSha": "ea0a411d0c7c0d50ceb84cb9ff7209677e2e283d"
   },
+  "mockupRevision": {
+    "date": "2026-11-14",
+    "reason": "JD: keep usage simple and organized. Credits tools are the default space. Subscription-only tools are a separate labelled group. ANIME and CINEMA stay subscription universes, not styles.",
+    "defaultSpace": "credits",
+    "uiLocale": "en",
+    "locales": ["en", "fr", "de", "es"],
+    "creditsSpace": {
+      "label": "Works with credits",
+      "means": "Comfy Router and partner nodes, usable with credits and no subscription. Local scouting and edit are included and marked as using no credits.",
+      "toolCount": 24,
+      "routerToolCount": 22,
+      "localToolCount": 2
+    },
+    "subscriptionSpace": {
+      "label": "Needs a subscription",
+      "means": "Cloud workflows with no Router path. They are not mixed into the credits list and are not reached through an access filter.",
+      "toolCount": 23
+    },
+    "universes": [
+      {
+        "id": "cinema",
+        "label": "CINEMA",
+        "kind": "subscription-universe",
+        "engineChoice": false,
+        "modelsSelectedForTheUser": ["Klein", "Qwen", "LTX", "MiniMax H3", "SeedVR2"],
+        "gate": "Invisible subscription check on click, as on main since #317. A credits-only account gets the styled closed screen in en, fr, de and es. No credits-model fallback. No purchase button."
+      },
+      {
+        "id": "anime",
+        "label": "ANIME",
+        "kind": "subscription-universe",
+        "engineChoice": false,
+        "modelsSelectedForTheUser": ["Krea 2 Turbo with a style LoRA", "Wan 2.2 with AniSora", "LTX-2.5", "Real-ESRGAN anime"],
+        "gate": "Same closed door as Cinema."
+      }
+    ]
+  },
   "currentStudio": [
     {
       "id": "img-klein",
