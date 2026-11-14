@@ -2353,7 +2353,11 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   /* In a column, flex-basis 16rem is a height. That left a ~210px hole under the subtitle. */
   .u-home-top { align-items: flex-start; flex-direction: column; justify-content: flex-start; }
   .u-home-titleblock { flex: 0 1 auto; }
-  .u-home-actions { width: 100%; justify-content: space-between; }
+  .u-home-actions { width: 100%; flex-wrap: nowrap; justify-content: flex-start; }
+  .u-home-actions .u-project-chip, .u-home-actions .u-connect-chip { flex: 0 0 auto; }
+  .u-app .u-home-bleed .u-entry-film { flex: 1 1 auto; min-width: 44px; max-width: 100%; }
+  .u-app .u-home-bleed .u-entry-film-copy { min-width: 0; }
+  .u-app .u-home-bleed .u-entry-film-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
   .u-home-stage { min-height: 340px; }
   .u-home-canvas { min-height: 120px; padding: 16px; }
