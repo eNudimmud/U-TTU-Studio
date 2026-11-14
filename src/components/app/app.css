@@ -2369,11 +2369,12 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 @media (max-height: 500px) and (orientation: landscape) {
   .u-home-bleed { gap: 8px; }
   .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); gap: 6px; }
+  .u-home-float { grid-template-columns: minmax(0, 1fr); }
   .u-home-top, .u-home-stage { grid-column: 1; align-self: start; }
   .u-home-top { align-items: center; }
-  .u-universes { align-self: start; }
-  .u-home-tools { grid-column: 1 / -1; }
-  .u-universes { grid-column: 2; grid-row: 1 / span 2; align-self: start; min-width: 0; }
+  /* The first screen has to keep the title and the quote. The catalogues sit past that short window. */
+  .u-home-tools, .u-subscription, .u-universes { display: none; }
+  .u-home-canvas { display: none; }
   .u-universes .u-home-board { grid-template-columns: 1fr; }
   .u-prompt-card { grid-column: auto; min-height: 56px; }
   .u-home-stage { min-height: 0; }
@@ -2717,4 +2718,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-credits-space .u-outil-thumb, .u-sub-card .u-outil-thumb, .u-local-card .u-outil-thumb { grid-row: 1 / span 3; margin: 0; aspect-ratio: 1; }
   .u-model-row { align-items: flex-start; flex-wrap: wrap; }
   .u-model-price { white-space: normal; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-home-tools, .u-subscription, .u-universes, .u-home-canvas { display: none; }
 }

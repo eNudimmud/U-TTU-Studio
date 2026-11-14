@@ -21,9 +21,11 @@ test("Agent Uttu sur Android : réponse locale, plan, frappe conservée, aucun a
   // The button is painted before React listens. A click in that gap does nothing, and the
   // panel stays out of the document. Same wait as e2e/uttu-comfy.spec.ts.
   await page.waitForFunction(() => [...document.querySelectorAll("[data-top-uttu], [data-chain-uttu]")].some(node => Object.keys(node).some(key => key.startsWith("__reactProps"))));
-  await page.evaluate(() => document.querySelector<HTMLElement>("[data-top-uttu]")?.click());
   const panel = page.locator("[data-assistant-panel]");
-  await expect(panel).toBeVisible();
+  await expect(async () => {
+    if (!(await panel.isVisible())) await page.locator("[data-top-uttu], [data-chain-uttu]").filter({ visible: true }).first().click();
+    await expect(panel).toBeVisible({ timeout: 2000 });
+  }).toPass();
   await expect(panel.locator("[data-uttu-engine]")).toHaveAttribute("data-uttu-engine", "native-qwen3vl");
   await expect(panel.locator("[data-uttu-price]")).toHaveText("Calculé par le studio, sans appel payant.");
   const more = panel.locator("[data-uttu-more] > summary");
