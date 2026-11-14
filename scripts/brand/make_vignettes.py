@@ -426,6 +426,39 @@ def h3_audio_extra(im, W, H, s):
     inset(im, panel, (bx0, y, bx1, y + h), s)
 R["vid-h3-audio"] = (still_video("vid-h3-refs", .5, .35, extra=h3_audio_extra), False)
 
+
+def pair_wipe_zoom(a_name, b_name, fx=.5, fy=.5, zoom=1.0, pos=.5, ta=.48, tb=.48):
+    def fn(W, H, s, t):
+        a = fit(lift(src(a_name), ta), W, H, fx, fy, zoom)
+        b = fit(lift(src(b_name), tb), W, H, fx, fy, zoom)
+        k = pos if t is None else .12 + .76 * pingpong(t)
+        im, x = wipe(a, b, k); divider(im, x, s); return im
+    return fn
+R["ret-relight"] = (pair_wipe_zoom("ret-relight-avant", "ret-relight-apres", .38, .30, 1.55), True)
+R["ret-effacer-texte"] = (pair_wipe("ret-effacer-texte-avant", "ret-effacer-texte-apres", .42, .5), True)
+R["dec-fond"] = (pair_wipe("dec-fond-avant", "dec-fond-apres", .42, .58), True)
+R["ret-remplir"] = (pair_wipe("ret-remplir-avant", "ret-remplir-apres", .55, .62), True)
+R["dec-structure"] = (pair_wipe("dec-structure-avant", "dec-structure-apres", .5, .48), True)
+R["vid-avatar"] = (talk("vid-avatar", .58, .38, seed=4, target=.5, clip="vid-avatar-clip"), True)
+
+@tool("vid-continuer", True)
+def _(W, H, s, t):
+    join = 5.04 / 9.42
+    if t is None:
+        base = src("vid-continuer"); p = 0.78
+    else:
+        if not hasattr(_, "_fr"): _._fr = clip_frames("vid-continuer")
+        fr = _._fr; base = fr[min(len(fr) - 1, int(t * (len(fr) - 1)))]; p = t
+    im = fit(lift(base), W, H, .5, .52); im = scrim(im, int(H * .7), .55)
+    d = ImageDraw.Draw(im); y = H - 16 * s; x0, x1 = 18 * s, W - 18 * s
+    d.rounded_rectangle((x0, y - s, x1, y + s), s, fill=(120, 116, 108))
+    d.rounded_rectangle((x0, y - s, x0 + (x1 - x0) * min(p, join), y + s), s, fill=(235, 228, 214))
+    xm = x0 + (x1 - x0) * join
+    if p > join: d.rounded_rectangle((xm, y - 2 * s, x0 + (x1 - x0) * p, y + 2 * s), 2 * s, fill=GOLD)
+    d.rectangle((xm - s, y - 8 * s, xm + s, y + 8 * s), fill=(250, 244, 230))
+    xe = x0 + (x1 - x0) * p; d.ellipse((xe - 5 * s, y - 5 * s, xe + 5 * s, y + 5 * s), fill=GOLD_HI)
+    return im
+
 # ---------------------------------------------------------------- render
 def save_still(id, fn):
     for (W, H, s, suf) in ((640, 400, 1, ""), (1280, 800, 2, "@2x")):
