@@ -34,6 +34,22 @@ const DecorStage = dynamic(() => import("./stage-screens").then(m => m.DecorStag
 
 type Stage = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils";
 
+/** Next's history sync writes the canonical path and drops the hash. A tool address has to stay. */
+function keepToolHash() {
+  if (typeof window === "undefined") return;
+  const mark = window as Window & { __uToolHash?: boolean };
+  if (mark.__uToolHash) return;
+  mark.__uToolHash = true;
+  const orig = history.replaceState.bind(history);
+  history.replaceState = (state, title, url) => {
+    const current = window.location.hash;
+    const next = url == null ? current : String(url);
+    const keep = current.startsWith("#outils/") && !next.includes("#") ? `${next}${current}` : next;
+    return orig(state, title, keep);
+  };
+}
+keepToolHash();
+
 function stageOf(tab: Tab): Stage {
   return tab === "scene" || tab === "prise" || tab === "montage" || tab === "finaliser" || tab === "outils" ? tab : "lora";
 }

@@ -2157,7 +2157,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-burger { display: none; }
 }
 @media (max-width: 767px) and (orientation: portrait) {
-  .u-top-nav, .u-top-search, .u-top-guide, .u-top-lang, .u-burger, .u-uttu-name { display: none; }
+  .u-top-nav, .u-top-search, .u-top-guide, .u-top-lang, .u-uttu-name { display: none; }
+  .u-burger { display: inline-flex; }
   /* PRISE already spends its 12 first-screen actions on the plan. Credits stay one tap away on every other page. */
   .u-app[data-studio="prise"] .u-credit, .u-app[data-studio="prise"] .u-step-proj { display: none; }
   .u-uttu-face { padding: 0 4px; min-width: 44px; }
@@ -2727,7 +2728,10 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-work { grid-column: 1; grid-row: 1; align-self: start; min-width: 0; }
   .u-universes { grid-column: 2; grid-row: 1; align-self: start; display: grid; min-width: 0; }
   .u-home-tools, .u-subscription, .u-home-canvas { display: none; }
-  .u-home-lead, .u-home-actions, .u-home-glass .u-bubble-limit, .u-home-glass .u-barre-route { display: none; }
+  .u-home-lead, .u-home-glass .u-bubble-limit, .u-home-glass .u-barre-route { display: none; }
+  /* Relier stays on the empty home. Once a quote is open, that row yields so the agreement fits. */
+  .u-home-actions .u-project-chip, .u-home-actions .u-entry-film { display: none; }
+  .u-barre-home[data-threaded] .u-home-actions { display: none; }
   .u-home-glass { padding: 4px; }
   /* 44 px is the smallest hit target. The short screen keeps that floor and stops the field from growing. */
   .u-home-glass .u-barre-field textarea { min-height: 44px; max-height: 44px; }
