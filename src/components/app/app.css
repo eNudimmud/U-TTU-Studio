@@ -2261,7 +2261,8 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 /* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
 .u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
 .u-home-float, .u-home-tools { position: relative; }
-.u-home-float { display: grid; gap: 16px; align-content: start; min-width: 0; max-width: 100%; }
+.u-home-float { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; max-width: 100%; }
+.u-home-work { min-width: 0; max-width: 100%; }
 .u-home-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; max-width: 100%; }
 .u-home-titleblock { min-width: 0; flex: 1 1 16rem; max-width: 100%; }
 .u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; max-width: 100%; }
@@ -2337,7 +2338,9 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
 /* The card paints every span grey. This rule wins, so Open stays a real action. */
 .u-prompt-card > .u-prompt-card-go { background: var(--fg); color: var(--bg); opacity: 1; }
-.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+.u-home-tools { display: grid; gap: 12px; min-width: 0; max-width: 100%; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+/* The rail leaves a tablet about 512 px. Cards and the family row must shrink into that, or the page scrolls sideways. */
+.u-home-tools > *, .u-credits-space .u-outils-row, .u-credits-space .u-outil-card, .u-credits-space .u-local-card, .u-credits-space .u-sub-card { min-width: 0; }
 .u-home-tools .eyebrow { margin: 0; color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
 .u-home-tools .u-outil-card { box-shadow: none; border: 1px solid var(--line); }
 @media (max-width: 1024px) {
@@ -2726,6 +2729,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-tools, .u-subscription, .u-home-canvas { display: none; }
   .u-home-lead, .u-home-actions, .u-home-glass .u-bubble-limit, .u-home-glass .u-barre-route { display: none; }
   .u-home-glass { padding: 4px; }
-  .u-home-glass .u-barre-field textarea { min-height: 32px; max-height: 32px; }
+  /* 44 px is the smallest hit target. The short screen keeps that floor and stops the field from growing. */
+  .u-home-glass .u-barre-field textarea { min-height: 44px; max-height: 44px; }
   .u-home-glass .u-fil { gap: 4px; }
 }
