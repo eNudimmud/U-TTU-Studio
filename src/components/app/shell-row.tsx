@@ -49,7 +49,7 @@ export function PromptLibraryLink() {
     setOpen(true);
   };
   return <>
-    <a className="u-guide-link u-library-link" data-promptotheque="" href={assetPath(href)} aria-haspopup="dialog" aria-expanded={open} onClick={click}>{t("shell.promptotheque")}</a>
+    <a className="u-guide-link u-library-link" data-promptotheque="" href={assetPath(href)} aria-haspopup="dialog" aria-expanded={open} onClick={click}><svg className="u-guide-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.2" /><rect x="13" y="4" width="7" height="7" rx="1.2" /><rect x="4" y="13" width="7" height="7" rx="1.2" /><rect x="13" y="13" width="7" height="7" rx="1.2" /></svg><span className="u-guide-word">{t("shell.promptotheque")}</span></a>
     {open && <LibrarySheet section={active} fullHref={assetPath(href)} close={() => setOpen(false)} />}
   </>;
 }

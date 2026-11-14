@@ -123,7 +123,8 @@ export async function relayRouter(request: Request, fetchImpl: typeof fetch = fe
   if (path === ROUTER_UPLOAD_PATH) return relayStorageUpload(request, fetchImpl);
   if (path === ROUTER_BALANCE_PATH || path === ROUTER_SUBSCRIPTION_PATH) {
     if (request.method !== "GET") return new Response("Méthode refusée.", { status: 405, headers: { allow: "GET", "cache-control": "no-store" } });
-    return relayGet(path === ROUTER_SUBSCRIPTION_PATH ? ROUTER_SUBSCRIPTION_URL : ROUTER_BALANCE_URL, request, fetchImpl);
+    if (path === ROUTER_SUBSCRIPTION_PATH) return relaySubscription(request, fetchImpl);
+    return relayGet(ROUTER_BALANCE_URL, request, fetchImpl);
   }
   const schema = parseRouterSchemaPath(url.pathname);
   if (schema) {
@@ -228,6 +229,38 @@ export async function relayStorageUpload(request: Request, fetchImpl: typeof fet
     status: 200,
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
+}
+
+/** A visitor with no key is not subscribed. 200, so the browser does not log a 401. */
+function notSubscribed(): Response {
+  return new Response(JSON.stringify({ is_active: false }), {
+    status: 200,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
+}
+
+/**
+ * Subscription is a free read. No credential: answer closed without calling Comfy.
+ * Comfy's 401 and 403 mean the same thing, and are not forwarded: a 401 in the
+ * browser is a console error, and the closed screen already treats that answer as not subscribed.
+ */
+async function relaySubscription(request: Request, fetchImpl: typeof fetch): Promise<Response> {
+  const headers = forwardedAuth(request);
+  headers.delete("content-type");
+  headers.delete("idempotency-key");
+  if (!headers.has("authorization") && !headers.has("x-api-key")) return notSubscribed();
+  let upstream: Response;
+  try {
+    upstream = await fetchImpl(ROUTER_SUBSCRIPTION_URL, { method: "GET", headers, redirect: "manual" });
+  } catch {
+    return new Response("Le routeur est injoignable.", { status: 502, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  }
+  if (upstream.status === 401 || upstream.status === 403) {
+    await upstream.body?.cancel().catch(() => {});
+    return notSubscribed();
+  }
+  const out = clientHeaders(upstream);
+  return new Response(upstream.body, { status: upstream.status, headers: out });
 }
 
 /** A GET that only forwards the visitor's Bearer token or API key. Nothing from the request is logged. */

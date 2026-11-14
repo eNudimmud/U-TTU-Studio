@@ -123,6 +123,41 @@ test("a visitor who is not signed in still asks, and 401 stays closed", async ()
   assert.equal(await probeCloudSubscription({ fetch: open, now: 3, cache: createSubscriptionCache(), headers: null }), "subscribed");
 });
 
+test("an anonymous subscription read is not subscribed, and the browser never sees a 401", async () => {
+  const logs: string[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => { logs.push(args.map(String).join(" ")); };
+  let upstream = 0;
+  try {
+    const response = await relayRouter(new Request(`${STUDIO}${CLOUD_SUBSCRIPTION_PATH}`, {
+      headers: { origin: STUDIO },
+    }), async () => {
+      upstream += 1;
+      return new Response(JSON.stringify({ message: "No Authorization header found" }), { status: 401, headers: { "content-type": "application/json" } });
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "application/json");
+    assert.deepEqual(JSON.parse(await response.text()), { is_active: false });
+    assert.equal(upstream, 0);
+    assert.deepEqual(logs, []);
+  } finally {
+    console.error = original;
+  }
+});
+
+test("a signed-in 401 on the subscription read stays closed without forwarding that status", async () => {
+  const response = await relayRouter(new Request(`${STUDIO}${CLOUD_SUBSCRIPTION_PATH}`, {
+    headers: { origin: STUDIO, "x-api-key": "comfyui-test-key-0001" },
+  }), async () => new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401, headers: { "content-type": "application/json" } }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(JSON.parse(await response.text()), { is_active: false });
+  const forbidden = await relayRouter(new Request(`${STUDIO}${CLOUD_SUBSCRIPTION_PATH}`, {
+    headers: { origin: STUDIO, authorization: "Bearer firebase-id-token" },
+  }), async () => new Response("no", { status: 403 }));
+  assert.equal(forbidden.status, 200);
+  assert.deepEqual(JSON.parse(await forbidden.text()), { is_active: false });
+});
+
 test("the relay GETs the customer subscription status and refuses a prompt", async () => {
   assert.equal(SUBSCRIPTION_WAIT_MS, 300);
   const logs: string[] = [];

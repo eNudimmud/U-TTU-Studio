@@ -29,6 +29,7 @@ const SearchIcon = () => <svg {...ICON}><circle cx="11" cy="11" r="6.5" /><path 
 const BellIcon = () => <svg {...ICON}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>;
 const MenuIcon = () => <svg {...ICON}><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
 const CloseIcon = () => <svg {...ICON}><path d="M6 6l12 12M18 6 6 18" /></svg>;
+const GuideIcon = () => <svg className="u-guide-ico" {...ICON}><path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 0 6 22z" /><path d="M6 4.5A2.5 2.5 0 0 0 3.5 7v12.5" /></svg>;
 
 export type Place = "accueil" | "creer" | "realiser" | "montage" | "finish" | "creations" | "look" | "storyboard";
 
@@ -103,7 +104,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
           <span className="u-tool-full">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("sheet.walletTitle")}</span>
           <span className="u-tool-short">{connected && balance ? `${formatCredits(balance.credits)} ${t("nav.credits")}` : creditsLoading ? "…" : t("stage.creditsShort")}</span>
         </button>
-        {place === "creer" && <a className="u-guide-link" data-studio-guide="" href={assetPath("/guide")} aria-label={t("chrome.openGuide")}>{t("chrome.guide")}</a>}
+        {place === "creer" && <a className="u-guide-link" data-studio-guide="" href={assetPath("/guide")} aria-label={t("chrome.openGuide")}><GuideIcon /><span className="u-guide-word">{t("chrome.guide")}</span></a>}
         <PromptLibraryLink />
         <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(!assistantOpen)}>
           <img src={assetPath("/images/uttu-portrait.webp")} alt="" width={36} height={36} /><span className="u-uttu-name">{t("chrome.uttu")}</span>
@@ -122,6 +123,10 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         </div>
         <nav aria-label={t("top.nav")} className="u-drawer-nav">
           <MainNav place={place} onPick={() => setDrawer(false)} />
+          <div className="u-drawer-links">
+            {place === "creer" && <a className="u-guide-link" data-drawer-guide="" href={assetPath("/guide")} onClick={() => setDrawer(false)}><span className="u-guide-word">{t("chrome.guide")}</span></a>}
+            <PromptLibraryLink />
+          </div>
         </nav>
         <div className="u-drawer-foot">
           <TasksBell />
