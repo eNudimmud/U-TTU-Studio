@@ -1546,8 +1546,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 @media (max-width: 767px) { .u-outils-row:not([data-all]) { grid-auto-columns: calc(100% - 2px); } }
 @media (min-width: 1920px) { .u-outils-row { grid-auto-columns: 256px; } }
 
-.u-app .u-outil-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-.u-app button.u-outil-card { min-height: 44px; }
+.u-app .u-outil-card, .u-app button.u-local-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); text-align: start; }
+.u-app button.u-outil-card, .u-app button.u-local-card { min-height: 44px; }
 .u-app button.u-outil-card:hover { border-color: var(--line-strong); background: var(--surface-2); }
 .u-confirm .u-primary, .u-confirm .u-link, .u-confirm-actions button { min-height: 44px; min-width: 44px; }
 .u-outil-thumb { display: block; aspect-ratio: 16 / 10; margin-bottom: 6px; border-radius: var(--radius-thumb); overflow: hidden; background: var(--surface-2); position: relative; }
@@ -1747,6 +1747,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-barre-round[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .u-barre-round svg { width: 22px; height: 22px; }
 .u-barre-modes { display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); }
+.u-barre-modes [role="radiogroup"] { display: contents; }
 .u-barre-modes button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-2); font: 500 14px/1 var(--font-body); cursor: pointer; }
 .u-barre-modes button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
 .u-barre-mode-name { display: none; }
@@ -2156,7 +2157,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-burger { display: none; }
 }
 @media (max-width: 767px) and (orientation: portrait) {
-  .u-top-nav, .u-top-search, .u-top-guide, .u-top-lang, .u-burger, .u-uttu-name { display: none; }
+  .u-top-nav, .u-top-search, .u-top-guide, .u-top-lang, .u-uttu-name { display: none; }
+  .u-burger { display: inline-flex; }
   /* PRISE already spends its 12 first-screen actions on the plan. Credits stay one tap away on every other page. */
   .u-app[data-studio="prise"] .u-credit, .u-app[data-studio="prise"] .u-step-proj { display: none; }
   .u-uttu-face { padding: 0 4px; min-width: 44px; }
@@ -2260,9 +2262,11 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 /* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
 .u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
 .u-home-float, .u-home-tools { position: relative; }
-.u-home-float { display: grid; gap: 16px; align-content: start; }
-.u-home-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; }
-.u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.u-home-float { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; max-width: 100%; }
+.u-home-work { min-width: 0; max-width: 100%; }
+.u-home-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; max-width: 100%; }
+.u-home-titleblock { min-width: 0; flex: 1 1 16rem; max-width: 100%; }
+.u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; max-width: 100%; }
 .u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(32px, 3vw, 40px); line-height: 1.1; }
 /* The stage is the page itself. A bordered panel here would put a second frame around the bar. */
 .u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 0; background: transparent; }
@@ -2335,9 +2339,14 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
 /* The card paints every span grey. This rule wins, so Open stays a real action. */
 .u-prompt-card > .u-prompt-card-go { background: var(--fg); color: var(--bg); opacity: 1; }
-.u-home-tools { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+.u-home-tools { display: grid; gap: 12px; min-width: 0; max-width: 100%; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+/* The rail leaves a tablet about 512 px. Cards and the family row must shrink into that, or the page scrolls sideways. */
+.u-home-tools > *, .u-credits-space .u-outils-row, .u-credits-space .u-outil-card, .u-credits-space .u-local-card, .u-credits-space .u-sub-card { min-width: 0; }
 .u-home-tools .eyebrow { margin: 0; color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
 .u-home-tools .u-outil-card { box-shadow: none; border: 1px solid var(--line); }
+@media (max-width: 1024px) {
+  .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
+}
 @media (max-width: 700px) {
   .u-home-top { align-items: flex-start; flex-direction: column; }
   .u-home-actions { width: 100%; justify-content: space-between; }
@@ -2364,9 +2373,13 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 @media (max-height: 500px) and (orientation: landscape) {
   .u-home-bleed { gap: 8px; }
   .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); gap: 6px; }
-  .u-home-top, .u-home-stage { grid-column: 1; }
+  .u-home-float { grid-template-columns: minmax(0, 1fr); }
+  .u-home-top, .u-home-stage { grid-column: 1; align-self: start; }
   .u-home-top { align-items: center; }
-  .u-home-board { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr; align-self: start; }
+  /* The first screen has to keep the title and the quote. The catalogues sit past that short window. */
+  .u-home-tools, .u-subscription { display: none; }
+  .u-home-canvas { display: none; }
+  .u-universes .u-home-board { grid-template-columns: 1fr; }
   .u-prompt-card { grid-column: auto; min-height: 56px; }
   .u-home-stage { min-height: 0; }
   .u-home-canvas { min-height: 0; padding: 8px; }
@@ -2668,4 +2681,59 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-library-sheet .production-studio { padding: 12px 12px 24px; }
   .u-library-sheet .ps-library-search { grid-template-columns: minmax(0, 1fr); }
   .u-library-sheet .ps-style-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Studio clair: credits tools open on the home, subscription workflows below. */
+.u-home-titleblock { min-width: 0; }
+.u-home-lead { margin: 6px 0 0; color: var(--fg-2); font: 400 15px/1.4 var(--font-body); }
+.u-project-chip { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
+.u-clair-head { display: grid; gap: 4px; }
+.u-clair-title { margin: 0; color: var(--fg); font: 600 clamp(22px, 3vw, 28px)/1.15 var(--font-heading); letter-spacing: -.02em; }
+.u-clair-lead { margin: 0; color: var(--fg-2); font: 400 15px/1.45 var(--font-body); }
+.u-clair-fams { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
+.u-clair-fams::-webkit-scrollbar { display: none; }
+.u-clair-fam { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
+.u-clair-fam[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); }
+.u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; overflow: visible; }
+.u-universes, .u-subscription { display: grid; gap: 12px; min-width: 0; }
+.u-subscription { padding-bottom: 28px; }
+.u-model-list { display: grid; gap: 8px; }
+.u-model-card:has(.u-model-list) [data-model-current] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.u-model-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); text-align: start; cursor: pointer; }
+.u-model-row[aria-checked="true"] { border-color: var(--accent); background: var(--surface-2); }
+.u-model-name { font-weight: 600; }
+.u-model-price { color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 900px) {
+  .u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .u-credits-space .u-outils-tools { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-items: stretch; }
+  .u-credits-space .u-outils-search { max-width: none; width: 100%; }
+  .u-credits-space .u-clair-lead, .u-credits-space .u-clair-head { min-width: 0; max-width: 100%; }
+  .u-creation-bubble .u-barre-foot { grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-areas: "modes modes modes" "plus settings send"; }
+  .u-creation-bubble .u-barre-modes { grid-area: modes; width: 100%; min-width: 0; }
+  .u-creation-bubble .u-barre-plus-wrap { grid-area: plus; }
+  .u-creation-bubble .u-barre-settings-wrap { grid-area: settings; justify-self: end; }
+  .u-creation-bubble .u-barre-send { grid-area: send; }
+  .u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { grid-template-columns: 1fr; }
+  .u-credits-space .u-outil-card, .u-sub-card, .u-local-card {
+    display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 84px;
+  }
+  .u-credits-space .u-outil-thumb, .u-sub-card .u-outil-thumb, .u-local-card .u-outil-thumb { grid-row: 1 / span 3; margin: 0; aspect-ratio: 1; }
+  .u-model-row { align-items: flex-start; flex-wrap: wrap; }
+  .u-model-price { white-space: normal; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(200px, .8fr); }
+  .u-home-work { grid-column: 1; grid-row: 1; align-self: start; min-width: 0; }
+  .u-universes { grid-column: 2; grid-row: 1; align-self: start; display: grid; min-width: 0; }
+  .u-home-tools, .u-subscription, .u-home-canvas { display: none; }
+  .u-home-lead, .u-home-glass .u-bubble-limit, .u-home-glass .u-barre-route { display: none; }
+  /* Relier stays on the empty home. Once a quote is open, that row yields so the agreement fits. */
+  .u-home-actions .u-project-chip, .u-home-actions .u-entry-film { display: none; }
+  .u-barre-home[data-threaded] .u-home-actions { display: none; }
+  .u-home-glass { padding: 4px; }
+  /* 44 px is the smallest hit target. The short screen keeps that floor and stops the field from growing. */
+  .u-home-glass .u-barre-field textarea { min-height: 44px; max-height: 44px; }
+  .u-home-glass .u-fil { gap: 4px; }
 }

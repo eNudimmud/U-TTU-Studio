@@ -2525,14 +2525,14 @@
       "decor": "Tus lugares: desde un texto o una foto, la hora, el tiempo, un objeto.",
       "prise": "Tus planos de vídeo: un personaje en un decorado, un raccord, un movimiento de cámara.",
       "montage": "Montas tus tomas, añades voz, música y efectos, y exportas.",
-      "outils": "Todas las herramientas Comfy del estudio, por familia: imagen, retoque, vídeo, 3D, sonido.",
+      "outils": "Primero las herramientas de créditos, por función. Los workflows de suscripción van debajo.",
       "projets": "Mis creaciones: vuelve a abrir un proyecto o importa una copia."
     },
     "faq": {
       "start": {
         "q": "¿Cómo empiezo?",
         "k": "empezar comenzar inicio primeros pasos registro funciona guía",
-        "a": "Elige una herramienta, o empieza por CAST. Entra con Comfy, o pega una clave. Cada botón dice ≈ los créditos. ANIME y CINE necesitan una suscripción de Comfy Cloud."
+        "a": "Abre el estudio. Las herramientas de créditos van primero. Un proyecto es opcional. Entra con Comfy, o pega una clave. ANIME y CINE necesitan una suscripción de Comfy Cloud."
       },
       "free": {
         "q": "¿Qué cuesta créditos?",
@@ -2542,7 +2542,7 @@
       "subscription": {
         "q": "¿Necesito una suscripción de Comfy?",
         "k": "suscripción standard plan tarifa precios precio mensual api",
-        "a": "No para las herramientas: tus créditos de Comfy, vía Router. Entra, o pega una clave. ANIME y CINE necesitan una suscripción de Comfy Cloud. El resto de herramientas funciona solo con créditos."
+        "a": "Las herramientas de créditos van por Router y no necesitan suscripción. « Necesita una suscripción » es el grupo Cloud. ANIME y CINE eligen sus modelos; tú no eliges un motor, y la pantalla cerrada no tiene botón de compra."
       },
       "credits": {
         "q": "¿Cómo compro créditos?",
@@ -2582,7 +2582,7 @@
       "tabs": {
         "q": "¿Cómo está organizado el estudio?",
         "k": "pestañas pasos organización secciones reparto decorado toma montaje",
-        "a": "El estudio sigue cinco pasos: Reparto, Decorado, Toma, Montaje y Finalizar (más nítido y más grande, nada se regenera). Las herramientas reúnen cada herramienta de Comfy por familia."
+        "a": "El inicio abre en las herramientas de créditos. Los workflows de suscripción van debajo. Cine y Anime eligen sus modelos. Los cinco pasos siguen en un proyecto. Finalizar nunca regenera."
       },
       "bubble": {
         "q": "Imagen o vídeo: ¿cómo creo?",
@@ -2612,7 +2612,7 @@
       "which": {
         "q": "¿Qué herramienta elijo?",
         "k": "qué herramienta herramientas elegir necesito biblioteca familia consejo recomendar ángulo ángulos cámara multicámara luz efecto separar transición fotogramas",
-        "a": "Imagen rápida: GPT Image 2, ≈ 1,5 créditos estimados. Imagen foto: Seedream 5.5, transparente en Reparto y Decorado. ANIME y CINE necesitan una suscripción. El resto de herramientas funciona solo con créditos."
+        "a": "Imagen rápida: GPT Image 2, ≈ 1,5 créditos estimados. Imagen foto: Seedream 5.5. ANIME y CINE necesitan una suscripción. Las herramientas de créditos, no. Los workflows Cloud sin Router van bajo « Necesita una suscripción »."
       },
       "projects": {
         "q": "¿Dónde están mis proyectos?",
@@ -2637,7 +2637,7 @@
       "openWeights": {
         "q": "¿Qué son los modelos abiertos?",
         "k": "open weights abiertos socio propietario oculto opción ajustes",
-        "a": "Las herramientas que ves funcionan en Comfy Router y se pagan con tus créditos. Las que no están en Router siguen ocultas. Las generaciones ANIME y CINE son la excepción: usan modelos especializados y necesitan una suscripción de Comfy Cloud. El resto de herramientas funciona solo con créditos."
+        "a": "El inicio lista las herramientas de créditos. Los workflows Cloud que necesitan suscripción van debajo. ANIME y CINE necesitan esa suscripción. No eliges un motor dentro."
       },
       "language": {
         "q": "¿Cómo cambio el idioma?",
@@ -3441,7 +3441,7 @@
     "finishEdit": "Abrir el montaje"
   },
   "universe": {
-    "exception": "Todas las herramientas del estudio funcionan sin una suscripción de Comfy, solo con créditos, excepto las secciones ANIME y CINEMA, que usan modelos especializados.",
+    "exception": "Cine y Anime eligen sus modelos por ti. Necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. Los workflows de Cloud sin ruta Router van aparte.",
     "closed": {
       "eyebrow": "Cine · Anime",
       "title": "Modelos GPU dedicados",
@@ -3454,14 +3454,41 @@
     }
   },
   "doors": {
-    "label": "Elige una sección",
+    "label": "Universos de suscripción",
     "cinema": {
-      "name": "Cine",
-      "line": "Mismos cinco pasos · modelos para imagen real"
+      "name": "CINEMA",
+      "line": "Los modelos de imagen real se eligen por ti: Klein, Qwen, LTX, MiniMax H3, SeedVR2."
     },
     "anime": {
-      "name": "Anime",
-      "line": "Mismos cinco pasos · modelos para animación"
+      "name": "ANIME",
+      "line": "Los modelos de animación se eligen por ti: Krea 2 Turbo con un LoRA de estilo, Wan 2.2 con AniSora, LTX-2.5, Real-ESRGAN anime."
     }
+  },
+  "clair": {
+    "heroLead": "Empieza por una idea, un archivo o una herramienta.",
+    "noProject": "Sin proyecto",
+    "navProjects": "Proyectos",
+    "modeSound": "Sonido",
+    "creditsTitle": "Funciona con créditos",
+    "creditsLead": "Comfy Router y nodos partner. Solo créditos — sin suscripción.",
+    "searchPh": "Fondo, voz, movimiento…",
+    "families": "Función de la herramienta",
+    "fam": {
+      "all": "Todo",
+      "creer": "Imagen",
+      "retoucher": "Retoque",
+      "video": "Vídeo",
+      "son": "Sonido y voz",
+      "3d": "3D y decorado",
+      "montage": "Montaje"
+    },
+    "montageTitle": "Montar una película",
+    "montageLine": "Cortas, ordenas y exportas en este dispositivo. Ningún render.",
+    "montageMark": "Sin créditos",
+    "universesTitle": "Cine y Anime",
+    "universesLead": "Dos universos de suscripción. Cada uno elige sus modelos. Tú no eliges un motor.",
+    "subTitle": "Necesita una suscripción",
+    "subLead": "Estos workflows corren en Comfy Cloud. Quedan aparte de las herramientas de créditos.",
+    "subMark": "Suscripción"
   }
 }

@@ -105,7 +105,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         </button>
         {place === "creer" && <a className="u-guide-link" data-studio-guide="" href={assetPath("/guide")} aria-label={t("chrome.openGuide")}>{t("chrome.guide")}</a>}
         <PromptLibraryLink />
-        <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(document.getElementById("u-assistant") ? false : true)}>
+        <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(!assistantOpen)}>
           <img src={assetPath("/images/uttu-portrait.webp")} alt="" width={36} height={36} /><span className="u-uttu-name">{t("chrome.uttu")}</span>
         </button>
         <button type="button" className="u-top-icon u-burger" data-top-burger="" aria-expanded={drawer} aria-controls="u-drawer" aria-label={t("chrome.menuAria")} onClick={() => setDrawer(true)}><MenuIcon /></button>
@@ -141,6 +141,7 @@ function MainNav({ place, onPick }: { place: Place; onPick?(): void }) {
   return <ul className="u-top-links" role="list">
     <li><a href={assetPath(home)} onClick={onPick} data-top-studio="" aria-current={place === "creer" ? "page" : undefined}>{t("chrome.studio")}</a></li>
     <li><a href={assetPath("/mon-studio")} onClick={onPick} data-top-creations="" aria-current={place === "creations" ? "page" : undefined}>{t("chrome.mine")}</a></li>
+    <li><a href={assetPath("/mon-studio#coffre")} onClick={onPick} data-top-projects="">{t("clair.navProjects")}</a></li>
   </ul>;
 }
 

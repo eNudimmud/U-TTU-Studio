@@ -5,6 +5,7 @@
 // row per family (the same list as the rail and search).
 
 import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
+import { outilsAbonnement } from "@/lib/outils/access";
 import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -20,6 +21,8 @@ import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { SectionSwitch } from "./section-switch";
+
+type HomeFam = Famille | "montage" | "all";
 
 
 const noSubscribe = () => () => {};
@@ -72,29 +75,64 @@ export function KeyTitle({ text, word }: { text: string; word: string }) {
 }
 
 
-/** The one creation page (« Qu’est-ce qu’on tourne ? »), below the bar: the film door, then every
- * ready tool in one row per family. */
+const HOME_FAMS: readonly HomeFam[] = ["all", ...FAMILLES, "montage"];
+
+function matchesFam(fam: HomeFam, item: Outil): boolean {
+  return fam === "all" || fam === familleVitrine(item);
+}
+
+/** The credits catalogue, open on the home: search, a function, then one grid per family. */
 function CreationTools() {
   const { t } = useI18n();
   const { outilsFiltre } = useStudio();
   const [query, setQuery] = useState("");
+  const [fam, setFam] = useState<HomeFam>("all");
   const searchId = useId();
   const cards = useMemo(() => outilsPublics(outilsFiltre), [outilsFiltre]);
   const needle = query.trim();
-  const shown = cards.filter(item => !needle || cherche(`${titre(t, item.id)} ${ligne(t, item.id)} ${t(`outils.fam.${familleVitrine(item)}`)}`, query));
-  const scout = !needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("outils.fam.3d")}`, query);
-  const total = shown.length + (scout ? 1 : 0);
+  const shown = cards.filter(item => matchesFam(fam, item) && (!needle || cherche(`${titre(t, item.id)} ${ligne(t, item.id)} ${t(`clair.fam.${familleVitrine(item)}`)} ${t(`outils.fam.${familleVitrine(item)}`)}`, query)));
+  const scout = (fam === "all" || fam === "3d") && (!needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("clair.fam.3d")} reperage scout lieu place`, query));
+  const edit = (fam === "all" || fam === "montage") && (!needle || cherche(`${t("clair.montageTitle")} ${t("clair.montageLine")} ${t("clair.fam.montage")} montage edit cut`, query));
+  const filtered = shown.length + (scout ? 1 : 0) + (edit ? 1 : 0);
+  const total = !needle && fam === "all" ? cards.length + OUTILS_HORS_CATALOGUE : filtered;
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
-      <p className="eyebrow">{t("outils.entryLead", { n: String(cards.length + OUTILS_HORS_CATALOGUE) })}</p>
+      <div className="u-clair-head">
+        <h2 className="u-clair-title" data-home-tools="">{t("clair.creditsTitle")}</h2>
+        <p className="eyebrow">{t("outils.entryLead", { n: String(cards.length + OUTILS_HORS_CATALOGUE) })}</p>
+      </div>
+      <p className="u-clair-lead">{t("clair.creditsLead")}</p>
       <label className="u-field u-outils-search" htmlFor={searchId}>
         <span className="sr-only">{t("outils.search")}</span>
-        <input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("outils.search")} data-outils-search="" />
+        <input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("clair.searchPh")} data-outils-search="" />
       </label>
+      <div className="u-clair-fams" role="toolbar" aria-label={t("clair.families")}>
+        {HOME_FAMS.map(id => <button key={id} type="button" className="u-clair-fam" aria-pressed={fam === id} data-clair-fam={id} onClick={() => setFam(id)}>{t(`clair.fam.${id}`)}</button>)}
+      </div>
       <p className="eyebrow" aria-live="polite" data-outils-count={total}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
     </div>
-    {FAMILLES.map(fam => <Family key={fam} fam={fam} items={shown.filter(item => familleVitrine(item) === fam)} scout={fam === "3d" && scout} />)}
+    {FAMILLES.map(id => <Family key={id} fam={id} items={shown.filter(item => familleVitrine(item) === id)} scout={id === "3d" && scout} />)}
+    {edit && <EditCard />}
   </>;
+}
+
+/** Cloud workflows with no Router path. Hidden on an open-weights build. */
+export function SubscriptionTools() {
+  const { t } = useI18n();
+  const { outilsFiltre } = useStudio();
+  const cards = useMemo(() => outilsAbonnement(outilsFiltre), [outilsFiltre]);
+  if (cards.length === 0) return null;
+  const groups = FAMILLES.map(fam => ({ fam, items: cards.filter(item => familleVitrine(item) === fam) })).filter(group => group.items.length > 0);
+  return <section className="u-subscription" data-subscription-space="" aria-labelledby="u-sub-title">
+    <h2 id="u-sub-title" className="u-clair-title">{t("clair.subTitle")}</h2>
+    <p className="u-clair-lead">{t("clair.subLead")}</p>
+    {groups.map(group => <section key={group.fam} className="u-outils-family" data-sub-section={group.fam} aria-labelledby={`u-sub-${group.fam}`}>
+      <h3 id={`u-sub-${group.fam}`}>{t(`clair.fam.${group.fam}`)} <span className="u-family-n">{group.items.length}</span></h3>
+      <div className="u-sub-row" data-all="">
+        {group.items.map(item => <SubCard key={item.id} outil={item} />)}
+      </div>
+    </section>)}
+  </section>;
 }
 
 /** « Tous les outils » (#outils/tous) is the same page, scrolled to the tools. */
@@ -134,9 +172,14 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     aria-labelledby="u-title"
   >
     <div className="u-home-float">
+      <div className="u-home-work">
       <div className="u-home-top">
-        <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
+        <div className="u-home-titleblock">
+          <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
+          <p className="u-home-lead">{t("clair.heroLead")}</p>
+        </div>
         <div className="u-home-actions">
+          <ProjectChip />
           {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
             <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
             <span className="sr-only">{t("entry.linkTitle")}</span>
@@ -155,39 +198,66 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
           <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
         </div>
       </div>
-      <div className="u-home-board">
-        <SectionSwitch />
       </div>
+      <HomeTools />
+      <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
+        <h2 id="u-universes-title" className="u-clair-title">{t("clair.universesTitle")}</h2>
+        <p className="u-clair-lead">{t("clair.universesLead")}</p>
+        <div className="u-home-board">
+          <SectionSwitch />
+        </div>
+      </section>
     </div>
-    <HomeTools open={tous || Boolean(family)} />
+    <SubscriptionTools />
   </section>;
 }
 
-/** One door for the catalogue. A family or “all tools” address opens it. */
-function HomeTools({ open }: { open: boolean }) {
+/** A project is optional. The chip opens the switcher; starting a tool does not ask for one. */
+function ProjectChip() {
   const { t } = useI18n();
-  const [shown, setShown] = useState(open);
-  useEffect(() => { if (open) setShown(true); }, [open]);
-  return <div className="u-home-tools">
-    <button type="button" className="u-secondary u-home-tools-open" data-home-tools="" aria-expanded={shown} onClick={() => setShown(value => !value)}>{t("entry.tools")}</button>
-    {shown && <CreationTools />}
+  const { studio } = useStudio();
+  const label = studio.projectName || t("clair.noProject");
+  return <button type="button" className="u-project-chip" data-project-chip="" onClick={() => {
+    document.querySelector<HTMLButtonElement>("[data-project-switcher] .u-proj-toggle")?.click();
+  }}>{label}</button>;
+}
+
+/** The credits catalogue is the home. A family address still scrolls to that row. */
+function HomeTools() {
+  return <div className="u-home-tools u-credits-space" data-credits-space="">
+    <CreationTools />
   </div>;
 }
 
 function Family({ fam, items, scout }: { fam: Famille; items: Outil[]; scout: boolean }) {
   const { t } = useI18n();
-  const [all, setAll] = useState(false);
   const rowId = useId();
   const count = items.length + (scout ? 1 : 0);
   if (count === 0) return null;
   return <section className="u-outils-family" id={`outils/${fam}`} data-outils-section={fam} aria-labelledby={`${rowId}-h`}>
     <div className="u-family-head">
-      <h2 id={`${rowId}-h`} tabIndex={-1}>{t(`outils.fam.${fam}`)} <span className="u-family-n">{count}</span></h2>
-      {count > 2 && <button type="button" className="u-family-all" aria-expanded={all} aria-controls={rowId} data-family-all={fam} onClick={() => setAll(value => !value)}>{all ? t("outils.rowLess") : t("outils.rowAll")}</button>}
+      <h2 id={`${rowId}-h`} tabIndex={-1}>{t(`clair.fam.${fam}`)} <span className="u-family-n">{count}</span></h2>
     </div>
-    <div id={rowId} className="u-outils-row" data-all={all ? "" : undefined}>
+    <div id={rowId} className="u-outils-row" data-all="">
       {items.map(item => <ToolCard key={item.id} outil={item} />)}
       {scout && <ScoutCard />}
+    </div>
+  </section>;
+}
+
+function EditCard() {
+  const { t } = useI18n();
+  return <section className="u-outils-family" id="outils/montage" data-outils-section="montage" aria-labelledby="u-edit-h">
+    <div className="u-family-head">
+      <h2 id="u-edit-h" tabIndex={-1}>{t("clair.fam.montage")} <span className="u-family-n">1</span></h2>
+    </div>
+    <div className="u-edit-row">
+      <button type="button" className="u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
+        <span className="u-outil-thumb" aria-hidden="true"><span className="u-outil-glyph"><FamilyIcon fam="film" /></span></span>
+        <span className="u-outil-name">{t("clair.montageTitle")}</span>
+        <span className="u-outil-line">{t("clair.montageLine")}</span>
+        <span className="u-outil-cost u-cost-est">{t("clair.montageMark")}</span>
+      </button>
     </div>
   </section>;
 }
@@ -277,6 +347,16 @@ function ScoutCard() {
     <span className="u-outil-name">{t(`outils.t.${REPERAGE_ID}.title`)}</span>
     <span className="u-outil-line">{t(`outils.t.${REPERAGE_ID}.line`)}</span>
     <span className="u-outil-cost u-cost-est">{t("rep3d.cardCost")}</span>
+  </button>;
+}
+
+function SubCard({ outil }: { outil: Outil }) {
+  const { t } = useI18n();
+  return <button type="button" className="u-outil-card u-sub-card" data-sub-tool={outil.id} data-etat="pret" onClick={() => openStudioTool(outil.id)}>
+    <CardThumb id={outil.id} fam={familleVitrine(outil)} />
+    <span className="u-outil-name">{titre(t, outil.id)}</span>
+    <span className="u-outil-line">{ligne(t, outil.id)}</span>
+    <span className="u-outil-cost u-cost-est">{t("clair.subMark")}</span>
   </button>;
 }
 

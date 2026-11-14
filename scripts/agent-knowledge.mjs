@@ -14,7 +14,7 @@ import { creditQuote, creditRoute } from "../src/lib/router/catalog.ts";
 import { UTTU_LOCALES, buildKnowledge } from "../src/lib/agent/uttu.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const KEY_DOCS = ["docs/STUDIO_AGENT.md", "docs/WORKFLOWS.md", "docs/LEXIQUE.md", "docs/UX-GUIDE.md", "docs/CREDITS.md"];
+export const KEY_DOCS = ["docs/guide/UTTU-PLATFORM.md", "docs/STUDIO_AGENT.md", "docs/WORKFLOWS.md", "docs/LEXIQUE.md", "docs/UX-GUIDE.md", "docs/CREDITS.md"];
 
 function commitSha() {
   if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;

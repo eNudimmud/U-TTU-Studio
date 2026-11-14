@@ -86,10 +86,12 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
   for (const universe of ["cinema", "anime"] as const) {
     await page.goto(`/studio?u=${universe}`);
     await expect(page.locator(".u-app")).toHaveAttribute("data-universe", universe);
-    await expect(page.locator("[data-section=cinema]")).toContainText("Mêmes cinq étapes · modèles pour le réel");
+    await expect(page.locator("[data-section=cinema]")).toContainText("Les modèles du réel sont choisis pour toi");
+    await expect(page.locator("[data-section=cinema]")).toContainText("Klein, Qwen, LTX, MiniMax H3, SeedVR2");
     await expect(page.locator("[data-section=cinema]")).not.toContainText(/\bCGI\b/);
     await expect(page.locator("[data-section=cinema]")).not.toContainText("LTX-2.5");
-    await expect(page.locator("[data-section=anime]")).toContainText("Mêmes cinq étapes · modèles pour l’animation");
+    await expect(page.locator("[data-section=anime]")).toContainText("Les modèles d’animation sont choisis pour toi");
+    await expect(page.locator("[data-section=anime]")).toContainText("LTX-2.5");
     await expect(page.locator("[data-section=anime]")).not.toContainText("ANIME Studio");
     await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
     await expect(page.locator("[data-entry-link]")).toBeVisible();

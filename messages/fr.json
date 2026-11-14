@@ -2525,14 +2525,14 @@
       "decor": "Tes lieux : depuis un texte ou une photo, l’heure, la météo, un objet.",
       "prise": "Tes plans vidéo : un personnage dans un décor, un raccord, un mouvement de caméra.",
       "montage": "Tu assembles tes prises, ajoutes voix, musique et effets, puis tu exportes.",
-      "outils": "Tous les outils Comfy du studio, rangés par famille : image, retouche, vidéo, 3D, son.",
+      "outils": "D’abord les outils à crédits, par fonction. Les workflows à abonnement sont plus bas.",
       "projets": "Mes créations : rouvre un projet ou importe une sauvegarde."
     },
     "faq": {
       "start": {
         "q": "Comment commencer ?",
         "k": "commencer démarrer début premier pas inscription débuter marche fonctionne guide",
-        "a": "Choisis un outil, ou commence par CAST. Connecte-toi avec Comfy, ou colle une clé. Chaque bouton annonce ≈ combien de crédits il coûte. ANIME et CINÉMA demandent un abonnement Comfy Cloud."
+        "a": "Ouvre le studio. Les outils à crédits sont en premier. Un projet est facultatif. Connecte-toi avec Comfy, ou colle une clé. ANIME et CINEMA demandent un abonnement Comfy Cloud."
       },
       "free": {
         "q": "Qu’est-ce qui coûte des crédits ?",
@@ -2542,7 +2542,7 @@
       "subscription": {
         "q": "Faut-il un abonnement Comfy ?",
         "k": "abonnement standard plan offre tarif tarifs prix mensuel api",
-        "a": "Non pour les outils : tes crédits Comfy, via Router. Connecte-toi, ou colle une clé. ANIME et CINÉMA demandent un abonnement Comfy Cloud. Tous les autres outils fonctionnent avec des crédits seulement."
+        "a": "Les outils à crédits passent par Router et ne demandent pas d’abonnement. « Besoin d’un abonnement » est le groupe Cloud. ANIME et CINEMA choisissent leurs modèles ; tu ne choisis pas de moteur, et l’écran fermé n’a pas de bouton d’achat."
       },
       "credits": {
         "q": "Comment acheter des crédits ?",
@@ -2582,7 +2582,7 @@
       "tabs": {
         "q": "Comment est organisé le studio ?",
         "k": "onglets étapes organisation sections cast décor prise montage",
-        "a": "Le studio suit cinq étapes : CAST (tes personnages), DÉCOR (tes lieux), PRISE (tes plans), MONTAGE (tu assembles) et FINALISER (plus net et plus grand, rien n’est régénéré). Les outils rassemblent chaque outil Comfy par famille."
+        "a": "L’accueil ouvre sur les outils à crédits. Les workflows à abonnement sont plus bas. Cinéma et Anime choisissent leurs modèles. Les cinq étapes restent dans un projet. Finaliser ne régénère jamais."
       },
       "bubble": {
         "q": "Image ou vidéo : comment créer ?",
@@ -2612,7 +2612,7 @@
       "which": {
         "q": "Quel outil choisir ?",
         "k": "quel outil outils choisir besoin bibliothèque famille conseil lequel recommander angle angles caméra multi-caméra lumière bruitage séparer transition clés",
-        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédits estimés. Image photo : Seedream 5.5, fond transparent sur CAST et DÉCOR. ANIME et CINÉMA demandent un abonnement. Tous les autres outils fonctionnent avec des crédits seulement."
+        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédits estimés. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Les workflows Cloud sans Router sont sous « Besoin d’un abonnement »."
       },
       "projects": {
         "q": "Où sont mes projets ?",
@@ -2637,7 +2637,7 @@
       "openWeights": {
         "q": "Que sont les modèles ouverts ?",
         "k": "open weights ouverts partenaire propriétaire masqué option réglages",
-        "a": "Les outils que tu vois tournent sur Comfy Router et se paient avec tes crédits. Les outils absents de Router restent cachés. Les générations ANIME et CINÉMA sont l’exception : elles utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Tous les autres outils fonctionnent avec des crédits seulement."
+        "a": "L’accueil liste les outils à crédits. Les workflows Cloud qui demandent un abonnement sont groupés plus bas. ANIME et CINEMA demandent cet abonnement. Tu ne choisis pas de moteur dedans."
       },
       "language": {
         "q": "Comment changer de langue ?",
@@ -3441,7 +3441,7 @@
     "finishEdit": "Ouvrir le montage"
   },
   "universe": {
-    "exception": "Tous les outils du studio marchent sans abonnement Comfy, avec des crédits seulement, sauf les sections ANIME et CINEMA, qui utilisent des modèles spécialisés.",
+    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les workflows Cloud sans chemin Router sont groupés à part.",
     "closed": {
       "eyebrow": "Cinéma · Anime",
       "title": "Modèles GPU dédiés",
@@ -3454,14 +3454,41 @@
     }
   },
   "doors": {
-    "label": "Choisir une section",
+    "label": "Univers d’abonnement",
     "cinema": {
-      "name": "Cinéma",
-      "line": "Mêmes cinq étapes · modèles pour le réel"
+      "name": "CINEMA",
+      "line": "Les modèles du réel sont choisis pour toi : Klein, Qwen, LTX, MiniMax H3, SeedVR2."
     },
     "anime": {
-      "name": "Anime",
-      "line": "Mêmes cinq étapes · modèles pour l’animation"
+      "name": "ANIME",
+      "line": "Les modèles d’animation sont choisis pour toi : Krea 2 Turbo avec un LoRA de style, Wan 2.2 avec AniSora, LTX-2.5, Real-ESRGAN anime."
     }
+  },
+  "clair": {
+    "heroLead": "Pars d’une idée, d’un fichier ou d’un outil.",
+    "noProject": "Pas de projet",
+    "navProjects": "Projets",
+    "modeSound": "Son",
+    "creditsTitle": "Marche avec des crédits",
+    "creditsLead": "Comfy Router et nœuds partenaires. Des crédits seulement — pas d’abonnement.",
+    "searchPh": "Détourer, voix, mouvement…",
+    "families": "Fonction de l’outil",
+    "fam": {
+      "all": "Tout",
+      "creer": "Image",
+      "retoucher": "Retouche",
+      "video": "Vidéo",
+      "son": "Son et voix",
+      "3d": "3D et décor",
+      "montage": "Montage"
+    },
+    "montageTitle": "Monter un film",
+    "montageLine": "Tu coupes, tu ranges et tu exportes sur cet appareil. Aucun rendu.",
+    "montageMark": "Sans crédits",
+    "universesTitle": "Cinéma et Anime",
+    "universesLead": "Deux univers d’abonnement. Chacun choisit ses modèles. Tu ne choisis pas de moteur.",
+    "subTitle": "Besoin d’un abonnement",
+    "subLead": "Ces workflows tournent sur Comfy Cloud. Ils restent à part des outils à crédits.",
+    "subMark": "Abonnement"
   }
 }

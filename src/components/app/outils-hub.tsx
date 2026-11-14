@@ -15,8 +15,10 @@ import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, formatEstimate } from "@/lib/credits";
 import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
+import { estAbonnement } from "@/lib/outils/access";
+import { creditRoute } from "@/lib/router/catalog";
 import { failView } from "@/lib/render/fail";
-import { modelPrice, modelPriceLabel, type ModelQuoteOptions } from "@/lib/outils/model-label";
+import { modelPrice, modelPriceLabel, pricePhrase, type ModelQuoteOptions } from "@/lib/outils/model-label";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
 import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, DEFAULT_DIRECTION, DEFAULT_LIGHT, LIGHT_DIRECTIONS, LIGHT_TYPES, STRUCTURE_STRENGTH, type LightDirection, type LightType } from "@/lib/router/new-tools";
 import { MaskPainter } from "./mask-painter";
@@ -95,7 +97,8 @@ export function OutilsHub({ tool, early = false }: { tool: string | null; early?
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
   const outil = tool ? outilParId(tool) : null;
-  if (!outil || outil.bientot || outilEtat(outil, outilsFiltre).kind !== "pret") return <BarreHome early={early} />;
+  const open = Boolean(outil) && (outilEtat(outil!, outilsFiltre).kind === "pret" || estAbonnement(outil!.id, outilsFiltre));
+  if (!outil || outil.bientot || !open) return <BarreHome early={early} />;
   const head = intentDe(outil.id);
   return <OutilWork key={head} outil={outil} head={head} />;
 }
@@ -274,7 +277,21 @@ function ModelMenu({ current, options, onPick }: { current: string; options: Mod
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", press, true); };
   }, [open]);
   if (models.length < 2) return null;
-  const ordered = [...recent.map(id => models.find(item => item.id === id)).filter((item): item is Outil => Boolean(item)), ...models.filter(item => !recent.includes(item.id))];
+  const routed = outilsFiltre.creditsOnly ? models.filter(item => creditRoute(item.id)) : models;
+  if (routed.length < 2 && outilsFiltre.creditsOnly) return null;
+  const pool = outilsFiltre.creditsOnly ? routed : models;
+  const ordered = [...recent.map(id => pool.find(item => item.id === id)).filter((item): item is Outil => Boolean(item)), ...pool.filter(item => !recent.includes(item.id))];
+  if (outilsFiltre.creditsOnly) {
+    return <div className="u-model-list" ref={root} data-model-menu="" role="radiogroup" aria-label={t("outils.model")}>
+      {ordered.map(item => {
+        const price = modelPrice(item, options);
+        return <button key={item.id} type="button" role="radio" className="u-model-row" aria-checked={item.id === current} data-model={item.id} onClick={() => onPick(item.id)}>
+          <span className="u-model-name">{nomModele(t, item.id)}</span>
+          {price && <span className="u-model-price">{pricePhrase(price.credits, price.unit, locale)}</span>}
+        </button>;
+      })}
+    </div>;
+  }
   return <div className="u-model-menu" ref={root} data-model-menu="">
     <button type="button" className="u-chip" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(value => !value)}>{t("outils.modelChange")} <span aria-hidden="true">▾</span></button>
     <div id={menuId} className="u-model-panel" hidden={!open}>
@@ -356,7 +373,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const busyId = `${titleId}-busy`;
   const whyId = `${titleId}-why`;
   const askId = `${titleId}-ask`;
-  const etat = outilEtat(outil, outilsFiltre);
+  const listed = outilEtat(outil, outilsFiltre);
+  const etat = listed.kind === "pret" || !estAbonnement(outil.id, outilsFiltre) ? listed : { kind: "pret" as const };
   const sending = useRef(false);
   useAgentDraft(op => op.toolId === outil.id, (draft, resources) => {
     const remaining = [...resources];

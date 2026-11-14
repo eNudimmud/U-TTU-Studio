@@ -20,7 +20,7 @@ import { openBand, placeMenu } from '@/lib/mobile-band';
 import { DialogueBar, type DialogueBarProps } from './dialogue-bar';
 import { Close, Plus } from './glyphs';
 import { toggleAssistant } from './assistant-panel';
-import { FamilyIcon } from './studio-nav';
+import { FamilyIcon, openFamily } from './studio-nav';
 import { ReferenceLibrary } from './reference-library';
 import { useStudio } from './studio-session';
 import type { FilSend } from './barre-fil';
@@ -197,7 +197,10 @@ function StudioCreationBar({ onSend, preview }: { onSend?(input: FilSend): void;
           <input ref={fileRef} type="file" accept="image/*" multiple hidden data-barre-photo="" onChange={e => { void addFiles(e.target.files, 'photo'); e.target.value = ''; }} />
           <input ref={audioRef} type="file" accept="audio/*" hidden data-barre-audio="" onChange={e => { void addFiles(e.target.files, 'audio'); e.target.value = ''; }} />
         </div>
-        <div className="u-barre-modes" role="radiogroup" aria-label={t('barre.modes')}>{(['image','video'] as const).map(m => <button key={m} type="button" role="radio" aria-checked={mode === m} aria-label={t(`barre.mode.${m}`)} data-barre-mode={m} onClick={() => setMode(m)}><FamilyIcon fam={m === 'image' ? 'creer' : 'video'} /><span>{t(`barre.mode.${m}`)}</span></button>)}</div>
+        <div className="u-barre-modes">
+          <div role="radiogroup" aria-label={t('barre.modes')}>{(['image','video'] as const).map(m => <button key={m} type="button" role="radio" aria-checked={mode === m} aria-label={t(`barre.mode.${m}`)} data-barre-mode={m} onClick={() => setMode(m)}><FamilyIcon fam={m === 'image' ? 'creer' : 'video'} /><span>{t(`barre.mode.${m}`)}</span></button>)}</div>
+          <button type="button" data-clair-sound="" onClick={() => openFamily('son')}><FamilyIcon fam="son" /><span>{t('clair.modeSound')}</span></button>
+        </div>
         <div className="u-barre-settings-wrap" ref={settingsRef}>
           <button type="button" className="u-barre-settings-pill" aria-label={t('barre.settings')} aria-expanded={settingsOpen} data-barre-settings="" onClick={() => { setSettingsOpen(v => !v); setMenu(false); }}><svg {...ICON}><path d="M4 7h16M4 17h16M9 3v8M16 13v8" /></svg><span data-barre-settings-summary="">{settings.format}{mode === 'video' ? ` · ${settings.duration} s` : ''}</span></button>
           {settingsOpen && <div className="u-barre-settings" data-barre-settings-row="">

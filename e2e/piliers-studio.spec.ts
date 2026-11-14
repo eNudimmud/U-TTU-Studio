@@ -22,8 +22,7 @@ test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) =
   await page.goto("/studio");
   await expect(page).not.toHaveURL(/\/studio\/legacy/);
   await expect(page.locator("[data-studio-entry] [data-barre]")).toBeVisible();
-  await expect(page.locator("[data-outils-search]")).toHaveCount(0);
-  await page.locator("[data-home-tools]").click();
+  await expect(page.locator("[data-credits-space]")).toBeVisible();
   await expect(page.locator("[data-outils-search]")).toBeVisible();
   await expect(page.locator("[data-section=cinema]")).toBeVisible();
   await expect(page.locator("[data-section=anime]")).toBeVisible();

@@ -60,9 +60,8 @@ test("barre : « Tous les outils » descend aux outils de la même page, la barr
   // The « Pars d’un exemple » gallery (and its link) left the home on 29.10: the tools sit right under the bar.
   await page.goto("/studio/legacy");
   await expect(page.locator("[data-ex-galerie], [data-ex-strip], [data-barre-all-link]")).toHaveCount(0);
-  await expect(page.locator("[data-barre-home] [data-outil]")).toHaveCount(0);
-  await page.locator("[data-home-tools]").click();
-  await expect(page.locator("[data-barre-home] [data-outil]").first()).toBeVisible();
+  await expect(page.locator("[data-credits-space] [data-outil]").first()).toBeVisible();
+  await expect(page.locator("[data-barre-home] [data-barre]")).toHaveCount(1);
   await page.goto("/studio/legacy#outils/tous");
   await expect(page).toHaveURL(/#outils\/tous$/);
   await expect(page.locator("[data-tous] [data-outil]").first()).toBeVisible();

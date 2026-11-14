@@ -6,17 +6,18 @@ const catalogs = Object.fromEntries(["en", "fr", "de", "es"].map(code => [code, 
 const read = (path: string) => readFileSync(path, "utf8");
 
 describe("home: one universe selector", () => {
-  it("names the two cards plainly and says only the models change", () => {
-    assert.equal(catalogs.en.doors.cinema.name, "Cinema");
-    assert.equal(catalogs.en.doors.anime.name, "Anime");
-    assert.equal(catalogs.en.doors.cinema.line, "Same five steps · models tuned for live action");
-    assert.equal(catalogs.en.doors.anime.line, "Same five steps · models tuned for animation");
+  it("names the two universes and the models each one selects", () => {
+    assert.equal(catalogs.en.doors.cinema.name, "CINEMA");
+    assert.equal(catalogs.en.doors.anime.name, "ANIME");
+    assert.match(catalogs.en.doors.cinema.line, /Klein, Qwen, LTX, MiniMax H3, SeedVR2/);
+    assert.match(catalogs.en.doors.anime.line, /Krea 2 Turbo/);
+    assert.match(catalogs.en.doors.anime.line, /LTX-2\.5/);
+    assert.doesNotMatch(catalogs.en.doors.cinema.line, /LTX-2\.5/);
     for (const [code, catalog] of Object.entries(catalogs)) {
-      assert.equal(catalog.doors.anime.name, "Anime", code);
+      assert.equal(catalog.doors.cinema.name, "CINEMA", code);
+      assert.equal(catalog.doors.anime.name, "ANIME", code);
+      assert.match(catalog.clair.universesLead, /engine|moteur|Motor|motor/i, code);
       assert.doesNotMatch(JSON.stringify(catalog.doors), /ANIME Studio|\bAAA\b/, code);
-      const [cinemaSteps] = catalog.doors.cinema.line.split(" · ");
-      const [animeSteps] = catalog.doors.anime.line.split(" · ");
-      assert.equal(cinemaSteps, animeSteps, `${code}: both cards promise the same steps`);
     }
   });
 
