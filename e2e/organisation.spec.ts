@@ -9,11 +9,13 @@ test("barre du haut : Créer ouvre les outils à crédits, recherche Ctrl+K, ass
   await page.goto("/studio/legacy#personnage");
   await expect(page.locator("[data-topbar]")).toBeVisible();
   // The home is the credits catalogue. #outils/tous is no longer the door.
-  // On a phone the top link is inside the drawer; the bottom Studio tab is the same door.
-  const create = page.locator("[data-top-studio]").filter({ visible: true }).first();
-  const tab = page.locator("[data-tabs] a[data-tab=creer]").filter({ visible: true }).first();
-  if (await create.isVisible()) await create.click();
-  else await tab.click();
+  // On a phone the link is in the menu; the bottom tab stays hidden on a film step.
+  await expect(async () => {
+    if (await page.locator("[data-top-studio]").filter({ visible: true }).count()) return;
+    await page.locator("[data-chain-menu], [data-top-burger]").filter({ visible: true }).first().click();
+    await expect(page.locator("#u-drawer [data-top-studio]")).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await page.locator("[data-top-studio]").filter({ visible: true }).first().click();
   await expect(page.locator("[data-credits-space]")).toBeVisible();
   await expect(page).not.toHaveURL(/#outils\/tous$/);
   await expect(page.locator("[data-credits-space] [data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
