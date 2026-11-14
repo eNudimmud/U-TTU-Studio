@@ -141,6 +141,7 @@ function MainNav({ place, onPick }: { place: Place; onPick?(): void }) {
   return <ul className="u-top-links" role="list">
     <li><a href={assetPath(home)} onClick={onPick} data-top-studio="" aria-current={place === "creer" ? "page" : undefined}>{t("chrome.studio")}</a></li>
     <li><a href={assetPath("/mon-studio")} onClick={onPick} data-top-creations="" aria-current={place === "creations" ? "page" : undefined}>{t("chrome.mine")}</a></li>
+    <li><a href={assetPath("/mon-studio#coffre")} onClick={onPick} data-top-projects="">{t("clair.navProjects")}</a></li>
   </ul>;
 }
 

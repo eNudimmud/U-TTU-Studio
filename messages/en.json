@@ -2525,14 +2525,14 @@
       "decor": "Your places: from text or a photo, time of day, weather, an object.",
       "prise": "Your video shots: a character in a set, a bridge, a camera move.",
       "montage": "You assemble your takes, add voice, music and effects, then export.",
-      "outils": "All the studio’s Comfy tools, by family: image, retouch, video, 3D, sound.",
+      "outils": "Credits tools first, by function. Subscription workflows are listed below.",
       "projets": "My creations: reopen a project or import a backup."
     },
     "faq": {
       "start": {
         "q": "How do I start?",
         "k": "start begin first steps sign up getting started works guide",
-        "a": "Pick a tool, or start with CAST. Sign in with Comfy, or paste a key. Every button tells you ≈ how many credits it costs. ANIME and CINEMA need a Comfy Cloud subscription."
+        "a": "Open the studio. Works with credits is first. A project is optional. Sign in with Comfy, or paste a key. ANIME and CINEMA need a Comfy Cloud subscription."
       },
       "free": {
         "q": "What costs credits?",
@@ -2542,7 +2542,7 @@
       "subscription": {
         "q": "Do I need a Comfy subscription?",
         "k": "subscription standard plan tier pricing price monthly api",
-        "a": "No for the tools: your Comfy credits, via Router. Sign in, or paste a key. ANIME and CINEMA need a Comfy Cloud subscription. Every other tool works with credits only."
+        "a": "Credits tools use Router and need no subscription. Needs a subscription is the Cloud group. ANIME and CINEMA select their models; you do not pick an engine, and the closed screen has no purchase button."
       },
       "credits": {
         "q": "How do I buy credits?",
@@ -2582,7 +2582,7 @@
       "tabs": {
         "q": "How is the studio organised?",
         "k": "tabs steps organisation sections cast set take edit",
-        "a": "The studio follows five steps: Cast (your characters), Set (your places), Shoot (your video shots), Edit (you assemble) and Finish (sharper and larger, nothing regenerated). Tools gathers every Comfy tool by family."
+        "a": "The home opens on Works with credits. Subscription workflows sit below. Cinema and Anime select their models. The five steps — Cast, Set, Shoot, Edit, Finish — stay in a project. Finish never regenerates."
       },
       "bubble": {
         "q": "Image or video: how do I create?",
@@ -2612,7 +2612,7 @@
       "which": {
         "q": "Which tool should I pick?",
         "k": "which tool tools pick choose need library family advice recommend angle angles camera multi-camera light relight sound split transition keyframes",
-        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5, transparent on Cast and Set. ANIME and CINEMA need a subscription. Every other tool works with credits only."
+        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5. ANIME and CINEMA need a subscription. Credits tools do not. Cloud workflows with no Router path sit under Needs a subscription."
       },
       "projects": {
         "q": "Where are my projects?",
@@ -2637,7 +2637,7 @@
       "openWeights": {
         "q": "What are open models?",
         "k": "open weights open partner proprietary hidden option settings",
-        "a": "The tools you see run on Comfy Router and are paid with your credits. Tools that are not on Router stay hidden. ANIME and CINEMA generations are the exception: they use specialised models and need a Comfy Cloud subscription. Every other tool works with credits only."
+        "a": "The home lists credits tools. Cloud workflows that need a subscription are grouped below. ANIME and CINEMA need that subscription. You do not pick an engine inside them."
       },
       "language": {
         "q": "How do I change the language?",
@@ -3441,7 +3441,7 @@
     "finishEdit": "Edit the film"
   },
   "universe": {
-    "exception": "All studio tools work without a Comfy subscription, with credits only, except the ANIME and CINEMA sections, which use specialised models.",
+    "exception": "Cinema and Anime select their models for you. They need a Comfy Cloud subscription. Credits tools do not. Cloud workflows with no Router path are grouped apart.",
     "closed": {
       "eyebrow": "Cinema · Anime",
       "title": "Dedicated GPU models",
@@ -3454,14 +3454,41 @@
     }
   },
   "doors": {
-    "label": "Choose a section",
+    "label": "Subscription universes",
     "cinema": {
-      "name": "Cinema",
-      "line": "Same five steps · models tuned for live action"
+      "name": "CINEMA",
+      "line": "Live-action models are selected for you: Klein, Qwen, LTX, MiniMax H3, SeedVR2."
     },
     "anime": {
-      "name": "Anime",
-      "line": "Same five steps · models tuned for animation"
+      "name": "ANIME",
+      "line": "Animation models are selected for you: Krea 2 Turbo with a style LoRA, Wan 2.2 with AniSora, LTX-2.5, Real-ESRGAN anime."
     }
+  },
+  "clair": {
+    "heroLead": "Start from an idea, a file, or a tool.",
+    "noProject": "No project",
+    "navProjects": "Projects",
+    "modeSound": "Sound",
+    "creditsTitle": "Works with credits",
+    "creditsLead": "Comfy Router and partner nodes. Credits only — no subscription.",
+    "searchPh": "Remove background, voice, motion…",
+    "families": "Tool function",
+    "fam": {
+      "all": "All",
+      "creer": "Image",
+      "retoucher": "Retouch",
+      "video": "Video",
+      "son": "Sound & voice",
+      "3d": "3D & set",
+      "montage": "Edit"
+    },
+    "montageTitle": "Assemble a film",
+    "montageLine": "Cut, order and export on this device. No render.",
+    "montageMark": "No credits",
+    "universesTitle": "Cinema and Anime",
+    "universesLead": "Two subscription universes. Each one selects its own models. You do not pick an engine.",
+    "subTitle": "Needs a subscription",
+    "subLead": "These workflows run on Comfy Cloud. They stay apart from the credits tools.",
+    "subMark": "Subscription"
   }
 }

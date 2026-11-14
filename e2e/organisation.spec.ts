@@ -1,16 +1,19 @@
 import { expect, test } from "@playwright/test";
-import { openCreations, openPlan, openToolsHub, revealInTopBar } from "./helpers/top-bar";
+import { openCreations, openPlan, revealInTopBar } from "./helpers/top-bar";
 import { NOMBRE_OUTILS_OPEN_WEIGHTS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
 
 // One top bar on every page: Créer, project switcher, search over tools and creations,
 // recent tasks, the docked assistant, and the tool switch card. All local, nothing is sent.
 
-test("barre du haut : Créer → outil, recherche Ctrl+K, assistant qui suit la navigation", async ({ page }) => {
+test("barre du haut : Créer ouvre les outils à crédits, recherche Ctrl+K, assistant qui suit la navigation", async ({ page }) => {
   await page.goto("/studio/legacy#personnage");
   await expect(page.locator("[data-topbar]")).toBeVisible();
-  await openToolsHub(page);
-  await expect(page).toHaveURL(/#outils\/tous$/);
-  await expect(page.locator("[data-outils-hub] [data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
+  // The home is the credits catalogue. #outils/tous is no longer the door.
+  const create = await revealInTopBar(page, "[data-top-studio]");
+  await create.click();
+  await expect(page.locator("[data-credits-space]")).toBeVisible();
+  await expect(page).not.toHaveURL(/#outils\/tous$/);
+  await expect(page.locator("[data-credits-space] [data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
 
   await page.keyboard.press("Control+k");
   const palette = page.locator("[data-palette]");

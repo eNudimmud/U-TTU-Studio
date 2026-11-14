@@ -36,6 +36,7 @@ import { type Balance } from "@/lib/credits";
 import { FINAL_MAX_SECONDS, finalFileId, finalGraph, finalQuote, type FinalChoice, type FinalRatio } from "@/lib/montage/finaliser";
 import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed-quote";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
+import { estAbonnement } from "@/lib/outils/access";
 import { applyLook } from "@/lib/router/look";
 import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterImage } from "@/lib/router/run";
 import { joinContinuation } from "@/lib/router/continue";
@@ -1541,7 +1542,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     const row = creation ? gesteParId(bubbleGeste(creation.mode, input.images.length, Boolean(input.audio), engine)) : outil ? outilRow(outil) : undefined;
     if (!outil || !row || !outil.moteur || outil.bientot) return { ok: false, message: t(outil?.bientot ? `outils.why.${outil.bientot}` : "gestes.unwired") };
     if (creation && input.outil !== bubbleTool(creation.mode, input.images.length, Boolean(input.audio))) return { ok: false, message: t("bubble.invalid") };
-    if (!gesteVisible(row, creation ? prefs : outilsFiltre)) return { ok: false, message: t("safety.modelBlocked") };
+    if (!gesteVisible(row, creation ? prefs : outilsFiltre) && (creation || !estAbonnement(outil.id, outilsFiltre))) return { ok: false, message: t("safety.modelBlocked") };
     const universe = Boolean(input.universe);
     if (outil.moteur.kind === "suite" && !creation && !input.animeFinish && !input.universe && (gpuQueueEnabled() || !routeForTool(outil.id))) {
       const source = outil.entrees.includes("video") && row.id !== "suite-prolonger" ? input.video : input.images[0];
