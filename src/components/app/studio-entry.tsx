@@ -172,6 +172,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     aria-labelledby="u-title"
   >
     <div className="u-home-float">
+      <div className="u-home-work">
       <div className="u-home-top">
         <div className="u-home-titleblock">
           <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
@@ -196,6 +197,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
           <BarreFil runner={runner} />
           <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
         </div>
+      </div>
       </div>
       <HomeTools />
       <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
