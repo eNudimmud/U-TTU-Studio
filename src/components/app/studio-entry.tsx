@@ -99,8 +99,10 @@ function CreationTools() {
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <div className="u-clair-head">
         <h2 className="u-clair-title" data-home-tools="">{t("clair.creditsTitle")}</h2>
-        <p className="eyebrow">{t("outils.entryLead", { n: String(cards.length + OUTILS_HORS_CATALOGUE) })}</p>
       </div>
+    </div>
+    <div className="u-clair-filters">
+      <p className="eyebrow">{t("outils.entryLead", { n: String(cards.length + OUTILS_HORS_CATALOGUE) })}</p>
       <p className="u-clair-lead">{t("clair.creditsLead")}</p>
       <label className="u-field u-outils-search" htmlFor={searchId}>
         <span className="sr-only">{t("outils.search")}</span>
