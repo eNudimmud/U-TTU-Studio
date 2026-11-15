@@ -26,10 +26,10 @@ export const manifest = defineWorkflow({
     "es": "Sustituir el reparto"
   },
   "line": {
-    "en": "Up to four pictures take the place of the people in a finished clip. Motion, framing, cuts and sound stay.",
-    "fr": "Jusqu'à quatre images prennent la place des personnes d'un plan fini. Le mouvement, le cadre, les coupes et le son restent.",
-    "de": "Bis zu vier Bilder nehmen den Platz der Personen in einem fertigen Clip ein. Bewegung, Bildausschnitt, Schnitte und Ton bleiben.",
-    "es": "Hasta cuatro imágenes ocupan el lugar de las personas en un clip terminado. El movimiento, el encuadre, los cortes y el sonido se quedan."
+    "en": "One picture takes the place of a person in a finished clip. Motion, framing, cuts and sound stay.",
+    "fr": "Une image prend la place d'une personne dans un plan fini. Le mouvement, le cadre, les coupes et le son restent.",
+    "de": "Ein Bild nimmt den Platz einer Person in einem fertigen Clip ein. Bewegung, Bildausschnitt, Schnitte und Ton bleiben.",
+    "es": "Una imagen ocupa el lugar de una persona en un clip terminado. El movimiento, el encuadre, los cortes y el sonido se quedan."
   },
   "inputs": [
     {
@@ -50,12 +50,11 @@ export const manifest = defineWorkflow({
       "media": "image",
       "required": true,
       "label": {
-        "en": "Reference pictures",
-        "fr": "Images de référence",
-        "de": "Referenzbilder",
-        "es": "Imágenes de referencia"
-      },
-      "max": 4
+        "en": "Reference picture",
+        "fr": "Image de référence",
+        "de": "Referenzbild",
+        "es": "Imagen de referencia"
+      }
     },
     {
       "kind": "number",
@@ -78,5 +77,17 @@ export const manifest = defineWorkflow({
     "unit": "second",
     "credits": 91,
     "exampleQuantity": 5
-  }
+  },
+  "slots": [
+    {
+      "key": "clip",
+      "node": "1",
+      "input": "file"
+    },
+    {
+      "key": "pictures",
+      "node": "2",
+      "input": "image"
+    }
+  ]
 });

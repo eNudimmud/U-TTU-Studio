@@ -7,6 +7,7 @@ import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
 import { RenderError } from "../render/client.ts";
 import { creditRoute } from "../router/catalog.ts";
 import type { ApiGraph } from "../render/take-graph.ts";
+import { GRAPH_GAPS } from "./gaps.gen.ts";
 import { workflowQuote } from "./quote.ts";
 import { blockReason, type ImportCode } from "./registry.ts";
 import type { WorkflowManifest } from "./schema.ts";
@@ -62,7 +63,8 @@ function inputMissing(manifest: WorkflowManifest, values: Record<string, unknown
     if (input.kind === "toggle" || !("required" in input) || !input.required) continue;
     if (input.kind === "file") {
       const names = filenames(files[input.key]);
-      if (names.length === 0) return true;
+      const slots = (manifest.slots ?? []).filter(slot => slot.key === input.key).length;
+      if (slots === 0 || names.length !== slots) return true;
       if (input.max && names.length > input.max) return true;
       continue;
     }
@@ -103,8 +105,12 @@ export function patchGraph(
   }
   for (const input of manifest.inputs) {
     const group = byKey.get(input.key) ?? [];
-    if (input.kind !== "toggle" && "required" in input && input.required && group.length === 0) return null;
-    if (group.length === 0) continue;
+    // A required file with nowhere to put it cannot run. A number used only for the
+    // quote (seconds, frames, layers) has no node input and is left as the template set it.
+    if (group.length === 0) {
+      if (input.kind === "file" && "required" in input && input.required) return null;
+      continue;
+    }
     if (input.kind === "file") {
       const names = filenames(files[input.key]);
       if (names.length !== group.length) return null;
@@ -115,10 +121,13 @@ export function patchGraph(
       }
       continue;
     }
-    const value = input.kind === "number" || input.kind === "select" || input.kind === "text" || input.kind === "textarea"
-      ? values[input.key]
-      : values[input.key];
-    if (input.kind !== "toggle" && "required" in input && input.required && (value === undefined || value === "")) return null;
+    const value = values[input.key];
+    const required = input.kind !== "toggle" && "required" in input && input.required;
+    // An empty optional note keeps the template's own prompt.
+    if (value === undefined || value === "") {
+      if (required) return null;
+      continue;
+    }
     for (const slot of group) {
       const node = next[slot.node];
       if (!node?.inputs) return null;
@@ -152,6 +161,8 @@ export async function submitImported(input: SubmitImportedInput): Promise<Submit
   if (executionPlan(input.manifest, { gpuQueue: input.gpuQueue, runtimeNodes: input.runtimeNodes }).path === "router") {
     return { ok: false, code: "unwired" };
   }
+
+  if ((GRAPH_GAPS[input.manifest.id] ?? []).length > 0) return { ok: false, code: "unwired" };
 
   const graph = input.graph ? patchGraph(input.graph, input.manifest, values, files) : null;
   if (!graph) return { ok: false, code: "unwired" };

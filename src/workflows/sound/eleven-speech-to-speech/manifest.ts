@@ -62,5 +62,12 @@ export const manifest = defineWorkflow({
   ],
   "price": {
     "source": "unavailable"
-  }
+  },
+  "slots": [
+    {
+      "key": "recording",
+      "node": "221",
+      "input": "audio"
+    }
+  ]
 });

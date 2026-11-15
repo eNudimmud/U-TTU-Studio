@@ -1,0 +1,6492 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "input-sprite-1.png"
+    },
+    "_meta": {
+      "title": "Load Character Image"
+    }
+  },
+  "37": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-walk_sheet",
+      "images": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "38": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": "Create a 4-frame pixel art walk cycle sprite sheet of this character.\n\nArrange the 4 frames in a 2x2 grid on a uniform chromakey green color background. The character is walking to the right. Every element of the generated frame should fit inside the quadrant, with the central point of the character aligned with the central point of each quadrant.\n\nCRITICAL CHROMAKEY REQUIREMENTS:\n1. BACKGROUND: Solid, flat, uniform chromakey green color. Use EXACTLY hex color #00FF00 (RGB 0, 255, 0).\n   The entire background must be this single pure green color with NO variation, NO gradients, NO shadows, NO lighting effects.\n2. NO GREEN ON SUBJECT: The subject itself should NOT contain any green colors to avoid confusion with the chromakey.\n   If the subject needs green, use a distinctly different shade like dark forest green or teal.\n3. DO NOT GENERATE WITH BLACK BORDERS\n\nTop row (frames 1-2):\nFrame 1 (top-left): Right leg forward, left leg back - stride position\nFrame 2 (top-right): Legs close together, passing/crossing - transition\n\nBottom row (frames 3-4):\nFrame 3 (bottom-left): Left leg forward, right leg back - opposite stride\nFrame 4 (bottom-right): Legs close together, passing/crossing - transition back\n\nEach frame shows a different phase of the walking motion. This creates a smooth looping walk cycle.\n\nUse detailed 32-bit pixel art style with proper shading and highlights. Same character design in all frames. Character facing right.",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 4,
+      "aspect_ratio": "1:1",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "77",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "41": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": "Create a 4-frame pixel art idle/breathing animation sprite sheet of this character.\n\nArrange the 4 frames in a 2x2 grid on a uniform chromakey green color background. The character is standing still but with subtle idle animation. Every element of the generated frame should fit inside the quadrant, with the central point of the character aligned with the central point of each quadrant.\n\nCRITICAL CHROMAKEY REQUIREMENTS:\n1. BACKGROUND: Solid, flat, uniform chromakey green color. Use EXACTLY hex color #00FF00 (RGB 0, 255, 0).\n   The entire background must be this single pure green color with NO variation, NO gradients, NO shadows, NO lighting effects.\n2. NO GREEN ON SUBJECT: The subject itself should NOT contain any green colors to avoid confusion with the chromakey.\n   If the subject needs green, use a distinctly different shade like dark forest green or teal.\n3. DO NOT GENERATE WITH BLACK BORDERS BETWEEN FRAMES\n\nTop row (frames 1-2):\nFrame 1 (top-left): Neutral standing pose - relaxed stance\nFrame 2 (top-right): Slight inhale - chest/body rises subtly, maybe slight arm movement\n\nBottom row (frames 3-4):\nFrame 3 (bottom-left): Full breath - slight upward posture\nFrame 4 (bottom-right): Exhale - returning to neutral, slight settle\n\nKeep movements SUBTLE - this is a gentle breathing/idle loop, not dramatic motion. Character should look alive but relaxed.\n\nUse detailed 32-bit pixel art style with proper shading and highlights. Same character design in all frames. Character facing right.",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 3,
+      "aspect_ratio": "1:1",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "77",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "42": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-idle_sheet",
+      "images": [
+        "41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "43": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": "Create a 4-frame pixel art jump animation sprite sheet of this character.\n\nArrange the 4 frames in a 2x2 grid on a uniform chromakey green color background. The character is jumping. Every element of the generated frame should fit inside the quadrant, with the central point of the character aligned with the central point of each quadrant.\n\nCRITICAL CHROMAKEY REQUIREMENTS:\n1. BACKGROUND: Solid, flat, uniform chromakey green color. Use EXACTLY hex color #00FF00 (RGB 0, 255, 0).\n   The entire background must be this single pure green color with NO variation, NO gradients, NO shadows, NO lighting effects.\n2. NO GREEN ON SUBJECT: The subject itself should NOT contain any green colors to avoid confusion with the chromakey.\n   If the subject needs green, use a distinctly different shade like dark forest green or teal.\n3. DO NOT GENERATE WITH BLACK BORDERS BETWEEN FRAMES\n\nTop row (frames 1-2):\nFrame 1 (top-left): Crouch/anticipation - character slightly crouched, knees bent, preparing to jump\nFrame 2 (top-right): Rising - character in air, legs tucked up, arms up, ascending\n\nBottom row (frames 3-4):\nFrame 3 (bottom-left): Apex/peak - character at highest point of jump, body stretched or tucked\nFrame 4 (bottom-right): Landing - character landing, slight crouch to absorb impact\n\nUse detailed 32-bit pixel art style with proper shading and highlights. Same character design in all frames. Character facing right.",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 2,
+      "aspect_ratio": "1:1",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "77",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "76": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "2x2_grid_image.png"
+    },
+    "_meta": {
+      "title": "Load Grid Image"
+    }
+  },
+  "77": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "1",
+        0
+      ],
+      "images.image1": [
+        "76",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "142": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": "Create a 4-frame pixel art attack animation sprite sheet of this character.\n\nArrange the 4 frames in a 2x2 grid on a uniform chromakey green color background. The character is performing an attack that fits their design - could be a sword slash, magic spell, punch, kick, or energy blast depending on what suits the character best. \nEvery element of the generated frame should fit inside the quadrant, with the central point of the character aligned with the central point of each quadrant.\n\nCRITICAL CHROMAKEY REQUIREMENTS:\n1. BACKGROUND: Solid, flat, uniform chromakey green color. Use EXACTLY hex color #00FF00 (RGB 0, 255, 0).\n   The entire background must be this single pure green color with NO variation, NO gradients, NO shadows, NO lighting effects.\n2. NO GREEN ON SUBJECT: The subject itself should NOT contain any green colors to avoid confusion with the chromakey.\n   If the subject needs green, use a distinctly different shade like dark forest green or teal.\n3. DO NOT GENERATE WITH BLACK BORDERS BETWEEN FRAMES\n\nTop row (frames 1-2):\nFrame 1 (top-left): Wind-up/anticipation - character preparing to attack, pulling back weapon or gathering energy\nFrame 2 (top-right): Attack in motion\n\nBottom row (frames 3-4):\nFrame 3 (bottom-left): Impact/peak - maximum extension of attack, full power\nFrame 4 (bottom-right): Recovery - returning to ready stance\n\nUse detailed 32-bit pixel art style with proper shading and highlights. Same character design in all frames. Character facing right. Make the attack visually dynamic and exciting.",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 1,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "77",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "480": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-jump_sheet",
+      "images": [
+        "43",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "491": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-attack_sheet",
+      "images": [
+        "142",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "492": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-attack-1",
+      "images": [
+        "490:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "493": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-attack-2",
+      "images": [
+        "490:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "494": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-attack-3",
+      "images": [
+        "490:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "495": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-attack-4",
+      "images": [
+        "490:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "496": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI-attack_animation",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "488:450",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "503": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-jump-1",
+      "images": [
+        "508:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "504": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-jump-2",
+      "images": [
+        "508:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "505": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-jump-3",
+      "images": [
+        "508:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "506": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI-jump_animation",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "501:450",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "507": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-jump-4",
+      "images": [
+        "508:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "515": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-idle-1",
+      "images": [
+        "513:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "516": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-idle-2",
+      "images": [
+        "513:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "517": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-idle-3",
+      "images": [
+        "513:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "518": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-idle-4",
+      "images": [
+        "513:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "519": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI-idle_animation",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "511:450",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "526": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-walk-1",
+      "images": [
+        "524:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "527": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-walk-2",
+      "images": [
+        "524:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "528": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-walk-3",
+      "images": [
+        "524:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "529": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-walk-4",
+      "images": [
+        "524:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "530": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI-walk_animation",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "522:450",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "502:4": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "502:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "502:5": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "502:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "502:6": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "502:10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "502:7": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "502:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "502:8": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "502:15",
+        0
+      ],
+      "height": [
+        "502:16",
+        0
+      ],
+      "x": [
+        "502:24",
+        0
+      ],
+      "y": [
+        "502:24",
+        0
+      ],
+      "image": [
+        "43",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "1"
+    }
+  },
+  "502:9": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "502:15",
+        0
+      ],
+      "height": [
+        "502:16",
+        0
+      ],
+      "x": [
+        "502:13",
+        0
+      ],
+      "y": 0,
+      "image": [
+        "43",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "2"
+    }
+  },
+  "502:10": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "502:15",
+        0
+      ],
+      "height": [
+        "502:16",
+        0
+      ],
+      "x": [
+        "502:24",
+        0
+      ],
+      "y": [
+        "502:12",
+        0
+      ],
+      "image": [
+        "43",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "3"
+    }
+  },
+  "502:11": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "502:15",
+        0
+      ],
+      "height": [
+        "502:16",
+        0
+      ],
+      "x": [
+        "502:13",
+        0
+      ],
+      "y": [
+        "502:12",
+        0
+      ],
+      "image": [
+        "43",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "4"
+    }
+  },
+  "502:12": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "502:16",
+        0
+      ],
+      "b": [
+        "502:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Row 2 - Y val"
+    }
+  },
+  "502:13": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "502:15",
+        0
+      ],
+      "b": [
+        "502:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 2 - X val"
+    }
+  },
+  "502:14": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 16
+    },
+    "_meta": {
+      "title": "Crop Inset Grid Images Value"
+    }
+  },
+  "502:15": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "502:17",
+        0
+      ],
+      "b": [
+        "502:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH"
+    }
+  },
+  "502:16": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "502:17",
+        1
+      ],
+      "b": [
+        "502:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT"
+    }
+  },
+  "502:17": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "43",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "502:19": {
+    "class_type": "ImageBatchMulti",
+    "inputs": {
+      "image_1": [
+        "502:8",
+        0
+      ],
+      "image_2": [
+        "502:9",
+        0
+      ],
+      "image_3": [
+        "502:10",
+        0
+      ],
+      "image_4": [
+        "502:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageBatchMulti"
+    }
+  },
+  "502:20": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "502:19",
+        0
+      ],
+      "width": [
+        "502:23",
+        0
+      ],
+      "height": [
+        "502:22",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Resize Images"
+    }
+  },
+  "502:21": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "502:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "502:22": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "502:17",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT / 2"
+    }
+  },
+  "502:23": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "502:17",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH / 2"
+    }
+  },
+  "502:24": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "b": [
+        "502:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 1 - X val"
+    }
+  },
+  "502:28": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 0,
+      "length": 1,
+      "image": [
+        "502:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "502:29": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 1,
+      "length": 1,
+      "image": [
+        "502:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "502:30": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 2,
+      "length": 1,
+      "image": [
+        "502:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "502:31": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 3,
+      "length": 1,
+      "image": [
+        "502:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "502:35": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "502:28",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "502:36": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "502:29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "502:37": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "502:30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "502:38": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "502:31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "512:4": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "512:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "512:5": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "512:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "512:6": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "512:10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "512:7": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "512:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "512:8": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "512:15",
+        0
+      ],
+      "height": [
+        "512:16",
+        0
+      ],
+      "x": [
+        "512:24",
+        0
+      ],
+      "y": [
+        "512:24",
+        0
+      ],
+      "image": [
+        "41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "1"
+    }
+  },
+  "512:9": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "512:15",
+        0
+      ],
+      "height": [
+        "512:16",
+        0
+      ],
+      "x": [
+        "512:13",
+        0
+      ],
+      "y": 0,
+      "image": [
+        "41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "2"
+    }
+  },
+  "512:10": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "512:15",
+        0
+      ],
+      "height": [
+        "512:16",
+        0
+      ],
+      "x": [
+        "512:24",
+        0
+      ],
+      "y": [
+        "512:12",
+        0
+      ],
+      "image": [
+        "41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "3"
+    }
+  },
+  "512:11": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "512:15",
+        0
+      ],
+      "height": [
+        "512:16",
+        0
+      ],
+      "x": [
+        "512:13",
+        0
+      ],
+      "y": [
+        "512:12",
+        0
+      ],
+      "image": [
+        "41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "4"
+    }
+  },
+  "512:12": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "512:16",
+        0
+      ],
+      "b": [
+        "512:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Row 2 - Y val"
+    }
+  },
+  "512:13": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "512:15",
+        0
+      ],
+      "b": [
+        "512:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 2 - X val"
+    }
+  },
+  "512:14": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 16
+    },
+    "_meta": {
+      "title": "Crop Inset Grid Images Value"
+    }
+  },
+  "512:15": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "512:17",
+        0
+      ],
+      "b": [
+        "512:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH"
+    }
+  },
+  "512:16": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "512:17",
+        1
+      ],
+      "b": [
+        "512:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT"
+    }
+  },
+  "512:17": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "512:19": {
+    "class_type": "ImageBatchMulti",
+    "inputs": {
+      "image_1": [
+        "512:8",
+        0
+      ],
+      "image_2": [
+        "512:9",
+        0
+      ],
+      "image_3": [
+        "512:10",
+        0
+      ],
+      "image_4": [
+        "512:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageBatchMulti"
+    }
+  },
+  "512:20": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "512:19",
+        0
+      ],
+      "width": [
+        "512:23",
+        0
+      ],
+      "height": [
+        "512:22",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Resize Images"
+    }
+  },
+  "512:21": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "512:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "512:22": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "512:17",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT / 2"
+    }
+  },
+  "512:23": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "512:17",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH / 2"
+    }
+  },
+  "512:24": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "b": [
+        "512:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 1 - X val"
+    }
+  },
+  "512:28": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 0,
+      "length": 1,
+      "image": [
+        "512:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "512:29": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 1,
+      "length": 1,
+      "image": [
+        "512:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "512:30": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 2,
+      "length": 1,
+      "image": [
+        "512:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "512:31": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 3,
+      "length": 1,
+      "image": [
+        "512:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "512:35": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "512:28",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "512:36": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "512:29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "512:37": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "512:30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "512:38": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "512:31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "523:4": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "523:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "523:5": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "523:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "523:6": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "523:10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "523:7": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "523:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "523:8": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "523:15",
+        0
+      ],
+      "height": [
+        "523:16",
+        0
+      ],
+      "x": [
+        "523:24",
+        0
+      ],
+      "y": [
+        "523:24",
+        0
+      ],
+      "image": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "1"
+    }
+  },
+  "523:9": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "523:15",
+        0
+      ],
+      "height": [
+        "523:16",
+        0
+      ],
+      "x": [
+        "523:13",
+        0
+      ],
+      "y": 0,
+      "image": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "2"
+    }
+  },
+  "523:10": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "523:15",
+        0
+      ],
+      "height": [
+        "523:16",
+        0
+      ],
+      "x": [
+        "523:24",
+        0
+      ],
+      "y": [
+        "523:12",
+        0
+      ],
+      "image": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "3"
+    }
+  },
+  "523:11": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "523:15",
+        0
+      ],
+      "height": [
+        "523:16",
+        0
+      ],
+      "x": [
+        "523:13",
+        0
+      ],
+      "y": [
+        "523:12",
+        0
+      ],
+      "image": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "4"
+    }
+  },
+  "523:12": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "523:16",
+        0
+      ],
+      "b": [
+        "523:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Row 2 - Y val"
+    }
+  },
+  "523:13": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "523:15",
+        0
+      ],
+      "b": [
+        "523:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 2 - X val"
+    }
+  },
+  "523:14": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 16
+    },
+    "_meta": {
+      "title": "Crop Inset Grid Images Value"
+    }
+  },
+  "523:15": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "523:17",
+        0
+      ],
+      "b": [
+        "523:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH"
+    }
+  },
+  "523:16": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "523:17",
+        1
+      ],
+      "b": [
+        "523:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT"
+    }
+  },
+  "523:17": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "523:19": {
+    "class_type": "ImageBatchMulti",
+    "inputs": {
+      "image_1": [
+        "523:8",
+        0
+      ],
+      "image_2": [
+        "523:9",
+        0
+      ],
+      "image_3": [
+        "523:10",
+        0
+      ],
+      "image_4": [
+        "523:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageBatchMulti"
+    }
+  },
+  "523:20": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "523:19",
+        0
+      ],
+      "width": [
+        "523:23",
+        0
+      ],
+      "height": [
+        "523:22",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Resize Images"
+    }
+  },
+  "523:21": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "523:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "523:22": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "523:17",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT / 2"
+    }
+  },
+  "523:23": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "523:17",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH / 2"
+    }
+  },
+  "523:24": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "b": [
+        "523:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 1 - X val"
+    }
+  },
+  "523:28": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 0,
+      "length": 1,
+      "image": [
+        "523:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "523:29": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 1,
+      "length": 1,
+      "image": [
+        "523:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "523:30": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 2,
+      "length": 1,
+      "image": [
+        "523:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "523:31": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 3,
+      "length": 1,
+      "image": [
+        "523:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "523:35": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "523:28",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "523:36": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "523:29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "523:37": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "523:30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "523:38": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "523:31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "489:4": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "489:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "489:5": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "489:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "489:6": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "489:10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "489:7": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "489:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "489:8": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "489:15",
+        0
+      ],
+      "height": [
+        "489:16",
+        0
+      ],
+      "x": [
+        "489:24",
+        0
+      ],
+      "y": [
+        "489:24",
+        0
+      ],
+      "image": [
+        "142",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "1"
+    }
+  },
+  "489:9": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "489:15",
+        0
+      ],
+      "height": [
+        "489:16",
+        0
+      ],
+      "x": [
+        "489:13",
+        0
+      ],
+      "y": 0,
+      "image": [
+        "142",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "2"
+    }
+  },
+  "489:10": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "489:15",
+        0
+      ],
+      "height": [
+        "489:16",
+        0
+      ],
+      "x": [
+        "489:24",
+        0
+      ],
+      "y": [
+        "489:12",
+        0
+      ],
+      "image": [
+        "142",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "3"
+    }
+  },
+  "489:11": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "489:15",
+        0
+      ],
+      "height": [
+        "489:16",
+        0
+      ],
+      "x": [
+        "489:13",
+        0
+      ],
+      "y": [
+        "489:12",
+        0
+      ],
+      "image": [
+        "142",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "4"
+    }
+  },
+  "489:12": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "489:16",
+        0
+      ],
+      "b": [
+        "489:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Row 2 - Y val"
+    }
+  },
+  "489:13": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "489:15",
+        0
+      ],
+      "b": [
+        "489:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 2 - X val"
+    }
+  },
+  "489:14": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 16
+    },
+    "_meta": {
+      "title": "Crop Inset Grid Images Value"
+    }
+  },
+  "489:15": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "489:17",
+        0
+      ],
+      "b": [
+        "489:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH"
+    }
+  },
+  "489:16": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "489:17",
+        1
+      ],
+      "b": [
+        "489:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT"
+    }
+  },
+  "489:17": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "142",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "489:19": {
+    "class_type": "ImageBatchMulti",
+    "inputs": {
+      "image_1": [
+        "489:8",
+        0
+      ],
+      "image_2": [
+        "489:9",
+        0
+      ],
+      "image_3": [
+        "489:10",
+        0
+      ],
+      "image_4": [
+        "489:11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageBatchMulti"
+    }
+  },
+  "489:20": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "489:19",
+        0
+      ],
+      "width": [
+        "489:23",
+        0
+      ],
+      "height": [
+        "489:22",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Resize Images"
+    }
+  },
+  "489:21": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "489:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "489:22": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "489:17",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "HEIGHT / 2"
+    }
+  },
+  "489:23": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "489:17",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WIDTH / 2"
+    }
+  },
+  "489:24": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "b": [
+        "489:14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Col 1 - X val"
+    }
+  },
+  "489:28": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 0,
+      "length": 1,
+      "image": [
+        "489:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "489:29": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 1,
+      "length": 1,
+      "image": [
+        "489:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "489:30": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 2,
+      "length": 1,
+      "image": [
+        "489:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "489:31": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 3,
+      "length": 1,
+      "image": [
+        "489:20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageFromBatch"
+    }
+  },
+  "489:35": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "489:28",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "489:36": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "489:29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "489:37": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "489:30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "489:38": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "489:31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "508:441:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "502:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "508:441:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "502:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:441:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "508:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "508:441:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "508:441:178",
+        2
+      ],
+      "y": [
+        "508:441:178",
+        3
+      ],
+      "width": [
+        "508:441:166",
+        0
+      ],
+      "height": [
+        "508:441:166",
+        1
+      ],
+      "mask": [
+        "508:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "508:441:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "508:441:166",
+        0
+      ],
+      "custom_height": [
+        "508:441:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "508:441:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "502:35",
+        0
+      ],
+      "source": [
+        "508:441:175",
+        0
+      ],
+      "mask": [
+        "508:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:441:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "508:441:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "508:441:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "508:441:238",
+        0
+      ],
+      "height": [
+        "508:441:238",
+        1
+      ],
+      "x": [
+        "508:441:178",
+        2
+      ],
+      "y": [
+        "508:441:178",
+        3
+      ],
+      "image": [
+        "508:441:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "508:441:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:441:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:441:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "508:441:236",
+        0
+      ],
+      "left": [
+        "508:441:248",
+        0
+      ],
+      "top": [
+        "508:441:249",
+        0
+      ],
+      "right": [
+        "508:441:248",
+        0
+      ],
+      "bottom": [
+        "508:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "508:441:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:441:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:441:248": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "508:441:166",
+        0
+      ],
+      "b": [
+        "508:441:247",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add left/right"
+    }
+  },
+  "508:441:249": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "508:441:166",
+        1
+      ],
+      "b": [
+        "508:441:247",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add top/bot"
+    }
+  },
+  "508:441:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "508:441:244",
+        0
+      ],
+      "source": [
+        "508:441:175",
+        0
+      ],
+      "mask": [
+        "508:441:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:441:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "508:441:250",
+        0
+      ],
+      "width": [
+        "508:441:238",
+        0
+      ],
+      "height": [
+        "508:441:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "508:465:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "502:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "508:465:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "502:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:465:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "508:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "508:465:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "508:465:178",
+        2
+      ],
+      "y": [
+        "508:465:178",
+        3
+      ],
+      "width": [
+        "508:465:166",
+        0
+      ],
+      "height": [
+        "508:465:166",
+        1
+      ],
+      "mask": [
+        "508:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "508:465:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "508:465:166",
+        0
+      ],
+      "custom_height": [
+        "508:465:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "508:465:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "502:36",
+        0
+      ],
+      "source": [
+        "508:465:175",
+        0
+      ],
+      "mask": [
+        "508:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:465:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "508:465:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "508:465:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "508:465:238",
+        0
+      ],
+      "height": [
+        "508:465:238",
+        1
+      ],
+      "x": [
+        "508:465:178",
+        2
+      ],
+      "y": [
+        "508:465:178",
+        3
+      ],
+      "image": [
+        "508:465:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "508:465:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:465:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:465:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "508:465:236",
+        0
+      ],
+      "left": [
+        "508:441:248",
+        0
+      ],
+      "top": [
+        "508:441:249",
+        0
+      ],
+      "right": [
+        "508:441:248",
+        0
+      ],
+      "bottom": [
+        "508:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "508:465:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:465:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:465:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "508:465:244",
+        0
+      ],
+      "source": [
+        "508:465:175",
+        0
+      ],
+      "mask": [
+        "508:465:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:465:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "508:465:250",
+        0
+      ],
+      "width": [
+        "508:465:238",
+        0
+      ],
+      "height": [
+        "508:465:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "508:469:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "502:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "508:469:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "502:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:469:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "508:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "508:469:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "508:469:178",
+        2
+      ],
+      "y": [
+        "508:469:178",
+        3
+      ],
+      "width": [
+        "508:469:166",
+        0
+      ],
+      "height": [
+        "508:469:166",
+        1
+      ],
+      "mask": [
+        "508:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "508:469:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "508:469:166",
+        0
+      ],
+      "custom_height": [
+        "508:469:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "508:469:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "502:37",
+        0
+      ],
+      "source": [
+        "508:469:175",
+        0
+      ],
+      "mask": [
+        "508:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:469:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "508:469:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "508:469:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "508:469:238",
+        0
+      ],
+      "height": [
+        "508:469:238",
+        1
+      ],
+      "x": [
+        "508:469:178",
+        2
+      ],
+      "y": [
+        "508:469:178",
+        3
+      ],
+      "image": [
+        "508:469:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "508:469:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:469:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:469:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "508:469:236",
+        0
+      ],
+      "left": [
+        "508:441:248",
+        0
+      ],
+      "top": [
+        "508:441:249",
+        0
+      ],
+      "right": [
+        "508:441:248",
+        0
+      ],
+      "bottom": [
+        "508:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "508:469:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:469:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:469:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "508:469:244",
+        0
+      ],
+      "source": [
+        "508:469:175",
+        0
+      ],
+      "mask": [
+        "508:469:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:469:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "508:469:250",
+        0
+      ],
+      "width": [
+        "508:469:238",
+        0
+      ],
+      "height": [
+        "508:469:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "508:470:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "502:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "508:470:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "502:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:470:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "508:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "508:470:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "508:470:178",
+        2
+      ],
+      "y": [
+        "508:470:178",
+        3
+      ],
+      "width": [
+        "508:470:166",
+        0
+      ],
+      "height": [
+        "508:470:166",
+        1
+      ],
+      "mask": [
+        "508:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "508:470:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "508:470:166",
+        0
+      ],
+      "custom_height": [
+        "508:470:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "508:470:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "502:38",
+        0
+      ],
+      "source": [
+        "508:470:175",
+        0
+      ],
+      "mask": [
+        "508:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:470:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "508:470:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "508:470:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "508:470:238",
+        0
+      ],
+      "height": [
+        "508:470:238",
+        1
+      ],
+      "x": [
+        "508:470:178",
+        2
+      ],
+      "y": [
+        "508:470:178",
+        3
+      ],
+      "image": [
+        "508:470:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "508:470:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:470:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:470:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "508:470:236",
+        0
+      ],
+      "left": [
+        "508:441:248",
+        0
+      ],
+      "top": [
+        "508:441:249",
+        0
+      ],
+      "right": [
+        "508:441:248",
+        0
+      ],
+      "bottom": [
+        "508:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "508:470:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "508:470:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "508:470:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "508:470:244",
+        0
+      ],
+      "source": [
+        "508:470:175",
+        0
+      ],
+      "mask": [
+        "508:470:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "508:470:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "508:470:250",
+        0
+      ],
+      "width": [
+        "508:470:238",
+        0
+      ],
+      "height": [
+        "508:470:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "513:441:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "512:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "513:441:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "512:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:441:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "513:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "513:441:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "513:441:178",
+        2
+      ],
+      "y": [
+        "513:441:178",
+        3
+      ],
+      "width": [
+        "513:441:166",
+        0
+      ],
+      "height": [
+        "513:441:166",
+        1
+      ],
+      "mask": [
+        "513:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "513:441:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "513:441:166",
+        0
+      ],
+      "custom_height": [
+        "513:441:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "513:441:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "512:35",
+        0
+      ],
+      "source": [
+        "513:441:175",
+        0
+      ],
+      "mask": [
+        "513:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:441:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "513:441:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "513:441:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "513:441:238",
+        0
+      ],
+      "height": [
+        "513:441:238",
+        1
+      ],
+      "x": [
+        "513:441:178",
+        2
+      ],
+      "y": [
+        "513:441:178",
+        3
+      ],
+      "image": [
+        "513:441:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "513:441:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:441:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:441:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "513:441:236",
+        0
+      ],
+      "left": [
+        "513:441:248",
+        0
+      ],
+      "top": [
+        "513:441:249",
+        0
+      ],
+      "right": [
+        "513:441:248",
+        0
+      ],
+      "bottom": [
+        "513:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "513:441:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:441:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:441:248": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "513:441:166",
+        0
+      ],
+      "b": [
+        "513:441:247",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add left/right"
+    }
+  },
+  "513:441:249": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "513:441:166",
+        1
+      ],
+      "b": [
+        "513:441:247",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add top/bot"
+    }
+  },
+  "513:441:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "513:441:244",
+        0
+      ],
+      "source": [
+        "513:441:175",
+        0
+      ],
+      "mask": [
+        "513:441:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:441:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "513:441:250",
+        0
+      ],
+      "width": [
+        "513:441:238",
+        0
+      ],
+      "height": [
+        "513:441:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "513:465:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "512:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "513:465:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "512:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:465:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "513:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "513:465:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "513:465:178",
+        2
+      ],
+      "y": [
+        "513:465:178",
+        3
+      ],
+      "width": [
+        "513:465:166",
+        0
+      ],
+      "height": [
+        "513:465:166",
+        1
+      ],
+      "mask": [
+        "513:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "513:465:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "513:465:166",
+        0
+      ],
+      "custom_height": [
+        "513:465:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "513:465:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "512:36",
+        0
+      ],
+      "source": [
+        "513:465:175",
+        0
+      ],
+      "mask": [
+        "513:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:465:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "513:465:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "513:465:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "513:465:238",
+        0
+      ],
+      "height": [
+        "513:465:238",
+        1
+      ],
+      "x": [
+        "513:465:178",
+        2
+      ],
+      "y": [
+        "513:465:178",
+        3
+      ],
+      "image": [
+        "513:465:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "513:465:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:465:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:465:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "513:465:236",
+        0
+      ],
+      "left": [
+        "513:441:248",
+        0
+      ],
+      "top": [
+        "513:441:249",
+        0
+      ],
+      "right": [
+        "513:441:248",
+        0
+      ],
+      "bottom": [
+        "513:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "513:465:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:465:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:465:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "513:465:244",
+        0
+      ],
+      "source": [
+        "513:465:175",
+        0
+      ],
+      "mask": [
+        "513:465:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:465:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "513:465:250",
+        0
+      ],
+      "width": [
+        "513:465:238",
+        0
+      ],
+      "height": [
+        "513:465:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "513:469:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "512:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "513:469:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "512:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:469:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "513:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "513:469:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "513:469:178",
+        2
+      ],
+      "y": [
+        "513:469:178",
+        3
+      ],
+      "width": [
+        "513:469:166",
+        0
+      ],
+      "height": [
+        "513:469:166",
+        1
+      ],
+      "mask": [
+        "513:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "513:469:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "513:469:166",
+        0
+      ],
+      "custom_height": [
+        "513:469:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "513:469:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "512:37",
+        0
+      ],
+      "source": [
+        "513:469:175",
+        0
+      ],
+      "mask": [
+        "513:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:469:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "513:469:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "513:469:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "513:469:238",
+        0
+      ],
+      "height": [
+        "513:469:238",
+        1
+      ],
+      "x": [
+        "513:469:178",
+        2
+      ],
+      "y": [
+        "513:469:178",
+        3
+      ],
+      "image": [
+        "513:469:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "513:469:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:469:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:469:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "513:469:236",
+        0
+      ],
+      "left": [
+        "513:441:248",
+        0
+      ],
+      "top": [
+        "513:441:249",
+        0
+      ],
+      "right": [
+        "513:441:248",
+        0
+      ],
+      "bottom": [
+        "513:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "513:469:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:469:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:469:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "513:469:244",
+        0
+      ],
+      "source": [
+        "513:469:175",
+        0
+      ],
+      "mask": [
+        "513:469:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:469:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "513:469:250",
+        0
+      ],
+      "width": [
+        "513:469:238",
+        0
+      ],
+      "height": [
+        "513:469:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "513:470:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "512:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "513:470:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "512:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:470:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "513:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "513:470:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "513:470:178",
+        2
+      ],
+      "y": [
+        "513:470:178",
+        3
+      ],
+      "width": [
+        "513:470:166",
+        0
+      ],
+      "height": [
+        "513:470:166",
+        1
+      ],
+      "mask": [
+        "513:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "513:470:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "513:470:166",
+        0
+      ],
+      "custom_height": [
+        "513:470:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "513:470:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "512:38",
+        0
+      ],
+      "source": [
+        "513:470:175",
+        0
+      ],
+      "mask": [
+        "513:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:470:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "513:470:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "513:470:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "513:470:238",
+        0
+      ],
+      "height": [
+        "513:470:238",
+        1
+      ],
+      "x": [
+        "513:470:178",
+        2
+      ],
+      "y": [
+        "513:470:178",
+        3
+      ],
+      "image": [
+        "513:470:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "513:470:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:470:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:470:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "513:470:236",
+        0
+      ],
+      "left": [
+        "513:441:248",
+        0
+      ],
+      "top": [
+        "513:441:249",
+        0
+      ],
+      "right": [
+        "513:441:248",
+        0
+      ],
+      "bottom": [
+        "513:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "513:470:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "513:470:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "513:470:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "513:470:244",
+        0
+      ],
+      "source": [
+        "513:470:175",
+        0
+      ],
+      "mask": [
+        "513:470:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "513:470:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "513:470:250",
+        0
+      ],
+      "width": [
+        "513:470:238",
+        0
+      ],
+      "height": [
+        "513:470:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "524:441:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "523:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "524:441:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "523:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:441:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "524:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "524:441:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "524:441:178",
+        2
+      ],
+      "y": [
+        "524:441:178",
+        3
+      ],
+      "width": [
+        "524:441:166",
+        0
+      ],
+      "height": [
+        "524:441:166",
+        1
+      ],
+      "mask": [
+        "524:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "524:441:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "524:441:166",
+        0
+      ],
+      "custom_height": [
+        "524:441:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "524:441:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "523:35",
+        0
+      ],
+      "source": [
+        "524:441:175",
+        0
+      ],
+      "mask": [
+        "524:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:441:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "524:441:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "524:441:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "524:441:238",
+        0
+      ],
+      "height": [
+        "524:441:238",
+        1
+      ],
+      "x": [
+        "524:441:178",
+        2
+      ],
+      "y": [
+        "524:441:178",
+        3
+      ],
+      "image": [
+        "524:441:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "524:441:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:441:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:441:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "524:441:236",
+        0
+      ],
+      "left": [
+        "524:441:248",
+        0
+      ],
+      "top": [
+        "524:441:249",
+        0
+      ],
+      "right": [
+        "524:441:248",
+        0
+      ],
+      "bottom": [
+        "524:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "524:441:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:441:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:441:248": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "524:441:166",
+        0
+      ],
+      "b": [
+        "524:441:247",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add left/right"
+    }
+  },
+  "524:441:249": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "524:441:166",
+        1
+      ],
+      "b": [
+        "524:441:247",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add top/bot"
+    }
+  },
+  "524:441:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "524:441:244",
+        0
+      ],
+      "source": [
+        "524:441:175",
+        0
+      ],
+      "mask": [
+        "524:441:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:441:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "524:441:250",
+        0
+      ],
+      "width": [
+        "524:441:238",
+        0
+      ],
+      "height": [
+        "524:441:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "524:465:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "523:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "524:465:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "523:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:465:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "524:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "524:465:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "524:465:178",
+        2
+      ],
+      "y": [
+        "524:465:178",
+        3
+      ],
+      "width": [
+        "524:465:166",
+        0
+      ],
+      "height": [
+        "524:465:166",
+        1
+      ],
+      "mask": [
+        "524:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "524:465:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "524:465:166",
+        0
+      ],
+      "custom_height": [
+        "524:465:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "524:465:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "523:36",
+        0
+      ],
+      "source": [
+        "524:465:175",
+        0
+      ],
+      "mask": [
+        "524:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:465:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "524:465:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "524:465:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "524:465:238",
+        0
+      ],
+      "height": [
+        "524:465:238",
+        1
+      ],
+      "x": [
+        "524:465:178",
+        2
+      ],
+      "y": [
+        "524:465:178",
+        3
+      ],
+      "image": [
+        "524:465:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "524:465:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:465:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:465:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "524:465:236",
+        0
+      ],
+      "left": [
+        "524:441:248",
+        0
+      ],
+      "top": [
+        "524:441:249",
+        0
+      ],
+      "right": [
+        "524:441:248",
+        0
+      ],
+      "bottom": [
+        "524:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "524:465:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:465:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:465:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "524:465:244",
+        0
+      ],
+      "source": [
+        "524:465:175",
+        0
+      ],
+      "mask": [
+        "524:465:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:465:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "524:465:250",
+        0
+      ],
+      "width": [
+        "524:465:238",
+        0
+      ],
+      "height": [
+        "524:465:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "524:469:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "523:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "524:469:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "523:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:469:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "524:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "524:469:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "524:469:178",
+        2
+      ],
+      "y": [
+        "524:469:178",
+        3
+      ],
+      "width": [
+        "524:469:166",
+        0
+      ],
+      "height": [
+        "524:469:166",
+        1
+      ],
+      "mask": [
+        "524:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "524:469:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "524:469:166",
+        0
+      ],
+      "custom_height": [
+        "524:469:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "524:469:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "523:37",
+        0
+      ],
+      "source": [
+        "524:469:175",
+        0
+      ],
+      "mask": [
+        "524:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:469:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "524:469:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "524:469:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "524:469:238",
+        0
+      ],
+      "height": [
+        "524:469:238",
+        1
+      ],
+      "x": [
+        "524:469:178",
+        2
+      ],
+      "y": [
+        "524:469:178",
+        3
+      ],
+      "image": [
+        "524:469:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "524:469:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:469:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:469:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "524:469:236",
+        0
+      ],
+      "left": [
+        "524:441:248",
+        0
+      ],
+      "top": [
+        "524:441:249",
+        0
+      ],
+      "right": [
+        "524:441:248",
+        0
+      ],
+      "bottom": [
+        "524:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "524:469:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:469:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:469:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "524:469:244",
+        0
+      ],
+      "source": [
+        "524:469:175",
+        0
+      ],
+      "mask": [
+        "524:469:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:469:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "524:469:250",
+        0
+      ],
+      "width": [
+        "524:469:238",
+        0
+      ],
+      "height": [
+        "524:469:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "524:470:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "523:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "524:470:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "523:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:470:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "524:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "524:470:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "524:470:178",
+        2
+      ],
+      "y": [
+        "524:470:178",
+        3
+      ],
+      "width": [
+        "524:470:166",
+        0
+      ],
+      "height": [
+        "524:470:166",
+        1
+      ],
+      "mask": [
+        "524:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "524:470:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "524:470:166",
+        0
+      ],
+      "custom_height": [
+        "524:470:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "524:470:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "523:38",
+        0
+      ],
+      "source": [
+        "524:470:175",
+        0
+      ],
+      "mask": [
+        "524:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:470:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "524:470:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "524:470:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "524:470:238",
+        0
+      ],
+      "height": [
+        "524:470:238",
+        1
+      ],
+      "x": [
+        "524:470:178",
+        2
+      ],
+      "y": [
+        "524:470:178",
+        3
+      ],
+      "image": [
+        "524:470:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "524:470:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:470:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:470:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "524:470:236",
+        0
+      ],
+      "left": [
+        "524:441:248",
+        0
+      ],
+      "top": [
+        "524:441:249",
+        0
+      ],
+      "right": [
+        "524:441:248",
+        0
+      ],
+      "bottom": [
+        "524:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "524:470:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "524:470:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "524:470:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "524:470:244",
+        0
+      ],
+      "source": [
+        "524:470:175",
+        0
+      ],
+      "mask": [
+        "524:470:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "524:470:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "524:470:250",
+        0
+      ],
+      "width": [
+        "524:470:238",
+        0
+      ],
+      "height": [
+        "524:470:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "490:441:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "489:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "490:441:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "489:35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:441:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "490:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "490:441:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "490:441:178",
+        2
+      ],
+      "y": [
+        "490:441:178",
+        3
+      ],
+      "width": [
+        "490:441:166",
+        0
+      ],
+      "height": [
+        "490:441:166",
+        1
+      ],
+      "mask": [
+        "490:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "490:441:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "490:441:166",
+        0
+      ],
+      "custom_height": [
+        "490:441:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "490:441:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "489:35",
+        0
+      ],
+      "source": [
+        "490:441:175",
+        0
+      ],
+      "mask": [
+        "490:441:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:441:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "490:441:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "490:441:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "490:441:238",
+        0
+      ],
+      "height": [
+        "490:441:238",
+        1
+      ],
+      "x": [
+        "490:441:178",
+        2
+      ],
+      "y": [
+        "490:441:178",
+        3
+      ],
+      "image": [
+        "490:441:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "490:441:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:441:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:441:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "490:441:236",
+        0
+      ],
+      "left": [
+        "490:441:248",
+        0
+      ],
+      "top": [
+        "490:441:249",
+        0
+      ],
+      "right": [
+        "490:441:248",
+        0
+      ],
+      "bottom": [
+        "490:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "490:441:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:441:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:441:248": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "490:441:166",
+        0
+      ],
+      "b": [
+        "490:441:247",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add left/right"
+    }
+  },
+  "490:441:249": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "490:441:166",
+        1
+      ],
+      "b": [
+        "490:441:247",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "pixels to add top/bot"
+    }
+  },
+  "490:441:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "490:441:244",
+        0
+      ],
+      "source": [
+        "490:441:175",
+        0
+      ],
+      "mask": [
+        "490:441:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:441:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "490:441:250",
+        0
+      ],
+      "width": [
+        "490:441:238",
+        0
+      ],
+      "height": [
+        "490:441:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "490:465:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "489:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "490:465:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "489:36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:465:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "490:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "490:465:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "490:465:178",
+        2
+      ],
+      "y": [
+        "490:465:178",
+        3
+      ],
+      "width": [
+        "490:465:166",
+        0
+      ],
+      "height": [
+        "490:465:166",
+        1
+      ],
+      "mask": [
+        "490:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "490:465:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "490:465:166",
+        0
+      ],
+      "custom_height": [
+        "490:465:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "490:465:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "489:36",
+        0
+      ],
+      "source": [
+        "490:465:175",
+        0
+      ],
+      "mask": [
+        "490:465:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:465:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "490:465:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "490:465:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "490:465:238",
+        0
+      ],
+      "height": [
+        "490:465:238",
+        1
+      ],
+      "x": [
+        "490:465:178",
+        2
+      ],
+      "y": [
+        "490:465:178",
+        3
+      ],
+      "image": [
+        "490:465:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "490:465:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:465:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:465:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "490:465:236",
+        0
+      ],
+      "left": [
+        "490:441:248",
+        0
+      ],
+      "top": [
+        "490:441:249",
+        0
+      ],
+      "right": [
+        "490:441:248",
+        0
+      ],
+      "bottom": [
+        "490:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "490:465:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:465:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:465:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "490:465:244",
+        0
+      ],
+      "source": [
+        "490:465:175",
+        0
+      ],
+      "mask": [
+        "490:465:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:465:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "490:465:250",
+        0
+      ],
+      "width": [
+        "490:465:238",
+        0
+      ],
+      "height": [
+        "490:465:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "490:469:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "489:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "490:469:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "489:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:469:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "490:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "490:469:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "490:469:178",
+        2
+      ],
+      "y": [
+        "490:469:178",
+        3
+      ],
+      "width": [
+        "490:469:166",
+        0
+      ],
+      "height": [
+        "490:469:166",
+        1
+      ],
+      "mask": [
+        "490:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "490:469:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "490:469:166",
+        0
+      ],
+      "custom_height": [
+        "490:469:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "490:469:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "489:37",
+        0
+      ],
+      "source": [
+        "490:469:175",
+        0
+      ],
+      "mask": [
+        "490:469:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:469:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "490:469:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "490:469:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "490:469:238",
+        0
+      ],
+      "height": [
+        "490:469:238",
+        1
+      ],
+      "x": [
+        "490:469:178",
+        2
+      ],
+      "y": [
+        "490:469:178",
+        3
+      ],
+      "image": [
+        "490:469:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "490:469:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:469:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:469:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "490:469:236",
+        0
+      ],
+      "left": [
+        "490:441:248",
+        0
+      ],
+      "top": [
+        "490:441:249",
+        0
+      ],
+      "right": [
+        "490:441:248",
+        0
+      ],
+      "bottom": [
+        "490:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "490:469:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:469:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:469:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "490:469:244",
+        0
+      ],
+      "source": [
+        "490:469:175",
+        0
+      ],
+      "mask": [
+        "490:469:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:469:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "490:469:250",
+        0
+      ],
+      "width": [
+        "490:469:238",
+        0
+      ],
+      "height": [
+        "490:469:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "490:470:163": {
+    "class_type": "ColorToMask",
+    "inputs": {
+      "images": [
+        "489:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ColorToMask"
+    }
+  },
+  "490:470:166": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "489:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:470:168": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "490:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "490:470:170": {
+    "class_type": "CropMask",
+    "inputs": {
+      "x": [
+        "490:470:178",
+        2
+      ],
+      "y": [
+        "490:470:178",
+        3
+      ],
+      "width": [
+        "490:470:166",
+        0
+      ],
+      "height": [
+        "490:470:166",
+        1
+      ],
+      "mask": [
+        "490:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CropMask"
+    }
+  },
+  "490:470:175": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "490:470:166",
+        0
+      ],
+      "custom_height": [
+        "490:470:166",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "490:470:177": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "489:38",
+        0
+      ],
+      "source": [
+        "490:470:175",
+        0
+      ],
+      "mask": [
+        "490:470:163",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:470:178": {
+    "class_type": "MaskBoundingBox+",
+    "inputs": {
+      "mask": [
+        "490:470:168",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MaskBoundingBox+"
+    }
+  },
+  "490:470:236": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "490:470:238",
+        0
+      ],
+      "height": [
+        "490:470:238",
+        1
+      ],
+      "x": [
+        "490:470:178",
+        2
+      ],
+      "y": [
+        "490:470:178",
+        3
+      ],
+      "image": [
+        "490:470:177",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCrop"
+    }
+  },
+  "490:470:238": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:470:175",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:470:244": {
+    "class_type": "ImagePadForOutpaintMasked",
+    "inputs": {
+      "image": [
+        "490:470:236",
+        0
+      ],
+      "left": [
+        "490:441:248",
+        0
+      ],
+      "top": [
+        "490:441:249",
+        0
+      ],
+      "right": [
+        "490:441:248",
+        0
+      ],
+      "bottom": [
+        "490:441:249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImagePadForOutpaintMasked"
+    }
+  },
+  "490:470:247": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "490:470:236",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "490:470:250": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "490:470:244",
+        0
+      ],
+      "source": [
+        "490:470:175",
+        0
+      ],
+      "mask": [
+        "490:470:244",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositeMasked"
+    }
+  },
+  "490:470:275": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "image": [
+        "490:470:250",
+        0
+      ],
+      "width": [
+        "490:470:238",
+        0
+      ],
+      "height": [
+        "490:470:238",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "501:449": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "501:452",
+        0
+      ],
+      "images.image1": [
+        "501:453",
+        0
+      ],
+      "images.image2": [
+        "501:454",
+        0
+      ],
+      "images.image3": [
+        "501:455",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "501:450": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 8,
+      "images": [
+        "501:449",
+        0
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "501:452": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "508:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "501:453": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "508:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "501:454": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "508:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "501:455": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "508:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "511:449": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "511:452",
+        0
+      ],
+      "images.image1": [
+        "511:453",
+        0
+      ],
+      "images.image2": [
+        "511:454",
+        0
+      ],
+      "images.image3": [
+        "511:455",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "511:450": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 8,
+      "images": [
+        "511:449",
+        0
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "511:452": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "513:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "511:453": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "513:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "511:454": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "513:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "511:455": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "513:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "522:449": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "522:452",
+        0
+      ],
+      "images.image1": [
+        "522:453",
+        0
+      ],
+      "images.image2": [
+        "522:454",
+        0
+      ],
+      "images.image3": [
+        "522:455",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "522:450": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 8,
+      "images": [
+        "522:449",
+        0
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "522:452": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "524:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "522:453": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "524:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "522:454": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "524:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "522:455": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "524:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "488:449": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "488:452",
+        0
+      ],
+      "images.image1": [
+        "488:453",
+        0
+      ],
+      "images.image2": [
+        "488:454",
+        0
+      ],
+      "images.image3": [
+        "488:455",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "488:450": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 8,
+      "images": [
+        "488:449",
+        0
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "488:452": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "490:470:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "488:453": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "490:441:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "488:454": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "490:465:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  },
+  "488:455": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": 2,
+      "image": [
+        "490:469:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RepeatImageBatch"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "3": {
+    "class_type": "MagnificImageSkinEnhancerNode",
+    "inputs": {
+      "sharpen": 0,
+      "smart_grain": 15,
+      "mode": "creative",
+      "image": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MagnificImageSkinEnhancerNode"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "close_up_girl_skin.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "5": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "6": {
+    "class_type": "ImageCompare",
+    "inputs": {
+      "image_a": [
+        "4",
+        0
+      ],
+      "image_b": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompare"
+    }
+  }
+}

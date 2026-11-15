@@ -1,0 +1,56 @@
+{
+  "1": {
+    "class_type": "KlingMotionControl",
+    "inputs": {
+      "prompt": "metallic person shadow boxing, while the train we see in the background travels pass, the subject stays in place",
+      "keep_original_sound": true,
+      "character_orientation": "video",
+      "mode": "pro",
+      "model": "kling-v3",
+      "reference_image": [
+        "2",
+        0
+      ],
+      "reference_video": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KlingMotionControl"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "future_robot.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "boxing_man.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "4": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/kling_motion_control3.0",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

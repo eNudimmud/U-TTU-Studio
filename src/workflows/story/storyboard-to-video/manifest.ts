@@ -51,5 +51,17 @@ export const manifest = defineWorkflow({
     "unit": "run",
     "credits": 457,
     "llmExtra": true
-  }
+  },
+  "slots": [
+    {
+      "key": "scene",
+      "node": "24",
+      "input": "model.prompt"
+    },
+    {
+      "key": "scene",
+      "node": "356",
+      "input": "model.prompt"
+    }
+  ]
 });

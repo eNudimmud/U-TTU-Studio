@@ -1,6 +1,6 @@
 # Workflow import
 
-Adding a tool is one file: `src/workflows/<group>/<id>/manifest.ts`, exporting `manifest`.
+Adding a tool is a manifest plus the converted graph beside it: `src/workflows/<group>/<id>/manifest.ts` (exporting `manifest`) and `graph.api.json`.
 
 The studio index `src/lib/workflow-import/catalog.gen.ts` is generated from that folder by `node scripts/index-workflows.mjs`. Do not edit the index by hand. The unit test fails when the folder and the index disagree.
 
@@ -90,14 +90,19 @@ Controls stay simple: text, a file, a select, a number, a toggle. No node names 
 
 ```
 src/workflows/<group>/<id>/manifest.ts
+src/workflows/<group>/<id>/graph.api.json
 public/workflows/placeholder.svg
 ```
 
 `<group>` is the purpose group (`gaming`, `video`, `sound`, `edit`, `finish`, `cinema`, `story`, `3d`). A character turnaround lives in `src/workflows/story/turnaround-sheet/` because its purpose group is `story`.
 
+`graph.api.json` is the official template converted to ComfyUI API (prompt) format. The converter is `src/lib/workflow-import/ui-to-api.ts`. It resolves links, flattens subgraphs to `parentId:innerId`, writes widget values onto inputs, and drops Note, MarkdownNote, Reroute and Primitive* nodes. `scripts/convert-workflow-templates.ts` reads `templates/<name>.json` from the public `Comfy-Org/workflow_templates` repo (or a local cache) and writes the file. It does not call Comfy.
+
+Node classes are checked against `src/lib/workflow-import/comfy-nodes.json`, vendored from ComfyUI `nodes.py`, `comfy_extras` and `comfy_api_nodes` (the sha is in that file). `scripts/write-workflow-gaps.ts` records unknown classes and missing required inputs in `gaps.gen.ts`. A gap refuses the run before any POST.
+
 ## Who lists it
 
-StoryWeave stays as it is. Its tool hook is `studioToolBindings` (`src/lib/storyweave/studio-tools.ts`): catalogue rows only, drawn by the shot desk and the sound desk, run with `runOutil`. These imports are not catalogue rows. They have no official graph, so they are not added to that hook and no StoryWeave component, layout or flow changes for them.
+StoryWeave stays as it is. Its tool hook is `studioToolBindings` (`src/lib/storyweave/studio-tools.ts`): catalogue rows only, drawn by the shot desk and the sound desk, run with `runOutil`. These imports are not catalogue rows. They are not added to that hook, and no StoryWeave component, layout or flow changes for them.
 
 `placement.surface: "storyweave"` remains in the schema for a later hook that already exists. `actionsForTab(tab)` reads it and returns nothing for this thirty, because every row here is `quick`. Nothing in StoryWeave calls `actionsForTab`.
 
@@ -130,7 +135,7 @@ The visible line reuses `pricePhrase` (`≈ X credits estimated`, with `per seco
 
 A paid run calls `spendAllowed(ceiling, confirmed)` from `src/lib/creation/quotes.ts`. `confirmed` is true only after the existing confirm dialog (`data-tool-ask`). The sheet does not submit on the first click.
 
-The run uses the session `RenderClient` (`src/lib/render/client.ts`). That client already attaches the visitor's Comfy key (`extra_data.api_key_comfy_org` for a pasted key, `auth_token_comfy_org` for a session). The import engine does not read, store or log the key, and it does not open its own connection to Comfy.
+The run uses the session `RenderClient` (`src/lib/render/client.ts`) through `runImported`. That client already attaches the visitor's Comfy key (`extra_data.api_key_comfy_org` for a pasted key, `auth_token_comfy_org` for a session). The import engine does not read, store or log the key, and it does not open its own connection to Comfy. With no key linked, `runImported` returns before any upload. The open-weights guard is checked on the graph before the upload as well.
 
 ## Execution path
 
@@ -150,8 +155,9 @@ Same headless path as partner. `localCpu` names the CPU node (BiRefNet on the an
 
 The plan is `gpu-queue`. It is never a credits tool and never shows `≈ X credits estimated`.
 
-- `gpuQueueEnabled()` is false (the production default): refuse before any POST, code `subscription`.
-- `gpuQueueEnabled()` is true: `client.submit` the graph on the Cloud GPU queue. A 402 `PAYMENT_REQUIRED` still comes back as `subscription` from the existing client. No second attempt.
+- `gpuQueueEnabled()` is false (the production default): `submitImported` refuses before any POST, code `subscription`.
+- The tools-page sheet and `runImported` keep a GPU workflow disabled even when the queue flag is on. It stays on the subscription shelf and never shows `≈ X credits estimated`.
+- A 402 `PAYMENT_REQUIRED` still comes back as `subscription` from the existing client. No second attempt.
 
 ### Refusals before any POST
 
@@ -161,7 +167,7 @@ The plan is `gpu-queue`. It is never a credits tool and never shows `≈ X credi
 | `no-quote` | `price.source` is `unavailable` |
 | `missing` | A required control is empty |
 | `consent` | A voice file is present and consent is not given |
-| `unwired` | No API graph was supplied, or a slot does not match one |
+| `unwired` | No API graph was supplied, a required file has no slot, or `gaps.gen.ts` lists an unknown class or a missing required input |
 | `custom-nodes` | The manifest lists custom nodes the caller did not pass in `runtimeNodes` |
 | `subscription` | Billing is `gpu` and the GPU queue is off, or the client returned 402 `PAYMENT_REQUIRED` |
 | `open-weights` | The existing graph guard refuses a partner node (`graphVerdict`). The default build has this guard on. Nothing is posted. |

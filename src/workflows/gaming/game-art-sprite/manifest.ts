@@ -62,5 +62,17 @@ export const manifest = defineWorkflow({
     "source": "estimate_credits",
     "unit": "run",
     "credits": 37
-  }
+  },
+  "slots": [
+    {
+      "key": "outline",
+      "node": "2",
+      "input": "image"
+    },
+    {
+      "key": "style",
+      "node": "1",
+      "input": "image"
+    }
+  ]
 });

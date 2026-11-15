@@ -1,0 +1,57 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "ad_video_demo.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "woman_in_red.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "MinimaxHailuo03MaxRecastNode",
+    "inputs": {
+      "model": "MiniMax H3 Max",
+      "model.prompt": "@Image1 is now the woman in the video: keep her speaking to camera, holding the lipstick up the same way, same bright room with white flowers, same framing and timing.",
+      "model.resolution": "768P",
+      "model.enhance_realism": true,
+      "model.seed": 42,
+      "model.video": [
+        "1",
+        0
+      ],
+      "model.reference_images.image_1": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MinimaxHailuo03MaxRecastNode"
+    }
+  },
+  "4": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "api_minimax_h3_max_recast",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

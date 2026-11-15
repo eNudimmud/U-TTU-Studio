@@ -1,0 +1,121 @@
+{
+  "17": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "blue_poppies_field.png"
+    },
+    "_meta": {
+      "title": "Load Image (Optional)"
+    }
+  },
+  "20": {
+    "class_type": "BeebleSwitchXVideoEdit",
+    "inputs": {
+      "prompt": "The character stands in the wilderness and looks back towards the camera.",
+      "alpha_mode": "auto",
+      "max_resolution": "720p",
+      "seed": 379113823,
+      "video": [
+        "29",
+        0
+      ],
+      "reference_image": [
+        "17",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BeebleSwitchXVideoEdit"
+    }
+  },
+  "21": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "woman_in_wheat_field.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "22": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Beeble_switchX_video",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "24": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Beeble_switchX_alpha",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "20",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Save Video (Alpha)"
+    }
+  },
+  "25": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "29": {
+    "class_type": "Video Slice",
+    "inputs": {
+      "start_time": 0,
+      "duration": 5,
+      "strict_duration": false,
+      "video": [
+        "21",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Video Slice"
+    }
+  },
+  "30": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "25",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "31": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "30",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  }
+}

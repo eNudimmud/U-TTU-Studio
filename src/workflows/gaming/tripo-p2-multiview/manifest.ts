@@ -30,10 +30,10 @@ export const manifest = defineWorkflow({
     "es": "Vistas a un modelo de juego"
   },
   "line": {
-    "en": "Up to four views become a quad mesh of at most 50 thousand faces.",
-    "fr": "Jusqu'à quatre vues deviennent un mesh quad d'au plus 50 000 faces.",
-    "de": "Aus bis zu vier Ansichten wird ein Quad-Mesh mit höchstens 50 000 Flächen.",
-    "es": "Hasta cuatro vistas se convierten en un modelo quad de como máximo 50 000 caras."
+    "en": "A front view and a back view become a quad mesh.",
+    "fr": "Une vue de face et une vue de dos deviennent un mesh quad.",
+    "de": "Eine Vorderansicht und eine Rückansicht werden ein Quad-Mesh.",
+    "es": "Una vista frontal y una vista trasera se convierten en un modelo quad."
   },
   "inputs": [
     {
@@ -42,17 +42,29 @@ export const manifest = defineWorkflow({
       "media": "image",
       "required": true,
       "label": {
-        "en": "Views",
-        "fr": "Vues",
-        "de": "Ansichten",
-        "es": "Vistas"
+        "en": "Front, then back",
+        "fr": "Face, puis dos",
+        "de": "Vorne, dann hinten",
+        "es": "Frente, luego espalda"
       },
-      "max": 4
+      "max": 2
     }
   ],
   "price": {
     "source": "estimate_credits",
     "unit": "run",
     "credits": 232
-  }
+  },
+  "slots": [
+    {
+      "key": "views",
+      "node": "16",
+      "input": "image"
+    },
+    {
+      "key": "views",
+      "node": "19",
+      "input": "image"
+    }
+  ]
 });

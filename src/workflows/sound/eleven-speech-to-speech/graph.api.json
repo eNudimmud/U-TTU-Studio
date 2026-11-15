@@ -1,0 +1,60 @@
+{
+  "219": {
+    "class_type": "ElevenLabsVoiceSelector",
+    "inputs": {
+      "voice": "Jessica (female, american)"
+    },
+    "_meta": {
+      "title": "ElevenLabsVoiceSelector"
+    }
+  },
+  "220": {
+    "class_type": "ElevenLabsSpeechToSpeech",
+    "inputs": {
+      "stability": 0.5,
+      "model": "eleven_multilingual_sts_v2",
+      "model.speed": 1,
+      "model.similarity_boost": 0.75,
+      "model.use_speaker_boost": false,
+      "model.style": 0,
+      "output_format": "mp3_44100_192",
+      "seed": 672717223,
+      "remove_background_noise": false,
+      "voice": [
+        "219",
+        0
+      ],
+      "audio": [
+        "221",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ElevenLabsSpeechToSpeech"
+    }
+  },
+  "221": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "api_elevenlabs_speech_to_speech.mp3"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  },
+  "222": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/ComfyUI",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "220",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveAudioAdvanced"
+    }
+  }
+}

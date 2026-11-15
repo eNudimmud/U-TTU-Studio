@@ -61,5 +61,17 @@ export const manifest = defineWorkflow({
   ],
   "price": {
     "source": "unavailable"
-  }
+  },
+  "slots": [
+    {
+      "key": "sample",
+      "node": "11",
+      "input": "audio"
+    },
+    {
+      "key": "line",
+      "node": "1",
+      "input": "text"
+    }
+  ]
 });

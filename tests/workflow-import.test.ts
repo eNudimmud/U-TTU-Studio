@@ -45,7 +45,14 @@ test("the folder, the index and the placement table are the same thirty workflow
     assert.equal(item.thumbnailPlaceholder, true);
     assert.equal(item.thumbnail, "/workflows/placeholder.svg");
     assert.equal(item.routerTool, undefined);
-    assert.equal(item.slots, undefined);
+    assert.ok(item.slots && item.slots.length > 0, item.id);
+    const graph = JSON.parse(readFileSync(join(root, "src/workflows", item.group, item.id, "graph.api.json"), "utf8")) as ApiGraph;
+    for (const slot of item.slots) assert.ok(graph[slot.node], `${item.id} ${slot.node}`);
+    for (const input of item.inputs) {
+      if (input.kind === "number" && (input.key === "seconds" || input.key === "frames" || input.key === "layers")) {
+        assert.equal(item.slots.some(slot => slot.key === input.key), false, `${item.id} ${input.key}`);
+      }
+    }
   }
 
   assert.equal(WORKFLOWS.every(item => item.placement.surface === "quick"), true);
@@ -202,9 +209,10 @@ test("the headless path refuses before the network when the open-weights guard i
   });
   assert.deepEqual(result, { ok: false, code: "open-weights" });
   assert.equal(calls, 0);
-  assert.equal(patchGraph(partnerGraph, byId("turnaround-sheet"), {}, { picture: "hero.png" }), null);
-  assert.equal(blockReason(byId("contact-sheet")), "unwired");
-  assert.equal(blockReason(withSlots(byId("contact-sheet"), [{ key: "picture", node: "1", input: "image" }])), "no-quote");
+  const stored = JSON.parse(readFileSync(join(root, "src/workflows/story/turnaround-sheet/graph.api.json"), "utf8")) as ApiGraph;
+  const patched = patchGraph(stored, byId("turnaround-sheet"), {}, { picture: "hero.png" });
+  assert.equal(patched?.["3"]?.inputs.image, "hero.png");
+  assert.equal(blockReason(byId("contact-sheet")), "no-quote");
 });
 
 test("a voice file needs consent before a paid run", async () => {

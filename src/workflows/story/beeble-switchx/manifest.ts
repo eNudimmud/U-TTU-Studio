@@ -65,5 +65,12 @@ export const manifest = defineWorkflow({
     "unit": "frames",
     "credits": 30,
     "per": 30
-  }
+  },
+  "slots": [
+    {
+      "key": "clip",
+      "node": "21",
+      "input": "file"
+    }
+  ]
 });

@@ -47,5 +47,12 @@ export const manifest = defineWorkflow({
   ],
   "price": {
     "source": "unavailable"
-  }
+  },
+  "slots": [
+    {
+      "key": "picture",
+      "node": "4",
+      "input": "image"
+    }
+  ]
 });

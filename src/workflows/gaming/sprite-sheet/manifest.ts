@@ -54,5 +54,12 @@ export const manifest = defineWorkflow({
     "unit": "image",
     "credits": 34,
     "exampleQuantity": 4
-  }
+  },
+  "slots": [
+    {
+      "key": "picture",
+      "node": "1",
+      "input": "image"
+    }
+  ]
 });

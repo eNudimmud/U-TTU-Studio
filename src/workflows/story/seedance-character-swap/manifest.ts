@@ -77,5 +77,22 @@ export const manifest = defineWorkflow({
     "credits": 327,
     "high": 371,
     "llmExtra": true
-  }
+  },
+  "slots": [
+    {
+      "key": "clip",
+      "node": "18",
+      "input": "file"
+    },
+    {
+      "key": "picture",
+      "node": "29",
+      "input": "image"
+    },
+    {
+      "key": "note",
+      "node": "26",
+      "input": "prompt"
+    }
+  ]
 });

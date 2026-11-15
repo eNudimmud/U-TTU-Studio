@@ -1,0 +1,46 @@
+{
+  "1": {
+    "class_type": "FishAudioTextToSpeech",
+    "inputs": {
+      "text": "[calm and inviting] Welcome back to the studio.\n[leans in, conspiratorial] There is one trick nobody tells you about.\n[light, playful] Ready? <whisper>It is all in the timing.</whisper> [bright, back to full voice] And that is the whole secret.",
+      "model": "drama-3",
+      "model.temperature": 0.7,
+      "model.top_p": 0.7,
+      "model.speed": 1,
+      "model.volume": 0,
+      "model.normalize": true,
+      "seed": 1562256311,
+      "model.voices.voice0": [
+        "12",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "FishAudioTextToSpeech"
+    }
+  },
+  "5": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/Fish_audio_drama3_directed",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveAudioAdvanced"
+    }
+  },
+  "12": {
+    "class_type": "FishAudioVoiceSelector",
+    "inputs": {
+      "voice": "Delia (en)"
+    },
+    "_meta": {
+      "title": "FishAudioVoiceSelector"
+    }
+  }
+}

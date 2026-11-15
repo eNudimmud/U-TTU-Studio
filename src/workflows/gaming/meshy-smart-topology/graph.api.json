@@ -1,0 +1,45 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "abstract_3d_toy_van_game_asset.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "MeshyImageToModelSmartTopologyNode",
+    "inputs": {
+      "model": "meshy-t2.5",
+      "target_polycount": 15000,
+      "should_texture": "true",
+      "should_texture.enable_pbr": true,
+      "should_texture.texture_prompt": "",
+      "should_texture.texture_resolution": "2k",
+      "pose_mode": "",
+      "seed": 892090702,
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MeshyImageToModelSmartTopologyNode"
+    }
+  },
+  "4": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "3d/meshy_t2_5_i2m",
+      "image": "",
+      "mesh": [
+        "3",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "SaveGLB"
+    }
+  }
+}

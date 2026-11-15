@@ -1,0 +1,28 @@
+{
+  "1": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/sonilo_music_1.5",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveAudioAdvanced"
+    }
+  },
+  "2": {
+    "class_type": "SoniloMusic15",
+    "inputs": {
+      "prompt": "Warm acoustic folk-pop at 96 BPM. Nylon-string guitar, ukulele, brushed drums, upright bass, hand claps, bright male lead with close harmonies on the chorus, rustic kitchen ambience. Feel-good cooking-show energy, clean modern mix, catchy hook.\n\nLyrics:\n[Verse]\nFlour on the wooden board\nMake a well right in the core\nGolden yolks begin to slide\nFork is dancing side to side\nFeel the rhythm in the dough\nEasy movements, steady flow\n\n[Chorus]\nRoll it out, roll it thin\nLet the kitchen groove begin\nStretch the sheet across the light\nEvery ribbon cut just right\nBoiling water, pinch of salt\nPure delight without a fault\n\n[Verse]\nDust the table with semolina\nSmooth and silky like a dream\nFold it gently, slice the strands\nSimple magic from our hands\nAcoustic bounce and rustic strings\nTaste the joy the cooking brings\n\n[Chorus]\nRoll it out, roll it thin\nLet the kitchen groove begin\nStretch the sheet across the light\nEvery ribbon cut just right\nBoiling water, pinch of salt\nPure delight without a fault\n\n[Bridge]\nToss with olive oil and cheese\nFragrant basil on the breeze\nTwo quick minutes in the pot\nServe it steaming, rich and hot\n\n[Chorus]\nRoll it out, roll it thin\nLet the kitchen groove begin\nStretch the sheet across the light\nEvery ribbon cut just right\nBoiling water, pinch of salt\nPure delight without a fault",
+      "duration": "auto",
+      "seed": 199852650942707
+    },
+    "_meta": {
+      "title": "SoniloMusic15"
+    }
+  }
+}

@@ -64,5 +64,12 @@ export const manifest = defineWorkflow({
     "unit": "second",
     "credits": 1,
     "exampleQuantity": 30
-  }
+  },
+  "slots": [
+    {
+      "key": "lyrics",
+      "node": "2",
+      "input": "prompt"
+    }
+  ]
 });

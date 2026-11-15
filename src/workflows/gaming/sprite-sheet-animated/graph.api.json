@@ -1,0 +1,584 @@
+{
+  "2": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/spritesheet_output",
+      "images": [
+        "98",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nb2-single_image_sprite_sheet-input"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "57": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_01",
+      "images": [
+        "93:32",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "58": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_02",
+      "images": [
+        "93:45",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "59": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_03",
+      "images": [
+        "93:46",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "61": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_04",
+      "images": [
+        "93:48",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "64": {
+    "class_type": "SaveImageWithAlpha",
+    "inputs": {
+      "images": [
+        "93:86",
+        0
+      ],
+      "mask": [
+        "93:86",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "SaveImageWithAlpha"
+    }
+  },
+  "74": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_05",
+      "images": [
+        "93:70",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "75": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_06",
+      "images": [
+        "93:71",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "76": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_07",
+      "images": [
+        "93:72",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "77": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "sprite_sheet/frame_08",
+      "images": [
+        "93:73",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "82": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": [
+        "93:81",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VHS_VideoCombine"
+    }
+  },
+  "87": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": [
+        "93:81",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VHS_VideoCombine"
+    }
+  },
+  "98": {
+    "class_type": "GeminiNanoBanana2",
+    "inputs": {
+      "prompt": "pixelart, 32x32 pixels sprite sheet, white background,  , 4 x 2 grid of images\n\ndancing",
+      "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "seed": 804086386519426,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE",
+      "thinking_level": "HIGH",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNanoBanana2"
+    }
+  },
+  "93:32": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "right": [
+        "93:33",
+        0
+      ],
+      "bottom": [
+        "93:41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:33": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "93:34",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SimpleMath+"
+    }
+  },
+  "93:34": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "98",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "93:37": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "98",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SplitImageWithAlpha"
+    }
+  },
+  "93:38": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "93:33",
+        0
+      ],
+      "b": [
+        "93:33",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SimpleMath+"
+    }
+  },
+  "93:39": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "93:38",
+        0
+      ],
+      "b": [
+        "93:33",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SimpleMath+"
+    }
+  },
+  "93:41": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "93:34",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "SimpleMath+"
+    }
+  },
+  "93:45": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "left": [
+        "93:33",
+        0
+      ],
+      "right": [
+        "93:38",
+        0
+      ],
+      "bottom": [
+        "93:41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:46": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "left": [
+        "93:38",
+        0
+      ],
+      "right": [
+        "93:39",
+        0
+      ],
+      "bottom": [
+        "93:41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:48": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "left": [
+        "93:39",
+        0
+      ],
+      "right": [
+        "93:53",
+        0
+      ],
+      "bottom": [
+        "93:41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:53": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": [
+        "93:39",
+        0
+      ],
+      "b": [
+        "93:33",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SimpleMath+"
+    }
+  },
+  "93:65": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "93:33",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "93:66": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "93:38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "93:67": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "93:39",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "93:68": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "93:53",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "93:70": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "top": [
+        "93:41",
+        0
+      ],
+      "right": [
+        "93:33",
+        0
+      ],
+      "bottom": [
+        "93:34",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:71": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "top": [
+        "93:41",
+        0
+      ],
+      "left": [
+        "93:33",
+        0
+      ],
+      "right": [
+        "93:38",
+        0
+      ],
+      "bottom": [
+        "93:34",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:72": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "top": [
+        "93:41",
+        0
+      ],
+      "left": [
+        "93:38",
+        0
+      ],
+      "right": [
+        "93:39",
+        0
+      ],
+      "bottom": [
+        "93:34",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:73": {
+    "class_type": "Image Crop Location",
+    "inputs": {
+      "image": [
+        "93:86",
+        0
+      ],
+      "top": [
+        "93:41",
+        0
+      ],
+      "left": [
+        "93:39",
+        0
+      ],
+      "right": [
+        "93:53",
+        0
+      ],
+      "bottom": [
+        "93:34",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Image Crop Location"
+    }
+  },
+  "93:81": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "93:32",
+        0
+      ],
+      "images.image1": [
+        "93:45",
+        0
+      ],
+      "images.image2": [
+        "93:46",
+        0
+      ],
+      "images.image3": [
+        "93:48",
+        0
+      ],
+      "images.image4": [
+        "93:70",
+        0
+      ],
+      "images.image5": [
+        "93:71",
+        0
+      ],
+      "images.image6": [
+        "93:72",
+        0
+      ],
+      "images.image7": [
+        "93:73",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "93:86": {
+    "class_type": "BiRefNetRMBG",
+    "inputs": {
+      "image": [
+        "93:37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BiRefNetRMBG"
+    }
+  }
+}

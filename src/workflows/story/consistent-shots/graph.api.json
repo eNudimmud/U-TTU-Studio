@@ -1,0 +1,933 @@
+{
+  "1": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview All Generated Prompts"
+    }
+  },
+  "2": {
+    "class_type": "GeminiNode",
+    "inputs": {
+      "prompt": "Generate 6 different prompts following the instructions below. \nEach prompt idea needs to be 50-80 words max and be separated by *.\nEach prompt should be unique, varying the camera angles and shot type. Add subtle detail and maintain consistent elements.",
+      "model": "gemini-3-pro-preview",
+      "seed": 12345,
+      "system_prompt": "",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNode"
+    }
+  },
+  "5": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_1",
+      "images": [
+        "10:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Image 1"
+    }
+  },
+  "6": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "sportbike_rider.png"
+    },
+    "_meta": {
+      "title": "Load Reference Image"
+    }
+  },
+  "11": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "10:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview Prompt 1"
+    }
+  },
+  "18": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_2",
+      "images": [
+        "19:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Image 1"
+    }
+  },
+  "20": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "19:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview Prompt 2"
+    }
+  },
+  "21": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_3",
+      "images": [
+        "22:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Image 3"
+    }
+  },
+  "23": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "22:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview Prompt 3"
+    }
+  },
+  "24": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_4",
+      "images": [
+        "25:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Image 4"
+    }
+  },
+  "26": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "25:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview Prompt 4"
+    }
+  },
+  "27": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_5",
+      "images": [
+        "28:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Image 5"
+    }
+  },
+  "29": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "28:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview Prompt 5"
+    }
+  },
+  "30": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_6",
+      "images": [
+        "31:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Image 6"
+    }
+  },
+  "32": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "31:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview Prompt 6"
+    }
+  },
+  "10:3:9": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 1
+    },
+    "_meta": {
+      "title": "Convert Prompt Number to Index"
+    }
+  },
+  "10:3:3": {
+    "class_type": "SomethingToString",
+    "inputs": {
+      "input": [
+        "10:3:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SomethingToString"
+    }
+  },
+  "10:3:8": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "(?:^(?!\\s*\\*?\\s*$).+$\\n(?:^\\s*\\*?\\s*$\\n)*){0}^(?!\\s*\\*?\\s*$)(.+)$",
+      "regex_pattern": "(?<=\\{)\\d+(?=\\})",
+      "replace": [
+        "10:3:3",
+        0
+      ],
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "10:3:1": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "2",
+        0
+      ],
+      "regex_pattern": [
+        "10:3:8",
+        0
+      ],
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": true,
+      "dotall": false,
+      "group_index": 1
+    },
+    "_meta": {
+      "title": "RegexExtract"
+    }
+  },
+  "10:3:2": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "10:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "10:8": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "6",
+        0
+      ],
+      "images.image1": [
+        "10:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "10:9": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": [
+        "10:3:1",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 1,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "19:3:9": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 2
+    },
+    "_meta": {
+      "title": "Convert Prompt Number to Index"
+    }
+  },
+  "19:3:3": {
+    "class_type": "SomethingToString",
+    "inputs": {
+      "input": [
+        "19:3:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SomethingToString"
+    }
+  },
+  "19:3:8": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "(?:^(?!\\s*\\*?\\s*$).+$\\n(?:^\\s*\\*?\\s*$\\n)*){0}^(?!\\s*\\*?\\s*$)(.+)$",
+      "regex_pattern": "(?<=\\{)\\d+(?=\\})",
+      "replace": [
+        "19:3:3",
+        0
+      ],
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "19:3:1": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "2",
+        0
+      ],
+      "regex_pattern": [
+        "19:3:8",
+        0
+      ],
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": true,
+      "dotall": false,
+      "group_index": 1
+    },
+    "_meta": {
+      "title": "RegexExtract"
+    }
+  },
+  "19:3:2": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "19:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "19:8": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "6",
+        0
+      ],
+      "images.image1": [
+        "19:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "19:9": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": [
+        "19:3:1",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 2,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "19:10": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "19:11": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "19:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "22:3:9": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 3
+    },
+    "_meta": {
+      "title": "Convert Prompt Number to Index"
+    }
+  },
+  "22:3:3": {
+    "class_type": "SomethingToString",
+    "inputs": {
+      "input": [
+        "22:3:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SomethingToString"
+    }
+  },
+  "22:3:8": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "(?:^(?!\\s*\\*?\\s*$).+$\\n(?:^\\s*\\*?\\s*$\\n)*){0}^(?!\\s*\\*?\\s*$)(.+)$",
+      "regex_pattern": "(?<=\\{)\\d+(?=\\})",
+      "replace": [
+        "22:3:3",
+        0
+      ],
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "22:3:1": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "2",
+        0
+      ],
+      "regex_pattern": [
+        "22:3:8",
+        0
+      ],
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": true,
+      "dotall": false,
+      "group_index": 1
+    },
+    "_meta": {
+      "title": "RegexExtract"
+    }
+  },
+  "22:3:2": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "22:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "22:8": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "6",
+        0
+      ],
+      "images.image1": [
+        "22:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "22:9": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": [
+        "22:3:1",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 3,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "22:10": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "22:11": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "22:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "25:3:9": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 4
+    },
+    "_meta": {
+      "title": "Convert Prompt Number to Index"
+    }
+  },
+  "25:3:3": {
+    "class_type": "SomethingToString",
+    "inputs": {
+      "input": [
+        "25:3:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SomethingToString"
+    }
+  },
+  "25:3:8": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "(?:^(?!\\s*\\*?\\s*$).+$\\n(?:^\\s*\\*?\\s*$\\n)*){0}^(?!\\s*\\*?\\s*$)(.+)$",
+      "regex_pattern": "(?<=\\{)\\d+(?=\\})",
+      "replace": [
+        "25:3:3",
+        0
+      ],
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "25:3:1": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "2",
+        0
+      ],
+      "regex_pattern": [
+        "25:3:8",
+        0
+      ],
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": true,
+      "dotall": false,
+      "group_index": 1
+    },
+    "_meta": {
+      "title": "RegexExtract"
+    }
+  },
+  "25:3:2": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "25:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "25:8": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "6",
+        0
+      ],
+      "images.image1": [
+        "25:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "25:9": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": [
+        "25:3:1",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 4,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "28:3:9": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 5
+    },
+    "_meta": {
+      "title": "Convert Prompt Number to Index"
+    }
+  },
+  "28:3:3": {
+    "class_type": "SomethingToString",
+    "inputs": {
+      "input": [
+        "28:3:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SomethingToString"
+    }
+  },
+  "28:3:8": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "(?:^(?!\\s*\\*?\\s*$).+$\\n(?:^\\s*\\*?\\s*$\\n)*){0}^(?!\\s*\\*?\\s*$)(.+)$",
+      "regex_pattern": "(?<=\\{)\\d+(?=\\})",
+      "replace": [
+        "28:3:3",
+        0
+      ],
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "28:3:1": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "2",
+        0
+      ],
+      "regex_pattern": [
+        "28:3:8",
+        0
+      ],
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": true,
+      "dotall": false,
+      "group_index": 1
+    },
+    "_meta": {
+      "title": "RegexExtract"
+    }
+  },
+  "28:3:2": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "28:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "28:8": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "6",
+        0
+      ],
+      "images.image1": [
+        "28:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "28:9": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": [
+        "28:3:1",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 5,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "28:10": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "28:11": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "28:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "31:3:9": {
+    "class_type": "SimpleMath+",
+    "inputs": {
+      "a": 6
+    },
+    "_meta": {
+      "title": "Convert Prompt Number to Index"
+    }
+  },
+  "31:3:3": {
+    "class_type": "SomethingToString",
+    "inputs": {
+      "input": [
+        "31:3:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SomethingToString"
+    }
+  },
+  "31:3:8": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "(?:^(?!\\s*\\*?\\s*$).+$\\n(?:^\\s*\\*?\\s*$\\n)*){0}^(?!\\s*\\*?\\s*$)(.+)$",
+      "regex_pattern": "(?<=\\{)\\d+(?=\\})",
+      "replace": [
+        "31:3:3",
+        0
+      ],
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "31:3:1": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "2",
+        0
+      ],
+      "regex_pattern": [
+        "31:3:8",
+        0
+      ],
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": true,
+      "dotall": false,
+      "group_index": 1
+    },
+    "_meta": {
+      "title": "RegexExtract"
+    }
+  },
+  "31:3:2": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "31:3:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "31:8": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "6",
+        0
+      ],
+      "images.image1": [
+        "31:9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "31:9": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": [
+        "31:3:1",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 6,
+      "aspect_ratio": "16:9",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "31:11": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "31:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  }
+}
