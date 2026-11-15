@@ -5,10 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 // A stage address still opens behind the splash, and a saved link never flashes « Relier mon compte ». Nothing is sent, 0 credit.
 
 const COPY = {
-  fr: { title: "Qu’est-ce qu’on tourne ?", film: "Réaliser un film" },
-  en: { title: "What are we shooting?", film: "Make a film" },
-  de: { title: "Was drehen wir?", film: "Einen Film machen" },
-  es: { title: "¿Qué rodamos?", film: "Hacer una película" },
+  fr: { title: "Qu’est-ce que tu veux faire ?", film: "PRISE" },
+  en: { title: "What do you want to make?", film: "Prise" },
+  de: { title: "Was willst du machen?", film: "Prise" },
+  es: { title: "¿Qué quieres hacer?", film: "Prise" },
 } as const;
 
 /** The page as the server sends it: no script of the app runs (the inline boot script still does). Styles stay; they share the chunks path. */

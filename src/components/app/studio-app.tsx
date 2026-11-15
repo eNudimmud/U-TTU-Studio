@@ -13,6 +13,7 @@ import { ConfirmTake, ConnectSheet, CreditSheet } from "./studio-frames";
 import { StudioProvider, useStudio } from "./studio-session";
 import { RenduSuivi } from "./rendu-suivi";
 import "./app.css";
+import "./home-2027.css";
 import { StudioSplash } from "./splash";
 import { BOOT_MARKS } from "@/lib/studio-boot";
 import { StudioHomeProvider } from "./studio-home-context";

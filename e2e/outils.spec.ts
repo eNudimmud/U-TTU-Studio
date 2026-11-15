@@ -18,7 +18,7 @@ async function watch(page: Page) {
 test("hub : un clic depuis la barre du haut, une carte par intention, recherche, bientôt absent", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const hub = page.locator("[data-studio-entry]");
-  await expect(hub.getByRole("heading", { name: "Qu’est-ce qu’on tourne ?" })).toBeVisible();
+  await expect(hub.getByRole("heading", { name: "Qu’est-ce que tu veux faire ?" })).toBeVisible();
   await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   await expect(hub.locator("article[data-outil][data-etat=bientot]")).toHaveCount(0);
   await expect(hub.locator("[data-outil=ret-gommer]")).toHaveCount(0);
@@ -153,6 +153,43 @@ test("raccord : deux cases visibles, image de départ et image d’arrivée", as
   await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Image d’arrivée");
 });
 
+test("étagères : le nom reste sous la vignette, le modèle et le devis sur la ligne suivante, hauteurs égales", async ({ page }) => {
+  await page.goto("/studio/legacy#outils/tous");
+  const hub = page.locator("[data-studio-entry]:not([data-early])");
+  await expect(hub.locator("[data-outil]").first()).toBeVisible();
+  const shelf = hub.locator("[data-outils-section=creer]");
+  const cards = shelf.locator(".u-outil-card");
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(1);
+  const metrics = await cards.evaluateAll(nodes => nodes.map(node => {
+    const thumb = node.querySelector(".u-outil-thumb");
+    const name = node.querySelector(".u-outil-name");
+    const meta = node.querySelector(".u-outil-meta");
+    const style = (el: Element | null) => el ? getComputedStyle(el) : null;
+    const box = (el: Element | null) => el ? el.getBoundingClientRect() : null;
+    return {
+      name: name?.textContent?.trim() ?? "",
+      meta: meta?.textContent?.trim() ?? "",
+      nameHidden: style(name)?.visibility === "hidden" || style(name)?.display === "none",
+      thumbH: Math.round(box(thumb)?.height ?? 0),
+      nameTop: Math.round(box(name)?.top ?? 0),
+      thumbBottom: Math.round(box(thumb)?.bottom ?? 0),
+    };
+  }));
+  const height = metrics[0].thumbH;
+  expect(height).toBeGreaterThan(40);
+  for (const card of metrics) {
+    expect(card.name.length).toBeGreaterThan(0);
+    expect(card.meta).toMatch(/≈/);
+    expect(card.nameHidden).toBe(false);
+    expect(card.thumbH).toBe(height);
+    expect(card.nameTop).toBeGreaterThanOrEqual(card.thumbBottom - 1);
+  }
+  await expect(hub.locator("[data-etat=bientot]")).toHaveCount(0);
+  const text = await hub.innerText();
+  expect(text).not.toMatch(/\b(fal|Mira|AAA|Soon|Bientôt)\b/);
+});
+
 test("compteur : l’annonce compte toutes les cartes affichées", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   // F14 · the home paints before the studio opens; count once it is open (its prefs are read).
@@ -172,6 +209,45 @@ test("copier la lumière d’une image : deux cases nommées, ton portrait et l�
   await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Lumière à copier");
   await expect(panel.locator("[data-tool-step=consigne]")).toHaveCount(0);
   await expect(panel.locator("[data-tool-go]")).toContainText("≈ 3 crédits");
+});
+
+test("les titres de rayon restent sous les barres collantes", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one run sets each viewport itself");
+  const sizes = [
+    { width: 1440, height: 900 },
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ];
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await page.goto("/studio/legacy#outils/tous");
+    const hub = page.locator("[data-studio-entry]:not([data-early])");
+    await expect(hub.locator("[data-home-tools]")).toBeVisible();
+    const place = await page.evaluate(() => {
+      const heading = document.querySelector<HTMLElement>("[data-home-tools]");
+      const shelf = document.querySelector<HTMLElement>("[data-outils-section=retoucher] h2");
+      const chain = document.querySelector<HTMLElement>(".u-chain.u-steps");
+      if (!heading || !shelf || !chain) return null;
+      heading.scrollIntoView({ block: "start" });
+      const afterTools = heading.getBoundingClientRect();
+      shelf.scrollIntoView({ block: "start" });
+      const afterShelf = shelf.getBoundingClientRect();
+      const bar = chain.getBoundingClientRect();
+      const style = getComputedStyle(chain);
+      return {
+        toolsTop: Math.round(afterTools.top),
+        shelfTop: Math.round(afterShelf.top),
+        barBottom: Math.round(bar.bottom),
+        border: style.borderTopWidth,
+        line: style.borderBottomWidth,
+      };
+    });
+    expect(place, `${size.width}`).toBeTruthy();
+    expect(place!.toolsTop, `${size.width} tools`).toBeGreaterThanOrEqual(place!.barBottom - 1);
+    expect(place!.shelfTop, `${size.width} shelf`).toBeGreaterThanOrEqual(place!.barBottom - 1);
+    expect(place!.border, `${size.width} frame`).toBe("0px");
+    expect(place!.line, `${size.width} line`).toBe("0px");
+  }
 });
 
 test("FastH3, second modèle de « Vidéo fidèle aux références » : deux cases nommées, personnage et lieu", async ({ page }) => {

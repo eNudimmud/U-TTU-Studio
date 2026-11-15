@@ -71,23 +71,33 @@ test.describe("studio clair on a phone", () => {
     for (const locale of LOCALES) {
       const { context, page, posts } = await openStudio(browser, locale, { width: 390, height: 844 });
       const place = await page.evaluate(() => {
-        const heading = document.querySelector<HTMLElement>("[data-home-tools]");
+        const title = document.querySelector<HTMLElement>("#u-title");
+        const path = document.querySelector<HTMLElement>("[data-entry-film]");
         const row = document.querySelector<HTMLElement>("[data-credits-space] [data-outils-section] .u-outils-row");
         const tabs = document.querySelector<HTMLElement>(".u-tabs");
         const lead = document.querySelector<HTMLElement>(".u-home-lead");
-        const actions = document.querySelector<HTMLElement>(".u-home-actions");
-        if (!heading || !row || !tabs || !lead || !actions) return null;
+        if (!title || !path || !row || !tabs || !lead) return null;
         const box = (el: HTMLElement) => {
           const r = el.getBoundingClientRect();
-          return { top: r.top, bottom: r.bottom };
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
         };
-        return { heading: box(heading), row: box(row), tabs: box(tabs), lead: box(lead), actions: box(actions), scroll: window.scrollY };
+        return {
+          title: box(title),
+          path: box(path),
+          row: box(row),
+          tabs: box(tabs),
+          lead: box(lead),
+          scroll: window.scrollY,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
       });
       expect(place, locale).toBeTruthy();
       expect(place!.scroll, locale).toBe(0);
-      expect(place!.heading.bottom, `${locale} heading`).toBeLessThanOrEqual(place!.tabs.top + 1);
-      expect(place!.row.top, `${locale} first tool row`).toBeLessThan(place!.tabs.top);
-      expect(place!.actions.top - place!.lead.bottom, `${locale} hero gap`).toBeLessThan(48);
+      expect(place!.overflow, locale).toBeLessThanOrEqual(1);
+      expect(place!.title.bottom, `${locale} question`).toBeLessThan(place!.tabs.top);
+      expect(place!.path.bottom, `${locale} film path`).toBeLessThanOrEqual(place!.tabs.top + 1);
+      expect(place!.path.bottom - place!.path.top, `${locale} path target`).toBeGreaterThanOrEqual(44);
+      expect(place!.row.top, `${locale} shelves follow the hero`).toBeGreaterThan(place!.lead.top);
       expect(posts, locale).toEqual([]);
       await context.close();
     }
