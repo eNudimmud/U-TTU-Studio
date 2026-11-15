@@ -211,6 +211,45 @@ test("copier la lumière d’une image : deux cases nommées, ton portrait et l�
   await expect(panel.locator("[data-tool-go]")).toContainText("≈ 3 crédits");
 });
 
+test("les titres de rayon restent sous les barres collantes", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one run sets each viewport itself");
+  const sizes = [
+    { width: 1440, height: 900 },
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ];
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await page.goto("/studio/legacy#outils/tous");
+    const hub = page.locator("[data-studio-entry]:not([data-early])");
+    await expect(hub.locator("[data-home-tools]")).toBeVisible();
+    const place = await page.evaluate(() => {
+      const heading = document.querySelector<HTMLElement>("[data-home-tools]");
+      const shelf = document.querySelector<HTMLElement>("[data-outils-section=retoucher] h2");
+      const chain = document.querySelector<HTMLElement>(".u-chain.u-steps");
+      if (!heading || !shelf || !chain) return null;
+      heading.scrollIntoView({ block: "start" });
+      const afterTools = heading.getBoundingClientRect();
+      shelf.scrollIntoView({ block: "start" });
+      const afterShelf = shelf.getBoundingClientRect();
+      const bar = chain.getBoundingClientRect();
+      const style = getComputedStyle(chain);
+      return {
+        toolsTop: Math.round(afterTools.top),
+        shelfTop: Math.round(afterShelf.top),
+        barBottom: Math.round(bar.bottom),
+        border: style.borderTopWidth,
+        line: style.borderBottomWidth,
+      };
+    });
+    expect(place, `${size.width}`).toBeTruthy();
+    expect(place!.toolsTop, `${size.width} tools`).toBeGreaterThanOrEqual(place!.barBottom - 1);
+    expect(place!.shelfTop, `${size.width} shelf`).toBeGreaterThanOrEqual(place!.barBottom - 1);
+    expect(place!.border, `${size.width} frame`).toBe("0px");
+    expect(place!.line, `${size.width} line`).toBe("0px");
+  }
+});
+
 test("FastH3, second modèle de « Vidéo fidèle aux références » : deux cases nommées, personnage et lieu", async ({ page }) => {
   await page.goto("/studio/legacy#outils/vid-fasth3");
   const panel = page.locator("[data-tool-panel]").first();

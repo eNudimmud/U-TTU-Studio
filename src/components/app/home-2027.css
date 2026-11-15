@@ -2,12 +2,41 @@
    Depth on the header and the tool sheet is blur, not a line.
    Shelves share one thumbnail ratio so names start on the same line. */
 
+/* Header and the step row are one glass stack. The step row has no stroke. */
+.u-app[data-studio="outils"] {
+  --u-chain-h: 52px;
+  --u-sticky-stack: calc(var(--u-top-h, 72px) + var(--u-chain-h) + 16px);
+}
+@media (min-width: 800px) {
+  .u-app[data-studio="outils"]:has(.u-home-bleed) { --u-chain-h: 56px; }
+}
 .u-app[data-studio="outils"] .u-top,
-.u-app[data-studio="outils"] .u-chain.u-steps {
-  border-bottom: 0;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: blur(22px) saturate(1.3);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+.u-app[data-studio="outils"] .u-chain.u-steps,
+.u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(22px);
+}
+.u-app[data-studio="outils"] .u-chain.u-steps .u-step-div {
+  width: 0;
+  margin: 0;
+  background: transparent;
+}
+.u-app[data-studio="outils"] .u-chain.u-steps .u-proj-toggle {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* Section headings clear the sticky header and the step row. */
+html:has(.u-app[data-studio="outils"]),
+.u-app[data-studio="outils"] .u-main {
+  scroll-padding-top: var(--u-sticky-stack);
+}
+.u-home-2027 :is(h2, h3, [data-home-tools], [data-outils-section], .u-shelf, .u-universes, .u-outils-family) {
+  scroll-margin-top: var(--u-sticky-stack);
 }
 .u-app[data-studio="outils"] .u-credit { border: 0; background: transparent; }
 .u-tool-stage-frame { border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); }
@@ -23,9 +52,8 @@
 }
 .u-app[data-studio="outils"] .u-tabs {
   border-top: 0;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(22px) saturate(1.3);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(22px);
 }
 
 .u-home-2027 { min-width: 0; max-width: 100%; }
@@ -114,6 +142,13 @@
   background: transparent;
   box-shadow: none;
   padding: 8px 0 0;
+}
+/* Phone used to pull the first shelf above search. Shelves stay in order. */
+.u-home-2027 .u-credits-space > .u-outils-tools,
+.u-home-2027 .u-credits-space > .u-clair-filters,
+.u-home-2027 .u-credits-space > .u-outils-family,
+.u-home-2027 .u-credits-space > .u-outils-family:first-of-type {
+  order: 0;
 }
 .u-home-2027 .u-tools-label {
   margin: 18px 0 0;
@@ -338,8 +373,7 @@
 .u-tool-panel {
   border: 0;
   background: color-mix(in srgb, var(--bg) 78%, transparent);
-  backdrop-filter: blur(28px) saturate(1.3);
-  -webkit-backdrop-filter: blur(28px) saturate(1.3);
+  backdrop-filter: blur(28px);
   box-shadow: none;
 }
 .u-tool-panel .u-tool-head h1 {
