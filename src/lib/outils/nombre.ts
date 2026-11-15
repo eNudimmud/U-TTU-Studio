@@ -4,6 +4,7 @@
 // tests/outils-nombre.test.ts fails as soon as a constant and the catalogue disagree.
 
 import { gpuQueueEnabled } from "../gpu-queue.ts";
+import { NOMBRE_EMPLOIS_IMPORTES } from "../workflow-import/jobs.ts";
 
 /** Tools outside the catalogue that sit in the 3D row. */
 export const OUTILS_HORS_CATALOGUE = 1;
@@ -17,5 +18,7 @@ export const NOMBRE_OUTILS_OPEN_WEIGHTS = 34;
 /** Default home: Router tools paid with credits, plus Repérer un lieu. */
 export const NOMBRE_OUTILS_CREDITS = 44;
 
-/** What this build shows: the same number on the landing and in the studio, on the first paint and after a reload. */
-export const NOMBRE_OUTILS = gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS;
+/** What this build shows: catalogue jobs, plus imported jobs on a credits build. */
+export const NOMBRE_OUTILS = gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS + NOMBRE_EMPLOIS_IMPORTES;
+
+export { NOMBRE_EMPLOIS_IMPORTES };

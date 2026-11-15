@@ -4,7 +4,7 @@
 // (Cast → Décor → Prise → Montage), then one horizontal shelf per family. A new ready tool
 // appears by catalogue entry (see shelves.ts). Unwired tools stay off the shelves.
 
-import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
+import { NOMBRE_EMPLOIS_IMPORTES, OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
 import { outilsAbonnement } from "@/lib/outils/access";
 import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
@@ -116,8 +116,9 @@ function CreationTools() {
   const scout = (fam === "all" || fam === "3d") && (!needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("clair.browserModel")} ${t("clair.fam.3d")} reperage scout lieu place`, query));
   const bench = (fam === "all" || fam === "montage") && (!needle || cherche(`${t("clair.montageTitle")} ${t("clair.montageLine")} ${t("clair.deviceModel")} ${t("clair.fam.montage")} montage edit cut`, query));
   const montage = shown("montage");
-  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0);
-  const total = !needle && fam === "all" ? cards.length + OUTILS_HORS_CATALOGUE : listed;
+  const importedJobs = outilsFiltre.openWeightsOnly ? 0 : NOMBRE_EMPLOIS_IMPORTES;
+  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + (fam === "all" ? importedJobs : 0);
+  const total = !needle && fam === "all" ? cards.length + OUTILS_HORS_CATALOGUE + importedJobs : listed;
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <h2 className="u-tools-label" data-home-tools="">{t("entry.tools")}</h2>

@@ -2784,6 +2784,11 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-glass .u-fil { gap: 4px; }
 }
 
+.u-job-thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; background: linear-gradient(165deg, var(--surface-2), var(--bg) 70%); color: var(--fg-2); }
+.u-job-thumb svg { width: 40px; height: 40px; }
+.u-model-side { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.u-model-tier { color: var(--fg-2); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+button.u-import-run { width: 100%; min-height: 54px; }
 .u-import-space { display: grid; gap: 18px; margin: 28px 0 8px; }
 .u-import-note { margin: 0; color: var(--fg-2); }
 .u-import-space .u-outils-row { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -2809,7 +2814,6 @@ button.u-import-card:hover { border-color: var(--line-strong); background: var(-
 .u-import-sheet { display: grid; gap: 12px; max-width: 40rem; padding: 16px 0 32px; }
 .u-import-sheet .u-outil-thumb { max-width: 320px; }
 button.u-import-back,
-button.u-import-run,
 .u-import-field input,
 .u-import-field select,
 .u-import-field textarea {

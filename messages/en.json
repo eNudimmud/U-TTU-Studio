@@ -2162,6 +2162,7 @@
     },
     "model": "Model",
     "modelChange": "Change model",
+    "tier": { "draft": "Draft", "standard": "Standard", "pro": "Pro" },
     "attribution": {
       "vid-pika": "Pika H3 Flex, built on MiniMax H3",
       "vid-animer": "Built on MiniMax H3",

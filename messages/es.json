@@ -2162,6 +2162,7 @@
     },
     "model": "Modelo",
     "modelChange": "Cambiar de modelo",
+    "tier": { "draft": "Borrador", "standard": "Estándar", "pro": "Pro" },
     "attribution": {
       "vid-pika": "Pika H3 Flex, basado en MiniMax H3",
       "vid-animer": "Basado en MiniMax H3",
