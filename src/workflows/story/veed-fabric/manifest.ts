@@ -1,0 +1,64 @@
+import { defineWorkflow } from "../../../lib/workflow-import/schema.ts";
+
+export const manifest = defineWorkflow({
+  "schema": 1,
+  "thumbnail": "/workflows/placeholder.svg",
+  "thumbnailPlaceholder": true,
+  "localCpu": [],
+  "customNodes": [],
+  "rank": 21,
+  "id": "veed-fabric",
+  "template": "api_veed_fabric_1_0",
+  "group": "story",
+  "placement": {
+    "surface": "quick"
+  },
+  "billing": "partner",
+  "consent": true,
+  "partnerNodes": [
+    "VeedFabricNode"
+  ],
+  "model": "VEED",
+  "output": "video",
+  "title": {
+    "en": "Talking picture",
+    "fr": "Image parlante",
+    "de": "Sprechendes Bild",
+    "es": "Imagen que habla"
+  },
+  "line": {
+    "en": "A picture and a voice track become a talking shot, mouth in time with the voice.",
+    "fr": "Une image et une piste voix deviennent un plan parlant, la bouche au rythme de la voix.",
+    "de": "Aus einem Bild und einer Stimme wird eine sprechende Einstellung, der Mund im Takt der Stimme.",
+    "es": "Una imagen y una pista de voz se convierten en un plano que habla, la boca al ritmo de la voz."
+  },
+  "inputs": [
+    {
+      "kind": "file",
+      "key": "picture",
+      "media": "image",
+      "required": true,
+      "label": {
+        "en": "Picture",
+        "fr": "Image",
+        "de": "Bild",
+        "es": "Imagen"
+      }
+    },
+    {
+      "kind": "file",
+      "key": "voice",
+      "media": "audio",
+      "required": true,
+      "label": {
+        "en": "Voice",
+        "fr": "Voix",
+        "de": "Stimme",
+        "es": "Voz"
+      }
+    }
+  ],
+  "price": {
+    "source": "unavailable"
+  }
+});

@@ -38,6 +38,9 @@ import { EtEnsuite, SOURCE_KEY, type HandedSource } from "./et-ensuite";
 import { MeshViewer } from "./mesh-viewer";
 import { MontageButton } from "./montage-button";
 import { resolveStudioHandoff } from "@/lib/agent/handoff";
+import { ImportedSheet } from "./imported-tools";
+import { workflowById } from "@/lib/workflow-import/registry";
+import { WORKFLOWS } from "@/lib/workflow-import/catalog.gen";
 import { BarreHome, openStudioTool } from "./studio-entry";
 import { ALL_TOOLS_ID } from "./creation-bar";
 import { ToolShell, ToolStage, type StageView } from "./tool-shell";
@@ -97,6 +100,8 @@ export function OutilsHub({ tool, early = false }: { tool: string | null; early?
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
+  const imported = tool ? workflowById(tool, WORKFLOWS) : null;
+  if (imported) return <ImportedSheet manifest={imported} onBack={() => backToTools(null)} />;
   const outil = tool ? outilParId(tool) : null;
   const open = Boolean(outil) && (outilEtat(outil!, outilsFiltre).kind === "pret" || estAbonnement(outil!.id, outilsFiltre));
   if (!outil || outil.bientot || !open) return <BarreHome early={early} />;

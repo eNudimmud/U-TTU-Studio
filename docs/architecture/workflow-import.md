@@ -44,6 +44,8 @@ type Price =
 
 interface WorkflowManifest {
   schema: 1;
+  /** Shelf order. Lower comes first. Unique across the folder. */
+  rank: number;
   /** Studio id. Lowercase, hyphenated. This is the #outils/<id> address. */
   id: string;
   /** Official Comfy Cloud template id. */
@@ -91,19 +93,21 @@ src/workflows/<group>/<id>/manifest.ts
 public/workflows/placeholder.svg
 ```
 
-`<group>` is the purpose group (`gaming`, `video`, `sound`, `edit`, `finish`, `cinema`, `story`, `3d`). Placement on a StoryWeave tab does not change the folder: a character turnaround lives in `src/workflows/story/turnaround-sheet/` because its purpose group is `story`.
+`<group>` is the purpose group (`gaming`, `video`, `sound`, `edit`, `finish`, `cinema`, `story`, `3d`). A character turnaround lives in `src/workflows/story/turnaround-sheet/` because its purpose group is `story`.
 
 ## Who lists it
 
-| Billing | Credits shelf | Subscription shelf | StoryWeave |
-|---|---|---|---|
-| `partner` | Yes, when `placement.surface` is `quick` | No | Only when `surface` is `storyweave` |
-| `mixed` | Same as partner. The card names the CPU node. | No | Same |
-| `gpu` | Never | Yes | The tab still lists it, marked as a Comfy subscription, with no credit figure |
+StoryWeave stays as it is. Its tool hook is `studioToolBindings` (`src/lib/storyweave/studio-tools.ts`): catalogue rows only, drawn by the shot desk and the sound desk, run with `runOutil`. These imports are not catalogue rows. They have no official graph, so they are not added to that hook and no StoryWeave component, layout or flow changes for them.
 
-`creditsWorkflows()` returns partner and mixed quick tools only. `subscriptionWorkflows()` returns `gpu` only. `actionsForTab(tab)` is the StoryWeave hook. The panel calls it for Characters, Locations, Props, Scenes and Audio. There is no second tool list inside StoryWeave.
+`placement.surface: "storyweave"` remains in the schema for a later hook that already exists. `actionsForTab(tab)` reads it and returns nothing for this thirty, because every row here is `quick`. Nothing in StoryWeave calls `actionsForTab`.
 
-A story-production workflow is an action on that tab, not also a quick tool. The home shelves of the existing catalogue are unchanged. Imported quick tools render in their own purpose rows (`data-import-outil`), so the catalogue count stays the catalogue's.
+| Billing | Credits shelf on the tools page | Subscription shelf |
+|---|---|---|
+| `partner` | Yes, when `placement.surface` is `quick` | No |
+| `mixed` | Same as partner. The card names the CPU node. | No |
+| `gpu` | Never | Yes, with no credit figure |
+
+`creditsWorkflows()` returns partner and mixed quick tools only. `subscriptionWorkflows()` returns `gpu` only. The home shelves of the existing catalogue are unchanged. Imported tools render in their own purpose rows (`data-import-outil`), so the catalogue count stays the catalogue's.
 
 ## Price
 
@@ -172,43 +176,43 @@ An open-weights build refuses a partner graph inside `client.submit` before the 
 
 ## Placement of the first thirty
 
-StoryWeave has no import hook of its own. `actionsForTab` is that hook, and the panel renders it. Tabs follow STUDIO_INTENT: Characters, Locations, Props, Scenes, Audio. Props has no row in this thirty.
+Every row is a quick tool on the tools page, in the purpose group below. Story production (a character, a place, a shot, a voice) uses the `story` or `sound` group. It does not add a control to StoryWeave.
 
-| # | Template | Studio id | Surface | Group | Billing |
-|---|---|---|---|---|---|
-| 1 | `api_minimax_h3_max_recast` | `h3-max-recast` | Characters | story | partner |
-| 2 | `template_seedance2_0_viral_videos_character_swap` | `seedance-character-swap` | Characters | story | partner |
-| 3 | `templates-sprite_sheet` | `sprite-sheet` | quick | gaming | partner |
-| 4 | `template_purz_nb2_single_image_sprite_sheet` | `sprite-sheet-animated` | quick | gaming | mixed (BiRefNet CPU) |
-| 5 | `api_google_nano_banana_create_turnaround_sheet` | `turnaround-sheet` | Characters | story | partner |
-| 6 | `api_kling4_video_edit` | `kling4-video-edit` | Scenes | story | partner |
-| 7 | `template_seedance2_storyboard_to_video` | `storyboard-to-video` | Scenes | story | partner |
-| 8 | `api_tripo_p2_multiview_to_model` | `tripo-p2-multiview` | quick | gaming | partner |
-| 9 | `api_hunyuan3d_retopo_uv` | `hunyuan-retopo-uv` | quick | gaming | partner |
-| 10 | `api_meshy_t2_5_smart_topology_i2m` | `meshy-smart-topology` | quick | gaming | partner |
-| 11 | `api_patina_material_t2m` | `patina-material` | quick | gaming | partner |
-| 12 | `api_bytedance_seedream_5_0_layer_separation` | `seedream-layers` | quick | edit | partner |
-| 13 | `api_fishaudio_drama3_directed` | `drama3-directed` | Audio | sound | partner |
-| 14 | `templates-multiple_consistent_shots-nb_pro` | `consistent-shots` | Characters | story | partner |
-| 15 | `template_3x3_contact_sheet` | `contact-sheet` | Characters | story | partner |
-| 16 | `templates_3d_match_game_art_style.app` | `game-art-sprite` | quick | gaming | partner |
-| 17 | `templates-2x2_grid-iso_miniatures` | `iso-miniatures` | quick | gaming | partner |
-| 18 | `api_kling_motion_control3` | `kling-motion-control` | Scenes | story | partner |
-| 19 | `api_seedance2_5_video_editing` | `seedance-video-edit` | Scenes | story | partner |
-| 20 | `api_beeble_switchx_video_edit` | `beeble-switchx` | Locations | story | partner |
-| 21 | `api_veed_fabric_1_0` | `veed-fabric` | Scenes | story | partner |
-| 22 | `api_minimax_h3_max_camera_control` | `h3-camera-orbit` | Scenes | story | partner |
-| 23 | `template_horizontal_vertical_extension` | `aspect-extend` | Scenes | story | partner |
-| 24 | `api_kling4_r2v` | `kling4-reference-video` | Scenes | story | partner |
-| 25 | `api_fishaudio_voice_clone_tts` | `fish-voice-clone` | Audio | sound | partner |
-| 26 | `api_elevenlabs_speech_to_speech` | `eleven-speech-to-speech` | Audio | sound | partner |
-| 27 | `api_sonilo_music1_5` | `sonilo-song` | Audio | sound | partner |
-| 28 | `templates-color_illustration` | `color-line-art` | quick | cinema | partner |
-| 29 | `video_wan21_scail2_character_replacement` | `scail2-replacement` | Characters | story | gpu |
-| 30 | `api_magnific_skin_enhancer` | `magnific-skin` | quick | finish | partner |
+| # | Template | Studio id | Group | Billing |
+|---|---|---|---|---|
+| 1 | `api_minimax_h3_max_recast` | `h3-max-recast` | story | partner |
+| 2 | `template_seedance2_0_viral_videos_character_swap` | `seedance-character-swap` | story | partner |
+| 3 | `templates-sprite_sheet` | `sprite-sheet` | gaming | partner |
+| 4 | `template_purz_nb2_single_image_sprite_sheet` | `sprite-sheet-animated` | gaming | mixed (BiRefNet CPU) |
+| 5 | `api_google_nano_banana_create_turnaround_sheet` | `turnaround-sheet` | story | partner |
+| 6 | `api_kling4_video_edit` | `kling4-video-edit` | story | partner |
+| 7 | `template_seedance2_storyboard_to_video` | `storyboard-to-video` | story | partner |
+| 8 | `api_tripo_p2_multiview_to_model` | `tripo-p2-multiview` | gaming | partner |
+| 9 | `api_hunyuan3d_retopo_uv` | `hunyuan-retopo-uv` | gaming | partner |
+| 10 | `api_meshy_t2_5_smart_topology_i2m` | `meshy-smart-topology` | gaming | partner |
+| 11 | `api_patina_material_t2m` | `patina-material` | gaming | partner |
+| 12 | `api_bytedance_seedream_5_0_layer_separation` | `seedream-layers` | edit | partner |
+| 13 | `api_fishaudio_drama3_directed` | `drama3-directed` | sound | partner |
+| 14 | `templates-multiple_consistent_shots-nb_pro` | `consistent-shots` | story | partner |
+| 15 | `template_3x3_contact_sheet` | `contact-sheet` | story | partner |
+| 16 | `templates_3d_match_game_art_style.app` | `game-art-sprite` | gaming | partner |
+| 17 | `templates-2x2_grid-iso_miniatures` | `iso-miniatures` | gaming | partner |
+| 18 | `api_kling_motion_control3` | `kling-motion-control` | story | partner |
+| 19 | `api_seedance2_5_video_editing` | `seedance-video-edit` | story | partner |
+| 20 | `api_beeble_switchx_video_edit` | `beeble-switchx` | story | partner |
+| 21 | `api_veed_fabric_1_0` | `veed-fabric` | story | partner |
+| 22 | `api_minimax_h3_max_camera_control` | `h3-camera-orbit` | story | partner |
+| 23 | `template_horizontal_vertical_extension` | `aspect-extend` | story | partner |
+| 24 | `api_kling4_r2v` | `kling4-reference-video` | story | partner |
+| 25 | `api_fishaudio_voice_clone_tts` | `fish-voice-clone` | sound | partner |
+| 26 | `api_elevenlabs_speech_to_speech` | `eleven-speech-to-speech` | sound | partner |
+| 27 | `api_sonilo_music1_5` | `sonilo-song` | sound | partner |
+| 28 | `templates-color_illustration` | `color-line-art` | cinema | partner |
+| 29 | `video_wan21_scail2_character_replacement` | `scail2-replacement` | story | gpu |
+| 30 | `api_magnific_skin_enhancer` | `magnific-skin` | finish | partner |
 
-`storyboard-to-video` is a Scenes action (a board the visitor already has a story for). It is not a home button that turns a sentence into a film.
+`storyboard-to-video` sits in the Story group. It is not a home button that turns a sentence into a film.
 
-`scail2-replacement` stays on Characters so the partner swaps are not the only character-replacement action, and it never appears among credits tools. Recast is the credits path for the same job.
+`scail2-replacement` is the subscription shelf only. It never appears among credits tools. Recast is the credits path for the same job.
 
-Seedance character swap keeps the warning that Seedance often refuses a real face.
+Seedance character swap keeps the warning that Seedance often refuses a real face. Sample files are not added, and no copy names a character.
