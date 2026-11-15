@@ -1,0 +1,45 @@
+{
+  "_note": "Brouillon d'audit, 15.11.2026. Ne pas envoyer tel quel : retirer _note, remplacer les {{...}}. La clé du visiteur est ajoutée à l'envoi par le studio, hors de ce fichier. Une image 2K. Badge du 15.11 : environ 34 crédits par image. Mesure G*BOY avec plusieurs images d'entrée : 37,58 à 38,06. Ce graphe part d'une seule image : le débit réel n'est pas remesuré. La planche sert de référence de vues. Elle ne va pas dans un image-to-3D de vêtement.",
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{IMAGE_PERSONNAGE}}"
+      },
+      "_meta": {
+        "title": "Image du personnage"
+      }
+    },
+    "2": {
+      "class_type": "GeminiImage2Node",
+      "inputs": {
+        "prompt": "IMAGE 1 is the character. Paint one clean turnaround sheet of this exact character.\nLayout: four equal panels, left to right: front, left side, back, right side. In the left-side panel the character looks toward the left edge of that panel. In the right-side panel the character looks toward the right edge of that panel.\nOrthographic views, same scale, same ground line, character centered in each panel. A-pose: arms 30 to 45 degrees away from the torso, legs slightly apart, nothing touching the body.\nPlain white background. Flat even light. No cast shadow, no text, no floor, no props.\nKeep the design that is visible in IMAGE 1. Do not invent logos, patterns, seams or accessories. If a side is not shown in IMAGE 1, keep it simple and consistent with the visible design.",
+        "model": "gemini-3-pro-image-preview",
+        "seed": 7,
+        "aspect_ratio": "16:9",
+        "resolution": "2K",
+        "response_modalities": "IMAGE",
+        "images": [
+          "1",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Nano Banana Pro — planche 4 vues"
+      }
+    },
+    "3": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "2",
+          0
+        ],
+        "filename_prefix": "ragdollz/{{CHAR_ID}}_turnaround"
+      },
+      "_meta": {
+        "title": "Sauver la planche"
+      }
+    }
+  }
+}

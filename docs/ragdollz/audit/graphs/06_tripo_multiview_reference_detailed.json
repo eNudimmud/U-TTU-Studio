@@ -1,0 +1,88 @@
+{
+  "_note": "Brouillon d'audit, 15.11.2026. Même graphe que 05, qualité detailed. C'est le réglage exécuté sur G*BOY le 11.11 : 126,6 crédits, 177 s, GLB environ 1,89 M triangles, PBR 4K. Badge estimate_credits du 15.11 sur ce réglage : environ 127 crédits. À ne lancer qu'après le test standard, et seulement sur le personnage entier ou le corps entier. Jamais sur un vêtement seul. Ne pas envoyer tel quel. Retirer _note. Pas de clé dans le fichier.",
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_FACE}}"
+      },
+      "_meta": {
+        "title": "Face"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_GAUCHE}}"
+      },
+      "_meta": {
+        "title": "Gauche — le sujet regarde vers la gauche de l'image"
+      }
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_DOS}}"
+      },
+      "_meta": {
+        "title": "Dos"
+      }
+    },
+    "4": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_DROITE}}"
+      },
+      "_meta": {
+        "title": "Droite"
+      }
+    },
+    "10": {
+      "class_type": "TripoMultiviewToModelNode",
+      "inputs": {
+        "image": [
+          "1",
+          0
+        ],
+        "image_left": [
+          "2",
+          0
+        ],
+        "image_back": [
+          "3",
+          0
+        ],
+        "image_right": [
+          "4",
+          0
+        ],
+        "model_version": "v3.1-20260211",
+        "orientation": "default",
+        "texture": true,
+        "pbr": true,
+        "model_seed": 42,
+        "texture_seed": 42,
+        "texture_quality": "detailed",
+        "texture_alignment": "original_image",
+        "face_limit": -1,
+        "quad": false,
+        "geometry_quality": "detailed",
+        "smart_low_poly": false,
+        "auto_size": false
+      },
+      "_meta": {
+        "title": "Tripo: Multiview to Model — detailed"
+      }
+    },
+    "11": {
+      "class_type": "SaveGLB",
+      "inputs": {
+        "mesh": [
+          "10",
+          2
+        ],
+        "filename_prefix": "3d/{{CHAR_ID}}_tripo_mv_detailed"
+      }
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "_note": "Brouillon d'audit, 15.11.2026. Ne pas envoyer tel quel. Retirer _note. Pas de clé dans le fichier. Nœud Tripo: Image to Multiview. Doc Comfy : environ 0,10 dollar, soit environ 21 crédits (211 crédits = 1 dollar). Badge estimate_credits du 15.11 : environ 21 crédits. Quatre images séparées, dans l'ordre des sorties : 1 face, 2 gauche, 3 dos, 4 droite. La doc dit left-side view. La convention Bender (le sujet regarde vers la gauche de l'image) n'est pas prouvée identique : à contrôler sur le premier essai, avant tout Tripo 3D. Style illustré non mesuré. Ces vues peuvent nourrir le graphe 05 ou 06. Elles ne sont pas une planche de vêtement seul.",
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{IMAGE_PERSONNAGE}}"
+      },
+      "_meta": {
+        "title": "Image du personnage"
+      }
+    },
+    "2": {
+      "class_type": "TripoImageToMultiviewNode",
+      "inputs": {
+        "image": [
+          "1",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Tripo: Image to Multiview"
+      }
+    },
+    "3": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "2",
+          1
+        ],
+        "filename_prefix": "ragdollz/{{CHAR_ID}}_mv_front"
+      },
+      "_meta": {
+        "title": "Face (sortie 1)"
+      }
+    },
+    "4": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "2",
+          2
+        ],
+        "filename_prefix": "ragdollz/{{CHAR_ID}}_mv_left"
+      },
+      "_meta": {
+        "title": "Gauche (sortie 2)"
+      }
+    },
+    "5": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "2",
+          3
+        ],
+        "filename_prefix": "ragdollz/{{CHAR_ID}}_mv_back"
+      },
+      "_meta": {
+        "title": "Dos (sortie 3)"
+      }
+    },
+    "6": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "2",
+          4
+        ],
+        "filename_prefix": "ragdollz/{{CHAR_ID}}_mv_right"
+      },
+      "_meta": {
+        "title": "Droite (sortie 4)"
+      }
+    }
+  }
+}

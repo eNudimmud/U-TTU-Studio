@@ -1,0 +1,64 @@
+{
+  "_note": "Brouillon d'audit, 15.11.2026. Ne pas envoyer tel quel. Retirer _note. Pas de clé dans le fichier. Une planche du CORPS, après la planche du personnage habillé. Le corps reste visible : ce n'est pas un vêtement détouré. Badge 2K : environ 34 crédits par image. Avec plusieurs références, la mesure G*BOY est 37,58 à 38,06. Cette planche ne part pas vers Tripo tant que JD n'a pas validé le test bon marché décrit dans AUDIT.md. Si on la modélise plus tard, c'est le corps entier, une seule fois, jamais un vêtement.",
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{PLANCHE_PERSONNAGE}}"
+      },
+      "_meta": {
+        "title": "Planche du personnage habillé"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{IMAGE_PERSONNAGE}}"
+      },
+      "_meta": {
+        "title": "Image d'origine"
+      }
+    },
+    "3": {
+      "class_type": "ImageBatch",
+      "inputs": {
+        "image1": [
+          "1",
+          0
+        ],
+        "image2": [
+          "2",
+          0
+        ]
+      }
+    },
+    "4": {
+      "class_type": "GeminiImage2Node",
+      "inputs": {
+        "prompt": "IMAGE 1 is a four-view turnaround of a clothed character. IMAGE 2 is the original drawing.\nPaint the same character again, same four panels, same camera, same scale, same A-pose, same white background.\nShow only the base body: the skin or the suit that is the body, from head to hands to feet, in one continuous silhouette. Remove garments and accessories (no shirt, shorts, cape, hood, shoes, jewelry).\nDo not change proportions, ear shape, or face. Do not add eyes, iris or markings that are not in the references. Flat even albedo, no cast shadow, no text.",
+        "model": "gemini-3-pro-image-preview",
+        "seed": 7,
+        "aspect_ratio": "16:9",
+        "resolution": "2K",
+        "response_modalities": "IMAGE",
+        "images": [
+          "3",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Nano Banana Pro — planche du corps"
+      }
+    },
+    "5": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "4",
+          0
+        ],
+        "filename_prefix": "ragdollz/{{CHAR_ID}}_body_sheet"
+      }
+    }
+  }
+}

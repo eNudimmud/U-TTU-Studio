@@ -1,0 +1,88 @@
+{
+  "_note": "Brouillon d'audit, 15.11.2026. Référence de forme et de couleur du personnage entier, ou du corps entier. Jamais une planche de vêtement dont le mannequin a été effacé. Ne pas envoyer tel quel. Retirer _note. Pas de clé dans le fichier. Réglage standard : badge du template officiel api_tripo3_1_multiview_to_model le 15.11, environ 63 crédits. Le graphe 06 est le réglage detailed, mesuré 126,6 crédits sur G*BOY. Entrées déjà carrées, fond blanc, 2048. Ordre Bender : image = face, image_left = le sujet regarde vers la gauche de l'image, image_back = dos, image_right = le sujet regarde vers la droite. auto_size false : remettre à l'échelle dans Blender. SaveGLB lit la sortie 2 (GLB).",
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_FACE}}"
+      },
+      "_meta": {
+        "title": "Face"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_GAUCHE}}"
+      },
+      "_meta": {
+        "title": "Gauche — le sujet regarde vers la gauche de l'image"
+      }
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_DOS}}"
+      },
+      "_meta": {
+        "title": "Dos"
+      }
+    },
+    "4": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{VUE_DROITE}}"
+      },
+      "_meta": {
+        "title": "Droite — miroir de la gauche si le personnage est symétrique"
+      }
+    },
+    "10": {
+      "class_type": "TripoMultiviewToModelNode",
+      "inputs": {
+        "image": [
+          "1",
+          0
+        ],
+        "image_left": [
+          "2",
+          0
+        ],
+        "image_back": [
+          "3",
+          0
+        ],
+        "image_right": [
+          "4",
+          0
+        ],
+        "model_version": "v3.1-20260211",
+        "orientation": "default",
+        "texture": true,
+        "pbr": true,
+        "model_seed": 42,
+        "texture_seed": 42,
+        "texture_quality": "standard",
+        "texture_alignment": "original_image",
+        "face_limit": -1,
+        "quad": false,
+        "geometry_quality": "standard",
+        "smart_low_poly": false,
+        "auto_size": false
+      },
+      "_meta": {
+        "title": "Tripo: Multiview to Model — standard"
+      }
+    },
+    "11": {
+      "class_type": "SaveGLB",
+      "inputs": {
+        "mesh": [
+          "10",
+          2
+        ],
+        "filename_prefix": "3d/{{CHAR_ID}}_tripo_mv_standard"
+      }
+    }
+  }
+}

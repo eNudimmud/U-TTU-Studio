@@ -1,0 +1,86 @@
+{
+  "_note": "Brouillon d'audit, 15.11.2026. Une planche par élément (vêtement, puis accessoire), à lancer seulement après un rendu argile Blender pixel-aligné. Ne pas envoyer tel quel. Retirer _note. Pas de clé dans le fichier. Le corps-mannequin RESTE dans l'image. Ne pas effacer le mannequin : c'est l'erreur du test raté (volume fermé, pièces soudées). Cette image est une référence de couleur et de masque pour la projection. Elle n'est pas une entrée Tripo. Badge environ 34 crédits par image ; mesure G*BOY 37,58 à 38,06 avec beaucoup de références. Le prompt G*BOY qui a marché est dans audit-inputs/comfy/07_nano_banana_pro_piece_sheet_full.json : ici les matières viennent du manifeste, pas de G*BOY.",
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{RENDU_ARGILE}}"
+      },
+      "_meta": {
+        "title": "IMAGE 1 — rendu argile, cadrage à respecter"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{PLANCHE_PERSONNAGE}}"
+      },
+      "_meta": {
+        "title": "IMAGE 2 — planche du personnage"
+      }
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{IMAGE_PERSONNAGE}}"
+      },
+      "_meta": {
+        "title": "IMAGE 3 — dessin d'origine"
+      }
+    },
+    "4": {
+      "class_type": "ImageBatch",
+      "inputs": {
+        "image1": [
+          "1",
+          0
+        ],
+        "image2": [
+          "2",
+          0
+        ]
+      }
+    },
+    "5": {
+      "class_type": "ImageBatch",
+      "inputs": {
+        "image1": [
+          "4",
+          0
+        ],
+        "image2": [
+          "3",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "GeminiImage2Node",
+      "inputs": {
+        "prompt": "You are painting a colour reference on a 3D character. IMAGE 1 is a plain grey clay render: {{DESC_DE_LA_VUE}}. The element to paint clearly is {{NOM_ELEMENT}} ({{NOTES_ELEMENT}}).\nKeep EXACTLY the camera, framing, scale, pose and silhouette of IMAGE 1. Paint on top of it. Do not move, add, remove or resize any part. Keep the body mannequin visible under and around the element. Do not erase the body. Do not output the garment alone on a white void. Hidden parts in IMAGE 1 stay hidden.\nIMAGES 2 and 3 are the character design. Follow them for colour and material. Invent nothing: no logos, no text, no extra seams.\nFlat albedo: no cast shadow, no ambient occlusion, no highlight. Plain background matching IMAGE 1.",
+        "model": "gemini-3-pro-image-preview",
+        "seed": 7,
+        "aspect_ratio": "{{ASPECT}}",
+        "resolution": "2K",
+        "response_modalities": "IMAGE",
+        "images": [
+          "5",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Nano Banana Pro — planche d'un élément porté"
+      }
+    },
+    "7": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "6",
+          0
+        ],
+        "filename_prefix": "ragdollz/{{CHAR_ID}}_{{NOM_ELEMENT}}"
+      }
+    }
+  }
+}
