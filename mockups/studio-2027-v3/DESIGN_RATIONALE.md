@@ -4,11 +4,11 @@ StoryWeave is the studio. A visitor builds a project here: script, sound, people
 
 ## Home
 
-The first thing on the page is the open story, not a catalogue and not a five-step pipeline. A line of the visitor’s own words opens StoryWeave, and three starters are only openings. Under that, five image tools stand in for the credits shelf, with the rest one tap away. RagDollz and Gaming sit side by side, then Cinema and Anime as separate universes. The shell (logo, Story, Tools, Library, Learn, search, language, credits, Uttu) is the same one used everywhere.
+The first thing on the page is the production StoryWeave, the same screen as www.uttu-studio.app/storyboard: Untitled, Cinema and Anime, Storyboard, and “Ask or direct Uttu…”. There is no starter story, and no named character invented for one. Under that, five image tools stand in for the credits shelf, with the rest one tap away. RagDollz and Gaming sit side by side, then Cinema and Anime as separate universes. The shell (logo, Story, Tools, Library, Learn, search, language, credits, Uttu) stays for the rest of the studio.
 
 ## StoryWeave
 
-This is the creation path that used to be split across Cast, Set, Shoot, Edit, and Finish. Uttu’s chat is on the left, with a thinking block the visitor can read. The stage is tabs: Story script, Audio, Characters, Locations, Props, Scenes. Characters carry reference stills and the actions that used to live on Cast (describe, relight, a Cinema turnaround that does not pretend to be a credits purchase). Locations and props carry the old set and object actions. Scenes name who, where, framing, camera, and a length of 5, 8, or 10 seconds, and they start from the project rather than from empty placeholders. A four-track timeline (picture, voice, sound, music) stays on screen. Version and Export sit on the project bar. Finish is “sharpen the kept take”: resolution and sharpness, never a new shot. Any sentence can become the logline. The three starters are not the only stories she accepts. Each tab can download its element into the library.
+This is the current production StoryWeave, not a new drawing of it. The markup and the stylesheet are the ones in `src/components/storyweave`. The empty Alpha is what a visitor gets: a line to Uttu, then the storyboard behind one control. That board is where the script, the audio, the cast, the places and props, and the shots already live, with version, export, and the timeline. Characters and scenes are that board. Nothing on these screens names a person who is not already in a story the visitor wrote. A line sent from this mockup stays on the device: “Uttu answered on this device. Nothing was sent.”
 
 ## Tools
 
@@ -40,4 +40,4 @@ A short guide, three prompts, and a glossary, so the words on the screens (Story
 
 ## What changed vs v2
 
-v2 still offered a Cast → Finish pipeline and an “Idea to 15-second film” generator. Both are gone. StoryWeave is the project, and it is the first thing on the home. Finish lives on the kept take. Quick tools moved to their own page, with subscription tools kept apart. RagDollz follows the v5 steps instead of a generic seven-step overview. A Gaming entry and a thumbnail-plan page are new. The shell, the dark and gold type, the one-line prices, and the rule that nothing is generated or spent are unchanged.
+v2 still offered a Cast → Finish pipeline and an “Idea to 15-second film” generator. Both are gone. The first drawing of StoryWeave in v3 is gone too: the home now opens the production StoryWeave, unchanged, with no starter stories. Quick tools stay on their own page, with subscription tools kept apart. RagDollz follows the v5 steps. A Gaming entry and a thumbnail-plan page remain. Nothing is generated or spent.

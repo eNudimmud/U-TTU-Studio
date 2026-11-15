@@ -95,48 +95,19 @@
   const byId = (id) => TOOLS.find((t) => t.id === id);
   const toolsIn = (job) => TOOLS.filter((t) => t.job === job);
 
-  const RAIN = {
-    logline: "Rain begins on the quay while Uttu waits with the lantern.",
-    thinking: "The quay is already the place, and Uttu is already the person. The line adds rain, then a hold. Three shots are enough: empty, she arrives, she stays.",
-    reply: "Three shots are on the script. Uttu and the night quay are already in the project. Change a line, or tell me another story in your own words.",
-    beats: [
-      { title: "The quay, empty", line: "Rain finds the cobbles. The lantern is already lit.", who: "—", where: "Night quay", frame: "Wide", camera: "Still", dur: 5 },
-      { title: "She steps in", line: "Uttu comes into the lantern light and turns toward the water.", who: "Uttu", where: "Night quay", frame: "Medium", camera: "Slow push", dur: 8 },
-      { title: "She holds", line: "She reads the first line. This is the take we keep.", who: "Uttu", where: "Night quay", frame: "Close", camera: "Locked", dur: 10, kept: true },
-    ],
-  };
-
   const state = {
     lang: "en",
     connected: false,
-    tab: "script",
-    version: "v3",
+    universe: "cinema",
+    swMenu: "",
+    lines: [],
+    draft: "",
     toolMode: {},
     sheetPrompt: {},
     ratio: "16:9",
-    draft: "",
-    logline: RAIN.logline,
-    thinking: RAIN.thinking,
-    reply: RAIN.reply,
-    beats: RAIN.beats.map((b) => ({ ...b })),
-    thinkOpen: true,
     asked: "",
     ragStep: "",
   };
-
-  function weave(line) {
-    const text = line.trim();
-    if (!text) return;
-    state.logline = text;
-    state.thinking = "I take the sentence as the whole story. I do not look for a prepared case. Opening, change, and a last image we can keep.";
-    state.reply = `I read “${text}” as the logline. The three shots below use that sentence. Rename a person or a place if I guessed wrong.`;
-    state.beats = [
-      { title: "Opening", line: text, who: "Uttu", where: "Night quay", frame: "Wide", camera: "Still", dur: 5 },
-      { title: "The change", line: text, who: "Uttu", where: "Night quay", frame: "Medium", camera: "Slow push", dur: 8 },
-      { title: "Hold", line: `${text} The last image stays, for a sharper take later.`, who: "Uttu", where: "Night quay", frame: "Close", camera: "Locked", dur: 10, kept: true },
-    ];
-    state.tab = "script";
-  }
 
   function quote(tool) {
     const picked = state.toolMode[tool.id];
@@ -178,14 +149,14 @@
 
   function render() {
     const { path, extra } = route();
-    if (path === "story" && extra && TABS.some(([id]) => id === extra)) state.tab = extra;
+    if (path === "story") state.swView = storyView(extra);
     const story = path === "story";
     document.body.classList.toggle("is-story", story);
     document.body.classList.toggle("has-dock", path === "tool" || path === "library" || path === "cinema" || path === "anime");
     const main = document.getElementById("main");
     let html = "";
     if (path === "home") html = homePage();
-    else if (path === "story") html = storyPage();
+    else if (path === "story") html = storyWeave(state.swView);
     else if (path === "tools") html = toolsPage(extra);
     else if (path === "tool") html = toolPage(extra);
     else if (path === "library") html = libraryPage();
@@ -209,29 +180,7 @@
 
   function homePage() {
     const five = toolsIn("image").slice(0, 5).map(tile).join("");
-    return `<section class="hero">
-      <div class="hero-copy">
-        <p class="kicker">StoryWeave</p>
-        <h1 class="display">The story <em>comes first</em></h1>
-        <p class="lede">Uttu keeps the script, the people, the places, the props, and the shots in one project. The timeline stays open.</p>
-        <form class="composer" id="home-story">
-          <label class="meta" for="home-line">Any story, in one line</label>
-          <input class="bare" id="home-line" name="line" placeholder="A night market, a letter unopened.">
-          <button class="primary" type="submit">Open in StoryWeave</button>
-        </form>
-      </div>
-      <div>
-        <a class="hero-still" href="#story">
-          <img src="${OMNI}" alt="Uttu on the night quay">
-          <span class="cap"><span class="kicker">Open project</span><br><strong>The quay at blue hour</strong></span>
-        </a>
-        <div class="starters">
-          <a class="starter" href="#story" data-starter="rain"><img src="${V("vid-continuer", true)}" alt=""><span>Rain on the quay</span></a>
-          <a class="starter" href="#story" data-starter="loom"><img src="${PORTRAIT_L}" alt=""><span>The loom at dusk</span></a>
-          <a class="starter" href="#story" data-starter="nora"><div class="ph" role="img" aria-label="Nora"><span>Nora</span></div><span>Nora rides home</span></a>
-        </div>
-      </div>
-    </section>
+    return `<div class="home-weave">${storyWeave("chat")}</div>
 
     <section class="section">
       <div class="shelf-head"><h2>A picture on its own</h2><a class="text-link" href="#tools">All tools</a></div>
@@ -267,192 +216,183 @@
     </section>`;
   }
 
-  function storyBar() {
-    return `<div class="story-bar">
-      <div>
-        <p class="meta">Project</p>
-        <h1>The quay at blue hour</h1>
+  const SW_ICON = {
+    plus: "M12 5v14M5 12h14",
+    mic: "M9 3h6v11a3 3 0 0 1-6 0V3zM5 11a7 7 0 0 0 14 0M12 18v3",
+    send: "M12 19V5M6 11l6-6 6 6",
+    panel: "M3 4h18v16H3zM15 4v16",
+    down: "M6 9l6 6 6-6",
+    chev: "M9 6l6 6-6 6",
+    back: "M15 6l-6 6 6 6",
+    export: "M12 15V4M7 9l5-5 5 5M5 15v4h14v-4",
+    script: "M5 5h14M12 5v14",
+    audio: "M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2",
+    cut: "M8 8.5 20 17M8 15.5 20 7",
+    text: "M5 6h14M12 6v13",
+    del: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
+    prev: "M11 6 4 12l7 6zM20 6l-7 6 7 6z",
+    next: "M13 6l7 6-7 6zM4 6l7 6-7 6z",
+    play: "M8 5v14l11-7z",
+    full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+    cam: "M3 7h13v10H3zM16 11l5-3v8l-5-3",
+    dl: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  };
+
+  function swIcon(name, size) {
+    const n = size || 20;
+    return `<svg class="sw-i" width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SW_ICON[name]}"/></svg>`;
+  }
+
+  function storyView(extra) {
+    if (extra === "script") return "script";
+    if (extra === "audio") return "audio";
+    if (extra === "board" || extra === "characters" || extra === "locations" || extra === "props" || extra === "scenes") return "board";
+    return "chat";
+  }
+
+  function swTimeline() {
+    return `<div class="sw-tl" aria-label="Timeline" data-sw-tracks="3">
+      <div class="sw-bar">
+        <div>
+          <button type="button" class="sw-ib" aria-label="Split at playhead" disabled>${swIcon("cut")}</button>
+          <button type="button" class="sw-ib" aria-label="Add a text" data-sw="download">${swIcon("text")}</button>
+          <button type="button" class="sw-ib" aria-label="Delete selected clip" disabled>${swIcon("del")}</button>
+        </div>
+        <div class="sw-mid">
+          <button type="button" class="sw-ib" aria-label="Previous shot">${swIcon("prev")}</button>
+          <button type="button" class="sw-play" aria-label="Play">${swIcon("play")}</button>
+          <button type="button" class="sw-ib" aria-label="Next shot">${swIcon("next")}</button>
+          <span class="sw-tc">0:00 / 0:00</span>
+        </div>
+        <button type="button" class="sw-ib" aria-label="Full screen">${swIcon("full")}</button>
       </div>
-      <button class="quiet" type="button" data-panel="version">Version ${esc(state.version)}</button>
-      <button class="primary" type="button" data-panel="export">Export</button>
-      <a class="quiet" href="#library">In the library</a>
+      <p class="sw-why" role="status">Select a clip on the timeline first.</p>
+      <div class="sw-lanes">
+        <div class="sw-heads" aria-hidden="true"><span></span><span>${swIcon("cam", 16)}</span><span>${swIcon("audio", 16)}</span><span>${swIcon("text", 16)}</span></div>
+        <div class="sw-scroll"><div class="sw-track-w" style="width:280px">
+          <div class="sw-ruler"><span data-sw-ruler-origin="">0:00</span></div>
+          <div class="sw-tr is-v" data-sw-track="video"></div>
+          <div class="sw-tr" data-sw-track="sound"><span class="sw-empty">No sound yet</span></div>
+          <div class="sw-tr" data-sw-track="text"></div>
+          <div class="sw-playhead" style="left:0"></div>
+        </div></div>
+      </div>
     </div>`;
   }
 
-  function chat() {
-    return `<aside class="chat">
-      <div class="uttu-row"><img src="${PORTRAIT}" alt=""><strong>Uttu</strong></div>
-      <details class="think" ${state.thinkOpen ? "open" : ""}>
-        <summary>Thinking</summary>
-        <p>${esc(state.thinking)}</p>
-      </details>
-      <p class="bubble">${esc(state.reply)}</p>
-      <form class="composer" id="story-line">
-        <label class="sr" for="story-draft">Tell Uttu</label>
-        <textarea class="field" id="story-draft" rows="3" placeholder="Any story. She does not need a prepared case.">${esc(state.draft)}</textarea>
-        <button class="primary" type="submit">Tell Uttu</button>
-      </form>
+  function swFold(title, count, open, body) {
+    return `<details class="sw-fold"${open ? " open" : ""}>
+      <summary><h3>${title}</h3><span class="sw-n">${count}</span><button type="button" class="sw-ib" aria-label="${title}" data-sw="download">${swIcon("dl")}</button>${swIcon("chev")}</summary>
+      ${body}
+    </details>`;
+  }
+
+  function swBoard(view) {
+    const back = `<div class="sw-back"><button type="button" class="sw-txt" data-sw="back">${swIcon("back")}Story</button></div>`;
+    let body = "";
+    if (view === "script") {
+      body = `${back}<h2>Script</h2>
+        <div class="sw-script-empty" data-sw-script-empty="">
+          <p class="sw-empty-title">No scenario yet.</p>
+          <p>Write the story in a few lines. Uttu turns it into shots you can watch. Nothing is filmed until you approve.</p>
+          <textarea data-sw-script-draft="" aria-label="Script" placeholder="A quiet night, one line at the gate."></textarea>
+          <button type="button" class="sw-primary" data-sw="script-write">Write the scenario</button>
+        </div>`;
+    } else if (view === "audio") {
+      body = `${back}<h2>Audio</h2>
+        <div class="sw-stats">0 sounds · 0 recorded</div>
+        <div class="sw-quiet">0 lines waiting for a voice.</div>`;
+    } else {
+      body = `<h1>Untitled</h1>
+        <div class="sw-stats">0 shots · 0:00 · 0 filmed</div>
+        <section class="sw-blk">
+          <div class="sw-lbl">Story</div>
+          <div class="sw-story2">
+            <button type="button" data-sw="script">${swIcon("script")}<span><b>Script</b><small>0 sequences · 0 words · about 0 s</small></span></button>
+            <button type="button" data-sw="audio">${swIcon("audio")}<span><b>Audio</b><small>0 sounds · 0 recorded</small></span></button>
+          </div>
+        </section>
+        <section class="sw-blk" style="margin-top:14px">
+          ${swFold("Cast", 0, true, `<div class="sw-people"></div>`)}
+          ${swFold("Places and props", 0, false, `<div class="sw-lbl">Places</div><div class="sw-people"></div><div class="sw-lbl">Props</div><div class="sw-people"></div>`)}
+          ${swFold("Shots", 0, true, `<div class="sw-legend"><span><i></i>filmed</span><span><i class="is-fr"></i>still frame</span></div><div class="sw-shots"></div>`)}
+        </section>`;
+    }
+    const versionOpen = state.swMenu === "version";
+    const exportOpen = state.swMenu === "export";
+    return `<aside class="sw-panel" aria-label="Panel" data-sw-panel="">
+      <div class="sw-p-head">
+        <button type="button" class="sw-ver" aria-expanded="${versionOpen}" data-sw="version"><em></em>Version 1<span class="sw-faint sw-when">· not saved yet</span>${swIcon("down", 14)}</button>
+        ${versionOpen ? `<span class="sw-menu" role="menu"><span class="sw-faint" style="padding:8px 12px;font-size:14px">A version stays in this project. There is no public link.</span></span>` : ""}
+        <span class="sw-sp"></span>
+        <button type="button" class="sw-txt" aria-label="Export" data-sw="export">${swIcon("export")}Export${swIcon("down", 14)}</button>
+        ${exportOpen ? `<span class="sw-menu" role="menu"><button type="button" data-sw="export-go">Edited video</button><button type="button" data-sw="download">All files (.zip)</button></span>` : ""}
+      </div>
+      <div class="sw-p-body">${body}</div>
+      ${view === "script" ? "" : swTimeline()}
     </aside>`;
   }
 
-  function tabRow() {
-    return `<div class="tabs-row" role="tablist">${TABS.map(([id, name]) =>
-      `<a href="#story" data-tab="${id}" role="tab" aria-current="${state.tab === id ? "page" : "false"}">${esc(name)}</a>`).join("")}</div>`;
-  }
-
-  function downloadBtn(what) {
-    return `<button class="quiet" type="button" data-download="${esc(what)}">Download</button>`;
-  }
-
-  function scriptPane() {
-    const beats = state.beats.map((b, i) => `<article class="beat">
-      <p class="meta">${i + 1} · ${b.dur} seconds${b.kept ? " · kept" : ""}</p>
-      <h3>${esc(b.title)}</h3>
-      <p>${esc(b.line)}</p>
-    </article>`).join("");
-    return `<div class="row-between"><h2>Story script</h2>${downloadBtn("the script")}</div>
-      <p class="lede">${esc(state.logline)}</p>
-      ${beats}
-      <p class="fine">Shots, people, and places are the other tabs. This is the script, not a separate film pipeline.</p>`;
-  }
-
-  function audioPane() {
-    const voice = byId("son-voix-ouverte");
-    const sfx = byId("son-bruitage-ouvert");
-    return `<div class="row-between"><h2>Audio</h2>${downloadBtn("the voice")}</div>
-      <article class="beat">
-        <h3>Voice, on the kept shot</h3>
-        <p>The quay keeps its lanterns. She does not look back.</p>
-        <p class="meta">${esc(voice.name)} · ${esc(voice.model)}</p>
-        <p class="price">${priceLine(voice.price)}</p>
-        <button class="primary" type="button" data-run="son-voix-ouverte">Record the line</button>
-      </article>
-      <article class="beat">
-        <h3>Rain</h3>
-        <p>Rain on cobbles, close, no music.</p>
-        <p class="meta">${esc(sfx.name)} · ${esc(sfx.model)}</p>
-        <p class="price">${priceLine(sfx.price)}</p>
-        <button class="quiet" type="button" data-run="son-bruitage-ouvert">Make the rain</button>
-      </article>
-      <p class="fine">Music stays empty until you ask. The four tracks are under this panel.</p>`;
-  }
-
-  function charactersPane() {
-    const img = byId("img-klein");
-    const relight = byId("ret-relight");
-    return `<div class="row-between"><h2>Characters</h2>${downloadBtn("Uttu")}</div>
-      <p class="lede">Identity from reference stills. The same person can return in another project.</p>
-      <article class="asset">
-        <img src="${PORTRAIT}" alt="Uttu">
-        <div>
-          <h3>Uttu</h3>
-          <p class="meta">In this project · references below</p>
-          <div class="refs" style="margin-top:8px">
-            <img src="${PORTRAIT}" alt="">
-            <img src="${OMNI}" alt="">
-            <img src="${PORTRAIT_L}" alt="">
-          </div>
+  function storyWeave(view) {
+    const open = view !== "chat";
+    const script = view === "script";
+    const more = state.swMenu === "more";
+    const plus = state.swMenu === "plus";
+    const thread = state.lines.map((item) => item.kind === "you"
+      ? `<div class="sw-you">${esc(item.text)}</div>`
+      : `<div class="sw-log">${esc(item.text)}</div>`).join("");
+    const has = state.draft.trim().length > 0;
+    return `<div class="sw-app" data-universe="${esc(state.universe)}" data-storyweave="" data-ready="true" data-panel="${open ? "open" : "closed"}" data-script="${script ? "open" : "closed"}">
+      <header class="sw-top">
+        <div class="sw-brand"><b>U<i>*</i>TTU</b><span class="sw-name">StoryWeave</span><em data-sw-alpha="">Alpha</em><span class="sw-title">Untitled</span></div>
+        <span class="sw-universe"><div class="u-universe" role="group" aria-label="Universe" data-universe="${esc(state.universe)}">
+          <button type="button" class="u-shell-btn" data-universe-pick="cinema" aria-pressed="${state.universe === "cinema"}">Cinema</button>
+          <button type="button" class="u-shell-btn" data-universe-pick="anime" aria-pressed="${state.universe === "anime"}">Anime</button>
+        </div></span>
+        <span class="sw-sp"></span>
+        <button type="button" class="sw-txt" data-sw="panel" aria-pressed="${open}" aria-label="Storyboard">${swIcon("panel")}<span class="sw-open-name">Storyboard</span></button>
+        <span class="sw-lang">
+          <button type="button" class="sw-ib" aria-label="More" aria-expanded="${more}" data-sw="more">⋯</button>
+          ${more ? `<span class="sw-menu" role="menu">
+            <button type="button" role="menuitemradio" aria-checked="true">Language · EN</button>
+            <button type="button" data-sw="lang" role="menuitemradio" aria-checked="false">Language · FR</button>
+            <button type="button" data-sw="lang" role="menuitemradio" aria-checked="false">Language · DE</button>
+            <button type="button" data-sw="lang" role="menuitemradio" aria-checked="false">Language · ES</button>
+            <a href="#home" data-sw="studio">Studio ↗</a>
+          </span>` : ""}
+        </span>
+      </header>
+      <div class="sw-stage">
+        <div class="sw-chat">
+          <div class="sw-hist"><div class="sw-hist-in">${thread}</div></div>
+          <div class="sw-dock"><div class="sw-dock-in">
+            <form class="u-barre u-creation-bubble" data-dialogue-bar="">
+              <label class="u-barre-field" for="sw-ask"><span class="sr-only">Ask or direct Uttu…</span>
+                <textarea id="sw-ask" rows="2" placeholder="Ask or direct Uttu…" aria-label="Ask or direct Uttu…" data-sw-ask="">${esc(state.draft)}</textarea>
+              </label>
+              <div class="u-barre-foot">
+                <div class="u-barre-plus-wrap">
+                  <button type="button" class="u-barre-round" aria-label="Attach a reference" aria-expanded="${plus}" data-sw="plus">${swIcon("plus")}</button>
+                  ${plus ? `<div class="u-barre-menu" role="menu">
+                    <button type="button" role="menuitem"><span><strong>Image</strong><small>From this device</small></span></button>
+                    <button type="button" role="menuitem"><span><strong>Video</strong><small>From this device</small></span></button>
+                    <button type="button" role="menuitem"><span><strong>Sound</strong><small>From this device</small></span></button>
+                    <button type="button" role="menuitem"><span><strong>Cast</strong><small>From the studio gallery</small></span></button>
+                    <button type="button" role="menuitem"><span><strong>Decor</strong><small>From the studio gallery</small></span></button>
+                  </div>` : ""}
+                </div>
+                <button type="button" class="u-barre-round" aria-label="Dictate" data-sw="dictate">${swIcon("mic")}</button>
+                <button type="submit" class="u-barre-send" data-sw-send="" ${has ? "data-ready" : "disabled"} aria-label="Send">${swIcon("send")}</button>
+              </div>
+              <p class="u-bubble-limit" data-sw-mention-note="">${has ? "Cast and decor stay separate. @ names one of them." : "Write a line before sending."}</p>
+            </form>
+          </div></div>
         </div>
-      </article>
-      <div class="chips">
-        <button class="chip" type="button" data-run="img-klein">New from a description · ${priceLine(img.price)}</button>
-        <button class="chip" type="button" data-panel="refs">From reference stills</button>
-        <button class="chip" type="button" data-run="ret-relight">Relight · ${priceLine(relight.price)}</button>
-        <a class="chip" href="#cinema">Turnaround, in Cinema</a>
+        ${open ? swBoard(view) : ""}
       </div>
-      <article class="asset">
-        <div class="ph" role="img" aria-label="Elio"><span>Elio</span></div>
-        <div><h3>Elio</h3><p class="meta">Not in this story yet. Add him when a line needs him.</p></div>
-      </article>
-      <article class="asset">
-        <div class="ph" role="img" aria-label="Nora"><span>Nora</span></div>
-        <div><h3>Nora</h3><p class="meta">A cyclist. She is a person you can bring in, not a preset costume.</p></div>
-      </article>`;
-  }
-
-  function locationsPane() {
-    const scout = byId("reperage");
-    const season = byId("dec-saison");
-    return `<div class="row-between"><h2>Locations</h2>${downloadBtn("the night quay")}</div>
-      <article class="asset">
-        <img src="${QUAY}" alt="The night quay">
-        <div>
-          <h3>Night quay</h3>
-          <p class="meta">Blue hour · wet cobbles · one lantern</p>
-        </div>
-      </article>
-      <div class="chips">
-        <button class="chip" type="button" data-run="reperage">Scout a place · ${priceLine(scout.price)}</button>
-        <button class="chip" type="button" data-run="dec-saison">Change the season · ${priceLine(season.price)}</button>
-        <a class="chip" href="#tool/dec-fond">Replace what is behind</a>
-      </div>`;
-  }
-
-  function propsPane() {
-    const add = byId("add-replace");
-    return `<div class="row-between"><h2>Props</h2>${downloadBtn("the lantern")}</div>
-      <article class="asset">
-        <img src="${V("ret-modifier", true)}" alt="">
-        <div>
-          <h3>Lantern</h3>
-          <p class="meta">On the bollard · used in shot 1</p>
-        </div>
-      </article>
-      <article class="asset">
-        <img src="${PORTRAIT_L}" alt="">
-        <div>
-          <h3>Loom</h3>
-          <p class="meta">In the atelier · not in this story’s shots</p>
-        </div>
-      </article>
-      <button class="primary" type="button" data-run="add-replace">Add or replace a prop · ${priceLine(add.price)}</button>`;
-  }
-
-  function scenesPane() {
-    const shot = byId("vid-omni");
-    const up = byId("vid-finaliser");
-    const sharp = byId("ret-finaliser");
-    const cards = state.beats.map((b, i) => `<article class="beat">
-      <div class="row-between"><h3>${i + 1} · ${esc(b.title)}</h3>${b.kept ? `<span class="kicker">Kept</span>` : ""}</div>
-      <p>${esc(b.line)}</p>
-      <p class="meta">Who ${esc(b.who)} · Where ${esc(b.where)} · ${esc(b.frame)} · ${esc(b.camera)} · ${b.dur} seconds</p>
-      <div class="chips" role="group" aria-label="Length">
-        ${[5, 8, 10].map((n) => `<button class="chip" type="button" data-dur="${i}:${n}" aria-pressed="${b.dur === n}">${n} seconds</button>`).join("")}
-      </div>
-      ${b.kept ? `<p class="meta" style="margin-top:8px">Finish raises resolution and sharpness. It does not shoot again.</p>
-        <p class="price">${priceLine(up.price)} · ${esc(up.model)}</p>
-        <p class="price">${priceLine(sharp.price)} · ${esc(sharp.model)}</p>
-        <button class="primary" type="button" data-panel="finish">Sharpen the kept take</button>` : `<button class="quiet" type="button" data-keep="${i}">Keep this take</button>`}
-    </article>`).join("");
-    return `<div class="row-between"><h2>Scenes</h2>${downloadBtn("the kept take")}</div>
-      <p class="lede">Who, where, framing, and camera come from the project. A shot does not start empty.</p>
-      <p class="meta">${esc(shot.name)} · ${esc(shot.model)} · ${priceLine(shot.price)}</p>
-      ${cards}`;
-  }
-
-  function stage() {
-    const pane = {
-      script: scriptPane, audio: audioPane, characters: charactersPane,
-      locations: locationsPane, props: propsPane, scenes: scenesPane,
-    }[state.tab] || scriptPane;
-    return `<div class="stage-wrap">${tabRow()}<div class="stage">${pane()}</div></div>`;
-  }
-
-  function timeline() {
-    const total = state.beats.reduce((s, b) => s + b.dur, 0);
-    const pics = state.beats.map((b) => `<span class="clip ${b.kept ? "kept" : ""}" style="flex:${b.dur}">${esc(b.title)}</span>`).join("");
-    return `<div class="tl" aria-label="Timeline">
-      <div class="tl-ruler"><span></span><span>0–${total}s</span></div>
-      <div class="tl-row"><span class="tl-label">Picture</span><div class="lane">${pics}</div></div>
-      <div class="tl-row"><span class="tl-label">Voice</span><div class="lane"><span class="clip voice">She reads the line</span></div></div>
-      <div class="tl-row"><span class="tl-label">Sound</span><div class="lane"><span class="clip">Rain on cobbles</span></div></div>
-      <div class="tl-row"><span class="tl-label">Music</span><div class="lane"><span class="clip quiet">Empty</span></div></div>
     </div>`;
   }
 
-  function storyPage() {
-    return `${storyBar()}<div class="workspace">${chat()}${stage()}</div>${timeline()}`;
-  }
 
   function toolsPage(jobId) {
     const blocks = JOBS.map((job) => {
@@ -510,10 +450,10 @@
       <div class="actionbar">
         <span class="price">${priceLine(q)}</span>
         <button class="primary" type="button" data-run="${tool.id}">${esc(tool.run)}</button>
-        <a class="quiet" href="#story" data-use="characters">Use as character</a>
-        <a class="quiet" href="#story" data-use="locations">Use as location</a>
-        <a class="quiet" href="#story" data-use="props">Use as prop</a>
-        <a class="quiet" href="#story" data-use="scenes">Use in a scene</a>
+        <a class="quiet" href="#story/board">Use as character</a>
+        <a class="quiet" href="#story/board">Use as location</a>
+        <a class="quiet" href="#story/board">Use as prop</a>
+        <a class="quiet" href="#story/board">Use in a scene</a>
       </div>
       <div class="dock">
         <span class="price">${priceLine(q)}</span>
@@ -672,14 +612,14 @@
     return `<h1 class="display"><em>Learn</em> the studio</h1>
       <p class="lede">One path. The story holds the people, the places, and the shots.</p>
       <div class="plan" style="margin-top:18px">
-        <div><h2>Guide</h2><p>StoryWeave is where a project is made. Characters, locations, props, and scenes are tabs in that project. Finish makes a kept take sharper. It does not shoot a new one.</p></div>
+        <div><h2>Guide</h2><p>StoryWeave is the production storyboard: talk with Uttu, then a panel for the script, the cast, the places and the shots, and a timeline. Finish still sharpens a take you kept.</p></div>
         <div><h2>Prompt library</h2>
           <p>Uttu at the end of the quay, blue hour, one lantern.</p>
           <p>The same lane in snow. Do not move the camera.</p>
           <p>Rain on cobbles, close, no music.</p>
         </div>
         <div><h2>Glossary</h2>
-          <p><strong>Story</strong> — the project: script, audio, people, places, props, shots, and a four-track timeline.</p>
+          <p><strong>Story</strong> — StoryWeave, as it is in the studio: a line to Uttu, then the storyboard.</p>
           <p><strong>Finish</strong> — resolution and sharpness on a take you kept.</p>
           <p><strong>Credit</strong> — the price on a quick tool is an estimate. 211 credits are about one dollar.</p>
           <p><strong>Obsidian</strong> — a folder you link, so a project can be read beside the studio.</p>
@@ -736,9 +676,8 @@
         <button type="button" data-panel="credits">Credits and Connect</button>
       </div>`;
     } else if (name === "version") {
-      inner = `<h2>Version</h2>
-        <div class="menu-list">${["v1", "v2", "v3"].map((v) => `<button type="button" data-version="${v}">${v}${v === state.version ? " · current" : ""}</button>`).join("")}</div>
-        <p class="fine">Switching version does not regenerate the film.</p>`;
+      inner = `<h2>Version 1</h2>
+        <p class="lede">Not saved yet. A version stays in this project. There is no public link.</p>`;
     } else if (name === "export") {
       inner = `<h2>Export</h2>
         <p class="lede">The mounted video, picture and the three sound tracks, as one file.</p>
@@ -776,11 +715,8 @@
       const fill = () => {
         const query = q.value.trim().toLowerCase();
         const tools = TOOLS.filter((t) => !query || t.name.toLowerCase().includes(query)).slice(0, 6);
-        const stories = ["The quay at blue hour", "Rain on the quay", "The loom at dusk", "Nora rides home"].filter((s) => !query || s.toLowerCase().includes(query));
-        layer.querySelector("#hits").innerHTML = [
-          ...stories.map((s) => `<a href="#story">${esc(s)}</a>`),
-          ...tools.map((t) => `<a href="#tool/${t.id}">${esc(t.name)}</a>`),
-        ].join("") || `<p class="meta">Nothing under that name.</p>`;
+        layer.querySelector("#hits").innerHTML = tools.map((t) => `<a href="#tool/${t.id}">${esc(t.name)}</a>`).join("")
+          || `<p class="meta">Nothing under that name.</p>`;
       };
       q.addEventListener("input", fill);
       fill();
@@ -820,12 +756,56 @@
       openPanel("credits");
       return;
     }
-    const version = e.target.closest("[data-version]");
-    if (version) {
-      state.version = version.dataset.version;
-      closePanel();
+    const uni = e.target.closest("[data-universe-pick]");
+    if (uni) {
+      state.universe = uni.dataset.universePick;
       render();
       return;
+    }
+    const sw = e.target.closest("[data-sw]");
+    if (sw) {
+      const act = sw.dataset.sw;
+      const { path, extra } = route();
+      if (act === "panel") {
+        const open = path === "story" && storyView(extra) !== "chat";
+        location.hash = open ? "#story" : "#story/board";
+        return;
+      }
+      if (act === "script") { location.hash = "#story/script"; return; }
+      if (act === "audio") { location.hash = "#story/audio"; return; }
+      if (act === "back") { location.hash = "#story/board"; return; }
+      if (act === "studio") { location.hash = "#home"; return; }
+      if (act === "more" || act === "plus" || act === "version" || act === "export") {
+        state.swMenu = state.swMenu === act ? "" : act;
+        render();
+        return;
+      }
+      if (act === "lang") {
+        state.swMenu = "";
+        toast("This mockup keeps the English screens.");
+        render();
+        return;
+      }
+      if (act === "dictate") {
+        toast("Dictation is not available in this browser.");
+        return;
+      }
+      if (act === "export-go" || act === "download") {
+        state.swMenu = "";
+        toast(act === "export-go" ? "Nothing filmed to export yet." : "Nothing to download yet.");
+        render();
+        return;
+      }
+      if (act === "script-write") {
+        const field = document.querySelector("[data-sw-script-draft]");
+        const value = (field && field.value || "").trim();
+        if (!value) { toast("Write a line before sending."); return; }
+        state.lines.push({ kind: "you", text: value }, { kind: "log", text: "Uttu answered on this device. Nothing was sent." });
+        state.draft = "";
+        state.swMenu = "";
+        location.hash = "#story";
+        return;
+      }
     }
     if (e.target.id === "do-export") {
       closePanel();
@@ -855,44 +835,6 @@
       closePanel();
       return;
     }
-    const tab = e.target.closest("[data-tab]");
-    if (tab) {
-      e.preventDefault();
-      state.tab = tab.dataset.tab;
-      history.replaceState(null, "", "#story/" + state.tab);
-      render();
-      return;
-    }
-    const starter = e.target.closest("[data-starter]");
-    if (starter) {
-      const lines = {
-        rain: RAIN.logline,
-        loom: "The loom at dusk, and one shuttle moving once.",
-        nora: "Nora rides home along the lane before dark.",
-      };
-      if (starter.dataset.starter === "rain") {
-        state.logline = RAIN.logline;
-        state.thinking = RAIN.thinking;
-        state.reply = RAIN.reply;
-        state.beats = RAIN.beats.map((b) => ({ ...b }));
-      } else weave(lines[starter.dataset.starter]);
-      state.tab = "script";
-    }
-    const use = e.target.closest("[data-use]");
-    if (use) state.tab = use.dataset.use;
-    const dur = e.target.closest("[data-dur]");
-    if (dur) {
-      const [i, n] = dur.dataset.dur.split(":").map(Number);
-      state.beats[i].dur = n;
-      render();
-      return;
-    }
-    const keep = e.target.closest("[data-keep]");
-    if (keep) {
-      state.beats.forEach((b, i) => { b.kept = i === Number(keep.dataset.keep); });
-      render();
-      return;
-    }
     const run = e.target.closest("[data-run]");
     if (run) {
       state.runId = run.dataset.run;
@@ -916,25 +858,35 @@
   });
 
   document.body.addEventListener("submit", (e) => {
-    const home = e.target.closest("#home-story");
-    const story = e.target.closest("#story-line, #story-line-2");
-    if (!home && !story) return;
+    const story = e.target.closest("[data-dialogue-bar]");
+    if (!story) return;
     e.preventDefault();
-    const field = home ? home.line : story.querySelector("textarea");
+    const field = story.querySelector("textarea");
     const line = (field && field.value || "").trim();
-    closePanel();
-    if (line) weave(line);
+    if (!line) return;
+    state.lines.push({ kind: "you", text: line }, { kind: "log", text: "Uttu answered on this device. Nothing was sent." });
     state.draft = "";
-    if (home) location.hash = "#story";
+    state.swMenu = "";
     render();
   });
 
   document.body.addEventListener("input", (e) => {
     const sheet = e.target.closest("[data-sheet]");
     if (sheet) state.sheetPrompt[sheet.dataset.sheet] = sheet.value;
-    if (e.target.id === "story-draft" || e.target.id === "story-draft-2") state.draft = e.target.value;
+    if (e.target.id !== "sw-ask") return;
+    state.draft = e.target.value;
+    const form = e.target.closest("form");
+    const has = e.target.value.trim().length > 0;
+    const note = form.querySelector("[data-sw-mention-note]");
+    const send = form.querySelector("[data-sw-send]");
+    if (note) note.textContent = has ? "Cast and decor stay separate. @ names one of them." : "Write a line before sending.";
+    if (send) {
+      send.disabled = !has;
+      if (has) send.setAttribute("data-ready", "");
+      else send.removeAttribute("data-ready");
+    }
   });
 
-  window.addEventListener("hashchange", () => { closePanel(); render(); });
+  window.addEventListener("hashchange", () => { state.swMenu = ""; closePanel(); render(); });
   render();
 })();
