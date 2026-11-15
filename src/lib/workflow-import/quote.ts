@@ -48,19 +48,33 @@ function rangeLabel(credits: number, high: number, locale: Locale): string {
   return single.replace(low, `${low}–${top}`);
 }
 
+function quantityChosen(manifest: WorkflowManifest, values: Record<string, unknown>): boolean {
+  const price = manifest.price;
+  if (price.source !== "estimate_credits") return false;
+  const key = price.unit === "second" ? "seconds"
+    : price.unit === "image" ? "images"
+    : price.unit === "layer" ? "layers"
+    : price.unit === "minute" ? "minutes"
+    : price.unit === "frames" ? "frames"
+    : "";
+  const given = key ? values[key] : undefined;
+  return typeof given === "number" && Number.isFinite(given) && given > 0;
+}
+
 /**
- * The line on a card. A rate stays a rate (`per second`, `per image`).
- * A flat figure or a range is `≈ X credits estimated`.
+ * The line on a card. With no chosen length, a rate stays a rate (`per second`, `per image`).
+ * Once a length or a count is set, and for every flat figure, the line is `≈ X credits estimated`.
  */
 export function workflowPriceLabel(manifest: WorkflowManifest, values: Record<string, unknown> = {}, locale?: string): string | null {
   const price = manifest.price;
   if (price.source !== "estimate_credits") return null;
   const lang = readLocaleValue(locale);
   if (price.high !== undefined && price.high > price.credits && price.unit === "run") return rangeLabel(price.credits, price.high, lang);
-  if (price.unit === "second" || price.unit === "image") {
+  const quote = workflowQuote(manifest, values);
+  if (!quote) return null;
+  if (!quantityChosen(manifest, values) && (price.unit === "second" || price.unit === "image")) {
     const unit: ModelPriceUnit = price.unit;
     return pricePhrase(price.credits, unit, lang);
   }
-  const quote = workflowQuote(manifest, values);
-  return quote ? pricePhrase(quote.credits, "run", lang) : null;
+  return pricePhrase(quote.credits, "run", lang);
 }

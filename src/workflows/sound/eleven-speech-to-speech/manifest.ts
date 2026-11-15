@@ -48,9 +48,8 @@ export const manifest = defineWorkflow({
       }
     },
     {
-      "kind": "file",
+      "kind": "text",
       "key": "target",
-      "media": "audio",
       "required": true,
       "label": {
         "en": "Voice to take",
@@ -58,16 +57,38 @@ export const manifest = defineWorkflow({
         "de": "Stimme, die übernommen wird",
         "es": "Voz que se toma"
       }
+    },
+    {
+      "kind": "number",
+      "key": "minutes",
+      "required": true,
+      "label": {
+        "en": "Length in minutes",
+        "fr": "Durée en minutes",
+        "de": "Länge in Minuten",
+        "es": "Duración en minutos"
+      },
+      "min": 1,
+      "max": 30,
+      "defaultValue": 1,
+      "step": 1
     }
   ],
   "price": {
-    "source": "unavailable"
+    "source": "estimate_credits",
+    "unit": "minute",
+    "credits": 51
   },
   "slots": [
     {
       "key": "recording",
       "node": "221",
       "input": "audio"
+    },
+    {
+      "key": "target",
+      "node": "219",
+      "input": "voice"
     }
   ]
 });

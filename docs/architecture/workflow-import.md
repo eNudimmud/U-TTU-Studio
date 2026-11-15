@@ -129,7 +129,7 @@ The figure is the inventory's free `estimate_credits` reading, stored on the man
 
 `source: "unavailable"` has no quote. A missing quote never becomes 0 and never enables a paid run.
 
-The visible line reuses `pricePhrase` (`≈ X credits estimated`, with `per second` or `per image` when that is the unit). A range is `≈ low–high credits estimated`. An `llmExtra` flag adds a short line that the language-model step is not in the figure. No second price table.
+The card reuses `pricePhrase`. With no length chosen, a per-second or per-image rate keeps `per second` or `per image`. Once the visitor sets a length or a count, the sheet and the confirm dialog show the scaled total as `≈ X credits estimated`. A range is `≈ low–high credits estimated`. An `llmExtra` flag adds a short line that the language-model step is not in the figure. No second price table. These figures are declared readings. The app does not call Comfy to price a tool.
 
 ## Confirm, then the existing client
 

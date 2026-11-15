@@ -43,10 +43,27 @@ export const manifest = defineWorkflow({
         "de": "Bild",
         "es": "Imagen"
       }
+    },
+    {
+      "kind": "number",
+      "key": "images",
+      "required": true,
+      "label": {
+        "en": "Images",
+        "fr": "Images",
+        "de": "Bilder",
+        "es": "Imágenes"
+      },
+      "min": 1,
+      "max": 8,
+      "defaultValue": 1,
+      "step": 1
     }
   ],
   "price": {
-    "source": "unavailable"
+    "source": "estimate_credits",
+    "unit": "image",
+    "credits": 26
   },
   "slots": [
     {

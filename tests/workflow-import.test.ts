@@ -49,7 +49,7 @@ test("the folder, the index and the placement table are the same thirty workflow
     const graph = JSON.parse(readFileSync(join(root, "src/workflows", item.group, item.id, "graph.api.json"), "utf8")) as ApiGraph;
     for (const slot of item.slots) assert.ok(graph[slot.node], `${item.id} ${slot.node}`);
     for (const input of item.inputs) {
-      if (input.kind === "number" && (input.key === "seconds" || input.key === "frames" || input.key === "layers")) {
+      if (input.kind === "number" && (input.key === "seconds" || input.key === "frames" || input.key === "layers" || input.key === "images" || input.key === "minutes")) {
         assert.equal(item.slots.some(slot => slot.key === input.key), false, `${item.id} ${input.key}`);
       }
     }
@@ -82,7 +82,19 @@ test("declared estimates stay rates and totals, and a missing price stays closed
   assert.equal(workflowQuote(byId("seedream-layers"), { layers: 3 })?.credits, 15);
   assert.equal(workflowQuote(byId("beeble-switchx"), { frames: 60 })?.credits, 60);
   assert.equal(workflowQuote(byId("seedance-video-edit"))?.high, 2504);
-  assert.equal(workflowQuote(byId("contact-sheet")), null);
+  assert.equal(workflowQuote(byId("contact-sheet"))?.credits, 26);
+  assert.equal(workflowQuote(byId("contact-sheet"), { images: 3 })?.credits, 78);
+  assert.equal(workflowQuote(byId("color-line-art"), { images: 2 })?.credits, 68);
+  assert.equal(workflowQuote(byId("veed-fabric"))?.credits, 225);
+  assert.equal(workflowQuote(byId("veed-fabric"), { seconds: 2 })?.credits, 90);
+  assert.equal(workflowQuote(byId("eleven-speech-to-speech"))?.credits, 51);
+  assert.equal(workflowQuote(byId("eleven-speech-to-speech"), { minutes: 2 })?.credits, 102);
+  assert.equal(workflowQuote(byId("kling4-reference-video"))?.credits, 237);
+  assert.equal(workflowQuote(byId("fish-voice-clone"))?.credits, 1);
+  assert.equal(workflowQuote(byId("magnific-skin"))?.credits, 61);
+  assert.equal(workflowPriceLabel(byId("veed-fabric"), { seconds: 2 }, "en"), "≈ 90 credits estimated");
+  assert.equal(workflowPriceLabel(byId("contact-sheet"), { images: 3 }, "en"), "≈ 78 credits estimated");
+  assert.equal(workflowPriceLabel(byId("eleven-speech-to-speech"), { minutes: 2 }, "fr"), "≈ 102 crédits estimés");
   assert.equal(workflowQuote(byId("scail2-replacement")), null);
   assert.equal(workflowPriceLabel(byId("scail2-replacement"), {}, "en"), null);
 
@@ -212,7 +224,7 @@ test("the headless path refuses before the network when the open-weights guard i
   const stored = JSON.parse(readFileSync(join(root, "src/workflows/story/turnaround-sheet/graph.api.json"), "utf8")) as ApiGraph;
   const patched = patchGraph(stored, byId("turnaround-sheet"), {}, { picture: "hero.png" });
   assert.equal(patched?.["3"]?.inputs.image, "hero.png");
-  assert.equal(blockReason(byId("contact-sheet")), "no-quote");
+  assert.equal(blockReason(byId("contact-sheet")), null);
 });
 
 test("a voice file needs consent before a paid run", async () => {

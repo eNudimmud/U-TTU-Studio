@@ -46,7 +46,9 @@ export const manifest = defineWorkflow({
     }
   ],
   "price": {
-    "source": "unavailable"
+    "source": "estimate_credits",
+    "unit": "run",
+    "credits": 61
   },
   "slots": [
     {

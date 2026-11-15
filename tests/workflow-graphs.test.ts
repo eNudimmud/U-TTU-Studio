@@ -31,23 +31,23 @@ const RUNNABLE = [
   "beeble-switchx",
   "h3-camera-orbit",
   "sonilo-song",
+  "contact-sheet",
+  "veed-fabric",
+  "kling4-reference-video",
+  "fish-voice-clone",
+  "eleven-speech-to-speech",
+  "color-line-art",
+  "magnific-skin",
 ] as const;
 
-const CLOSED: Record<string, "custom-nodes" | "subscription" | "no-quote" | "unwired"> = {
+const CLOSED: Record<string, "custom-nodes" | "subscription" | "unwired"> = {
   "sprite-sheet": "custom-nodes",
   "sprite-sheet-animated": "custom-nodes",
   "hunyuan-retopo-uv": "unwired",
   "consistent-shots": "custom-nodes",
-  "contact-sheet": "no-quote",
   "iso-miniatures": "custom-nodes",
-  "veed-fabric": "no-quote",
   "aspect-extend": "custom-nodes",
-  "kling4-reference-video": "no-quote",
-  "fish-voice-clone": "no-quote",
-  "eleven-speech-to-speech": "no-quote",
-  "color-line-art": "no-quote",
   "scail2-replacement": "subscription",
-  "magnific-skin": "no-quote",
 };
 
 function stored(item: WorkflowManifest): ApiGraph {
@@ -84,7 +84,8 @@ test("each converted graph is core or comfy_api_nodes, or the gap is recorded", 
     }
   }
   assert.deepEqual(GRAPH_GAPS["hunyuan-retopo-uv"], ["missing:265.image"]);
-  assert.equal((WORKFLOWS.find(item => item.id === "eleven-speech-to-speech")?.slots ?? []).some(slot => slot.key === "target"), false);
+  const eleven = WORKFLOWS.find(item => item.id === "eleven-speech-to-speech");
+  assert.equal(eleven?.slots?.some(slot => slot.key === "target" && slot.node === "219" && slot.input === "voice"), true);
 });
 
 test("Run posts the patched graph once for a runnable tool and never for a closed one", async () => {

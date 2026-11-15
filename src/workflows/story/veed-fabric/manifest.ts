@@ -56,10 +56,28 @@ export const manifest = defineWorkflow({
         "de": "Stimme",
         "es": "Voz"
       }
+    },
+    {
+      "kind": "number",
+      "key": "seconds",
+      "required": true,
+      "label": {
+        "en": "Length in seconds",
+        "fr": "Durée en secondes",
+        "de": "Länge in Sekunden",
+        "es": "Duración en segundos"
+      },
+      "min": 1,
+      "max": 60,
+      "defaultValue": 5,
+      "step": 1
     }
   ],
   "price": {
-    "source": "unavailable"
+    "source": "estimate_credits",
+    "unit": "second",
+    "credits": 45,
+    "exampleQuantity": 5
   },
   "slots": [
     {

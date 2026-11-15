@@ -321,7 +321,14 @@ export function ImportedSheet({ manifest, onBack }: { manifest: WorkflowManifest
   const lang = readLocaleValue(locale);
   const copy = UI[lang];
   const reason = sheetReason(manifest);
-  const price = manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, {}, lang);
+  const [amounts, setAmounts] = useState<Record<string, unknown>>(() => {
+    const values: Record<string, unknown> = {};
+    for (const input of manifest.inputs) {
+      if (input.kind === "number") values[input.key] = input.defaultValue;
+    }
+    return values;
+  });
+  const price = manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, amounts, lang);
   const whyId = useId();
   const askId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -389,7 +396,10 @@ export function ImportedSheet({ manifest, onBack }: { manifest: WorkflowManifest
     {manifest.billing === "mixed" && manifest.localCpu.length > 0 ? <p className="u-import-cpu" data-import-cpu="">{manifest.localCpu.join(", ")} {copy.cpu}</p> : null}
     {manifest.price.source === "estimate_credits" && manifest.price.llmExtra ? <p data-import-llm="">{copy.llm}</p> : null}
     {manifest.warning === "seedance-faces" ? <p data-seedance-faces="">{t("outils.seedanceFaces")}</p> : null}
-    <form ref={formRef} className="u-import-fields" onSubmit={event => event.preventDefault()}>
+    <form ref={formRef} className="u-import-fields" onSubmit={event => event.preventDefault()} onInput={() => {
+      const form = formRef.current;
+      if (form) setAmounts(readForm(form, manifest).values);
+    }}>
       {manifest.inputs.map(control => <Field key={control.key} control={control} locale={lang} />)}
       {manifest.consent ? <label className="u-import-field u-import-check"><input name="consent" data-import-consent="" type="checkbox" /><span>{copy.consent}</span></label> : null}
     </form>

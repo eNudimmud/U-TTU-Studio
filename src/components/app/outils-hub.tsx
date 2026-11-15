@@ -101,7 +101,7 @@ export function OutilsHub({ tool, early = false }: { tool: string | null; early?
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
   const imported = tool ? workflowById(tool, WORKFLOWS) : null;
-  if (imported) return <ImportedSheet manifest={imported} onBack={() => backToTools(null)} />;
+  if (imported) return <ImportedSheet key={imported.id} manifest={imported} onBack={() => backToTools(null)} />;
   const outil = tool ? outilParId(tool) : null;
   const open = Boolean(outil) && (outilEtat(outil!, outilsFiltre).kind === "pret" || estAbonnement(outil!.id, outilsFiltre));
   if (!outil || outil.bientot || !open) return <BarreHome early={early} />;
