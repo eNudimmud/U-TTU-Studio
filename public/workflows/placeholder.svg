@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Placeholder">
+  <rect width="640" height="400" fill="#0F0F11"/>
+  <rect x="18" y="18" width="604" height="364" fill="none" stroke="#C9A75B" stroke-width="2"/>
+  <text x="320" y="208" fill="#C9A75B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" text-anchor="middle">Placeholder</text>
+</svg>

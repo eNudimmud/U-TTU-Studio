@@ -21,6 +21,7 @@ import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
+import { RAGDOLLZ_HREF } from "@/lib/gaming/catalog";
 import { SectionSwitch } from "./section-switch";
 
 type HomeFam = ShelfId | "all";
@@ -232,6 +233,21 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
         <p className="u-clair-lead">{t("clair.universesLead")}</p>
         <div className="u-home-board">
           <SectionSwitch />
+        </div>
+      </section>
+      <section className="u-game-assets" data-game-assets="" aria-labelledby="u-game-title">
+        <p className="u-universes-kicker">{t("gaming.kicker")}</p>
+        <h2 id="u-game-title" className="u-clair-title">{t("gaming.title")}</h2>
+        <p className="u-clair-lead">{t("gaming.lead")}</p>
+        <div className="u-game-doors">
+          <a className="u-game-door" href={assetPath("/gaming")} data-gaming-entry="">
+            <strong>{t("gaming.title")}</strong>
+            <span>{t("gaming.doorLine")}</span>
+          </a>
+          <a className="u-game-door" href={RAGDOLLZ_HREF} data-ragdollz-link="" target="_blank" rel="noreferrer">
+            <strong>{t("gaming.ragdollName")}</strong>
+            <span>{t("gaming.ragdollLine")}</span>
+          </a>
         </div>
       </section>
     </div>
