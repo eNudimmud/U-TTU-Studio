@@ -325,6 +325,14 @@
       return c.est.replace("{n}", tool.cost);
     }
 
+    /* Name is the label. Model and the estimate share the quieter line under it. */
+    function metaOf(tool) {
+      const c = t();
+      if (tool.soon) return c.soon;
+      const price = tool.cost === "free" ? c.noCredits : c.est.replace("{n}", tool.cost);
+      return `${tool.model} <span class="tile-cost">${price}</span>`;
+    }
+
     function applyCopy() {
       const c = t();
       document.documentElement.lang = lang === "en" ? "en" : lang === "fr" ? "fr-CH" : lang;
@@ -370,8 +378,7 @@
             <span class="tile-still"><img src="${tool.img}" alt="" width="640" height="400"></span>
             <span class="tile-copy">
               <span class="tile-name">${tool.name}</span>
-              <span class="tile-model">${tool.soon ? c.soon : tool.model}</span>
-              <span class="tile-cost">${costOf(tool)}</span>
+              <span class="tile-meta">${metaOf(tool)}</span>
             </span>
           </button>`;
         }).join("");
