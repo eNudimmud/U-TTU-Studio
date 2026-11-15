@@ -2587,7 +2587,7 @@
       "bubble": {
         "q": "Imagen o vídeo: ¿cómo creo?",
         "k": "crear burbuja imagen vídeo foto clip elegir diferencia generar rodar",
-        "a": "En «¿Qué rodamos?», elige Imagen o Vídeo. Una imagen rápida es GPT Image 2. Una foto es Seedream 5.5. El vídeo desde el texto es Pruna. ANIME y CINE conservan modelos especializados, entre ellos LTX y MiniMax H3, y necesitan una suscripción de Comfy Cloud. El presupuesto «≈ X créditos estimados» aparece antes de enviar nada."
+        "a": "En «¿Qué quieres hacer?», elige Imagen o Vídeo. Una imagen rápida es GPT Image 2. Una foto es Seedream 5.5. El vídeo desde el texto es Pruna. ANIME y CINE conservan modelos especializados, entre ellos LTX y MiniMax H3, y necesitan una suscripción de Comfy Cloud. El presupuesto «≈ X créditos estimados» aparece antes de enviar nada."
       },
       "refs": {
         "q": "¿Cómo uso referencias?",
@@ -2722,8 +2722,8 @@
     "more": "Más opciones"
   },
   "barre": {
-    "title": "¿Qué rodamos?",
-    "titleKey": "rodamos",
+    "title": "¿Qué quieres hacer?",
+    "titleKey": "hacer",
     "modes": "Lo que creas",
     "mode": {
       "image": "Imagen",
@@ -3465,7 +3465,7 @@
     }
   },
   "clair": {
-    "heroLead": "Empieza por una idea, un archivo o una herramienta.",
+    "heroLead": "Empieza por una frase, una imagen o una herramienta. Las herramientas de créditos están debajo. Cine y Anime quedan aparte.",
     "noProject": "Sin proyecto",
     "navProjects": "Proyectos",
     "modeSound": "Sonido",
@@ -3473,19 +3473,37 @@
     "creditsLead": "Comfy Router y nodos partner. Solo créditos — sin suscripción.",
     "searchPh": "Fondo, voz, movimiento…",
     "families": "Función de la herramienta",
+    "seeAll": "Ver todo",
+    "seeLess": "Ver menos",
+    "uttuRest": "propone. Tú lanzas.",
+    "browserModel": "En el navegador",
+    "deviceModel": "En este dispositivo",
+    "closedWord": "Cerrado",
+    "uniKicker": "Universos de suscripción",
+    "pathLabel": "La película",
+    "path": {
+      "cast": "Cast",
+      "castLine": "quién",
+      "decor": "Décor",
+      "decorLine": "dónde",
+      "prise": "Prise",
+      "priseLine": "el plano",
+      "montage": "Montage",
+      "montageLine": "el corte"
+    },
     "fam": {
       "all": "Todo",
       "creer": "Imagen",
       "retoucher": "Retoque",
       "video": "Vídeo",
-      "son": "Sonido y voz",
-      "3d": "3D y decorado",
+      "son": "Sonido",
+      "3d": "3D",
       "montage": "Montaje"
     },
     "montageTitle": "Montar una película",
     "montageLine": "Cortas, ordenas y exportas en este dispositivo. Ningún render.",
     "montageMark": "Sin créditos",
-    "universesTitle": "Cine y Anime",
+    "universesTitle": "Dos salas propias.",
     "universesLead": "Dos universos de suscripción. Cada uno elige sus modelos. Tú no eliges un motor.",
     "subTitle": "Necesita una suscripción",
     "subLead": "Estos workflows corren en Comfy Cloud. Quedan aparte de las herramientas de créditos.",

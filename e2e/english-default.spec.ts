@@ -7,7 +7,7 @@ const FRESH = { cookies: [], origins: [] };
 /** Accents and short words only French carries. A simple scan, not a grammar check. */
 const FRENCH = /[éèêàùçœ«»]|\b(?:le|la|les|une|des|du|avec|pour|dans|ton|tes|vous|crédits?|prises?|décors?|montage|lieux?|personnages?|gratuit|outils|aucun|rien|déjà|tourner|finaliser)\b/i;
 /** Names that stay as they are in every language: the language list and a real place name. */
-const ALLOWED = /Français|français|Saint-François/g;
+const ALLOWED = /Français|français|Saint-François|Décor|Prise|Montage/g;
 
 async function frenchIn(page: Page) {
   const text = await page.locator("body").innerText();
@@ -45,8 +45,8 @@ test.describe("English by default", () => {
     const page = await context.newPage();
     await page.goto("/studio/legacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("h1#u-title")).toHaveText("What are we shooting?");
-    await expect(page.locator("[data-entry-film]")).toContainText("Make a film");
+    await expect(page.locator("h1#u-title")).toHaveText("What do you want to make?");
+    await expect(page.locator("[data-entry-film]")).toContainText("Prise");
     expect(await frenchIn(page)).toEqual([]);
     await page.goto("/mon-studio");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -60,7 +60,7 @@ test.describe("English by default", () => {
     const page = await context.newPage();
     await page.goto("/studio/legacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr-CH");
-    await expect(page.locator("h1#u-title")).toHaveText("Qu’est-ce qu’on tourne ?");
+    await expect(page.locator("h1#u-title")).toHaveText("Qu’est-ce que tu veux faire ?");
     await context.close();
   });
 });

@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { OUTILS, outilsPublics, outilEtat } from "../src/lib/outils/catalogue.ts";
+import { groupByShelf, SHELF_ORDER, shelfOf, type CatalogueShelf } from "../src/lib/outils/shelves.ts";
+
+describe("home shelves", () => {
+  it("keeps six shelves and sends every ready tool to exactly one of them", () => {
+    assert.deepEqual([...SHELF_ORDER], ["creer", "retoucher", "video", "son", "3d", "montage"]);
+    const ready = outilsPublics();
+    const groups = groupByShelf(ready);
+    const placed = SHELF_ORDER.filter((id): id is CatalogueShelf => id !== "montage").flatMap(id => groups[id]);
+    assert.equal(placed.length, ready.length);
+    const ids = new Set(placed.map(item => item.id));
+    for (const item of ready) {
+      assert.equal(ids.has(item.id), true, item.id);
+      assert.equal(groups[shelfOf(item)].some(card => card.id === item.id), true);
+      assert.equal(outilEtat(item).kind, "pret");
+      assert.equal(item.bientot, undefined);
+    }
+  });
+
+  it("leaves unwired tools off every shelf", () => {
+    const unwired = OUTILS.filter(item => item.bientot);
+    assert.ok(unwired.length >= 1);
+    const shown = new Set(outilsPublics().map(item => item.id));
+    for (const item of unwired) assert.equal(shown.has(item.id), false, item.id);
+  });
+
+  it("names the shelves in all four languages and does not invent a Soon tile", () => {
+    for (const code of ["en", "fr", "de", "es"]) {
+      const clair = JSON.parse(readFileSync(`messages/${code}.json`, "utf8")).clair;
+      for (const id of ["all", "creer", "retoucher", "video", "son", "3d", "montage"]) {
+        assert.equal(typeof clair.fam[id], "string", `${code} ${id}`);
+        assert.doesNotMatch(clair.fam[id], /soon|bientôt|bald|pronto/i);
+      }
+      assert.equal(typeof clair.seeAll, "string");
+      assert.match(clair.path.prise, /^(Prise|PRISE)$/);
+    }
+  });
+});

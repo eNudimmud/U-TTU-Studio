@@ -18,7 +18,7 @@ async function watch(page: Page) {
 test("hub : un clic depuis la barre du haut, une carte par intention, recherche, bientôt absent", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const hub = page.locator("[data-studio-entry]");
-  await expect(hub.getByRole("heading", { name: "Qu’est-ce qu’on tourne ?" })).toBeVisible();
+  await expect(hub.getByRole("heading", { name: "Qu’est-ce que tu veux faire ?" })).toBeVisible();
   await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   await expect(hub.locator("article[data-outil][data-etat=bientot]")).toHaveCount(0);
   await expect(hub.locator("[data-outil=ret-gommer]")).toHaveCount(0);
@@ -151,6 +151,43 @@ test("raccord : deux cases visibles, image de départ et image d’arrivée", as
   await expect(panel.locator("[data-outil-input=image2]")).toBeVisible();
   await expect(panel.locator("[data-outil-input=image] .u-label")).toHaveText("Image de départ");
   await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Image d’arrivée");
+});
+
+test("étagères : le nom reste sous la vignette, le modèle et le devis sur la ligne suivante, hauteurs égales", async ({ page }) => {
+  await page.goto("/studio/legacy#outils/tous");
+  const hub = page.locator("[data-studio-entry]:not([data-early])");
+  await expect(hub.locator("[data-outil]").first()).toBeVisible();
+  const shelf = hub.locator("[data-outils-section=creer]");
+  const cards = shelf.locator(".u-outil-card");
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(1);
+  const metrics = await cards.evaluateAll(nodes => nodes.map(node => {
+    const thumb = node.querySelector(".u-outil-thumb");
+    const name = node.querySelector(".u-outil-name");
+    const meta = node.querySelector(".u-outil-meta");
+    const style = (el: Element | null) => el ? getComputedStyle(el) : null;
+    const box = (el: Element | null) => el ? el.getBoundingClientRect() : null;
+    return {
+      name: name?.textContent?.trim() ?? "",
+      meta: meta?.textContent?.trim() ?? "",
+      nameHidden: style(name)?.visibility === "hidden" || style(name)?.display === "none",
+      thumbH: Math.round(box(thumb)?.height ?? 0),
+      nameTop: Math.round(box(name)?.top ?? 0),
+      thumbBottom: Math.round(box(thumb)?.bottom ?? 0),
+    };
+  }));
+  const height = metrics[0].thumbH;
+  expect(height).toBeGreaterThan(40);
+  for (const card of metrics) {
+    expect(card.name.length).toBeGreaterThan(0);
+    expect(card.meta).toMatch(/≈/);
+    expect(card.nameHidden).toBe(false);
+    expect(card.thumbH).toBe(height);
+    expect(card.nameTop).toBeGreaterThanOrEqual(card.thumbBottom - 1);
+  }
+  await expect(hub.locator("[data-etat=bientot]")).toHaveCount(0);
+  const text = await hub.innerText();
+  expect(text).not.toMatch(/\b(fal|Mira|AAA|Soon|Bientôt)\b/);
 });
 
 test("compteur : l’annonce compte toutes les cartes affichées", async ({ page }) => {
