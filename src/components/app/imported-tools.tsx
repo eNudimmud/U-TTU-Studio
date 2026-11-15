@@ -176,7 +176,7 @@ function ImportCard({ manifest, locale, mark }: { manifest: WorkflowManifest; lo
   const copy = UI[locale];
   const price = manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, {}, locale);
   const subscription = mark ?? (manifest.billing === "gpu" ? copy.subTitle : null);
-  return <button type="button" className="u-outil-card u-import-card" data-import-outil={manifest.billing === "gpu" ? undefined : manifest.id} data-import-subscription={manifest.billing === "gpu" ? manifest.id : undefined} data-thumb-placeholder="" onClick={() => openImported(manifest.id)}>
+  return <button type="button" className="u-import-card" data-import-outil={manifest.billing === "gpu" ? undefined : manifest.id} data-import-subscription={manifest.billing === "gpu" ? manifest.id : undefined} data-thumb-placeholder="" onClick={() => openImported(manifest.id)}>
     <Thumb manifest={manifest} alt={copy.placeholder} />
     <span className="u-tile-copy">
       <span className="u-outil-name">{say(manifest.title, locale)}</span>
