@@ -21,6 +21,7 @@ import { failView } from "@/lib/render/fail";
 import { modelPrice, modelPriceLabel, pricePhrase, type ModelQuoteOptions } from "@/lib/outils/model-label";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
 import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, DEFAULT_DIRECTION, DEFAULT_LIGHT, LIGHT_DIRECTIONS, LIGHT_TYPES, STRUCTURE_STRENGTH, type LightDirection, type LightType } from "@/lib/router/new-tools";
+import { GREEN_SHADES, VIDEO_BG_COLORS } from "@/lib/router/nov15";
 import { MaskPainter } from "./mask-painter";
 import { videoFacts } from "@/lib/render/prepare-upload";
 import type { FinaliserSource } from "@/lib/suite/quote";
@@ -83,7 +84,7 @@ function ligneCarte(t: (key: string) => string, id: string) {
   return t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-avatar"]);
+const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-omni", "3d-point"]);
 const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
@@ -206,7 +207,7 @@ export function useResultAssets(): { asset: AssetRecord; url: string; kind: "ima
   }, [loose, media, studio.takes]);
 }
 
-function InputSlot({ entree, label, sample, value, busy, busyId, onChange }: { entree: Entree; label?: string; sample?: { url: string; name: string }; value: Picked | null; busy: boolean; busyId: string; onChange(next: Picked | null): void }) {
+function InputSlot({ entree, label, sample, value, busy, busyId, onChange, mark }: { entree: Entree; label?: string; sample?: { url: string; name: string }; value: Picked | null; busy: boolean; busyId: string; onChange(next: Picked | null): void; mark?: string }) {
   const { t } = useI18n();
   const id = useId();
   const [over, setOver] = useState(false);
@@ -223,14 +224,15 @@ function InputSlot({ entree, label, sample, value, busy, busyId, onChange }: { e
     setOver(false);
     if (!busy) take(event.dataTransfer.files?.[0]);
   }
-  return <div className="u-outil-input" data-outil-input={entree} data-over={over ? "" : undefined} onDragOver={event => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
+  const slot = mark ?? entree;
+  return <div className="u-outil-input" data-outil-input={slot} data-over={over ? "" : undefined} onDragOver={event => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
     <span className="u-label" id={`${id}-label`}>{label ?? t(`outils.kind.${entree}`)}</span>
     {value && <div className="u-outil-preview">
       {want === "image" ? <img src={value.url} alt="" /> : want === "video" ? <video src={value.url} muted playsInline controls preload="metadata" /> : <audio src={value.url} controls />}
       <span className="u-small">{value.name}</span>
     </div>}
     <div className="u-outil-input-actions">
-      <label className="u-chip u-file-chip" data-outil-file={entree}>
+      <label className="u-chip u-file-chip" data-outil-file={slot}>
         <span>{value ? t("outils.replace") : t("outils.pick")}</span>
         <input type="file" accept={accept} disabled={busy} aria-labelledby={`${id}-label`} aria-describedby={busy ? busyId : undefined} onChange={event => take(event.target.files?.[0] ?? undefined)} />
       </label>
@@ -344,6 +346,13 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const [direction, setDirection] = useState<LightDirection>(DEFAULT_DIRECTION);
   const [strength, setStrength] = useState(STRUCTURE_STRENGTH);
   const [mask, setMask] = useState<string | null>(null);
+  const [selectPrompt, setSelectPrompt] = useState("");
+  const [maskVideo, setMaskVideo] = useState<Picked | null>(null);
+  const [veoFirst, setVeoFirst] = useState<Picked | null>(null);
+  const [veoLast, setVeoLast] = useState<Picked | null>(null);
+  const [bgColor, setBgColor] = useState<(typeof VIDEO_BG_COLORS)[number]>("Black");
+  const [greenShade, setGreenShade] = useState<(typeof GREEN_SHADES)[number]>("broadcast_green");
+  const [changeStrength, setChangeStrength] = useState(0.9);
   const [lumaId, setLumaId] = useState("");
   const continueTarget = useRef<{ clipId?: string; editId?: string } | null>(null);
   const [doublage, setDoublage] = useState<VeedChoix>(() => {
@@ -476,6 +485,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const slotName = (entree: Entree) => bridge ? (entree === "image" ? "start" : entree === "image2" ? "end" : entree)
     : outil.paire === "lumiere" ? (entree === "image" ? "sujet" : entree === "image2" ? "lumiere" : entree)
     : outil.paire === "lieu" ? (entree === "image" ? "personnage" : entree === "image2" ? "lieu" : entree)
+    : outil.paire === "tenue" ? (entree === "image" ? "person" : entree === "image2" ? "garment" : entree)
+    : outil.paire === "style" ? (entree === "image" ? "photo" : entree === "image2" ? "style" : entree)
     : entree;
   // Doubler une prise shows its languages in the open, never folded: they are the whole point.
   const reglages = (outil.reglages ?? []).filter(item => item !== "doublage" && (item !== "mesh" || MESH_CHOIX.length > 1));
@@ -527,6 +538,20 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
   const extend = outil.id === "vid-continuer";
   const avatar = outil.id === "vid-avatar";
   const replaceBg = outil.id === "dec-fond";
+  const maskErase = outil.id === "ret-effacer-masque";
+  const recolor = outil.id === "ret-recolorier";
+  const sketch = outil.id === "dec-croquis";
+  const inStyle = outil.id === "dec-style";
+  const transfer = outil.id === "dec-transfert";
+  const vector = outil.id === "mont-titre";
+  const videoErase = outil.id === "vid-effacer-video";
+  const videoBg = outil.id === "vid-fond-video";
+  const videoGreen = outil.id === "vid-vert";
+  const videoReplace = outil.id === "vid-fond-remplacer";
+  const omni = outil.id === "vid-omni";
+  const point3d = outil.id === "3d-point";
+  const veo = outil.id === "vid-veo";
+  const essayage = outil.id === "cast-essayage";
   const imageCount = (["image", "image2"] as const).filter(slot => inputs[slot]).length;
   const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount, luma: extend ? Boolean(lumaId) : undefined };
   const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount, extend, lumaId]);
@@ -565,6 +590,10 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
     if (needConsent) { setWhy(t("outils.needConsent")); return; }
     if (tooShort) { setWhy(t("genjutsu.tooShort")); return; }
     if (fill && !mask) { setWhy(t("outils.fill.empty")); return; }
+    if (maskErase && !mask) { setWhy(t("outils.maskErase.empty")); return; }
+    if (recolor && !selectPrompt.trim()) { setWhy(t("videoGeste.needText")); return; }
+    if (videoErase && !maskVideo) { setWhy(t("outils.videoErase.empty")); return; }
+    if (veo && veoLast && !veoFirst) { setWhy(t("outils.veoFrames.needFirst")); return; }
     if (avatar && seconds === null) { setWhy(t("outils.costWait")); return; }
     if (replaceBg && !text.trim() && !inputs.image2) { setWhy(t("videoGeste.needText")); return; }
     if (avatar && seconds !== null && seconds < AVATAR_MIN_SECONDS) { setWhy(t("outils.avatar.short")); return; }
@@ -612,6 +641,17 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
         const file = await toFile(entree);
         if (file) images.push(file);
       }
+      const frameFile = async (picked: Picked | null) => {
+        if (!picked) return undefined;
+        if (picked.file) return picked.file;
+        return sourceFile(picked.url, picked.name, "image");
+      };
+      if (veo && veoFirst && veoLast) {
+        const first = await frameFile(veoFirst);
+        if (first) images.push(first);
+      }
+      const last = veo && veoFirst && veoLast ? await frameFile(veoLast) : undefined;
+      const maskClip = videoErase && maskVideo ? (maskVideo.file ?? await sourceFile(maskVideo.url, maskVideo.name, "video")) : undefined;
       const from = inputs.image?.path ?? inputs.video?.path;
       onResult?.(null);
       // The real cost lands after the bytes (deferred balance read). It can land before the result
@@ -621,8 +661,12 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       const result = await runOutil({
         outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), transparent: reglages.includes("fond") ? fond : undefined,
         lightType: relight ? light : undefined, lightDirection: relight ? direction : undefined,
-        mask: fill && mask ? base64File(mask, "mask.png", "image/png") : undefined,
-        controlStrength: structure ? strength : undefined,
+        mask: (fill || maskErase) && mask ? base64File(mask, "mask.png", "image/png") : maskClip,
+        controlStrength: structure ? strength : sketch ? 0.7 : undefined,
+        selectPrompt: recolor ? selectPrompt : undefined,
+        changeStrength: transfer ? changeStrength : undefined,
+        background: videoBg ? bgColor : videoGreen ? greenShade : undefined,
+        lastImage: last,
         generationId: extend ? lumaId : undefined,
         continueClip: extend ? continueTarget.current?.clipId : undefined,
         continueEdit: extend ? continueTarget.current?.editId : undefined,
@@ -680,7 +724,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       </button>}
     </fieldset>}
     {outil.texte !== "aucun" && <label className="u-field u-tool-step" data-tool-step="consigne">
-      <span className="u-label">{erase ? t("outils.erase.object") : t("outils.prompt")}{outil.texte === "facultatif" ? ` ${t("suite.optional")}` : ""}</span>
+      <span className="u-label">{erase ? t("outils.erase.object") : recolor ? t("outils.recolor.colour") : t("outils.prompt")}{outil.texte === "facultatif" ? ` ${t("suite.optional")}` : ""}</span>
       <textarea rows={3} value={text} maxLength={1200} {...lock} onChange={event => { setText(event.target.value); reset(); }} />
     </label>}
     {relight && <fieldset className="u-tool-step" data-tool-step="lumiere">
@@ -693,8 +737,50 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
         {LIGHT_DIRECTIONS.map(id => <button key={id} type="button" className="u-chip" aria-pressed={direction === id} data-light-direction={id} {...lock} onClick={() => { setDirection(id); reset(); }}>{t(`outils.relight.directions.${id}`)}</button>)}
       </div>
     </fieldset>}
+    {recolor && <label className="u-field u-tool-step" data-tool-step="select">
+      <span className="u-label">{t("outils.recolor.object")}</span>
+      <textarea rows={2} value={selectPrompt} maxLength={400} {...lock} onChange={event => { setSelectPrompt(event.target.value); reset(); }} />
+    </label>}
     {erase && <p className="u-small" data-erase-hint="">{t("outils.erase.hint")} <button type="button" className="u-link" data-erase-fill="" onClick={() => openTool("ret-remplir")}>{t("outils.erase.useFill")}</button></p>}
-    {fill && inputs.image?.url && <MaskPainter url={inputs.image.url} onMask={value => { setMask(value); reset(); }} />}
+    {(fill || maskErase) && inputs.image?.url && <MaskPainter url={inputs.image.url} onMask={value => { setMask(value); reset(); }} />}
+    {maskErase && <p className="u-small" data-mask-erase-hint="">{t("outils.maskErase.hint")}</p>}
+    {essayage && <p className="u-small" data-tryon-hint="">{t("outils.tryon.hint")}</p>}
+    {sketch && <p className="u-small" data-sketch-hint="">{t("outils.sketch.hint")}</p>}
+    {inStyle && <p className="u-small" data-style-hint="">{t("outils.style.hint")}</p>}
+    {transfer && <fieldset className="u-tool-step" data-tool-step="transfer">
+      <legend className="u-label">{t("outils.transfer.strength")}</legend>
+      <div className="u-choice-row" role="group" aria-label={t("outils.transfer.strength")}>
+        {[0.5, 0.7, 0.9].map(value => <button key={value} type="button" className="u-chip" aria-pressed={changeStrength === value} data-transfer-strength={value} {...lock} onClick={() => { setChangeStrength(value); reset(); }}>{String(value)}</button>)}
+      </div>
+      <p className="u-small">{t("outils.transfer.hint")}</p>
+    </fieldset>}
+    {vector && <p className="u-small" data-vector-hint="">{t("outils.vector.hint")}</p>}
+    {videoErase && <div data-tool-step="mask-video">
+      <InputSlot entree="video" mark="mask-video" label={t("outils.videoErase.mask")} value={maskVideo} busy={busy} busyId={busyId} onChange={next => { setMaskVideo(next); reset(); }} />
+      <p className="u-small" data-video-erase-hint="">{t("outils.videoErase.hint")}</p>
+    </div>}
+    {videoBg && <fieldset className="u-tool-step" data-tool-step="video-bg">
+      <legend className="u-label">{t("outils.videoBg.color")}</legend>
+      <div className="u-choice-row" role="group" aria-label={t("outils.videoBg.color")}>
+        {VIDEO_BG_COLORS.map(id => <button key={id} type="button" className="u-chip" aria-pressed={bgColor === id} data-video-bg={id} {...lock} onClick={() => { setBgColor(id); reset(); }}>{id}</button>)}
+      </div>
+      {bgColor === "Transparent" && <p className="u-small" data-video-bg-alpha="">{t("outils.videoBg.transparent")}</p>}
+    </fieldset>}
+    {videoGreen && <fieldset className="u-tool-step" data-tool-step="green">
+      <legend className="u-label">{t("outils.videoGreen.shade")}</legend>
+      <div className="u-choice-row" role="group" aria-label={t("outils.videoGreen.shade")}>
+        {GREEN_SHADES.map(id => <button key={id} type="button" className="u-chip" aria-pressed={greenShade === id} data-green-shade={id} {...lock} onClick={() => { setGreenShade(id); reset(); }}>{id.replaceAll("_", " ")}</button>)}
+      </div>
+    </fieldset>}
+    {videoReplace && <p className="u-small" data-video-replace-hint="">{t("outils.videoReplace.hint")}</p>}
+    {omni && <p className="u-small" data-omni-hint="">{t("outils.omni.hint")}</p>}
+    {point3d && <p className="u-small" data-spa-hint="">{t("outils.spa.hint")}</p>}
+    {veo && <fieldset className="u-tool-step" data-tool-step="veo-frames">
+      <legend className="u-label">{t("outils.veoFrames.last")}</legend>
+      <p className="u-small" data-veo-hint="">{t("outils.veoFrames.hint")}</p>
+      <InputSlot entree="image" mark="veo-first" label={t("outils.veoFrames.first")} value={veoFirst} busy={busy} busyId={busyId} onChange={next => { setVeoFirst(next); reset(); }} />
+      <InputSlot entree="image" mark="veo-last" label={t("outils.veoFrames.last")} value={veoLast} busy={busy} busyId={busyId} onChange={next => { setVeoLast(next); reset(); }} />
+    </fieldset>}
     {replaceBg && <p className="u-small" data-replace-ref="">{t("outils.replaceRef")}</p>}
     {structure && <fieldset className="u-tool-step" data-tool-step="structure">
       <legend className="u-label">{t("outils.structure.strength")}</legend>

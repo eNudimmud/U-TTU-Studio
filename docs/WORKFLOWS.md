@@ -242,3 +242,5 @@ Neuf étapes, cachées tant que le projet n'a pas ce look (`option: anime25d`). 
 | anime-finish | `core_realesrgan_anime` | 3 / 5, hypothèse | fermé, look anime, `UpscaleModelLoader` + `ImageUpscaleWithModel`, modèle `RealESRGAN_x4plus_anime_6B.pth`, jamais une régénération |
 
 Le routage jeu / caméra lit le cadrage et le mouvement, jamais un nom. Résolution : `src/lib/look/resolve.ts`. Finition : `src/lib/look/graphs.ts`.
+
+Gestes du 15 novembre 2026, payés au routeur : outil-ret-effacer-masque, outil-ret-ajouter, outil-ret-remplacer-objet, outil-ret-recolorier, outil-ret-restaurer, outil-cast-essayage, outil-dec-croquis, outil-dec-style, outil-dec-transfert, outil-mont-titre, outil-vid-effacer-video, outil-vid-fond-video, outil-vid-vert, outil-vid-fond-remplacer, outil-vid-omni, outil-3d-point.

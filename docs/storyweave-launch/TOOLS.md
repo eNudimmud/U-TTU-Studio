@@ -21,7 +21,7 @@ Music and effect in the table already have a written line, so nothing else is mi
 
 ## Every catalogue row
 
-69 tools, one row each, in catalogue order. Credits are the catalogue figure. A per-length tool has no single quote until the studio prices that length. Ceiling is what blocks a low balance.
+97 tools, one row each, in catalogue order. Credits are the catalogue figure. A per-length tool has no single quote until the studio prices that length. Ceiling is what blocks a low balance.
 
 | Id | Family | Audio role | State | Template | Needs | Basis | Credits | Ceiling | Per length | Invoke |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,3 +106,19 @@ Music and effect in the table already have a written line, so nothing else is mi
 | dec-structure | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 10.55 | 10.55 | — | runOutil |
 | vid-continuer | video | — | masque (openWeights) | api_grok_video_extend | video | estimated | 44.31 | 44.31 | — | runOutil |
 | vid-avatar | video | — | masque (openWeights) | api_kling_v3_video | text, image, audio | estimated | 23.63 | 23.63 | — | runOutil |
+| ret-effacer-masque | retoucher | — | masque (openWeights) | api_hunyuan3d_image_to_model | image | estimated | 6.03 | 6.03 | — | runOutil |
+| ret-ajouter | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 12.07 | 12.07 | — | runOutil |
+| ret-remplacer-objet | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 12.07 | 12.07 | — | runOutil |
+| ret-recolorier | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 10.55 | 10.55 | — | runOutil |
+| ret-restaurer | retoucher | — | masque (openWeights) | api_hunyuan3d_image_to_model | image | estimated | 12.07 | 12.07 | — | runOutil |
+| cast-essayage | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | image, image2 | estimated | 12.07 | 12.07 | — | runOutil |
+| dec-croquis | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 10.55 | 10.55 | — | runOutil |
+| dec-style | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 10.55 | 10.55 | — | runOutil |
+| dec-transfert | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | image, image2 | estimated | 16.88 | 16.88 | — | runOutil |
+| mont-titre | retoucher | — | masque (openWeights) | api_ideogram_v4_5_t2i | text | estimated | 24.14 | 24.14 | — | runOutil |
+| vid-effacer-video | video | — | masque (openWeights) | api_bria_remove_video_background | video | estimated | 13.58 | 13.58 | yes | runOutil |
+| vid-fond-video | video | — | masque (openWeights) | api_bria_remove_video_background | video | estimated | 10.55 | 10.55 | yes | runOutil |
+| vid-vert | video | — | masque (openWeights) | api_bria_remove_video_background | video | estimated | 10.55 | 10.55 | yes | runOutil |
+| vid-fond-remplacer | video | — | masque (openWeights) | api_bria_remove_video_background | video, image | estimated | 10.55 | 10.55 | yes | runOutil |
+| vid-omni | video | — | masque (openWeights) | api_kling_v3_video | text, image, image2 | estimated | 53.17 | 53.17 | — | runOutil |
+| 3d-point | 3d | — | masque (openWeights) | api_hunyuan3d_image_to_model | image | estimated | 8.44 | 8.44 | — | runOutil |

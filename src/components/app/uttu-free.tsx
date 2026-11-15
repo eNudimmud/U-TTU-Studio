@@ -11,6 +11,8 @@ import { routerChatAllowed } from "@/lib/agent/conversation-route";
 import { useI18n } from "@/components/i18n/provider";
 import { asksCost, formatCr, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimItem, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
 import { HISTORY, MAX_MESSAGE, perMessageCeiling, type AgentAction, type AgentErrorCode, type ChatResult, type ProjectContext } from "@/lib/agent/uttu-comfy";
+import { bytesToBase64 } from "@/lib/router/media";
+import { DESCRIBE_MODEL, describeStillBody, readGeminiText } from "@/lib/router/nov15";
 import { useStudio } from "./studio-session";
 
 const LOG_KEY = "u-ttu-uttu-log";
@@ -53,6 +55,8 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
   const logRef = useRef<HTMLDivElement>(null);
     const [accepted, setAccepted] = useState(false);
   const [held, setHeld] = useState<string | null>(null);
+  const [still, setStill] = useState<File | null>(null);
+  const [describing, setDescribing] = useState(false);
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
   const comfy = connected;
@@ -126,7 +130,38 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
   function accept() {
     setAccepted(true); setSession(ACCEPT_KEY, "1");
     const message = held; setHeld(null);
+    if (message === "\u0000describe") { void describe(true); return; }
     if (message) void sendComfy(message, true);
+  }
+  async function describe(ok = accepted) {
+    if (!still || busy.current || describing) return;
+    if (!ok) { setHeld("\u0000describe"); return; }
+    busy.current = true; setDescribing(true);
+    const name = still.name;
+    setLog(current => [...current, { role: "user" as const, text: t("uttu.describe.button") + " · " + name, at: Date.now() }].slice(-30));
+    let turn: Turn;
+    try {
+      const auth = await agentAuth();
+      if (!auth) throw Object.assign(new Error("auth"), { code: "auth" });
+      const mime = still.type.startsWith("image/") ? still.type : "image/jpeg";
+      const response = await fetch(assetPath(`/api/router/v2/models/${DESCRIBE_MODEL}`), {
+        method: "POST",
+        headers: { "content-type": "application/json", ...auth },
+        body: JSON.stringify(describeStillBody(bytesToBase64(new Uint8Array(await still.arrayBuffer())), mime)),
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => null);
+      const text = response.ok ? readGeminiText(data) : null;
+      if (!text) throw Object.assign(new Error("router"), { code: "failed" });
+      const spent = Number(response.headers.get("x-comfy-credits-used"));
+      turn = { role: "assistant", text, at: Date.now(), comfy: { credits: Number.isFinite(spent) && spent >= 0 ? spent : 0.08, measured: Number.isFinite(spent) && spent >= 0 } };
+    } catch (error) {
+      const raw = (error as { code?: string })?.code;
+      const code = (ERROR_CODES as readonly string[]).includes(raw ?? "") ? raw as AgentErrorCode : "network";
+      turn = { role: "assistant", text: code === "network" || code === "failed" ? t("uttu.describe.fail") : t(`uttu.comfy.errors.${code}`), at: Date.now(), error: code, acts: ERROR_ACTS[code] };
+    }
+    setLog(current => [...current, turn].slice(-30));
+    busy.current = false; setDescribing(false);
   }
   function act(kind: Act, turn: Turn) {
     if (kind === "connect") { setSheet("connect"); return; }
@@ -170,6 +205,15 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
       {(["start", "cost", "cancel"] as const).map(key => <button key={key} type="button" className="u-chip" data-uttu-suggest={key} onClick={() => send(t(`uttu.suggestions.${key}`))}>{t(`uttu.suggestions.${key}`)}</button>)}
     </div>}
     {refs.length > 0 && <p className="u-small" data-uttu-refs="">{t("uttu.refs", { list: refs.join(", ") })}</p>}
+    {comfy && !native && <div className="u-uttu-describe" data-uttu-describe="">
+      <p className="u-small">{t("uttu.describe.hint")}</p>
+      <p className="u-small" id="u-uttu-describe-why" data-uttu-describe-price="">{t("uttu.describe.price")} {t("uttu.describe.empty")}</p>
+      <label className="u-chip u-file-chip" data-uttu-describe-file="">
+        <span>{still ? still.name : t("uttu.describe.pick")}</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setStill(event.target.files?.[0] ?? null)} />
+      </label>
+      <button type="button" className="u-secondary" data-uttu-describe-go="" aria-describedby="u-uttu-describe-why" disabled={!still || describing || pending} onClick={() => void describe()}>{t("uttu.describe.button")}</button>
+    </div>}
     <form className="u-uttu-ask" onSubmit={e => { e.preventDefault(); send(); }}>
       <label className="u-field"><span className="sr-only">{t("uttu.ask")}</span>
         <textarea data-uttu-input="" rows={1} maxLength={MAX_MESSAGE} value={text} placeholder={t("uttu.ask")} onChange={e => setText(e.target.value)}

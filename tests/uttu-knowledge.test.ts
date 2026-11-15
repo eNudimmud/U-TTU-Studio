@@ -18,7 +18,7 @@ test("the knowledge pack carries the commit and stays small", () => {
   assert.equal(k.version.sha, SHA);
   assert.equal(k.version.short, SHA.slice(0, 7));
   const bytes = Buffer.byteLength(JSON.stringify(k));
-  assert.ok(bytes < 120_000, `knowledge.json is ${bytes} bytes`);
+  assert.ok(bytes < 140_000, `knowledge.json is ${bytes} bytes`);
 });
 
 test("the knowledge pack covers the four languages with the same entries", () => {

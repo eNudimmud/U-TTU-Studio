@@ -31,8 +31,8 @@ export interface ProjectContext { name: string; items: { role: ProjectRole; name
 export const HISTORY = 8;
 /** Output ceiling, hidden reasoning tokens included. A short JSON answer needs ~300; the rest is headroom. */
 export const MAX_OUTPUT_TOKENS = 1600;
-/** Character budget for the knowledge pack sent with each message. 12200: the guide FAQ still travels after the seven Router cards, and the chat ceiling stays 0.3. */
-export const PACK_BUDGET = 12200;
+/** Character budget for the knowledge pack sent with each message. 16000: the guide FAQ still travels after the Router cards, and the chat ceiling stays 0.3. */
+export const PACK_BUDGET = 16000;
 /** Conservative token count for French/German prose: one token per three characters. */
 export const CHARS_PER_TOKEN = 3;
 export const ATTEMPT_TIMEOUT_MS = 25_000;

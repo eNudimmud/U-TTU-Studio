@@ -173,7 +173,7 @@ jobs:
       - name: Build the credits catalogue
         run: npm run build
       - name: Credits tools and local continuation assembly
-        run: npx playwright test e2e/credits-router-tools.spec.ts --project=desktop --project=mobile
+        run: npx playwright test e2e/credits-router-tools.spec.ts e2e/credits-nov15.spec.ts --project=desktop --project=mobile
       - name: Failure context
         if: failure()
         run: |

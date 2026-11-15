@@ -55,7 +55,7 @@ export interface Outil {
   prix?: number;
   /** Both pictures are required and named: the subject, then the picture whose light it takes
    *  (« lumiere »), or the character, then the place (« lieu »). */
-  paire?: "lumiere" | "lieu";
+  paire?: "lumiere" | "lieu" | "tenue" | "style";
   /** Licence line under the model name (outils.attribution.<id>), e.g. « MiniMax H3 » for Pika. */
   attribution?: boolean;
   /** Weights Comfy may not have: once a refusal names one, the model leaves the menu (pika-h3-flex.ts). */
@@ -147,6 +147,22 @@ export const OUTILS: readonly Outil[] = [
   { id: "vid-detourer", num: 54, famille: "video", sous: "video", template: "api_bria_remove_video_background", entrees: ["video"], texte: "aucun", sortie: "video", onglets: [], geste: "outil-vid-detourer", moteur: G, parTranche: true },
   { id: "vid-continuer", num: 79, famille: "video", sous: "video", template: "api_grok_video_extend", entrees: ["video"], texte: "facultatif", sortie: "video", onglets: ["prise", "montage"], geste: "outil-vid-continuer", moteur: G },
   { id: "vid-avatar", num: 80, famille: "video", sous: "video", template: "api_kling_v3_video", entrees: ["image", "audio"], texte: "requis", sortie: "video", onglets: ["cast", "montage"], geste: "outil-vid-avatar", moteur: G },
+  { id: "ret-effacer-masque", num: 81, famille: "retoucher", sous: "image", template: "api_hunyuan3d_image_to_model", entrees: ["image"], texte: "aucun", sortie: "image", onglets: ["cast"], geste: "outil-ret-effacer-masque", moteur: G },
+  { id: "ret-ajouter", num: 82, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["cast"], geste: "outil-ret-ajouter", moteur: G },
+  { id: "ret-remplacer-objet", num: 83, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["cast"], geste: "outil-ret-remplacer-objet", moteur: G },
+  { id: "ret-recolorier", num: 84, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["cast"], geste: "outil-ret-recolorier", moteur: G },
+  { id: "ret-restaurer", num: 85, famille: "retoucher", sous: "image", template: "api_hunyuan3d_image_to_model", entrees: ["image"], texte: "aucun", sortie: "image", onglets: ["cast"], geste: "outil-ret-restaurer", moteur: G },
+  { id: "cast-essayage", num: 86, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image", "image2"], texte: "facultatif", sortie: "image", onglets: ["cast"], geste: "outil-cast-essayage", moteur: G, paire: "tenue" },
+  { id: "dec-croquis", num: 87, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["decor", "cast"], geste: "outil-dec-croquis", moteur: G },
+  { id: "dec-style", num: 88, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["decor"], geste: "outil-dec-style", moteur: G },
+  { id: "dec-transfert", num: 89, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image", "image2"], texte: "facultatif", sortie: "image", onglets: ["decor"], geste: "outil-dec-transfert", moteur: G, paire: "style" },
+  { id: "mont-titre", num: 90, famille: "retoucher", sous: "image", template: "api_ideogram_v4_5_t2i", entrees: [], texte: "requis", sortie: "image", onglets: ["montage"], geste: "outil-mont-titre", moteur: G },
+  { id: "vid-effacer-video", num: 91, famille: "video", sous: "video", template: "api_bria_remove_video_background", entrees: ["video"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-effacer-video", moteur: G, parTranche: true },
+  { id: "vid-fond-video", num: 92, famille: "video", sous: "video", template: "api_bria_remove_video_background", entrees: ["video"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-fond-video", moteur: G, parTranche: true },
+  { id: "vid-vert", num: 93, famille: "video", sous: "video", template: "api_bria_remove_video_background", entrees: ["video"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-vert", moteur: G, parTranche: true },
+  { id: "vid-fond-remplacer", num: 94, famille: "video", sous: "video", template: "api_bria_remove_video_background", entrees: ["video", "image"], texte: "aucun", sortie: "video", onglets: ["montage", "decor"], geste: "outil-vid-fond-remplacer", moteur: G, parTranche: true },
+  { id: "vid-omni", num: 95, famille: "video", sous: "video", template: "api_kling_v3_video", entrees: ["image", "image2"], texte: "requis", sortie: "video", onglets: ["prise"], geste: "outil-vid-omni", moteur: G, reglages: ["aspect"], paire: "lieu" },
+  { id: "3d-point", num: 96, famille: "3d", sous: "3d", template: "api_hunyuan3d_image_to_model", entrees: ["image"], texte: "aucun", sortie: "mesh", onglets: ["decor", "cast"], geste: "outil-3d-point", moteur: G },
   { id: "vid-levres", num: 55, famille: "video", sous: "video", template: "api_sync_so_lip_sync_video", entrees: ["video", "audio"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-levres", moteur: G },
   { id: "vid-levres-sync", num: 55, famille: "video", sous: "video", template: "api_sync_so_lip_sync_video", entrees: ["video", "audio"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-levres-sync", moteur: G, parTranche: true },
   { id: "vid-doubler", num: 66, famille: "video", sous: "video", template: "api_veed_dubbing", entrees: ["video"], texte: "aucun", sortie: "video", onglets: ["montage"], geste: "outil-vid-doubler", moteur: G, reglages: ["doublage"] },
