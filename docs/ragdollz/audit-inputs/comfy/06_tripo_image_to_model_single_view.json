@@ -1,0 +1,49 @@
+{
+ "_note": "Copie de gboy_hq/prompt_tripo_v31_front.json (clé déjà masquée). Exécuté 1× le 10.11.2026 : ~63 cr (0,30 $), ~110 s. Une seule vue : dos deviné, collerette inventée. Remplacé par le multivue. Utile seulement comme option bon marché.",
+ "prompt": {
+  "1": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_FRONT}}"
+   },
+   "_meta": {
+    "title": "front"
+   }
+  },
+  "2": {
+   "class_type": "TripoImageToModelNodeV2",
+   "inputs": {
+    "image": [
+     "1",
+     0
+    ],
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "model_seed": 42,
+    "orientation": "default",
+    "texture_seed": 42,
+    "texture_quality": "standard",
+    "texture_alignment": "original_image",
+    "face_limit": -1,
+    "quad": false,
+    "geometry_quality": "standard",
+    "smart_low_poly": false,
+    "auto_size": true
+   }
+  },
+  "3": {
+   "class_type": "SaveGLB",
+   "inputs": {
+    "mesh": [
+     "2",
+     1
+    ],
+    "filename_prefix": "3d/{{CHAR_ID}}_tripo_front"
+   }
+  }
+ },
+ "extra_data": {
+  "api_key_comfy_org": "<CLÉ DU VISITEUR, injectée côté serveur à chaque prompt, jamais stockée ni journalisée>"
+ }
+}

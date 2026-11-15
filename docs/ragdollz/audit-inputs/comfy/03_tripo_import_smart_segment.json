@@ -1,0 +1,108 @@
+{
+ "_note": "Extrait de gboy_hq/gen3d/scripts/phase2_v2.py (step segment). Le GLB choisi est d'abord uploadé dans input/3d via /upload/image (subfolder=3d). Exécuté 2× : sur Rodin (116,05 cr, 126 s, 12 pièces, PERDU car JD a choisi Tripo ensuite) et sur Tripo (116,05 cr, 166 s, 9 pièces). TripoImportModelNode est gratuit (badge 'Free'). Badge Smart Segment : 0,55 $ si source=model, 0,85 $ si source=image. Hint utilisé sur G*BOY : 'stylized child character: black skin body with round head and two white oval eyes, red hood with cat ears, red cape, red neck bow knot, yellow t-shirt, beige shorts, black legs, white socks, purple sneakers'. Résultat : le corps est sorti en 2 pièces (body_head_skin + legs) malgré tout.",
+ "prompt": {
+  "1": {
+   "class_type": "Load3DAdvanced",
+   "inputs": {
+    "model_file": "3d/{{CHAR_ID}}_chosen.glb",
+    "viewport_state": {},
+    "width": 1024,
+    "height": 1024
+   }
+  },
+  "2": {
+   "class_type": "TripoImportModelNode",
+   "inputs": {
+    "model_3d": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "TripoSmartSegmentNode",
+   "inputs": {
+    "source": "model",
+    "source.model_task_id": [
+     "2",
+     0
+    ],
+    "source.granularity": "medium",
+    "source.hint": "{{HINT_LISTE_DES_PIECES}}"
+   }
+  },
+  "4": {
+   "class_type": "SaveGLB",
+   "inputs": {
+    "mesh": [
+     "3",
+     2
+    ],
+    "filename_prefix": "3d/{{CHAR_ID}}_seg"
+   }
+  },
+  "5": {
+   "class_type": "PreviewAny",
+   "inputs": {
+    "source": [
+     "3",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "segment task_id -> à passer à TripoMeshCompleteNode"
+   }
+  },
+  "6": {
+   "class_type": "PreviewAny",
+   "inputs": {
+    "source": [
+     "3",
+     1
+    ]
+   },
+   "_meta": {
+    "title": "model task_id"
+   }
+  },
+  "7": {
+   "class_type": "PreviewAny",
+   "inputs": {
+    "source": [
+     "3",
+     3
+    ]
+   },
+   "_meta": {
+    "title": "part_names (tripo_part_0..N)"
+   }
+  },
+  "8": {
+   "class_type": "PreviewAny",
+   "inputs": {
+    "source": [
+     "3",
+     4
+    ]
+   },
+   "_meta": {
+    "title": "parts (description Tripo)"
+   }
+  },
+  "9": {
+   "class_type": "PreviewAny",
+   "inputs": {
+    "source": [
+     "2",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "import task_id"
+   }
+  }
+ },
+ "extra_data": {
+  "api_key_comfy_org": "<CLÉ DU VISITEUR, injectée côté serveur à chaque prompt, jamais stockée ni journalisée>"
+ }
+}

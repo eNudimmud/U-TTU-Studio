@@ -1,0 +1,86 @@
+{
+ "_note": "Extrait (raccourci à 3 images au lieu de 9) de gboy_hq/texgen/scripts/s3_gen.py. Nano Banana Pro = GeminiImage2Node. Utilisé sur G*BOY v3 (ancienne voie : pièces modélisées puis texturées par projection), 13 appels, 492,32 cr au total, ~37,9 cr/appel en 2K avec 9 images d'entrée, 44-64 s. PAS dans le pipeline final v5. Seul candidat testé pour produire des planches par pièce (étape 3 du parcours Uttu) — jamais testé pour ça.",
+ "prompt": {
+  "L0": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{CLAY_RENDER}}"
+   },
+   "_meta": {
+    "title": "image 1 : rendu argile du modèle 3D (cadrage à respecter)"
+   }
+  },
+  "L1": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{DA_VIEW_1}}"
+   },
+   "_meta": {
+    "title": "DA"
+   }
+  },
+  "B1": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "L0",
+     0
+    ],
+    "image2": [
+     "L1",
+     0
+    ]
+   }
+  },
+  "L2": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{DA_VIEW_2}}"
+   },
+   "_meta": {
+    "title": "DA"
+   }
+  },
+  "B2": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B1",
+     0
+    ],
+    "image2": [
+     "L2",
+     0
+    ]
+   }
+  },
+  "G": {
+   "class_type": "GeminiImage2Node",
+   "inputs": {
+    "prompt": "{{PROMPT}} (voir gboy_hq/texgen/scripts/s3_gen.py, variable PROMPT)",
+    "model": "gemini-3-pro-image-preview",
+    "seed": 7,
+    "aspect_ratio": "{{ASPECT}}",
+    "resolution": "2K",
+    "response_modalities": "IMAGE",
+    "images": [
+     "B2",
+     0
+    ]
+   }
+  },
+  "S": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "G",
+     0
+    ],
+    "filename_prefix": "bender_texgen/{{VIEW}}_a"
+   }
+  }
+ },
+ "extra_data": {
+  "api_key_comfy_org": "<CLÉ DU VISITEUR, injectée côté serveur à chaque prompt, jamais stockée ni journalisée>"
+ }
+}

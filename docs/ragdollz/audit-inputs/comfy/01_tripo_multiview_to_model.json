@@ -1,0 +1,88 @@
+{
+ "_note": "Extrait de gboy_hq/gen3d/scripts/gen3d.py (fonction tripo). Exécuté 1× sur G*BOY le 11.11.2026 : 126,6 crédits mesurés, 177 s, succès. Sortie : GLB ~1,89 M tris, textures PBR 4K. Placeholders {{...}} = noms renvoyés par POST /upload/image.",
+ "prompt": {
+  "1": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_FRONT}}"
+   },
+   "_meta": {
+    "title": "front"
+   }
+  },
+  "2": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_LEFT}}"
+   },
+   "_meta": {
+    "title": "left (le sujet regarde vers la gauche de l'image)"
+   }
+  },
+  "3": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_BACK}}"
+   },
+   "_meta": {
+    "title": "back"
+   }
+  },
+  "4": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_RIGHT}}"
+   },
+   "_meta": {
+    "title": "right (si absente: miroir de left)"
+   }
+  },
+  "10": {
+   "class_type": "TripoMultiviewToModelNode",
+   "inputs": {
+    "image": [
+     "1",
+     0
+    ],
+    "image_left": [
+     "2",
+     0
+    ],
+    "image_back": [
+     "3",
+     0
+    ],
+    "image_right": [
+     "4",
+     0
+    ],
+    "model_version": "v3.1-20260211",
+    "orientation": "default",
+    "texture": true,
+    "pbr": true,
+    "model_seed": 42,
+    "texture_seed": 42,
+    "texture_quality": "detailed",
+    "texture_alignment": "original_image",
+    "face_limit": -1,
+    "quad": false,
+    "geometry_quality": "detailed",
+    "smart_low_poly": false,
+    "auto_size": false
+   }
+  },
+  "11": {
+   "class_type": "SaveGLB",
+   "inputs": {
+    "mesh": [
+     "10",
+     2
+    ],
+    "filename_prefix": "3d/{{CHAR_ID}}_tripo_mv"
+   }
+  }
+ },
+ "extra_data": {
+  "api_key_comfy_org": "<CLÉ DU VISITEUR, injectée côté serveur à chaque prompt, jamais stockée ni journalisée>"
+ }
+}

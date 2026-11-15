@@ -1,0 +1,106 @@
+{
+ "_note": "Extrait de gen3d.py (fonction rodin). Exécuté 1× sur G*BOY : 316,5 crédits mesurés, 265 s, succès (1 M tris, textures 2K). Candidat non retenu par JD (yeux bombés, rouge plus clair). Badge de prix du nœud faux (affiche ~159) : afficher le prix haut 317.",
+ "prompt": {
+  "1": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_FRONT}}"
+   },
+   "_meta": {
+    "title": "front (matériaux)"
+   }
+  },
+  "2": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_34}}"
+   },
+   "_meta": {
+    "title": "three_quarter_left"
+   }
+  },
+  "3": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_LEFT}}"
+   },
+   "_meta": {
+    "title": "left"
+   }
+  },
+  "4": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_BACK}}"
+   },
+   "_meta": {
+    "title": "back"
+   }
+  },
+  "5": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{VIEW_RIGHT}}"
+   },
+   "_meta": {
+    "title": "right"
+   }
+  },
+  "10": {
+   "class_type": "Rodin3D_Gen25_Image",
+   "inputs": {
+    "images.image0": [
+     "1",
+     0
+    ],
+    "images.image1": [
+     "2",
+     0
+    ],
+    "images.image2": [
+     "3",
+     0
+    ],
+    "images.image3": [
+     "4",
+     0
+    ],
+    "images.image4": [
+     "5",
+     0
+    ],
+    "mode": "Extreme-High",
+    "mode.mesh_mode": "Raw",
+    "mode.mesh_faces": 1000000,
+    "mode.is_micro": false,
+    "mode.creative": false,
+    "material": "PBR",
+    "geometry_file_format": "glb",
+    "texture_mode": "Default",
+    "seed": 0,
+    "TAPose": false,
+    "hd_texture": true,
+    "texture_delight": false,
+    "use_original_alpha": false,
+    "addon_highpack": false,
+    "bbox_width": 0,
+    "bbox_height": 0,
+    "bbox_length": 0,
+    "height_cm": 0
+   }
+  },
+  "11": {
+   "class_type": "SaveGLB",
+   "inputs": {
+    "mesh": [
+     "10",
+     0
+    ],
+    "filename_prefix": "3d/{{CHAR_ID}}_rodin"
+   }
+  }
+ },
+ "extra_data": {
+  "api_key_comfy_org": "<CLÉ DU VISITEUR, injectée côté serveur à chaque prompt, jamais stockée ni journalisée>"
+ }
+}

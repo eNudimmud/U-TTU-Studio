@@ -1,0 +1,218 @@
+{
+ "_note": "Graphe COMPLET de gboy_hq/texgen/scripts/s3_gen.py (méthode A, G*BOY v3, commit b44efb1). 1 appel = 1 planche 2K pour une vue ou une pièce. Exécuté 13× le 11.11.2026 : 492,32 cr au total (37,58 à 38,06 par planche, 44 à 64 s), 0 relance, 0 échec. Les 9 images : 1 rendu argile Blender de la vue (cadrage pixel-aligné, fond gris (207,202,199) pour les réfs), 4 vues de la DA de JD (planche coupée en quarts), 4 réfs in_*.png. Le prompt contient des matières PROPRES À G*BOY (feutre rouge, coton moutarde…) : à générer depuis la liste de pièces pour RagDollz. Liste des 13 vues (views.py) : full_front [3:4, cibles toutes], full_back [3:4, cibles toutes], full_left [3:4, cibles toutes], full_right [3:4, cibles toutes], head_34 [1:1, cibles hood,head], hood_back [1:1, cibles hood], torso_front [3:4, cibles shirt,shorts,hands], torso_back [3:4, cibles shirt,shorts,hands], shorts_side [1:1, cibles shorts], shoes_34 [4:3, cibles shoes,socks], shoes_back [4:3, cibles shoes,socks], cape_inside [3:4, cibles cape,hood], hood_inside [1:1, cibles hood]",
+ "prompt": {
+  "L0": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_0}}"
+   },
+   "_meta": {
+    "title": "IMAGE 1 : rendu argile de la vue (Blender, s2_clay.py) — cadrage à respecter au pixel"
+   }
+  },
+  "L1": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_1}}"
+   },
+   "_meta": {
+    "title": "IMAGE 2 : DA vue 1 (face)"
+   }
+  },
+  "L2": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_2}}"
+   },
+   "_meta": {
+    "title": "IMAGE 3 : DA vue 2 (3/4)"
+   }
+  },
+  "L3": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_3}}"
+   },
+   "_meta": {
+    "title": "IMAGE 4 : DA vue 3 (profil)"
+   }
+  },
+  "L4": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_4}}"
+   },
+   "_meta": {
+    "title": "IMAGE 5 : DA vue 4 (dos)"
+   }
+  },
+  "L5": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_5}}"
+   },
+   "_meta": {
+    "title": "IMAGE 6 : réf in_front"
+   }
+  },
+  "L6": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_6}}"
+   },
+   "_meta": {
+    "title": "IMAGE 7 : réf in_left_p4"
+   }
+  },
+  "L7": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_7}}"
+   },
+   "_meta": {
+    "title": "IMAGE 8 : réf in_back"
+   }
+  },
+  "L8": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "{{IMG_8}}"
+   },
+   "_meta": {
+    "title": "IMAGE 9 : réf in_right_p2"
+   }
+  },
+  "B1": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "L0",
+     0
+    ],
+    "image2": [
+     "L1",
+     0
+    ]
+   }
+  },
+  "B2": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B1",
+     0
+    ],
+    "image2": [
+     "L2",
+     0
+    ]
+   }
+  },
+  "B3": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B2",
+     0
+    ],
+    "image2": [
+     "L3",
+     0
+    ]
+   }
+  },
+  "B4": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B3",
+     0
+    ],
+    "image2": [
+     "L4",
+     0
+    ]
+   }
+  },
+  "B5": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B4",
+     0
+    ],
+    "image2": [
+     "L5",
+     0
+    ]
+   }
+  },
+  "B6": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B5",
+     0
+    ],
+    "image2": [
+     "L6",
+     0
+    ]
+   }
+  },
+  "B7": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B6",
+     0
+    ],
+    "image2": [
+     "L7",
+     0
+    ]
+   }
+  },
+  "B8": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "B7",
+     0
+    ],
+    "image2": [
+     "L8",
+     0
+    ]
+   }
+  },
+  "G": {
+   "class_type": "GeminiImage2Node",
+   "inputs": {
+    "prompt": "You are texturing a 3D character model. IMAGE 1 is a plain grey-lit clay render of our 3D model: {{DESC_DE_LA_VUE}}.\nTASK: repaint IMAGE 1 as a clean colour/texture reference of the same model. Keep EXACTLY the same camera, framing, scale, pose and silhouette: every outline, fold, part boundary and edge must stay pixel-aligned with IMAGE 1, as if you painted directly on top of it. Do not move, add, remove, resize or redesign any part. Keep the plain flat light grey background. Parts that are missing or hidden in IMAGE 1 must stay missing.\nIMAGES 2-5 are the official art-direction turnaround of this character (front, three-quarter, side, back) and IMAGES 6-9 are extra references of the same character. Follow them strictly for colours, materials and stitching. Invent nothing that is not in them: no logos, no text, no extra patterns, no extra seams.\nMaterials from the art direction: hood (with its two tall pointed ears) and cape in matte saturated red felt, with a subtle fine felt grain, one thin seam line down the centre back of the hood, clean finished edges; the knot at the neck in the same red felt; the inside of hood and cape is the same red felt. T-shirt in mustard yellow cotton with a very fine knit and clean hems. Shorts in khaki/beige cotton twill with fine pocket seam stitching and rolled cuffs. Head, body, arms, hands and legs are matte black. Socks are cream ribbed knit. Sneakers are lavender canvas with a white rubber sole, white toe cap, white laces and a small white square patch on the outer side. Eyes are flat white.\nLIGHTING (very important): paint flat, evenly lit albedo colours, like an unlit texture: no cast shadows, no ambient occlusion darkening, no specular highlights, no rim light, no shading gradients. Only each material's own colour plus its subtle fabric grain, seams and stitching. Stylised illustrated look like the turnaround, clean and crisp.",
+    "model": "gemini-3-pro-image-preview",
+    "seed": 7,
+    "aspect_ratio": "{{ASPECT 3:4 | 1:1 | 4:3}}",
+    "resolution": "2K",
+    "response_modalities": "IMAGE",
+    "images": [
+     "B8",
+     0
+    ]
+   }
+  },
+  "S": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "G",
+     0
+    ],
+    "filename_prefix": "bender_texgen/{{VIEW}}_a"
+   }
+  }
+ },
+ "extra_data": {
+  "api_key_comfy_org": "<CLÉ DU VISITEUR, injectée côté serveur à chaque prompt, jamais stockée ni journalisée>"
+ }
+}

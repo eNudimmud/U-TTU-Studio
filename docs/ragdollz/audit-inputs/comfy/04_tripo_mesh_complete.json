@@ -1,0 +1,34 @@
+{
+ "_note": "Extrait de phase2_v2.py (step complete). segment_task_id = sortie 0 ('segment task_id') du Smart Segment, PAS le model task_id : la 1re tentative a échoué ('original task must be mesh_segmentation for mesh_completion', 0 crédit débité). 2e tentative : 105,5 cr, 137 s, succès. part_names='' complète toutes les pièces ; le badge est un prix fixe de 0,50 $ quelle que soit la liste (donc limiter part_names ne réduit a priori pas le prix : non testé). Sur G*BOY on n'a gardé que 3 pièces complétées (hood, body, tshirt).",
+ "prompt": {
+  "1": {
+   "class_type": "TripoMeshCompleteNode",
+   "inputs": {
+    "segment_task_id": "{{SEGMENT_TASK_ID}}",
+    "part_names": ""
+   }
+  },
+  "2": {
+   "class_type": "SaveGLB",
+   "inputs": {
+    "mesh": [
+     "1",
+     2
+    ],
+    "filename_prefix": "3d/{{CHAR_ID}}_complete"
+   }
+  },
+  "3": {
+   "class_type": "PreviewAny",
+   "inputs": {
+    "source": [
+     "1",
+     1
+    ]
+   }
+  }
+ },
+ "extra_data": {
+  "api_key_comfy_org": "<CLÉ DU VISITEUR, injectée côté serveur à chaque prompt, jamais stockée ni journalisée>"
+ }
+}
