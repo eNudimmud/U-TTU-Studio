@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RagDollz — U*TTU Studio</title>
+  <link rel="stylesheet" href="ragdollz.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to RagDollz</a>
+  <header class="top">
+    <a class="brand" href="?step=start" id="home-link">
+      <img src="../../public/brand/uttu-mark-h64.webp" alt="" width="49" height="44">
+      <b>U<em>*</em>TTU</b>
+    </a>
+    <nav class="nav" aria-label="Studio">
+      <a href="#create" data-place="create" aria-current="page">Create</a>
+      <a href="#story" data-place="story">Story</a>
+      <a href="#library" data-place="library">Library</a>
+      <a href="#learn" data-place="learn">Learn</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="icon-btn" id="search-open" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+    <button type="button" class="lang" id="lang-btn" aria-haspopup="dialog">EN</button>
+    <button type="button" class="credits" id="credits-btn"><span id="credits-n">1,284</span> <small>credits</small></button>
+    <button type="button" class="uttu-btn" id="uttu-open" aria-label="Uttu">
+      <img src="../../public/images/uttu-portrait-960.webp" alt="" width="44" height="44">
+    </button>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="RagDollz steps"></nav>
+  <div class="project" id="project-line">
+    <span id="who-line">No character yet</span>
+    <span id="spent-line"></span>
+    <span class="cap" id="cap-ctl">
+      <button type="button" id="cap-dec" aria-label="Lower the cap">−</button>
+      <input id="cap-n" type="number" inputmode="numeric" min="0" step="50" placeholder="Cap" aria-label="Cap for this character">
+      <button type="button" id="cap-inc" aria-label="Raise the cap">+</button>
+    </span>
+    <button type="button" class="text-btn" id="projects-open">Projects</button>
+  </div>
+
+  <main id="main">
+    <section class="step" id="step-start" data-step="start">
+      <p class="kicker">Create · RagDollz</p>
+      <h1>Any character, <em>one ragdoll.</em></h1>
+      <p class="lede">Start from a description, drawings you already have, or someone in Cast. The first piece is the naked base body. Clothes and accessories go on it one by one. Each one gets a sheet, then a 3D model, fitted to the body under it.</p>
+      <p class="range" id="range-line"></p>
+      <p class="quiet" id="cap-story"></p>
+      <div class="starts">
+        <div class="start">
+          <h3>Describe</h3>
+          <textarea class="field" id="describe" rows="3" placeholder="A young cyclist in a wool coat, a long scarf, a cap, a satchel and boots."></textarea>
+          <div class="prompts" role="group" aria-label="Example descriptions">
+            <button type="button" class="text-btn" data-fill="A young cyclist in a wool coat, a long scarf, a cap, a satchel and boots.">Quay cyclist</button>
+            <button type="button" class="text-btn" data-fill="An old fisherman in an oilskin, a sou'wester, boots, and a pipe.">Old fisherman</button>
+            <button type="button" class="text-btn" data-fill="A four-legged creature with a tail, horns and folded wings.">Creature</button>
+          </div>
+        </div>
+        <div class="start">
+          <h3>Upload</h3>
+          <button type="button" class="drop" id="upload-btn">
+            <strong>Drop a sheet, or browse</strong>
+            <span id="upload-name">A sheet of the naked body, or of one layer. Front, left, back, right.</span>
+          </button>
+          <input id="upload-file" type="file" accept="image/*" hidden>
+        </div>
+        <div class="start">
+          <h3>From Cast</h3>
+          <div class="cast">
+            <button type="button" class="cast-btn" data-who="uttu">
+              <img src="../../public/images/uttu-portrait-960.webp" alt="" width="64" height="64">
+              Uttu
+            </button>
+            <button type="button" class="cast-btn" data-who="nora">
+              <span class="avatar" aria-hidden="true">N</span>
+              Nora
+            </button>
+            <button type="button" class="cast-btn" data-who="elio">
+              <span class="avatar" aria-hidden="true">E</span>
+              Elio
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="below">
+        <div>
+          <h3>Templates</h3>
+          <button type="button" class="line-btn" data-who="clothed">Clothed person <span>Body, inner layer, outer layer, badge</span></button>
+          <button type="button" class="line-btn" data-who="creature">Creature <span>Body, tail, horns, wings</span></button>
+        </div>
+        <div>
+          <h3>History</h3>
+          <button type="button" class="line-btn" data-who="nora">Nora · quay cyclist <span>In this preview</span></button>
+          <button type="button" class="line-btn" id="elio-history">Elio · fisherman <span>Sample · finished</span></button>
+        </div>
+        <div>
+          <h3>Example project</h3>
+          <button type="button" class="line-btn" id="gboy-open">G*BOY <span>≈ 555.62 credits estimated</span></button>
+          <button type="button" class="text-btn" id="quick-open">Quick option</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="step-sheet" data-step="sheet" hidden>
+      <p class="kicker">Sheet · this layer</p>
+      <h2>One multi-view sheet.</h2>
+      <p class="lede">Front, left, back and right, same scale, arms clear of the body, plain ground, at least 1,000 px tall. Nano Banana Pro makes this sheet, and it is on the Router. A missing right view can mirror the left when the layer is nearly symmetrical. Blender bakes the sheet onto the layer for free.</p>
+      <div class="types" id="sheet-rail"></div>
+      <p class="range" id="sheet-focus"></p>
+      <div class="layout views" id="views"></div>
+      <div class="quote" id="quote-sheet"></div>
+    </section>
+
+    <section class="step" id="step-pieces" data-step="pieces" hidden>
+      <p class="kicker">Stack · layer 0 is the body</p>
+      <h2>Naked body, then the layers.</h2>
+      <p class="lede" id="pieces-lede"></p>
+      <p class="range" id="stack-total"></p>
+      <div class="stack-screen">
+        <div>
+          <div id="piece-list"></div>
+          <div class="play-tools">
+            <button type="button" class="text-btn" id="add-piece">Add a layer</button>
+            <button type="button" class="text-btn" id="add-accessory">Add an accessory</button>
+          </div>
+          <p class="quiet">Each layer is fitted to the body under it. Up and down change the order. The body stays at layer 0.</p>
+        </div>
+        <div class="stack-preview">
+          <div id="stack-art"></div>
+          <p class="quiet" id="stack-caption"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="step-mesh" data-step="mesh" hidden>
+      <p class="kicker">3D · this piece</p>
+      <h2>A model of this piece.</h2>
+      <p class="lede">Build in Blender (free) is the proven path. The piece is fitted to the body under it. The other choice is AI 3D ≈ 127 credits estimated per piece (coming soon). Nothing is sent until you click.</p>
+      <div class="types" id="mesh-rail"></div>
+      <p class="range" id="mesh-focus"></p>
+      <div class="layout two">
+        <div id="generators"></div>
+        <div class="quote" id="quote-mesh"></div>
+      </div>
+    </section>
+
+    <section class="step" id="step-choose" data-step="choose" hidden>
+      <p class="kicker">Choose · this piece</p>
+      <h2>Accept one candidate.</h2>
+      <p class="lede">Assembly uses the candidate you accept for this piece. Another run waits for a click, and shows its price. Nothing is sent twice on its own.</p>
+      <div class="types" id="choose-rail"></div>
+      <div class="compare" id="compare"></div>
+      <div class="quote" id="quote-retry"></div>
+    </section>
+
+    <section class="step" id="step-quick" data-step="quick" hidden>
+      <p class="kicker">Quick option</p>
+      <h2>One model, then a cut.</h2>
+      <p class="lede">A side path. One model of the clothed character, then a cut. The main path stays the naked body, then one layer at a time. Tripo and Rodin are coming soon.</p>
+      <div class="quote" id="quote-quick"></div>
+      <p class="quiet">Parts from a cut arrive as tripo_part_0 and so on. You name each one and set its type. The body is fused back into one piece if the cut splits it. The cut stays locked until you accept the model.</p>
+    </section>
+
+    <section class="step" id="step-assemble" data-step="assemble" hidden>
+      <p class="kicker">Assemble · one piece</p>
+      <h2>One body, then the clothes.</h2>
+      <p class="lede">The body is fused into one piece: head, hands and torso, with no open edge. Each sheet is baked onto its own piece, and every piece is fitted to that body. Then the height and the axes are set. Blender does this for free.</p>
+      <div class="stack-screen">
+        <div id="asm-list"></div>
+        <div class="stack-preview" id="assemble-art"></div>
+      </div>
+      <div class="layout two">
+        <div>
+          <p class="quiet">Texture · each sheet is projected and baked onto its own piece. Re-texturing a piece is not offered.</p>
+          <p class="quiet">Body · one piece. Head, hands and torso are fused. An open edge means the worker will not ship.</p>
+          <div class="quote" id="quote-hidden"></div>
+        </div>
+        <div>
+          <label class="quiet" for="height-m">Target height</label>
+          <input class="budget-field" id="height-m" type="number" min="0.4" max="2.4" step="0.01" value="1.68" aria-describedby="axes-note">
+          <span> m</span>
+          <p class="quiet" id="axes-note">Up is +Y. The face points to +Z. The generator’s own size is not kept.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="step-rig" data-step="rig" hidden>
+      <p class="kicker">Rig · pose bench</p>
+      <h2>Weights come from the body.</h2>
+      <p class="lede">The body is one piece, and it is rigged first. Weights are transferred from the body onto the clothes. A soft piece gets a bone chain. A rigid piece gets one bone. The pose bench then runs on its own. Blender is free. The rig worker is coming soon.</p>
+      <p class="quiet">Eyes stay as they are, unless you ask to flatten them. No iris is added if the sheet has none.</p>
+      <div class="types" id="eye-modes"></div>
+      <div class="poses" id="poses"></div>
+      <p class="quiet">Pose bench. Pokes, and how far the clothes shift, are filled here. This preview leaves the numbers empty.</p>
+    </section>
+
+    <section class="step" id="step-optimise" data-step="optimise" hidden>
+      <p class="kicker">Optimise · before the file</p>
+      <h2>A budget, then the size.</h2>
+      <p class="lede">Phone is 30,000 triangles. Web is 110,000. The file size is shown with the export. Blender does this for free. The worker that writes the file is coming soon.</p>
+      <div class="budgets" id="budgets"></div>
+      <p class="file-size" id="file-size">— MB</p>
+      <p class="quiet" id="file-note">The worker writes the size here, next to the triangle count.</p>
+    </section>
+
+    <section class="step" id="step-play" data-step="play" hidden>
+      <p class="kicker">Play</p>
+      <h2>Drag a part.</h2>
+      <p class="lede">A ragdoll in the page, then the file. This drawing is the idea of Nora. It is not a generated mesh.</p>
+      <div class="stage">
+        <div>
+          <canvas id="play-canvas" width="640" height="720"></canvas>
+          <div class="play-tools">
+            <button type="button" class="text-btn" id="shake">Shake</button>
+            <button type="button" class="text-btn" id="hold-foot">Hold a foot</button>
+            <button type="button" class="text-btn" id="reset-doll">Reset</button>
+          </div>
+        </div>
+        <div>
+          <p class="range" id="play-budget"></p>
+          <p class="file-size">— MB</p>
+          <p class="quiet">Verdict the worker will give: Ship, Ship with notes, or No ship. Waiting for the worker.</p>
+          <p class="quiet">Sending to Cast comes later. Cloth simulation and a face rig come later.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="place" id="place-story" hidden>
+      <h2>Story</h2>
+      <p class="lede">StoryWeave stays in this shell. This preview is the RagDollz space.</p>
+      <button type="button" class="text-btn" data-place="create">Back to RagDollz</button>
+    </section>
+    <section class="place" id="place-library" hidden>
+      <h2>Library</h2>
+      <p class="lede">Characters, places and files will live here. RagDollz projects already show under Projects.</p>
+      <button type="button" class="text-btn" data-place="create">Back to RagDollz</button>
+    </section>
+    <section class="place" id="place-learn" hidden>
+      <h2>Learn</h2>
+      <p class="lede">Start with the naked base body. Add each layer or accessory one by one. For each one, make a multi-view sheet, then build the 3D piece in Blender. Assemble, rig, run the pose bench, lighten the file, and export.</p>
+      <p class="quiet">The per-piece path is ≈ 555.62 credits estimated. Thirteen sheets were 492.32 credits, and one Tripo reference was 63.3 credits. Each sheet is ≈ 38 credits estimated. Build in Blender (free), or AI 3D ≈ 127 credits estimated per piece (coming soon). Set a cap for the character.</p>
+      <button type="button" class="text-btn" data-place="create">Back to RagDollz</button>
+    </section>
+  </main>
+
+  <div class="action" id="action">
+    <p id="action-note"></p>
+    <button type="button" class="go" id="go"></button>
+  </div>
+
+  <nav class="tabbar" aria-label="Studio">
+    <a href="#create" data-place="create" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Create
+    </a>
+    <a href="#story" data-place="story">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+      Story
+    </a>
+    <a href="#library" data-place="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      Library
+    </a>
+    <button type="button" id="more-open">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>
+      More
+    </button>
+  </nav>
+
+  <aside class="drawer" id="uttu" hidden role="dialog" aria-labelledby="uttu-title">
+    <header>
+      <strong id="uttu-title">Uttu</strong>
+      <button type="button" class="x" data-close="uttu" aria-label="Close">Close</button>
+    </header>
+    <img class="face" src="../../public/images/uttu-portrait-960.webp" alt="">
+    <p id="uttu-body"></p>
+  </aside>
+
+  <div class="layer" id="confirm" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="confirm-title">
+      <header>
+        <h2 id="confirm-title"></h2>
+        <button type="button" class="x" data-close="confirm" aria-label="Close">Close</button>
+      </header>
+      <div id="confirm-body"></div>
+      <div class="play-tools">
+        <button type="button" class="text-btn" data-close="confirm">Cancel</button>
+        <button type="button" class="go" id="confirm-go">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="more" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="more-title">
+      <header>
+        <h2 id="more-title">More</h2>
+        <button type="button" class="x" data-close="more" aria-label="Close">Close</button>
+      </header>
+      <button type="button" class="line-btn" data-place="learn" data-close="more">Learn <span>Naked body, then layers</span></button>
+      <button type="button" class="line-btn" id="more-search">Search <span>Tools and projects</span></button>
+      <p class="quiet">English. This preview does not switch language.</p>
+    </div>
+  </div>
+
+  <div class="layer" id="search" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="search-title">
+      <header>
+        <h2 id="search-title">Search</h2>
+        <button type="button" class="x" data-close="search" aria-label="Close">Close</button>
+      </header>
+      <input class="search-input" id="q" type="search" placeholder="RagDollz, Nora, templates" autocomplete="off">
+      <div id="hits"></div>
+    </div>
+  </div>
+
+  <div class="layer" id="projects" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="projects-title">
+      <header>
+        <h2 id="projects-title">Projects</h2>
+        <button type="button" class="x" data-close="projects" aria-label="Close">Close</button>
+      </header>
+      <button type="button" class="line-btn" data-who="clothed" data-close="projects">Template · Clothed person <span>Reuse the list</span></button>
+      <button type="button" class="line-btn" data-who="creature" data-close="projects">Template · Creature <span>Reuse the list</span></button>
+      <button type="button" class="line-btn" data-who="nora" data-close="projects">Nora · quay cyclist <span>In this preview</span></button>
+      <button type="button" class="line-btn" id="elio-history-2">Elio · fisherman <span>Sample · finished</span></button>
+      <button type="button" class="line-btn" id="gboy-open-2">G*BOY <span>Example project</span></button>
+    </div>
+  </div>
+
+  <div class="layer" id="gboy" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="gboy-title">
+      <header>
+        <h2 id="gboy-title">Example project · G*BOY</h2>
+        <button type="button" class="x" data-close="gboy" aria-label="Close">Close</button>
+      </header>
+      <p>An example, not the starting point. The naked body came first, then each piece: eyes, shirt, shorts, socks, shoes, hood and cape. Each piece had its own multi-view sheet. Thirteen sheets, Nano Banana Pro, 492.32 credits. Each 3D piece was built in Blender, at no credit cost. The pieces were assembled and rigged.</p>
+      <p class="quiet">One Tripo pass, 63.3 credits, was only a shape and colour reference. The per-piece path is ≈ 555.62 credits estimated. A new character uses the same order. Each piece shows its own price. The cap is yours to set.</p>
+      <button type="button" class="go" data-close="gboy">Close the note</button>
+    </div>
+  </div>
+
+
+  <div class="layer" id="elio" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="elio-title">
+      <header>
+        <h2 id="elio-title">Elio · sample history</h2>
+        <button type="button" class="x" data-close="elio" aria-label="Close">Close</button>
+      </header>
+      <p>A finished sample, so the history has somewhere to land. Body, oilskin, sou’wester, pipe and boots. A different list from Nora. This preview does not reopen it.</p>
+      <button type="button" class="go" data-close="elio">Close</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+  <script src="ragdollz.js"></script>
+</body>
+</html>
