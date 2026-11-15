@@ -1,0 +1,76 @@
+{
+  "43": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "3d/Tripo_3.1",
+      "image": "",
+      "mesh": [
+        "47",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "SaveGLB"
+    }
+  },
+  "44": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "castle_front_view.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "45": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "castle_side_view.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "46": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "castle_back_view.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "47": {
+    "class_type": "TripoMultiviewToModelNode",
+    "inputs": {
+      "model_version": "v3.1-20260211",
+      "orientation": "default",
+      "texture": true,
+      "pbr": true,
+      "model_seed": 42,
+      "texture_seed": 42,
+      "texture_quality": "standard",
+      "texture_alignment": "original_image",
+      "face_limit": -1,
+      "quad": false,
+      "geometry_quality": "standard",
+      "smart_low_poly": false,
+      "auto_size": false,
+      "image": [
+        "44",
+        0
+      ],
+      "image_left": [
+        "45",
+        0
+      ],
+      "image_back": [
+        "46",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "TripoMultiviewToModelNode"
+    }
+  }
+}

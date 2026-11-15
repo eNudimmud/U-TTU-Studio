@@ -1,0 +1,171 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "templates_mjm_image_to_3d.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "2": {
+    "class_type": "GeminiNanoBanana2",
+    "inputs": {
+      "prompt": "Create a side shot from this image, do not change the pose and lighting\n\nNo background",
+      "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "seed": 138687889823595,
+      "aspect_ratio": "1:1",
+      "resolution": "2K",
+      "response_modalities": "IMAGE",
+      "thinking_level": "HIGH",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNanoBanana2"
+    }
+  },
+  "4": {
+    "class_type": "GeminiNanoBanana2",
+    "inputs": {
+      "prompt": "Create a rear shot from this image, do not change the pose and lighting\n\nNo background",
+      "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "seed": 226226946819998,
+      "aspect_ratio": "1:1",
+      "resolution": "2K",
+      "response_modalities": "IMAGE",
+      "thinking_level": "HIGH",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNanoBanana2"
+    }
+  },
+  "6": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "23",
+        0
+      ],
+      "images.image1": [
+        "2",
+        0
+      ],
+      "images.image2": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "7": {
+    "class_type": "TripoImageToModelNode",
+    "inputs": {
+      "model_version": "v3.0-20250812",
+      "orientation": "person:person2cartoon",
+      "texture_quality": true,
+      "texture_alignment": true,
+      "image": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "TripoImageToModelNode"
+    }
+  },
+  "23": {
+    "class_type": "GeminiNanoBanana2",
+    "inputs": {
+      "prompt": "Remove the background",
+      "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "seed": 80526614165305,
+      "aspect_ratio": "1:1",
+      "resolution": "2K",
+      "response_modalities": "IMAGE",
+      "thinking_level": "HIGH",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNanoBanana2"
+    }
+  },
+  "24": {
+    "class_type": "Preview3D",
+    "inputs": {
+      "model_file": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview3D"
+    }
+  },
+  "25": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": [
+        "23",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "26": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "27": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "28": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "3d/tripo_image2model",
+      "mesh": [
+        "7",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "SaveGLB"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "3": {
+    "class_type": "GeminiVideoOmniV2",
+    "inputs": {
+      "model": "Omni Flash 1.2",
+      "model.prompt": "Only change the two tigers into fluffy orange domestic cats. Keep the exact snowy pine forest, snowfall, camera cuts, poses, and timing unchanged — do not redesign the background or season.",
+      "model.resolution": "720p",
+      "model.aspect_ratio": "9:16",
+      "model.task_type": "edit",
+      "model.seed": 1733845614,
+      "model.videos.video_1": [
+        "24",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiVideoOmniV2"
+    }
+  },
+  "4": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Omni_Flash_1.2_edit",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "24": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "api_google_gemini_omni_flash_1_2_edit_input.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  }
+}

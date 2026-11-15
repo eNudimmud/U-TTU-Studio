@@ -1,0 +1,47 @@
+{
+  "13": {
+    "class_type": "HeyGenTalkingPhotoNode",
+    "inputs": {
+      "speech": "script",
+      "speech.text": "Look through my lens, everything gets warmer.",
+      "speech.voice": "Cassidy (English, female)",
+      "speech.custom_voice_id": "",
+      "speech.voice_speed": 1,
+      "resolution": "720p",
+      "aspect_ratio": "auto",
+      "expressiveness": "low",
+      "seed": 1821273183,
+      "image": [
+        "14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "HeyGenTalkingPhotoNode"
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "yellow_lens_girl.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "15": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

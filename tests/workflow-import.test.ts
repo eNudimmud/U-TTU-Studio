@@ -27,17 +27,17 @@ function withSlots(manifest: WorkflowManifest, slots: NonNullable<WorkflowManife
 
 const partnerGraph: ApiGraph = { "1": { class_type: "GeminiImage2Node", inputs: { image: "" } } };
 
-test("the folder, the index and the placement table are the same thirty workflows", () => {
+test("the folder, the index and the placement table are the same seventy-six workflows", () => {
   const folders: string[] = [];
   const workflowRoot = join(root, "src/workflows");
   for (const group of readdirSync(workflowRoot)) {
     for (const id of readdirSync(join(workflowRoot, group))) folders.push(id);
   }
-  assert.equal(folders.length, 30);
+  assert.equal(folders.length, 76);
   assert.deepEqual([...folders].sort(), WORKFLOWS.map(item => item.id).sort());
-  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: 30 }, (_, index) => index + 1));
-  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, 30);
-  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, 30);
+  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: 76 }, (_, index) => index + 1));
+  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, 76);
+  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, 76);
 
   const known = new Set<string>([...TEMPLATES_OFFICIELS, ...OUTILS.map(item => item.template)]);
   for (const item of WORKFLOWS) {
@@ -56,16 +56,25 @@ test("the folder, the index and the placement table are the same thirty workflow
   }
 
   assert.equal(WORKFLOWS.every(item => item.placement.surface === "quick"), true);
-  assert.equal(creditsWorkflows(WORKFLOWS).length, 29);
+  assert.equal(creditsWorkflows(WORKFLOWS).length, 75);
   assert.deepEqual(subscriptionWorkflows(WORKFLOWS).map(item => item.id), ["scail2-replacement"]);
   assert.equal(creditsWorkflows(WORKFLOWS).some(item => item.billing === "gpu" || item.id === "scail2-replacement"), false);
   for (const tab of STORY_TABS) assert.equal(actionsForTab(tab, WORKFLOWS).length, 0);
-  assert.equal(workflowsInGroup("story", WORKFLOWS).length, 14);
-  assert.equal(workflowsInGroup("sound", WORKFLOWS).length, 4);
-  assert.equal(workflowsInGroup("gaming", WORKFLOWS).length, 8);
-  assert.equal(workflowsInGroup("edit", WORKFLOWS).length, 1);
-  assert.equal(workflowsInGroup("cinema", WORKFLOWS).length, 1);
-  assert.equal(workflowsInGroup("finish", WORKFLOWS).length, 1);
+  assert.equal(workflowsInGroup("story", WORKFLOWS).length, 31);
+  assert.equal(workflowsInGroup("sound", WORKFLOWS).length, 13);
+  assert.equal(workflowsInGroup("gaming", WORKFLOWS).length, 16);
+  assert.equal(workflowsInGroup("edit", WORKFLOWS).length, 5);
+  assert.equal(workflowsInGroup("cinema", WORKFLOWS).length, 4);
+  assert.equal(workflowsInGroup("finish", WORKFLOWS).length, 6);
+  const story = workflowsInGroup("story", WORKFLOWS).map(item => item.id);
+  assert.ok(story.indexOf("kling4-i2v") < story.indexOf("seedance-i2v"), "picture-to-shot order");
+  assert.ok(story.indexOf("heygen-talking-photo") < story.indexOf("h3-lipsync") && story.indexOf("h3-lipsync") < story.indexOf("sync-talking-image") && story.indexOf("sync-talking-image") < story.indexOf("veed-fabric"));
+  assert.ok(story.indexOf("omni-flash-edit") < story.indexOf("kling4-video-edit") && story.indexOf("kling4-video-edit") < story.indexOf("seedance-video-edit"));
+  assert.ok(story.indexOf("script-to-shots") < story.indexOf("storyboard-to-video") && story.indexOf("storyboard-to-video") < story.indexOf("seedance-prompt-video") && story.indexOf("seedance-prompt-video") < story.indexOf("kling-contact-shots"));
+  const gaming = workflowsInGroup("gaming", WORKFLOWS).map(item => item.id);
+  assert.ok(gaming.indexOf("tripo-31-multiview") < gaming.indexOf("tripo-p2-multiview"));
+  const cinema = workflowsInGroup("cinema", WORKFLOWS).map(item => item.id);
+  assert.ok(cinema.indexOf("product-swap") < cinema.indexOf("product-in-hand") && cinema.indexOf("product-in-hand") < cinema.indexOf("exploded-view"));
   assert.equal(byId("sprite-sheet-animated").billing, "mixed");
   assert.deepEqual(byId("sprite-sheet-animated").localCpu, ["BiRefNetRMBG"]);
   assert.equal(byId("beeble-switchx").group, "story");
@@ -92,6 +101,26 @@ test("declared estimates stay rates and totals, and a missing price stays closed
   assert.equal(workflowQuote(byId("kling4-reference-video"))?.credits, 237);
   assert.equal(workflowQuote(byId("fish-voice-clone"))?.credits, 1);
   assert.equal(workflowQuote(byId("magnific-skin"))?.credits, 61);
+  assert.equal(workflowQuote(byId("outfit-combine"))?.credits, 14);
+  assert.equal(workflowQuote(byId("script-to-shots"))?.credits, 323);
+  assert.equal(workflowQuote(byId("script-to-shots"), { images: 2 })?.credits, 362);
+  assert.equal(workflowQuote(byId("seedance-extend"))?.credits, 210);
+  assert.equal(workflowQuote(byId("seedance-extend"))?.high, 1462);
+  assert.equal(workflowQuote(byId("seedance-extend"), { seconds: 2 })?.credits, 84);
+  assert.equal(workflowQuote(byId("seedance-extend"), { seconds: 2 })?.high, 584.8);
+  assert.equal(workflowPriceLabel(byId("seedance-extend"), { seconds: 2 }, "en"), "≈ 84–584.8 credits estimated");
+  assert.equal(workflowQuote(byId("topaz-starlight"), { frames: 120 })?.credits, 84);
+  assert.equal(workflowQuote(byId("topaz-astra"), { frames: 120 })?.credits, 51.6);
+  assert.equal(workflowQuote(byId("magnific-upscale"))?.credits, 178);
+  assert.equal(workflowQuote(byId("ltx-hdr"), { seconds: 2 })?.credits, 966);
+  assert.equal(workflowQuote(byId("kling-contact-shots"))?.credits, 827);
+  assert.equal(workflowQuote(byId("seedance-i2v"))?.credits, 865);
+  assert.equal(workflowQuote(byId("kling4-i2v"))?.credits, 237);
+  assert.equal(workflowQuote(byId("sofa-swap")), null);
+  assert.equal(blockReason(byId("sofa-swap")), "no-quote");
+  assert.equal(workflowPriceLabel(byId("kling4-i2v"), {}, "en"), "≈ 237 credits estimated");
+  assert.match(workflowPriceLabel(byId("heygen-talking-photo"), {}, "en") ?? "", /15/);
+  assert.match(workflowPriceLabel(byId("heygen-talking-photo"), {}, "en") ?? "", /per second/);
   assert.equal(workflowPriceLabel(byId("veed-fabric"), { seconds: 2 }, "en"), "≈ 90 credits estimated");
   assert.equal(workflowPriceLabel(byId("contact-sheet"), { images: 3 }, "en"), "≈ 78 credits estimated");
   assert.equal(workflowPriceLabel(byId("eleven-speech-to-speech"), { minutes: 2 }, "fr"), "≈ 102 crédits estimés");

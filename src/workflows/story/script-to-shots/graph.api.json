@@ -1,0 +1,247 @@
+{
+  "5": {
+    "class_type": "GeminiNanoBanana2",
+    "inputs": {
+      "prompt": [
+        "36:21",
+        0
+      ],
+      "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "seed": 945201656143140,
+      "aspect_ratio": "9:16",
+      "resolution": "4K",
+      "response_modalities": "IMAGE",
+      "thinking_level": "HIGH",
+      "system_prompt": "no text overlays, text bubbles or any other dialogue visualisations. A single image.",
+      "images": [
+        "16",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNanoBanana2"
+    }
+  },
+  "7": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "148",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "15": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "36:21",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "16": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "input_storyboard_video.jpg"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "20": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "146",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "23": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "37:24",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "29": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "38:34",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "142": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewImage"
+    }
+  },
+  "146": {
+    "class_type": "GeminiNode",
+    "inputs": {
+      "prompt": "",
+      "model": "gemini-3-pro-preview",
+      "seed": 323787791232589,
+      "system_prompt": "Write a 3 scene script. Extract the scenes to prompts. Each prompt has less than 512 characters. Number the prompts: A), B), C)",
+      "images": [
+        "16",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNode"
+    }
+  },
+  "148": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "",
+      "aspect_ratio": "9:16",
+      "duration": 12,
+      "resolution": "720p",
+      "storyboards": "3 storyboards",
+      "generate_audio": "",
+      "seed": 4,
+      "reference_images": [
+        "5",
+        0
+      ],
+      "storyboards.storyboard_1_prompt": [
+        "36:21",
+        0
+      ],
+      "storyboards.storyboard_2_prompt": [
+        "37:24",
+        0
+      ],
+      "storyboards.storyboard_3_prompt": [
+        "38:34",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KlingOmniProImageToVideoNode"
+    }
+  },
+  "37:25": {
+    "class_type": "OpenAIChatConfig",
+    "inputs": {
+      "truncation": "auto",
+      "max_output_tokens": 4096,
+      "instructions": "strictly extract prompt B) only return one prompt without any explanation.",
+      "reasoning_effort": "default"
+    },
+    "_meta": {
+      "title": "OpenAIChatConfig"
+    }
+  },
+  "37:24": {
+    "class_type": "OpenAIChatNode",
+    "inputs": {
+      "prompt": [
+        "146",
+        0
+      ],
+      "persist_context": false,
+      "model": "gpt-5-mini",
+      "advanced_options": [
+        "37:25",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "OpenAIChatNode"
+    }
+  },
+  "38:28": {
+    "class_type": "OpenAIChatConfig",
+    "inputs": {
+      "truncation": "auto",
+      "max_output_tokens": 4096,
+      "instructions": "strictly extract prompt C) only return one prompt without any explanation.",
+      "reasoning_effort": "default"
+    },
+    "_meta": {
+      "title": "OpenAIChatConfig"
+    }
+  },
+  "38:34": {
+    "class_type": "OpenAIChatNode",
+    "inputs": {
+      "prompt": [
+        "146",
+        0
+      ],
+      "persist_context": false,
+      "model": "gpt-5-mini",
+      "advanced_options": [
+        "38:28",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "OpenAIChatNode"
+    }
+  },
+  "36:22": {
+    "class_type": "OpenAIChatConfig",
+    "inputs": {
+      "truncation": "auto",
+      "max_output_tokens": 4096,
+      "instructions": "strictly extract prompt A) only return one prompt without any explanation.",
+      "reasoning_effort": "default"
+    },
+    "_meta": {
+      "title": "OpenAIChatConfig"
+    }
+  },
+  "36:21": {
+    "class_type": "OpenAIChatNode",
+    "inputs": {
+      "prompt": [
+        "146",
+        0
+      ],
+      "persist_context": false,
+      "model": "gpt-5-mini",
+      "advanced_options": [
+        "36:22",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "OpenAIChatNode"
+    }
+  }
+}

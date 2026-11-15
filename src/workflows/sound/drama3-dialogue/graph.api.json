@@ -1,0 +1,59 @@
+{
+  "1": {
+    "class_type": "FishAudioTextToSpeech",
+    "inputs": {
+      "text": "[deep, cinematic narrator] @Voice1 Every night, the city tells a story.\n[soft, close, like a secret] @Voice2 But only one voice ever finishes it.\n[drops to a <whisper>whisper</whisper>, then brightens] @Voice1 Fish Audio Drama 3, now in ComfyUI.",
+      "model": "drama-3",
+      "model.temperature": 0.7,
+      "model.top_p": 0.7,
+      "model.speed": 1,
+      "model.volume": 0,
+      "model.normalize": true,
+      "seed": 1481145631,
+      "model.voices.voice0": [
+        "14",
+        0
+      ],
+      "model.voices.voice1": [
+        "15",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "FishAudioTextToSpeech"
+    }
+  },
+  "5": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/Fish_audio_drama3_dialogue",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveAudioAdvanced"
+    }
+  },
+  "14": {
+    "class_type": "FishAudioVoiceSelector",
+    "inputs": {
+      "voice": "Delia (en)"
+    },
+    "_meta": {
+      "title": "FishAudioVoiceSelector"
+    }
+  },
+  "15": {
+    "class_type": "FishAudioVoiceSelector",
+    "inputs": {
+      "voice": "Sheila (en)"
+    },
+    "_meta": {
+      "title": "FishAudioVoiceSelector"
+    }
+  }
+}

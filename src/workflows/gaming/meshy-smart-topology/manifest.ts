@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 10,
+  "rank": 14,
   "id": "meshy-smart-topology",
   "template": "api_meshy_t2_5_smart_topology_i2m",
   "group": "gaming",

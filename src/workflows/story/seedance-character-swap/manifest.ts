@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 2,
+  "rank": 70,
   "id": "seedance-character-swap",
   "template": "template_seedance2_0_viral_videos_character_swap",
   "group": "story",

@@ -1,0 +1,73 @@
+{
+  "2": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "long_demo.mp3"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  },
+  "3": {
+    "class_type": "HeyGenVoiceCloneNode",
+    "inputs": {
+      "language": "auto",
+      "similarity": "max",
+      "remove_background_noise": true,
+      "seed": 42,
+      "fixed": "fixed",
+      "audio": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "HeyGenVoiceCloneNode"
+    }
+  },
+  "5": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/heygen_voice_1",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveAudioAdvanced"
+    }
+  },
+  "6": {
+    "class_type": "HeyGenVoiceTextToSpeechNode",
+    "inputs": {
+      "model": "heygen-voice-1",
+      "model.voice_id": [
+        "7",
+        0
+      ],
+      "model.text": "HeyGen Voice 1.0 turns a ten second recording into a voice you can reuse. Write your script here. Pauses come from punctuation, not tags: full stops, commas and paragraph breaks. Run the prompt once to hear how it lands, then replace this text with your own.",
+      "model.language": "auto",
+      "model.expressiveness_boost": 0.5
+    },
+    "_meta": {
+      "title": "HeyGenVoiceTextToSpeechNode"
+    }
+  },
+  "7": {
+    "class_type": "SaveText",
+    "inputs": {
+      "filename_prefix": "HeyGen_Voice_id/HeyGen_voice_id_%year%-%month%-%day%",
+      "format": "txt",
+      "text": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveText"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "snake_on_jacket.jpg"
+    },
+    "_meta": {
+      "title": "Load Character Image"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "forest_background.jpg"
+    },
+    "_meta": {
+      "title": "Load Background Image"
+    }
+  },
+  "3": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": "Generate a fashion editorial photoshoot of the model from image 1 depicted in the reference scene from image 2. The character is showcasing the product from image 3.\n\nThe model is dressed exactly as is from image 1. The character is looking past the camera slightly bored expression and eyebrows raised. They have one hand raised with two fingers tapping the side of their head. The scene is from image 2 and the character is seamlessly integrated with matched lighting conditions.\n \nThe image is shot on fuji velvia film on a 55mm prime lens with a hard flash, the light is concentrated on the subject and fades slightly toward the edges of the frame. The image is over exposed showing significant film grain and is oversaturated. The skin appears shiny (almost oily).",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 668073880329999,
+      "aspect_ratio": "auto",
+      "resolution": "4K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "98",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "4": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-main_reference",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "brown_moisturizer_bottle.jpg"
+    },
+    "_meta": {
+      "title": "Load Product Image"
+    }
+  },
+  "98": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "1",
+        0
+      ],
+      "images.image1": [
+        "2",
+        0
+      ],
+      "images.image2": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  }
+}

@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 15,
+  "rank": 47,
   "id": "contact-sheet",
   "template": "template_3x3_contact_sheet",
   "group": "story",

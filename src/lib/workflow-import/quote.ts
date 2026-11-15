@@ -35,9 +35,10 @@ export function workflowQuote(manifest: WorkflowManifest, values: Record<string,
   if (price.source !== "estimate_credits") return null;
   const count = quantity(manifest, values);
   const blocks = price.unit === "frames" ? Math.max(1, Math.ceil(count / (price.per ?? 1))) : price.unit === "run" ? 1 : count;
-  const credits = Math.round(price.credits * blocks * 100) / 100;
+  const plus = price.plus ?? 0;
+  const credits = Math.round((price.credits * blocks + plus) * 100) / 100;
   const rateHigh = price.high ?? price.credits;
-  const high = Math.round(rateHigh * (price.unit === "run" ? 1 : blocks) * 100) / 100;
+  const high = Math.round((rateHigh * (price.unit === "run" ? 1 : blocks) + plus) * 100) / 100;
   return { credits, high: Math.max(credits, high), unit: price.unit };
 }
 
@@ -69,9 +70,10 @@ export function workflowPriceLabel(manifest: WorkflowManifest, values: Record<st
   const price = manifest.price;
   if (price.source !== "estimate_credits") return null;
   const lang = readLocaleValue(locale);
-  if (price.high !== undefined && price.high > price.credits && price.unit === "run") return rangeLabel(price.credits, price.high, lang);
   const quote = workflowQuote(manifest, values);
   if (!quote) return null;
+  if (price.high !== undefined && price.high > price.credits) return rangeLabel(quote.credits, quote.high, lang);
+  if ((price.plus ?? 0) > 0) return pricePhrase(quote.credits, "run", lang);
   if (!quantityChosen(manifest, values) && (price.unit === "second" || price.unit === "image")) {
     const unit: ModelPriceUnit = price.unit;
     return pricePhrase(price.credits, unit, lang);

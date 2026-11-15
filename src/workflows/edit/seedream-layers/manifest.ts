@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 12,
+  "rank": 17,
   "id": "seedream-layers",
   "template": "api_bytedance_seedream_5_0_layer_separation",
   "group": "edit",

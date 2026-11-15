@@ -1,0 +1,110 @@
+{
+  "7": {
+    "class_type": "BeebleSwitchXImageEdit",
+    "inputs": {
+      "prompt": "Characters listening to music in the scene, product photography",
+      "alpha_mode": "auto",
+      "max_resolution": "720p",
+      "seed": 1784980040,
+      "image": [
+        "10",
+        0
+      ],
+      "reference_image": [
+        "17",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BeebleSwitchXImageEdit"
+    }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Beeble_SwitchX",
+      "images": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "9": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "10",
+        0
+      ],
+      "alpha": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "JoinImageWithAlpha"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "soft_light_headphones_man.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "11": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Beeble_SX_cutout",
+      "images": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "13": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "7",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "InvertMask"
+    }
+  },
+  "16": {
+    "class_type": "ImageCompare",
+    "inputs": {
+      "image_a": [
+        "10",
+        0
+      ],
+      "image_b": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompare"
+    }
+  },
+  "17": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "simple_modern_living_space.png"
+    },
+    "_meta": {
+      "title": "Load Image (Optional)"
+    }
+  }
+}

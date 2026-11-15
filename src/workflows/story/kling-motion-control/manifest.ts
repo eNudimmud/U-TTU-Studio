@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 18,
+  "rank": 68,
   "id": "kling-motion-control",
   "template": "api_kling_motion_control3",
   "group": "story",

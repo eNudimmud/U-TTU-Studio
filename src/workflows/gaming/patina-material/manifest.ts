@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 11,
+  "rank": 5,
   "id": "patina-material",
   "template": "api_patina_material_t2m",
   "group": "gaming",

@@ -1,0 +1,201 @@
+{
+  "11": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_main_reference",
+      "images": [
+        "276",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "16": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "subject_far.png"
+    },
+    "_meta": {
+      "title": "Load Subject Image"
+    }
+  },
+  "18": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "Generate a high-fashion studio image of the subject from Image 1 and Image 2, wearing the exact outfit from Image 3.\n\nImage 1 and Image 2 define the subject’s identity and body proportions.\nImage 3 defines only the outfit and must match exactly.\n\nFull-body shot.\nSubject facing forward, standing naturally.\nNeutral expression.\n\nClean white studio background.\nHard flash lighting.\n55mm lens look.\nFuji Velvia film aesthetic.\n\nSlightly overexposed.\nStrong visible film grain.\nHighly saturated colors.\n\nDo not change the subject’s identity, clothing, or accessories.",
+      "regex_pattern": "{outfit}",
+      "replace": "",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "26": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "clothing.png"
+    },
+    "_meta": {
+      "title": "Full Body Outift"
+    }
+  },
+  "226": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "subject_close.png"
+    },
+    "_meta": {
+      "title": "Load Subject Image"
+    }
+  },
+  "258": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI-image_main_reference",
+      "images": [
+        "277",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "260": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": "High-fashion studio close-up of the subject from Image 1 and Image 2, wearing the exact outfit from Image 3 (visible portion only).\n\nIdentity and facial structure must match Image 1 and 2 exactly.\n\nTight close-up (mid-chest to top of head).\nLow-angle, subject centered.\nLooking slightly past camera, bored expression, subtly raised eyebrows.\n\n\nWhite studio background.\nHard flash.\n55mm lens look.\nFuji Velvia aesthetic.\n\nSlight overexposure, strong film grain, highly saturated colors.\n\nNo changes to identity, clothing, or accessories.",
+      "regex_pattern": "{outfit}",
+      "replace": "",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "_meta": {
+      "title": "RegexReplace"
+    }
+  },
+  "276": {
+    "class_type": "ByteDanceSeedreamNodeV2",
+    "inputs": {
+      "prompt": [
+        "18",
+        0
+      ],
+      "model": "seedream 5.0 lite",
+      "seed": "(2K) 2048x2048 (1:1)",
+      "watermark": 2048,
+      "thinking": 2048,
+      "model.images.image_1": [
+        "28:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ByteDanceSeedreamNodeV2"
+    }
+  },
+  "277": {
+    "class_type": "ByteDanceSeedreamNodeV2",
+    "inputs": {
+      "prompt": [
+        "260",
+        0
+      ],
+      "model": "seedream 5.0 lite",
+      "seed": "(2K) 2048x2048 (1:1)",
+      "watermark": 2048,
+      "thinking": 2048,
+      "model.images.image_1": [
+        "28:275",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ByteDanceSeedreamNodeV2"
+    }
+  },
+  "28:15": {
+    "class_type": "ResizeAndPadImage",
+    "inputs": {
+      "target_width": [
+        "28:177",
+        0
+      ],
+      "target_height": [
+        "28:177",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "area",
+      "image": [
+        "226",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ResizeAndPadImage"
+    }
+  },
+  "28:177": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "16",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "28:224": {
+    "class_type": "ResizeAndPadImage",
+    "inputs": {
+      "target_width": [
+        "28:177",
+        0
+      ],
+      "target_height": [
+        "28:177",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "area",
+      "image": [
+        "26",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ResizeAndPadImage"
+    }
+  },
+  "28:275": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "16",
+        0
+      ],
+      "images.image1": [
+        "28:15",
+        0
+      ],
+      "images.image2": [
+        "28:224",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  }
+}

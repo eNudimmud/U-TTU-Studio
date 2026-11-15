@@ -143,3 +143,24 @@ test("a named widget stays when the dynamic option body does not list it", () =>
   assert.equal(converted.graph["39"].inputs["model.prompt"], "Transform the input video to clay style.");
   assert.equal(converted.graph["39"].inputs.control_after_generate, undefined);
 });
+
+test("a positional Seedance reference list keeps the prompt out of auto_downscale", () => {
+  const converted = uiToApi({
+    nodes: [{
+      id: 9,
+      type: "ByteDance2ReferenceNodeV2",
+      widgets_values: ["Seedance 2.5", "A quiet street at dusk.", "1080p", "adaptive", 5, true, "reference", "mp4", true, false, 0, "randomize", false],
+    }],
+  }, {
+    nodes: {
+      ByteDance2ReferenceNodeV2: {
+        pack: "api",
+        inputs: [{ name: "model", kind: "dynamic", optional: false, children: { "Seedance 2.5": [{ name: "auto_downscale", kind: "widget", optional: true, default: true }] } }],
+      },
+    },
+  });
+  assert.equal(converted.graph["9"].inputs["model.prompt"], "A quiet street at dusk.");
+  assert.equal(converted.graph["9"].inputs["model.resolution"], "1080p");
+  assert.equal(converted.graph["9"].inputs["model.auto_downscale"], true);
+  assert.equal(converted.graph["9"].inputs.watermark, false);
+});

@@ -1,0 +1,43 @@
+{
+  "4": {
+    "class_type": "HeyGenVideoTranslateNode",
+    "inputs": {
+      "output_language": "Japanese",
+      "mode": "speed",
+      "translate_audio_only": false,
+      "speaker_count": 0,
+      "seed": 635709403,
+      "video": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "HeyGenVideoTranslateNode"
+    }
+  },
+  "5": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "heygen_input.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "6": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/HeyGen_translate",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

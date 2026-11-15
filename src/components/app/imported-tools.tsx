@@ -338,7 +338,7 @@ export function ImportedSheet({ manifest, onBack }: { manifest: WorkflowManifest
   const [preview, setPreview] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const quote = workflowQuote(manifest, draft);
-  const ceiling = quote ? pricePhrase(quote.high, "run", lang) : null;
+  const ceiling = quote ? (workflowPriceLabel(manifest, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
 
   function press() {
     if (reason || busy) return;

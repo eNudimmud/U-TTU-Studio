@@ -1,0 +1,56 @@
+{
+  "11": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "magical-portrait.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "13": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "vintage-girl.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "14": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": [
+        "15",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "15": {
+    "class_type": "MagnificImageRelightNode",
+    "inputs": {
+      "prompt": "warm natural sunlight from upper left, soft afternoon golden hour lighting, gentle shadows and highlights, classic portrait lighting, outdoor natural illumination, elegant romantic atmosphere, subtle depth and dimension, soft diffused natural light",
+      "light_transfer_strength": 75,
+      "style": "standard",
+      "interpolate_from_original": false,
+      "change_background": true,
+      "preserve_details": true,
+      "advanced_settings": "disabled",
+      "image": [
+        "11",
+        0
+      ],
+      "reference_image": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MagnificImageRelightNode"
+    }
+  }
+}

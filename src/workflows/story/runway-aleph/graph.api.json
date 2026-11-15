@@ -1,0 +1,87 @@
+{
+  "1": {
+    "class_type": "RunwayAleph2VideoToVideoNode",
+    "inputs": {
+      "prompt": "Change the scene to a surfing scene and replace the characters with surfers",
+      "seed": 2374599215,
+      "public_figure_threshold": "low",
+      "video": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RunwayAleph2VideoToVideoNode"
+    }
+  },
+  "2": {
+    "class_type": "RunwayAleph2PromptImageNode",
+    "inputs": {
+      "position": "Absolute time (seconds)",
+      "position.seconds": 0,
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RunwayAleph2PromptImageNode"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "example.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "4": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "sunset_city_skateboarder.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "5": {
+    "class_type": "RunwayAleph2KeyframeNode",
+    "inputs": {
+      "timing": "Absolute time (seconds)",
+      "timing.seconds": 0,
+      "image": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RunwayAleph2KeyframeNode"
+    }
+  },
+  "6": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "example.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "7": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Runway_Aleph2",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

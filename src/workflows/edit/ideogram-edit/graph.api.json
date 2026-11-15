@@ -1,0 +1,130 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "redhair_girl_portrait.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "BuildJsonPromptIdeogram",
+    "inputs": {
+      "high_level_description": "",
+      "background": "",
+      "style": "none",
+      "aesthetics": "",
+      "lighting": "",
+      "medium": "",
+      "color_palette": {
+        "__value__": []
+      },
+      "element": [
+        "4",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "BuildJsonPromptIdeogram"
+    }
+  },
+  "4": {
+    "class_type": "CreateBoundingBoxes",
+    "inputs": {
+      "width": 896,
+      "height": 1152,
+      "editor_state": {
+        "__value__": [
+          {
+            "x": 448,
+            "y": 384,
+            "width": 128,
+            "height": 128,
+            "metadata": {
+              "type": "obj",
+              "text": "",
+              "desc": "Change the earring to pearl earring",
+              "palette": []
+            }
+          }
+        ]
+      },
+      "last_incoming": {
+        "__value__": []
+      },
+      "background": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CreateBoundingBoxes"
+    }
+  },
+  "5": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "7": {
+    "class_type": "SaveImageAdvanced",
+    "inputs": {
+      "filename_prefix": "ideogram4.5_image_edit",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "images": [
+        "20",
+        0
+      ],
+      "format.channels": "auto"
+    },
+    "_meta": {
+      "title": "SaveImageAdvanced"
+    }
+  },
+  "8": {
+    "class_type": "ImageCompare",
+    "inputs": {
+      "image_a": [
+        "2",
+        0
+      ],
+      "image_b": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompare"
+    }
+  },
+  "20": {
+    "class_type": "IdeogramPreciseEditApi",
+    "inputs": {
+      "model": "ideogram-4.5",
+      "model.prompt": [
+        "5",
+        0
+      ],
+      "model.quality": "medium",
+      "model.seed": 564797084,
+      "model.context_window": "none",
+      "model.images.image_1": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "IdeogramPreciseEditApi"
+    }
+  }
+}

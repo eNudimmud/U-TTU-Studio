@@ -1,0 +1,111 @@
+{
+  "1": {
+    "class_type": "Flux3ImageNode",
+    "inputs": {
+      "prompt": "Edit image according to the caption",
+      "aspect_ratio": "auto",
+      "resolution": "1K",
+      "grounding": true,
+      "safety_tolerance": 4,
+      "seed": 3632876409,
+      "images.image_1": [
+        "2",
+        0
+      ],
+      "bounding_boxes": [
+        "3",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Flux3ImageNode"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "giant_flamingo_balloon_ship_harbor.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "CreateBoundingBoxes",
+    "inputs": {
+      "width": 896,
+      "height": 1152,
+      "editor_state": {
+        "__value__": [
+          {
+            "x": 192,
+            "y": 384,
+            "width": 288,
+            "height": 352,
+            "metadata": {
+              "type": "obj",
+              "text": "",
+              "desc": "Change it to rubber duck",
+              "palette": []
+            }
+          }
+        ]
+      },
+      "last_incoming": {
+        "__value__": []
+      },
+      "background": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CreateBoundingBoxes"
+    }
+  },
+  "5": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "6": {
+    "class_type": "SaveImageAdvanced",
+    "inputs": {
+      "filename_prefix": "FLUX_3_Image_edit",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "images": [
+        "1",
+        0
+      ],
+      "format.channels": "auto"
+    },
+    "_meta": {
+      "title": "SaveImageAdvanced"
+    }
+  },
+  "7": {
+    "class_type": "ImageCompare",
+    "inputs": {
+      "image_a": [
+        "2",
+        0
+      ],
+      "image_b": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompare"
+    }
+  }
+}

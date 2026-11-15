@@ -10,7 +10,7 @@ export const manifest = defineWorkflow({
     "comfyui_layerstyle",
     "masquerade-nodes-comfyui"
   ],
-  "rank": 23,
+  "rank": 57,
   "id": "aspect-extend",
   "template": "template_horizontal_vertical_extension",
   "group": "story",

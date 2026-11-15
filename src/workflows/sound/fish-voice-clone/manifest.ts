@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 25,
+  "rank": 32,
   "id": "fish-voice-clone",
   "template": "api_fishaudio_voice_clone_tts",
   "group": "sound",

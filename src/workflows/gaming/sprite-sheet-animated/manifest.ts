@@ -14,7 +14,7 @@ export const manifest = defineWorkflow({
     "comfyui_essentials",
     "was-ns"
   ],
-  "rank": 4,
+  "rank": 2,
   "id": "sprite-sheet-animated",
   "template": "template_purz_nb2_single_image_sprite_sheet",
   "group": "gaming",

@@ -1,0 +1,56 @@
+{
+  "14": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/kling_o3_video_edit",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "23",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "17": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "giant_trees_sky_pyramid.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "23": {
+    "class_type": "KlingOmniProEditVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "Keep the character (the man) and the ornate bird character (covered in jewelry and exquisite details) in the reference video completely unchanged—including their actions, postures, and all decorative details. Replace the original desert background in the video with the background environment from the reference image (the scene with giant trees, castles, and a blue sky). Adjust the lighting and color tone of the man and the ornate bird to match the new background for a natural, cohesive visual effect. ",
+      "keep_original_sound": true,
+      "resolution": "720p",
+      "video": [
+        "25",
+        0
+      ],
+      "reference_images": [
+        "17",
+        0
+      ],
+      "seed": 0
+    },
+    "_meta": {
+      "title": "KlingOmniProEditVideoNode"
+    }
+  },
+  "25": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "kling_o3_video_input.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  }
+}

@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 6,
+  "rank": 61,
   "id": "kling4-video-edit",
   "template": "api_kling4_video_edit",
   "group": "story",

@@ -1,0 +1,42 @@
+{
+  "1": {
+    "class_type": "LtxApiVideoReframe",
+    "inputs": {
+      "resolution": "(720p) 1280x720 (16:9)",
+      "placement": "center",
+      "seed": 3885806431,
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LtxApiVideoReframe"
+    }
+  },
+  "3": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "man_black_horse_surreal.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "4": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/LTX_VFX_reframe",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

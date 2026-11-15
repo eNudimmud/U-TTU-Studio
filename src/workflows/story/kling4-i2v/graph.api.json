@@ -1,0 +1,44 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "kling4_editorial_portrait.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "2": {
+    "class_type": "Kling4ImageToVideoNode",
+    "inputs": {
+      "model": "kling-4.0",
+      "model.prompt": "Three shots, hard cuts on the beat. 0-1.5s: extreme close-up, she pushes the white polygonal sunglasses down her nose with two fingers, the striped valance swinging behind her; fast snap zoom out. 1.5-3.2s: hard cut - medium shot, the camera whips right as she turns her head and reaches for the wine glass, her red sleeve sweeping across frame. 3.2-5s: hard cut - wide of the booth, she lifts the glass and drinks slowly, the camera pulls back fast then holds. Keep her face, the bob, the white sunglasses, the red shirt and the teal-and-cream striped wall exactly as they are. Each shot has its own camera move; never one slow pan. Sound: fabric swish, glass on linen, low restaurant murmur.",
+      "model.resolution": "720p",
+      "model.duration": 5,
+      "model.seed": 42,
+      "model.first_frame": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Kling4ImageToVideoNode"
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/kling4_i2v",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

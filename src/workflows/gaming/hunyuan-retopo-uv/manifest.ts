@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 9,
+  "rank": 16,
   "id": "hunyuan-retopo-uv",
   "template": "api_hunyuan3d_retopo_uv",
   "group": "gaming",

@@ -1,0 +1,61 @@
+{
+  "1": {
+    "class_type": "MagnificImageUpscalerCreativeNode",
+    "inputs": {
+      "prompt": "A photo from the 1950s in New York City of a woman sitting casually at the bus stand",
+      "scale_factor": "4x",
+      "optimized_for": "standard",
+      "creativity": 2,
+      "hdr": 3,
+      "resemblance": 1,
+      "fractality": 0,
+      "engine": "automatic",
+      "auto_downscale": true,
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MagnificImageUpscalerCreativeNode"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "1950_new_york.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "4": {
+    "class_type": "ImageCompare",
+    "inputs": {
+      "image_a": [
+        "2",
+        0
+      ],
+      "image_b": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompare"
+    }
+  }
+}

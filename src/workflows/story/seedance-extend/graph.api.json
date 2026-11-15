@@ -1,0 +1,240 @@
+{
+  "16": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Seedance2.5_video_extend",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "35": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "sloth_bullfight.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "36": {
+    "class_type": "Video Slice",
+    "inputs": {
+      "start_time": 0,
+      "duration": 5,
+      "strict_duration": false,
+      "video": [
+        "35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Video Slice"
+    }
+  },
+  "38": {
+    "class_type": "ByteDance2ReferenceNodeV2",
+    "inputs": {
+      "model": "Seedance 2.5",
+      "model.prompt": "Continuing from the previous shot, live-action western rodeo, dusty arena, golden hour. The raging bull calms down and stops, the buzzer rings. The sloth in the cowboy hat hops off the bull's back, lands steadily in the dust, slowly dusts off his hat, then strolls away unhurriedly with a deadpan expression. Slow motion, dust floating in warm sunlight, cheering crowd roars and waves hats in the background. Steadicam follow shot. Western arena music swells. No black frames, no text overlays.",
+      "model.resolution": "720p",
+      "model.ratio": "adaptive",
+      "model.duration": 5,
+      "model.generate_audio": true,
+      "model.task_type": "extend",
+      "model.output_format": "mp4",
+      "model.auto_downscale": true,
+      "model.auto_upscale": false,
+      "seed": 1672978219,
+      "watermark": false,
+      "model.reference_videos.video_1": [
+        "36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ByteDance2ReferenceNodeV2"
+    }
+  },
+  "40": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Seedance2.5_video_extend_merged",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "39:8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "39:10": {
+    "class_type": "EmptyAudio",
+    "inputs": {
+      "duration": 60,
+      "sample_rate": 44100,
+      "channels": 2
+    },
+    "_meta": {
+      "title": "EmptyAudio"
+    }
+  },
+  "39:1": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "35",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "39:2": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "38",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "39:3": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": false,
+      "on_false": [
+        "39:42",
+        0
+      ],
+      "on_true": [
+        "39:10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ComfySwitchNode"
+    }
+  },
+  "39:6": {
+    "class_type": "ResizeAndPadImage",
+    "inputs": {
+      "target_width": [
+        "39:7",
+        0
+      ],
+      "target_height": [
+        "39:7",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "lanczos",
+      "image": [
+        "39:2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ResizeAndPadImage"
+    }
+  },
+  "39:7": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "39:1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "39:8": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": [
+        "39:1",
+        2
+      ],
+      "bit_depth": 8,
+      "images": [
+        "39:13",
+        0
+      ],
+      "audio": [
+        "39:3",
+        0
+      ],
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "39:13": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "39:1",
+        0
+      ],
+      "images.image1": [
+        "39:27",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "39:27": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": false,
+      "on_false": [
+        "39:2",
+        0
+      ],
+      "on_true": [
+        "39:6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ComfySwitchNode"
+    }
+  },
+  "39:42": {
+    "class_type": "AudioConcat",
+    "inputs": {
+      "direction": "after",
+      "audio1": [
+        "39:2",
+        1
+      ],
+      "audio2": [
+        "39:1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "AudioConcat"
+    }
+  }
+}

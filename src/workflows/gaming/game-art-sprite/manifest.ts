@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 16,
+  "rank": 1,
   "id": "game-art-sprite",
   "template": "templates_3d_match_game_art_style.app",
   "group": "gaming",

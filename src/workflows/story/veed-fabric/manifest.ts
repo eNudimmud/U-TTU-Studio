@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 21,
+  "rank": 54,
   "id": "veed-fabric",
   "template": "api_veed_fabric_1_0",
   "group": "story",
