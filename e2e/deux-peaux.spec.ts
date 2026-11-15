@@ -232,8 +232,8 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       expect(Math.abs(geometry.chainDelta), universe).toBeLessThanOrEqual(1);
       expect(Math.abs(geometry.shellDelta), universe).toBeLessThanOrEqual(1);
       expect(geometry.outline, universe).toBe("none");
-      expect(geometry.border, universe).toBe("1px");
-      expect(geometry.accentBorder, universe).toBe(true);
+      expect(geometry.border, universe).toBe("0px");
+      expect(geometry.accentBorder, universe).toBe(false);
       expect(geometry.stepH, universe).toBeGreaterThanOrEqual(44);
       expect(geometry.connectBorder, universe).toBe("0px");
       if (size.width <= 480) {

@@ -2587,7 +2587,7 @@
       "bubble": {
         "q": "Image or video: how do I create?",
         "k": "create bubble image picture video photo clip choose difference generate shoot",
-        "a": "In “What are we shooting?”, pick Image or Video. A quick image is GPT Image 2. A photo is Seedream 5.5. Video from text is Pruna. ANIME and CINEMA keep specialised models, including LTX and MiniMax H3, and need a Comfy Cloud subscription. The quote “≈ X credits estimated” shows before anything is sent."
+        "a": "In “What do you want to make?”, pick Image or Video. A quick image is GPT Image 2. A photo is Seedream 5.5. Video from text is Pruna. ANIME and CINEMA keep specialised models, including LTX and MiniMax H3, and need a Comfy Cloud subscription. The quote “≈ X credits estimated” shows before anything is sent."
       },
       "refs": {
         "q": "How do I use references?",
@@ -2722,8 +2722,8 @@
     "more": "More options"
   },
   "barre": {
-    "title": "What are we shooting?",
-    "titleKey": "shooting",
+    "title": "What do you want to make?",
+    "titleKey": "make",
     "modes": "What you create",
     "mode": {
       "image": "Image",
@@ -3465,7 +3465,7 @@
     }
   },
   "clair": {
-    "heroLead": "Start from an idea, a file, or a tool.",
+    "heroLead": "Start from a sentence, a picture, or a tool. Credits tools are below. Cinema and Anime stay apart.",
     "noProject": "No project",
     "navProjects": "Projects",
     "modeSound": "Sound",
@@ -3473,19 +3473,37 @@
     "creditsLead": "Comfy Router and partner nodes. Credits only — no subscription.",
     "searchPh": "Remove background, voice, motion…",
     "families": "Tool function",
+    "seeAll": "See all",
+    "seeLess": "See less",
+    "uttuRest": "suggests. You launch.",
+    "browserModel": "In the browser",
+    "deviceModel": "On this device",
+    "closedWord": "Closed",
+    "uniKicker": "Subscription universes",
+    "pathLabel": "The film",
+    "path": {
+      "cast": "Cast",
+      "castLine": "who",
+      "decor": "Décor",
+      "decorLine": "where",
+      "prise": "Prise",
+      "priseLine": "the shot",
+      "montage": "Montage",
+      "montageLine": "the cut"
+    },
     "fam": {
       "all": "All",
       "creer": "Image",
-      "retoucher": "Retouch",
+      "retoucher": "Edit",
       "video": "Video",
-      "son": "Sound & voice",
-      "3d": "3D & set",
-      "montage": "Edit"
+      "son": "Sound",
+      "3d": "3D",
+      "montage": "Montage"
     },
     "montageTitle": "Assemble a film",
     "montageLine": "Cut, order and export on this device. No render.",
     "montageMark": "No credits",
-    "universesTitle": "Cinema and Anime",
+    "universesTitle": "Two rooms of their own.",
     "universesLead": "Two subscription universes. Each one selects its own models. You do not pick an engine.",
     "subTitle": "Needs a subscription",
     "subLead": "These workflows run on Comfy Cloud. They stay apart from the credits tools.",

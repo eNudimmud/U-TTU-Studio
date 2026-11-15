@@ -24,6 +24,7 @@ export function SectionSwitch() {
     {STUDIO_SECTIONS.map(section => <button key={section.id} type="button" className="u-section-door u-universe-card" data-section={section.id} aria-pressed={universeChosen(section.id, picked, active)} onClick={() => void enterUniverse(section.id)}>
       <img src={assetPath(CARD_IMAGE[section.id])} alt="" width={112} height={63} loading="lazy" decoding="async" />
       <span className="u-section-copy">
+        <i className="u-universe-kicker">{t("clair.closedWord")}</i>
         <strong>{t(`doors.${section.i18nKey}.name`)}</strong>
         <span>{t(`doors.${section.i18nKey}.line`)}</span>
       </span>
