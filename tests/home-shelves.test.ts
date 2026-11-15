@@ -2,15 +2,21 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { OUTILS, outilsPublics, outilEtat } from "../src/lib/outils/catalogue.ts";
-import { groupByShelf, SHELF_ORDER, shelfOf, type CatalogueShelf } from "../src/lib/outils/shelves.ts";
+import { groupByShelf, SHELF_ORDER, shelfOf } from "../src/lib/outils/shelves.ts";
 
 describe("home shelves", () => {
   it("keeps six shelves and sends every ready tool to exactly one of them", () => {
     assert.deepEqual([...SHELF_ORDER], ["creer", "retoucher", "video", "son", "3d", "montage"]);
     const ready = outilsPublics();
     const groups = groupByShelf(ready);
-    const placed = SHELF_ORDER.filter((id): id is CatalogueShelf => id !== "montage").flatMap(id => groups[id]);
+    const placed = SHELF_ORDER.flatMap(id => groups[id]);
     assert.equal(placed.length, ready.length);
+    for (const id of ["mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer"]) {
+      assert.equal(shelfOf(outilsPublics().find(item => item.id === id)!), "montage", id);
+    }
+    assert.equal(shelfOf(outilsPublics().find(item => item.id === "ret-effacer-masque")!), "retoucher");
+    assert.equal(shelfOf(outilsPublics().find(item => item.id === "vid-omni")!), "video");
+    assert.equal(shelfOf(outilsPublics().find(item => item.id === "3d-point")!), "3d");
     const ids = new Set(placed.map(item => item.id));
     for (const item of ready) {
       assert.equal(ids.has(item.id), true, item.id);
