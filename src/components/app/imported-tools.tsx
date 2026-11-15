@@ -311,8 +311,10 @@ export function ImportedQuickTools() {
 }
 
 export function ImportedSubscription() {
+  const { outilsFiltre } = useStudio();
   const { locale } = useLocaleSwitch();
   const lang = readLocaleValue(locale);
+  if (outilsFiltre.openWeightsOnly) return null;
   const items = subscriptionJobs();
   if (items.length === 0) return null;
   const copy = UI[lang];
