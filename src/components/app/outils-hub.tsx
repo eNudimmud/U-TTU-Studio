@@ -124,21 +124,11 @@ const SHELL_OUTILS = new Set([
   "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-eclairer-ouvert",
 ]);
 
-/** Credits build: the selector opens on the cheapest quoted model. Open weights stay on the catalogue model. */
+/** Stay on the catalogue model when it is on the shelf. A masked model opens the cheapest workflow that can run. */
 function openingModel(outil: Outil, filtre: FiltreGestes, start: string | null): { importedId: string | null; catalogueId: string } {
   if (start) return { importedId: start, catalogueId: outil.id };
-  if (filtre.openWeightsOnly) return { importedId: null, catalogueId: outil.id };
-  const catalogue = modelesIntent(outil.id, filtre);
-  const listed = catalogue.some(item => item.id === outil.id) ? catalogue : [outil, ...catalogue];
-  const extras = workflowsForIntent(intentDe(outil.id)).filter(item => modelUsable(item.id));
-  const rows = [
-    ...listed.map(item => ({ kind: "catalogue" as const, id: item.id, credits: outilQuote(item, { seconds: 5, mesh: "objet" })?.credits ?? Number.POSITIVE_INFINITY })),
-    ...extras.map(item => ({ kind: "workflow" as const, id: item.id, credits: workflowQuote(item)?.high ?? Number.POSITIVE_INFINITY })),
-  ].sort((a, b) => a.credits - b.credits || (a.id === outil.id ? -1 : b.id === outil.id ? 1 : 0));
-  const best = rows.find(row => Number.isFinite(row.credits));
-  if (!best || best.id === outil.id) return { importedId: null, catalogueId: outil.id };
-  if (best.kind === "catalogue") return { importedId: null, catalogueId: best.id };
-  return { importedId: best.id, catalogueId: outil.id };
+  if (filtre.openWeightsOnly || modelesIntent(outil.id, filtre).some(item => item.id === outil.id)) return { importedId: null, catalogueId: outil.id };
+  return { importedId: workflowsForIntent(intentDe(outil.id)).find(item => modelUsable(item.id))?.id ?? null, catalogueId: outil.id };
 }
 
 function OutilWork({ outil, head, startImported = null }: { outil: Outil; head: string; startImported?: string | null }) {
