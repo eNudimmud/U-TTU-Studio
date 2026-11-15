@@ -1410,6 +1410,198 @@
       "sentPartner": true,
       "template_file": "workflows/outils/outil-vid-avatar.json",
       "api_file": "workflows/outils/outil-vid-avatar.api.json"
+    },
+    {
+      "id": "outil-ret-effacer-masque",
+      "onglet": "outils",
+      "template": "api_hunyuan3d_image_to_model",
+      "partner": true,
+      "partnerNodes": [
+        "TencentImageToModelNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-effacer-masque.json",
+      "api_file": "workflows/outils/outil-ret-effacer-masque.api.json"
+    },
+    {
+      "id": "outil-ret-ajouter",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-ajouter.json",
+      "api_file": "workflows/outils/outil-ret-ajouter.api.json"
+    },
+    {
+      "id": "outil-ret-remplacer-objet",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-remplacer-objet.json",
+      "api_file": "workflows/outils/outil-ret-remplacer-objet.api.json"
+    },
+    {
+      "id": "outil-ret-recolorier",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-recolorier.json",
+      "api_file": "workflows/outils/outil-ret-recolorier.api.json"
+    },
+    {
+      "id": "outil-ret-restaurer",
+      "onglet": "outils",
+      "template": "api_hunyuan3d_image_to_model",
+      "partner": true,
+      "partnerNodes": [
+        "TencentImageToModelNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-ret-restaurer.json",
+      "api_file": "workflows/outils/outil-ret-restaurer.api.json"
+    },
+    {
+      "id": "outil-cast-essayage",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-cast-essayage.json",
+      "api_file": "workflows/outils/outil-cast-essayage.api.json"
+    },
+    {
+      "id": "outil-dec-croquis",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-dec-croquis.json",
+      "api_file": "workflows/outils/outil-dec-croquis.api.json"
+    },
+    {
+      "id": "outil-dec-style",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-dec-style.json",
+      "api_file": "workflows/outils/outil-dec-style.api.json"
+    },
+    {
+      "id": "outil-dec-transfert",
+      "onglet": "outils",
+      "template": "api_minimax_h3_max_r2v",
+      "partner": true,
+      "partnerNodes": [
+        "MinimaxHailuo03ReferenceNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-dec-transfert.json",
+      "api_file": "workflows/outils/outil-dec-transfert.api.json"
+    },
+    {
+      "id": "outil-mont-titre",
+      "onglet": "outils",
+      "template": "api_ideogram_v4_5_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "IdeogramTextToImageApi"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-mont-titre.json",
+      "api_file": "workflows/outils/outil-mont-titre.api.json"
+    },
+    {
+      "id": "outil-vid-effacer-video",
+      "onglet": "outils",
+      "template": "api_bria_remove_video_background",
+      "partner": true,
+      "partnerNodes": [
+        "BriaRemoveVideoBackground"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-effacer-video.json",
+      "api_file": "workflows/outils/outil-vid-effacer-video.api.json"
+    },
+    {
+      "id": "outil-vid-fond-video",
+      "onglet": "outils",
+      "template": "api_bria_remove_video_background",
+      "partner": true,
+      "partnerNodes": [
+        "BriaRemoveVideoBackground"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-fond-video.json",
+      "api_file": "workflows/outils/outil-vid-fond-video.api.json"
+    },
+    {
+      "id": "outil-vid-vert",
+      "onglet": "outils",
+      "template": "api_bria_remove_video_background",
+      "partner": true,
+      "partnerNodes": [
+        "BriaRemoveVideoBackground"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-vert.json",
+      "api_file": "workflows/outils/outil-vid-vert.api.json"
+    },
+    {
+      "id": "outil-vid-fond-remplacer",
+      "onglet": "outils",
+      "template": "api_bria_remove_video_background",
+      "partner": true,
+      "partnerNodes": [
+        "BriaRemoveVideoBackground"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-fond-remplacer.json",
+      "api_file": "workflows/outils/outil-vid-fond-remplacer.api.json"
+    },
+    {
+      "id": "outil-vid-omni",
+      "onglet": "outils",
+      "template": "api_kling_v3_video",
+      "partner": true,
+      "partnerNodes": [
+        "KlingVideoNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-vid-omni.json",
+      "api_file": "workflows/outils/outil-vid-omni.api.json"
+    },
+    {
+      "id": "outil-3d-point",
+      "onglet": "outils",
+      "template": "api_hunyuan3d_image_to_model",
+      "partner": true,
+      "partnerNodes": [
+        "TencentImageToModelNode"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-3d-point.json",
+      "api_file": "workflows/outils/outil-3d-point.api.json"
     }
   ]
 }

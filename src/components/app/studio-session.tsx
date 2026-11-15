@@ -38,7 +38,9 @@ import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { estAbonnement } from "@/lib/outils/access";
 import { applyLook } from "@/lib/router/look";
-import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterImage } from "@/lib/router/run";
+import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterFile } from "@/lib/router/run";
+import { HTTPS_STILLS, HTTPS_VIDEOS, SECOND_STILLS, routerResultExtension, sniffRouterBytes } from "@/lib/router/nov15";
+import { scaleStillMinSide } from "@/lib/router/scale-still";
 import { joinContinuation } from "@/lib/router/continue";
 import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
 import { fitRouterFile } from "@/lib/router/fit";
@@ -459,8 +461,16 @@ export interface OutilRun {
   onEstimate?(credits: number): void;
   lightType?: string;
   lightDirection?: string;
-  /** Fill-an-area mask PNG. */
+  /** Fill-an-area or erase mask. A still PNG, or a mask video for erase-in-a-video. */
   mask?: Blob;
+  /** Recolor: the object to find. `prompt` is the new colour. */
+  selectPrompt?: string;
+  /** Style transfer: how far the picture may change. */
+  changeStrength?: number;
+  /** Video background colour or green shade. */
+  background?: string;
+  /** Veo last frame. The first frame is `images[0]`. */
+  lastImage?: Blob;
   controlStrength?: number;
   /** Luma generation to extend. Absent: a 360p seed is made from the last frame. */
   generationId?: string;
@@ -1583,13 +1593,21 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       if (routed) {
         input.onStage("envoi");
         const styled = applyLook(routed, input.prompt, animeLook);
-        const images = await Promise.all(input.images.map(file => fitRouterFile(file, "image")));
+        let images = await Promise.all(input.images.map(file => fitRouterFile(file, "image")));
+        if (outil.id === "3d-point" && images[0]) images = [await scaleStillMinSide(images[0]), ...images.slice(1)];
         const video = outil.id === "vid-continuer" ? undefined : input.video ? await fitRouterFile(input.video, "video") : input.video;
         const audio = input.audio ? await fitRouterFile(input.audio, "audio") : input.audio;
         const frame = input.ratio ?? (typeof input.elargir === "string" && input.elargir.includes(":") ? input.elargir : undefined);
+        const upload = (file: Blob) => uploadRouterFile((path, init) => client.router(path, init), file);
         let imageUrl: string | undefined;
-        if (outil.id === "dec-structure") imageUrl = await uploadRouterImage((path, init) => client.router(path, init), images[0]);
-        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, imageUrl, seconds: input.seconds, transparent: input.transparent, sourceHeight: input.source?.height, mask: input.mask, lightType: input.lightType, lightDirection: input.lightDirection, controlStrength: input.controlStrength, generationId: input.generationId });
+        let image2Url: string | undefined;
+        let videoUrl: string | undefined;
+        let maskUrl: string | undefined;
+        if ((outil.id === "dec-structure" || HTTPS_STILLS.has(outil.id)) && images[0]) imageUrl = await upload(images[0]);
+        if (SECOND_STILLS.has(outil.id) && outil.id !== "cast-essayage" && images[1]) image2Url = await upload(images[1]);
+        if (HTTPS_VIDEOS.has(outil.id) && video) videoUrl = await upload(video);
+        if (outil.id === "vid-effacer-video" && input.mask) maskUrl = await upload(input.mask);
+        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, imageUrl, image2Url, videoUrl, seconds: input.seconds, transparent: input.transparent, sourceHeight: input.source?.height, mask: input.mask, maskUrl, lightType: input.lightType, lightDirection: input.lightDirection, controlStrength: input.controlStrength, generationId: input.generationId, selectPrompt: input.selectPrompt, changeStrength: input.changeStrength, background: input.background, lastImage: input.lastImage });
         input.onStage("calcul");
         const onEstimate = (credits: number) => input.onEstimate?.(credits);
         const call = (path: string, init?: RequestInit) => client.router(path, init);
@@ -1598,7 +1616,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
           : await runRouterJob({ call, route: styled.route, files, onEstimate });
         input.onStage("retour");
         const sortie = outil.sortie;
-        const ext = sortie === "image" ? "png" : sortie === "video" ? "mp4" : sortie === "audio" ? (done.blob.type.includes("wav") ? "wav" : "mp3") : "glb";
+        const head = new Uint8Array(await done.blob.slice(0, 240).arrayBuffer());
+        const ext = routerResultExtension(done.blob.type, sortie, sniffRouterBytes(head));
         const mediaPath = `Projets/${slug}/Assets/${id}.${ext}`;
         const notePath = `Projets/${slug}/Assets/${id}.md`;
         const kindNote = sortie === "video" ? "plan" as const : sortie === "audio" ? "son" as const : "importe" as const;

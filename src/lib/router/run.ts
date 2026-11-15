@@ -5,6 +5,7 @@ import { RenderError } from "../render/client.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "../render/subscription-required.ts";
 import { creditRoute, quickImageFallback, type CreditRoute, type RouterFiles } from "./catalog.ts";
 import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, EXTEND_540_CREDITS, seedClipBody } from "./new-tools.ts";
+import { HTTPS_STILLS, HTTPS_VIDEOS, SECOND_STILLS, describeStillBody, readGeminiText } from "./nov15.ts";
 import { estimateCredits } from "./estimate.ts";
 import { CONTENT_POLICY_MESSAGE, FILE_TOO_LARGE, NOT_ENABLED_MESSAGE, readErrorType, routerHttpFailure } from "./errors.ts";
 import { encodeFile } from "./media.ts";
@@ -46,10 +47,15 @@ async function errorTypeOf(response: Response): Promise<string> {
   return readErrorType(response);
 }
 
-export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string }): Promise<RouterFiles> {
-  const needsImage = ["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "vid-avatar"].includes(route.tool);
+const IMAGE_TOOLS = new Set(["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "3d-point", "vid-omni", "vid-fond-remplacer"]);
+const HTTPS_IMAGE = HTTPS_STILLS;
+const SECOND_IMAGE = SECOND_STILLS;
+const VIDEO_HTTPS = HTTPS_VIDEOS;
+
+export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; image2Url?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; maskUrl?: string; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string; selectPrompt?: string; fidelity?: number; changeStrength?: number; background?: string; lastImage?: Blob | null }): Promise<RouterFiles> {
+  const needsImage = IMAGE_TOOLS.has(route.tool);
   // A continuation sends a generation id or a last frame; the original stays local.
-  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync";
+  const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync" || VIDEO_HTTPS.has(route.tool);
   const needsAudio = route.tool === "vid-levres" || route.tool === "vid-levres-sync" || route.tool === "vid-avatar";
   if (route.tool === "vid-avatar" && (!Number.isFinite(source.seconds) || !source.seconds)) {
     throw new RenderError("invalid", "audio-duration");
@@ -74,6 +80,7 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
   let video: string | undefined;
   let videoUrl: string | undefined = source.videoUrl?.startsWith("https://") ? source.videoUrl : undefined;
   if (!videoUrl && needsVideo) {
+    if (VIDEO_HTTPS.has(route.tool)) throw new RenderError("invalid", source.video ? "https-video" : "Il manque une vidéo. Rien n’a été envoyé.");
     if (!source.video) throw new RenderError("invalid", "Il manque une vidéo. Rien n’a été envoyé.");
     try {
       const encoded = await encodeFile(source.video, "video", ROUTER_INLINE_MAX);
@@ -100,19 +107,46 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     }
   }
   let mask: string | undefined;
-  if (route.tool === "ret-remplir") {
+  if (route.tool === "ret-remplir" || route.tool === "ret-effacer-masque") {
     if (!source.mask) throw new RenderError("invalid", "empty-mask");
     try { mask = (await encodeFile(source.mask, "image", ROUTER_INLINE_MAX)).base64; }
     catch { throw new RenderError("invalid", FILE_TOO_LARGE); }
   }
   let refImage: string | undefined;
+  let image2: string | undefined;
   if (route.tool === "dec-fond" && source.images && source.images.length > 1) {
     try { refImage = (await encodeFile(source.images[1], "image", ROUTER_INLINE_MAX)).base64; }
     catch { throw new RenderError("invalid", FILE_TOO_LARGE); }
   }
-  if (route.tool === "dec-structure" && !imageUrl?.startsWith("https://")) {
+  if (route.tool === "cast-essayage") {
+    if (!source.images?.[1]) throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
+    try { image2 = (await encodeFile(source.images[1], "image", ROUTER_INLINE_MAX)).base64; }
+    catch { throw new RenderError("invalid", FILE_TOO_LARGE); }
+  }
+  if (SECOND_IMAGE.has(route.tool) && route.tool !== "cast-essayage" && !source.image2Url?.startsWith("https://")) {
     throw new RenderError("invalid", "https-image");
   }
+  const image2Url = source.image2Url?.startsWith("https://") ? source.image2Url : undefined;
+  if ((route.tool === "dec-structure" || HTTPS_IMAGE.has(route.tool)) && !imageUrl?.startsWith("https://")) {
+    throw new RenderError("invalid", "https-image");
+  }
+  if (VIDEO_HTTPS.has(route.tool) && !videoUrl?.startsWith("https://")) {
+    throw new RenderError("invalid", "https-video");
+  }
+  const maskUrl = source.maskUrl?.startsWith("https://") ? source.maskUrl : undefined;
+  if (route.tool === "vid-effacer-video" && !maskUrl) throw new RenderError("invalid", "empty-mask");
+  let lastImage: string | undefined;
+  let lastMime: string | undefined;
+  if (source.lastImage) {
+    try {
+      const encoded = await encodeFile(source.lastImage, "image", ROUTER_INLINE_MAX);
+      lastImage = encoded.base64;
+      lastMime = encoded.mime;
+    } catch {
+      throw new RenderError("invalid", FILE_TOO_LARGE);
+    }
+  }
+  if (route.tool === "vid-veo" && lastImage && !image) throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
   if (route.tool === "vid-continuer" && !source.generationId && !image) {
     throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
   }
@@ -120,7 +154,8 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     prompt: source.prompt,
     aspect: source.aspect === "vertical" ? "vertical" : "horizontal",
     ratio: source.ratio,
-    image, imageUrl, mime, video, videoUrl, audioUrl, sound, mask, refImage,
+    image, imageUrl, image2, image2Url, mime, video, videoUrl, audioUrl, sound, mask, maskUrl, refImage,
+    lastImage, lastMime, selectPrompt: source.selectPrompt, fidelity: source.fidelity, changeStrength: source.changeStrength, background: source.background,
     lightType: source.lightType, lightDirection: source.lightDirection, controlStrength: source.controlStrength,
     generationId: source.generationId,
     seconds: source.seconds,
@@ -233,12 +268,20 @@ function readCredits(response: Response): number | null {
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
-/** Uploads an image through the studio relay. The browser cannot PUT the signed URL itself. */
-export async function uploadRouterImage(call: RouterCaller, file: Blob): Promise<string> {
-  const type = file.type && file.type.startsWith("image/") ? file.type : "image/jpeg";
+const UPLOAD_NAME: Record<string, string> = {
+  "image/png": "image.png",
+  "image/webp": "image.webp",
+  "image/jpeg": "image.jpg",
+  "video/mp4": "clip.mp4",
+  "video/webm": "clip.webm",
+};
+
+/** Uploads an image or a short clip through the studio relay. The browser cannot PUT the signed URL itself. */
+export async function uploadRouterFile(call: RouterCaller, file: Blob): Promise<string> {
+  const type = UPLOAD_NAME[file.type] ? file.type : file.type.startsWith("video/") ? "video/mp4" : "image/jpeg";
   const response = await call("/upload", {
     method: "POST",
-    headers: { "content-type": type, "x-uttu-file-name": type === "image/png" ? "image.png" : type === "image/webp" ? "image.webp" : "image.jpg" },
+    headers: { "content-type": type, "x-uttu-file-name": UPLOAD_NAME[type] ?? "image.jpg" },
     body: await file.arrayBuffer(),
   });
   if (!response.ok) throwRouter(response.status, await errorTypeOf(response));
@@ -247,6 +290,28 @@ export async function uploadRouterImage(call: RouterCaller, file: Blob): Promise
     throw new RenderError("failed", "Le stockage n’a pas répondu.");
   }
   return body.download_url;
+}
+
+/** Uploads an image through the studio relay. The browser cannot PUT the signed URL itself. */
+export async function uploadRouterImage(call: RouterCaller, file: Blob): Promise<string> {
+  return uploadRouterFile(call, file);
+}
+
+/** Uttu describes one still. The call is synchronous and is not pulled as a file: the answer is text. */
+export async function runDescribeStill(call: RouterCaller, imageBase64: string, mime = "image/jpeg"): Promise<{ text: string; credits: number | null }> {
+  const route = creditRoute("uttu-decrire");
+  if (!route) throw new RenderError("failed", "Le routeur a refusé ce rendu. Rien n’a été enregistré.");
+  const response = await call(`/v2/models/${route.model}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
+    body: JSON.stringify(describeStillBody(imageBase64, mime)),
+  });
+  if (!response.ok) throwRouter(response.status, await errorTypeOf(response));
+  let payload: unknown = null;
+  try { payload = await response.json(); } catch { payload = null; }
+  const text = readGeminiText(payload);
+  if (!text) throw new RenderError("empty", "Le rendu est fini, mais aucun fichier n’est sorti.");
+  return { text, credits: readCredits(response) };
 }
 
 export function routeForTool(toolId: string): CreditRoute | null {

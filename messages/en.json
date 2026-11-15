@@ -2023,6 +2023,70 @@
       "vid-avatar": {
         "title": "Talking portrait",
         "line": "A portrait speaks your voice track."
+      },
+      "ret-effacer-masque": {
+        "title": "Erase with a mask",
+        "line": "Paint the area to remove. The rest stays."
+      },
+      "ret-ajouter": {
+        "title": "Add an object",
+        "line": "Name it and where it sits. No mask to draw."
+      },
+      "ret-remplacer-objet": {
+        "title": "Replace an object",
+        "line": "Name what to take out and what to put there."
+      },
+      "ret-recolorier": {
+        "title": "Recolor",
+        "line": "Name an object and the new colour."
+      },
+      "ret-restaurer": {
+        "title": "Restore a photo",
+        "line": "Cleans scratches, fade and stains on an old picture."
+      },
+      "cast-essayage": {
+        "title": "Virtual try-on",
+        "line": "Puts a garment on a person, from a product picture."
+      },
+      "dec-croquis": {
+        "title": "Sketch to image",
+        "line": "Turns a line drawing into a finished still, and keeps the layout."
+      },
+      "dec-style": {
+        "title": "In this style",
+        "line": "Makes a new picture in the style of a reference still."
+      },
+      "dec-transfert": {
+        "title": "Transfer a style",
+        "line": "Keeps your picture, paints it in another picture’s style."
+      },
+      "mont-titre": {
+        "title": "Vector title",
+        "line": "Draws typography as an SVG, for titles and cards."
+      },
+      "vid-effacer-video": {
+        "title": "Erase in a video",
+        "line": "A mask video paints what disappears, frame after frame."
+      },
+      "vid-fond-video": {
+        "title": "Remove a video background",
+        "line": "Keeps the subject, paints a flat colour behind it."
+      },
+      "vid-vert": {
+        "title": "Green screen",
+        "line": "Puts the subject on a solid green, for later keying."
+      },
+      "vid-fond-remplacer": {
+        "title": "Replace a video background",
+        "line": "Keeps the subject, puts a new place behind it."
+      },
+      "vid-omni": {
+        "title": "From several pictures",
+        "line": "A short shot that holds a person and a place, from stills."
+      },
+      "3d-point": {
+        "title": "Image to 3D",
+        "line": "Builds a small textured model from a still."
       }
     },
     "modelName": {
@@ -2078,7 +2142,23 @@
       "ret-remplir": "Bria",
       "dec-structure": "Stability",
       "vid-continuer": "Luma Ray 3.2",
-      "vid-avatar": "Kling"
+      "vid-avatar": "Kling",
+      "ret-effacer-masque": "Bria",
+      "ret-ajouter": "Bria",
+      "ret-remplacer-objet": "Bria",
+      "ret-recolorier": "Stability",
+      "ret-restaurer": "Bria",
+      "cast-essayage": "Bria",
+      "dec-croquis": "Stability",
+      "dec-style": "Stability",
+      "dec-transfert": "Stability",
+      "mont-titre": "Recraft",
+      "vid-effacer-video": "Bria",
+      "vid-fond-video": "Bria",
+      "vid-vert": "Bria",
+      "vid-fond-remplacer": "Bria",
+      "vid-omni": "Kling",
+      "3d-point": "Stability"
     },
     "model": "Model",
     "modelChange": "Change model",
@@ -2107,7 +2187,11 @@
       "personnage": "Character",
       "lieu": "Place",
       "performance": "Recording to re-say",
-      "voix": "Voice to take on"
+      "voix": "Voice to take on",
+      "person": "Person",
+      "garment": "Garment",
+      "photo": "Picture to restyle",
+      "style": "Style to copy"
     },
     "costWait": "reading duration…",
     "camera": {
@@ -2182,7 +2266,58 @@
       "short": "The voice track needs at least 2 seconds.",
       "long": "The voice track is capped at 30 seconds."
     },
-    "replaceRef": "Or a set picture, instead of the sentence"
+    "replaceRef": "Or a set picture, instead of the sentence",
+    "maskErase": {
+      "hint": "White paint is removed. Black stays. The mask is the same size as the picture.",
+      "empty": "Paint the area to remove before sending."
+    },
+    "recolor": {
+      "object": "Object to recolor",
+      "colour": "New colour"
+    },
+    "tryon": {
+      "hint": "A flat product picture is enough. A short sentence can say how it is worn."
+    },
+    "sketch": {
+      "hint": "The drawing is uploaded for you. The hold starts at 0.7."
+    },
+    "style": {
+      "hint": "This invents a new still in the reference’s style. To restyle a photo you already have, transfer a style."
+    },
+    "transfer": {
+      "hint": "Lower the change when the original layout should stay tighter. Both pictures are uploaded for you.",
+      "strength": "How far the picture may change"
+    },
+    "vector": {
+      "hint": "One title. The file that comes back is an SVG."
+    },
+    "videoErase": {
+      "hint": "The mask is a video: white removes, black keeps, the same size as the clip. A loose mask leaves smears and is still billed. Longer clips keep the first 5 seconds.",
+      "mask": "Mask video",
+      "empty": "Add the mask video before sending."
+    },
+    "videoBg": {
+      "color": "Background",
+      "transparent": "Transparent is a WebM file. An MP4 cannot keep a real transparent background."
+    },
+    "videoGreen": {
+      "shade": "Green"
+    },
+    "videoReplace": {
+      "hint": "The new place should share the clip’s shape. The file comes back as MP4."
+    },
+    "omni": {
+      "hint": "Three seconds. The person and the place are uploaded for you."
+    },
+    "spa": {
+      "hint": "A full figure, with a clear silhouette, works best. Both sides need at least 640 px; a smaller picture is enlarged here. A close-up makes a weak model."
+    },
+    "veoFrames": {
+      "first": "First frame",
+      "last": "Last frame",
+      "hint": "Optional. The clip runs from the first frame to the last, about 4 seconds.",
+      "needFirst": "Add a first frame with the last frame."
+    }
   },
   "top": {
     "nav": "Studio navigation",
@@ -2719,7 +2854,15 @@
     "greeting": "Hi, I’m Uttu. What do you want to shoot?",
     "perMessage": "{n, plural, one {≈ # credit estimated per message} other {≈ # credits estimated per message}}",
     "connectShort": "Connect Comfy",
-    "more": "More options"
+    "more": "More options",
+    "describe": {
+      "pick": "Picture to describe",
+      "button": "Describe this picture",
+      "price": "Gemini Flash Lite · ≈ 0.08 credits estimated",
+      "hint": "Four sentences, only what is visible.",
+      "empty": "Choose a picture first.",
+      "fail": "The description did not come back. Nothing else was started."
+    }
   },
   "barre": {
     "title": "What do you want to make?",

@@ -1646,6 +1646,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-uttu-log article p { margin:0; white-space:pre-wrap; }
 .u-uttu-suggest { display:flex; flex-wrap:wrap; gap:6px; }
 .u-uttu-suggest .u-chip { font-size:13px; text-align:left; }
+.u-uttu-describe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.u-uttu-describe .u-secondary, .u-uttu-describe .u-chip { width: auto; min-height: 44px; min-width: 44px; }
 .u-uttu-ask { display:grid; gap:8px; }
 .u-uttu-ask textarea { min-height:64px; }
 .u-uttu-ask .u-primary, .u-uttu-acts > *, .u-uttu-pick .u-secondary, .u-uttu-go { min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:8px 12px; border-radius:var(--radius-control); text-decoration:none; }

@@ -27,7 +27,7 @@ export async function encodeFile(file: Blob, kind: "image" | "video" | "audio", 
   return { dataUrl: `data:${mime};base64,${base64}`, base64, mime };
 }
 
-const MEDIA_KEY = /^(image|images|url|video_url|audio_url|image_url|img_url|b64_json|video|audio|output|outputs|outputUrl|output_url)$/i;
+const MEDIA_KEY = /^(image|images|url|video_url|audio_url|image_url|img_url|b64_json|video|audio|output|outputs|outputUrl|output_url|model)$/i;
 
 /** The finished file, never an echoed input. `outputUrl` and `output[].url` win over `input`. */
 function outputMedia(value: unknown, depth = 0): string | null {

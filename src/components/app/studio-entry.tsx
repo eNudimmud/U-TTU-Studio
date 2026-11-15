@@ -12,7 +12,7 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import { useI18n } from "@/components/i18n/provider";
 import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
-import { groupByShelf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
+import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
 import { outilQuote } from "@/lib/outils/quote";
 import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
 import { assetPath } from "@/lib/site";
@@ -95,7 +95,8 @@ const HOME_FAMS: readonly HomeFam[] = ["all", ...SHELF_ORDER];
 
 function haystack(t: (key: string) => string, item: Outil): string {
   const fam = familleVitrine(item);
-  return `${titre(t, item.id)} ${ligne(t, item.id)} ${modelLabel(t, item.id)} ${t(`clair.fam.${fam}`)} ${t(`outils.fam.${fam}`)}`;
+  const shelf = shelfOf(item);
+  return `${titre(t, item.id)} ${ligne(t, item.id)} ${modelLabel(t, item.id)} ${t(`clair.fam.${shelf}`)} ${t(`outils.fam.${fam}`)}`;
 }
 
 /** The credits catalogue, open on the home: search, a family, then one shelf per family. */
@@ -110,10 +111,11 @@ function CreationTools() {
   const groups = useMemo(() => groupByShelf(cards), [cards]);
   const needle = query.trim();
   const match = (item: Outil) => !needle || cherche(haystack(t, item), query);
-  const shown = (id: CatalogueShelf) => groups[id].filter(item => (fam === "all" || fam === id) && match(item));
+  const shown = (id: ShelfId) => groups[id].filter(item => (fam === "all" || fam === id) && match(item));
   const scout = (fam === "all" || fam === "3d") && (!needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("clair.browserModel")} ${t("clair.fam.3d")} reperage scout lieu place`, query));
-  const edit = (fam === "all" || fam === "montage") && (!needle || cherche(`${t("clair.montageTitle")} ${t("clair.montageLine")} ${t("clair.deviceModel")} ${t("clair.fam.montage")} montage edit cut`, query));
-  const listed = SHELF_ORDER.reduce((n, id) => n + (id === "montage" ? 0 : shown(id).length), 0) + (scout ? 1 : 0) + (edit ? 1 : 0);
+  const bench = (fam === "all" || fam === "montage") && (!needle || cherche(`${t("clair.montageTitle")} ${t("clair.montageLine")} ${t("clair.deviceModel")} ${t("clair.fam.montage")} montage edit cut`, query));
+  const montage = shown("montage");
+  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0);
   const total = !needle && fam === "all" ? cards.length + OUTILS_HORS_CATALOGUE : listed;
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
@@ -130,7 +132,7 @@ function CreationTools() {
       </div>
     </div>
     {SHELF_ORDER.map(id => id === "montage"
-      ? (edit ? <EditCard key={id} open={open === id} onToggle={() => setOpen(current => current === id ? null : id)} /> : null)
+      ? ((bench || montage.length > 0) ? <EditCard key={id} items={montage} bench={bench} open={open === id} onToggle={() => setOpen(current => current === id ? null : id)} /> : null)
       : <Family key={id} fam={id} items={shown(id)} scout={id === "3d" && scout} open={open === id} onToggle={() => setOpen(current => current === id ? null : id)} />)}
   </>;
 }
@@ -142,7 +144,7 @@ export function SubscriptionTools() {
   const cards = useMemo(() => outilsAbonnement(outilsFiltre), [outilsFiltre]);
   if (cards.length === 0) return null;
   const groups = groupByShelf(cards);
-  const shelves = (Object.keys(groups) as CatalogueShelf[]).filter(fam => groups[fam].length > 0);
+  const shelves = (Object.keys(groups) as ShelfId[]).filter((fam): fam is CatalogueShelf => isCatalogueShelf(fam) && groups[fam].length > 0);
   return <section className="u-subscription" data-subscription-space="" aria-labelledby="u-sub-title">
     <h2 id="u-sub-title" className="u-clair-title">{t("clair.subTitle")}</h2>
     <p className="u-clair-lead">{t("clair.subLead")}</p>
@@ -271,21 +273,23 @@ function Family({ fam, items, scout, open, onToggle }: { fam: CatalogueShelf; it
   </section>;
 }
 
-function EditCard({ open, onToggle }: { open: boolean; onToggle(): void }) {
+function EditCard({ items, bench, open, onToggle }: { items: Outil[]; bench: boolean; open: boolean; onToggle(): void }) {
   const { t } = useI18n();
+  const count = items.length + (bench ? 1 : 0);
   return <section className="u-outils-family u-shelf" id="outils/montage" data-outils-section="montage" data-shelf-open={open ? "" : undefined} aria-labelledby="u-edit-h">
     <div className="u-family-head">
-      <h2 id="u-edit-h" tabIndex={-1}>{t("clair.fam.montage")} <span className="u-family-n">1</span></h2>
+      <h2 id="u-edit-h" tabIndex={-1}>{t("clair.fam.montage")} <span className="u-family-n">{count}</span></h2>
       <button type="button" className="u-see-all" data-see="montage" aria-expanded={open} onClick={onToggle}>{open ? t("clair.seeLess") : t("clair.seeAll")}</button>
     </div>
     <div className="u-outils-row u-edit-row" data-all={open ? "" : undefined}>
-      <button type="button" className="u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
+      {items.map(item => <ToolCard key={item.id} outil={item} />)}
+      {bench && <button type="button" className="u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
         <span className="u-outil-thumb" aria-hidden="true"><img src={assetPath("/guide/tools/film-interpolation.webp")} alt="" width={640} height={400} /></span>
         <span className="u-tile-copy">
           <span className="u-outil-name">{t("clair.montageTitle")}</span>
           <span className="u-outil-meta"><span className="u-outil-model">{t("clair.deviceModel")}</span> <span className="u-outil-cost u-cost-est">{t("clair.montageMark")}</span></span>
         </span>
-      </button>
+      </button>}
     </div>
   </section>;
 }

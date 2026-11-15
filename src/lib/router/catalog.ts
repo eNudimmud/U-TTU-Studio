@@ -17,6 +17,13 @@ import {
   AVATAR_MIN_CREDITS, BRIA_EDIT_CREDITS, FILL_CREDITS, STRUCTURE_CREDITS,
   avatarBody, avatarQuote, eraseBody, extendBody, extendQuote, fillBody, relightBody, replaceBackgroundBody, structureBody,
 } from "./new-tools.ts";
+import {
+  BRIA_OBJECT_CREDITS, DESCRIBE_CREDITS, DESCRIBE_HIGH, DESCRIBE_MODEL, ERASE_MASK_CREDITS, OMNI_CREDITS,
+  SPA3D_CREDITS, STABILITY_CONTROL_CREDITS, STYLE_TRANSFER_CREDITS, VECTOR_CREDITS, VIDEO_BG_PER_SECOND, VIDEO_ERASE_PER_SECOND,
+  addObjectBody, describeStillBody, eraseMaskBody, isPerSecondVideo, omniBody, recolorBody, replaceObjectBody, restoreBody,
+  sketchBody, spa3dBody, styleBody, styleTransferBody, tryOnBody, vectorTitleBody, veoInstance, videoEraseBody,
+  videoGreenBody, videoRemoveBgBody, videoReplaceBgBody, videoSecondsQuote,
+} from "./nov15.ts";
 
 export type RouterDelivery = "queue" | "sync";
 
@@ -47,12 +54,29 @@ export interface RouterFiles {
   mask?: string;
   /** Replace-background reference, raw base64. Sent instead of the prompt. */
   refImage?: string;
-  /** Stability structure hold. Default 0.85. */
+  /** Stability structure hold. Default 0.85. Sketch uses 0.7. */
   controlStrength?: number;
   /** Luma generation id for a forward extend. */
   generationId?: string;
   /** Kling avatar audio, raw base64. */
   sound?: string;
+  /** Second still, raw base64 (garment, or unused when an https URL is required). */
+  image2?: string;
+  /** https URL of a second still: style source, or the other reference. */
+  image2Url?: string;
+  /** Veo last frame, raw base64. */
+  lastImage?: string;
+  lastMime?: string;
+  /** Recolor: the object to find. `prompt` is the new colour. */
+  selectPrompt?: string;
+  /** In-this-style fidelity, 0–1. */
+  fidelity?: number;
+  /** Style-transfer change strength, 0.1–1. */
+  changeStrength?: number;
+  /** Video background colour, green shade, or Transparent. */
+  background?: string;
+  /** Mask video, https URL. */
+  maskUrl?: string;
 }
 
 export interface CreditRoute {
@@ -217,15 +241,8 @@ const ROUTES: readonly CreditRoute[] = [
     tool: "vid-veo", geste: "outil-vid-veo", model: "veo/veo-3.1-lite-generate-001", delivery: "queue",
     credits: 25.32, high: 42.2,
     // Veo 3.1 lite accepts 4, 6 or 8 seconds. 4 s is the length this quote was billed at.
-    build: (input) => ({
-      instances: [{ prompt: input.prompt }],
-      parameters: {
-        durationSeconds: VEO_SECONDS,
-        aspectRatio: frameOf(input) === "9:16" ? "9:16" : "16:9",
-        generateAudio: false,
-        sampleCount: 1,
-      },
-    }),
+    // 4 s, 720p, no audio. A last frame is a sibling of the first frame when the visitor adds one.
+    build: (input) => veoInstance(input, frameOf(input)),
   },
   {
     tool: "dec-saison", geste: "outil-dec-saison", model: "bria/image-edit-reseason", delivery: "queue",
@@ -389,6 +406,92 @@ const ROUTES: readonly CreditRoute[] = [
     credits: AVATAR_MIN_CREDITS, high: AVATAR_MIN_CREDITS,
     build: avatarBody,
   },
+  {
+    tool: "ret-effacer-masque", geste: "outil-ret-effacer-masque", model: "bria/image-edit-erase", delivery: "queue",
+    credits: ERASE_MASK_CREDITS, high: ERASE_MASK_CREDITS,
+    build: eraseMaskBody,
+  },
+  {
+    tool: "ret-ajouter", geste: "outil-ret-ajouter", model: "bria/image-edit-add-object-by-text", delivery: "queue",
+    credits: BRIA_OBJECT_CREDITS, high: BRIA_OBJECT_CREDITS,
+    build: addObjectBody,
+  },
+  {
+    tool: "ret-remplacer-objet", geste: "outil-ret-remplacer-objet", model: "bria/image-edit-replace-object-by-text", delivery: "queue",
+    credits: BRIA_OBJECT_CREDITS, high: BRIA_OBJECT_CREDITS,
+    build: replaceObjectBody,
+  },
+  {
+    tool: "ret-recolorier", geste: "outil-ret-recolorier", model: "stability/edit-search-and-recolor", delivery: "queue",
+    credits: STABILITY_CONTROL_CREDITS, high: STABILITY_CONTROL_CREDITS,
+    build: recolorBody,
+  },
+  {
+    tool: "ret-restaurer", geste: "outil-ret-restaurer", model: "bria/image-edit-restore", delivery: "queue",
+    credits: BRIA_OBJECT_CREDITS, high: BRIA_OBJECT_CREDITS,
+    build: restoreBody,
+  },
+  {
+    tool: "cast-essayage", geste: "outil-cast-essayage", model: "bria/image-edit-product-virtual-tryon", delivery: "queue",
+    credits: BRIA_OBJECT_CREDITS, high: BRIA_OBJECT_CREDITS,
+    build: tryOnBody,
+  },
+  {
+    tool: "dec-croquis", geste: "outil-dec-croquis", model: "stability/control-sketch", delivery: "queue",
+    credits: STABILITY_CONTROL_CREDITS, high: STABILITY_CONTROL_CREDITS,
+    build: sketchBody,
+  },
+  {
+    tool: "dec-style", geste: "outil-dec-style", model: "stability/control-style", delivery: "queue",
+    credits: STABILITY_CONTROL_CREDITS, high: STABILITY_CONTROL_CREDITS,
+    build: styleBody,
+  },
+  {
+    tool: "dec-transfert", geste: "outil-dec-transfert", model: "stability/control-style-transfer", delivery: "queue",
+    credits: STYLE_TRANSFER_CREDITS, high: STYLE_TRANSFER_CREDITS,
+    build: styleTransferBody,
+  },
+  {
+    tool: "mont-titre", geste: "outil-mont-titre", model: "recraft/recraftv4_1_vector", delivery: "queue",
+    credits: VECTOR_CREDITS, high: VECTOR_CREDITS,
+    build: vectorTitleBody,
+  },
+  {
+    tool: "vid-omni", geste: "outil-vid-omni", model: "kling/kling-v3-omni", delivery: "queue",
+    credits: OMNI_CREDITS, high: OMNI_CREDITS,
+    build: omniBody,
+  },
+  {
+    tool: "vid-effacer-video", geste: "outil-vid-effacer-video", model: "bria/video-edit-erase", delivery: "queue",
+    credits: VIDEO_ERASE_PER_SECOND, high: VIDEO_ERASE_PER_SECOND,
+    build: videoEraseBody,
+  },
+  {
+    tool: "vid-fond-video", geste: "outil-vid-fond-video", model: "bria/video-edit-remove-background", delivery: "queue",
+    credits: VIDEO_BG_PER_SECOND, high: VIDEO_BG_PER_SECOND,
+    build: videoRemoveBgBody,
+  },
+  {
+    tool: "vid-vert", geste: "outil-vid-vert", model: "bria/video-edit-green-screen", delivery: "queue",
+    credits: VIDEO_BG_PER_SECOND, high: VIDEO_BG_PER_SECOND,
+    build: videoGreenBody,
+  },
+  {
+    tool: "vid-fond-remplacer", geste: "outil-vid-fond-remplacer", model: "bria/video-edit-replace-background", delivery: "queue",
+    credits: VIDEO_BG_PER_SECOND, high: VIDEO_BG_PER_SECOND,
+    build: videoReplaceBgBody,
+  },
+  {
+    tool: "3d-point", geste: "outil-3d-point", model: "stability/stable-point-aware-3d", delivery: "queue",
+    credits: SPA3D_CREDITS, high: SPA3D_CREDITS,
+    build: spa3dBody,
+  },
+  {
+    // Not a visitor card. Uttu describes a still with this model. The relay allow-list reads creditModels().
+    tool: "uttu-decrire", geste: "uttu-decrire", model: DESCRIBE_MODEL, delivery: "sync",
+    credits: DESCRIBE_CREDITS, high: DESCRIBE_HIGH,
+    build: (input) => describeStillBody(input.image ?? "", input.mime),
+  },
 ];
 
 /** Quick image: synchronous GPT Image 2. Luma photon-flash-1 is not on this path. */
@@ -466,6 +569,7 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
     const credits = round2(2.532 * factor * seconds);
     return { credits, high: round2(credits * 1.5) };
   }
+  if (isPerSecondVideo(route.tool)) return videoSecondsQuote(route.tool, options.seconds);
   if (route.model === "synclabs/sync-3" || route.model === "luma_2/ray-3.2") {
     // No duration yet: the card waits, so a 5 s guess cannot be confirmed against a longer bill.
     if (!(options.seconds && options.seconds > 0)) return null;

@@ -176,7 +176,7 @@ function estimateHeader(payload: unknown): string | null {
   return String(credits);
 }
 
-const IMAGE_TYPE = /^image\/(jpeg|png|webp)$/;
+const IMAGE_TYPE = /^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/;
 
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const copy = new Uint8Array(bytes.byteLength);
@@ -193,10 +193,10 @@ export async function relayStorageUpload(request: Request, fetchImpl: typeof fet
   if (!sameOrigin(request)) return new Response("Origine refusée.", { status: 403, headers: { "cache-control": "no-store" } });
   if (request.method !== "POST") return new Response("Méthode refusée.", { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });
   const type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (!IMAGE_TYPE.test(type)) return new Response("Image refusée.", { status: 415, headers: { "cache-control": "no-store" } });
+  if (!IMAGE_TYPE.test(type)) return new Response("Fichier refusé.", { status: 415, headers: { "cache-control": "no-store" } });
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (!bytes.byteLength || bytes.byteLength > ROUTER_INLINE_MAX) {
-    return new Response("Image trop lourde.", { status: 413, headers: { "cache-control": "no-store" } });
+    return new Response("Fichier trop lourd.", { status: 413, headers: { "cache-control": "no-store" } });
   }
   const asked = request.headers.get("x-uttu-file-name") ?? "image.jpg";
   const fileName = asked.split(/[/\\]/).pop()?.replace(/[^a-z0-9._-]/gi, "") || "image.jpg";

@@ -2023,6 +2023,70 @@
       "vid-avatar": {
         "title": "Retrato que habla",
         "line": "Un retrato dice tu pista de voz."
+      },
+      "ret-effacer-masque": {
+        "title": "Borrar con máscara",
+        "line": "Pinta la zona a quitar. El resto se queda."
+      },
+      "ret-ajouter": {
+        "title": "Añadir un objeto",
+        "line": "Nómbralo y di dónde se sienta. Sin máscara que dibujar."
+      },
+      "ret-remplacer-objet": {
+        "title": "Sustituir un objeto",
+        "line": "Nombra lo que sale y lo que se pone en su lugar."
+      },
+      "ret-recolorier": {
+        "title": "Recolorear",
+        "line": "Nombra un objeto y el color nuevo."
+      },
+      "ret-restaurer": {
+        "title": "Restaurar una foto",
+        "line": "Limpia arañazos, desvanecido y manchas de una foto antigua."
+      },
+      "cast-essayage": {
+        "title": "Prueba virtual",
+        "line": "Pone una prenda a una persona, a partir de una foto de producto."
+      },
+      "dec-croquis": {
+        "title": "Del boceto a la imagen",
+        "line": "Convierte un dibujo de líneas en una imagen terminada y conserva la disposición."
+      },
+      "dec-style": {
+        "title": "En este estilo",
+        "line": "Hace una imagen nueva con el estilo de una referencia."
+      },
+      "dec-transfert": {
+        "title": "Transferir un estilo",
+        "line": "Conserva tu imagen y la pinta con el estilo de otra."
+      },
+      "mont-titre": {
+        "title": "Título vectorial",
+        "line": "Dibuja tipografía en SVG, para títulos y carteles."
+      },
+      "vid-effacer-video": {
+        "title": "Borrar en un vídeo",
+        "line": "Un vídeo máscara pinta lo que desaparece, fotograma a fotograma."
+      },
+      "vid-fond-video": {
+        "title": "Quitar el fondo de un vídeo",
+        "line": "Conserva el sujeto y pinta un color plano detrás."
+      },
+      "vid-vert": {
+        "title": "Croma verde",
+        "line": "Pone el sujeto sobre un verde sólido, para incrustarlo después."
+      },
+      "vid-fond-remplacer": {
+        "title": "Cambiar el fondo de un vídeo",
+        "line": "Conserva el sujeto y pone un lugar nuevo detrás."
+      },
+      "vid-omni": {
+        "title": "Desde varias imágenes",
+        "line": "Un plano corto que sostiene a una persona y un lugar, a partir de fotos."
+      },
+      "3d-point": {
+        "title": "De imagen a 3D",
+        "line": "Construye una pequeña maqueta con textura a partir de una imagen."
       }
     },
     "modelName": {
@@ -2078,7 +2142,23 @@
       "ret-remplir": "Bria",
       "dec-structure": "Stability",
       "vid-continuer": "Luma Ray 3.2",
-      "vid-avatar": "Kling"
+      "vid-avatar": "Kling",
+      "ret-effacer-masque": "Bria",
+      "ret-ajouter": "Bria",
+      "ret-remplacer-objet": "Bria",
+      "ret-recolorier": "Stability",
+      "ret-restaurer": "Bria",
+      "cast-essayage": "Bria",
+      "dec-croquis": "Stability",
+      "dec-style": "Stability",
+      "dec-transfert": "Stability",
+      "mont-titre": "Recraft",
+      "vid-effacer-video": "Bria",
+      "vid-fond-video": "Bria",
+      "vid-vert": "Bria",
+      "vid-fond-remplacer": "Bria",
+      "vid-omni": "Kling",
+      "3d-point": "Stability"
     },
     "model": "Modelo",
     "modelChange": "Cambiar de modelo",
@@ -2107,7 +2187,11 @@
       "personnage": "Personaje",
       "lieu": "Lugar",
       "performance": "Grabación que se vuelve a decir",
-      "voix": "Voz que adopta"
+      "voix": "Voz que adopta",
+      "person": "Persona",
+      "garment": "Prenda",
+      "photo": "Imagen a restilizar",
+      "style": "Estilo a copiar"
     },
     "costWait": "leyendo la duración…",
     "camera": {
@@ -2182,7 +2266,58 @@
       "short": "La pista de voz necesita al menos 2 segundos.",
       "long": "La pista de voz se limita a 30 segundos."
     },
-    "replaceRef": "O una imagen de decorado, en vez de la frase"
+    "replaceRef": "O una imagen de decorado, en vez de la frase",
+    "maskErase": {
+      "hint": "El blanco se quita. El negro se queda. La máscara tiene el tamaño de la imagen.",
+      "empty": "Pinta la zona a quitar antes de enviar."
+    },
+    "recolor": {
+      "object": "Objeto a recolorear",
+      "colour": "Color nuevo"
+    },
+    "tryon": {
+      "hint": "Basta una foto de producto en plano. Una frase corta puede decir cómo se lleva."
+    },
+    "sketch": {
+      "hint": "El dibujo se sube por ti. La sujeción empieza en 0,7."
+    },
+    "style": {
+      "hint": "Esto inventa una imagen nueva con el estilo de la referencia. Para restilizar una foto que ya tienes, transfiere un estilo."
+    },
+    "transfer": {
+      "hint": "Baja el cambio si la disposición original debe quedarse más cerrada. Las dos imágenes se suben por ti.",
+      "strength": "Hasta dónde puede cambiar la imagen"
+    },
+    "vector": {
+      "hint": "Un solo título. El archivo que vuelve es un SVG."
+    },
+    "videoErase": {
+      "hint": "La máscara es un vídeo: el blanco quita, el negro se queda, al tamaño del clip. Una máscara suelta deja manchas y se cobra igual. Los clips más largos conservan los primeros 5 segundos.",
+      "mask": "Vídeo máscara",
+      "empty": "Añade el vídeo máscara antes de enviar."
+    },
+    "videoBg": {
+      "color": "Fondo",
+      "transparent": "Transparente es un archivo WebM. Un MP4 no conserva un fondo transparente de verdad."
+    },
+    "videoGreen": {
+      "shade": "Verde"
+    },
+    "videoReplace": {
+      "hint": "El lugar nuevo debe compartir la forma del clip. El archivo vuelve en MP4."
+    },
+    "omni": {
+      "hint": "Tres segundos. La persona y el lugar se suben por ti."
+    },
+    "spa": {
+      "hint": "Una figura completa, con una silueta clara, funciona mejor. Los dos lados necesitan al menos 640 px; una imagen más pequeña se amplía aquí. Un primer plano da un modelo débil."
+    },
+    "veoFrames": {
+      "first": "Primer fotograma",
+      "last": "Último fotograma",
+      "hint": "Opcional. El clip va del primer fotograma al último, unos 4 segundos.",
+      "needFirst": "Añade un primer fotograma junto al último."
+    }
   },
   "top": {
     "nav": "Navegación del estudio",
@@ -2719,7 +2854,15 @@
     "greeting": "Hola, soy Uttu. ¿Qué quieres rodar?",
     "perMessage": "{n, plural, one {≈ # crédito estimado por mensaje} other {≈ # créditos estimados por mensaje}}",
     "connectShort": "Vincular Comfy",
-    "more": "Más opciones"
+    "more": "Más opciones",
+    "describe": {
+      "pick": "Imagen a describir",
+      "button": "Describir esta imagen",
+      "price": "Gemini Flash Lite · ≈ 0,08 créditos estimados",
+      "hint": "Cuatro frases, solo lo que se ve.",
+      "empty": "Elige primero una imagen.",
+      "fail": "La descripción no volvió. No se inició nada más."
+    }
   },
   "barre": {
     "title": "¿Qué quieres hacer?",
