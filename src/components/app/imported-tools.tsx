@@ -14,14 +14,12 @@ import { outilQuote } from "@/lib/outils/quote";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
-import { defaultModel, jobById, jobByWorkflow, jobsInGroup, subscriptionJobs, tierAt, workflowManifest, type QualityTier, type WorkflowJob } from "@/lib/workflow-import/jobs";
+import { defaultModel, jobById, jobByWorkflow, subscriptionJobs, tierAt, workflowManifest, type QualityTier, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
 import { FamilyIcon } from "./studio-nav";
 import { useStudio } from "./studio-session";
-
-const SHELVES: readonly PurposeGroup[] = ["gaming", "edit", "cinema", "finish", "video", "sound", "3d", "story"];
 
 const UI: Record<Locale, {
   groups: Record<PurposeGroup, string>;
@@ -257,6 +255,7 @@ function ModelChoices({ job, current, locale, values, catalogueIntent, filtre, o
         <span className="u-model-side">
           {row.tier ? <span className="u-model-tier">{copy.tier[row.tier]}</span> : null}
           {row.price ? <span className="u-model-price">{row.price}</span> : null}
+          {row.id === current ? <span className="u-model-check" aria-hidden="true">✓</span> : null}
         </span>
       </button>)}
     </div>
@@ -289,25 +288,12 @@ function JobCard({ job, locale, mark }: { job: WorkflowJob; locale: Locale; mark
   </button>;
 }
 
-export function ImportedQuickTools() {
-  const { outilsFiltre } = useStudio();
+/** One card per job. The parent decides which shelf they sit on, and passes none on an open-weights build. */
+export function JobCards({ jobs }: { jobs: readonly WorkflowJob[] }) {
   const { locale } = useLocaleSwitch();
-  if (outilsFiltre.openWeightsOnly) return null;
+  if (jobs.length === 0) return null;
   const lang = readLocaleValue(locale);
-  const copy = UI[lang];
-  const shelves = SHELVES.map(group => ({ group, items: jobsInGroup(group) })).filter(shelf => shelf.items.length > 0);
-  if (shelves.length === 0) return null;
-  return <div className="u-import-space" data-import-space="">
-    <p className="u-import-note" data-import-note="">{copy.note}</p>
-    {shelves.map(shelf => <section key={shelf.group} className="u-outils-family u-shelf" data-import-group={shelf.group} aria-labelledby={`u-import-${shelf.group}`}>
-      <div className="u-family-head">
-        <h2 id={`u-import-${shelf.group}`}>{copy.groups[shelf.group]} <span className="u-family-n">{shelf.items.length}</span></h2>
-      </div>
-      <div className="u-outils-row">
-        {shelf.items.map(job => <JobCard key={job.id} job={job} locale={lang} />)}
-      </div>
-    </section>)}
-  </div>;
+  return <>{jobs.map(job => <JobCard key={job.id} job={job} locale={lang} />)}</>;
 }
 
 export function ImportedSubscription() {

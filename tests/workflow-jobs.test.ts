@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
-import { defaultModel, jobByWorkflow, jobsInGroup, NOMBRE_EMPLOIS_IMPORTES, ownJobs, subscriptionJobs, tierAt, WORKFLOW_JOBS } from "../src/lib/workflow-import/jobs.ts";
+import { defaultModel, jobByWorkflow, jobsOnShelf, NOMBRE_EMPLOIS_IMPORTES, ownJobs, subscriptionJobs, tierAt, WORKFLOW_JOBS } from "../src/lib/workflow-import/jobs.ts";
 
 test("every imported workflow belongs to one job, and own cards are jobs", () => {
   const seen = new Map<string, string>();
@@ -14,19 +14,25 @@ test("every imported workflow belongs to one job, and own cards are jobs", () =>
   }
   assert.deepEqual([...seen.keys()].sort(), WORKFLOWS.map(item => item.id).sort());
   assert.equal(ownJobs().length, NOMBRE_EMPLOIS_IMPORTES);
-  assert.equal(jobsInGroup("story").length, 16);
-  assert.equal(jobsInGroup("gaming").length, 7);
-  assert.equal(jobsInGroup("sound").length, 7);
-  assert.equal(jobsInGroup("edit").length, 2);
-  assert.equal(jobsInGroup("cinema").length, 4);
-  assert.equal(jobsInGroup("finish").length, 2);
+  assert.equal(NOMBRE_EMPLOIS_IMPORTES, 36);
+  assert.deepEqual(jobsOnShelf("story").map(job => job.id), ["picture-to-film", "storyboard-film", "sheet-to-shots"]);
+  assert.deepEqual(jobsOnShelf("cinema").map(job => job.id), ["product-swap", "product-in-hand", "color-line-art", "exploded-view"]);
+  assert.deepEqual(jobsOnShelf("cast").map(job => job.id), ["sprite-sheet", "outfit", "contact-sheet", "turnaround", "consistent-shots"]);
+  assert.deepEqual(jobsOnShelf("set").map(job => job.id), ["material", "replace-sofa"]);
+  assert.deepEqual(jobsOnShelf("video").map(job => job.id), ["camera-move", "motion-transfer", "reference-video", "two-pictures-shot"]);
+  assert.deepEqual(jobsOnShelf("retoucher").map(job => job.id), ["separate-layers", "edit-clip", "character-swap", "recast"]);
+  assert.deepEqual(jobsOnShelf("son").map(job => job.id), ["voice-from-recording", "spoken-lines", "clean-audio", "translate-clip", "music", "change-voice"]);
+  assert.deepEqual(jobsOnShelf("finish").map(job => job.id), ["skin", "hdr"]);
+  assert.deepEqual(jobsOnShelf("creer").map(job => job.id), ["game-art", "thumbnail"]);
+  assert.deepEqual(jobsOnShelf("3d").map(job => job.id), ["text-to-mesh", "multiview-mesh", "picture-to-mesh", "retopo"]);
   assert.equal(subscriptionJobs().length, 1);
 });
 
 test("a job lists its models from the cheaper path to the pro path", () => {
   const talking = jobByWorkflow("heygen-talking-photo");
   assert.deepEqual(talking?.models, ["heygen-talking-photo", "h3-lipsync", "sync-talking-image", "veed-fabric"]);
-  assert.equal(talking?.intent, undefined);
+  assert.equal(talking?.intent, "vid-avatar");
+  assert.equal(jobByWorkflow("seed-audio-text")?.intent, "son-bruitage-ouvert");
   assert.equal(jobByWorkflow("seedance-extend")?.intent, "vid-continuer");
   assert.equal(jobByWorkflow("magnific-relight")?.intent, "ret-eclairer-ouvert");
   const shots = jobByWorkflow("kling4-i2v");

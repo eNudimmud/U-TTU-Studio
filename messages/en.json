@@ -3642,7 +3642,12 @@
       "video": "Video",
       "son": "Sound",
       "3d": "3D",
-      "montage": "Montage"
+      "montage": "Montage",
+      "cast": "Cast",
+      "set": "Set",
+      "finish": "Finish",
+      "cinema": "Cinema",
+      "story": "Story"
     },
     "montageTitle": "Assemble a film",
     "montageLine": "Cut, order and export on this device. No render.",

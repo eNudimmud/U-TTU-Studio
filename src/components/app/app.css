@@ -2740,7 +2740,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-model-list { display: grid; gap: 8px; }
 .u-model-card:has(.u-model-list) [data-model-current] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .u-model-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); text-align: start; cursor: pointer; }
-.u-model-row[aria-checked="true"] { border-color: var(--accent); background: var(--surface-2); }
+.u-model-row[aria-checked="true"] { border: 2px solid var(--accent, #c9a75b); background: color-mix(in srgb, var(--accent, #c9a75b) 22%, transparent); box-shadow: inset 0 0 0 1px var(--accent, #c9a75b); }
 .u-model-name { font-weight: 600; }
 .u-model-price { color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 900px) {

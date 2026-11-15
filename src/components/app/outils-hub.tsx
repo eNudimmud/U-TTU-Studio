@@ -18,6 +18,7 @@ import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilPar
 import { estAbonnement } from "@/lib/outils/access";
 import { creditRoute } from "@/lib/router/catalog";
 import { failView } from "@/lib/render/fail";
+import type { FiltreGestes } from "@/lib/workflows/registre";
 import { modelPrice, modelPriceLabel, pricePhrase, type ModelQuoteOptions } from "@/lib/outils/model-label";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
 import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, DEFAULT_DIRECTION, DEFAULT_LIGHT, LIGHT_DIRECTIONS, LIGHT_TYPES, STRUCTURE_STRENGTH, type LightDirection, type LightType } from "@/lib/router/new-tools";
@@ -123,15 +124,29 @@ const SHELL_OUTILS = new Set([
   "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-eclairer-ouvert",
 ]);
 
+/** Credits build: the selector opens on the cheapest quoted model. Open weights stay on the catalogue model. */
+function openingModel(outil: Outil, filtre: FiltreGestes, start: string | null): { importedId: string | null; catalogueId: string } {
+  if (start) return { importedId: start, catalogueId: outil.id };
+  if (filtre.openWeightsOnly) return { importedId: null, catalogueId: outil.id };
+  const catalogue = modelesIntent(outil.id, filtre);
+  const listed = catalogue.some(item => item.id === outil.id) ? catalogue : [outil, ...catalogue];
+  const extras = workflowsForIntent(intentDe(outil.id)).filter(item => modelUsable(item.id));
+  const rows = [
+    ...listed.map(item => ({ kind: "catalogue" as const, id: item.id, credits: outilQuote(item, { seconds: 5, mesh: "objet" })?.credits ?? Number.POSITIVE_INFINITY })),
+    ...extras.map(item => ({ kind: "workflow" as const, id: item.id, credits: workflowQuote(item)?.high ?? Number.POSITIVE_INFINITY })),
+  ].sort((a, b) => a.credits - b.credits || (a.id === outil.id ? -1 : b.id === outil.id ? 1 : 0));
+  const best = rows.find(row => Number.isFinite(row.credits));
+  if (!best || best.id === outil.id) return { importedId: null, catalogueId: outil.id };
+  if (best.kind === "catalogue") return { importedId: null, catalogueId: best.id };
+  return { importedId: best.id, catalogueId: outil.id };
+}
+
 function OutilWork({ outil, head, startImported = null }: { outil: Outil; head: string; startImported?: string | null }) {
   const { t } = useI18n();
   const { connected, setSheet, outilsFiltre } = useStudio();
-  const [importedId, setImportedId] = useState<string | null>(() => {
-    if (startImported) return startImported;
-    if (modelesIntent(outil.id, outilsFiltre).some(item => item.id === outil.id)) return null;
-    return workflowsForIntent(intentDe(outil.id)).find(item => modelUsable(item.id))?.id ?? null;
-  });
-  const [catalogueId, setCatalogueId] = useState(outil.id);
+  const opened = openingModel(outil, outilsFiltre, startImported);
+  const [importedId, setImportedId] = useState<string | null>(opened.importedId);
+  const [catalogueId, setCatalogueId] = useState(opened.catalogueId);
   const [last, setLast] = useState<ToolRun | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null>(null);
@@ -331,6 +346,7 @@ function ModelMenu({ current, options, onPick, onImported }: { current: string; 
             {tier ? <span className="u-model-tier">{t(`outils.tier.${tier}`)}</span> : null}
             {item.kind === "catalogue" && item.price ? <span className="u-model-price">{pricePhrase(item.price.credits, item.price.unit, locale)}</span> : null}
             {item.kind === "workflow" && item.label ? <span className="u-model-price">{item.label}</span> : null}
+            {item.id === current ? <span className="u-model-check" aria-hidden="true">✓</span> : null}
           </span>
         </button>;
       })}

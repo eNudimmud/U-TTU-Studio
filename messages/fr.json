@@ -3642,7 +3642,12 @@
       "video": "Vidéo",
       "son": "Son",
       "3d": "3D",
-      "montage": "Montage"
+      "montage": "Montage",
+      "cast": "Distribution",
+      "set": "Décor",
+      "finish": "Finition",
+      "cinema": "Cinéma",
+      "story": "Récit"
     },
     "montageTitle": "Monter un film",
     "montageLine": "Tu coupes, tu ranges et tu exportes sur cet appareil. Aucun rendu.",

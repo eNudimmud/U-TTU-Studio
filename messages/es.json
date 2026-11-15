@@ -3642,7 +3642,12 @@
       "video": "Vídeo",
       "son": "Sonido",
       "3d": "3D",
-      "montage": "Montaje"
+      "montage": "Montaje",
+      "cast": "Reparto",
+      "set": "Decorado",
+      "finish": "Acabado",
+      "cinema": "Cine",
+      "story": "Relato"
     },
     "montageTitle": "Montar una película",
     "montageLine": "Cortas, ordenas y exportas en este dispositivo. Ningún render.",

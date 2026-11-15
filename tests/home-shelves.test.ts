@@ -36,7 +36,7 @@ describe("home shelves", () => {
   it("names the shelves in all four languages and does not invent a Soon tile", () => {
     for (const code of ["en", "fr", "de", "es"]) {
       const clair = JSON.parse(readFileSync(`messages/${code}.json`, "utf8")).clair;
-      for (const id of ["all", "creer", "retoucher", "video", "son", "3d", "montage"]) {
+      for (const id of ["all", "creer", "retoucher", "video", "son", "3d", "montage", "cast", "set", "finish", "cinema", "story"]) {
         assert.equal(typeof clair.fam[id], "string", `${code} ${id}`);
         assert.doesNotMatch(clair.fam[id], /soon|bientôt|bald|pronto/i);
       }
