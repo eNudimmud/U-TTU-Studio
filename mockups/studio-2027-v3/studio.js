@@ -27,7 +27,7 @@
   ];
 
   const TOOLS = [
-    { id: "img-klein", name: "Quick image", model: "GPT Image 2", price: 1.5, thumb: "img-klein", job: "image", kind: "t2i", run: "Create", sample: "Uttu at the end of the quay, blue hour, one lantern." },
+    { id: "img-klein", name: "Quick image", model: "GPT Image 2", price: 1.5, thumb: "img-klein", job: "image", kind: "t2i", run: "Create", sample: "A hooded figure at the end of the quay, blue hour, one lantern." },
     { id: "img-qwen", name: "Detailed image", model: "Qwen Image 3", price: 9.05, thumb: "img-qwen", job: "image", kind: "t2i", run: "Create", sample: "Close on gold thread, every fibre visible, dusk." },
     { id: "img-flux3", name: "High-quality image", model: "FLUX 3 Image", price: 14.48, thumb: "img-flux3", job: "image", kind: "t2i", run: "Create", sample: "The lakeside vineyard at dusk, large and clear." },
     { id: "img-ideogram", name: "Image with lettering", model: "Ideogram 4.5", price: 9.05, thumb: "img-ideogram", job: "image", kind: "t2i", run: "Create", sample: "A film poster, the words UTTU · THE WEAVER, set cleanly." },
@@ -65,12 +65,12 @@
       sample: "A lantern, hung on the bollard.",
       modes: [{ id: "add", name: "Add", price: 12.07 }, { id: "replace", name: "Replace", price: 12.07 }],
     },
-    { id: "ret-recolorier", name: "Recolor", model: "Stability", price: 10.55, thumb: "ret-recolorier", job: "fix", kind: "i2i", run: "Recolor", sample: "Her cloak, from ink to crimson." },
+    { id: "ret-recolorier", name: "Recolor", model: "Stability", price: 10.55, thumb: "ret-recolorier", job: "fix", kind: "i2i", run: "Recolor", sample: "A woman's cloak, from ink to crimson." },
     { id: "ret-remplir", name: "Fill an area", model: "Bria", price: 9.05, thumb: "ret-remplir", job: "fix", kind: "i2i", run: "Fill", sample: "Fill the hole in the loom with the same thread." },
     { id: "ret-finaliser", name: "Larger and sharper", model: "SeedVR2", price: 2.11, thumb: "ret-finaliser", job: "fix", kind: "i2i", run: "Sharpen", sample: "" },
 
     { id: "vid-texte", name: "Video from text", model: "Pruna", price: 22.65, thumb: "vid-texte", job: "video", kind: "t2v", run: "Create the shot", sample: "Rain begins on the quay. The lantern stays still." },
-    { id: "vid-omni", name: "From several pictures", model: "Kling", price: 53.17, thumb: "vid-omni", job: "video", kind: "i2v", run: "Create the shot", sample: "Uttu on the night quay, she turns toward the water." },
+    { id: "vid-omni", name: "From several pictures", model: "Kling", price: 53.17, thumb: "vid-omni", job: "video", kind: "i2v", run: "Create the shot", sample: "A hooded figure on the night quay, turning toward the water." },
     { id: "vid-continuer", name: "Continue the shot", model: "Luma Ray 3.2", price: 44.31, thumb: "vid-continuer", job: "video", kind: "i2v", run: "Continue", sample: "Let the boat drift on. Same light." },
     { id: "vid-restyle", name: "Restyle a shot", model: "BFL video edit", price: 45.25, thumb: "vid-restyle", job: "video", kind: "i2v", run: "Restyle", sample: "Keep the motion. Paint it as ink on paper." },
     { id: "vid-recadrer", name: "Extend a video frame", model: "Luma Ray 3.2 · 5 seconds", price: 126.6, thumb: "vid-recadrer", job: "video", kind: "i2v", run: "Extend", sample: "Open the frame from a portrait to a wide quay." },
@@ -548,7 +548,7 @@
   }
 
   const PLANS = [
-    ["Quick image", "C", "img-klein", "A fox in grass. Nothing about speed.", "Uttu’s silhouette at the end of the quay, simple and immediate. Before is the empty quay, after is her shape in the gold light."],
+    ["Quick image", "C", "img-klein", "A fox in grass. Nothing about speed.", "A hooded figure at the end of the quay, simple and immediate. Before is the empty quay, after is that shape in the gold light."],
     ["Detailed image", "C", "img-qwen", "Cocoa by a fire. A cliché, not her work.", "A close view of gold loom thread, every fibre readable at card size."],
     ["High-quality image", "C", "img-flux3", "An alpine lake, wallpaper.", "The lakeside vineyard at dusk, large and clear, one world with the quay."],
     ["Photo image", "C", "img-seedream", "A stock smile. The same face returns on Lip sync.", "A woman at a café window, natural skin, blue hour."],
@@ -556,13 +556,13 @@
     ["Larger and sharper", "C", "ret-finaliser", "A fake mosaic, which is not what the tool does.", "A soft small take of the quay, then the same frame crisp. Real blur, not blocks."],
     ["Erase an object", "C", "ret-effacer-texte", "An armchair wipe. What left is unclear.", "Merged into Erase. A bicycle on the quay, then gone, with the mask stroke still visible."],
     ["Keep the layout", "C", "dec-structure", "Looks like a season swap. No layout cue.", "The lane as line art, then the same lane rendered. The streets do not jump."],
-    ["Recolor", "C", "ret-recolorier", "A dark room and a green chair. After only.", "Uttu’s cloak, ink on the left, crimson on the right."],
+    ["Recolor", "C", "ret-recolorier", "A dark room and a green chair. After only.", "A woman's cloak, ink on the left, crimson on the right."],
     ["In this style", "C", "dec-style", "A rainy street. No style reference.", "Merged with Transfer a style. The lane, plus a watercolour chip, then the lane in watercolour."],
-    ["Animate an image", "C", "vid-wan", "A white horse on a beach.", "Uttu still, then she turns her head. The loop is the turn."],
+    ["Animate an image", "C", "vid-wan", "A white horse on a beach.", "A hooded figure, still, then a turn of the head. The loop is the turn."],
     ["Video from text", "C", "vid-texte", "Balloons and lavender, one of three near copies.", "Rain beginning on the quay. The lantern stays."],
     ["Enlarge a video", "C", "vid-finaliser", "Balloons again, plus the fake mosaic.", "The same quay shot, soft 480 on the left, sharp and large on the right."],
     ["Lip sync", "C", "vid-levres", "A laugh, which fights the tool. The redhead again.", "A man speaking. A gold waveform. A closed mouth between the words."],
-    ["Image to 3D", "C", "3d-point", "A grey void. No source, no mesh.", "An Uttu still as a chip, then a turntable mesh, wireframe on one half."],
+    ["Image to 3D", "C", "3d-point", "A grey void. No source, no mesh.", "A hooded figure as a still, then a turntable mesh, wireframe on one half."],
     ["Vector title", "C", "mont-titre", "Letters with broken crossbars, no frame.", "UTTU · THE WEAVER set cleanly over a frame of the quay."],
     ["Erase with a mask", "F", "ret-effacer-masque", "A dark room. No mask, no before.", "Merged into Erase. Same bicycle, the mask stroke is the explanation."],
     ["Add an object", "F", "ret-ajouter", "The same dark room. Nothing added is visible.", "Merged into Add or replace. A lantern appears on the bollard. Before is the empty post."],
