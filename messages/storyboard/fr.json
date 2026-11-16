@@ -359,7 +359,7 @@
       "errors": {
         "REFERENCE_MISSING": "Une image de référence manque pour ce plan. Ajoute-la dans CAST ou DÉCOR, puis réessaie.",
         "REFERENCE_AMBIGUOUS": "Deux fiches portent ce nom. Choisis la bonne dans le plan.",
-        "REFERENCE_CAPACITY": "Ce plan a plus de références que le workflow n’en accepte. Retires-en une ; rien n’est coupé en silence.",
+        "REFERENCE_CAPACITY": "Ce plan a plus de références que le flux n’en accepte. Retires-en une ; rien n’est coupé en silence.",
         "REVISION_CONFLICT": "Ce plan a changé entre-temps. Rien n’a été écrasé : vérifie-le, puis réessaie.",
         "LOCK_CONFLICT": "Ce champ est verrouillé. Déverrouille-le pour le changer.",
         "WORKFLOW_UNQUALIFIED": "Cette étape n’est pas encore qualifiée. Rien n’a été envoyé.",

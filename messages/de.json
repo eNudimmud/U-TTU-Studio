@@ -7,7 +7,13 @@
   "skip": "Zum Inhalt",
   "meta": {
     "title": "U*TTU Studio — Open-Source-KI-Filmstudio auf ComfyUI",
-    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, eine Kalkulation vor jedem."
+    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, eine Kalkulation vor jedem.",
+    "studioTitle": "Das Studio — U*TTU Studio",
+    "studioDescription": "Zuerst die Geschichte, dann die Credits-Werkzeuge. Kino und Anime bleiben für sich. Eine Kalkulation, bevor etwas gesendet wird.",
+    "libraryTitle": "Bibliothek — U*TTU Studio",
+    "libraryDescription": "Bilder, Videos, 3D, Töne, Figuren, Orte und Einstellungen, auf deinem Gerät.",
+    "guideTitle": "Anleitung — U*TTU Studio",
+    "guideDescription": "Wie das Studio arbeitet, die Werkzeuge, Kino, Anime, und was eine Credit-Kalkulation bedeutet."
   },
   "nav": {
     "character": "Besetzung",
@@ -2163,7 +2169,11 @@
     },
     "model": "Modell",
     "modelChange": "Modell wechseln",
-    "tier": { "draft": "Entwurf", "standard": "Standard", "pro": "Pro" },
+    "tier": {
+      "draft": "Entwurf",
+      "standard": "Standard",
+      "pro": "Pro"
+    },
     "attribution": {
       "vid-pika": "Pika H3 Flex, basiert auf MiniMax H3",
       "vid-animer": "Basiert auf MiniMax H3",
@@ -2679,7 +2689,7 @@
       "subscription": {
         "q": "Brauche ich ein Comfy-Abo?",
         "k": "abo abonnement standard tarif preise preis monatlich api",
-        "a": "Credits-Werkzeuge laufen über Router und brauchen kein Abo. « Braucht ein Abo » ist die Cloud-Gruppe. ANIME und CINEMA wählen ihre Modelle; du wählst keinen Motor, und der geschlossene Schirm hat keinen Kaufknopf."
+        "a": "Credits-Werkzeuge laufen über Router und brauchen kein Abo. « Braucht ein Abo » ist die Cloud-Gruppe. ANIME und CINEMA wählen ihre Modelle; du suchst dir keins aus, und der geschlossene Schirm hat keinen Kaufknopf."
       },
       "credits": {
         "q": "Wie kaufe ich Credits?",
@@ -2774,7 +2784,7 @@
       "openWeights": {
         "q": "Was sind offene Modelle?",
         "k": "open weights offen partner proprietär ausgeblendet option einstellungen",
-        "a": "Die Startseite listet Credits-Werkzeuge. Cloud-Workflows mit Abo stehen darunter. ANIME und CINEMA brauchen dieses Abo. Du wählst darin keinen Motor."
+        "a": "Die Startseite listet Credits-Werkzeuge. Cloud-Workflows mit Abo stehen darunter. ANIME und CINEMA brauchen dieses Abo. Du suchst dir darin kein Modell aus."
       },
       "language": {
         "q": "Wie ändere ich die Sprache?",
@@ -3604,11 +3614,11 @@
   "doors": {
     "label": "Abo-Universen",
     "cinema": {
-      "name": "CINEMA",
+      "name": "Kino",
       "line": "Die Realfilm-Modelle werden für dich gewählt: Klein, Qwen, LTX, MiniMax H3, SeedVR2."
     },
     "anime": {
-      "name": "ANIME",
+      "name": "Anime",
       "line": "Die Animationsmodelle werden für dich gewählt: Krea 2 Turbo mit einem Stil-LoRA, Wan 2.2 mit AniSora, LTX-2.5, Real-ESRGAN anime."
     }
   },
@@ -3658,7 +3668,7 @@
     "montageLine": "Du schneidest, ordnest und exportierst auf diesem Gerät. Kein Render.",
     "montageMark": "Ohne Credits",
     "universesTitle": "Zwei eigene Räume.",
-    "universesLead": "Zwei Abo-Universen. Jedes wählt seine Modelle. Du wählst keinen Motor.",
+    "universesLead": "Zwei Abo-Universen. Jedes wählt seine Modelle selbst. Du suchst dir keins aus.",
     "subTitle": "Braucht ein Abo",
     "subLead": "Diese Workflows laufen auf Comfy Cloud. Sie bleiben getrennt von den Credits-Werkzeugen.",
     "subMark": "Abo",

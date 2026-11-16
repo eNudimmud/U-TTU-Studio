@@ -1339,7 +1339,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-tool-switch-panel .u-dd-list button:hover, .u-tool-switch-panel .u-dd-list button:focus-visible { background: rgba(255,255,255,.06); }
 
 /* Mes créations: one library */
-.u-lib-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; margin: 8px 0 4px; scrollbar-width: thin; }
+.u-lib-tabs { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; padding: 2px 0 8px; margin: 8px 0 4px; }
 .u-lib-tab { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg-2); font: inherit; cursor: pointer; }
 .u-lib-tab[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); background: var(--selected); }
 .u-lib-count { font-size: 12px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
@@ -1426,10 +1426,10 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app:not([data-studio="montage"]) .u-chain { position: sticky; top: var(--u-top-h); bottom: auto; z-index: 36; margin: 0; border-top: 0; border-bottom: 1px solid var(--line-strong); padding: 4px max(6px, env(safe-area-inset-right, 0px)) 4px max(6px, env(safe-area-inset-left, 0px)); }
   .u-app .u-chain button { min-height: 48px; padding: 4px 2px; }
   .u-app[data-studio="montage"] { padding-bottom: var(--u-tabs-h); }
-  .u-main { padding-bottom: calc(96px + var(--u-tabs-h)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); scroll-padding-top: calc(var(--u-top-h) + 8px); scroll-padding-bottom: calc(var(--u-tabs-h) + 12px); }
-  .u-main > *:last-child, .u-home > *:last-child { scroll-margin-bottom: calc(var(--u-tabs-h) + 16px); }
-  /* outils home: beat the desktop 32px rule's leftover on phones (gallery foot must clear tabs). */
-  .u-app[data-studio="outils"] .u-main { padding-bottom: calc(96px + var(--u-tabs-h)); }
+  .u-main { padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); scroll-padding-top: calc(var(--u-top-h) + 8px); scroll-padding-bottom: calc(var(--u-tabs-h) + 24px); }
+  .u-main > *:last-child, .u-home > *:last-child { scroll-margin-bottom: calc(var(--u-tabs-h) + 24px); }
+  /* outils home: the last card row and the tools intro clear the bottom tabs. */
+  .u-app[data-studio="outils"] .u-main { padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px)); }
   .u-home h2, .u-outils-section h2, [data-outils-section] { scroll-margin-top: calc(var(--u-top-h) + 12px); }
   .u-app[data-studio="montage"] .u-main { padding-bottom: 8px; }
   .u-toast { bottom: calc(var(--u-tabs-h) + 12px); top: auto; }
@@ -2230,7 +2230,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 }
 /* A 390 px phone keeps the five steps on the page grid. The row scrolls if a long project name needs it. */
 @media (max-width: 480px) and (orientation: portrait) {
-  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 16px; scroll-padding-inline: 28px; }
+  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 16px; scroll-padding-inline: 36px; scrollbar-width: thin; }
+  .u-app .u-chain.u-steps::-webkit-scrollbar { display: block; height: 3px; }
   .u-step-proj { flex: 0 0 auto; margin-right: 0; }
   .u-step-proj .u-proj-toggle { position: relative; width: auto; max-width: 148px; min-width: 44px; height: 44px; padding: 0 12px; border-radius: var(--radius-pill); }
   .u-chain .u-proj-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
@@ -2239,8 +2240,17 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app .u-chain.u-steps .u-step { width: auto; min-width: 44px; height: 44px; padding: 0 8px; gap: 4px; font-size: 14px; letter-spacing: 0; justify-content: center; }
   .u-chain .u-dd-caret { display: none; }
   .u-app .u-chain.u-steps .u-step span { overflow: visible; text-overflow: clip; }
-  .u-chain.u-steps[data-chain-more]::before,
-  .u-chain.u-steps[data-chain-more]::after { content: none; }
+  .u-chain.u-steps[data-chain-more]::after {
+    content: "";
+    position: sticky;
+    right: 0;
+    flex: none;
+    width: 36px;
+    align-self: stretch;
+    margin-left: -36px;
+    background: linear-gradient(90deg, transparent, var(--bg));
+    pointer-events: none;
+  }
 }
 
 /* SectionSwitch: the studio's one door into Cinema and Anime. Whitespace over boxes: a single

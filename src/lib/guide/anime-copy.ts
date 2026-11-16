@@ -112,7 +112,7 @@ const fr: AnimeGuideCopy = {
   ...en,
   title: "Parle les",
   titleEm: "vrais mots.",
-  lede: "Ces générations demandent un abonnement Comfy Cloud : Krea 2 Turbo avec un LoRA de style pour les images, Wan 2.2 avec AniSora pour le jeu, LTX-2.5 pour les plans larges et les mouvements de caméra, et une finition Real-ESRGAN anime. Les outils à crédits fonctionnent avec des crédits seulement. Les workflows Cloud sans chemin Router sont sous « Besoin d’un abonnement ». ANIME Studio utilise les termes que la production anime utilise vraiment, en anglais, partout. Voici ce que chacun veut dire, et quoi écrire pour chaque outil — avec un mauvais prompt à côté de celui qui marche.",
+  lede: "Ces générations demandent un abonnement Comfy Cloud : Krea 2 Turbo avec un LoRA de style pour les images, Wan 2.2 avec AniSora pour le jeu, LTX-2.5 pour les plans larges et les mouvements de caméra, et une finition Real-ESRGAN anime. Les outils à crédits fonctionnent avec des crédits seulement. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ». ANIME Studio utilise les termes que la production anime utilise vraiment, en anglais, partout. Voici ce que chacun veut dire, et quoi écrire pour chaque outil — avec un mauvais prompt à côté de celui qui marche.",
   glossaryTitle: "Les mots que tu vas voir",
   glossaryLede: "Affichés comme libellés dans le studio. Expliqués une fois, ici.",
   glossary: [
@@ -258,7 +258,7 @@ const es: AnimeGuideCopy = {
   ...en,
   title: "Habla las",
   titleEm: "palabras reales.",
-  lede: "Estas generaciones necesitan una suscripción de Comfy Cloud: Krea 2 Turbo con un LoRA de estilo para las imágenes, Wan 2.2 con AniSora para la interpretación, LTX-2.5 para los planos abiertos y los movimientos de cámara, y un acabado Real-ESRGAN anime. Las herramientas de créditos funcionan solo con créditos. Los workflows de Cloud sin ruta Router están bajo « Necesita una suscripción ». ANIME Studio usa los términos que la producción de anime realmente usa, en inglés, en todas partes. Esto es lo que significa cada uno, y qué escribir para cada herramienta — con un mal prompt al lado del que funciona.",
+  lede: "Estas generaciones necesitan una suscripción de Comfy Cloud: Krea 2 Turbo con un LoRA de estilo para las imágenes, Wan 2.2 con AniSora para la interpretación, LTX-2.5 para los planos abiertos y los movimientos de cámara, y un acabado Real-ESRGAN anime. Las herramientas de créditos funcionan solo con créditos. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ». ANIME Studio usa los términos que la producción de anime realmente usa, en inglés, en todas partes. Esto es lo que significa cada uno, y qué escribir para cada herramienta — con un mal prompt al lado del que funciona.",
   glossaryTitle: "Las palabras que verás",
   glossaryLede: "Se muestran como etiquetas en el estudio. Explicadas una vez, aquí.",
   glossary: [

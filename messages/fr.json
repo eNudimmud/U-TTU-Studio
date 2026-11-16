@@ -7,7 +7,13 @@
   "skip": "Aller au contenu",
   "meta": {
     "title": "U*TTU Studio — Studio de cinéma IA open source sur ComfyUI",
-    "description": "Le cinéma et l’anime partagent cinq étapes : Cast, Décor, Prise, Montage, Finaliser. {n} outils sur ton compte Comfy, payés avec tes crédits, un devis avant chacun."
+    "description": "Le cinéma et l’anime partagent cinq étapes : Cast, Décor, Prise, Montage, Finaliser. {n} outils sur ton compte Comfy, payés avec tes crédits, un devis avant chacun.",
+    "studioTitle": "Le studio — U*TTU Studio",
+    "studioDescription": "L’histoire d’abord, puis les outils à crédits. Cinéma et Anime restent à part. Un devis avant tout envoi.",
+    "libraryTitle": "Bibliothèque — U*TTU Studio",
+    "libraryDescription": "Images, vidéos, 3D, sons, personnages, lieux et prises, gardés sur ton appareil.",
+    "guideTitle": "Guide — U*TTU Studio",
+    "guideDescription": "Comment le studio fonctionne, les outils, Cinéma, Anime, et ce que veut dire un devis en crédits."
   },
   "nav": {
     "character": "CAST",
@@ -2163,7 +2169,11 @@
     },
     "model": "Modèle",
     "modelChange": "Changer de modèle",
-    "tier": { "draft": "Brouillon", "standard": "Standard", "pro": "Pro" },
+    "tier": {
+      "draft": "Brouillon",
+      "standard": "Standard",
+      "pro": "Pro"
+    },
     "attribution": {
       "vid-pika": "Pika H3 Flex, construit sur MiniMax H3",
       "vid-animer": "Construit sur MiniMax H3",
@@ -2385,7 +2395,7 @@
     "types": "Types de créations",
     "density": "Densité",
     "dense": "Serrée",
-    "large": "Large",
+    "large": "Grande",
     "use": "Utiliser",
     "convert": "Convertir",
     "retouch": "Retoucher",
@@ -2479,7 +2489,7 @@
       "jobs": "Suivre ou récupérer un rendu"
     },
     "model": "Interprétation IA facultative · Jev",
-    "modelHelp": "Option désactivée par défaut. Jev propose uniquement des choix dans le catalogue. Aucun workflow ni génération n’est exécuté par le modèle.",
+    "modelHelp": "Option désactivée par défaut. Jev propose uniquement des choix dans le catalogue. Aucun flux ni génération n’est exécuté par le modèle.",
     "modelKey": "Clé TypeSafe personnelle (mémoire de cet onglet uniquement)",
     "modelScope": "Données envoyées : demande, huit derniers messages, nom du projet et noms des références sélectionnées. Aucun fichier ni secret Comfy.",
     "modelConsent": "J’autorise cet appel TypeSafe payant. Son coût exact n’est pas estimé par le Studio ; je connais les tarifs de mon compte.",
@@ -2500,7 +2510,7 @@
       "decor": "Références photographiques, création et cohérence du lieu",
       "scout": "Carte, vues de rue Panoramax/Mapillary selon couverture, import de photos et capture 3D",
       "shots": "Créer des brouillons de plans liés aux personnages et décors choisis",
-      "take": "Choisir le workflow et vérifier le devis dans PRISE avant confirmation",
+      "take": "Choisir le flux et vérifier le devis dans PRISE avant confirmation",
       "montage": "Montage des vidéos sélectionnées, timeline, transitions et pistes sonores",
       "export": "Export local MP4 dans MONTAGE ; compatibilité du navigateur vérifiée à l’export",
       "backup": "Export ZIP du coffre avec projets, médias, conversations et plans",
@@ -2662,7 +2672,7 @@
       "decor": "Tes lieux : depuis un texte ou une photo, l’heure, la météo, un objet.",
       "prise": "Tes plans vidéo : un personnage dans un décor, un raccord, un mouvement de caméra.",
       "montage": "Tu assembles tes prises, ajoutes voix, musique et effets, puis tu exportes.",
-      "outils": "D’abord les outils à crédits, par fonction. Les workflows à abonnement sont plus bas.",
+      "outils": "D’abord les outils à crédits, par fonction. Les flux à abonnement sont plus bas.",
       "projets": "Mes créations : rouvre un projet ou importe une sauvegarde."
     },
     "faq": {
@@ -2719,7 +2729,7 @@
       "tabs": {
         "q": "Comment est organisé le studio ?",
         "k": "onglets étapes organisation sections cast décor prise montage",
-        "a": "L’accueil ouvre sur les outils à crédits. Les workflows à abonnement sont plus bas. Cinéma et Anime choisissent leurs modèles. Les cinq étapes restent dans un projet. Finaliser ne régénère jamais."
+        "a": "L’accueil ouvre sur les outils à crédits. Les flux à abonnement sont plus bas. Cinéma et Anime choisissent leurs modèles. Les cinq étapes restent dans un projet. Finaliser ne régénère jamais."
       },
       "bubble": {
         "q": "Image ou vidéo : comment créer ?",
@@ -2749,7 +2759,7 @@
       "which": {
         "q": "Quel outil choisir ?",
         "k": "quel outil outils choisir besoin bibliothèque famille conseil lequel recommander angle angles caméra multi-caméra lumière bruitage séparer transition clés",
-        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédits estimés. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Les workflows Cloud sans Router sont sous « Besoin d’un abonnement »."
+        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédits estimés. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Les flux Cloud sans Router sont sous « Besoin d’un abonnement »."
       },
       "projects": {
         "q": "Où sont mes projets ?",
@@ -2774,7 +2784,7 @@
       "openWeights": {
         "q": "Que sont les modèles ouverts ?",
         "k": "open weights ouverts partenaire propriétaire masqué option réglages",
-        "a": "L’accueil liste les outils à crédits. Les workflows Cloud qui demandent un abonnement sont groupés plus bas. ANIME et CINEMA demandent cet abonnement. Tu ne choisis pas de moteur dedans."
+        "a": "L’accueil liste les outils à crédits. Les flux Cloud qui demandent un abonnement sont groupés plus bas. ANIME et CINEMA demandent cet abonnement. Tu ne choisis pas de moteur dedans."
       },
       "language": {
         "q": "Comment changer de langue ?",
@@ -3589,7 +3599,7 @@
     "finishEdit": "Ouvrir le montage"
   },
   "universe": {
-    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les workflows Cloud sans chemin Router sont groupés à part.",
+    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les flux Cloud sans chemin Router sont groupés à part.",
     "closed": {
       "eyebrow": "Cinéma · Anime",
       "title": "Modèles GPU dédiés",
@@ -3604,11 +3614,11 @@
   "doors": {
     "label": "Univers d’abonnement",
     "cinema": {
-      "name": "CINEMA",
+      "name": "Cinéma",
       "line": "Les modèles du réel sont choisis pour toi : Klein, Qwen, LTX, MiniMax H3, SeedVR2."
     },
     "anime": {
-      "name": "ANIME",
+      "name": "Anime",
       "line": "Les modèles d’animation sont choisis pour toi : Krea 2 Turbo avec un LoRA de style, Wan 2.2 avec AniSora, LTX-2.5, Real-ESRGAN anime."
     }
   },
@@ -3660,7 +3670,7 @@
     "universesTitle": "Deux salles à part.",
     "universesLead": "Deux univers d’abonnement. Chacun choisit ses modèles. Tu ne choisis pas de moteur.",
     "subTitle": "Besoin d’un abonnement",
-    "subLead": "Ces workflows tournent sur Comfy Cloud. Ils restent à part des outils à crédits.",
+    "subLead": "Ces flux tournent sur Comfy Cloud. Ils restent à part des outils à crédits.",
     "subMark": "Abonnement",
     "pictureTitle": "Une image, toute seule",
     "pictureLead": "Des outils à crédits, quand le travail est une image ou un plan. Un film se construit dans Récit.",

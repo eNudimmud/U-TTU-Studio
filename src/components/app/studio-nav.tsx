@@ -115,18 +115,17 @@ const FOLDER = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stro
 export function StudioProjectRail() {
   const { t } = useI18n();
   const { studio, selectProject } = useStudio();
+  if (studio.projects.length === 0) return null;
   return <aside className="u-rail u-rail-folder" aria-label={t("projects.label")} data-rail-projects="">
     <p className="u-rail-folder-label eyebrow">{t("projects.label")}</p>
-    {studio.projects.length === 0
-      ? <p className="u-rail-empty" data-rail-empty="">{t("projects.railEmpty")}</p>
-      : <ul role="list" className="u-rail-list">
+    <ul role="list" className="u-rail-list">
           {studio.projects.map(project => <li key={project.slug}>
             <button type="button" className="u-rail-item u-rail-project" data-rail-project={project.slug} aria-current={studio.project === project.slug ? "true" : undefined} aria-label={t("projects.openAria", { name: project.name })} onClick={() => void selectProject(project.slug)}>
               <svg {...FOLDER}><path d="M3.5 7.5h6l2 2h9v9.5a1.5 1.5 0 0 1-1.5 1.5h-14a1.5 1.5 0 0 1-1.5-1.5z" /><path d="M3.5 7.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2" /></svg>
               <span className="u-rail-project-name">{project.name}</span>
             </button>
           </li>)}
-        </ul>}
+        </ul>
   </aside>;
 }
 

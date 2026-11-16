@@ -65,8 +65,10 @@ test.describe("toutes les tailles d'écran", () => {
         const chain = page.locator("[data-film-nav-to]");
         const portraitPhone = size.width < 768 && size.height >= size.width;
         const shortLandscape = size.height <= 500 && size.width > size.height;
-        if (["film", "prise", "montage", "entree", "outil", "creations"].includes(target.id)) {
+        if (["film", "prise", "montage"].includes(target.id)) {
           await expect(chain).toHaveCount(5);
+        } else if (["entree", "outil", "creations", "barre"].includes(target.id)) {
+          await expect(chain).toHaveCount(0);
         }
         const filmStage = ["film", "prise", "montage"].includes(target.id);
         if (portraitPhone && filmStage) {

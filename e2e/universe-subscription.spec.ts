@@ -1,5 +1,8 @@
+import { mkdirSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { linkComfyKey, mockSubscription } from "./helpers/universe-subscription";
+
+mkdirSync("test-results/shots", { recursive: true });
 
 const LEAD = {
   en: "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription.",
@@ -154,10 +157,10 @@ test("the closed screen is translated in every studio language", async ({ browse
     await expect(closed).toContainText(TOOLS[locale]);
     await expect(closed.locator("[data-universe-closed-back]")).toBeVisible();
     if (locale === "en" && viewport.width >= 1000) {
-      await page.screenshot({ path: "/opt/cursor/artifacts/universe-closed-desktop.png", fullPage: false });
+      await page.screenshot({ path: "test-results/shots/universe-closed-desktop.png", fullPage: false });
     }
     if (locale === "en" && viewport.width <= 400) {
-      await page.screenshot({ path: "/opt/cursor/artifacts/universe-closed-390.png", fullPage: false });
+      await page.screenshot({ path: "test-results/shots/universe-closed-390.png", fullPage: false });
     }
     await context.close();
   }

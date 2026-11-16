@@ -35,7 +35,7 @@ test("un seul champ d'envoi", async ({ page }, info) => {
   await expect(page.locator(SEND)).toHaveCount(0);
 });
 
-test("paysage : le titre reste sous la chaîne et l'accord tient à l'écran", async ({ page }, info) => {
+test("paysage : le titre reste sous la barre et l'accord tient à l'écran", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "viewport is set in the test");
   await simulateComfy(page);
   await page.setViewportSize({ width: 844, height: 390 });
@@ -45,17 +45,18 @@ test("paysage : le titre reste sous la chaîne et l'accord tient à l'écran", a
   await expect(page.locator("[data-fil-confirm]")).toBeVisible();
   const fit = await page.evaluate(() => {
     const title = document.querySelector<HTMLElement>("#u-title");
-    const chain = document.querySelector<HTMLElement>(".u-chain");
+    const bar = document.querySelector<HTMLElement>(".u-top");
     const confirm = document.querySelector<HTMLElement>("[data-fil-confirm]");
-    if (!title || !chain || !confirm) return { ok: false };
+    if (!title || !bar || !confirm) return { ok: false };
     const tb = title.getBoundingClientRect();
-    const cb = chain.getBoundingClientRect();
+    const bb = bar.getBoundingClientRect();
     const fb = confirm.getBoundingClientRect();
     const titleHit = document.elementFromPoint(tb.left + tb.width / 2, tb.top + tb.height / 2);
     const confirmHit = document.elementFromPoint(fb.left + fb.width / 2, fb.top + fb.height / 2);
+    const clearOfBar = tb.right <= bb.left + 1 || tb.left >= bb.right - 1 || tb.bottom <= bb.top + 1 || tb.top >= bb.bottom - 1;
     return {
       ok: true,
-      titleBelowChain: tb.top >= cb.bottom - 1,
+      titleClearOfBar: clearOfBar,
       titleInView: tb.top >= 0 && tb.bottom <= innerHeight,
       confirmInView: fb.top >= 0 && fb.bottom <= innerHeight,
       titleClear: titleHit === title || title.contains(titleHit),
@@ -63,7 +64,7 @@ test("paysage : le titre reste sous la chaîne et l'accord tient à l'écran", a
     };
   });
   expect(fit.ok).toBe(true);
-  expect(fit.titleBelowChain).toBe(true);
+  expect(fit.titleClearOfBar).toBe(true);
   expect(fit.titleInView).toBe(true);
   expect(fit.confirmInView).toBe(true);
   expect(fit.titleClear).toBe(true);

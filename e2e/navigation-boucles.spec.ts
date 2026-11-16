@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // The bottom bar is Story, Tools, Library and Guide.
-// The chain stays on the tools page and on a film stage. It is not on the story home.
+// The chain stays on a film stage. It is not on the story home, Tools, or Library.
 // An old « Créer » link still lands on Story, and « ← Tous les outils » does not trap Back.
 
 const current = (page: Page) => page.locator("[data-tabs] a[aria-current=page]");
@@ -23,9 +23,9 @@ test.describe("barre du bas et retours", () => {
       await expect(current(page)).toHaveAttribute("data-tab", id);
       for (const box of await tabs.all()) expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    // The film chain lives on the tools page, so the plan stays within 12 actions.
+    // The film path on Tools opens the plan; the chain lives on that stage, not on Tools.
     await page.goto("/studio/legacy#outils/tous");
-    await page.locator("[data-film-nav-to=prise]").click();
+    await page.locator("[data-path=prise]").click();
     await expect(page.locator("[data-film-nav-to]")).toHaveCount(5);
     await expect(page.locator("[data-tabs]")).toBeHidden();
     await expect(page).toHaveURL(/#prise$/);

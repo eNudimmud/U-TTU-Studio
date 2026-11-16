@@ -13,10 +13,13 @@ describe("home: one universe selector", () => {
     assert.match(catalogs.en.doors.anime.line, /Krea 2 Turbo/);
     assert.match(catalogs.en.doors.anime.line, /LTX-2\.5/);
     assert.doesNotMatch(catalogs.en.doors.cinema.line, /LTX-2\.5/);
+    const cinema = { en: "CINEMA", fr: "Cinéma", de: "Kino", es: "Cine" } as const;
+    const anime = { en: "ANIME", fr: "Anime", de: "Anime", es: "Anime" } as const;
     for (const [code, catalog] of Object.entries(catalogs)) {
-      assert.equal(catalog.doors.cinema.name, "CINEMA", code);
-      assert.equal(catalog.doors.anime.name, "ANIME", code);
-      assert.match(catalog.clair.universesLead, /engine|moteur|Motor|motor/i, code);
+      const locale = code as keyof typeof cinema;
+      assert.equal(catalog.doors.cinema.name, cinema[locale], code);
+      assert.equal(catalog.doors.anime.name, anime[locale], code);
+      assert.match(catalog.clair.universesLead, /engine|moteur|Modell|modelo|motor/i, code);
       assert.doesNotMatch(JSON.stringify(catalog.doors), /ANIME Studio|\bAAA\b/, code);
     }
   });

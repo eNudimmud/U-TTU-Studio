@@ -65,18 +65,38 @@ html:has(.u-app[data-studio="outils"]),
 
 .u-home-2027 { min-width: 0; max-width: 100%; }
 .u-app[data-home="story"] { --u-chain-h: 0px; }
+/* The board stays StoryWeave. On the home it is a short entry: prompt and the + choices,
+   then the shelves. A full-viewport stage would hide that entry under the inner scroller. */
 .u-home-weave {
   position: relative;
-  height: calc(100dvh - var(--u-top-h, 72px) - var(--u-tabs-h, 0px));
-  min-height: 420px;
+  height: auto;
+  min-height: 0;
   min-width: 0;
-  margin: 0 0 36px;
-  overflow: hidden;
+  margin: 0 0 20px;
+  overflow: visible;
 }
-.u-home-weave .sw-app { position: absolute; inset: 0; }
-@media (min-width: 768px) {
-  .u-home-weave { height: calc(100dvh - var(--u-top-h, 72px)); }
+.u-home-weave .sw-app {
+  position: relative;
+  inset: auto;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+  grid-template-rows: auto auto;
 }
+.u-home-weave .sw-stage,
+.u-home-weave .sw-chat { height: auto; min-height: 0; overflow: visible; }
+.u-home-weave .sw-chat { grid-template-rows: auto auto; }
+.u-home-weave .sw-hist { max-height: 72px; }
+.u-home-weave .sw-top {
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+.u-home-weave .sw-brand { overflow: hidden; }
+.u-home-weave .sw-brand b,
+.u-home-weave .sw-name,
+.u-home-weave .sw-brand em[data-sw-alpha] { flex: none; }
+.u-home-weave .sw-brand .sw-title { flex: 1 1 auto; min-width: 0; }
 .u-home-2027 .u-hero {
   position: relative;
   display: block;
@@ -297,18 +317,28 @@ html:has(.u-app[data-studio="outils"]),
   overflow-wrap: anywhere;
 }
 .u-home-2027 .u-outil-meta {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   color: var(--fg-2);
   font-size: 13px;
   font-weight: 450;
   line-height: 1.35;
 }
 .u-home-2027 .u-outil-cost {
+  display: block;
   margin: 0;
   padding: 0;
+  max-width: 100%;
   color: color-mix(in srgb, var(--accent) 78%, transparent);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .u-home-2027 .u-outil-cost { font-size: 11px; }
 }
 
 .u-home-2027 .u-universes { padding-top: 48px; }
@@ -477,7 +507,79 @@ html:has(.u-app[data-studio="outils"]),
   line-height: 1;
 }
 .u-home-2027[data-tous] .u-hero-media { display: none; }
+.u-home-2027[data-tous] .u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { display: none; }
+/* Tools: title, film door and composer stay reachable, short enough that the catalogue starts on the first screen. */
+.u-home-2027[data-tous] .u-hero-copy { display: grid; gap: 2px; }
+.u-home-2027[data-tous] .u-barre-title { font-size: clamp(26px, 3vw, 34px); }
+.u-home-2027[data-tous] .u-home-lead { margin: 0; font-size: 14px; }
+.u-home-2027[data-tous] .u-path { margin-top: 0; gap: 0 18px; }
+.u-home-2027[data-tous] .u-path-step { min-height: 44px; }
+.u-home-2027[data-tous] .u-path-step span { white-space: normal; }
+.u-home-2027[data-tous] .u-home-glass { padding: 8px 16px; }
+.u-home-2027[data-tous] .u-home-glass .u-barre-field textarea { min-height: 44px; max-height: 68px; }
+.u-home-2027[data-tous] .u-uttu-line { margin-top: 2px; }
+.u-home-2027[data-tous] .u-home-actions { margin-top: 0; }
+.u-home-2027[data-tous] .u-credits-space { margin-top: 4px; }
 .u-picture-shelf { margin-top: 8px; }
+.u-app[data-home="story"] .u-picture-shelf .u-outil-thumb { max-height: 132px; }
+.u-app[data-home="story"] .u-home-pair { margin-top: 16px; }
+.u-app[data-home="story"] .u-home-band img { max-height: 120px; object-fit: cover; }
+.u-app[data-home="story"] .u-universes { padding-top: 20px; }
+/* Desktop first screen: one row of pictures, then Gaming, then Cinema and Anime. */
+@media (min-width: 1100px) {
+  .u-app[data-home="story"] .u-picture-shelf .u-family-head h2 { font-size: 32px; }
+  .u-app[data-home="story"] .u-picture-shelf .u-clair-lead {
+    margin: 2px 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .u-app[data-home="story"] .u-picture-shelf .u-outils-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding-top: 8px;
+  }
+  .u-app[data-home="story"] .u-home-weave { margin-bottom: 8px; }
+  .u-app[data-home="story"] .u-picture-shelf .u-outil-thumb { max-height: 76px; aspect-ratio: 16 / 9; }
+  .u-app[data-home="story"] .u-picture-shelf .u-tile-copy { padding: 6px 2px 0; gap: 1px; }
+  .u-app[data-home="story"] .u-picture-shelf .u-outil-name { font-size: 15px; }
+  .u-app[data-home="story"] .u-home-pair { grid-template-columns: 1fr 1fr; margin-top: 12px; gap: 16px; }
+  .u-app[data-home="story"] .u-home-band {
+    grid-template-columns: 148px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+  .u-app[data-home="story"] .u-home-band img { width: 148px; max-height: 84px; }
+  .u-app[data-home="story"] .u-home-band h2 { font-size: 28px; }
+  .u-app[data-home="story"] .u-home-band .u-clair-lead {
+    margin: 2px 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .u-app[data-home="story"] .u-universes { padding-top: 8px; gap: 2px; }
+  .u-app[data-home="story"] .u-universes .u-clair-title { font-size: 26px; }
+  .u-app[data-home="story"] .u-entry-link { margin-top: 4px; padding: 0; }
+}
+.u-home-2027 .u-entry-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px 12px;
+  width: auto;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.u-home-2027 .u-entry-link img { flex: none; width: 18px; height: 18px; }
+.u-home-2027 .u-entry-link span { flex: 0 1 auto; min-width: 0; color: var(--fg-2); font: 500 14px/1.35 var(--font-body); }
+.u-home-2027 .u-entry-link .u-secondary { width: auto; min-width: 44px; min-height: 44px; padding: 0 16px; white-space: nowrap; }
 .u-picture-shelf .u-clair-lead, .u-home-band .u-clair-lead { max-width: 38em; }
 
 @media (min-width: 900px) {
@@ -535,6 +637,73 @@ html:has(.u-app[data-studio="outils"]),
   .u-app[data-studio="outils"] .u-top { border-bottom: 0; background: transparent; }
   .u-home-2027 .u-hero-media { display: none; }
   .u-home-2027 .u-path { margin-top: 0; }
+}
+@media (max-width: 767px) {
+  .u-app[data-studio="outils"] .u-main,
+  .u-app:has(.u-library) .u-main {
+    padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px));
+  }
+  .u-home-2027[data-tous] .u-uttu-line,
+  .u-home-2027[data-tous] .u-home-lead { display: none; }
+  .u-home-2027[data-tous] .u-barre-title { font-size: 28px; }
+  .u-home-2027[data-tous] .u-path { gap: 2px 16px; margin-top: 0; }
+  .u-home-2027[data-tous] .u-home-glass { margin-bottom: 0; padding: 4px 16px; }
+  .u-home-2027[data-tous] .u-entry-link { margin-top: 0; }
+  .u-home-2027[data-tous].u-entry { gap: 8px; }
+  .u-home-weave .sw-dock { padding-bottom: 8px; }
+  .u-home-weave .sw-top {
+    flex-wrap: wrap;
+    height: auto;
+    overflow: visible;
+    row-gap: 2px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .u-home-weave .sw-app { --hdr: auto; }
+  .u-home-weave .sw-brand {
+    flex: 1 1 100%;
+    overflow: visible;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  /* StoryWeave hides the lockup on a phone so Alpha fits one line. On the home
+     the entry is short, so the name stays readable instead of clipping off. */
+  .u-home-weave .sw-brand b,
+  .u-home-weave .sw-name { display: inline-flex; }
+  .u-home-2027[data-tous] .u-path { flex-wrap: wrap; max-width: 100%; }
+  .u-home-2027[data-tous] .u-tools-label { margin-top: 4px; }
+  .u-home-2027[data-tous] .u-creation-bubble .u-barre-foot {
+    grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+    grid-template-areas: none;
+  }
+  .u-home-2027[data-tous] .u-creation-bubble .u-barre-modes,
+  .u-home-2027[data-tous] .u-creation-bubble .u-barre-plus-wrap,
+  .u-home-2027[data-tous] .u-creation-bubble .u-barre-settings-wrap,
+  .u-home-2027[data-tous] .u-creation-bubble .u-barre-send { grid-area: auto; width: auto; }
+  .u-home-2027[data-tous] .u-barre-modes button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .u-home-2027[data-tous] .u-credits-space > .u-outils-family:first-of-type { order: 1; }
+  .u-home-2027[data-tous] .u-credits-space > .u-clair-filters { order: 2; }
+  .u-home-2027[data-tous] .u-credits-space > .u-outils-family { order: 3; }
+  .u-home-2027[data-tous] .u-clair-fams {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+.u-library .u-lib-tabs,
+.u-library .u-choice-row {
+  flex-wrap: wrap;
+  overflow: visible;
 }
 @media (prefers-reduced-motion: reduce) {
   .u-home-2027 .u-outil-thumb img,

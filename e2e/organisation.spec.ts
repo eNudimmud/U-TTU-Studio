@@ -1,23 +1,31 @@
 import { expect, test } from "@playwright/test";
-import { openCreations, openPlan, revealInTopBar } from "./helpers/top-bar";
+import { openCreations, openPlan } from "./helpers/top-bar";
 import { NOMBRE_OUTILS_OPEN_WEIGHTS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
 
 // One top bar on every page: Créer, project switcher, search over tools and creations,
 // recent tasks, the docked assistant, and the tool switch card. All local, nothing is sent.
 
-test("barre du haut : Créer ouvre les outils à crédits, recherche Ctrl+K, assistant qui suit la navigation", async ({ page }) => {
+async function openNav(page: import("@playwright/test").Page, selector: string) {
+  await expect(async () => {
+    if (await page.locator(selector).filter({ visible: true }).count()) return;
+    await page.locator("[data-chain-menu], [data-top-burger]").filter({ visible: true }).first().click();
+    await expect(page.locator(`#u-drawer ${selector}`)).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await page.locator(selector).filter({ visible: true }).first().click();
+}
+
+test("barre du haut : Récit ouvre l’histoire, Outils le catalogue, recherche Ctrl+K, assistant qui suit", async ({ page }) => {
   await page.goto("/studio/legacy#personnage");
   await expect(page.locator("[data-topbar]")).toBeVisible();
-  // The home is the credits catalogue. #outils/tous is no longer the door.
-  // On a phone the link is in the menu; the bottom tab stays hidden on a film step.
-  await expect(async () => {
-    if (await page.locator("[data-top-studio]").filter({ visible: true }).count()) return;
-    await page.locator("[data-chain-menu], [data-top-burger]").filter({ visible: true }).first().click();
-    await expect(page.locator("#u-drawer [data-top-studio]")).toBeVisible({ timeout: 2000 });
-  }).toPass();
-  await page.locator("[data-top-studio]").filter({ visible: true }).first().click();
-  await expect(page.locator("[data-credits-space]")).toBeVisible();
+  // Story is the home. The credits catalogue is Tools (#outils/tous).
+  // On a phone the links are in the menu; the bottom tab stays hidden on a film step.
+  await openNav(page, "[data-top-studio]");
+  await expect(page.locator("[data-home-weave]")).toBeVisible();
+  await expect(page.locator("[data-sw-ask]")).toBeVisible();
   await expect(page).not.toHaveURL(/#outils\/tous$/);
+  await openNav(page, "[data-top-tools]");
+  await expect(page.locator("[data-credits-space]")).toBeVisible();
+  await expect(page).toHaveURL(/#outils\/tous$/);
   await expect(page.locator("[data-credits-space] [data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
 
   await page.keyboard.press("Control+k");
@@ -59,12 +67,18 @@ test("carte d'outil : récents et « Voir tous les outils » sans quitter le pan
 
 test("sélecteur de projet : créer un projet en un geste, il devient le projet en cours", async ({ page }) => {
   await page.goto("/studio/legacy#personnage");
-  let switcher = page.locator("[data-project-switcher]").filter({ visible: true }).first();
-  await expect(async () => {
-    switcher = await revealInTopBar(page, "[data-project-switcher]");
-    if (!(await switcher.locator("[data-project-new]").isVisible())) await switcher.locator("button").first().click({ timeout: 2000 });
-    await expect(switcher.locator("[data-project-new]")).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 30000 });
+  const narrow = (page.viewportSize()?.width ?? 1280) < 900;
+  const switcher = narrow
+    ? page.locator("#u-drawer [data-project-switcher]")
+    : page.locator(".u-chain [data-project-switcher]").filter({ visible: true }).first();
+  if (narrow) {
+    await page.locator("[data-chain-menu], [data-top-burger]").filter({ visible: true }).first().click();
+    await expect(switcher).toBeVisible();
+  } else {
+    await expect(switcher).toBeVisible();
+  }
+  await switcher.locator("button").first().click();
+  await expect(switcher.locator("[data-project-new]")).toBeVisible();
   await switcher.locator("[data-project-new]").fill("Court métrage");
   await switcher.locator("[data-project-create]").click();
   await expect(page.locator("[data-project-switcher]").filter({ visible: true }).first()).toContainText("Court métrage");

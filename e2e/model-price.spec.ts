@@ -1,8 +1,11 @@
+import { mkdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { GENJUTSU_DEFAULT_RESOLUTION } from "../src/lib/outils/genjutsu";
 import { modelPrice, modelPriceLabel } from "../src/lib/outils/model-label";
 import { outilParId } from "../src/lib/outils/catalogue";
 import { VEED_DEFAULT } from "../src/lib/outils/veed";
+
+mkdirSync("test-results/shots", { recursive: true });
 
 /** The options a freshly opened tool passes to the label (empty form, default settings). */
 function openedLabel(id: string, name: string): string {
@@ -27,7 +30,7 @@ test("an image tool shows the model name and its price", async ({ page }, info) 
   await expect(current).toContainText(/≈ .+ crédits estimés par image/);
   await expect(panel).not.toContainText(/\bAAA\b/);
   expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
-  await panel.screenshot({ path: `/opt/cursor/artifacts/model-price-image-${info.project.name}.png` });
+  await panel.screenshot({ path: `test-results/shots/model-price-image-${info.project.name}.png` });
 });
 
 test("a video tool shows the model name and its price", async ({ page }, info) => {
@@ -39,7 +42,7 @@ test("a video tool shows the model name and its price", async ({ page }, info) =
   await expect(current).toContainText(/≈ .+ crédits estimés/);
   await expect(panel).not.toContainText(/\bAAA\b/);
   expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
-  await panel.screenshot({ path: `/opt/cursor/artifacts/model-price-video-${info.project.name}.png` });
+  await panel.screenshot({ path: `test-results/shots/model-price-video-${info.project.name}.png` });
 });
 
 test("change model options show the name and the price, and stay tappable", async ({ page }, info) => {
@@ -59,5 +62,5 @@ test("change model options show the name and the price, and stay tappable", asyn
     expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
   expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
-  await panel.screenshot({ path: `/opt/cursor/artifacts/model-price-menu-${info.project.name}.png` });
+  await panel.screenshot({ path: `test-results/shots/model-price-menu-${info.project.name}.png` });
 });

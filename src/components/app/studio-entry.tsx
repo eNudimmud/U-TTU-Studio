@@ -232,9 +232,9 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
         </div>
         <PictureShelf />
         <HomeBands />
-        {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
+        {askLink && <p className="u-entry-link" data-entry-link="">
           <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
-          <span className="sr-only">{t("entry.linkTitle")}</span>
+          <span>{t("entry.linkTitle")}</span>
           <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
         </p>}
       </> : family === "gaming" ? <GamingShelf /> : <div className="u-hero">
@@ -260,7 +260,7 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
             <ProjectChip />
             {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
               <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
-              <span className="sr-only">{t("entry.linkTitle")}</span>
+              <span>{t("entry.linkTitle")}</span>
               <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
             </p>}
           </div>
@@ -287,6 +287,7 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
 function ProjectChip() {
   const { t } = useI18n();
   const { studio } = useStudio();
+  if (!studio.projectName) return null;
   const label = studio.projectName || t("clair.noProject");
   return <button type="button" className="u-project-chip" data-project-chip="" onClick={() => {
     document.querySelector<HTMLButtonElement>("[data-project-switcher] .u-proj-toggle")?.click();

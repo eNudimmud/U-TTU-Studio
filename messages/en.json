@@ -7,7 +7,13 @@
   "skip": "Skip to content",
   "meta": {
     "title": "U*TTU Studio — Open-source AI film studio on ComfyUI",
-    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} tools on your Comfy account, paid with your credits, a quote before every one."
+    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} tools on your Comfy account, paid with your credits, a quote before every one.",
+    "studioTitle": "The studio — U*TTU Studio",
+    "studioDescription": "Story first, then credits tools. Cinema and Anime stay on their own. A quote before anything is sent.",
+    "libraryTitle": "Library — U*TTU Studio",
+    "libraryDescription": "Images, videos, 3D, sounds, characters, places and takes, kept on your device.",
+    "guideTitle": "Guide — U*TTU Studio",
+    "guideDescription": "How the studio works, the tools, Cinema, Anime, and what a credit estimate means."
   },
   "nav": {
     "character": "Cast",
@@ -2163,7 +2169,11 @@
     },
     "model": "Model",
     "modelChange": "Change model",
-    "tier": { "draft": "Draft", "standard": "Standard", "pro": "Pro" },
+    "tier": {
+      "draft": "Draft",
+      "standard": "Standard",
+      "pro": "Pro"
+    },
     "attribution": {
       "vid-pika": "Pika H3 Flex, built on MiniMax H3",
       "vid-animer": "Built on MiniMax H3",
@@ -3632,11 +3642,11 @@
     "path": {
       "cast": "Cast",
       "castLine": "who",
-      "decor": "Décor",
+      "decor": "Set",
       "decorLine": "where",
-      "prise": "Prise",
+      "prise": "Shoot",
       "priseLine": "the shot",
-      "montage": "Montage",
+      "montage": "Edit",
       "montageLine": "the cut"
     },
     "fam": {

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { StudioApp } from "@/components/app/studio-app";
+import { loadCatalog } from "@/lib/i18n/catalog";
+import { requestLocale } from "@/lib/i18n/server";
 import { routeMetadata } from "@/lib/route-meta";
 import { storyboardDoorMessages } from "@/lib/storyboard/door-messages";
 import { tabFromLocation, type Tab } from "@/lib/studio-route";
 import { STUDIO_BOOT } from "@/lib/studio-boot";
 
-export const metadata: Metadata = routeMetadata("studio");
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = (await loadCatalog(await requestLocale())).meta as { studioTitle: string; studioDescription: string };
+  return routeMetadata("studio", {}, { title: meta.studioTitle, description: meta.studioDescription });
+}
 
 export default async function StudioPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
