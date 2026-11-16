@@ -20,8 +20,8 @@ test("barre du haut : Récit ouvre l’histoire, Outils le catalogue, recherche 
   // Story is the home. The credits catalogue is Tools (#outils/tous).
   // On a phone the links are in the menu; the bottom tab stays hidden on a film step.
   await openNav(page, "[data-top-studio]");
-  await expect(page.locator("[data-home-weave]")).toBeVisible();
-  await expect(page.locator("[data-sw-ask]")).toBeVisible();
+  await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
+  await expect(page.locator("[data-sw-ask]")).toHaveCount(0);
   await expect(page).not.toHaveURL(/#outils\/tous$/);
   await openNav(page, "[data-top-tools]");
   await expect(page.locator("[data-credits-space]")).toBeVisible();

@@ -1,15 +1,15 @@
 "use client";
 
-// Story home: StoryWeave, then a short picture shelf. The tools page keeps the prompt,
-// the film door and one shelf per purpose. A new ready tool appears by catalogue entry.
+// Story home: a compact door to /storyboard, then a short picture shelf. The tools page
+// keeps the prompt, the film door and one shelf per purpose. A new ready tool appears by catalogue entry.
 
 import { outilsAbonnement } from "@/lib/outils/access";
 import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { NextIntlClientProvider, useMessages, type AbstractIntlMessages } from "next-intl";
+import type { AbstractIntlMessages } from "next-intl";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
-import { htmlLang, readLocaleValue } from "@/lib/i18n/config";
+import { readLocaleValue } from "@/lib/i18n/config";
 import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
 import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
@@ -22,7 +22,7 @@ import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { useStudioHome } from "./studio-home-context";
-import { StoryboardPage } from "../storyboard/storyboard-page";
+import { StoryboardEntry } from "../storyboard/storyboard-entry";
 import { ALL_TOOLS_ID, CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { ImportedSubscription, JobCards } from "./imported-tools";
@@ -192,7 +192,7 @@ export function StudioHome() {
   return <BarreHome tous />;
 }
 
-/** The home: StoryWeave first, or the tools page (title, creation bar, film door, every ready tool). */
+/** The home: a door to /storyboard first, or the tools page (title, creation bar, film door, every ready tool). */
 export function BarreHome({ tous = false, family = null, early = false, story = false, storyboardMessages = null }: { tous?: boolean; family?: string | null; early?: boolean; story?: boolean; storyboardMessages?: AbstractIntlMessages | null } = {}) {
   const { t } = useI18n();
   const { connected, setSheet, media } = useStudio();
@@ -228,9 +228,7 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
     <div className="u-home-float">
       {woven && storyboardMessages ? <>
         <h1 id="u-title" className="sr-only" tabIndex={-1}>{t("chrome.storyweave")}</h1>
-        <div className="u-home-weave" data-home-weave="">
-          <HomeWeave messages={storyboardMessages} />
-        </div>
+        <StoryboardEntry messages={storyboardMessages} />
         <PictureShelf />
         <HomeBands />
         {askLink && <p className="u-entry-link" data-entry-link="">
@@ -300,15 +298,6 @@ function HomeTools() {
   return <div className="u-home-tools u-credits-space" data-credits-space="">
     <CreationTools />
   </div>;
-}
-
-/** StoryWeave in the home frame. Placement only: the board itself is unchanged. */
-function HomeWeave({ messages }: { messages: AbstractIntlMessages }) {
-  const { locale } = useLocaleSwitch();
-  const base = useMessages();
-  return <NextIntlClientProvider locale={htmlLang(locale)} messages={{ ...base, ...messages }} timeZone="Europe/Zurich">
-    <StoryboardPage initialId={null} print={false} initialSw />
-  </NextIntlClientProvider>;
 }
 
 /** Five image tools under StoryWeave. The rest of the catalogue is one tap away. */

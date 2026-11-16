@@ -23,7 +23,6 @@ import { UniverseClosed } from "./universe-closed";
 import { useCreateBarReserve } from "./create-bar-reserve";
 import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { LienAbonnement } from "./lien-abonnement";
-import { StoryboardEntry } from "../storyboard/storyboard-entry";
 import { prefetchPanel } from "@/lib/render/template-warm";
 
 /** Cast, décor, PRISE, montage and finish each carry their own panel. The home (Outils) does not wait for them. */
@@ -209,14 +208,14 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
         : <CastStage onDecor={() => go("scene")} />}
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}
       {!ready && section === "outils" && !outil && <StudioSplash early />}
-      {section === "outils" && !outil && !storyboardMessages && <StoryboardEntry messages={storyboardMessages} />}
       </>}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
     {notice && !gate.held && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
     <AssistantPanel />
-    {sheet === "credits" && !storyHome && <CreditSheet />}
-    {sheet === "connect" && !storyHome && <ConnectSheet />}
+    {/* The Story tab is a compact door now, not the board, so these sheets open here too. */}
+    {sheet === "credits" && <CreditSheet />}
+    {sheet === "connect" && <ConnectSheet />}
     {sheet === "confirm" && <ConfirmTake />}
   </div></FormatProvider>;
 }

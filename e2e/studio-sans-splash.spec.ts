@@ -21,7 +21,7 @@ for (const [locale, copy] of Object.entries(COPY)) {
     await context.addCookies([{ name: "u-ttu-locale", value: locale, url: baseURL! }]);
     await serverHtmlOnly(page);
     await page.goto("/studio/legacy");
-    await expect(page.locator("[data-home-weave]")).toBeVisible();
+    await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
     await expect(page.locator("[data-home-tools]")).toHaveText(copy.shelf);
     await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
     await expect(page.locator("[data-splash]").filter({ visible: true })).toHaveCount(0);
@@ -41,7 +41,7 @@ test("a saved link never shows « Relier mon compte » on the early home", async
   await page.addInitScript(() => localStorage.setItem("u-ttu-rendu", JSON.stringify({ mode: "session" })));
   await serverHtmlOnly(page);
   await page.goto("/studio/legacy");
-  await expect(page.locator("[data-home-weave]")).toBeVisible();
+  await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
   await expect(page.locator("[data-entry-link]")).toBeHidden();
 });
 

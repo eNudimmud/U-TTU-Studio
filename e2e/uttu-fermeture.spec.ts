@@ -16,10 +16,9 @@ test("Escape closes Uttu and returns focus to the U*TTU button", async ({ page }
   // The U*TTU button sits in the creation page's top bar; the film opens Uttu from its menu.
   await page.goto("/studio/legacy");
   // The home is a client tree. Wait until it is interactive so the click is not lost before hydration.
-  await page.waitForFunction(() => {
-    const field = document.querySelector<HTMLTextAreaElement>("[data-sw-ask]");
-    return Boolean(field && !field.readOnly);
-  });
+  // The Story tab is a door to /storyboard; the board's ask field no longer lives here.
+  await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
+  await page.waitForFunction(() => [...document.querySelectorAll("[data-top-uttu], [data-chain-uttu]")].some(node => Object.keys(node).some(key => key.startsWith("__reactProps"))));
   await open(page);
   await panel(page).locator("h2").click();
   await expect(panel(page)).toBeVisible();

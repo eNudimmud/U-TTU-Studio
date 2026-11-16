@@ -65,38 +65,49 @@ html:has(.u-app[data-studio="outils"]),
 
 .u-home-2027 { min-width: 0; max-width: 100%; }
 .u-app[data-home="story"] { --u-chain-h: 0px; }
-/* The board stays StoryWeave. On the home it is a short entry: prompt and the + choices,
-   then the shelves. A full-viewport stage would hide that entry under the inner scroller. */
-.u-home-weave {
-  position: relative;
-  height: auto;
-  min-height: 0;
+/* Compact door to /storyboard. The board itself is not embedded here. */
+.u-app[data-home="story"] [data-storyboard-entry] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--fg);
+}
+.u-app[data-home="story"] [data-storyboard-entry] span {
+  flex: 1 1 16rem;
   min-width: 0;
-  margin: 0 0 20px;
-  overflow: visible;
+  color: var(--fg-2);
+  font: 500 15px/1.45 var(--font-body);
 }
-.u-home-weave .sw-app {
-  position: relative;
-  inset: auto;
-  height: auto;
-  max-height: none;
-  min-height: 0;
-  overflow: visible;
-  grid-template-rows: auto auto;
+.u-app[data-home="story"] [data-storyboard-entry] strong {
+  color: var(--fg);
+  font: 400 26px/1.15 var(--font-title, var(--font-heading));
 }
-.u-home-weave .sw-stage,
-.u-home-weave .sw-chat { height: auto; min-height: 0; overflow: visible; }
-.u-home-weave .sw-chat { grid-template-rows: auto auto; }
-.u-home-weave .sw-hist { max-height: 72px; }
-.u-home-weave .sw-top {
-  padding-left: max(12px, env(safe-area-inset-left, 0px));
-  padding-right: max(8px, env(safe-area-inset-right, 0px));
+.u-app[data-home="story"] [data-storyboard-entry] em[data-sw-alpha],
+.u-app[data-home="story"] [data-storyboard-entry] em[data-storyboard-soon] {
+  margin-left: 8px;
+  color: var(--accent);
+  font: 600 11px/1 var(--font-mono, inherit);
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.u-home-weave .sw-brand { overflow: hidden; }
-.u-home-weave .sw-brand b,
-.u-home-weave .sw-name,
-.u-home-weave .sw-brand em[data-sw-alpha] { flex: none; }
-.u-home-weave .sw-brand .sw-title { flex: 1 1 auto; min-width: 0; }
+.u-app[data-home="story"] [data-storyboard-entry] .u-primary {
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  white-space: nowrap;
+  flex: none;
+}
 .u-home-2027 .u-hero {
   position: relative;
   display: block;
@@ -540,7 +551,6 @@ html:has(.u-app[data-studio="outils"]),
     gap: 8px 12px;
     padding-top: 8px;
   }
-  .u-app[data-home="story"] .u-home-weave { margin-bottom: 8px; }
   .u-app[data-home="story"] .u-picture-shelf .u-outil-thumb { max-height: 76px; aspect-ratio: 16 / 9; }
   .u-app[data-home="story"] .u-picture-shelf .u-tile-copy { padding: 6px 2px 0; gap: 1px; }
   .u-app[data-home="story"] .u-picture-shelf .u-outil-name { font-size: 15px; }
@@ -561,7 +571,7 @@ html:has(.u-app[data-studio="outils"]),
   }
   .u-app[data-home="story"] .u-universes { padding-top: 8px; gap: 2px; }
   .u-app[data-home="story"] .u-universes .u-clair-title { font-size: 26px; }
-  .u-app[data-home="story"] .u-entry-link { margin-top: 4px; padding: 0; }
+  .u-app[data-home="story"] .u-entry-link[data-entry-link] { margin-top: 4px; padding: 0; }
 }
 .u-home-2027 .u-entry-link {
   display: flex;
@@ -650,26 +660,6 @@ html:has(.u-app[data-studio="outils"]),
   .u-home-2027[data-tous] .u-home-glass { margin-bottom: 0; padding: 4px 16px; }
   .u-home-2027[data-tous] .u-entry-link { margin-top: 0; }
   .u-home-2027[data-tous].u-entry { gap: 8px; }
-  .u-home-weave .sw-dock { padding-bottom: 8px; }
-  .u-home-weave .sw-top {
-    flex-wrap: wrap;
-    height: auto;
-    overflow: visible;
-    row-gap: 2px;
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
-  .u-home-weave .sw-app { --hdr: auto; }
-  .u-home-weave .sw-brand {
-    flex: 1 1 100%;
-    overflow: visible;
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-  /* StoryWeave hides the lockup on a phone so Alpha fits one line. On the home
-     the entry is short, so the name stays readable instead of clipping off. */
-  .u-home-weave .sw-brand b,
-  .u-home-weave .sw-name { display: inline-flex; }
   .u-home-2027[data-tous] .u-path { flex-wrap: wrap; max-width: 100%; }
   .u-home-2027[data-tous] .u-tools-label { margin-top: 4px; }
   .u-home-2027[data-tous] .u-creation-bubble .u-barre-foot {

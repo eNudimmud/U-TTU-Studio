@@ -46,7 +46,7 @@ test.describe("English by default", () => {
     await page.goto("/studio/legacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("[data-home-tools]")).toHaveText("A picture on its own");
-    await expect(page.locator("[data-home-weave]")).toBeVisible();
+    await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
     expect(await frenchIn(page)).toEqual([]);
     await page.goto("/mon-studio");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");

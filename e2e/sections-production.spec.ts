@@ -56,7 +56,7 @@ test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) 
     await expect(page).not.toHaveURL(/#personnage/);
     await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
     await expect(page.locator("[data-section=anime]")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[data-home-weave]")).toBeVisible();
+    await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
   }
   await page.goto("/anime/bible?source=shared");
   await expect(page).toHaveURL(/source=shared/);
@@ -67,7 +67,7 @@ test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) 
 
 test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est dans l’en-tête, sans Film dans la barre", async ({ page }) => {
   await page.goto("/studio");
-  await expect(page.locator("[data-home-weave]")).toBeVisible();
+  await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
   await expect(page.locator("[data-film-nav-to]")).toHaveCount(0);
   await expect(page.locator("[data-top-film]")).toHaveCount(0);
   await expect(page.locator("[data-tab=film]")).toHaveCount(0);
