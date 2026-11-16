@@ -2660,6 +2660,33 @@
           "children": {
             "Seedance 2.0": [
               {
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false,
+                "default": ""
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false,
+                "default": true
+              },
+              {
                 "kind": "autogrow",
                 "name": "reference_images",
                 "optional": true
@@ -2693,6 +2720,33 @@
               }
             ],
             "Seedance 2.0 Fast": [
+              {
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false,
+                "default": ""
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false,
+                "default": true
+              },
               {
                 "kind": "autogrow",
                 "name": "reference_images",
@@ -2728,6 +2782,33 @@
             ],
             "Seedance 2.0 Mini": [
               {
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false,
+                "default": ""
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false,
+                "default": true
+              },
+              {
                 "kind": "autogrow",
                 "name": "reference_images",
                 "optional": true
@@ -2761,6 +2842,33 @@
               }
             ],
             "Seedance 2.5": [
+              {
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false,
+                "default": ""
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false,
+                "default": true
+              },
               {
                 "kind": "autogrow",
                 "name": "reference_images",
@@ -3669,10 +3777,138 @@
         },
         {
           "children": {
-            "seedream 5.0 lite": [],
-            "seedream 5.0 pro": [],
-            "seedream-4-0-250828": [],
-            "seedream-4-5-251128": []
+            "seedream 5.0 lite": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "width",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "widget",
+                "name": "height",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false,
+                "default": 1
+              },
+              {
+                "kind": "widget",
+                "name": "fail_on_partial",
+                "optional": false,
+                "default": false
+              }
+            ],
+            "seedream 5.0 pro": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "width",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "widget",
+                "name": "height",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              }
+            ],
+            "seedream-4-0-250828": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "width",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "widget",
+                "name": "height",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false,
+                "default": 1
+              },
+              {
+                "kind": "widget",
+                "name": "fail_on_partial",
+                "optional": false,
+                "default": false
+              }
+            ],
+            "seedream-4-5-251128": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "width",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "widget",
+                "name": "height",
+                "optional": false,
+                "default": 2048
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false,
+                "default": 1
+              },
+              {
+                "kind": "widget",
+                "name": "fail_on_partial",
+                "optional": false,
+                "default": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -13658,13 +13894,250 @@
         },
         {
           "children": {
-            "1 storyboard": [],
-            "2 storyboards": [],
-            "3 storyboards": [],
-            "4 storyboards": [],
-            "5 storyboards": [],
-            "6 storyboards": [],
-            "disabled": []
+            "disabled": [],
+            "1 storyboard": [
+              {
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false,
+                "default": 4
+              }
+            ],
+            "2 storyboards": [
+              {
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false,
+                "default": 4
+              }
+            ],
+            "3 storyboards": [
+              {
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false,
+                "default": 4
+              }
+            ],
+            "4 storyboards": [
+              {
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false,
+                "default": 4
+              }
+            ],
+            "5 storyboards": [
+              {
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false,
+                "default": 4
+              }
+            ],
+            "6 storyboards": [
+              {
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false,
+                "default": 4
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_6_prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "storyboard_6_duration",
+                "optional": false,
+                "default": 4
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "storyboards",

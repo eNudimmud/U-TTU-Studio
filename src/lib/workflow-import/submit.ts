@@ -9,6 +9,7 @@ import { creditRoute } from "../router/catalog.ts";
 import type { ApiGraph } from "../render/take-graph.ts";
 import { GRAPH_GAPS } from "./gaps.gen.ts";
 import { workflowQuote } from "./quote.ts";
+import { chosenFile, fileRequired } from "./choice.ts";
 import { blockReason, type ImportCode } from "./registry.ts";
 import type { WorkflowManifest } from "./schema.ts";
 
@@ -60,14 +61,15 @@ function filenames(value: string | string[] | undefined): string[] {
 
 function inputMissing(manifest: WorkflowManifest, values: Record<string, unknown>, files: Record<string, string | string[]>): boolean {
   for (const input of manifest.inputs) {
-    if (input.kind === "toggle" || !("required" in input) || !input.required) continue;
     if (input.kind === "file") {
+      if (!fileRequired(manifest, input.key, values)) continue;
       const names = filenames(files[input.key]);
       const slots = (manifest.slots ?? []).filter(slot => slot.key === input.key).length;
       if (slots === 0 || names.length !== slots) return true;
       if (input.max && names.length > input.max) return true;
       continue;
     }
+    if (input.kind === "toggle" || !("required" in input) || !input.required) continue;
     if (input.kind === "text" || input.kind === "textarea") {
       if (typeof values[input.key] !== "string" || !String(values[input.key]).trim()) return true;
       continue;
@@ -112,6 +114,7 @@ export function patchGraph(
       continue;
     }
     if (input.kind === "file") {
+      if (!fileRequired(manifest, input.key, values)) continue;
       const names = filenames(files[input.key]);
       if (names.length !== group.length) return null;
       for (const [index, slot] of group.entries()) {
@@ -134,7 +137,36 @@ export function patchGraph(
       node.inputs[slot.input] = value;
     }
   }
+  shapeAleph(next, chosenFile(manifest, values));
   return next;
+}
+
+/** Aleph accepts keyframes or a reference image, and rejects a request that carries both. */
+function shapeAleph(graph: ApiGraph, choice: string | null) {
+  const videoId = Object.keys(graph).find(id => graph[id]?.class_type === "RunwayAleph2VideoToVideoNode");
+  if (!videoId || (choice !== "picture" && choice !== "keyframe")) return;
+  const promptId = Object.keys(graph).find(id => graph[id]?.class_type === "RunwayAleph2PromptImageNode");
+  const keyId = Object.keys(graph).find(id => graph[id]?.class_type === "RunwayAleph2KeyframeNode");
+  const video = graph[videoId];
+  if (choice === "keyframe") {
+    if (keyId) video.inputs.keyframes = [keyId, 0];
+    delete video.inputs.prompt_images;
+    dropChain(graph, promptId);
+    return;
+  }
+  if (promptId) video.inputs.prompt_images = [promptId, 0];
+  delete video.inputs.keyframes;
+  dropChain(graph, keyId);
+}
+
+function dropChain(graph: ApiGraph, id: string | undefined) {
+  if (!id || !graph[id]) return;
+  const feeders = Object.values(graph[id].inputs).flatMap(value => Array.isArray(value) && typeof value[0] === "string" ? [value[0]] : []);
+  delete graph[id];
+  for (const feeder of feeders) {
+    const used = Object.values(graph).some(node => Object.values(node.inputs).some(value => Array.isArray(value) && value[0] === feeder));
+    if (!used && graph[feeder]?.class_type === "LoadImage") delete graph[feeder];
+  }
 }
 
 /**

@@ -16,6 +16,7 @@ import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
 import { defaultModel, jobById, jobByWorkflow, subscriptionJobs, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
+import { chosenFile, exclusiveFiles, fileRequired } from "@/lib/workflow-import/choice";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
 import { FamilyIcon } from "./studio-nav";
@@ -305,7 +306,10 @@ export function ImportedSubscription() {
 
 function defaultsOf(manifest: WorkflowManifest): Record<string, unknown> {
   const values: Record<string, unknown> = {};
-  for (const input of manifest.inputs) if (input.kind === "number") values[input.key] = input.defaultValue;
+  for (const input of manifest.inputs) {
+    if (input.kind === "number") values[input.key] = input.defaultValue;
+    if (input.kind === "select") values[input.key] = input.options[0]?.value ?? "";
+  }
   return values;
 }
 
@@ -337,12 +341,13 @@ function readForm(form: HTMLFormElement, manifest: WorkflowManifest): { values: 
 
 function formMissing(manifest: WorkflowManifest, values: Record<string, unknown>, files: Record<string, File[]>): boolean {
   for (const input of manifest.inputs) {
-    if (input.kind === "toggle" || !("required" in input) || !input.required) continue;
     if (input.kind === "file") {
+      if (!fileRequired(manifest, input.key, values)) continue;
       const slots = (manifest.slots ?? []).filter(slot => slot.key === input.key).length;
       if ((files[input.key]?.length ?? 0) !== slots) return true;
       continue;
     }
+    if (input.kind === "toggle" || !("required" in input) || !input.required) continue;
     if (input.kind === "text" || input.kind === "textarea") {
       if (typeof values[input.key] !== "string" || !String(values[input.key]).trim()) return true;
       continue;
@@ -354,13 +359,29 @@ function formMissing(manifest: WorkflowManifest, values: Record<string, unknown>
   return false;
 }
 
+function shownInputs(manifest: WorkflowManifest, values: Record<string, unknown>) {
+  const exclusive = exclusiveFiles(manifest);
+  const chosen = chosenFile(manifest, values);
+  if (!exclusive || !chosen) return manifest.inputs;
+  return manifest.inputs.filter(input => input.kind !== "file" || !exclusive.files.includes(input.key) || input.key === chosen);
+}
+
+function guideFor(manifest: WorkflowManifest, values: Record<string, unknown>, onPick: (value: string) => void) {
+  const exclusive = exclusiveFiles(manifest);
+  if (!exclusive) return undefined;
+  const chosen = chosenFile(manifest, values) ?? exclusive.files[0];
+  return { key: exclusive.key, value: chosen, onPick };
+}
+
 function sheetReason(manifest: WorkflowManifest): string | null {
   if (manifest.billing === "gpu") return "subscription";
   const blocked = blockReason(manifest, { gpuQueue: gpuQueueEnabled() });
   if (blocked) return blocked;
   if ((GRAPH_GAPS[manifest.id] ?? []).length > 0) return "unwired";
+  const exclusive = exclusiveFiles(manifest);
   const unplaced = manifest.inputs.some(input => {
     if (input.kind === "toggle" || input.kind === "number" || !("required" in input) || !input.required) return false;
+    if (exclusive && input.kind === "select" && input.key === exclusive.key) return false;
     return (manifest.slots ?? []).every(slot => slot.key !== input.key);
   });
   return unplaced ? "unwired" : null;
@@ -406,7 +427,31 @@ function FileDrop({ control, locale, busy }: { control: Extract<WorkflowManifest
   </div>;
 }
 
-function Field({ control, locale, busy }: { control: WorkflowManifest["inputs"][number]; locale: Locale; busy: boolean }) {
+function GuidePick({ control, locale, value, busy, whyId, onPick }: {
+  control: Extract<WorkflowManifest["inputs"][number], { kind: "select" }>;
+  locale: Locale;
+  value: string;
+  busy: boolean;
+  whyId: string;
+  onPick(value: string): void;
+}) {
+  const labelId = useId();
+  return <div className="u-field u-tool-step" data-guide="">
+    <span className="u-label" id={labelId}>{say(control.label, locale)}</span>
+    <div className="u-guide-picks" role="radiogroup" aria-labelledby={labelId}>
+      {control.options.map(option => <button key={option.value} type="button" role="radio" className="u-chip u-guide-pick" aria-checked={value === option.value} data-guide-option={option.value} disabled={busy} aria-describedby={whyId} onClick={() => onPick(option.value)}>{say(option.label, locale)}</button>)}
+    </div>
+    <input type="hidden" name={control.key} value={value} data-import-input={control.key} />
+  </div>;
+}
+
+function Field({ control, locale, busy, whyId, guide }: {
+  control: WorkflowManifest["inputs"][number];
+  locale: Locale;
+  busy: boolean;
+  whyId: string;
+  guide?: { key: string; value: string; onPick(value: string): void };
+}) {
   const id = useId();
   const label = say(control.label, locale);
   if (control.kind === "textarea" || control.kind === "text") {
@@ -416,6 +461,7 @@ function Field({ control, locale, busy }: { control: WorkflowManifest["inputs"][
     return <label className="u-field u-tool-step" htmlFor={id}><span className="u-label">{label}</span><input id={id} name={control.key} data-import-input={control.key} type="number" min={control.min} max={control.max} step={control.step ?? 1} defaultValue={control.defaultValue} /></label>;
   }
   if (control.kind === "select") {
+    if (guide && control.key === guide.key) return <GuidePick control={control} locale={locale} value={guide.value} busy={busy} whyId={whyId} onPick={guide.onPick} />;
     return <label className="u-field u-tool-step" htmlFor={id}><span className="u-label">{label}</span>
       <select id={id} name={control.key} data-import-input={control.key} defaultValue={control.options[0]?.value}>
         {control.options.map(option => <option key={option.value} value={option.value}>{say(option.label, locale)}</option>)}
@@ -524,7 +570,11 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
       const form = formRef.current;
       if (form) setAmounts(readForm(form, model).values);
     }}>
-      {model.inputs.map(control => <Field key={control.key} control={control} locale={lang} busy={busy} />)}
+      {shownInputs(model, amounts).map(control => <Field key={control.key} control={control} locale={lang} busy={busy} whyId={whyId} guide={guideFor(model, amounts, value => {
+        const key = exclusiveFiles(model)?.key;
+        if (!key) return;
+        setAmounts(current => ({ ...current, [key]: value }));
+      })} />)}
       {model.consent ? <label className="u-import-field u-import-check"><input name="consent" data-import-consent="" type="checkbox" /><span>{copy.consent}</span></label> : null}
     </form>
     <button type="button" className="u-primary u-import-run" data-import-run="" disabled={reason !== null || busy} aria-describedby={whyId} onClick={press}>{copy.run}</button>

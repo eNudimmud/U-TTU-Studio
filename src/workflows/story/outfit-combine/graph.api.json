@@ -90,13 +90,18 @@
         0
       ],
       "model": "seedream 5.0 lite",
-      "seed": "(2K) 2048x2048 (1:1)",
-      "watermark": 2048,
-      "thinking": 2048,
+      "model.size_preset": "(2K) 2048x2048 (1:1)",
+      "model.width": 2048,
+      "model.height": 2048,
+      "model.max_images": 1,
+      "model.fail_on_partial": false,
+      "seed": 0,
+      "watermark": false,
       "model.images.image_1": [
         "28:275",
         0
-      ]
+      ],
+      "thinking": true
     },
     "_meta": {
       "title": "ByteDanceSeedreamNodeV2"
@@ -110,13 +115,18 @@
         0
       ],
       "model": "seedream 5.0 lite",
-      "seed": "(2K) 2048x2048 (1:1)",
-      "watermark": 2048,
-      "thinking": 2048,
+      "model.size_preset": "(2K) 2048x2048 (1:1)",
+      "model.width": 2048,
+      "model.height": 2048,
+      "model.max_images": 1,
+      "model.fail_on_partial": false,
+      "seed": 0,
+      "watermark": false,
       "model.images.image_1": [
         "28:275",
         0
-      ]
+      ],
+      "thinking": true
     },
     "_meta": {
       "title": "ByteDanceSeedreamNodeV2"

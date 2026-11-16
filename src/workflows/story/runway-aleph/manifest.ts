@@ -28,10 +28,10 @@ export const manifest = defineWorkflow({
     "es": "Reescenificar el clip"
   },
   "line": {
-    "en": "The clip keeps its motion and takes a new place.",
-    "fr": "Le plan garde son mouvement et prend un nouveau lieu.",
-    "de": "Der Clip behält seine Bewegung und bekommt einen neuen Ort.",
-    "es": "El clip conserva el movimiento y toma un lugar nuevo."
+    "en": "The shot keeps its motion. Choose a reference image or a keyframe, not both.",
+    "fr": "Le plan garde son mouvement. Choisis une image de référence ou une image clé, pas les deux.",
+    "de": "Die Einstellung behält ihre Bewegung. Wähle ein Referenzbild oder ein Schlüsselbild, nicht beide.",
+    "es": "El plano conserva el movimiento. Elige una imagen de referencia o un fotograma clave, no los dos."
   },
   "inputs": [
     {
@@ -47,22 +47,53 @@ export const manifest = defineWorkflow({
       }
     },
     {
+      "kind": "select",
+      "key": "guide",
+      "required": true,
+      "label": {
+        "en": "Guide the shot with",
+        "fr": "Guider le plan avec",
+        "de": "Die Einstellung führen mit",
+        "es": "Guiar el plano con"
+      },
+      "options": [
+        {
+          "value": "picture",
+          "label": {
+            "en": "Reference image",
+            "fr": "Image de référence",
+            "de": "Referenzbild",
+            "es": "Imagen de referencia"
+          }
+        },
+        {
+          "value": "keyframe",
+          "label": {
+            "en": "Keyframe",
+            "fr": "Image clé",
+            "de": "Schlüsselbild",
+            "es": "Fotograma clave"
+          }
+        }
+      ]
+    },
+    {
       "kind": "file",
       "key": "picture",
       "media": "image",
-      "required": true,
+      "required": false,
       "label": {
-        "en": "Picture",
-        "fr": "Image",
-        "de": "Bild",
-        "es": "Imagen"
+        "en": "Reference image",
+        "fr": "Image de référence",
+        "de": "Referenzbild",
+        "es": "Imagen de referencia"
       }
     },
     {
       "kind": "file",
       "key": "keyframe",
       "media": "image",
-      "required": true,
+      "required": false,
       "label": {
         "en": "Keyframe",
         "fr": "Image clé",
