@@ -131,22 +131,25 @@
       "duration": 12,
       "resolution": "720p",
       "storyboards": "3 storyboards",
-      "generate_audio": "",
-      "seed": 4,
-      "reference_images": [
-        "5",
-        0
-      ],
       "storyboards.storyboard_1_prompt": [
         "36:21",
         0
       ],
+      "storyboards.storyboard_1_duration": 4,
       "storyboards.storyboard_2_prompt": [
         "37:24",
         0
       ],
+      "storyboards.storyboard_2_duration": 4,
       "storyboards.storyboard_3_prompt": [
         "38:34",
+        0
+      ],
+      "storyboards.storyboard_3_duration": 4,
+      "generate_audio": true,
+      "seed": 205346978,
+      "reference_images": [
+        "5",
         0
       ]
     },

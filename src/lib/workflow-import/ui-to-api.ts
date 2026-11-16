@@ -3,6 +3,8 @@
 // Subgraphs are flattened to parentId:innerId. Note / MarkdownNote are dropped.
 // Widget values come from widgets_values_named when the template has it,
 // otherwise from widgets_values in the vendored node-schema order.
+// A dynamic option with no children drops those widgets, so the next value
+// lands on the following input (a size string in seed, a ratio in seed).
 // Nothing here contacts Comfy.
 
 import type { ApiGraph, ApiNode } from "../render/take-graph.ts";

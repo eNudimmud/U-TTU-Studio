@@ -2849,6 +2849,9 @@ button.u-import-back,
   font: inherit;
 }
 .u-import-check { grid-template-columns: 44px minmax(0, 1fr); align-items: center; }
+.u-guide-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+button.u-guide-pick { min-height: 44px; min-width: 44px; padding: 0 16px; }
+button.u-guide-pick[aria-checked="true"] { border-color: var(--fg); background: var(--selected); }
 button.u-import-run:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (max-width: 420px) {
   button.u-import-card { flex-basis: 100%; max-width: none; min-height: 44px; }

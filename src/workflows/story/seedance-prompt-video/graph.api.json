@@ -96,14 +96,18 @@
     "class_type": "ByteDance2ReferenceNode",
     "inputs": {
       "model": "Seedance 2.0",
-      "model.auto_downscale": "",
-      "model.auto_upscale": "720p",
-      "seed": "9:16",
-      "watermark": 15,
       "model.prompt": [
         "361",
         0
       ],
+      "model.resolution": "720p",
+      "model.ratio": "9:16",
+      "model.duration": 15,
+      "model.generate_audio": true,
+      "model.auto_downscale": true,
+      "model.auto_upscale": false,
+      "seed": 0,
+      "watermark": false,
       "model.reference_images.image_1": [
         "356",
         0
