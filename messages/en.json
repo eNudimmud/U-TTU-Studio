@@ -3581,7 +3581,7 @@
     "finishMissing": "The kept file is not in this browser yet.",
     "finishDone": "The sharper take is in My studio. The original stays.",
     "finishQuote": "≈ {n}–{high} credits estimated",
-    "menuAria": "Menu: Studio, My studio, language, credits",
+    "menuAria": "Menu: Story, Tools, Library, Guide",
     "places": "Places",
     "trackVoice": "Voice",
     "trackMusic": "Music",
@@ -3661,6 +3661,15 @@
     "universesLead": "Two subscription universes. Each one selects its own models. You do not pick an engine.",
     "subTitle": "Needs a subscription",
     "subLead": "These workflows run on Comfy Cloud. They stay apart from the credits tools.",
-    "subMark": "Subscription"
+    "subMark": "Subscription",
+    "pictureTitle": "A picture on its own",
+    "pictureLead": "Quick credits tools, when the work is one still or one clip. A film is built in Story.",
+    "ragdollTitle": "RagDollz",
+    "ragdollLead": "Four views, then a mesh you can download. The playable rig is not in this studio yet.",
+    "ragdollOpen": "Open the 3D tools",
+    "gamingTitle": "Gaming",
+    "gamingLead": "Sprite sheets, turnarounds, a multiview mesh, and PBR.",
+    "gamingOpen": "Open Gaming",
+    "gamingPageLead": "Jobs for a game: sprites, materials, and meshes. Each one stays a credits tool."
   }
 }

@@ -139,7 +139,7 @@ test('a simulated shot left mid-render is on that shot and on the cut once', asy
   await page.locator('[data-sb-start]').click();
   await expect.poll(() => comfy.prompts.filter(item => item.kind === 'video').length, { timeout: 30_000 }).toBe(1);
   // Leave while the mocked job is still in progress. Do not cancel it.
-  await page.goto('/studio/legacy');
+  await page.goto('/studio/legacy#outils/tous');
   await expect(page.locator('[data-barre]')).toBeVisible({ timeout: 60_000 });
   await expect.poll(async () => registre(page), { timeout: 40_000 }).toContain('sb-quai-p2');
 

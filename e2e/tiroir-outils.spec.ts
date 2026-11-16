@@ -11,16 +11,17 @@ for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/studio/legacy");
-    await expect(page.locator("[data-film-nav-to]")).toHaveCount(5);
+    await expect(page.locator("[data-film-nav-to]")).toHaveCount(0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     const burger = page.locator("[data-top-burger]").filter({ visible: true }).first();
     if (await burger.count()) {
       await burger.click();
       const drawer = page.locator("[data-drawer]");
-      await expect(drawer.locator("[data-top-studio]")).toBeVisible();
-      await expect(drawer.locator("[data-top-creations]")).toBeVisible();
-      await expect(drawer.locator("[data-top-guide]")).toHaveCount(0);
+      await expect(drawer.locator("[data-top-story]")).toBeVisible();
+      await expect(drawer.locator("[data-top-tools]")).toBeVisible();
+      await expect(drawer.locator("[data-top-library]")).toBeVisible();
+      await expect(drawer.locator("[data-top-guide]")).toBeVisible();
       const targets = await drawer.evaluate(root => [...root.querySelectorAll("a, button, select")].map(item => item.getBoundingClientRect()).filter(r => r.width && r.height).every(r => r.height >= 44 && r.width >= 44));
       expect(targets).toBe(true);
     }

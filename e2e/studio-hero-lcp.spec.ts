@@ -10,8 +10,8 @@ test('/studio/legacy does not preload a stock wallpaper, and tool thumbs stay si
 
   await page.goto('/studio/legacy');
   await expect(page.locator('[data-entry-hero]')).toHaveCount(0);
-  await expect(page.locator('[data-home-canvas="empty"]')).toBeVisible();
-  await expect(page.locator('[data-home-canvas] img')).toHaveCount(0);
+  await expect(page.locator('[data-home-weave]')).toBeVisible();
+  await expect(page.locator('[data-home-canvas]')).toHaveCount(0);
 
   await page.locator("[data-home-tools]").click();
   const thumbs = page.locator('.u-outil-thumb img');

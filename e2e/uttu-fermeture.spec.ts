@@ -17,7 +17,7 @@ test("Escape closes Uttu and returns focus to the U*TTU button", async ({ page }
   await page.goto("/studio/legacy");
   // The home is a client tree. Wait until it is interactive so the click is not lost before hydration.
   await page.waitForFunction(() => {
-    const field = document.querySelector<HTMLTextAreaElement>("[data-barre-input]");
+    const field = document.querySelector<HTMLTextAreaElement>("[data-sw-ask]");
     return Boolean(field && !field.readOnly);
   });
   await open(page);

@@ -45,8 +45,8 @@ test.describe("English by default", () => {
     const page = await context.newPage();
     await page.goto("/studio/legacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("h1#u-title")).toHaveText("What do you want to make?");
-    await expect(page.locator("[data-entry-film]")).toContainText("Prise");
+    await expect(page.locator("[data-home-tools]")).toHaveText("A picture on its own");
+    await expect(page.locator("[data-home-weave]")).toBeVisible();
     expect(await frenchIn(page)).toEqual([]);
     await page.goto("/mon-studio");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -60,7 +60,7 @@ test.describe("English by default", () => {
     const page = await context.newPage();
     await page.goto("/studio/legacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr-CH");
-    await expect(page.locator("h1#u-title")).toHaveText("Qu’est-ce que tu veux faire ?");
+    await expect(page.locator("[data-home-tools]")).toHaveText("Une image, toute seule");
     await context.close();
   });
 });

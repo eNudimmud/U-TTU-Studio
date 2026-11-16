@@ -21,7 +21,7 @@ const SIZES: { name: string; width: number; height: number }[] = [
 ];
 
 const PAGES = [
-  { id: "barre", url: "/studio/legacy#outils", ready: "[data-barre]" },
+  { id: "barre", url: "/studio/legacy#outils", ready: "[data-home-weave]" },
   { id: "entree", url: "/studio/legacy#outils/tous", ready: "[data-tous]" },
   { id: "outil", url: "/studio/legacy#outils/img-klein", ready: "[data-tool-panel]" },
   { id: "film", url: "/studio/legacy#personnage", ready: "#u-title" },
@@ -65,7 +65,7 @@ test.describe("toutes les tailles d'écran", () => {
         const chain = page.locator("[data-film-nav-to]");
         const portraitPhone = size.width < 768 && size.height >= size.width;
         const shortLandscape = size.height <= 500 && size.width > size.height;
-        if (["film", "prise", "montage", "barre", "entree", "outil", "creations"].includes(target.id)) {
+        if (["film", "prise", "montage", "entree", "outil", "creations"].includes(target.id)) {
           await expect(chain).toHaveCount(5);
         }
         const filmStage = ["film", "prise", "montage"].includes(target.id);

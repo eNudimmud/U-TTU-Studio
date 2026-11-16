@@ -104,7 +104,7 @@ test("Bulle · références (#158) : une référence de 9 Mo part sous la limite
   await simulateComfy(page);
   const relay = await simulateRelay(page);
   const seen = await graphs(page);
-  await page.goto("/studio/legacy");
+  await page.goto("/studio/legacy#outils/tous");
   await page.locator("[data-barre-plus]").tap();
   await page.locator("[data-barre-attach=reference]").tap();
   await page.locator("[data-refs-new]").tap();

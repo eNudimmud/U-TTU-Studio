@@ -32,7 +32,7 @@ test('le sélecteur de la bulle ne montre que les références nommées, sans do
   await page.goto('/studio/legacy#scene');
   await page.getByLabel('Importer un décor', { exact: true }).setInputFiles({ name: '1000052926.webp', ...batiment });
   await page.waitForTimeout(800);
-  await page.goto('/studio/legacy'); await openPicker(page);
+  await page.goto('/studio/legacy#outils/tous'); await openPicker(page);
   await createRef(page, 'L’alien', 'cast', [alien]);
   await createRef(page, 'Fennec', 'cast', [creature, creature, creature]);
   await createRef(page, 'Planète rose', 'decor', [paysage]);

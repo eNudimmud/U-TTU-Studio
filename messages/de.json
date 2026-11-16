@@ -3563,7 +3563,7 @@
     "tools": "Werkzeuge",
     "library": "Bibliothek",
     "mine": "Mein Studio",
-    "guide": "Guide",
+    "guide": "Anleitung",
     "uttu": "Uttu",
     "storyweave": "StoryWeave",
     "alpha": "Alpha",
@@ -3581,7 +3581,7 @@
     "finishMissing": "Die behaltene Datei ist in diesem Browser noch nicht da.",
     "finishDone": "Der schärfere Take liegt in Mein Studio. Das Original bleibt.",
     "finishQuote": "≈ {n}–{high} Credits geschätzt",
-    "menuAria": "Menü: Studio, Mein Studio, Sprache, Credits",
+    "menuAria": "Menü: Geschichte, Werkzeuge, Bibliothek, Anleitung",
     "places": "Orte",
     "trackVoice": "Stimme",
     "trackMusic": "Musik",
@@ -3661,6 +3661,15 @@
     "universesLead": "Zwei Abo-Universen. Jedes wählt seine Modelle. Du wählst keinen Motor.",
     "subTitle": "Braucht ein Abo",
     "subLead": "Diese Workflows laufen auf Comfy Cloud. Sie bleiben getrennt von den Credits-Werkzeugen.",
-    "subMark": "Abo"
+    "subMark": "Abo",
+    "pictureTitle": "Ein Bild für sich",
+    "pictureLead": "Schnelle Credits-Werkzeuge, wenn die Arbeit ein Bild oder eine Einstellung ist. Ein Film entsteht in Geschichte.",
+    "ragdollTitle": "RagDollz",
+    "ragdollLead": "Vier Ansichten, dann ein Mesh zum Herunterladen. Die spielbare Puppe ist in diesem Studio noch nicht da.",
+    "ragdollOpen": "Die 3D-Werkzeuge öffnen",
+    "gamingTitle": "Spiel",
+    "gamingLead": "Sprite-Blätter, Rundansichten, ein Mesh aus mehreren Ansichten und PBR.",
+    "gamingOpen": "Spiel öffnen",
+    "gamingPageLead": "Aufgaben für ein Spiel: Sprites, Materialien und Meshes. Jede bleibt ein Credits-Werkzeug."
   }
 }

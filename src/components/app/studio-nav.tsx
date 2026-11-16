@@ -17,7 +17,7 @@ import { useI18n } from "@/components/i18n/provider";
 import { PoweredBy, ComfyLogomark } from "@/components/powered-by";
 import { useStudio } from "./studio-session";
 import { useStudioHome } from "./studio-home-context";
-import type { Place } from "./top-bar";
+import type { Place, StudioView } from "./top-bar";
 
 const ICON = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
@@ -166,15 +166,18 @@ export function StudioRail({ place, onSearch }: { place: Place; onSearch(): void
   </aside>;
 }
 
-export function StudioTabs({ place }: { place: Place }) {
+export function StudioTabs({ place, view }: { place: Place; view?: StudioView }) {
   const { t } = useI18n();
   const home = useStudioHome();
+  const mode: StudioView = view ?? (place === "creations" ? "library" : place === "creer" ? "story" : "stage");
   const tabs: { id: string; href: string; label: string; full?: string; icon: Parameters<typeof FamilyIcon>[0]["fam"]; on: boolean }[] = [
-    { id: "creer", href: home, label: t("chrome.studio"), icon: "home", on: place === "creer" },
-    { id: "creations", href: "/mon-studio", label: t("chrome.mine"), full: t("chrome.mine"), icon: "creations", on: place === "creations" },
+    { id: "story", href: home, label: t("chrome.story"), full: t("chrome.story"), icon: "home", on: mode === "story" },
+    { id: "tools", href: `${home}#outils/tous`, label: t("chrome.tools"), full: t("chrome.tools"), icon: "creer", on: mode === "tools" },
+    { id: "library", href: "/mon-studio", label: t("chrome.library"), full: t("chrome.library"), icon: "creations", on: mode === "library" },
+    { id: "guide", href: "/guide", label: t("chrome.guide"), full: t("chrome.guide"), icon: "guide", on: false },
   ];
   return <nav className="u-tabs" aria-label={t("top.nav")} data-tabs="">
-    {tabs.map(tab => <a key={tab.id} href={assetPath(tab.href)} data-tab={tab.id} aria-label={tab.full} aria-current={tab.on ? "page" : undefined}>
+    {tabs.map(tab => <a key={tab.id} href={assetPath(tab.href)} data-tab={tab.id} data-studio-guide={tab.id === "guide" ? "" : undefined} aria-label={tab.full} aria-current={tab.on ? "page" : undefined}>
       <FamilyIcon fam={tab.icon} /><span>{tab.label}</span>
     </a>)}
   </nav>;

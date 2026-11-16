@@ -19,7 +19,7 @@ test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) =
   page.on("request", request => {
     if (/\/api\/prompt|comfy\.org|studio-agent/.test(request.url())) paid.push(request.url());
   });
-  await page.goto("/studio");
+  await page.goto("/studio#outils/tous");
   await expect(page).not.toHaveURL(/\/studio\/legacy/);
   await expect(page.locator("[data-studio-entry] [data-barre]")).toBeVisible();
   await expect(page.locator("[data-credits-space]")).toBeVisible();

@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 for (const universe of ["cinema", "anime"] as const) {
   test(`the library opens over the studio (${universe}) and fills the bar's camera slot`, async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto(`/studio?u=${universe}`);
+    await page.goto(`/studio?u=${universe}#outils/tous`);
     const input = page.locator("[data-barre-input]");
     await expect(input).toBeEditable();
     await input.fill("A red paper kite over a quiet harbour");
@@ -53,7 +53,7 @@ for (const universe of ["cinema", "anime"] as const) {
 }
 
 test("Escape closes the sheet; a style goes to the style slot; the page stays one click away", async ({ page }) => {
-  await page.goto("/studio");
+  await page.goto("/studio#outils/tous");
   await expect(page.locator("[data-barre-input]")).toBeEditable();
   await page.locator("[data-promptotheque]").click();
   const sheet = page.locator("[data-library-sheet]");

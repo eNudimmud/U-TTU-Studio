@@ -66,8 +66,7 @@ test('scénario A : 4 taps de l’entrée du studio au plan visible dans MONTAGE
   const tap = async (selector: string) => { await page.locator(selector).first().click(); taps += 1; };
 
   // Where « Entrer dans le studio » lands.
-  await page.goto('/studio/legacy');
-  await tap('[data-entry-film]');
+  await page.goto('/studio/legacy#prise');
   await expect(page.locator('[data-film-ready="true"]')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-film-nav-to="prise"]')).toHaveAttribute('aria-current', 'page');
   await snap('15-plans');
@@ -80,6 +79,6 @@ test('scénario A : 4 taps de l’entrée du studio au plan visible dans MONTAGE
   await expect(page.locator('[data-fm-clip]')).toHaveCount(1, { timeout: 30_000 });
   await expect(page.locator('[data-film-nav-to="montage"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-fm-duree]')).toBeVisible();
-  expect(taps).toBe(4);
+  expect(taps).toBe(3);
   await snap('16-montage-4-taps');
 });

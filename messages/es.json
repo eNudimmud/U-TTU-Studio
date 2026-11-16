@@ -3581,7 +3581,7 @@
     "finishMissing": "El archivo guardado aún no está en este navegador.",
     "finishDone": "La toma más nítida está en Mi estudio. La original se queda.",
     "finishQuote": "≈ {n}–{high} créditos estimados",
-    "menuAria": "Menú: Studio, Mi estudio, idioma, créditos",
+    "menuAria": "Menú: Relato, Herramientas, Biblioteca, Guía",
     "places": "Lugares",
     "trackVoice": "Voz",
     "trackMusic": "Música",
@@ -3661,6 +3661,15 @@
     "universesLead": "Dos universos de suscripción. Cada uno elige sus modelos. Tú no eliges un motor.",
     "subTitle": "Necesita una suscripción",
     "subLead": "Estos workflows corren en Comfy Cloud. Quedan aparte de las herramientas de créditos.",
-    "subMark": "Suscripción"
+    "subMark": "Suscripción",
+    "pictureTitle": "Una imagen, por su cuenta",
+    "pictureLead": "Herramientas de créditos, cuando el trabajo es una imagen o un plano. Una película se construye en Relato.",
+    "ragdollTitle": "RagDollz",
+    "ragdollLead": "Cuatro vistas, luego un modelo para descargar. El muñeco jugable aún no está en este estudio.",
+    "ragdollOpen": "Abrir las herramientas 3D",
+    "gamingTitle": "Juego",
+    "gamingLead": "Hojas de sprites, vueltas, un modelo de varias vistas y PBR.",
+    "gamingOpen": "Abrir Juego",
+    "gamingPageLead": "Tareas para un juego: sprites, materiales y modelos. Cada una sigue siendo una herramienta de créditos."
   }
 }

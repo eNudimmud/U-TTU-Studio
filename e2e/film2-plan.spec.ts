@@ -31,10 +31,8 @@ test('carte du plan : de l’accueil au POST en ≤ 3 taps et 1 champ, puis la p
   let taps = 0;
   const tap = async (target: Locator) => { await expect(target).toBeEnabled(); await target.click(); taps += 1; };
 
-  await page.goto('/studio/legacy');
+  await page.goto('/studio/legacy#prise');
   await snap('01-accueil');
-  // Tap 1 · the film door opens the plan card, not CAST.
-  await tap(page.locator('[data-entry-film]'));
   const field = page.locator('[data-film-phrase]');
   const gold = page.locator('[data-film-tourner]');
   await expect(field).toBeVisible({ timeout: 30_000 });

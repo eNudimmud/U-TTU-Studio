@@ -3581,7 +3581,7 @@
     "finishMissing": "Le fichier gardé n’est pas encore dans ce navigateur.",
     "finishDone": "La prise plus nette est dans Mon studio. L’originale reste.",
     "finishQuote": "≈ {n}–{high} crédits estimés",
-    "menuAria": "Menu : Studio, Mon studio, langue, crédits",
+    "menuAria": "Menu : Récit, Outils, Bibliothèque, Guide",
     "places": "Lieux",
     "trackVoice": "Voix",
     "trackMusic": "Musique",
@@ -3661,6 +3661,15 @@
     "universesLead": "Deux univers d’abonnement. Chacun choisit ses modèles. Tu ne choisis pas de moteur.",
     "subTitle": "Besoin d’un abonnement",
     "subLead": "Ces workflows tournent sur Comfy Cloud. Ils restent à part des outils à crédits.",
-    "subMark": "Abonnement"
+    "subMark": "Abonnement",
+    "pictureTitle": "Une image, toute seule",
+    "pictureLead": "Des outils à crédits, quand le travail est une image ou un plan. Un film se construit dans Récit.",
+    "ragdollTitle": "RagDollz",
+    "ragdollLead": "Quatre vues, puis un mesh à télécharger. Le pantin jouable n’est pas encore dans ce studio.",
+    "ragdollOpen": "Ouvrir les outils 3D",
+    "gamingTitle": "Jeu",
+    "gamingLead": "Planches de sprites, vues tournantes, un mesh multi-vues, et du PBR.",
+    "gamingOpen": "Ouvrir Jeu",
+    "gamingPageLead": "Des tâches pour un jeu : sprites, matières et meshes. Chacune reste un outil à crédits."
   }
 }

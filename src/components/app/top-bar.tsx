@@ -32,6 +32,7 @@ const CloseIcon = () => <svg {...ICON}><path d="M6 6l12 12M18 6 6 18" /></svg>;
 const GuideIcon = () => <svg className="u-guide-ico" {...ICON}><path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 0 6 22z" /><path d="M6 4.5A2.5 2.5 0 0 0 3.5 7v12.5" /></svg>;
 
 export type Place = "accueil" | "creer" | "realiser" | "montage" | "finish" | "creations" | "look" | "storyboard";
+export type StudioView = "story" | "tools" | "library" | "stage";
 
 export const CREATION_TYPES = ["images", "videos", "3d", "sons", "personnages", "lieux", "prises"] as const;
 export type CreationType = (typeof CREATION_TYPES)[number];
@@ -54,7 +55,8 @@ function useTasks(): Task[] {
   return tasks;
 }
 
-export function TopBar({ place, step = null, onStep, cutReady = false }: { place: Place; step?: string | null; onStep?(tab: Tab): void; cutReady?: boolean }) {
+export function TopBar({ place, view, step = null, onStep, cutReady = false }: { place: Place; view?: StudioView; step?: string | null; onStep?(tab: Tab): void; cutReady?: boolean }) {
+  const shown: StudioView = view ?? (place === "creations" ? "library" : place === "creer" ? "story" : "stage");
   const { t, say } = useI18n();
   const { ready, connected, balance, balanceNote, setSheet, cast, decor } = useStudio();
   const own = (id: string) => !id.startsWith("demo-");
@@ -93,7 +95,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         <Brand className="u-mark" href={assetPath("/")} />
       </div>
       <nav className="u-top-nav" aria-label={t("top.nav")}>
-        <MainNav place={place} />
+        <MainNav place={place} view={shown} />
       </nav>
       <div className="u-top-tools">
         <button type="button" className="u-top-icon u-top-search" data-top-search="" aria-label={t("top.searchAria")} onClick={() => setPalette(true)}>
@@ -113,7 +115,7 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
       </div>
     </header>
     <StudioProjectRail />
-    <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />
+    {shown !== "story" && <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />}
     <ShellRow home={place === "creer"} />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
       <aside id="u-drawer" className="u-drawer" data-drawer="" role="dialog" aria-modal="true" aria-label={t("top.menu")} onClick={event => event.stopPropagation()}>
@@ -122,9 +124,8 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
           <button type="button" className="u-top-icon" aria-label={t("top.close")} onClick={() => setDrawer(false)}><CloseIcon /></button>
         </div>
         <nav aria-label={t("top.nav")} className="u-drawer-nav">
-          <MainNav place={place} onPick={() => setDrawer(false)} />
+          <MainNav place={place} view={shown} onPick={() => setDrawer(false)} />
           <div className="u-drawer-links">
-            {place === "creer" && <a className="u-guide-link" data-drawer-guide="" href={assetPath("/guide")} onClick={() => setDrawer(false)}><span className="u-guide-word">{t("chrome.guide")}</span></a>}
             <PromptLibraryLink />
           </div>
         </nav>
@@ -135,18 +136,19 @@ export function TopBar({ place, step = null, onStep, cutReady = false }: { place
         </div>
       </aside>
     </div>}
-    <StudioTabs place={place} />
+    <StudioTabs place={place} view={shown} />
     {palette && <SearchPalette onClose={() => setPalette(false)} />}
   </>;
 }
 
-function MainNav({ place, onPick }: { place: Place; onPick?(): void }) {
+function MainNav({ view, onPick }: { place: Place; view: StudioView; onPick?(): void }) {
   const { t } = useI18n();
   const home = useStudioHome();
   return <ul className="u-top-links" role="list">
-    <li><a href={assetPath(home)} onClick={onPick} data-top-studio="" aria-current={place === "creer" ? "page" : undefined}>{t("chrome.studio")}</a></li>
-    <li><a href={assetPath("/mon-studio")} onClick={onPick} data-top-creations="" aria-current={place === "creations" ? "page" : undefined}>{t("chrome.mine")}</a></li>
-    <li><a href={assetPath("/mon-studio#coffre")} onClick={onPick} data-top-projects="">{t("clair.navProjects")}</a></li>
+    <li><a href={assetPath(home)} onClick={onPick} data-top-studio="" data-top-story="" aria-current={view === "story" ? "page" : undefined}>{t("chrome.story")}</a></li>
+    <li><a href={assetPath(`${home}#outils/tous`)} onClick={onPick} data-top-tools="" aria-current={view === "tools" ? "page" : undefined}>{t("chrome.tools")}</a></li>
+    <li><a href={assetPath("/mon-studio")} onClick={onPick} data-top-creations="" data-top-library="" aria-current={view === "library" ? "page" : undefined}>{t("chrome.library")}</a></li>
+    <li><a href={assetPath("/guide")} onClick={onPick} data-top-guide="" data-studio-guide="">{t("chrome.guide")}</a></li>
   </ul>;
 }
 

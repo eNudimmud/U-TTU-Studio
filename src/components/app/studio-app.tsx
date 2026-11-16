@@ -188,17 +188,19 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
   useEffect(() => { prefetchPanel(section); }, [section]);
   useCreateBarReserve();
   const place = section === "montage" ? "montage" : section === "finaliser" ? "finish" : section === "outils" ? "creer" : "realiser";
+  const storyHome = section === "outils" && !outil;
+  const view = storyHome ? "story" : section === "outils" ? "tools" : "stage";
   const { active: universe } = useUniverse();
   const gate = useUniverseGate();
-  return <FormatProvider><div className="u-app" data-studio={section} data-universe={universe}>
-    <TopBar place={place} step={section === "outils" ? null : section} onStep={go} cutReady={cutReady} />
+  return <FormatProvider><div className="u-app" data-studio={section} data-home={storyHome ? "story" : section === "outils" ? "tools" : undefined} data-universe={universe}>
+    <TopBar place={place} view={view} step={section === "outils" ? null : section} onStep={go} cutReady={cutReady} />
     <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || switching || gate.slow} data-switching={switching ? "" : undefined}>
       {gate.held ? <UniverseClosed reason={gate.held} onBack={leaveClosedUniverse} onRetry={() => void retryClosedUniverse()} /> : <>
       {ready && <RenduSuivi />}
       {/* F14 · The home (title, bar, the film door with the LCP picture) is in the server HTML and does
           not wait for the local studio. A stage or a tool still opens behind the splash. Same slot before
           and after ready, so the home is never mounted twice. */}
-      {section === "outils" && (ready || !outil) ? <OutilsHub tool={outil} early={!ready} />
+      {section === "outils" && (ready || !outil) ? <OutilsHub tool={outil} early={!ready} storyboardMessages={storyboardMessages} />
         : !ready ? <StudioSplash />
         : section === "scene" ? <DecorStage onPrise={() => go("prise")} />
         : section === "prise" ? <FilmPlans goCast={() => go("lora")} goDecor={() => go("scene")} onMontage={() => go("montage")} />
@@ -207,14 +209,14 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
         : <CastStage onDecor={() => go("scene")} />}
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}
       {!ready && section === "outils" && !outil && <StudioSplash early />}
-      {section === "outils" && !outil && <StoryboardEntry messages={storyboardMessages} />}
+      {section === "outils" && !outil && !storyboardMessages && <StoryboardEntry messages={storyboardMessages} />}
       </>}
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
     {notice && !gate.held && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
     <AssistantPanel />
-    {sheet === "credits" && <CreditSheet />}
-    {sheet === "connect" && <ConnectSheet />}
+    {sheet === "credits" && !storyHome && <CreditSheet />}
+    {sheet === "connect" && !storyHome && <ConnectSheet />}
     {sheet === "confirm" && <ConfirmTake />}
   </div></FormatProvider>;
 }

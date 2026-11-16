@@ -1,8 +1,7 @@
 "use client";
 
-// The one creation page: « What do you want to make? », the prompt, Uttu, the film path
-// (Cast → Décor → Prise → Montage), then one horizontal shelf per family. A new ready tool
-// appears by catalogue entry (see shelves.ts). Unwired tools stay off the shelves.
+// Story home: StoryWeave, then a short picture shelf. The tools page keeps the prompt,
+// the film door and one shelf per purpose. A new ready tool appears by catalogue entry.
 
 import { outilsAbonnement } from "@/lib/outils/access";
 import { lastTake } from "@/lib/barre/thread";
@@ -16,7 +15,7 @@ import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Ou
 import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
 import { outilQuote } from "@/lib/outils/quote";
 import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
-import { jobsOnShelf, workflowsForIntent, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
+import { jobsInGroup, jobsOnShelf, workflowsForIntent, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
@@ -24,7 +23,7 @@ import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { useStudioHome } from "./studio-home-context";
 import { StoryboardPage } from "../storyboard/storyboard-page";
-import { CreationBar } from "./creation-bar";
+import { ALL_TOOLS_ID, CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { ImportedSubscription, JobCards } from "./imported-tools";
 import { SectionSwitch } from "./section-switch";
@@ -204,10 +203,11 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
   const runner = useFil();
   const threaded = runner.fil.messages.length > 0;
   const work = lastTake(runner.fil.messages, media);
+  const woven = Boolean(story && storyboardMessages);
   useEffect(() => {
+    if (family === "gaming") return;
     if (family) { requestAnimationFrame(() => scrollToFamily(family)); return; }
     if (!tous) { requestAnimationFrame(() => scrollToFamily()); return; }
-    requestAnimationFrame(() => { const node = document.querySelector<HTMLElement>("[data-outils-tools]"); node?.scrollIntoView({ block: "start", behavior: "instant" }); node?.focus({ preventScroll: true }); });
   }, [tous, family]);
 
   return <section
@@ -225,13 +225,19 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
     aria-labelledby="u-title"
   >
     <div className="u-home-float">
-      {story && storyboardMessages ? <>
+      {woven && storyboardMessages ? <>
         <h1 id="u-title" className="sr-only" tabIndex={-1}>{t("chrome.storyweave")}</h1>
         <div className="u-home-weave" data-home-weave="">
           <HomeWeave messages={storyboardMessages} />
         </div>
-        <StoryPreview />
-      </> : <div className="u-hero">
+        <PictureShelf />
+        <HomeBands />
+        {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
+          <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
+          <span className="sr-only">{t("entry.linkTitle")}</span>
+          <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
+        </p>}
+      </> : family === "gaming" ? <GamingShelf /> : <div className="u-hero">
         <div className="u-hero-media" aria-hidden="true">
           <img src={assetPath("/images/uttu-portrait-960.webp")} alt="" width={960} height={1440} fetchPriority="high" decoding="async" />
         </div>
@@ -260,18 +266,20 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
           </div>
         </div>
       </div>}
-      {story && storyboardMessages ? null : <HomeTools />}
-      <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
+      {woven || family === "gaming" ? null : <HomeTools />}
+      {family === "gaming" ? null : <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
         <p className="u-universes-kicker">{t("clair.uniKicker")}</p>
         <h2 id="u-universes-title" className="u-clair-title">{t("clair.universesTitle")}</h2>
         <p className="u-clair-lead">{t("clair.universesLead")}</p>
         <div className="u-home-board">
           <SectionSwitch />
         </div>
-      </section>
+      </section>}
     </div>
-    <SubscriptionTools />
-    <ImportedSubscription />
+    {woven ? null : <>
+      <SubscriptionTools />
+      <ImportedSubscription />
+    </>}
   </section>;
 }
 
@@ -301,8 +309,61 @@ function HomeWeave({ messages }: { messages: AbstractIntlMessages }) {
   </NextIntlClientProvider>;
 }
 
-function StoryPreview() {
-  return null;
+/** Five image tools under StoryWeave. The rest of the catalogue is one tap away. */
+function PictureShelf() {
+  const { t } = useI18n();
+  const { outilsFiltre } = useStudio();
+  const images = useMemo(() => groupByShelf(outilsPublics(outilsFiltre)).creer.slice(0, 5), [outilsFiltre]);
+  return <section className="u-picture-shelf" data-picture-shelf="" aria-labelledby="u-picture-title">
+    <div className="u-family-head">
+      <h2 id="u-picture-title" data-home-tools="">{t("clair.pictureTitle")}</h2>
+      <button type="button" className="u-see-all" onClick={() => openStudioTool(ALL_TOOLS_ID)}>{t("clair.allTools")}</button>
+    </div>
+    <p className="u-clair-lead">{t("clair.pictureLead")}</p>
+    <div className="u-outils-row" data-all="">
+      {images.map(item => <ToolCard key={item.id} outil={item} />)}
+    </div>
+  </section>;
+}
+
+/** RagDollz and Gaming sit beside each other, then the two subscription universes. */
+function HomeBands() {
+  const { t } = useI18n();
+  const mesh = vignette("3d-point");
+  const still = vignette("img-croquis");
+  return <section className="u-home-pair" data-home-pair="">
+    <a className="u-home-band" href="#outils/3d" data-home-ragdollz="" onClick={event => { event.preventDefault(); openStudioTool("3d"); }}>
+      <BandStill src={mesh ?? "/studio/cinema-hero.webp"} />
+      <div>
+        <h2>{t("clair.ragdollTitle")}</h2>
+        <p className="u-clair-lead">{t("clair.ragdollLead")}</p>
+        <span className="u-see-all">{t("clair.ragdollOpen")}</span>
+      </div>
+    </a>
+    <a className="u-home-band" href="#outils/gaming" data-home-gaming="" onClick={event => { event.preventDefault(); openStudioTool("gaming"); }}>
+      <BandStill src={still ?? "/studio/anime-hero.webp"} />
+      <div>
+        <h2>{t("clair.gamingTitle")}</h2>
+        <p className="u-clair-lead">{t("clair.gamingLead")}</p>
+        <span className="u-see-all">{t("clair.gamingOpen")}</span>
+      </div>
+    </a>
+  </section>;
+}
+
+/** Gaming jobs already in the catalogue, on one page. There is no separate playable section. */
+function GamingShelf() {
+  const { t } = useI18n();
+  const { outilsFiltre } = useStudio();
+  const jobs = outilsFiltre.openWeightsOnly ? [] : jobsInGroup("gaming");
+  return <div className="u-tools-intro">
+    <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}>{t("clair.gamingTitle")}</h1>
+    <p className="u-home-lead">{t("clair.gamingPageLead")}</p>
+    <div className="u-outils-row" data-all="" data-gaming-row="">
+      <JobCards jobs={jobs} />
+    </div>
+    <button type="button" className="u-see-all" onClick={() => openStudioTool(ALL_TOOLS_ID)}>{t("clair.allTools")}</button>
+  </div>;
 }
 
 function Family({ fam, items, jobs, scout, open, onToggle }: { fam: CatalogueShelf; items: Outil[]; jobs: WorkflowJob[]; scout: boolean; open: boolean; onToggle(): void }) {
@@ -409,6 +470,12 @@ const onLoad = (done: () => void) => {
   return () => window.removeEventListener("load", done);
 };
 const useAfterLoad = () => useSyncExternalStore(onLoad, () => document.readyState === "complete", () => false);
+
+/** Home bands share the card rule: the picture waits until the page has loaded, so it is not in the first HTML. */
+function BandStill({ src }: { src: string }) {
+  const loaded = useAfterLoad();
+  return <img src={loaded ? assetPath(src) : undefined} alt="" width={640} height={400} />;
+}
 
 export function CardThumb({ id, fam }: { id: string; fam: Famille | "reperage" }) {
   const key = intentDe(id);

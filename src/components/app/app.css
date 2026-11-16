@@ -1321,9 +1321,9 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-top-nav, .u-top-left .u-proj, .u-top-assistant, .u-kbd { display: none; }
   .u-burger { display: inline-flex; }
 }
-@media (max-width: 1439px) and (min-width: 1024px) {
+@media (max-width: 1439px) and (min-width: 768px) {
   .u-top-search .u-tool-label, .u-tasks .u-tool-label, .u-top-assistant .u-tool-label, .u-kbd, .u-topbar .u-mark .brand-studio { display: none; }
-  .u-top-links > li > a, .u-dd-toggle { padding: 0 8px; }
+  .u-top-links > li > a, .u-dd-toggle { padding: 0 8px; font-size: 13px; }
   .u-topbar .u-credit .u-tool-full { display: none; }
   .u-topbar .u-credit .u-tool-short { display: inline; }
   .u-proj-toggle { max-width: 150px; }
@@ -1417,7 +1417,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-barre-settings-pill { max-width: 48px; padding: 0; justify-content: center; gap: 0; }
   .u-barre-settings-pill span { display: none; }
   :root { --u-tabs-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
+  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
   .u-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 4px 2px; border-radius: 10px; color: var(--fg-2); font: 500 12px/1.15 var(--font-body); text-align: center; overflow-wrap: anywhere; }
   .u-tabs a span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .u-tabs a[aria-current="page"] { color: var(--fg); background: var(--surface); }
@@ -2160,6 +2160,12 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app { padding-left: 0; }
   .u-burger { display: none; }
 }
+@media (min-width: 768px) and (min-height: 501px) {
+  .u-app:not([data-studio="prise"]) .u-top-tools > a.u-guide-link[data-studio-guide] { display: none; }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .u-top-tools > a.u-guide-link[data-studio-guide] { display: none; }
+}
 @media (max-width: 767px) and (orientation: portrait) {
   .u-top-nav, .u-top-search, .u-top-guide, .u-top-lang, .u-uttu-name { display: none; }
   .u-burger { display: inline-flex; }
@@ -2732,7 +2738,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-clair-lead { margin: 0; color: var(--fg-2); font: 400 15px/1.45 var(--font-body); }
 .u-clair-fams { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
 .u-clair-fams::-webkit-scrollbar { display: none; }
-.u-clair-fam { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
+.u-clair-fam { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
 .u-clair-fam[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); }
 .u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; overflow: visible; }
 .u-universes, .u-subscription { display: grid; gap: 12px; min-width: 0; }
