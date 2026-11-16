@@ -80,19 +80,8 @@ export function HomeLanding() {
           <p className="eyebrow">{copy.looksEyebrow}</p>
           <h2>{copy.looksTitle}</h2>
           <p className="ln-lead">{copy.looksLead}</p>
-          <div className="ln-pair">
-            <article data-look="cinema">
-              <img src={assetPath(copy.cinemaImage)} alt={copy.cinemaAlt} width={1280} height={720} loading="lazy" decoding="async" />
-              <h3>{copy.cinemaName}</h3>
-              <p>{copy.cinemaBody}</p>
-              <a className="ln-go" href={assetPath(copy.cinemaHref)}>{copy.cinemaGo}</a>
-            </article>
-            <article data-look="anime">
-              <img src={assetPath(copy.animeImage)} alt={copy.animeAlt} width={1280} height={720} loading="lazy" decoding="async" />
-              <h3>{copy.animeName}</h3>
-              <p>{copy.animeBody}</p>
-              <a className="ln-go" href={assetPath(copy.animeHref)}>{copy.animeGo}</a>
-            </article>
+          <div className="ln-ctas">
+            <a className="hv-btn hv-gold" href={studioHref} data-looks-studio="">{t("landing.enter")}</a>
           </div>
         </section>
 

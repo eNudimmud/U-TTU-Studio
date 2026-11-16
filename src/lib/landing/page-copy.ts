@@ -22,18 +22,6 @@ export interface LandingCopy {
   looksEyebrow: string;
   looksTitle: string;
   looksLead: string;
-  cinemaName: string;
-  cinemaBody: string;
-  cinemaGo: string;
-  cinemaHref: string;
-  cinemaImage: string;
-  cinemaAlt: string;
-  animeName: string;
-  animeBody: string;
-  animeGo: string;
-  animeHref: string;
-  animeImage: string;
-  animeAlt: string;
   libraryEyebrow: string;
   libraryTitle: string;
   libraryBody: string;
@@ -69,19 +57,7 @@ const en: LandingCopy = {
   ],
   looksEyebrow: "Cinema and Anime",
   looksTitle: "Two looks, one studio.",
-  looksLead: "They stay side by side. Choosing one starts no render.",
-  cinemaName: "Cinema",
-  cinemaBody: "A photographic look. These generations use specialised models and need a Comfy Cloud subscription. Credits tools work with credits only. Cloud workflows with no Router path sit under Needs a subscription.",
-  cinemaGo: "Open Cinema",
-  cinemaHref: "/studio?u=cinema",
-  cinemaImage: "/exemples/decor-quai-nuit.webp",
-  cinemaAlt: "A cobbled quay at night, the Cinema look",
-  animeName: "Anime",
-  animeBody: "A stylised look. The same five steps, with specialised models for animation. They need a Comfy Cloud subscription. Credits tools work with credits only. Cloud workflows with no Router path sit under Needs a subscription.",
-  animeGo: "Open Anime",
-  animeHref: "/studio?u=anime",
-  animeImage: "/look/anime/hero-key.webp",
-  animeAlt: "A painted key frame, the Anime look",
+  looksLead: "Cinema and Anime sit side by side in the studio. Choosing one starts no render.",
   libraryEyebrow: "Prompt library",
   libraryTitle: "A style, not a new scene.",
   libraryBody: "Style treatments for a material, a mood or a reference. Copy one, or add it in the bar. The scene you wrote stays. Nothing is sent to render.",
@@ -123,15 +99,7 @@ const fr = tr(en, {
   ],
   looksEyebrow: "Cinéma et Anime",
   looksTitle: "Deux regards, un studio.",
-  looksLead: "Ils restent côte à côte. Choisir l’un ne lance aucun rendu.",
-  cinemaName: "Cinéma",
-  cinemaBody: "Un regard photographique. Ces générations utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Les outils à crédits fonctionnent avec des crédits seulement. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ».",
-  cinemaGo: "Ouvrir Cinéma",
-  cinemaAlt: "Un quai pavé, de nuit, le regard Cinéma",
-  animeName: "Anime",
-  animeBody: "Un regard stylisé. Les mêmes cinq étapes, avec des modèles spécialisés pour l’animation. Ils demandent un abonnement Comfy Cloud. Les outils à crédits fonctionnent avec des crédits seulement. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ».",
-  animeGo: "Ouvrir Anime",
-  animeAlt: "Une image clé peinte, le regard Anime",
+  looksLead: "Le cinéma et l’anime restent côte à côte dans le studio. Choisir l’un ne lance aucun rendu.",
   libraryEyebrow: "Promptothèque",
   libraryTitle: "Un style, pas une nouvelle scène.",
   libraryBody: "Des traitements de style pour une matière, une humeur ou une référence. Copie-en un, ou ajoute-le dans la barre. La scène que tu as écrite reste. Rien n’est envoyé au rendu.",
@@ -165,15 +133,7 @@ const de = tr(en, {
   ],
   looksEyebrow: "Kino und Anime",
   looksTitle: "Zwei Blicke, ein Studio.",
-  looksLead: "Sie stehen nebeneinander. Die Wahl startet kein Rendering.",
-  cinemaName: "Kino",
-  cinemaBody: "Ein fotografischer Blick. Diese Generationen nutzen spezielle Modelle und brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge funktionieren nur mit Credits. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“.",
-  cinemaGo: "Kino öffnen",
-  cinemaAlt: "Ein gepflasterter Kai bei Nacht, der Kino-Blick",
-  animeName: "Anime",
-  animeBody: "Ein stilisierter Blick. Dieselben fünf Schritte, mit speziellen Modellen für Animation. Sie brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge funktionieren nur mit Credits. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“.",
-  animeGo: "Anime öffnen",
-  animeAlt: "Ein gemaltes Schlüsselbild, der Anime-Blick",
+  looksLead: "Kino und Anime stehen im Studio nebeneinander. Die Wahl startet kein Rendering.",
   libraryEyebrow: "Promptothek",
   libraryTitle: "Ein Stil, keine neue Szene.",
   libraryBody: "Stilbehandlungen für ein Material, eine Stimmung oder eine Referenz. Kopiere eine, oder füge sie in der Leiste hinzu. Die Szene, die du geschrieben hast, bleibt. Nichts geht in den Render.",
@@ -207,15 +167,7 @@ const es = tr(en, {
   ],
   looksEyebrow: "Cine y Anime",
   looksTitle: "Dos miradas, un estudio.",
-  looksLead: "Quedan una al lado de la otra. Elegir una no lanza ningún render.",
-  cinemaName: "Cine",
-  cinemaBody: "Una mirada fotográfica. Estas generaciones usan modelos especializados y necesitan una suscripción de Comfy Cloud. Las herramientas de créditos funcionan solo con créditos. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ».",
-  cinemaGo: "Abrir Cine",
-  cinemaAlt: "Un muelle empedrado de noche, la mirada Cine",
-  animeName: "Anime",
-  animeBody: "Una mirada estilizada. Los mismos cinco pasos, con modelos especializados para animación. Necesitan una suscripción de Comfy Cloud. Las herramientas de créditos funcionan solo con créditos. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ».",
-  animeGo: "Abrir Anime",
-  animeAlt: "Un fotograma clave pintado, la mirada Anime",
+  looksLead: "Cine y anime quedan juntos en el estudio. Elegir uno no lanza ningún render.",
   libraryEyebrow: "Promptoteca",
   libraryTitle: "Un estilo, no una escena nueva.",
   libraryBody: "Tratamientos de estilo para una materia, un ánimo o una referencia. Copia uno, o añádelo en la barra. La escena que escribiste se queda. Nada se envía a renderizar.",

@@ -1,6 +1,6 @@
 "use client";
 
-// Story home: a compact door to /storyboard. The credits catalogue lives on Tools. The tools page
+// Story home: a compact door to /storyboard, then Cinema and Anime. The credits catalogue lives on Tools. The tools page
 // keeps the prompt, the film door and one shelf per purpose. A new ready tool appears by catalogue entry.
 
 import { outilsAbonnement } from "@/lib/outils/access";
@@ -264,14 +264,14 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
         </div>
       </div>}
       {woven || family === "gaming" ? null : <HomeTools />}
-      {family === "gaming" ? null : <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
+      {woven ? <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
         <p className="u-universes-kicker">{t("clair.uniKicker")}</p>
         <h2 id="u-universes-title" className="u-clair-title">{t("clair.universesTitle")}</h2>
         <p className="u-clair-lead">{t("clair.universesLead")}</p>
         <div className="u-home-board">
           <SectionSwitch />
         </div>
-      </section>}
+      </section> : null}
     </div>
     {woven ? null : <>
       <SubscriptionTools />
