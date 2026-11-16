@@ -1,0 +1,245 @@
+{
+  "26": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Nano Banana",
+      "images": [
+        "397",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "29": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "template_eric_exploded_view_first_frame.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "225": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI-vid_1",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "398",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "227": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI-vid_2",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "399",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "241": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Nano Banana",
+      "images": [
+        "395",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "259": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "392",
+        0
+      ],
+      "images.image1": [
+        "393",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "380": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": [
+        "392",
+        2
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "codec": "none",
+      "images": [
+        "259",
+        0
+      ],
+      "audio": [
+        "392",
+        1
+      ],
+      "chroma_subsampling": "auto"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "381": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/ComfyUI",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "380",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "392": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "398",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "393": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "399",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "395": {
+    "class_type": "GeminiNanoBanana2V2",
+    "inputs": {
+      "prompt": "Analyze the input image and recreate it exactly as a single, static, photorealistic image.\n\nThis is an image recreation / image edit only.",
+      "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "model.aspect_ratio": "auto",
+      "model.resolution": "2K",
+      "model.thinking_level": "MINIMAL",
+      "seed": 313718597654833,
+      "response_modalities": "IMAGE",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "temperature": 1,
+      "top_p": 0.95,
+      "model.images.image_1": [
+        "29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNanoBanana2V2"
+    }
+  },
+  "397": {
+    "class_type": "GeminiNanoBanana2V2",
+    "inputs": {
+      "prompt": "a car",
+      "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "model.aspect_ratio": "auto",
+      "model.resolution": "2K",
+      "model.thinking_level": "HIGH",
+      "seed": 280611129145448,
+      "response_modalities": "IMAGE",
+      "system_prompt": "Analyze the reference image and recreate the exact same scene while transforming the main subject into a photorealistic exploded view.\n\nOnly the target object may change.\n\nOBJECT SEPARATION RULES\nThe object must be separated into its true physical components following realistic assembly structure.\nInternal components must be revealed and spaced apart along their correct assembly directions.\nAll parts must maintain accurate:\n- scale\n- thickness\n- orientation\n- alignment\n- relative position\n- physical hierarchy\nDo not invent components that would not physically exist.\nDo not duplicate identical components unless they exist multiple times in the real object.\n\nEXTERIOR COMPONENT PRESERVATION (CRITICAL)\nAll exterior parts must remain present and visible in the exploded view.\nThis includes:\n- front casing - back casing - side panels - outer shell - trim pieces\n- buttons - dials - knobs - ports - screens - external controls\nExterior casing must separate outward as real physical parts.\nThe shell must NOT disappear, dissolve, turn transparent, or be removed.\nThe result must NOT become an interior-only explosion.\n\n==== BACKGROUND AND CAMERA LOCK ====\nThe background must remain pixel-perfect identical to the original image.\nCamera angle, framing, and perspective must remain completely unchanged.\nDo NOT: zoom out / zoom in / tilt / reframe / expand the canvas / change focal length\nObject scale within the frame must remain consistent with the original image.\n\nDo NOT include:\n- labels - callout graphics - diagrams - arrows - transparency - ghosted parts - stylization",
+      "temperature": 1,
+      "top_p": 0.95,
+      "model.images.image_1": [
+        "241",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiNanoBanana2V2"
+    }
+  },
+  "398": {
+    "class_type": "ByteDance2FirstLastFrameNode",
+    "inputs": {
+      "model": "Seedance 2.0",
+      "model.prompt": "Slowly, its real physical components begin separating along natural assembly seams, transitioning into a clean, fully exploded view. Exterior casing, covers, buttons, ports, and internal structural parts separate in correct order and alignment, maintaining accurate scale and physical logic.\n\n No dialogue, no narration, no voiceover — only visual motion.",
+      "model.resolution": "720p",
+      "model.ratio": "adaptive",
+      "model.duration": 4,
+      "model.generate_audio": true,
+      "seed": 1666384760,
+      "watermark": false,
+      "first_frame_asset_id": "",
+      "last_frame_asset_id": "",
+      "first_frame": [
+        "241",
+        0
+      ],
+      "last_frame": [
+        "26",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ByteDance2FirstLastFrameNode"
+    }
+  },
+  "399": {
+    "class_type": "ByteDance2FirstLastFrameNode",
+    "inputs": {
+      "model": "Seedance 2.0",
+      "model.prompt": "All expanded components slide back into place in a precise, mechanical motion.\n\nNo dialogue, narration, or voiceover — only visual movement.",
+      "model.resolution": "720p",
+      "model.ratio": "adaptive",
+      "model.duration": 4,
+      "model.generate_audio": true,
+      "seed": 1212198531,
+      "watermark": false,
+      "first_frame_asset_id": "",
+      "last_frame_asset_id": "",
+      "first_frame": [
+        "26",
+        0
+      ],
+      "last_frame": [
+        "241",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ByteDance2FirstLastFrameNode"
+    }
+  }
+}

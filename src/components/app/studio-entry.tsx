@@ -4,27 +4,39 @@
 // (Cast → Décor → Prise → Montage), then one horizontal shelf per family. A new ready tool
 // appears by catalogue entry (see shelves.ts). Unwired tools stay off the shelves.
 
-import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
 import { outilsAbonnement } from "@/lib/outils/access";
+import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
 import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { useI18n } from "@/components/i18n/provider";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { readLocaleValue } from "@/lib/i18n/config";
 import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
 import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
 import { outilQuote } from "@/lib/outils/quote";
 import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
+import { jobsOnShelf, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
-import { ImportedQuickTools, ImportedSubscription } from "./imported-tools";
+import { ImportedSubscription, JobCards } from "./imported-tools";
 import { SectionSwitch } from "./section-switch";
 
-type HomeFam = ShelfId | "all";
+const EXTRA_SHELVES = ["cast", "set", "finish", "cinema", "story"] as const;
+type ExtraShelf = typeof EXTRA_SHELVES[number];
+type HomeFam = ShelfId | ExtraShelf | "all";
+type OpenShelf = ShelfId | ExtraShelf;
+
+/** New shelves sit next to the catalogue row they follow. Image, then Cast and Set; Sound, then Finish; 3D, then Cinema and Story. */
+const AFTER: Partial<Record<ShelfId, readonly ExtraShelf[]>> = {
+  creer: ["cast", "set"],
+  son: ["finish"],
+  "3d": ["cinema", "story"],
+};
 
 
 const noSubscribe = () => () => {};
@@ -92,7 +104,7 @@ export function KeyTitle({ text, word }: { text: string; word: string }) {
 }
 
 
-const HOME_FAMS: readonly HomeFam[] = ["all", ...SHELF_ORDER];
+const HOME_FAMS: readonly HomeFam[] = ["all", "creer", "cast", "set", "retoucher", "video", "son", "finish", "3d", "cinema", "story", "montage"];
 
 function haystack(t: (key: string) => string, item: Outil): string {
   const fam = familleVitrine(item);
@@ -103,11 +115,13 @@ function haystack(t: (key: string) => string, item: Outil): string {
 /** The credits catalogue, open on the home: search, a family, then one shelf per family. */
 function CreationTools() {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const { outilsFiltre } = useStudio();
   const [query, setQuery] = useState("");
   const [fam, setFam] = useState<HomeFam>("all");
-  const [open, setOpen] = useState<ShelfId | null>(null);
+  const [open, setOpen] = useState<OpenShelf | null>(null);
   const searchId = useId();
+  const lang = readLocaleValue(locale);
   const cards = useMemo(() => outilsPublics(outilsFiltre), [outilsFiltre]);
   const groups = useMemo(() => groupByShelf(cards), [cards]);
   const needle = query.trim();
@@ -116,8 +130,15 @@ function CreationTools() {
   const scout = (fam === "all" || fam === "3d") && (!needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("clair.browserModel")} ${t("clair.fam.3d")} reperage scout lieu place`, query));
   const bench = (fam === "all" || fam === "montage") && (!needle || cherche(`${t("clair.montageTitle")} ${t("clair.montageLine")} ${t("clair.deviceModel")} ${t("clair.fam.montage")} montage edit cut`, query));
   const montage = shown("montage");
-  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0);
-  const total = !needle && fam === "all" ? cards.length + OUTILS_HORS_CATALOGUE : listed;
+  const shelfJobs = (shelf: JobShelf): WorkflowJob[] => {
+    if (outilsFiltre.openWeightsOnly || (fam !== "all" && fam !== shelf)) return [];
+    return jobsOnShelf(shelf).filter(job => !needle || cherche(`${job.title[lang]} ${job.line[lang]} ${t(`clair.fam.${job.shelf}`)}`, query));
+  };
+  const importedShown = (["creer", "cast", "set", "retoucher", "video", "son", "finish", "3d", "cinema", "story"] as const).reduce((n, shelf) => n + shelfJobs(shelf).length, 0);
+  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + importedShown;
+  const total = !needle && fam === "all" ? NOMBRE_OUTILS : listed;
+  const fams = outilsFiltre.openWeightsOnly ? (["all", ...SHELF_ORDER] as readonly HomeFam[]) : HOME_FAMS;
+  const toggle = (id: OpenShelf) => setOpen(current => current === id ? null : id);
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <h2 className="u-tools-label" data-home-tools="">{t("entry.tools")}</h2>
@@ -129,12 +150,15 @@ function CreationTools() {
         <input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("clair.searchPh")} data-outils-search="" autoComplete="off" />
       </label>
       <div className="u-clair-fams" role="toolbar" aria-label={t("clair.families")}>
-        {HOME_FAMS.map(id => <button key={id} type="button" className="u-clair-fam" aria-pressed={fam === id} data-clair-fam={id} onClick={() => { setFam(id); if (id !== "all") requestAnimationFrame(() => scrollToFamily(id)); }}>{t(`clair.fam.${id}`)}</button>)}
+        {fams.map(id => <button key={id} type="button" className="u-clair-fam" aria-pressed={fam === id} data-clair-fam={id} onClick={() => { setFam(id); if (id !== "all") requestAnimationFrame(() => scrollToFamily(id)); }}>{t(`clair.fam.${id}`)}</button>)}
       </div>
     </div>
-    {SHELF_ORDER.map(id => id === "montage"
-      ? ((bench || montage.length > 0) ? <EditCard key={id} items={montage} bench={bench} open={open === id} onToggle={() => setOpen(current => current === id ? null : id)} /> : null)
-      : <Family key={id} fam={id} items={shown(id)} scout={id === "3d" && scout} open={open === id} onToggle={() => setOpen(current => current === id ? null : id)} />)}
+    {SHELF_ORDER.flatMap(id => [
+      id === "montage"
+        ? ((bench || montage.length > 0) ? <EditCard key={id} items={montage} bench={bench} open={open === id} onToggle={() => toggle(id)} /> : null)
+        : <Family key={id} fam={id} items={shown(id)} jobs={shelfJobs(id)} scout={id === "3d" && scout} open={open === id} onToggle={() => toggle(id)} />,
+      ...(AFTER[id] ?? []).map(extra => <ExtraShelf key={extra} shelf={extra} jobs={shelfJobs(extra)} open={open === extra} onToggle={() => toggle(extra)} />),
+    ])}
   </>;
 }
 
@@ -227,7 +251,6 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
         </div>
       </div>
       <HomeTools />
-      <ImportedQuickTools />
       <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
         <p className="u-universes-kicker">{t("clair.uniKicker")}</p>
         <h2 id="u-universes-title" className="u-clair-title">{t("clair.universesTitle")}</h2>
@@ -259,10 +282,10 @@ function HomeTools() {
   </div>;
 }
 
-function Family({ fam, items, scout, open, onToggle }: { fam: CatalogueShelf; items: Outil[]; scout: boolean; open: boolean; onToggle(): void }) {
+function Family({ fam, items, jobs, scout, open, onToggle }: { fam: CatalogueShelf; items: Outil[]; jobs: WorkflowJob[]; scout: boolean; open: boolean; onToggle(): void }) {
   const { t } = useI18n();
   const rowId = useId();
-  const count = items.length + (scout ? 1 : 0);
+  const count = items.length + jobs.length + (scout ? 1 : 0);
   if (count === 0) return null;
   return <section className="u-outils-family u-shelf" id={`outils/${fam}`} data-outils-section={fam} data-shelf-open={open ? "" : undefined} aria-labelledby={`${rowId}-h`}>
     <div className="u-family-head">
@@ -271,7 +294,23 @@ function Family({ fam, items, scout, open, onToggle }: { fam: CatalogueShelf; it
     </div>
     <div id={rowId} className="u-outils-row" data-all={open ? "" : undefined}>
       {items.map(item => <ToolCard key={item.id} outil={item} />)}
+      <JobCards jobs={jobs} />
       {scout && <ScoutCard />}
+    </div>
+  </section>;
+}
+
+function ExtraShelf({ shelf, jobs, open, onToggle }: { shelf: ExtraShelf; jobs: WorkflowJob[]; open: boolean; onToggle(): void }) {
+  const { t } = useI18n();
+  const rowId = useId();
+  if (jobs.length === 0) return null;
+  return <section className="u-outils-family u-shelf" id={`outils/${shelf}`} data-outils-section={shelf} data-shelf-open={open ? "" : undefined} aria-labelledby={`${rowId}-h`}>
+    <div className="u-family-head">
+      <h2 id={`${rowId}-h`} tabIndex={-1}>{t(`clair.fam.${shelf}`)} <span className="u-family-n">{jobs.length}</span></h2>
+      <button type="button" className="u-see-all" data-see={shelf} aria-expanded={open} onClick={onToggle}>{open ? t("clair.seeLess") : t("clair.seeAll")}</button>
+    </div>
+    <div id={rowId} className="u-outils-row" data-all={open ? "" : undefined}>
+      <JobCards jobs={jobs} />
     </div>
   </section>;
 }

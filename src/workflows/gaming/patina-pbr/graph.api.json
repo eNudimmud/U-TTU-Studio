@@ -1,0 +1,96 @@
+{
+  "21": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_normal",
+      "images": [
+        "32",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "normal"
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_roughness",
+      "images": [
+        "32",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "roughness"
+    }
+  },
+  "23": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_basecolor",
+      "images": [
+        "32",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "basecolor"
+    }
+  },
+  "24": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_metalness",
+      "images": [
+        "32",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "metalness"
+    }
+  },
+  "25": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_height",
+      "images": [
+        "32",
+        4
+      ]
+    },
+    "_meta": {
+      "title": "height"
+    }
+  },
+  "30": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "patina_pbr_webbing_basecolor.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "32": {
+    "class_type": "PatinaPBRMapsNode",
+    "inputs": {
+      "basecolor": true,
+      "normal": true,
+      "roughness": true,
+      "metalness": true,
+      "height": true,
+      "seed": 42,
+      "safety_checker": false,
+      "auto_downscale": true,
+      "image": [
+        "30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PatinaPBRMapsNode"
+    }
+  }
+}

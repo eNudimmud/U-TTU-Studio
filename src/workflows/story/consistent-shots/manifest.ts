@@ -9,7 +9,7 @@ export const manifest = defineWorkflow({
     "comfyui-kjnodes",
     "comfyui_essentials"
   ],
-  "rank": 14,
+  "rank": 50,
   "id": "consistent-shots",
   "template": "templates-multiple_consistent_shots-nb_pro",
   "group": "story",

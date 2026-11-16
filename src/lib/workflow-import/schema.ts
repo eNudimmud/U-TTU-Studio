@@ -32,6 +32,7 @@ export type Price =
       high?: number;
       per?: number;
       exampleQuantity?: number;
+      plus?: number;
       llmExtra?: boolean;
     };
 
@@ -148,6 +149,8 @@ function priceOf(value: unknown): Price {
   if (unit === "frames" && (per === undefined || per <= 0)) fail("price.per");
   const exampleQuantity = value.exampleQuantity === undefined ? undefined : numberOf(value.exampleQuantity, "price.exampleQuantity");
   if (exampleQuantity !== undefined && exampleQuantity <= 0) fail("price.exampleQuantity");
+  const plus = value.plus === undefined ? undefined : numberOf(value.plus, "price.plus");
+  if (plus !== undefined && plus <= 0) fail("price.plus");
   return {
     source: "estimate_credits",
     unit,
@@ -155,6 +158,7 @@ function priceOf(value: unknown): Price {
     ...(high !== undefined ? { high } : {}),
     ...(per !== undefined ? { per } : {}),
     ...(exampleQuantity !== undefined ? { exampleQuantity } : {}),
+    ...(plus !== undefined ? { plus } : {}),
     ...(value.llmExtra === true ? { llmExtra: true } : {}),
   };
 }

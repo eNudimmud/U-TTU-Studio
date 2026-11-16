@@ -1,0 +1,42 @@
+{
+  "3": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "running_horse.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "4": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Topaz",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "7": {
+    "class_type": "TopazVideoEnhanceV2",
+    "inputs": {
+      "upscaler_model": "Starlight Precise 2.5",
+      "upscaler_model.upscaler_resolution": "FullHD (1080p)",
+      "interpolation_model": "Disabled",
+      "dynamic_compression_level": "Low",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "TopazVideoEnhanceV2"
+    }
+  }
+}

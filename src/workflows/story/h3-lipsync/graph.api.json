@@ -1,0 +1,56 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "api_minimax_h3_max_lipsync_input.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "2": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "api_minimax_h3_max_lipsync_audio.mp3"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  },
+  "3": {
+    "class_type": "MinimaxHailuo03MaxLipSyncNode",
+    "inputs": {
+      "model": "MiniMax H3 Max",
+      "model.resolution": "768P",
+      "model.transcription": true,
+      "model.seed": 42,
+      "model.image": [
+        "1",
+        0
+      ],
+      "model.audio": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MinimaxHailuo03MaxLipSyncNode"
+    }
+  },
+  "4": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "api_minimax_h3_max_lipsync",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 13,
+  "rank": 33,
   "id": "drama3-directed",
   "template": "api_fishaudio_drama3_directed",
   "group": "sound",

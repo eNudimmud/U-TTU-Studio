@@ -335,6 +335,11 @@ function widgetInputs(node: UiNode, catalog: NodeCatalog, notes: string[]): Reco
     notes.push("Load3D.image is a frontend snapshot and is not stored in the template");
     return inputs;
   }
+  // The vendored Seedance reference schema omits prompt, resolution and duration.
+  // Positional widget lists still follow that real order. Named widgets already do.
+  if (node.type === "ByteDance2ReferenceNodeV2" && Array.isArray(node.widgets_values)) {
+    return seedanceReferenceWidgets(node.widgets_values);
+  }
   const named = node.widgets_values_named;
   if (named && isRecord(named)) {
     for (const [key, value] of Object.entries(named)) {
@@ -368,6 +373,23 @@ function widgetInputs(node: UiNode, catalog: NodeCatalog, notes: string[]): Reco
     }
   };
   walk(spec.inputs, "");
+  return inputs;
+}
+
+function seedanceReferenceWidgets(values: unknown[]): Record<string, unknown> {
+  const keys = [
+    "model", "model.prompt", "model.resolution", "model.ratio", "model.duration",
+    "model.generate_audio", "model.task_type", "model.output_format",
+    "model.auto_downscale", "model.auto_upscale", "seed",
+  ];
+  const inputs: Record<string, unknown> = {};
+  let index = 0;
+  for (const key of keys) {
+    if (index >= values.length) break;
+    inputs[key] = unwrap(values[index++]);
+    if (key === "seed" && index < values.length && isControl(values[index])) index += 1;
+  }
+  if (index < values.length) inputs.watermark = unwrap(values[index]);
   return inputs;
 }
 

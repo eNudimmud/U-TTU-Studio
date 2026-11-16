@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 19,
+  "rank": 63,
   "id": "seedance-video-edit",
   "template": "api_seedance2_5_video_editing",
   "group": "story",

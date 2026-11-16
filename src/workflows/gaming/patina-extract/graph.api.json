@@ -1,0 +1,131 @@
+{
+  "21": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_basecolor",
+      "images": [
+        "31",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "basecolor"
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_normal",
+      "images": [
+        "31",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "normal"
+    }
+  },
+  "23": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_texture",
+      "images": [
+        "31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "texture"
+    }
+  },
+  "24": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_roughness",
+      "images": [
+        "31",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "roughness"
+    }
+  },
+  "25": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_metalness",
+      "images": [
+        "31",
+        4
+      ]
+    },
+    "_meta": {
+      "title": "metalness"
+    }
+  },
+  "26": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_height",
+      "images": [
+        "31",
+        5
+      ]
+    },
+    "_meta": {
+      "title": "height"
+    }
+  },
+  "27": {
+    "class_type": "SaveText",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_expanded_prompt",
+      "format": "txt",
+      "text": [
+        "31",
+        6
+      ]
+    },
+    "_meta": {
+      "title": "expanded prompt"
+    }
+  },
+  "30": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "patina_chair_webbing.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "31": {
+    "class_type": "PatinaMaterialExtractNode",
+    "inputs": {
+      "prompt": "chair webbing fabric",
+      "image_size": "1:1 (1024x1024)",
+      "basecolor": true,
+      "normal": true,
+      "roughness": true,
+      "metalness": true,
+      "height": true,
+      "upscale_factor": 0,
+      "seed": 1766525070,
+      "strength": 0.6,
+      "tiling_mode": "both",
+      "num_inference_steps": 8,
+      "tile_size": 128,
+      "tile_stride": 64,
+      "prompt_expansion": false,
+      "safety_checker": false,
+      "image": [
+        "30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PatinaMaterialExtractNode"
+    }
+  }
+}

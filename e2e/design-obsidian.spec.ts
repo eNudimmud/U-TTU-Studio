@@ -95,7 +95,10 @@ test.describe("toutes les tailles d'écran", () => {
 test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const entry = page.locator("[data-studio-entry]");
-  await expect(entry.locator("[data-outils-count]")).toHaveText(`${NOMBRE_OUTILS_OPEN_WEIGHTS} outils`);
+  const shelfCounts = entry.locator("[data-credits-space] .u-family-n");
+  await expect(shelfCounts.first()).toBeVisible();
+  const shelves = await shelfCounts.evaluateAll(nodes => nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
+  await expect(entry.locator("[data-outils-count]")).toHaveText(`${shelves} outils`);
   const cards = entry.locator(".u-outil-card");
   await expect(cards).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS);
   await expect(entry.locator(".u-outil-card .u-outil-glyph")).toHaveCount(0);

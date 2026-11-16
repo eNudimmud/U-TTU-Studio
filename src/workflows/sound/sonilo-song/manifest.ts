@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 27,
+  "rank": 39,
   "id": "sonilo-song",
   "template": "api_sonilo_music1_5",
   "group": "sound",

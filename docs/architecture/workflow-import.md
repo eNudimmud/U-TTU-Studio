@@ -127,9 +127,9 @@ The figure is the inventory's free `estimate_credits` reading, stored on the man
 | `minute` | rate × minutes (default 1) |
 | `frames` | rate × blocks of `per` frames (default one block) |
 
-`source: "unavailable"` has no quote. A missing quote never becomes 0 and never enables a paid run.
+`plus` is a flat number of credits added after the rate. It is inside the displayed total, so a run of 284 plus 39 per image shows `≈ 323 credits estimated` at one image and scales when the count changes. A declared range sets `high`. The sheet and the confirm line show `≈ low–high credits estimated`, and both ends scale with the chosen length. A wide range that must not underquote is stored as the upper figure alone. `source: "unavailable"` has no quote. A missing quote never becomes 0 and never enables a paid run.
 
-The card reuses `pricePhrase`. With no length chosen, a per-second or per-image rate keeps `per second` or `per image`. Once the visitor sets a length or a count, the sheet and the confirm dialog show the scaled total as `≈ X credits estimated`. A range is `≈ low–high credits estimated`. An `llmExtra` flag adds a short line that the language-model step is not in the figure. No second price table. These figures are declared readings. The app does not call Comfy to price a tool.
+The card reuses `pricePhrase`. With no length chosen, a per-second or per-image rate keeps `per second` or `per image`. Once the visitor sets a length or a count, the sheet and the confirm dialog show the scaled total as `≈ X credits estimated`. The model name stays on the card next to that figure. Tools that do the same job sit together, cheapest first. An `llmExtra` flag adds a short line that the language-model step is not inside the number. No second price table. These figures are declared readings. The app does not call Comfy to price a tool.
 
 ## Confirm, then the existing client
 
@@ -222,3 +222,11 @@ Every row is a quick tool on the tools page, in the purpose group below. Story p
 `scail2-replacement` is the subscription shelf only. It never appears among credits tools. Recast is the credits path for the same job.
 
 Seedance character swap keeps the warning that Seedance often refuses a real face. Sample files are not added, and no copy names a character.
+
+## Batch 2
+
+Forty-six more official templates use the same folder and the same confirm path. A second model for the same job is kept. Only an exact copy (same template, same model, same settings) would be skipped. None of this batch is that.
+
+Purpose groups stay the ones above. Cast, Shoot and Story are `story`. Sound is `sound`. Gaming is `gaming`. Edit stays `edit`. Upscale, relight and HDR are `finish`. Pub & Marque (a subject with a product, an exploded view) is `cinema`, the picture group. The sofa swap is `edit`, because it changes a picture, and it stays closed: no evaluable price.
+
+Within a group, alternatives for one job are neighbours, cheapest first. The card shows the model name and `≈ X credits estimated`. Seedance 2.5 at 1080p, the seven-shot Kling sheet and Seedance extend stay, at the expensive end of their job.

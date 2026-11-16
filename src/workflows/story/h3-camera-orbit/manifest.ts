@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 22,
+  "rank": 67,
   "id": "h3-camera-orbit",
   "template": "api_minimax_h3_max_camera_control",
   "group": "story",

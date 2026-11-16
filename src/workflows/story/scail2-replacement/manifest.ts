@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 29,
+  "rank": 76,
   "id": "scail2-replacement",
   "template": "video_wan21_scail2_character_replacement",
   "group": "story",

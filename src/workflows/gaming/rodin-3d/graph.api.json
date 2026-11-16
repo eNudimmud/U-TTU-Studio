@@ -1,0 +1,40 @@
+{
+  "1": {
+    "class_type": "Rodin3D_Gen25_Image",
+    "inputs": {
+      "model": "Regular",
+      "model.tier": "Gen-2.5-High",
+      "model.polygon_count": "Default",
+      "model.creative": false,
+      "images.image0": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Rodin3D_Gen25_Image"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "bull_robot.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "3d/rodin_gen2.5",
+      "mesh": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveGLB"
+    }
+  }
+}

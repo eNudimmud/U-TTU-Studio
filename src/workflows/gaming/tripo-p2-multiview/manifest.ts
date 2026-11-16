@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 8,
+  "rank": 11,
   "id": "tripo-p2-multiview",
   "template": "api_tripo_p2_multiview_to_model",
   "group": "gaming",

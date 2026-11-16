@@ -3,21 +3,23 @@
 // Quick shelves for imported Comfy workflows.
 // The picture is a flagged placeholder. Run confirms, then uses the session client.
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { readLocaleValue, type Locale } from "@/lib/i18n/config";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
+import { modelesIntent, type Famille } from "@/lib/outils/catalogue";
+import type { FiltreGestes } from "@/lib/workflows/registre";
 import { pricePhrase } from "@/lib/outils/model-label";
-import { assetPath } from "@/lib/site";
+import { outilQuote } from "@/lib/outils/quote";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
-import { WORKFLOWS } from "@/lib/workflow-import/catalog.gen";
+import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
+import { defaultModel, jobById, jobByWorkflow, subscriptionJobs, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
-import { blockReason, subscriptionWorkflows, workflowsInGroup } from "@/lib/workflow-import/registry";
+import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
+import { FamilyIcon } from "./studio-nav";
 import { useStudio } from "./studio-session";
-
-const SHELVES: readonly PurposeGroup[] = ["gaming", "edit", "cinema", "finish", "video", "sound", "3d", "story"];
 
 const UI: Record<Locale, {
   groups: Record<PurposeGroup, string>;
@@ -25,6 +27,8 @@ const UI: Record<Locale, {
   subTitle: string;
   subLead: string;
   placeholder: string;
+  models: string;
+  drop: string;
   cpu: string;
   llm: string;
   run: string;
@@ -39,6 +43,8 @@ const UI: Record<Locale, {
     subTitle: "Comfy subscription",
     subLead: "This workflow needs a Comfy GPU subscription. It is not priced in credits.",
     placeholder: "Placeholder, not a result",
+    models: "{n} models",
+    drop: "Drop a file, or choose one",
     cpu: "runs on the CPU. This stays a credits tool.",
     llm: "The language-model step is not in this figure.",
     run: "Run",
@@ -68,6 +74,8 @@ const UI: Record<Locale, {
     subTitle: "Abonnement Comfy",
     subLead: "Ce workflow demande un abonnement GPU Comfy. Il n'a pas de prix en crédits.",
     placeholder: "Emplacement, pas un résultat",
+    models: "{n} modèles",
+    drop: "Dépose un fichier, ou choisis-en un",
     cpu: "tourne sur le CPU. L'outil reste en crédits.",
     llm: "L'étape de modèle de langue n'est pas dans ce chiffre.",
     run: "Lancer",
@@ -97,6 +105,8 @@ const UI: Record<Locale, {
     subTitle: "Comfy-Abo",
     subLead: "Dieser Workflow braucht ein Comfy-GPU-Abo. Er hat keinen Credit-Preis.",
     placeholder: "Platzhalter, kein Ergebnis",
+    models: "{n} Modelle",
+    drop: "Datei ablegen oder auswählen",
     cpu: "läuft auf der CPU. Das Werkzeug bleibt ein Credit-Werkzeug.",
     llm: "Der Sprachmodell-Schritt ist nicht in dieser Zahl.",
     run: "Starten",
@@ -126,6 +136,8 @@ const UI: Record<Locale, {
     subTitle: "Suscripción Comfy",
     subLead: "Este flujo necesita una suscripción GPU de Comfy. No tiene precio en créditos.",
     placeholder: "Marcador, no es un resultado",
+    models: "{n} modelos",
+    drop: "Suelta un archivo o elige uno",
     cpu: "corre en la CPU. La herramienta sigue siendo de créditos.",
     llm: "El paso del modelo de lenguaje no está en esta cifra.",
     run: "Lanzar",
@@ -166,106 +178,137 @@ function openImported(id: string) {
   window.location.assign(assetPath(`${STUDIO_PUBLIC}${hash}`));
 }
 
-function Thumb({ manifest, alt }: { manifest: WorkflowManifest; alt: string }) {
-  return <span className="u-outil-thumb">
-    <img src={assetPath(manifest.thumbnail)} alt={alt} width={640} height={400} data-thumb-placeholder="" />
-  </span>;
+const FAM: Record<PurposeGroup, Famille> = {
+  gaming: "3d", edit: "retoucher", cinema: "creer", finish: "retoucher", video: "video", sound: "son", "3d": "3d", story: "video",
+};
+
+function JobThumb({ group }: { group: PurposeGroup }) {
+  return <span className="u-outil-thumb u-job-thumb" aria-hidden="true"><FamilyIcon fam={FAM[group]} /></span>;
 }
 
-function ImportCard({ manifest, locale, mark }: { manifest: WorkflowManifest; locale: Locale; mark?: string }) {
+interface Choice {
+  id: string;
+  kind: "workflow" | "catalogue";
+  name: string;
+  price: string | null;
+  credits: number;
+}
+
+function workflowCredits(manifest: WorkflowManifest, values: Record<string, unknown>): number {
+  return workflowQuote(manifest, values)?.high ?? Number.POSITIVE_INFINITY;
+}
+
+function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unknown>, catalogueIntent: string | null, filtre: FiltreGestes): Choice[] {
+  const workflows = job.models.flatMap(id => {
+    const manifest = workflowManifest(id);
+    return manifest ? [manifest] : [];
+  });
+  const catalogue = catalogueIntent ? modelesIntent(catalogueIntent, filtre) : [];
+  const rows: Choice[] = [
+    ...workflows.map(manifest => ({
+      id: manifest.id,
+      kind: "workflow" as const,
+      name: manifest.model,
+      price: manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, values, locale),
+      credits: manifest.billing === "gpu" ? Number.POSITIVE_INFINITY : workflowCredits(manifest, values),
+    })),
+    ...catalogue.map(outil => {
+      const quote = outilQuote(outil, { seconds: 5, mesh: "objet" });
+      return {
+        id: outil.id,
+        kind: "catalogue" as const,
+        name: outil.id,
+        price: quote ? pricePhrase(quote.credits, "run", locale) : null,
+        credits: quote?.credits ?? Number.POSITIVE_INFINITY,
+      };
+    }),
+  ];
+  return job.intent ? [...rows].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name)) : rows;
+}
+
+function ModelChoices({ job, current, locale, values, catalogueIntent, filtre, onWorkflow, onCatalogue }: {
+  job: WorkflowJob;
+  current: string;
+  locale: Locale;
+  values: Record<string, unknown>;
+  catalogueIntent: string | null;
+  filtre: FiltreGestes;
+  onWorkflow(id: string): void;
+  onCatalogue?(id: string): void;
+}) {
+  const { t } = useI18n();
   const copy = UI[locale];
-  const price = manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, {}, locale);
-  const subscription = mark ?? (manifest.billing === "gpu" ? copy.subTitle : null);
-  return <button type="button" className="u-import-card" data-import-outil={manifest.billing === "gpu" ? undefined : manifest.id} data-import-subscription={manifest.billing === "gpu" ? manifest.id : undefined} data-thumb-placeholder="" onClick={() => openImported(manifest.id)}>
-    <Thumb manifest={manifest} alt={copy.placeholder} />
+  const rows = choicesFor(job, locale, values, catalogueIntent, filtre);
+  if (rows.length < 2) return null;
+  return <div className="u-tool-step u-model-card" data-tool-step="modele">
+    <span className="u-label">{t("outils.model")}</span>
+    <div className="u-model-list" role="radiogroup" aria-label={t("outils.model")} data-model-menu="">
+      {rows.map(row => <button key={row.id} type="button" role="radio" className="u-model-row" aria-checked={row.id === current} data-model={row.id} onClick={() => row.kind === "catalogue" ? onCatalogue?.(row.id) : onWorkflow(row.id)}>
+        <span className="u-model-name">{row.kind === "catalogue" ? catalogueName(t, row.id) : row.name}</span>
+        <span className="u-model-side">
+          {row.price ? <span className="u-model-price">{row.price}</span> : null}
+          {row.id === current ? <span className="u-model-check" aria-hidden="true">✓</span> : null}
+        </span>
+      </button>)}
+    </div>
+  </div>;
+}
+
+function catalogueName(t: (key: string) => string, id: string): string {
+  const named = t(`outils.modelName.${id}`);
+  if (named !== `outils.modelName.${id}`) return named;
+  const title = t(`outils.t.${id}.title`);
+  return title === `outils.t.${id}.title` ? id : title;
+}
+
+function JobCard({ job, locale, mark }: { job: WorkflowJob; locale: Locale; mark?: string }) {
+  const copy = UI[locale];
+  const id = defaultModel(job);
+  const manifest = workflowManifest(id);
+  const price = manifest && manifest.billing !== "gpu" ? workflowPriceLabel(manifest, {}, locale) : null;
+  const many = job.models.length > 1;
+  return <button type="button" className="u-outil-card u-import-card" data-import-outil={job.gpu ? undefined : job.id} data-import-subscription={job.gpu ? job.id : undefined} data-import-models={job.models.length} onClick={() => openImported(job.id)}>
+    <JobThumb group={job.group} />
     <span className="u-tile-copy">
-      <span className="u-outil-name">{say(manifest.title, locale)}</span>
+      <span className="u-outil-name">{say(job.title, locale)}</span>
       <span className="u-outil-meta">
-        <span className="u-outil-model">{manifest.model}</span>
+        <span className="u-outil-model">{many ? copy.models.replace("{n}", String(job.models.length)) : manifest?.model}</span>
         {price ? <span className="u-outil-cost u-cost-est">{price}</span> : null}
-        {subscription ? <span className="u-outil-cost">{subscription}</span> : null}
+        {mark ? <span className="u-outil-cost">{mark}</span> : null}
       </span>
-      {manifest.billing === "mixed" && manifest.localCpu.length > 0 ? <span className="u-import-cpu">{manifest.localCpu.join(", ")} {copy.cpu}</span> : null}
     </span>
   </button>;
 }
 
-/** Partner and mixed quick tools. Hidden on an open-weights home, outside the counted catalogue. */
-export function ImportedQuickTools() {
-  const { outilsFiltre } = useStudio();
+/** One card per job. The parent decides which shelf they sit on, and passes none on an open-weights build. */
+export function JobCards({ jobs }: { jobs: readonly WorkflowJob[] }) {
   const { locale } = useLocaleSwitch();
-  if (outilsFiltre.openWeightsOnly) return null;
+  if (jobs.length === 0) return null;
   const lang = readLocaleValue(locale);
-  const copy = UI[lang];
-  const shelves = SHELVES.map(group => ({ group, items: workflowsInGroup(group, WORKFLOWS) })).filter(shelf => shelf.items.length > 0);
-  if (shelves.length === 0) return null;
-  return <div className="u-import-space" data-import-space="">
-    <p className="u-import-note" data-import-note="">{copy.note}</p>
-    {shelves.map(shelf => <section key={shelf.group} className="u-outils-family u-shelf" data-import-group={shelf.group} aria-labelledby={`u-import-${shelf.group}`}>
-      <div className="u-family-head">
-        <h2 id={`u-import-${shelf.group}`}>{copy.groups[shelf.group]} <span className="u-family-n">{shelf.items.length}</span></h2>
-      </div>
-      <div className="u-outils-row">
-        {shelf.items.map(item => <ImportCard key={item.id} manifest={item} locale={lang} />)}
-      </div>
-    </section>)}
-  </div>;
+  return <>{jobs.map(job => <JobCard key={job.id} job={job} locale={lang} />)}</>;
 }
 
-/** GPU workflows only. No credit figure. */
 export function ImportedSubscription() {
+  const { outilsFiltre } = useStudio();
   const { locale } = useLocaleSwitch();
   const lang = readLocaleValue(locale);
-  const items = subscriptionWorkflows(WORKFLOWS);
+  if (outilsFiltre.openWeightsOnly) return null;
+  const items = subscriptionJobs();
   if (items.length === 0) return null;
   const copy = UI[lang];
   return <section className="u-import-space u-import-sub" data-import-subscription-space="" aria-labelledby="u-import-sub-title">
     <h2 id="u-import-sub-title" className="u-clair-title">{copy.subTitle}</h2>
     <p className="u-clair-lead">{copy.subLead}</p>
-    <p className="u-import-note">{copy.note}</p>
     <div className="u-outils-row">
-      {items.map(item => <ImportCard key={item.id} manifest={item} locale={lang} mark={copy.subTitle} />)}
+      {items.map(job => <JobCard key={job.id} job={job} locale={lang} mark={copy.subTitle} />)}
     </div>
   </section>;
 }
 
-function Field({ control, locale }: { control: WorkflowManifest["inputs"][number]; locale: Locale }) {
-  const id = useId();
-  const label = say(control.label, locale);
-  if (control.kind === "textarea") {
-    return <label className="u-import-field" htmlFor={id}><span>{label}</span><textarea id={id} name={control.key} data-import-input={control.key} rows={4} /></label>;
-  }
-  if (control.kind === "text") {
-    return <label className="u-import-field" htmlFor={id}><span>{label}</span><input id={id} name={control.key} data-import-input={control.key} type="text" /></label>;
-  }
-  if (control.kind === "number") {
-    return <label className="u-import-field" htmlFor={id}><span>{label}</span><input id={id} name={control.key} data-import-input={control.key} type="number" min={control.min} max={control.max} step={control.step ?? 1} defaultValue={control.defaultValue} /></label>;
-  }
-  if (control.kind === "select") {
-    return <label className="u-import-field" htmlFor={id}><span>{label}</span>
-      <select id={id} name={control.key} data-import-input={control.key} defaultValue={control.options[0]?.value}>
-        {control.options.map(option => <option key={option.value} value={option.value}>{say(option.label, locale)}</option>)}
-      </select>
-    </label>;
-  }
-  if (control.kind === "toggle") {
-    return <label className="u-import-field u-import-check"><input name={control.key} data-import-input={control.key} type="checkbox" /><span>{label}</span></label>;
-  }
-  if (control.kind !== "file") return null;
-  const accept = control.media === "image" ? "image/*" : control.media === "video" ? "video/*" : control.media === "audio" ? "audio/*" : undefined;
-  return <label className="u-import-field" htmlFor={id}><span>{label}</span><input id={id} name={control.key} data-import-input={control.key} type="file" accept={accept} multiple={control.max !== undefined && control.max > 1} /></label>;
-}
-
-function sheetReason(manifest: WorkflowManifest): string | null {
-  if (manifest.billing === "gpu") return "subscription";
-  const blocked = blockReason(manifest, { gpuQueue: gpuQueueEnabled() });
-  if (blocked) return blocked;
-  if ((GRAPH_GAPS[manifest.id] ?? []).length > 0) return "unwired";
-  const unplaced = manifest.inputs.some(input => {
-    if (input.kind === "toggle" || input.kind === "number" || !("required" in input) || !input.required) return false;
-    return (manifest.slots ?? []).every(slot => slot.key !== input.key);
-  });
-  return unplaced ? "unwired" : null;
+function defaultsOf(manifest: WorkflowManifest): Record<string, unknown> {
+  const values: Record<string, unknown> = {};
+  for (const input of manifest.inputs) if (input.kind === "number") values[input.key] = input.defaultValue;
+  return values;
 }
 
 function readForm(form: HTMLFormElement, manifest: WorkflowManifest): { values: Record<string, unknown>; files: Record<string, File[]>; consent: boolean } {
@@ -313,44 +356,126 @@ function formMissing(manifest: WorkflowManifest, values: Record<string, unknown>
   return false;
 }
 
-/** The sheet for one imported workflow. The first click asks. Confirm is what sends. */
-export function ImportedSheet({ manifest, onBack }: { manifest: WorkflowManifest; onBack: () => void }) {
+function sheetReason(manifest: WorkflowManifest): string | null {
+  if (manifest.billing === "gpu") return "subscription";
+  const blocked = blockReason(manifest, { gpuQueue: gpuQueueEnabled() });
+  if (blocked) return blocked;
+  if ((GRAPH_GAPS[manifest.id] ?? []).length > 0) return "unwired";
+  const unplaced = manifest.inputs.some(input => {
+    if (input.kind === "toggle" || input.kind === "number" || !("required" in input) || !input.required) return false;
+    return (manifest.slots ?? []).every(slot => slot.key !== input.key);
+  });
+  return unplaced ? "unwired" : null;
+}
+
+function FileDrop({ control, locale, busy }: { control: Extract<WorkflowManifest["inputs"][number], { kind: "file" }>; locale: Locale; busy: boolean }) {
+  const copy = UI[locale];
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
+  const want = control.media === "image" || control.media === "video" || control.media === "audio" ? control.media : "application";
+  function take(list: FileList | File[] | null | undefined) {
+    const node = input.current;
+    if (!node || !list) return;
+    const accepted = [...list].filter(file => want === "application" || (file.type || file.name).startsWith(want === "audio" ? "audio" : want));
+    if (accepted.length === 0) return;
+    const bag = new DataTransfer();
+    for (const file of accepted.slice(0, control.max ?? 1)) bag.items.add(file);
+    node.files = bag.files;
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+    const first = bag.files[0];
+    setPreview(first ? { url: URL.createObjectURL(first), name: bag.files.length > 1 ? `${first.name} +${bag.files.length - 1}` : first.name } : null);
+  }
+  function drop(event: DragEvent) {
+    event.preventDefault();
+    setOver(false);
+    if (!busy) take(event.dataTransfer.files);
+  }
+  const accept = want === "application" ? undefined : `${want}/*`;
+  return <div className="u-outil-input" data-outil-input={control.key} data-over={over ? "" : undefined} onDragOver={event => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
+    <span className="u-label" id={id}>{say(control.label, locale)}</span>
+    {preview && <div className="u-outil-preview">
+      {want === "image" ? <img src={preview.url} alt="" /> : want === "video" ? <video src={preview.url} muted playsInline controls preload="metadata" /> : want === "audio" ? <audio src={preview.url} controls /> : null}
+      <span className="u-small">{preview.name}</span>
+    </div>}
+    <div className="u-outil-input-actions">
+      <label className="u-chip u-file-chip" data-outil-file={control.key}>
+        <span>{preview ? copy.drop : copy.drop}</span>
+        <input ref={input} name={control.key} data-import-input={control.key} type="file" accept={accept} multiple={control.max !== undefined && control.max > 1} disabled={busy} aria-labelledby={id} onChange={event => take(event.target.files)} />
+      </label>
+    </div>
+  </div>;
+}
+
+function Field({ control, locale, busy }: { control: WorkflowManifest["inputs"][number]; locale: Locale; busy: boolean }) {
+  const id = useId();
+  const label = say(control.label, locale);
+  if (control.kind === "textarea" || control.kind === "text") {
+    return <label className="u-field u-tool-step" data-tool-step="consigne" htmlFor={id}><span className="u-label">{label}</span>{control.kind === "textarea" ? <textarea id={id} name={control.key} data-import-input={control.key} rows={4} /> : <input id={id} name={control.key} data-import-input={control.key} type="text" />}</label>;
+  }
+  if (control.kind === "number") {
+    return <label className="u-field u-tool-step" htmlFor={id}><span className="u-label">{label}</span><input id={id} name={control.key} data-import-input={control.key} type="number" min={control.min} max={control.max} step={control.step ?? 1} defaultValue={control.defaultValue} /></label>;
+  }
+  if (control.kind === "select") {
+    return <label className="u-field u-tool-step" htmlFor={id}><span className="u-label">{label}</span>
+      <select id={id} name={control.key} data-import-input={control.key} defaultValue={control.options[0]?.value}>
+        {control.options.map(option => <option key={option.value} value={option.value}>{say(option.label, locale)}</option>)}
+      </select>
+    </label>;
+  }
+  if (control.kind === "toggle") {
+    return <label className="u-import-field u-import-check"><input name={control.key} data-import-input={control.key} type="checkbox" /><span>{label}</span></label>;
+  }
+  if (control.kind !== "file") return null;
+  return <FileDrop control={control} locale={locale} busy={busy} />;
+}
+
+export function ImportedSheet({ job, selected, onBack, embedded = false, onCatalogue }: {
+  job: WorkflowJob;
+  selected: string;
+  onBack?: () => void;
+  embedded?: boolean;
+  onCatalogue?(id: string): void;
+}) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { runImported } = useStudio();
+  const { runImported, outilsFiltre } = useStudio();
   const lang = readLocaleValue(locale);
   const copy = UI[lang];
-  const reason = sheetReason(manifest);
-  const [amounts, setAmounts] = useState<Record<string, unknown>>(() => {
-    const values: Record<string, unknown> = {};
-    for (const input of manifest.inputs) {
-      if (input.kind === "number") values[input.key] = input.defaultValue;
-    }
-    return values;
-  });
-  const price = manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, amounts, lang);
+  const [current, setCurrent] = useState(selected);
+  const manifest = workflowManifest(current) ?? workflowManifest(defaultModel(job));
+  const [amounts, setAmounts] = useState<Record<string, unknown>>(() => manifest ? defaultsOf(manifest) : {});
+  useEffect(() => { if (manifest) setAmounts(defaultsOf(manifest)); }, [current, manifest]);
   const whyId = useId();
   const askId = useId();
+  const titleId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, unknown>>({});
-  const quote = workflowQuote(manifest, draft);
-  const ceiling = quote ? pricePhrase(quote.high, "run", lang) : null;
+  if (!manifest) return null;
+  const model = manifest;
+  const reason = sheetReason(model);
+  const price = model.billing === "gpu" ? null : workflowPriceLabel(model, amounts, lang);
+  const title = job.intent ? t(`outils.t.${job.intent}.title`) : say(job.title, lang);
+  const line = job.intent ? t(`outils.t.${job.intent}.line`) : say(job.line, lang);
+  const quote = workflowQuote(model, draft);
+  const ceiling = quote ? (workflowPriceLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
 
   function press() {
     if (reason || busy) return;
     const form = formRef.current;
     if (!form) return;
-    const read = readForm(form, manifest);
-    if (formMissing(manifest, read.values, read.files)) {
+    const read = readForm(form, model);
+    if (formMissing(model, read.values, read.files)) {
       setNotice(copy.blocked.missing);
       return;
     }
-    const audio = manifest.inputs.some(input => input.kind === "file" && input.media === "audio" && (read.files[input.key]?.length ?? 0) > 0);
-    if (manifest.consent && audio && !read.consent) {
+    const audio = model.inputs.some(input => input.kind === "file" && input.media === "audio" && (read.files[input.key]?.length ?? 0) > 0);
+    if (model.consent && audio && !read.consent) {
       setNotice(copy.blocked.consent);
       return;
     }
@@ -362,15 +487,15 @@ export function ImportedSheet({ manifest, onBack }: { manifest: WorkflowManifest
   async function launch() {
     const form = formRef.current;
     if (!form || reason || busy) return;
-    const read = readForm(form, manifest);
+    const read = readForm(form, model);
     setAsk(false);
     setBusy(true);
     setNotice(null);
     try {
       const { WORKFLOW_GRAPHS } = await import("@/lib/workflow-import/graphs.gen");
       const result = await runImported({
-        manifest,
-        graph: WORKFLOW_GRAPHS[manifest.id] ?? null,
+        manifest: model,
+        graph: WORKFLOW_GRAPHS[model.id] ?? null,
         values: read.values,
         files: read.files,
         confirmed: true,
@@ -387,27 +512,28 @@ export function ImportedSheet({ manifest, onBack }: { manifest: WorkflowManifest
     }
   }
 
-  return <section className="u-import-sheet" data-tool-panel={manifest.id} data-import-block={reason ?? "open"} aria-labelledby={`u-import-title-${manifest.id}`}>
-    <button type="button" className="u-import-back" data-import-back="" onClick={onBack}>{copy.back}</button>
-    <Thumb manifest={manifest} alt={copy.placeholder} />
-    <h2 id={`u-import-title-${manifest.id}`}>{say(manifest.title, lang)}</h2>
-    <p className="u-import-line">{say(manifest.line, lang)}</p>
-    <p className="u-import-model"><span className="u-outil-model">{manifest.model}</span>{price ? <> <span className="u-outil-cost u-cost-est" data-import-price="">{price}</span></> : null}{manifest.billing === "gpu" ? <> <span className="u-outil-cost" data-import-subscription-mark="">{copy.subTitle}</span></> : null}</p>
-    {manifest.billing === "mixed" && manifest.localCpu.length > 0 ? <p className="u-import-cpu" data-import-cpu="">{manifest.localCpu.join(", ")} {copy.cpu}</p> : null}
-    {manifest.price.source === "estimate_credits" && manifest.price.llmExtra ? <p data-import-llm="">{copy.llm}</p> : null}
-    {manifest.warning === "seedance-faces" ? <p data-seedance-faces="">{t("outils.seedanceFaces")}</p> : null}
-    <form ref={formRef} className="u-import-fields" onSubmit={event => event.preventDefault()} onInput={() => {
+  const panel = <section className="u-tool-panel" data-tool-panel={model.id} data-import-job={job.id} data-import-block={reason ?? "open"} aria-labelledby={titleId}>
+    <header className="u-tool-head">
+      <h1 id={titleId} tabIndex={-1}>{title}</h1>
+    </header>
+    <p className="u-small">{line}</p>
+    {model.billing === "mixed" && model.localCpu.length > 0 ? <p className="u-import-cpu" data-import-cpu="">{model.localCpu.join(", ")} {copy.cpu}</p> : null}
+    <ModelChoices job={job} current={model.id} locale={lang} values={amounts} filtre={outilsFiltre} catalogueIntent={embedded ? job.intent ?? null : null} onWorkflow={id => { setCurrent(id); setAsk(false); setNotice(null); setPreview(null); }} onCatalogue={onCatalogue} />
+    <p className="u-small"><span className="u-outil-model">{model.model}</span>{price ? <> · <span className="u-outil-cost u-cost-est" data-import-price="">{price}</span></> : null}{model.billing === "gpu" ? <> · <span data-import-subscription-mark="">{copy.subTitle}</span></> : null}</p>
+    {model.price.source === "estimate_credits" && model.price.llmExtra ? <p data-import-llm="">{copy.llm}</p> : null}
+    {model.warning === "seedance-faces" ? <p data-seedance-faces="">{t("outils.seedanceFaces")}</p> : null}
+    <form key={model.id} ref={formRef} className="u-import-fields" onSubmit={event => event.preventDefault()} onInput={() => {
       const form = formRef.current;
-      if (form) setAmounts(readForm(form, manifest).values);
+      if (form) setAmounts(readForm(form, model).values);
     }}>
-      {manifest.inputs.map(control => <Field key={control.key} control={control} locale={lang} />)}
-      {manifest.consent ? <label className="u-import-field u-import-check"><input name="consent" data-import-consent="" type="checkbox" /><span>{copy.consent}</span></label> : null}
+      {model.inputs.map(control => <Field key={control.key} control={control} locale={lang} busy={busy} />)}
+      {model.consent ? <label className="u-import-field u-import-check"><input name="consent" data-import-consent="" type="checkbox" /><span>{copy.consent}</span></label> : null}
     </form>
-    <button type="button" className="u-import-run" data-import-run="" disabled={reason !== null || busy} aria-describedby={whyId} onClick={press}>{copy.run}</button>
-    <p id={whyId} className="u-why" data-import-why="">{notice ?? (reason ? copy.blocked[reason] : copy.note)}</p>
-    {preview && manifest.output === "image" ? <img className="u-import-result" data-import-result="" src={preview} alt="" /> : null}
-    {preview && manifest.output === "video" ? <video className="u-import-result" data-import-result="" src={preview} controls /> : null}
-    {preview && manifest.output === "audio" ? <audio data-import-result="" src={preview} controls /> : null}
+    <button type="button" className="u-primary u-import-run" data-import-run="" disabled={reason !== null || busy} aria-describedby={whyId} onClick={press}>{copy.run}</button>
+    <p id={whyId} className="u-why" data-import-why="">{notice ?? (reason ? copy.blocked[reason] : null)}</p>
+    {preview && model.output === "image" ? <img className="u-import-result" data-import-result="" src={preview} alt="" /> : null}
+    {preview && model.output === "video" ? <video className="u-import-result" data-import-result="" src={preview} controls /> : null}
+    {preview && model.output === "audio" ? <audio data-import-result="" src={preview} controls /> : null}
     {ask && ceiling ? <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
@@ -420,4 +546,17 @@ export function ImportedSheet({ manifest, onBack }: { manifest: WorkflowManifest
       </div>
     </div> : null}
   </section>;
+
+  if (embedded) return panel;
+  return <div className="u-outils-work" data-outils-tool={job.id}>
+    <button type="button" className="u-secondary u-outils-back" data-outils-back="" data-import-back="" onClick={onBack}>{`← ${copy.back}`}</button>
+    {panel}
+  </div>;
+}
+
+export function openImportedJob(id: string): { job: WorkflowJob; selected: string } | null {
+  const job = jobById(id) ?? jobByWorkflow(id);
+  if (!job) return null;
+  const selected = job.models.includes(id) ? id : defaultModel(job);
+  return { job, selected };
 }

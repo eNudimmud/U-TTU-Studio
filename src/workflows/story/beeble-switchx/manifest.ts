@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 20,
+  "rank": 58,
   "id": "beeble-switchx",
   "template": "api_beeble_switchx_video_edit",
   "group": "story",

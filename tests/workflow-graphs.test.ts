@@ -38,9 +38,53 @@ const RUNNABLE = [
   "eleven-speech-to-speech",
   "color-line-art",
   "magnific-skin",
+  "contact-step-1",
+  "outfit-combine",
+  "topaz-starlight",
+  "magnific-upscale",
+  "flux3-regions",
+  "ideogram-edit",
+  "topaz-astra",
+  "magnific-relight",
+  "beeble-image-edit",
+  "ltx-hdr",
+  "tripo-31-multiview",
+  "patina-image-material",
+  "patina-pbr",
+  "patina-extract",
+  "rodin-3d",
+  "meshy-text-topology",
+  "tripo-sheet-3d",
+  "product-swap",
+  "exploded-view",
+  "product-in-hand",
+  "runway-aleph",
+  "h3-reframe",
+  "seedance-i2v",
+  "kling4-i2v",
+  "kling-omni-edit",
+  "seedance-extend",
+  "omni-flash-edit",
+  "heygen-talking-photo",
+  "h3-lipsync",
+  "sync-talking-image",
+  "ltx-reframe",
+  "drama3-dialogue",
+  "seed-audio-image",
+  "heygen-translate",
+  "heygen-voice",
+  "seed-audio-text",
+  "seed-audio-clip",
+  "veed-clean-audio",
+  "eleven-isolate",
+  "veed-clean-video",
+  "script-to-shots",
+  "seedance-prompt-video",
+  "kling-contact-shots",
+  "thumbnail",
 ] as const;
 
-const CLOSED: Record<string, "custom-nodes" | "subscription" | "unwired"> = {
+const CLOSED: Record<string, "custom-nodes" | "subscription" | "no-quote" | "unwired"> = {
   "sprite-sheet": "custom-nodes",
   "sprite-sheet-animated": "custom-nodes",
   "hunyuan-retopo-uv": "unwired",
@@ -48,6 +92,8 @@ const CLOSED: Record<string, "custom-nodes" | "subscription" | "unwired"> = {
   "iso-miniatures": "custom-nodes",
   "aspect-extend": "custom-nodes",
   "scail2-replacement": "subscription",
+  "hunyuan-smart-topology": "unwired",
+  "sofa-swap": "no-quote",
 };
 
 function stored(item: WorkflowManifest): ApiGraph {
@@ -71,7 +117,7 @@ function filled(manifest: WorkflowManifest): { values: Record<string, unknown>; 
 }
 
 test("each converted graph is core or comfy_api_nodes, or the gap is recorded", () => {
-  assert.equal(Object.keys(GRAPH_GAPS).length, 30);
+  assert.equal(Object.keys(GRAPH_GAPS).length, 76);
   for (const item of WORKFLOWS) {
     const graph = stored(item);
     const check = inspect(graph, catalog);
@@ -89,7 +135,7 @@ test("each converted graph is core or comfy_api_nodes, or the gap is recorded", 
 });
 
 test("Run posts the patched graph once for a runnable tool and never for a closed one", async () => {
-  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, 30);
+  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, 76);
   for (const item of WORKFLOWS) {
     const { values, files } = filled(item);
     let calls = 0;

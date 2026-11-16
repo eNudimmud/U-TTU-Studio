@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 30,
+  "rank": 27,
   "id": "magnific-skin",
   "template": "api_magnific_skin_enhancer",
   "group": "finish",

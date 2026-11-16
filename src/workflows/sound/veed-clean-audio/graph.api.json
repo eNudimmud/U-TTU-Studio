@@ -1,0 +1,42 @@
+{
+  "12": {
+    "class_type": "VeedCleanAudioNode",
+    "inputs": {
+      "strength": 0.874,
+      "loudness": "normalize",
+      "loudness.target_lufs": -19,
+      "audio": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VeedCleanAudioNode"
+    }
+  },
+  "13": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "veed_clean_audio_noisy_input.wav"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  },
+  "14": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/VEED_Clean_Audio",
+      "format": "mp3",
+      "quality": "V0",
+      "audio": [
+        "12",
+        0
+      ],
+      "format.quality": "V0"
+    },
+    "_meta": {
+      "title": "SaveAudioAdvanced"
+    }
+  }
+}

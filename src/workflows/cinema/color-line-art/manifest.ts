@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 28,
+  "rank": 24,
   "id": "color-line-art",
   "template": "templates-color_illustration",
   "group": "cinema",

@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 26,
+  "rank": 43,
   "id": "eleven-speech-to-speech",
   "template": "api_elevenlabs_speech_to_speech",
   "group": "sound",

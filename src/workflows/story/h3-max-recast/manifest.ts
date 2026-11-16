@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 1,
+  "rank": 71,
   "id": "h3-max-recast",
   "template": "api_minimax_h3_max_recast",
   "group": "story",

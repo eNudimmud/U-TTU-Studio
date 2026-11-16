@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 5,
+  "rank": 49,
   "id": "turnaround-sheet",
   "template": "api_google_nano_banana_create_turnaround_sheet",
   "group": "story",

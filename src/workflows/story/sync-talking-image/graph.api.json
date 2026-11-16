@@ -1,0 +1,58 @@
+{
+  "11": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "gel_cream_ad_voice.mp3"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  },
+  "13": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/lip_sync_3.0",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "14",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "14": {
+    "class_type": "SyncTalkingImageNode",
+    "inputs": {
+      "prompt": "Close-up beauty ad. She holds the Berry Gel Cream tube near her cheek, looks at camera, and speaks softly with subtle lip movement. Keep mouth opening small and natural, no exaggerated wide open mouth. Gentle smile, calm head motion, about 5–6 seconds.",
+      "seed": 1168713874,
+      "model": "sync-3",
+      "model.speaker_selection": "default",
+      "model.speaker_x": 0,
+      "model.speaker_y": 0,
+      "model.auto_downscale": true,
+      "image": [
+        "15",
+        0
+      ],
+      "audio": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SyncTalkingImageNode"
+    }
+  },
+  "15": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "girl_holding_gel_cream.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  }
+}

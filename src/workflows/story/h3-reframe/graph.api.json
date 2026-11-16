@@ -1,0 +1,44 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "futurist_pilot.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "2": {
+    "class_type": "MinimaxHailuo03MaxReframeVideoNode",
+    "inputs": {
+      "model": "MiniMax H3 Max",
+      "model.aspect_ratio": "16:9",
+      "model.resolution": "768P",
+      "model.prompt": "Continue what is already behind the subject on both sides: the pale gradient backdrop in the opening shot and the hangar corridor with its ceiling light strips in the closing shot, no new props, keep the pilot centred.",
+      "model.seed": 42,
+      "model.video": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MinimaxHailuo03MaxReframeVideoNode"
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "api_minimax_h3_max_reframe",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

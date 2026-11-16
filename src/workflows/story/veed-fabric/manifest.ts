@@ -6,7 +6,7 @@ export const manifest = defineWorkflow({
   "thumbnailPlaceholder": true,
   "localCpu": [],
   "customNodes": [],
-  "rank": 21,
+  "rank": 54,
   "id": "veed-fabric",
   "template": "api_veed_fabric_1_0",
   "group": "story",
@@ -18,7 +18,7 @@ export const manifest = defineWorkflow({
   "partnerNodes": [
     "VeedFabricNode"
   ],
-  "model": "VEED",
+  "model": "VEED Fabric 1.0",
   "output": "video",
   "title": {
     "en": "Talking picture",

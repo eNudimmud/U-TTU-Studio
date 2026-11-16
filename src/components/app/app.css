@@ -2740,7 +2740,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-model-list { display: grid; gap: 8px; }
 .u-model-card:has(.u-model-list) [data-model-current] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .u-model-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); text-align: start; cursor: pointer; }
-.u-model-row[aria-checked="true"] { border-color: var(--accent); background: var(--surface-2); }
+.u-model-row[aria-checked="true"] { border: 2px solid var(--accent, #c9a75b); background: color-mix(in srgb, var(--accent, #c9a75b) 22%, transparent); box-shadow: inset 0 0 0 1px var(--accent, #c9a75b); }
 .u-model-name { font-weight: 600; }
 .u-model-price { color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 900px) {
@@ -2784,6 +2784,11 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-glass .u-fil { gap: 4px; }
 }
 
+.u-job-thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; background: linear-gradient(165deg, var(--surface-2), var(--bg) 70%); color: var(--fg-2); }
+.u-job-thumb svg { width: 40px; height: 40px; }
+.u-model-side { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.u-model-tier { color: var(--fg-2); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+button.u-import-run { width: 100%; min-height: 54px; }
 .u-import-space { display: grid; gap: 18px; margin: 28px 0 8px; }
 .u-import-note { margin: 0; color: var(--fg-2); }
 .u-import-space .u-outils-row { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -2809,7 +2814,6 @@ button.u-import-card:hover { border-color: var(--line-strong); background: var(-
 .u-import-sheet { display: grid; gap: 12px; max-width: 40rem; padding: 16px 0 32px; }
 .u-import-sheet .u-outil-thumb { max-width: 320px; }
 button.u-import-back,
-button.u-import-run,
 .u-import-field input,
 .u-import-field select,
 .u-import-field textarea {

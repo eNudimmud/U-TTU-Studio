@@ -3,21 +3,22 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { TOOL_DE, TOOL_ES } from "../src/lib/guide/tools-locale.ts";
-import { NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
+import { gpuQueueEnabled } from "../src/lib/gpu-queue.ts";
+import { NOMBRE_EMPLOIS_IMPORTES, NOMBRE_MONTAGE_LOCAL, NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
 import { DEFAULT_PREFS, filtreOutils } from "../src/lib/studio-prefs.ts";
 test("the announced count is one list, the same on a second read", () => {
   const first = outilsPublics(filtreOutils(DEFAULT_PREFS)).map(tool => tool.id);
   const second = outilsPublics(filtreOutils({ openWeightsOnly: true, nanoBanana: true })).map(tool => tool.id);
   assert.deepEqual(second, first);
-  assert.equal(first.length + OUTILS_HORS_CATALOGUE, NOMBRE_OUTILS);
+  assert.equal(first.length + OUTILS_HORS_CATALOGUE + (gpuQueueEnabled() ? 0 : NOMBRE_EMPLOIS_IMPORTES) + NOMBRE_MONTAGE_LOCAL, NOMBRE_OUTILS);
 });
 
 test("the home page tool count is the credits catalogue", () => {
   assert.equal(NOMBRE_OUTILS_TOUS, outilsPublics({}).length + OUTILS_HORS_CATALOGUE);
   assert.equal(NOMBRE_OUTILS_OPEN_WEIGHTS, outilsPublics({ openWeightsOnly: true }).length + OUTILS_HORS_CATALOGUE);
   assert.equal(NOMBRE_OUTILS_CREDITS, outilsPublics({ creditsOnly: true }).length + OUTILS_HORS_CATALOGUE);
-  assert.equal(NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS);
-  assert.ok(NOMBRE_OUTILS < NOMBRE_OUTILS_TOUS);
+  assert.equal(NOMBRE_OUTILS, (gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS + NOMBRE_EMPLOIS_IMPORTES) + NOMBRE_MONTAGE_LOCAL);
+  assert.ok(NOMBRE_OUTILS_CREDITS < NOMBRE_OUTILS_TOUS);
 });
 
 test("the guide and the README name the same credits catalogue", () => {

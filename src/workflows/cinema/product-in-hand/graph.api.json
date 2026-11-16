@@ -1,0 +1,102 @@
+{
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "subject-elderly-lady-portrait.png"
+    },
+    "_meta": {
+      "title": "Load Subject Image"
+    }
+  },
+  "11": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "product-toothbrush.png"
+    },
+    "_meta": {
+      "title": "Load Product Image"
+    }
+  },
+  "15": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": [
+        "17",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "17": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": "The subject from image 1 is holding the product from image 2, the product logo is visible.",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 983525498427854,
+      "aspect_ratio": "auto",
+      "resolution": "2K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "18:19",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "18:12": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "18:13": {
+    "class_type": "ResizeAndPadImage",
+    "inputs": {
+      "target_width": [
+        "18:12",
+        0
+      ],
+      "target_height": [
+        "18:12",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "area",
+      "image": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ResizeAndPadImage"
+    }
+  },
+  "18:19": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "10",
+        0
+      ],
+      "images.image1": [
+        "18:13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  }
+}

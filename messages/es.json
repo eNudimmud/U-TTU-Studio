@@ -1921,7 +1921,7 @@
         "line": "Continúa un plano según tu texto."
       },
       "vid-recadrer": {
-        "title": "Ampliar un vídeo",
+        "title": "Ampliar el encuadre",
         "line": "Plano en 16:9, 9:16 o 1:1."
       },
       "vid-detourer": {
@@ -2017,11 +2017,11 @@
         "line": "Las mismas calles y edificios, otra estación, hora o estilo."
       },
       "vid-continuer": {
-        "title": "Prolongar el plano",
+        "title": "Alargar el plano",
         "line": "Añade unos 5 segundos después del final del clip."
       },
       "vid-avatar": {
-        "title": "Retrato que habla",
+        "title": "Imagen que sigue una voz",
         "line": "Un retrato dice tu pista de voz."
       },
       "ret-effacer-masque": {
@@ -2142,6 +2142,7 @@
       "ret-remplir": "Bria",
       "dec-structure": "Stability",
       "vid-continuer": "Luma Ray 3.2",
+      "vid-recadrer": "Luma Ray 3.2",
       "vid-avatar": "Kling",
       "ret-effacer-masque": "Bria",
       "ret-ajouter": "Bria",
@@ -2162,6 +2163,7 @@
     },
     "model": "Modelo",
     "modelChange": "Cambiar de modelo",
+    "tier": { "draft": "Borrador", "standard": "Estándar", "pro": "Pro" },
     "attribution": {
       "vid-pika": "Pika H3 Flex, basado en MiniMax H3",
       "vid-animer": "Basado en MiniMax H3",
@@ -3641,7 +3643,12 @@
       "video": "Vídeo",
       "son": "Sonido",
       "3d": "3D",
-      "montage": "Montaje"
+      "montage": "Montaje",
+      "cast": "Reparto",
+      "set": "Decorado",
+      "finish": "Acabado",
+      "cinema": "Cine",
+      "story": "Relato"
     },
     "montageTitle": "Montar una película",
     "montageLine": "Cortas, ordenas y exportas en este dispositivo. Ningún render.",

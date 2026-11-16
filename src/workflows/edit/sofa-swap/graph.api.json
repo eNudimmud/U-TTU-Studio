@@ -1,0 +1,85 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "minimalist_wooden_sofa_living_room.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "fluffy_beige_sofa.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "6": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Flux.2_max",
+      "images": [
+        "18",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "black_coat_model.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "14": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "18": {
+    "class_type": "Flux2ImageNode",
+    "inputs": {
+      "prompt": "Replace the current sofa with the one in Image 2, then place the character from Image 3 on the new sofa. Keep the scene lighting, environment, color scheme, and all other furniture completely unchanged.\n",
+      "model": "Flux.2 [max]",
+      "model.width": [
+        "14",
+        0
+      ],
+      "model.height": [
+        "14",
+        1
+      ],
+      "seed": 0,
+      "model.images.image_1": [
+        "2",
+        0
+      ],
+      "model.images.image_2": [
+        "3",
+        0
+      ],
+      "model.images.image_3": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Flux2ImageNode"
+    }
+  }
+}

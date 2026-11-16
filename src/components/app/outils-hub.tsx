@@ -18,6 +18,7 @@ import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilPar
 import { estAbonnement } from "@/lib/outils/access";
 import { creditRoute } from "@/lib/router/catalog";
 import { failView } from "@/lib/render/fail";
+import type { FiltreGestes } from "@/lib/workflows/registre";
 import { modelPrice, modelPriceLabel, pricePhrase, type ModelQuoteOptions } from "@/lib/outils/model-label";
 import { MESH_CHOIX, meshChoisi, outilQuote, type MeshChoix } from "@/lib/outils/quote";
 import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, DEFAULT_DIRECTION, DEFAULT_LIGHT, LIGHT_DIRECTIONS, LIGHT_TYPES, STRUCTURE_STRENGTH, type LightDirection, type LightType } from "@/lib/router/new-tools";
@@ -38,9 +39,10 @@ import { EtEnsuite, SOURCE_KEY, type HandedSource } from "./et-ensuite";
 import { MeshViewer } from "./mesh-viewer";
 import { MontageButton } from "./montage-button";
 import { resolveStudioHandoff } from "@/lib/agent/handoff";
-import { ImportedSheet } from "./imported-tools";
+import { ImportedSheet, openImportedJob } from "./imported-tools";
+import { modelUsable, workflowsForIntent } from "@/lib/workflow-import/jobs";
+import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { workflowById } from "@/lib/workflow-import/registry";
-import { WORKFLOWS } from "@/lib/workflow-import/catalog.gen";
 import { BarreHome, openStudioTool } from "./studio-entry";
 import { ALL_TOOLS_ID } from "./creation-bar";
 import { ToolShell, ToolStage, type StageView } from "./tool-shell";
@@ -87,7 +89,7 @@ function ligneCarte(t: (key: string) => string, id: string) {
   return t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-omni", "3d-point"]);
+const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-recadrer", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-omni", "3d-point"]);
 const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
@@ -100,8 +102,15 @@ export function OutilsHub({ tool, early = false }: { tool: string | null; early?
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
-  const imported = tool ? workflowById(tool, WORKFLOWS) : null;
-  if (imported) return <ImportedSheet key={imported.id} manifest={imported} onBack={() => backToTools(null)} />;
+  const opened = tool ? openImportedJob(tool) : null;
+  if (opened?.job.intent) {
+    const head = opened.job.intent;
+    const host = outilParId(head);
+    if (host && (outilEtat(host, outilsFiltre).kind === "pret" || estAbonnement(host.id, outilsFiltre))) {
+      return <OutilWork key={head} outil={host} head={head} startImported={opened.selected} />;
+    }
+  }
+  if (opened) return <ImportedSheet key={opened.job.id} job={opened.job} selected={opened.selected} onBack={() => backToTools(null)} />;
   const outil = tool ? outilParId(tool) : null;
   const open = Boolean(outil) && (outilEtat(outil!, outilsFiltre).kind === "pret" || estAbonnement(outil!.id, outilsFiltre));
   if (!outil || outil.bientot || !open) return <BarreHome early={early} />;
@@ -115,9 +124,19 @@ const SHELL_OUTILS = new Set([
   "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-eclairer-ouvert",
 ]);
 
-function OutilWork({ outil, head }: { outil: Outil; head: string }) {
+/** Stay on the catalogue model when it is on the shelf. A masked model opens the cheapest workflow that can run. */
+function openingModel(outil: Outil, filtre: FiltreGestes, start: string | null): { importedId: string | null; catalogueId: string } {
+  if (start) return { importedId: start, catalogueId: outil.id };
+  if (filtre.openWeightsOnly || modelesIntent(outil.id, filtre).some(item => item.id === outil.id)) return { importedId: null, catalogueId: outil.id };
+  return { importedId: workflowsForIntent(intentDe(outil.id)).find(item => modelUsable(item.id))?.id ?? null, catalogueId: outil.id };
+}
+
+function OutilWork({ outil, head, startImported = null }: { outil: Outil; head: string; startImported?: string | null }) {
   const { t } = useI18n();
-  const { connected, setSheet } = useStudio();
+  const { connected, setSheet, outilsFiltre } = useStudio();
+  const opened = openingModel(outil, outilsFiltre, startImported);
+  const [importedId, setImportedId] = useState<string | null>(opened.importedId);
+  const [catalogueId, setCatalogueId] = useState(opened.catalogueId);
   const [last, setLast] = useState<ToolRun | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null>(null);
@@ -148,6 +167,20 @@ function OutilWork({ outil, head }: { outil: Outil; head: string }) {
     : <img className="src" src={last.url} alt="" />) : null;
 
   const progress = busy ? { label: t(busy.labelKey), seconds: busy.seconds, typical: busy.typical } : null;
+  const pickedCatalogue = outilParId(catalogueId) ?? outil;
+  if (importedId) {
+    const opened = openImportedJob(importedId);
+    if (opened) {
+      return <div className="u-outils-work" data-outils-tool={head}>
+        {!connected && <p className="u-entry-link" data-entry-link="">
+          <span>{t("entry.linkTitle")}</span>
+          <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
+        </p>}
+        <button type="button" className="u-secondary u-outils-back" data-outils-back="" onClick={() => backToTools(ALL_TOOLS_ID)}>← {t("outils.back")}</button>
+        <ImportedSheet embedded job={opened.job} selected={importedId} onCatalogue={id => { setCatalogueId(id); setImportedId(null); }} />
+      </div>;
+    }
+  }
   const stage = onShell ? <div ref={stageRef}><ToolStage
     view={last ? view : "source"}
     onView={last ? setView : undefined}
@@ -167,10 +200,10 @@ function OutilWork({ outil, head }: { outil: Outil; head: string }) {
     <button type="button" className="u-secondary u-outils-back" data-outils-back="" onClick={() => backToTools(ALL_TOOLS_ID)}>← {t("outils.back")}</button>
     {onShell ? <ToolShell
       stage={stage}
-      bar={<ToolPanel outil={outil} onResult={run => { setLast(run); if (run) setView(compare ? "compare" : "result"); }} onPreview={setPreview} onBusy={setBusy} />}
+      bar={<ToolPanel key={pickedCatalogue.id} outil={pickedCatalogue} onImported={setImportedId} onResult={run => { setLast(run); if (run) setView(compare ? "compare" : "result"); }} onPreview={setPreview} onBusy={setBusy} />}
       examples={last ? <ToolResult run={last} label={titreCarte(t, outil.id)} /> : null}
     /> : <div className="u-outils-split" data-has-result={last ? "" : undefined}>
-      <ToolPanel outil={outil} onResult={setLast} onPreview={setPreview} />
+      <ToolPanel key={pickedCatalogue.id} outil={pickedCatalogue} onImported={setImportedId} onResult={setLast} onPreview={setPreview} />
       {last && <ToolResult run={last} label={titreCarte(t, outil.id)} />}
     </div>}
   </div>;
@@ -257,7 +290,7 @@ function InputSlot({ entree, label, sample, value, busy, busyId, onChange, mark 
 
 const MODELS = "u-ttu-modeles-recents";
 
-function ModelMenu({ current, options, onPick }: { current: string; options: ModelQuoteOptions; onPick(id: string): void }) {
+function ModelMenu({ current, options, onPick, onImported }: { current: string; options: ModelQuoteOptions; onPick(id: string): void; onImported?(id: string): void }) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
   const { outilsFiltre } = useStudio();
@@ -283,20 +316,26 @@ function ModelMenu({ current, options, onPick }: { current: string; options: Mod
     document.addEventListener("pointerdown", press, true);
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", press, true); };
   }, [open]);
-  if (models.length < 2) return null;
-  const routed = outilsFiltre.creditsOnly ? models.filter(item => creditRoute(item.id)) : models;
-  if (routed.length < 2 && outilsFiltre.creditsOnly) return null;
+  const extras = outilsFiltre.openWeightsOnly ? [] : workflowsForIntent(intentDe(current));
+  if (models.length + extras.length < 2) return null;
+  const routed = outilsFiltre.creditsOnly ? models.filter(item => creditRoute(item.id) || item.id === current) : models;
+  if (routed.length + extras.length < 2 && outilsFiltre.creditsOnly) return null;
   const pool = outilsFiltre.creditsOnly ? routed : models;
   const ordered = [...recent.map(id => pool.find(item => item.id === id)).filter((item): item is Outil => Boolean(item)), ...pool.filter(item => !recent.includes(item.id))];
   if (outilsFiltre.creditsOnly) {
+    const rows = [
+      ...ordered.map(item => ({ id: item.id, kind: "catalogue" as const, name: nomModele(t, item.id), price: modelPrice(item, options), credits: outilQuote(item, { seconds: 5, mesh: "objet" })?.credits ?? Number.POSITIVE_INFINITY })),
+      ...extras.map(item => ({ id: item.id, kind: "workflow" as const, name: item.model, price: null as ReturnType<typeof modelPrice>, credits: workflowQuote(item)?.high ?? Number.POSITIVE_INFINITY, label: workflowPriceLabel(item, {}, locale) })),
+    ].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name));
     return <div className="u-model-list" ref={root} data-model-menu="" role="radiogroup" aria-label={t("outils.model")}>
-      {ordered.map(item => {
-        const price = modelPrice(item, options);
-        return <button key={item.id} type="button" role="radio" className="u-model-row" aria-checked={item.id === current} data-model={item.id} onClick={() => onPick(item.id)}>
-          <span className="u-model-name">{nomModele(t, item.id)}</span>
-          {price && <span className="u-model-price">{pricePhrase(price.credits, price.unit, locale)}</span>}
-        </button>;
-      })}
+      {rows.map(item => <button key={item.id} type="button" role="radio" className="u-model-row" aria-checked={item.id === current} data-model={item.id} onClick={() => item.kind === "workflow" ? onImported?.(item.id) : onPick(item.id)}>
+          <span className="u-model-name">{item.name}</span>
+          <span className="u-model-side">
+            {item.kind === "catalogue" && item.price ? <span className="u-model-price">{pricePhrase(item.price.credits, item.price.unit, locale)}</span> : null}
+            {item.kind === "workflow" && item.label ? <span className="u-model-price">{item.label}</span> : null}
+            {item.id === current ? <span className="u-model-check" aria-hidden="true">✓</span> : null}
+          </span>
+        </button>)}
     </div>;
   }
   return <div className="u-model-menu" ref={root} data-model-menu="">
@@ -319,7 +358,7 @@ function Fold({ step, label, children }: { step: string; label: string; children
   </div>;
 }
 
-export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil: Outil; onResult?(run: ToolRun | null): void; onPreview?(url: string | null): void; onBusy?(busy: { stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null): void }) {
+export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImported }: { outil: Outil; onResult?(run: ToolRun | null): void; onPreview?(url: string | null): void; onBusy?(busy: { stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null): void; onImported?(id: string): void }) {
   const { t, say } = useI18n();
   const { locale } = useLocaleSwitch();
   const { connected, creating, runOutil, balance, setSheet, outilsFiltre, media } = useStudio();
@@ -716,7 +755,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy }: { outil
       <span className="u-label">{t("outils.model")}</span>
       <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
       {outil.attribution && <span className="u-small" data-model-attribution="">{t(`outils.attribution.${outil.id}`)}</span>}
-      <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} />
+      <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} onImported={onImported} />
     </div>
     {main.length > 0 && <fieldset className="u-tool-step" data-tool-step="entree">
       <legend className="u-label">{t("outils.input")}</legend>

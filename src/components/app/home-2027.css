@@ -42,6 +42,13 @@ html:has(.u-app[data-studio="outils"]),
 .u-tool-stage-frame { border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 .u-tool-panel .u-model-card,
 .u-tool-panel .u-model-row { border: 0; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.u-tool-panel .u-model-row[aria-checked="true"],
+.u-model-list .u-model-row[aria-checked="true"] {
+  border: 2px solid var(--accent, #c9a75b);
+  background: color-mix(in srgb, var(--accent, #c9a75b) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--accent, #c9a75b);
+}
+.u-model-check { color: var(--accent, #c9a75b); font-weight: 700; min-width: 1.2em; text-align: center; }
 .u-universe-closed > img.u-universe-closed-still {
   position: absolute;
   z-index: 0;
