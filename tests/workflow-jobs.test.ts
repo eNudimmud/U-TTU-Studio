@@ -28,7 +28,12 @@ test("every imported workflow belongs to one job, and own cards are jobs", () =>
       assert.equal(new Set(names).size, names.length, names.join(" | "));
     }
   }
-  assert.deepEqual([...seen.keys()].sort(), WORKFLOWS.map(item => item.id).sort());
+  const withheld = ["hunyuan-smart-topology"];
+  assert.deepEqual([...seen.keys()].sort(), WORKFLOWS.map(item => item.id).filter(id => !withheld.includes(id)).sort());
+  for (const id of withheld) {
+    assert.equal(jobByWorkflow(id), null, id);
+    assert.equal(WORKFLOW_JOBS.some(job => job.models.includes(id)), false, id);
+  }
   assert.equal(ownJobs().length, NOMBRE_EMPLOIS_IMPORTES);
   assert.deepEqual(jobsOnShelf("story").map(job => job.id), ["picture-to-film", "storyboard-film", "sheet-to-shots"]);
   assert.deepEqual(jobsOnShelf("cinema").map(job => job.id), ["product-swap", "product-in-hand", "color-line-art", "exploded-view"]);
@@ -90,7 +95,12 @@ test("a shared card is one job, and each option has its own name", () => {
   assert.deepEqual(jobByWorkflow("veed-clean-audio")?.models, ["veed-clean-audio", "eleven-isolate"]);
   assert.equal(jobByWorkflow("veed-clean-video")?.models.length, 1);
   assert.deepEqual(jobByWorkflow("seedance-character-swap")?.models, ["seedance-character-swap", "h3-max-recast"]);
-  assert.deepEqual(jobByWorkflow("hunyuan-smart-topology")?.models, ["hunyuan-smart-topology", "hunyuan-retopo-uv"]);
+  const retopo = jobByWorkflow("hunyuan-retopo-uv");
+  assert.deepEqual(retopo?.models, ["hunyuan-retopo-uv"]);
+  assert.equal(retopo?.id, "retopology");
+  assert.equal(defaultModel(retopo!), "hunyuan-retopo-uv");
+  assert.equal(workflowManifest("hunyuan-retopo-uv")?.model, "Hunyuan3D UVs");
+  assert.equal(jobByWorkflow("hunyuan-smart-topology"), null);
   assert.equal(jobByWorkflow("tripo-31-multiview")?.models.length, 1);
   assert.equal(jobByWorkflow("tripo-p2-multiview")?.models.length, 1);
 
