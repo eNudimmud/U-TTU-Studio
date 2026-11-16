@@ -4,15 +4,23 @@ import { useEffect, useMemo, useState } from "react";
 import { FramingDetail, FramingShot, copyFramingText } from "@/components/framing/framing-parts";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { BARRE_STYLE_KEY, safeStudioReturn } from "@/lib/creation/style-slot";
-import { searchStyles, STYLE_RECIPES, styleInstruction, type StyleRecipe } from "@/lib/sections/styles";
-import { FRAMING_FAMILIES, framingInstruction, isFramingFamily, searchFraming, type FramingCard, type FramingFamily } from "@/lib/sections/framing";
+import { styleInstruction, type StyleRecipe } from "@/lib/sections/styles";
+import { framingInstruction, type FramingCard, type FramingFamily } from "@/lib/sections/framing";
 import type { Section } from "@/lib/sections/registry";
+import {
+  ALL_FAMILIES,
+  GLOSSARY_CATEGORIES,
+  libraryFamilies,
+  librarySearch,
+  styleSectionOf,
+  type GlossaryCategory,
+} from "@/lib/sections/prompt-filters";
+import { LibraryCategoryTabs } from "@/components/sections/library-category-tabs";
 import { assetPath } from "@/lib/site";
 import "./glossary.css";
 
-export type GlossaryCategory = "framing" | Section;
-export const GLOSSARY_CATEGORIES: readonly GlossaryCategory[] = ["framing", "cinema", "anime"];
-const ALL = "all";
+export type { GlossaryCategory };
+export { GLOSSARY_CATEGORIES };
 
 /** The prompt library, on its own page. Copying a prompt never writes into the studio field.
  * `?cat=` picks the tab (Framing · shots first and by default); `?u=` only picks the skin. */
@@ -21,29 +29,25 @@ export function GlossaryPage({ initial, category = "framing", from = null }: { i
   const { locale } = useLocaleSwitch();
   const skin = initial;
   const [cat, setCat] = useState<GlossaryCategory>(category);
-  const section: Section = cat === "anime" ? "anime" : "cinema";
+  const section = styleSectionOf(cat);
   const [query, setQuery] = useState("");
-  const [family, setFamily] = useState(ALL);
+  const [family, setFamily] = useState(ALL_FAMILIES);
   const [open, setOpen] = useState<FramingCard | null>(null);
   const [limit, setLimit] = useState(12);
   const [copied, setCopied] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [live, setLive] = useState(false);
   useEffect(() => { setLive(true); }, []);
-  const families = useMemo(
-    () => [ALL, ...new Set(STYLE_RECIPES.filter(style => style.section === section).map(style => style.family))],
-    [section],
-  );
+  const families = useMemo(() => libraryFamilies(cat), [cat]);
   const framing = cat === "framing";
-  const results = framing ? [] : searchStyles(section, query, family === ALL ? "Toutes" : family);
-  const shots = framing ? searchFraming(query, isFramingFamily(family) ? family : ALL) : [];
+  const { shots, styles: results } = librarySearch(cat, query, family);
   const count = framing ? shots.length : results.length;
   const universe = t(section === "anime" ? "shell.anime" : "shell.cinema");
   const back = safeStudioReturn(from);
 
   function choose(next: GlossaryCategory) {
     setCat(next);
-    setFamily(ALL);
+    setFamily(ALL_FAMILIES);
     setQuery("");
     setLimit(12);
     setCopied(null);
@@ -99,15 +103,7 @@ export function GlossaryPage({ initial, category = "framing", from = null }: { i
     <h1 className="u-display">{t("shell.promptotheque")}</h1>
     <p className="g-lead">{t("shell.promptLead")}</p>
     <div className="g-tools">
-      <div className="g-universe" role="group" aria-label={t("framing.category")}>
-        {GLOSSARY_CATEGORIES.map(id => <button
-          key={id}
-          type="button"
-          data-glossary-cat={id}
-          aria-pressed={cat === id}
-          onClick={() => choose(id)}
-        >{t(id === "framing" ? "framing.tab" : id === "anime" ? "shell.anime" : "shell.cinema")}</button>)}
-      </div>
+      <LibraryCategoryTabs className="g-universe" value={cat} onChange={choose} />
       <label>
         {t(framing ? "framing.search" : "shell.promptSearch")}
         <input
@@ -121,9 +117,7 @@ export function GlossaryPage({ initial, category = "framing", from = null }: { i
       <label>
         {t("shell.promptFamily")}
         <select data-glossary-family="" value={family} onChange={event => { setFamily(event.target.value); setLimit(12); }}>
-          {framing
-            ? [ALL, ...FRAMING_FAMILIES].map(name => <option key={name} value={name}>{name === ALL ? t("shell.promptAll") : t(`framing.family.${name as FramingFamily}`)}</option>)
-            : families.map(name => <option key={name} value={name}>{name === ALL ? t("shell.promptAll") : name}</option>)}
+          {families.map(name => <option key={name} value={name}>{name === ALL_FAMILIES ? t("shell.promptAll") : framing ? t(`framing.family.${name as FramingFamily}`) : name}</option>)}
         </select>
       </label>
     </div>
