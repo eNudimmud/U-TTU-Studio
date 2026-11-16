@@ -35,6 +35,9 @@ test("the top-bar link opens the library over the studio, Framing first, and sta
   assert.match(row, /data-library-sheet=""/);
   assert.match(row, /data-library-sheet-full=""/);
   assert.match(row, /target="bar"/);
-  assert.match(read("src/components/sections/prompt-library.tsx"), /useState<Shelf>\("framing"\)/);
+  const panel = read("src/components/sections/prompt-library.tsx");
+  assert.match(panel, /useState<GlossaryCategory>\("framing"\)/);
+  assert.match(panel, /LibraryCategoryTabs/);
+  assert.match(read("src/lib/sections/prompt-filters.ts"), /"framing", "cinema", "anime"/);
   assert.match(read("src/components/app/app.css"), /\.u-app\[data-studio="prise"\] \.u-library-link \{ display: none; \}/);
 });

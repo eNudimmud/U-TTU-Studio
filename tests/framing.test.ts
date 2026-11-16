@@ -112,11 +112,17 @@ test("search finds a card by its French, German or Spanish name or alias", () =>
 test("the glossary opens on Framing · shots first; ?u only picks the skin, ?cat picks the tab", () => {
   const page = read("src/app/glossary/page.tsx");
   assert.match(page, /cat === "cinema" \|\| cat === "anime" \? cat : "framing"/);
+  const filters = read("src/lib/sections/prompt-filters.ts");
+  assert.match(filters, /GLOSSARY_CATEGORIES: readonly GlossaryCategory\[\] = \["framing", "cinema", "anime"\]/);
   const glossary = read("src/components/glossary/glossary-page.tsx");
-  assert.match(glossary, /GLOSSARY_CATEGORIES: readonly GlossaryCategory\[\] = \["framing", "cinema", "anime"\]/);
+  assert.match(glossary, /from "@\/lib\/sections\/prompt-filters"/);
+  assert.match(glossary, /LibraryCategoryTabs/);
   assert.match(glossary, /data-universe=\{skin\}/);
   assert.doesNotMatch(glossary, /"Toutes"\s*\?|=== "Toutes" \? t/);
   const panel = read("src/components/sections/prompt-library.tsx");
-  assert.match(panel, /useState<Shelf>\("framing"\)/);
+  assert.match(panel, /from "@\/lib\/sections\/prompt-filters"/);
+  assert.match(panel, /LibraryCategoryTabs/);
+  assert.match(panel, /useState<GlossaryCategory>\("framing"\)/);
+  assert.doesNotMatch(panel, /data-library-shelf="styles"/);
   assert.doesNotMatch(panel, /=== "Toutes" \? t/);
 });

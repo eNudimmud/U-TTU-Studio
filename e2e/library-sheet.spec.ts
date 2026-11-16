@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { allowSubscribedUniverse } from "./helpers/universe-subscription";
+import { expectReadableActiveTab } from "./helpers/active-tab-contrast";
 
 test.beforeEach(async ({ page }) => {
   await allowSubscribedUniverse(page);
@@ -18,7 +19,8 @@ for (const universe of ["cinema", "anime"] as const) {
     const sheet = page.locator("[data-library-sheet]");
     await expect(sheet).toBeVisible();
     await expect(sheet).toHaveAttribute("data-universe", universe);
-    await expect(sheet.locator("[data-library-shelf=framing]")).toHaveAttribute("aria-pressed", "true");
+    await expect(sheet.locator("[data-glossary-cat]")).toHaveCount(3);
+    await expect(sheet.locator("[data-glossary-cat=framing]")).toHaveAttribute("aria-pressed", "true");
     await expect(sheet.locator("[data-framing-card]").first()).toBeVisible();
     await expect(sheet.locator("[data-library-sheet-full]")).toHaveAttribute("href", new RegExp(`/glossary\\?u=${universe}&from=`));
     for (const control of await sheet.locator("[data-library-sheet-close], [data-library-sheet-full], [data-library-shelf]").all()) {
@@ -61,7 +63,7 @@ test("Escape closes the sheet; a style goes to the style slot; the page stays on
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
   await page.locator("[data-promptotheque]").click();
-  await sheet.locator("[data-library-shelf=styles]").click();
+  await sheet.locator("[data-glossary-cat=cinema]").click();
   await sheet.locator(".ps-style-card").first().click();
   await page.locator("[data-style-use-go]").click();
   await expect(sheet).toHaveCount(0);
@@ -89,4 +91,31 @@ test("Shoot keeps its action budget: no library link there", async ({ page }) =>
   await page.goto("/studio#prise");
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "prise");
   await expect(page.locator("[data-promptotheque]")).toBeHidden();
+});
+
+test("the sheet keeps Framing, Cinema and Anime, and Anime cards show from the Cinema universe", async ({ page }) => {
+  await page.goto("/studio?u=cinema#outils/tous");
+  await expect(page.locator("[data-barre-input]")).toBeEditable();
+  await page.locator("[data-topbar] [data-promptotheque]").click();
+  const sheet = page.locator("[data-library-sheet]");
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveAttribute("data-universe", "cinema");
+  await expect(sheet.locator("[data-glossary-cat]")).toHaveCount(3);
+  await expect(sheet.locator("[data-glossary-cat=framing]")).toHaveText(/Framing|Cadrage|Kadrierung|Encuadre/);
+  await expect(sheet.locator("[data-glossary-cat=cinema]")).toHaveText(/Cinema|Cinéma|Kino|Cine/);
+  await expect(sheet.locator("[data-glossary-cat=anime]")).toHaveText("Anime");
+  for (const control of await sheet.locator("[data-glossary-cat]").all()) {
+    const box = await control.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+  }
+  await expectReadableActiveTab(sheet.locator("[data-glossary-cat=framing]"));
+  await sheet.locator("[data-glossary-cat=cinema]").click();
+  await expectReadableActiveTab(sheet.locator("[data-glossary-cat=cinema]"));
+  await sheet.locator("[data-glossary-cat=anime]").click();
+  await expect(sheet.locator("[data-glossary-cat=anime]")).toHaveAttribute("aria-pressed", "true");
+  await expectReadableActiveTab(sheet.locator("[data-glossary-cat=anime]"));
+  await expect(sheet).toHaveAttribute("data-universe", "cinema");
+  await expect(sheet.locator("[data-style-section=anime]").first()).toBeVisible();
+  await expect(sheet.locator("[data-style-section=cinema]")).toHaveCount(0);
 });

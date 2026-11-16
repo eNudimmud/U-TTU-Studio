@@ -16,7 +16,7 @@ for (const skin of ["cinema", "anime"]) for (const [width, height] of [[390, 844
   // In-studio library: the style detail shows the exact copied text.
   await page.goto(`${base}/studio?u=${skin}`, { waitUntil: "networkidle" });
   await page.locator("[data-topbar] [data-promptotheque]").click();
-  await page.locator("[data-library-sheet] [data-library-shelf=styles]").click();
+  await page.locator(`[data-library-sheet] [data-glossary-cat=${skin}]`).click();
   await page.locator("[data-library-sheet] .ps-library input[type=search]").fill(skin === "cinema" ? "industrial" : "stop motion");
   await page.locator("[data-library-sheet] .ps-style-card").first().click();
   const textarea = page.locator(".ps-recipe textarea");
