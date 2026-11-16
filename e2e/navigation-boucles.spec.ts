@@ -45,8 +45,9 @@ test.describe("barre du bas et retours", () => {
       await page.goto("/mon-studio");
       await page.locator("[data-tabs] a[data-tab=story]").click();
       await expect(current(page)).toHaveAttribute("data-tab", "story");
-      // Five image tools sit on the home. The scout card is on the tools page.
-      if (card.includes("reperage")) await page.locator("[data-picture-shelf] .u-see-all").click();
+      // Image tools and the scout card live on Tools, not on the Story tab.
+      await page.locator("[data-tabs] a[data-tab=tools]").click();
+      await expect(current(page)).toHaveAttribute("data-tab", "tools");
       await expect(page.locator(card).first()).toBeVisible();
       await page.locator(card).first().click();
       await expect(page.locator("[data-outils-back]")).toBeVisible();
@@ -55,9 +56,10 @@ test.describe("barre du bas et retours", () => {
       await page.goBack();
       // Back leaves the list for the page before the tool was opened, never the tool again.
       await expect(page.locator("[data-outils-back]")).toHaveCount(0);
+      // Story tab then Tools tab each added a step after /mon-studio.
       await page.goBack();
-      // The scout is one step further: the picture shelf's « all tools » sits between the home and the card.
-      if (card.includes("reperage")) await page.goBack();
+      await expect(page.locator("[data-outils-back]")).toHaveCount(0);
+      await page.goBack();
       await expect(page).toHaveURL(/\/mon-studio$/);
     });
   }

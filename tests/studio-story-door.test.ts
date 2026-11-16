@@ -13,8 +13,10 @@ test("the studio Story tab mounts a door to /storyboard, not the StoryWeave boar
   const home = read("src/components/app/studio-entry.tsx");
   assert.match(home, /StoryboardEntry/);
   assert.doesNotMatch(home, /StoryboardPage|HomeWeave|data-home-weave/);
-  assert.match(home, /<PictureShelf \/>/);
-  assert.match(home, /<HomeBands \/>/);
+  assert.doesNotMatch(home, /PictureShelf|HomeBands|data-picture-shelf|data-home-ragdollz|data-home-gaming/);
+  assert.match(home, /data-entry-link/);
+  assert.match(home, /data-universes/);
+  assert.match(home, /<HomeTools \/>|<CreationTools \/>/);
   const app = read("src/components/app/studio-app.tsx");
   assert.doesNotMatch(app, /StoryboardPage|data-home-weave/);
   assert.match(app, /sheet === "connect" && <ConnectSheet/);

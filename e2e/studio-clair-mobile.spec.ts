@@ -31,7 +31,7 @@ async function openStudio(browser: Browser, locale: (typeof LOCALES)[number], vi
     return route.fulfill({ status: 404, body: "mocked" });
   });
   await page.goto("/studio", { waitUntil: "networkidle" });
-  await expect(page.locator("[data-home-tools]")).toBeVisible();
+  await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
   return { context, page, posts };
 }
 

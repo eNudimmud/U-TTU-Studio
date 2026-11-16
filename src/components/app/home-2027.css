@@ -235,7 +235,6 @@ html:has(.u-app[data-studio="outils"]),
   gap: 12px;
 }
 .u-home-2027 .u-outils-family .u-family-head h2,
-.u-home-2027 .u-picture-shelf .u-family-head h2,
 .u-home-2027 .u-shelf h3 {
   font-family: var(--font-title), Georgia, serif;
   font-weight: 400;
@@ -258,7 +257,6 @@ html:has(.u-app[data-studio="outils"]),
 .u-home-2027 .u-credits-space .u-sub-row,
 .u-home-2027 .u-credits-space .u-edit-row,
 .u-home-2027 .u-subscription .u-outils-row,
-.u-home-2027 .u-picture-shelf .u-outils-row,
 .u-home-2027 .u-tools-intro .u-outils-row {
   display: grid;
   grid-auto-flow: row;
@@ -275,7 +273,6 @@ html:has(.u-app[data-studio="outils"]),
 .u-home-2027 .u-credits-space .u-local-card,
 .u-home-2027 .u-credits-space .u-sub-card,
 .u-home-2027 .u-subscription .u-outil-card,
-.u-home-2027 .u-picture-shelf .u-outil-card,
 .u-home-2027 .u-tools-intro .u-outil-card {
   display: flex;
   flex-direction: column;
@@ -500,23 +497,6 @@ html:has(.u-app[data-studio="outils"]),
   border-radius: 999px;
 }
 
-.u-home-pair { display: grid; gap: 20px; margin-top: 36px; }
-.u-home-band {
-  display: grid;
-  gap: 12px;
-  min-height: 44px;
-  color: inherit;
-  text-decoration: none;
-}
-.u-home-band img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; }
-.u-home-band h2 {
-  margin: 0;
-  font-family: var(--font-title), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(32px, 4vw, 48px);
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
 .u-home-2027[data-tous] .u-hero-media { display: none; }
 .u-home-2027[data-tous] .u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { display: none; }
 /* Tools: title, film door and composer stay reachable, short enough that the catalogue starts on the first screen. */
@@ -531,44 +511,9 @@ html:has(.u-app[data-studio="outils"]),
 .u-home-2027[data-tous] .u-uttu-line { margin-top: 2px; }
 .u-home-2027[data-tous] .u-home-actions { margin-top: 0; }
 .u-home-2027[data-tous] .u-credits-space { margin-top: 4px; }
-.u-picture-shelf { margin-top: 8px; }
-.u-app[data-home="story"] .u-picture-shelf .u-outil-thumb { max-height: 132px; }
-.u-app[data-home="story"] .u-home-pair { margin-top: 16px; }
-.u-app[data-home="story"] .u-home-band img { max-height: 120px; object-fit: cover; }
 .u-app[data-home="story"] .u-universes { padding-top: 20px; }
-/* Desktop first screen: one row of pictures, then Gaming, then Cinema and Anime. */
+/* Desktop first screen: the storyboard door, then Cinema and Anime. */
 @media (min-width: 1100px) {
-  .u-app[data-home="story"] .u-picture-shelf .u-family-head h2 { font-size: 32px; }
-  .u-app[data-home="story"] .u-picture-shelf .u-clair-lead {
-    margin: 2px 0 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .u-app[data-home="story"] .u-picture-shelf .u-outils-row {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px 12px;
-    padding-top: 8px;
-  }
-  .u-app[data-home="story"] .u-picture-shelf .u-outil-thumb { max-height: 76px; aspect-ratio: 16 / 9; }
-  .u-app[data-home="story"] .u-picture-shelf .u-tile-copy { padding: 6px 2px 0; gap: 1px; }
-  .u-app[data-home="story"] .u-picture-shelf .u-outil-name { font-size: 15px; }
-  .u-app[data-home="story"] .u-home-pair { grid-template-columns: 1fr 1fr; margin-top: 12px; gap: 16px; }
-  .u-app[data-home="story"] .u-home-band {
-    grid-template-columns: 148px minmax(0, 1fr);
-    align-items: center;
-    gap: 14px;
-  }
-  .u-app[data-home="story"] .u-home-band img { width: 148px; max-height: 84px; }
-  .u-app[data-home="story"] .u-home-band h2 { font-size: 28px; }
-  .u-app[data-home="story"] .u-home-band .u-clair-lead {
-    margin: 2px 0 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
   .u-app[data-home="story"] .u-universes { padding-top: 8px; gap: 2px; }
   .u-app[data-home="story"] .u-universes .u-clair-title { font-size: 26px; }
   .u-app[data-home="story"] .u-entry-link[data-entry-link] { margin-top: 4px; padding: 0; }
@@ -590,10 +535,7 @@ html:has(.u-app[data-studio="outils"]),
 .u-home-2027 .u-entry-link img { flex: none; width: 18px; height: 18px; }
 .u-home-2027 .u-entry-link span { flex: 0 1 auto; min-width: 0; color: var(--fg-2); font: 500 14px/1.35 var(--font-body); }
 .u-home-2027 .u-entry-link .u-secondary { width: auto; min-width: 44px; min-height: 44px; padding: 0 16px; white-space: nowrap; }
-.u-picture-shelf .u-clair-lead, .u-home-band .u-clair-lead { max-width: 38em; }
-
 @media (min-width: 900px) {
-  .u-home-pair { grid-template-columns: 1fr 1fr; gap: 28px; }
   .u-home-2027 .u-home-board { grid-template-columns: 1fr 1fr; }
   .u-home-2027 .u-home-board button.u-section-door.u-universe-card { min-height: 52vh; }
   .u-universe-closed-copy {
@@ -607,7 +549,6 @@ html:has(.u-app[data-studio="outils"]),
   .u-home-2027 .u-credits-space .u-sub-row,
   .u-home-2027 .u-credits-space .u-edit-row,
   .u-home-2027 .u-subscription .u-outils-row,
-  .u-home-2027 .u-picture-shelf .u-outils-row,
   .u-home-2027 .u-tools-intro .u-outils-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 22px 16px;

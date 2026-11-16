@@ -1,6 +1,6 @@
 "use client";
 
-// Story home: a compact door to /storyboard, then a short picture shelf. The tools page
+// Story home: a compact door to /storyboard. The credits catalogue lives on Tools. The tools page
 // keeps the prompt, the film door and one shelf per purpose. A new ready tool appears by catalogue entry.
 
 import { outilsAbonnement } from "@/lib/outils/access";
@@ -14,7 +14,7 @@ import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
 import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
 import { outilQuote } from "@/lib/outils/quote";
-import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
+import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { jobsInGroup, jobsOnShelf, workflowsForIntent, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { assetPath } from "@/lib/site";
@@ -27,7 +27,7 @@ import { ALL_TOOLS_ID, CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { ImportedSubscription, JobCards } from "./imported-tools";
 import { SectionSwitch } from "./section-switch";
-import { BandStill, CardThumb } from "./card-thumb";
+import { CardThumb } from "./card-thumb";
 
 const EXTRA_SHELVES = ["cast", "set", "finish", "cinema", "story"] as const;
 type ExtraShelf = typeof EXTRA_SHELVES[number];
@@ -229,8 +229,6 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
       {woven && storyboardMessages ? <>
         <h1 id="u-title" className="sr-only" tabIndex={-1}>{t("chrome.storyweave")}</h1>
         <StoryboardEntry messages={storyboardMessages} />
-        <PictureShelf />
-        <HomeBands />
         {askLink && <p className="u-entry-link" data-entry-link="">
           <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
           <span>{t("entry.linkTitle")}</span>
@@ -298,48 +296,6 @@ function HomeTools() {
   return <div className="u-home-tools u-credits-space" data-credits-space="">
     <CreationTools />
   </div>;
-}
-
-/** Five image tools under StoryWeave. The rest of the catalogue is one tap away. */
-function PictureShelf() {
-  const { t } = useI18n();
-  const { outilsFiltre } = useStudio();
-  const images = useMemo(() => groupByShelf(outilsPublics(outilsFiltre)).creer.slice(0, 5), [outilsFiltre]);
-  return <section className="u-picture-shelf" data-picture-shelf="" aria-labelledby="u-picture-title">
-    <div className="u-family-head">
-      <h2 id="u-picture-title" data-home-tools="">{t("clair.pictureTitle")}</h2>
-      <button type="button" className="u-see-all" onClick={() => openStudioTool(ALL_TOOLS_ID)}>{t("clair.allTools")}</button>
-    </div>
-    <p className="u-clair-lead">{t("clair.pictureLead")}</p>
-    <div className="u-outils-row" data-all="">
-      {images.map(item => <ToolCard key={item.id} outil={item} />)}
-    </div>
-  </section>;
-}
-
-/** RagDollz and Gaming sit beside each other, then the two subscription universes. */
-function HomeBands() {
-  const { t } = useI18n();
-  const mesh = vignette("3d-point");
-  const still = vignette("img-croquis");
-  return <section className="u-home-pair" data-home-pair="">
-    <a className="u-home-band" href="#outils/3d" data-home-ragdollz="" onClick={event => { event.preventDefault(); openStudioTool("3d"); }}>
-      <BandStill src={mesh ?? "/studio/cinema-hero.webp"} />
-      <div>
-        <h2>{t("clair.ragdollTitle")}</h2>
-        <p className="u-clair-lead">{t("clair.ragdollLead")}</p>
-        <span className="u-see-all">{t("clair.ragdollOpen")}</span>
-      </div>
-    </a>
-    <a className="u-home-band" href="#outils/gaming" data-home-gaming="" onClick={event => { event.preventDefault(); openStudioTool("gaming"); }}>
-      <BandStill src={still ?? "/studio/anime-hero.webp"} />
-      <div>
-        <h2>{t("clair.gamingTitle")}</h2>
-        <p className="u-clair-lead">{t("clair.gamingLead")}</p>
-        <span className="u-see-all">{t("clair.gamingOpen")}</span>
-      </div>
-    </a>
-  </section>;
 }
 
 /** Gaming jobs already in the catalogue, on one page. There is no separate playable section. */
