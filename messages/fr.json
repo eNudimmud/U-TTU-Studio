@@ -1921,7 +1921,7 @@
         "line": "Continue un plan selon ton texte."
       },
       "vid-recadrer": {
-        "title": "Élargir une vidéo",
+        "title": "Élargir le cadre",
         "line": "Plan en 16:9, 9:16 ou 1:1."
       },
       "vid-detourer": {
@@ -2021,7 +2021,7 @@
         "line": "Ajoute environ 5 secondes après la fin du plan."
       },
       "vid-avatar": {
-        "title": "Portrait parlant",
+        "title": "Image qui suit une voix",
         "line": "Un portrait dit ta piste de voix."
       },
       "ret-effacer-masque": {
@@ -2142,6 +2142,7 @@
       "ret-remplir": "Bria",
       "dec-structure": "Stability",
       "vid-continuer": "Luma Ray 3.2",
+      "vid-recadrer": "Luma Ray 3.2",
       "vid-avatar": "Kling",
       "ret-effacer-masque": "Bria",
       "ret-ajouter": "Bria",

@@ -1921,7 +1921,7 @@
         "line": "Setzt eine Einstellung nach deinem Text fort."
       },
       "vid-recadrer": {
-        "title": "Videobild erweitern",
+        "title": "Den Rahmen erweitern",
         "line": "Clip in 16:9, 9:16 oder 1:1."
       },
       "vid-detourer": {
@@ -2017,11 +2017,11 @@
         "line": "Dieselben Straßen und Häuser, andere Jahreszeit, Stunde oder Stil."
       },
       "vid-continuer": {
-        "title": "Einstellung fortsetzen",
+        "title": "Die Einstellung verlängern",
         "line": "Fügt etwa 5 Sekunden nach dem Ende des Clips an."
       },
       "vid-avatar": {
-        "title": "Sprechendes Porträt",
+        "title": "Bild folgt einer Stimme",
         "line": "Ein Porträt spricht deine Tonspur."
       },
       "ret-effacer-masque": {
@@ -2142,6 +2142,7 @@
       "ret-remplir": "Bria",
       "dec-structure": "Stability",
       "vid-continuer": "Luma Ray 3.2",
+      "vid-recadrer": "Luma Ray 3.2",
       "vid-avatar": "Kling",
       "ret-effacer-masque": "Bria",
       "ret-ajouter": "Bria",

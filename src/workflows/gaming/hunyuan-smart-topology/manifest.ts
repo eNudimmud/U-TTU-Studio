@@ -17,7 +17,7 @@ export const manifest = defineWorkflow({
   "partnerNodes": [
     "TencentSmartTopologyNode"
   ],
-  "model": "Hunyuan3D",
+  "model": "Hunyuan3D topology",
   "output": "mesh",
   "title": {
     "en": "Smart topology",

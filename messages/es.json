@@ -1921,7 +1921,7 @@
         "line": "Continúa un plano según tu texto."
       },
       "vid-recadrer": {
-        "title": "Ampliar un vídeo",
+        "title": "Ampliar el encuadre",
         "line": "Plano en 16:9, 9:16 o 1:1."
       },
       "vid-detourer": {
@@ -2017,11 +2017,11 @@
         "line": "Las mismas calles y edificios, otra estación, hora o estilo."
       },
       "vid-continuer": {
-        "title": "Prolongar el plano",
+        "title": "Alargar el plano",
         "line": "Añade unos 5 segundos después del final del clip."
       },
       "vid-avatar": {
-        "title": "Retrato que habla",
+        "title": "Imagen que sigue una voz",
         "line": "Un retrato dice tu pista de voz."
       },
       "ret-effacer-masque": {
@@ -2142,6 +2142,7 @@
       "ret-remplir": "Bria",
       "dec-structure": "Stability",
       "vid-continuer": "Luma Ray 3.2",
+      "vid-recadrer": "Luma Ray 3.2",
       "vid-avatar": "Kling",
       "ret-effacer-masque": "Bria",
       "ret-ajouter": "Bria",

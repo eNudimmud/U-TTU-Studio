@@ -1,8 +1,8 @@
 // How many tools the catalogue counts: one card per public tool, plus « Repérer un lieu ».
-// The landing and the rail read NOMBRE_OUTILS, which follows the same build flag as the
-// catalogue (GPU queue on → open weights, otherwise the credits list). The studio tools
-// counter is the sum of the shelf headers on the page, so it also counts the on-device
-// montage editor. tests/outils-nombre.test.ts fails as soon as a constant and the catalogue disagree.
+// NOMBRE_OUTILS is the number on the landing page and on the studio tools counter.
+// It follows the build (GPU queue on → open weights, otherwise the credits list) and
+// adds the on-device montage editor, which the Montage shelf also counts.
+// tests/outils-nombre.test.ts fails as soon as a constant and the catalogue disagree.
 
 import { gpuQueueEnabled } from "../gpu-queue.ts";
 import { NOMBRE_EMPLOIS_IMPORTES } from "../workflow-import/jobs.ts";
@@ -19,7 +19,10 @@ export const NOMBRE_OUTILS_OPEN_WEIGHTS = 34;
 /** Default home: Router tools paid with credits, plus Repérer un lieu. */
 export const NOMBRE_OUTILS_CREDITS = 44;
 
-/** What this build shows: catalogue jobs, plus imported jobs on a credits build. */
-export const NOMBRE_OUTILS = gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS + NOMBRE_EMPLOIS_IMPORTES;
+/** The on-device montage editor. It sits on the Montage shelf and in the announced count. */
+export const NOMBRE_MONTAGE_LOCAL = 1;
+
+/** Landing page and studio tools counter: catalogue, imported jobs on a credits build, and the on-device editor. */
+export const NOMBRE_OUTILS = (gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS + NOMBRE_EMPLOIS_IMPORTES) + NOMBRE_MONTAGE_LOCAL;
 
 export { NOMBRE_EMPLOIS_IMPORTES };

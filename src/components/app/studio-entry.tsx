@@ -5,6 +5,7 @@
 // appears by catalogue entry (see shelves.ts). Unwired tools stay off the shelves.
 
 import { outilsAbonnement } from "@/lib/outils/access";
+import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
 import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -134,7 +135,8 @@ function CreationTools() {
     return jobsOnShelf(shelf).filter(job => !needle || cherche(`${job.title[lang]} ${job.line[lang]} ${t(`clair.fam.${job.shelf}`)}`, query));
   };
   const importedShown = (["creer", "cast", "set", "retoucher", "video", "son", "finish", "3d", "cinema", "story"] as const).reduce((n, shelf) => n + shelfJobs(shelf).length, 0);
-  const total = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + importedShown;
+  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + importedShown;
+  const total = !needle && fam === "all" ? NOMBRE_OUTILS : listed;
   const fams = outilsFiltre.openWeightsOnly ? (["all", ...SHELF_ORDER] as readonly HomeFam[]) : HOME_FAMS;
   const toggle = (id: OpenShelf) => setOpen(current => current === id ? null : id);
   return <>

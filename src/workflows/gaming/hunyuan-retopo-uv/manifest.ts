@@ -18,7 +18,7 @@ export const manifest = defineWorkflow({
     "TencentModelTo3DUVNode",
     "TencentSmartTopologyNode"
   ],
-  "model": "Hunyuan3D",
+  "model": "Hunyuan3D UVs",
   "output": "mesh",
   "title": {
     "en": "Retopo and UVs",

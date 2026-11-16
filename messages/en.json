@@ -1921,7 +1921,7 @@
         "line": "Continues a shot following your text."
       },
       "vid-recadrer": {
-        "title": "Extend a video frame",
+        "title": "Widen the frame",
         "line": "Turns a shot into 16:9, 9:16 or 1:1 by generating the edges."
       },
       "vid-detourer": {
@@ -2017,11 +2017,11 @@
         "line": "Same streets and buildings, new season, hour or style."
       },
       "vid-continuer": {
-        "title": "Continue the shot",
+        "title": "Extend the shot",
         "line": "Adds about 5 seconds after the end of the clip."
       },
       "vid-avatar": {
-        "title": "Talking portrait",
+        "title": "Talking picture from a voice",
         "line": "A portrait speaks your voice track."
       },
       "ret-effacer-masque": {
@@ -2142,6 +2142,7 @@
       "ret-remplir": "Bria",
       "dec-structure": "Stability",
       "vid-continuer": "Luma Ray 3.2",
+      "vid-recadrer": "Luma Ray 3.2",
       "vid-avatar": "Kling",
       "ret-effacer-masque": "Bria",
       "ret-ajouter": "Bria",
