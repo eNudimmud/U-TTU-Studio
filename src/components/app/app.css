@@ -1321,9 +1321,9 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-top-nav, .u-top-left .u-proj, .u-top-assistant, .u-kbd { display: none; }
   .u-burger { display: inline-flex; }
 }
-@media (max-width: 1439px) and (min-width: 1024px) {
+@media (max-width: 1439px) and (min-width: 768px) {
   .u-top-search .u-tool-label, .u-tasks .u-tool-label, .u-top-assistant .u-tool-label, .u-kbd, .u-topbar .u-mark .brand-studio { display: none; }
-  .u-top-links > li > a, .u-dd-toggle { padding: 0 8px; }
+  .u-top-links > li > a, .u-dd-toggle { padding: 0 8px; font-size: 13px; }
   .u-topbar .u-credit .u-tool-full { display: none; }
   .u-topbar .u-credit .u-tool-short { display: inline; }
   .u-proj-toggle { max-width: 150px; }
@@ -1339,7 +1339,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-tool-switch-panel .u-dd-list button:hover, .u-tool-switch-panel .u-dd-list button:focus-visible { background: rgba(255,255,255,.06); }
 
 /* Mes créations: one library */
-.u-lib-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; margin: 8px 0 4px; scrollbar-width: thin; }
+.u-lib-tabs { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; padding: 2px 0 8px; margin: 8px 0 4px; }
 .u-lib-tab { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg-2); font: inherit; cursor: pointer; }
 .u-lib-tab[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); background: var(--selected); }
 .u-lib-count { font-size: 12px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
@@ -1417,7 +1417,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-barre-settings-pill { max-width: 48px; padding: 0; justify-content: center; gap: 0; }
   .u-barre-settings-pill span { display: none; }
   :root { --u-tabs-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
+  .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
   .u-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 4px 2px; border-radius: 10px; color: var(--fg-2); font: 500 12px/1.15 var(--font-body); text-align: center; overflow-wrap: anywhere; }
   .u-tabs a span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .u-tabs a[aria-current="page"] { color: var(--fg); background: var(--surface); }
@@ -1426,10 +1426,10 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app:not([data-studio="montage"]) .u-chain { position: sticky; top: var(--u-top-h); bottom: auto; z-index: 36; margin: 0; border-top: 0; border-bottom: 1px solid var(--line-strong); padding: 4px max(6px, env(safe-area-inset-right, 0px)) 4px max(6px, env(safe-area-inset-left, 0px)); }
   .u-app .u-chain button { min-height: 48px; padding: 4px 2px; }
   .u-app[data-studio="montage"] { padding-bottom: var(--u-tabs-h); }
-  .u-main { padding-bottom: calc(96px + var(--u-tabs-h)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); scroll-padding-top: calc(var(--u-top-h) + 8px); scroll-padding-bottom: calc(var(--u-tabs-h) + 12px); }
-  .u-main > *:last-child, .u-home > *:last-child { scroll-margin-bottom: calc(var(--u-tabs-h) + 16px); }
-  /* outils home: beat the desktop 32px rule's leftover on phones (gallery foot must clear tabs). */
-  .u-app[data-studio="outils"] .u-main { padding-bottom: calc(96px + var(--u-tabs-h)); }
+  .u-main { padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); scroll-padding-top: calc(var(--u-top-h) + 8px); scroll-padding-bottom: calc(var(--u-tabs-h) + 24px); }
+  .u-main > *:last-child, .u-home > *:last-child { scroll-margin-bottom: calc(var(--u-tabs-h) + 24px); }
+  /* outils home: the last card row and the tools intro clear the bottom tabs. */
+  .u-app[data-studio="outils"] .u-main { padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px)); }
   .u-home h2, .u-outils-section h2, [data-outils-section] { scroll-margin-top: calc(var(--u-top-h) + 12px); }
   .u-app[data-studio="montage"] .u-main { padding-bottom: 8px; }
   .u-toast { bottom: calc(var(--u-tabs-h) + 12px); top: auto; }
@@ -2160,6 +2160,12 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app { padding-left: 0; }
   .u-burger { display: none; }
 }
+@media (min-width: 768px) and (min-height: 501px) {
+  .u-app:not([data-studio="prise"]) .u-top-tools > a.u-guide-link[data-studio-guide] { display: none; }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .u-top-tools > a.u-guide-link[data-studio-guide] { display: none; }
+}
 @media (max-width: 767px) and (orientation: portrait) {
   .u-top-nav, .u-top-search, .u-top-guide, .u-top-lang, .u-uttu-name { display: none; }
   .u-burger { display: inline-flex; }
@@ -2224,7 +2230,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 }
 /* A 390 px phone keeps the five steps on the page grid. The row scrolls if a long project name needs it. */
 @media (max-width: 480px) and (orientation: portrait) {
-  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 16px; scroll-padding-inline: 28px; }
+  .u-app .u-chain.u-steps { position: sticky; overflow-x: auto; padding: 0 16px; scroll-padding-inline: 36px; scrollbar-width: thin; }
+  .u-app .u-chain.u-steps::-webkit-scrollbar { display: block; height: 3px; }
   .u-step-proj { flex: 0 0 auto; margin-right: 0; }
   .u-step-proj .u-proj-toggle { position: relative; width: auto; max-width: 148px; min-width: 44px; height: 44px; padding: 0 12px; border-radius: var(--radius-pill); }
   .u-chain .u-proj-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
@@ -2233,8 +2240,17 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app .u-chain.u-steps .u-step { width: auto; min-width: 44px; height: 44px; padding: 0 8px; gap: 4px; font-size: 14px; letter-spacing: 0; justify-content: center; }
   .u-chain .u-dd-caret { display: none; }
   .u-app .u-chain.u-steps .u-step span { overflow: visible; text-overflow: clip; }
-  .u-chain.u-steps[data-chain-more]::before,
-  .u-chain.u-steps[data-chain-more]::after { content: none; }
+  .u-chain.u-steps[data-chain-more]::after {
+    content: "";
+    position: sticky;
+    right: 0;
+    flex: none;
+    width: 36px;
+    align-self: stretch;
+    margin-left: -36px;
+    background: linear-gradient(90deg, transparent, var(--bg));
+    pointer-events: none;
+  }
 }
 
 /* SectionSwitch: the studio's one door into Cinema and Anime. Whitespace over boxes: a single
@@ -2732,7 +2748,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-clair-lead { margin: 0; color: var(--fg-2); font: 400 15px/1.45 var(--font-body); }
 .u-clair-fams { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
 .u-clair-fams::-webkit-scrollbar { display: none; }
-.u-clair-fam { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
+.u-clair-fam { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
 .u-clair-fam[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); }
 .u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; overflow: visible; }
 .u-universes, .u-subscription { display: grid; gap: 12px; min-width: 0; }

@@ -171,7 +171,7 @@
     "class_type": "GeminiNodeV3",
     "inputs": {
       "model": "Gemini 3.8 Flash",
-      "model.prompt": "Follow the system instructions: The main subject is a rubberhose animation character from @image_1. Extra emphasis on the rubberhose animated movement of the character while playing soccer. The rest of the scene is grounded in realism.",
+      "model.prompt": "The person from @image_1 performs the action in the video. Keep that person. Do not change them into a different character.",
       "model.video_processing": "agentic",
       "model.thinking_level": "MEDIUM",
       "model.max_output_tokens": 32768,

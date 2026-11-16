@@ -38,7 +38,7 @@ test("le rail affiche les projets du coffre ; le lien, l’export et l’import 
   test.setTimeout(120_000);
   await simulateComfy(page);
   await page.goto("/studio");
-  await expect(page.locator("[data-rail-projects]")).toBeVisible();
+  await expect(page.locator("[data-rail-projects]")).toHaveCount(0);
   await seedVault(page);
   await page.reload();
   const rail = page.locator("[data-rail-projects]");

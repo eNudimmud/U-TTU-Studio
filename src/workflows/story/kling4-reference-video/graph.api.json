@@ -12,7 +12,7 @@
     "class_type": "Kling4ReferenceToVideoNode",
     "inputs": {
       "model": "kling-4.0",
-      "model.prompt": "Three shots, hard cuts on the beat. Fashion-editorial / MV title fragment inside the brutalist hall from @Image2; the woman from @Image1 keeps her orange-red bob, freckles, burgundy lips, camel leather trench, black turtleneck, wide black trousers and boots exactly as they are. Do not change the hall: dark concrete walls, stone bench, arched window, hard golden god-ray and dust in the beam.\n\n0-1.5s: extreme close-up of her face filling the frame, god-ray rim light on her hair and cheek; she looks dead into camera with a small confident almost-smile, then a tiny decisive chin tilt; fast snap zoom-in on her eyes then hard hold.\n1.5-3.2s: hard cut - she is now standing mid-hall inside the golden beam beside the stone bench (new position); medium-wide; she turns on her heel, trench coat flares, and walks two sharp steps toward camera; whip-pan left with her motion then stops.\n3.2-5s: hard cut - centered in the thickest part of the god-ray under the arched window (new position); medium three-quarter; both arms relaxed at her sides, no pockets; camera makes a smooth 120° orbit right around her as she holds a still fashion stare into lens, dust sparkling in the beam, ending locked on a clean beauty frame.\n\nEach shot has its own camera move; never one continuous slow pan. Sound: coat leather rustle, boot heel on stone, soft hall reverb; no dialogue, no subtitles.",
+      "model.prompt": "The person from @Image1 stays in the place from @Image2. Keep both as they are. One continuous shot.",
       "model.resolution": "720p",
       "model.aspect_ratio": "adaptive",
       "model.duration": 5,

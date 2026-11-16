@@ -359,7 +359,7 @@
       "errors": {
         "REFERENCE_MISSING": "Falta una imagen de referencia para este plano. Añádela en CAST o DÉCOR y vuelve a intentarlo.",
         "REFERENCE_AMBIGUOUS": "Dos fichas tienen este nombre. Elige la correcta en el plano.",
-        "REFERENCE_CAPACITY": "Este plano tiene más referencias de las que acepta el workflow. Quita una; nada se recorta en silencio.",
+        "REFERENCE_CAPACITY": "Este plano tiene más referencias de las que acepta el flujo. Quita una; nada se recorta en silencio.",
         "REVISION_CONFLICT": "Este plano cambió mientras tanto. No se sobrescribió nada: revísalo y vuelve a intentarlo.",
         "LOCK_CONFLICT": "Este campo está bloqueado. Desbloquéalo para cambiarlo.",
         "WORKFLOW_UNQUALIFIED": "Este paso aún no está cualificado. No se envió nada.",

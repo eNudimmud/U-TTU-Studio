@@ -41,7 +41,10 @@ describe("home shelves", () => {
         assert.doesNotMatch(clair.fam[id], /soon|bientôt|bald|pronto/i);
       }
       assert.equal(typeof clair.seeAll, "string");
-      assert.match(clair.path.prise, /^(Prise|PRISE)$/);
+      const prise = { en: "Shoot", fr: "PRISE", de: "Prise", es: "Prise" } as const;
+      const decor = { en: "Set", fr: "DÉCOR", de: "Décor", es: "Décor" } as const;
+      assert.equal(clair.path.prise, prise[code as keyof typeof prise]);
+      assert.equal(clair.path.decor, decor[code as keyof typeof decor]);
     }
   });
 });

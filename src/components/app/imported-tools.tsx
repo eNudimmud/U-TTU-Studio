@@ -72,7 +72,7 @@ const UI: Record<Locale, {
     groups: { gaming: "Jeu", edit: "Retouche", cinema: "Cinéma", finish: "Finition", video: "Vidéo", sound: "Son", "3d": "3D", story: "Récit" },
     note: "Les images sont des emplacements, pas des résultats.",
     subTitle: "Abonnement Comfy",
-    subLead: "Ce workflow demande un abonnement GPU Comfy. Il n'a pas de prix en crédits.",
+    subLead: "Ce flux demande un abonnement GPU Comfy. Il n'a pas de prix en crédits.",
     placeholder: "Emplacement, pas un résultat",
     models: "{n} modèles",
     drop: "Dépose un fichier, ou choisis-en un",
@@ -84,12 +84,12 @@ const UI: Record<Locale, {
     done: "Enregistré dans ce projet.",
     blocked: {
       unwired: "Il manque une entrée requise à ce graphe officiel. Rien n'est envoyé.",
-      "custom-nodes": "Ce workflow demande des nœuds personnalisés que le studio ne lance pas encore.",
+      "custom-nodes": "Ce flux demande des nœuds personnalisés que le studio ne lance pas encore.",
       subscription: "Ceci demande un abonnement GPU Comfy.",
       "no-quote": "Aucune estimation de crédits n'est déclarée, donc un lancement payant reste fermé.",
       missing: "Un champ requis est vide.",
       consent: "Confirme que tu peux utiliser cette voix.",
-      "open-weights": "Ce workflow partenaire est fermé dans la version poids ouverts.",
+      "open-weights": "Ce flux partenaire est fermé dans la version poids ouverts.",
       confirm: "Confirme l'estimation avant un lancement.",
       link: "Relie d'abord une clé Comfy. Rien n'a été envoyé.",
       balance: "Le solde de crédits n'a pas pu être lu. Rien n'a été envoyé.",
@@ -262,17 +262,15 @@ function catalogueName(t: (key: string) => string, id: string): string {
 }
 
 function JobCard({ job, locale, mark }: { job: WorkflowJob; locale: Locale; mark?: string }) {
-  const copy = UI[locale];
   const id = defaultModel(job);
   const manifest = workflowManifest(id);
   const price = manifest && manifest.billing !== "gpu" ? workflowPriceLabel(manifest, {}, locale) : null;
-  const many = job.models.length > 1;
   return <button type="button" className="u-outil-card u-import-card" data-import-outil={job.gpu ? undefined : job.id} data-import-subscription={job.gpu ? job.id : undefined} data-import-models={job.models.length} onClick={() => openImported(job.id)}>
     <JobThumb group={job.group} />
     <span className="u-tile-copy">
       <span className="u-outil-name">{say(job.title, locale)}</span>
       <span className="u-outil-meta">
-        <span className="u-outil-model">{many ? copy.models.replace("{n}", String(job.models.length)) : manifest?.model}</span>
+        <span className="u-outil-model">{manifest?.model}</span>
         {price ? <span className="u-outil-cost u-cost-est">{price}</span> : null}
         {mark ? <span className="u-outil-cost">{mark}</span> : null}
       </span>

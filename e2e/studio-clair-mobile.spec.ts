@@ -70,6 +70,7 @@ test.describe("studio clair on a phone", () => {
     test.skip(info.project.name !== "mobile", "measured on the 390 phone project");
     for (const locale of LOCALES) {
       const { context, page, posts } = await openStudio(browser, locale, { width: 390, height: 844 });
+      await page.goto("/studio#outils/tous");
       const place = await page.evaluate(() => {
         const title = document.querySelector<HTMLElement>("#u-title");
         const path = document.querySelector<HTMLElement>("[data-entry-film]");

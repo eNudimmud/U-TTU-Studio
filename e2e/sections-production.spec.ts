@@ -56,7 +56,7 @@ test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) 
     await expect(page).not.toHaveURL(/#personnage/);
     await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
     await expect(page.locator("[data-section=anime]")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[data-barre]")).toBeVisible();
+    await expect(page.locator("[data-home-weave]")).toBeVisible();
   }
   await page.goto("/anime/bible?source=shared");
   await expect(page).toHaveURL(/source=shared/);
@@ -67,11 +67,12 @@ test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) 
 
 test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est dans l’en-tête, sans Film dans la barre", async ({ page }) => {
   await page.goto("/studio");
-  await expect(page.locator("[data-film-nav-to]")).toHaveCount(5);
+  await expect(page.locator("[data-home-weave]")).toBeVisible();
+  await expect(page.locator("[data-film-nav-to]")).toHaveCount(0);
   await expect(page.locator("[data-top-film]")).toHaveCount(0);
   await expect(page.locator("[data-tab=film]")).toHaveCount(0);
   await expect(page.locator("[data-shell-row]")).toHaveCount(0);
-  await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
+  await expect(page.locator(".u-topbar [data-universe-pick], [data-shell-row] [data-universe-pick]")).toHaveCount(0);
   await expect(page.locator("[data-topbar] [data-promptotheque]")).toBeVisible();
   await expect(page.locator("[data-tabs] [data-promptotheque]")).toHaveCount(0);
   await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "false");
@@ -119,7 +120,7 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser
   await expect(page.locator("[data-promptotheque]")).toBeVisible();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
 
-  await page.goto("/studio");
+  await page.goto("/studio#outils/tous");
   await expect(page.locator("[data-barre-input]")).toBeEditable();
   await expect(page.locator("[data-barre-send]")).toBeDisabled();
   await expect(page.locator("[data-barre-why]")).toContainText(/Write what to create|Écris ce/);
@@ -173,7 +174,7 @@ test("la coquille tient aux quatre tailles", async ({ page }) => {
     await page.goto("/studio");
     await expect(page.locator("[data-promptotheque]")).toBeVisible();
     await expect(page.locator("[data-section=cinema]")).toBeVisible();
-    await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
+    await expect(page.locator(".u-topbar [data-universe-pick], [data-shell-row] [data-universe-pick]")).toHaveCount(0);
     const probe = await page.evaluate(() => {
       const controls = [...document.querySelectorAll<HTMLElement>("[data-promptotheque], [data-studio-guide], [data-section], [data-film-nav-to], [data-tabs] a")]
         .filter(el => el.getClientRects().length > 0);

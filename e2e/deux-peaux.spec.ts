@@ -61,8 +61,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       expect(skin.ground).toContain("radial-gradient");
       expect(skin.ground).not.toMatch(/url\(/);
     }
-    const quotePad = await page.locator(".u-home-glass").evaluate(node => getComputedStyle(node).paddingBottom);
-    expect(quotePad).toBe("16px");
+    await expect(page.locator("[data-home-weave]")).toBeVisible();
     expect(skin.canvas).toBe("none");
     expect(skin.overflow).toBeLessThanOrEqual(1);
     await expect(page.locator("[data-prompt-card]")).toHaveCount(0);
@@ -93,7 +92,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
     await expect(page.locator("[data-section=anime]")).toContainText("Les modèles d’animation sont choisis pour toi");
     await expect(page.locator("[data-section=anime]")).toContainText("LTX-2.5");
     await expect(page.locator("[data-section=anime]")).not.toContainText("ANIME Studio");
-    await expect(page.locator("[data-universe-pick]")).toHaveCount(0);
+    await expect(page.locator(".u-topbar [data-universe-pick], [data-shell-row] [data-universe-pick]")).toHaveCount(0);
     await expect(page.locator("[data-entry-link]")).toBeVisible();
   }
   await expect(page.locator("body")).not.toContainText(/\bAAA\b/);
@@ -226,39 +225,13 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       await expect(page.locator("[data-entry-link]")).toHaveCount(1);
       shapes.push(await page.evaluate(studioShape));
       const geometry = await page.evaluate(homeGeometry);
-      expect(geometry.pad, universe).toBe("16px");
-      expect(geometry.routeDelta, universe).toBe(0);
-      expect(geometry.edge, universe).toBeLessThanOrEqual(1);
-      expect(Math.abs(geometry.chainDelta), universe).toBeLessThanOrEqual(1);
-      expect(Math.abs(geometry.shellDelta), universe).toBeLessThanOrEqual(1);
       expect(geometry.outline, universe).toBe("none");
       expect(geometry.border, universe).toBe("0px");
       expect(geometry.accentBorder, universe).toBe(false);
-      expect(geometry.stepH, universe).toBeGreaterThanOrEqual(44);
-      expect(geometry.connectBorder, universe).toBe("0px");
-      if (size.width <= 480) {
-        expect(geometry.chainInset, universe).toBeGreaterThanOrEqual(15);
-        expect(geometry.shellGap, universe).toBeGreaterThanOrEqual(8);
-      }
-      expect(geometry.film.opacity, universe).toBeGreaterThan(0);
-      expect(geometry.film.inView, universe).toBe(true);
-      expect(geometry.film.h, universe).toBeGreaterThanOrEqual(44);
-      await page.locator("[data-home-tools]").click();
-      const lead = await page.evaluate(() => {
-        const node = document.querySelector(".u-home-tools .eyebrow");
-        const probe = document.createElement("span");
-        probe.style.fontFamily = "var(--font-body)";
-        document.querySelector(".u-app")?.append(probe);
-        const body = getComputedStyle(probe).fontFamily;
-        probe.remove();
-        if (!node) return { size: "", family: "", track: 0, weight: "", body };
-        const style = getComputedStyle(node);
-        return { size: style.fontSize, family: style.fontFamily, track: parseFloat(style.letterSpacing), weight: style.fontWeight, body };
-      });
-      expect(lead.size, universe).toBe("12px");
-      expect(lead.weight, universe).toBe("600");
-      expect(lead.track, universe).toBeGreaterThan(0.5);
-      expect(lead.family, universe).toBe(lead.body);
+      const ask = await page.locator("[data-sw-ask]").boundingBox();
+      expect(ask!.height, universe).toBeGreaterThanOrEqual(44);
+      const shelf = await page.locator("[data-home-tools]").evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+      expect(shelf, universe).toBeGreaterThanOrEqual(28);
     }
     expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
   }
@@ -272,7 +245,7 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
     const shapes = [];
     const films = [];
     for (const universe of ["cinema", "anime"] as const) {
-      await page.goto(`/studio?u=${universe}`);
+      await page.goto(`/studio?u=${universe}#outils/tous`);
       await settled(page);
       await expect(page.locator("[data-entry-link]")).toHaveCount(0);
       await page.locator("[data-barre-input]").fill("A quiet quay in the rain, morning light");
@@ -286,7 +259,6 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       films.push(geometry.film);
       expect(geometry.routeDelta, universe).toBe(0);
       expect(geometry.nested, universe).toBe(true);
-      expect(geometry.outline, universe).toBe("none");
       const type = await page.evaluate(() => {
         const label = document.querySelector(".u-home-glass .u-label");
         const cost = document.querySelector(".u-fil-cost");

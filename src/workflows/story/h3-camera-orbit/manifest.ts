@@ -26,10 +26,10 @@ export const manifest = defineWorkflow({
     "es": "Órbita de cámara"
   },
   "line": {
-    "en": "The camera orbits a still picture. Music can follow.",
-    "fr": "La caméra tourne autour d'une image fixe. Une musique peut suivre.",
-    "de": "Die Kamera kreist um ein Standbild. Musik kann folgen.",
-    "es": "La cámara orbita una imagen fija. Puede seguir una música."
+    "en": "The camera orbits a still picture.",
+    "fr": "La caméra tourne autour d'une image fixe.",
+    "de": "Die Kamera kreist um ein Standbild.",
+    "es": "La cámara orbita una imagen fija."
   },
   "inputs": [
     {
@@ -42,17 +42,6 @@ export const manifest = defineWorkflow({
         "fr": "Image",
         "de": "Bild",
         "es": "Imagen"
-      }
-    },
-    {
-      "kind": "textarea",
-      "key": "music",
-      "required": false,
-      "label": {
-        "en": "Music, if you want it",
-        "fr": "Musique, si tu en veux",
-        "de": "Musik, wenn du sie willst",
-        "es": "Música, si la quieres"
       }
     }
   ],

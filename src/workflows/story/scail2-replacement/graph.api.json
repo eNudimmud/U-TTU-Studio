@@ -172,7 +172,7 @@
   "213:3": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "text": "A young woman with dark hair tied in a neat high bun, with a few loose strands framing her face, is dancing outdoors on a sunny coastal hillside. She has a normal-sized head and a slim face, with no hat, no headwear, and no oversized hair volume. She wears a fitted black long-sleeve crop top with a shoulder cutout, extremely baggy black cargo pants with straps and pockets, and chunky black combat boots. She performs energetic dance moves with one leg lifted and arms extended, moving naturally in front of a large tree, a small white stone house with a terracotta roof, and a bright blue sea under a clear sky with light clouds.",
+      "text": "the person in the provided picture, same face, hair and clothes, performing the motion of the video",
       "clip": [
         "213:9",
         0
@@ -1101,7 +1101,7 @@
   "262:258": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "text": "A young woman with dark hair tied in a neat high bun, with a few loose strands framing her face, is dancing outdoors on a sunny coastal hillside. She has a normal-sized head and a slim face, with no hat, no headwear, and no oversized hair volume. She wears a fitted black long-sleeve crop top with a shoulder cutout, extremely baggy black cargo pants with straps and pockets, and chunky black combat boots. She performs energetic dance moves with one leg lifted and arms extended, moving naturally in front of a large tree, a small white stone house with a terracotta roof, and a bright blue sea under a clear sky with light clouds.",
+      "text": "the person in the provided picture, same face, hair and clothes, performing the motion of the video",
       "clip": [
         "262:221",
         0

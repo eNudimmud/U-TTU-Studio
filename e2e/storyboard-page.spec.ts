@@ -115,7 +115,7 @@ test('open Alpha: /storyboard is StoryWeave; ?storyboard=0 hides it, ?storyboard
   await expect(page.locator('.sw-app')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('[data-u11]')).toHaveCount(0);
   expect((await page.goto('/storyboard?storyboard=0'))?.status()).toBe(404);
-  await page.goto('/studio/legacy?storyboard=0');
+  await page.goto('/studio/legacy?storyboard=0#outils/tous');
   const bar = page.locator('[data-barre]');
   await bar.locator('[data-barre-plus]').click();
   await expect(bar.locator('[data-barre-attach]')).toHaveCount(3);
@@ -166,7 +166,7 @@ test('legacy hatch: ?storyboard=legacy still opens the paper page; an unknown na
 test('bubble: « Make a storyboard » opens StoryWeave Alpha with the idea, and sends nothing', async ({ page }) => {
   test.setTimeout(120_000);
   const posts = watchPrompts(page);
-  await page.goto('/studio/legacy');
+  await page.goto('/studio/legacy#outils/tous');
   const bar = page.locator('[data-barre]');
   const idea = 'Uttu traverse la ville sous la pluie.';
   await bar.locator('textarea').fill(idea);

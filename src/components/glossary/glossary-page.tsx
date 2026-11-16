@@ -60,14 +60,27 @@ export function GlossaryPage({ initial, category = "framing", from = null }: { i
   }
 
   function useInBar(style: StyleRecipe) {
-    try { sessionStorage.setItem(BARRE_STYLE_KEY, styleInstruction(style)); } catch { /* the copy button remains */ }
+    const text = styleInstruction(style);
+    try { sessionStorage.setItem(BARRE_STYLE_KEY, text); } catch { /* the copy button remains */ }
+    // The creation bar reads its draft on the tools page. Keep the style there too, so a return that
+    // does not remount still shows the treatment beside the sentence.
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith("u-ttu-creation-draft:")) continue;
+        const draft = JSON.parse(localStorage.getItem(key) ?? "{}") as { style?: string };
+        draft.style = text;
+        localStorage.setItem(key, JSON.stringify(draft));
+      }
+    } catch { /* the session copy remains */ }
     const origin = safeStudioReturn(from);
     const parsed = new URL(origin, "http://studio.local");
     const next = new URLSearchParams();
     const project = parsed.searchParams.get("project");
     if (project) next.set("project", project);
     next.set("u", section);
-    window.location.assign(assetPath(`/studio?${next}`));
+    const hash = parsed.hash.startsWith("#outils") ? parsed.hash : "#outils/tous";
+    window.location.assign(assetPath(`/studio?${next}${hash}`));
   }
 
   async function copy(style: StyleRecipe) {

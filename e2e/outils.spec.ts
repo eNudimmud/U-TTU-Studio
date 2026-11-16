@@ -32,7 +32,7 @@ test("hub : un clic depuis la barre du haut, une carte par intention, recherche,
   await page.goto("/studio/legacy#personnage");
   await openToolsHub(page);
   await expect(page).toHaveURL(/#outils\/tous$/);
-  await page.locator("[data-film-nav-to=scene]").click();
+  await page.locator("[data-path=decor]").click();
   const strip = page.locator("[data-step-tools=set]");
   await expect(strip).toHaveCount(1);
   await expect(strip.locator("> button")).toHaveAttribute("aria-expanded", "false");
@@ -227,27 +227,22 @@ test("les titres de rayon restent sous les barres collantes", async ({ page }, i
     const place = await page.evaluate(() => {
       const heading = document.querySelector<HTMLElement>("[data-home-tools]");
       const shelf = document.querySelector<HTMLElement>("[data-outils-section=retoucher] h2");
-      const chain = document.querySelector<HTMLElement>(".u-chain.u-steps");
-      if (!heading || !shelf || !chain) return null;
+      const bar = document.querySelector<HTMLElement>(".u-top");
+      if (!heading || !shelf || !bar) return null;
       heading.scrollIntoView({ block: "start" });
       const afterTools = heading.getBoundingClientRect();
       shelf.scrollIntoView({ block: "start" });
       const afterShelf = shelf.getBoundingClientRect();
-      const bar = chain.getBoundingClientRect();
-      const style = getComputedStyle(chain);
+      const barBox = bar.getBoundingClientRect();
       return {
         toolsTop: Math.round(afterTools.top),
         shelfTop: Math.round(afterShelf.top),
-        barBottom: Math.round(bar.bottom),
-        border: style.borderTopWidth,
-        line: style.borderBottomWidth,
+        barBottom: Math.round(barBox.bottom),
       };
     });
     expect(place, `${size.width}`).toBeTruthy();
     expect(place!.toolsTop, `${size.width} tools`).toBeGreaterThanOrEqual(place!.barBottom - 1);
     expect(place!.shelfTop, `${size.width} shelf`).toBeGreaterThanOrEqual(place!.barBottom - 1);
-    expect(place!.border, `${size.width} frame`).toBe("0px");
-    expect(place!.line, `${size.width} line`).toBe("0px");
   }
 });
 

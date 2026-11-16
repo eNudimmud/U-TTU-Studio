@@ -91,24 +91,11 @@
       "title": "GeminiImage2Node"
     }
   },
-  "76": {
-    "class_type": "LoadImage",
-    "inputs": {
-      "image": "2x2_grid_image.png"
-    },
-    "_meta": {
-      "title": "Load Grid Image"
-    }
-  },
   "77": {
     "class_type": "BatchImagesNode",
     "inputs": {
       "images.image0": [
         "1",
-        0
-      ],
-      "images.image1": [
-        "76",
         0
       ]
     },

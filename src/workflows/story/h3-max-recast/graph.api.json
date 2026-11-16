@@ -21,7 +21,7 @@
     "class_type": "MinimaxHailuo03MaxRecastNode",
     "inputs": {
       "model": "MiniMax H3 Max",
-      "model.prompt": "@Image1 is now the woman in the video: keep her speaking to camera, holding the lipstick up the same way, same bright room with white flowers, same framing and timing.",
+      "model.prompt": "@Image1 replaces the person in the video. Keep the action, the framing and the timing. Do not invent a different outfit, object or room.",
       "model.resolution": "768P",
       "model.enhance_realism": true,
       "model.seed": 42,

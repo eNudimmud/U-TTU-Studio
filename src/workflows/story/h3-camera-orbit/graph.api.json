@@ -12,7 +12,7 @@
     "class_type": "MinimaxHailuo03MaxCameraControlNode",
     "inputs": {
       "model": "MiniMax H3 Max",
-      "model.prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium-wide shot frames the woman in the red coat from <Picture 1>, standing on a wet city street at dusk, her long dark hair moving in the wind and red neon lettering glowing behind her. The camera holds an Arc Shot with small amplitude at slow speed around her while storefronts and passing headlights slide across the background. She turns her head toward the lens, her boots scuffing once on the wet asphalt, then looks past it as neon reflections travel across the ground.\n\noverall_soundscape: Rain ticks lightly on the metal awnings overhead. A single car swishes past on wet asphalt and fades.\n\nnon_diegetic_music: N/A",
+      "model.prompt": "The camera arcs slowly around the subject in the picture. Keep the person, the clothes and the place exactly as they are. No new character and no new setting.",
       "model.azimuth": 80,
       "model.elevation": 8,
       "model.distance": 0.9,
@@ -41,15 +41,6 @@
       "title": "GetVideoComponents"
     }
   },
-  "4": {
-    "class_type": "LoadAudio",
-    "inputs": {
-      "audio": "api_minimax_h3_max_camera_control_music.mp3"
-    },
-    "_meta": {
-      "title": "LoadAudio"
-    }
-  },
   "5": {
     "class_type": "CreateVideo",
     "inputs": {
@@ -60,10 +51,6 @@
       "codec": "auto",
       "images": [
         "3",
-        0
-      ],
-      "audio": [
-        "4",
         0
       ]
     },

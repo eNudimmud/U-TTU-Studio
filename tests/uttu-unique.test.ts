@@ -20,8 +20,9 @@ describe("Uttu et le guide, repliés", () => {
     assert.doesNotMatch(chain, /data-chain-uttu/);
     assert.match(top, /data-top-uttu/);
     assert.equal(top.match(/data-top-uttu/g)?.length, 1);
-    assert.doesNotMatch(top, /data-top-guide|data-drawer-assistant/);
-    assert.doesNotMatch(tabs, /id: "guide"/);
+    assert.doesNotMatch(top, /data-drawer-assistant/);
+    assert.match(top, /data-top-guide/);
+    assert.match(tabs, /id: "guide"/);
     assert.match(top, /className="u-guide-link" data-studio-guide="" href=\{assetPath\("\/guide"\)\}/);
     assert.doesNotMatch(shell, /data-studio-guide|u-shell-btn[^>]*guide/);
     assert.doesNotMatch(bubble, /data-barre-mode="agent"/);

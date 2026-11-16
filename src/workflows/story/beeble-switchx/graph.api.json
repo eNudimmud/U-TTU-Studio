@@ -1,26 +1,13 @@
 {
-  "17": {
-    "class_type": "LoadImage",
-    "inputs": {
-      "image": "blue_poppies_field.png"
-    },
-    "_meta": {
-      "title": "Load Image (Optional)"
-    }
-  },
   "20": {
     "class_type": "BeebleSwitchXVideoEdit",
     "inputs": {
-      "prompt": "The character stands in the wilderness and looks back towards the camera.",
+      "prompt": "the new place and the new light",
       "alpha_mode": "auto",
       "max_resolution": "720p",
       "seed": 379113823,
       "video": [
         "29",
-        0
-      ],
-      "reference_image": [
-        "17",
         0
       ]
     },

@@ -5,10 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 // A stage address still opens behind the splash, and a saved link never flashes « Relier mon compte ». Nothing is sent, 0 credit.
 
 const COPY = {
-  fr: { title: "Qu’est-ce que tu veux faire ?", film: "PRISE" },
-  en: { title: "What do you want to make?", film: "Prise" },
-  de: { title: "Was willst du machen?", film: "Prise" },
-  es: { title: "¿Qué quieres hacer?", film: "Prise" },
+  fr: { shelf: "Une image, toute seule" },
+  en: { shelf: "A picture on its own" },
+  de: { shelf: "Ein Bild für sich" },
+  es: { shelf: "Una imagen, por su cuenta" },
 } as const;
 
 /** The page as the server sends it: no script of the app runs (the inline boot script still does). Styles stay; they share the chunks path. */
@@ -21,14 +21,11 @@ for (const [locale, copy] of Object.entries(COPY)) {
     await context.addCookies([{ name: "u-ttu-locale", value: locale, url: baseURL! }]);
     await serverHtmlOnly(page);
     await page.goto("/studio/legacy");
-    await expect(page.locator("h1#u-title")).toHaveText(copy.title);
-    const door = page.locator("[data-entry-film]");
-    await expect(door).toBeVisible();
-    await expect(door).toContainText(copy.film);
-    await expect(page.locator("[data-home-canvas='empty']")).toBeVisible();
+    await expect(page.locator("[data-home-weave]")).toBeVisible();
+    await expect(page.locator("[data-home-tools]")).toHaveText(copy.shelf);
     await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
     await expect(page.locator("[data-splash]").filter({ visible: true })).toHaveCount(0);
-    const box = (await door.boundingBox())!;
+    const box = (await page.locator("[data-picture-shelf] .u-see-all").boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
   });
 }
@@ -44,7 +41,7 @@ test("a saved link never shows « Relier mon compte » on the early home", async
   await page.addInitScript(() => localStorage.setItem("u-ttu-rendu", JSON.stringify({ mode: "session" })));
   await serverHtmlOnly(page);
   await page.goto("/studio/legacy");
-  await expect(page.locator("[data-entry-film]")).toBeVisible();
+  await expect(page.locator("[data-home-weave]")).toBeVisible();
   await expect(page.locator("[data-entry-link]")).toBeHidden();
 });
 
@@ -63,6 +60,7 @@ test("the same home stays once the studio is ready: no second mount, the film do
   await expect(page.locator("[data-barre-home][data-first]:not([data-early])")).toHaveCount(1);
   await expect(page.locator("[data-splash]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.getAttributeNames().filter(name => name.startsWith("data-u-")))).toEqual([]);
+  await page.goto("/studio/legacy#outils/tous");
   await page.locator("[data-entry-film]").click();
   await expect(page).toHaveURL(/#prise$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "prise");

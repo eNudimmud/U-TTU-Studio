@@ -45,6 +45,17 @@ export const manifest = defineWorkflow({
       }
     },
     {
+      "kind": "textarea",
+      "key": "place",
+      "required": true,
+      "label": {
+        "en": "The new place and light",
+        "fr": "Le nouveau lieu et la lumière",
+        "de": "Der neue Ort und das Licht",
+        "es": "El nuevo lugar y la luz"
+      }
+    },
+    {
       "kind": "number",
       "key": "frames",
       "required": true,
@@ -71,6 +82,11 @@ export const manifest = defineWorkflow({
       "key": "clip",
       "node": "21",
       "input": "file"
+    },
+    {
+      "key": "place",
+      "node": "20",
+      "input": "prompt"
     }
   ]
 });

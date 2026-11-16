@@ -7,6 +7,7 @@
 // Mes créations, never here. A tool that is not wired yet
 // says « bientôt » and why; there is never a button that does nothing. No cancel.
 
+import type { AbstractIntlMessages } from "next-intl";
 import { useAgentDraft } from "./use-agent-draft";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
@@ -97,8 +98,9 @@ function nomModele(t: (key: string) => string, id: string) {
 }
 
 /** `early`: the studio is still opening (F14), only the home is asked for then. */
-export function OutilsHub({ tool, early = false }: { tool: string | null; early?: boolean }) {
+export function OutilsHub({ tool, early = false, storyboardMessages = null }: { tool: string | null; early?: boolean; storyboardMessages?: AbstractIntlMessages | null }) {
   const { outilsFiltre } = useStudio();
+  if (tool === "gaming") return <BarreHome family="gaming" early={early} />;
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
   if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
@@ -113,7 +115,10 @@ export function OutilsHub({ tool, early = false }: { tool: string | null; early?
   if (opened) return <ImportedSheet key={opened.job.id} job={opened.job} selected={opened.selected} onBack={() => backToTools(null)} />;
   const outil = tool ? outilParId(tool) : null;
   const open = Boolean(outil) && (outilEtat(outil!, outilsFiltre).kind === "pret" || estAbonnement(outil!.id, outilsFiltre));
-  if (!outil || outil.bientot || !open) return <BarreHome early={early} />;
+  if (!outil || outil.bientot || !open) {
+    if (!tool) return <BarreHome early={early} story storyboardMessages={storyboardMessages} />;
+    return <BarreHome early={early} />;
+  }
   const head = intentDe(outil.id);
   return <OutilWork key={head} outil={outil} head={head} />;
 }

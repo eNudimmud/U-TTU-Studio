@@ -12,8 +12,8 @@ const FRENCH = /[éèêàùçœ«»]|\b(?:le|la|les|une|des|du|avec|pour|dans|to
 /** Proper names and language names the visitor reads as such in every language. */
 const ALLOWED = new Set([
   "rep3d.example.place", "uttu.faq.language.a", "accueil.also.langs.body", "lang.fr",
-  // Approved film path and the Montage shelf keep these names in English.
-  "clair.path.decor", "clair.path.prise", "clair.path.montage", "clair.fam.montage",
+  // The Montage shelf keeps its name in English.
+  "clair.fam.montage",
 ]);
 
 function strings(node: unknown, path: string[] = [], out: [string, string][] = []): [string, string][] {

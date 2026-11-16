@@ -144,7 +144,7 @@
         0
       ],
       "regex_pattern": "{description}",
-      "replace": "frame 1: a hardware engineer building modern rocket engines\nframe 2: riding on an all red ducatti\nframe 3: standing behind a DJ deck\nframe 4: wearing a virtual reality headset controlling a drone",
+      "replace": "four views of this person in the same outfit, standing and turning",
       "case_insensitive": true,
       "multiline": false,
       "dotall": false,

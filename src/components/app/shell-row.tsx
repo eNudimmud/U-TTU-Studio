@@ -54,6 +54,22 @@ export function PromptLibraryLink() {
   </>;
 }
 
+/** The bar reads this draft when it mounts. A session key alone is lost if the effect runs twice. */
+function rememberDraft(patch: Record<string, unknown>) {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith("u-ttu-creation-draft:")) keys.push(key);
+    }
+    if (keys.length === 0) keys.push("u-ttu-creation-draft:nouveau");
+    for (const key of keys) {
+      const draft = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
+      localStorage.setItem(key, JSON.stringify({ ...draft, ...patch }));
+    }
+  } catch { /* the session copy remains */ }
+}
+
 /** Sends a library pick to the bar on screen, or keeps it for the bar on the studio home. */
 function deliver(pick: BarreSlot, section: Universe): "here" | "away" {
   if (document.querySelector("[data-barre-input]")) {
@@ -64,11 +80,12 @@ function deliver(pick: BarreSlot, section: Universe): "here" | "away" {
     if (pick.slot === "style") sessionStorage.setItem(BARRE_STYLE_KEY, pick.text);
     else sessionStorage.setItem(BARRE_CAMERA_KEY, JSON.stringify(pick));
   } catch { /* the copy button in the card remains */ }
+  rememberDraft(pick.slot === "style" ? { style: pick.text } : { camera: pick, mode: pick.mode });
   const next = new URLSearchParams();
   const project = new URLSearchParams(window.location.search).get("project");
   if (project) next.set("project", project);
   next.set("u", section);
-  window.location.assign(assetPath(`/studio?${next}`));
+  window.location.assign(assetPath(`/studio?${next}#outils/tous`));
   return "away";
 }
 

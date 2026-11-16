@@ -2,7 +2,7 @@
   "1": {
     "class_type": "GeminiImage2Node",
     "inputs": {
-      "prompt": "Orthographic character sheet, full body turnaround views, showing the exact same robot from a front view, left side view, back view and right side view. Flat lighting, solid black background, evenly spaced, highly detailed, preserving identical appearance and features across all views",
+      "prompt": "Orthographic character sheet, full body turnaround views of the subject in the provided picture, from a front view, a left side view, a back view and a right side view. Flat lighting, solid black background, evenly spaced, highly detailed, preserving the identical appearance across all views",
       "model": "gemini-3-pro-image-preview",
       "seed": 42,
       "aspect_ratio": "21:9",

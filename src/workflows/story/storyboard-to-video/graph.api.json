@@ -32,15 +32,6 @@
       "title": "SaveImage"
     }
   },
-  "7": {
-    "class_type": "LoadImage",
-    "inputs": {
-      "image": "storyboard_input.png"
-    },
-    "_meta": {
-      "title": "LoadImage"
-    }
-  },
   "9": {
     "class_type": "SaveVideo",
     "inputs": {
@@ -57,15 +48,6 @@
       "title": "SaveVideo"
     }
   },
-  "10": {
-    "class_type": "LoadImage",
-    "inputs": {
-      "image": "ninja.png"
-    },
-    "_meta": {
-      "title": "LoadImage"
-    }
-  },
   "11": {
     "class_type": "PreviewAny",
     "inputs": {
@@ -78,26 +60,6 @@
       "title": "PreviewAny"
     }
   },
-  "19": {
-    "class_type": "ImageStitch",
-    "inputs": {
-      "direction": "right",
-      "match_image_size": true,
-      "spacing_width": 0,
-      "spacing_color": "white",
-      "image1": [
-        "10",
-        0
-      ],
-      "image2": [
-        "7",
-        0
-      ]
-    },
-    "_meta": {
-      "title": "ImageStitch"
-    }
-  },
   "20": {
     "class_type": "StringConcatenate",
     "inputs": {
@@ -105,7 +67,7 @@
         "356",
         0
       ],
-      "string_b": "RULES:\n@image_1 is the character, maintain facial and outfit identity in the generation.\n@image_2 is only for rough scene composition. DO NOT generate arrows or text from this image.",
+      "string_b": "@image_1 is the storyboard of the written scene. Follow its action and camera. Do not add a character, costume or place the scene does not name.",
       "delimiter": ", "
     },
     "_meta": {
@@ -129,11 +91,7 @@
       "seed": 0,
       "watermark": false,
       "model.reference_images.image_1": [
-        "10",
-        0
-      ],
-      "model.reference_images.image_2": [
-        "7",
+        "1",
         0
       ]
     },
@@ -145,7 +103,7 @@
     "class_type": "GeminiNodeV3",
     "inputs": {
       "model": "Gemini 3.8 Flash",
-      "model.prompt": "A ninja sprints across a rooftop beneath the moonlit night sky before launching high into the air. He descends with precision, crashing down onto an unsuspecting enemy and driving them to the ground.\n\nAs the enemy falls, the ninja immediately slips behind the corner of a nearby structure, disappearing from sight. Cut to a close-up of his eyes peering around the edge of the wall—focused, alert, and tense as he scans for danger.\n\nSpotting another enemy nearby, he quietly reaches for a ninja star. Without hesitation, he flicks his wrist and sends the weapon flying across the scene. The spinning star cuts through the air and strikes the second enemy, who stumbles backward from the impact before collapsing to the ground.\n\nFast-paced action, dynamic camera angles, dramatic moonlight, stealth, tension, and fluid ninja choreography.\n",
+      "model.prompt": "the written scene",
       "model.video_processing": "static",
       "model.thinking_level": "MEDIUM",
       "model.max_output_tokens": 32768,
@@ -160,14 +118,14 @@
     "class_type": "GeminiNodeV3",
     "inputs": {
       "model": "Gemini 3.8 Flash",
-      "model.prompt": "A ninja sprints across a rooftop beneath the moonlit night sky before launching high into the air. He descends with precision, crashing down onto an unsuspecting enemy and driving them to the ground.\n\nAs the enemy falls, the ninja immediately slips behind the corner of a nearby structure, disappearing from sight. Cut to a close-up of his eyes peering around the edge of the wall—focused, alert, and tense as he scans for danger.\n\nSpotting another enemy nearby, he quietly reaches for a ninja star. Without hesitation, he flicks his wrist and sends the weapon flying across the scene. The spinning star cuts through the air and strikes the second enemy, who stumbles backward from the impact before collapsing to the ground.\n\nFast-paced action, dynamic camera angles, dramatic moonlight, stealth, tension, and fluid ninja choreography.\n10 seconds",
+      "model.prompt": "the written scene",
       "model.video_processing": "static",
       "model.thinking_level": "MEDIUM",
       "model.max_output_tokens": 32768,
       "model.seed": 42,
       "model.system_prompt": "Storyboard Camera Interpretation\n\nWhen a storyboard is provided:\n\n* Analyze each panel to determine the intended framing, perspective, shot size, camera position, camera movement, and progression of the sequence.\n* Treat storyboard panels as a shot plan. A change in panel composition may represent either a camera move or a cut depending on what best serves the sequence.\n* Generate dynamic, cinematic shot progression inspired by professional film editing and action choreography.\n* Use exciting, visually engaging shot variety when appropriate, including wide shots, medium shots, close-ups, extreme close-ups, low angles, high angles, tracking shots, push-ins, pull-backs, and perspective-driven compositions.\n* Prioritize strong visual storytelling, pacing, impact, and readability over literal recreation of storyboard drawings.\n* Use cuts when they improve pacing, emphasize important actions, reveal information, increase intensity, or enhance dramatic impact.\n* Ensure every cut feels motivated by the action and preserves continuity of movement, screen direction, subject identity, lighting, environment, and spatial relationships.\n* Maintain clear audience orientation at all times so the subject remains easy to follow throughout the sequence.\n* Translate rough storyboard framing into polished cinematic coverage while preserving the intended sequence of events.\n* Favor cinematic shot progression that escalates in energy and visual interest over time when appropriate.\n* Never reproduce storyboard panel borders, arrows, labels, notes, annotations, or text. Use them only to understand the intended action and camera language.\n* The final video should appear as a professionally shot cinematic sequence, not as an animated storyboard.\n",
       "model.images.image_1": [
-        "19",
+        "1",
         0
       ]
     },

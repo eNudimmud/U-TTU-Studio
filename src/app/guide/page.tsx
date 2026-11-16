@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { GuideHome } from "@/components/guide/guide-home";
+import { loadCatalog } from "@/lib/i18n/catalog";
+import { requestLocale } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Guide · U*TTU Studio",
-  description: "How the studio works, the five steps, Anime, costs and the engines. The studio stays clear for the work.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = (await loadCatalog(await requestLocale())).meta as { guideTitle: string; guideDescription: string };
+  return { title: meta.guideTitle, description: meta.guideDescription };
+}
 
 export default function Page() {
   return <GuideHome />;
