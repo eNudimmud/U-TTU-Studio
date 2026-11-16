@@ -180,6 +180,8 @@ An open-weights build refuses a partner graph inside `client.submit` before the 
 
 `public/workflows/placeholder.svg` is the shared picture. Every manifest sets `thumbnailPlaceholder: true` and points at it until a real result replaces both. The card sets `data-thumb-placeholder` and the picture's accessible name says it is a placeholder. It is not a result.
 
+The card picture itself is keyed by job id in `src/lib/outils/vignettes.ts`, like the catalogue cards: a job listed there shows its 640x400 still (and its loop) instead of the family glyph. A manifest clears `thumbnailPlaceholder` and points `thumbnail` at that still only when the picture is a real result of that workflow; a composed picture leaves the manifest on the placeholder.
+
 ## Placement of the first thirty
 
 Every row is a quick tool on the tools page, in the purpose group below. Story production (a character, a place, a shot, a voice) uses the `story` or `sound` group. It does not add a control to StoryWeave.

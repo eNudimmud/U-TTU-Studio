@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { OUTILS } from "../src/lib/outils/catalogue.ts";
 import { TEMPLATES_OFFICIELS } from "../src/lib/workflows/registre.ts";
@@ -42,8 +42,9 @@ test("the folder, the index and the placement table are the same seventy-six wor
   const known = new Set<string>([...TEMPLATES_OFFICIELS, ...OUTILS.map(item => item.template)]);
   for (const item of WORKFLOWS) {
     assert.equal(known.has(item.template), false, item.template);
-    assert.equal(item.thumbnailPlaceholder, true);
-    assert.equal(item.thumbnail, "/workflows/placeholder.svg");
+    // A real result replaces both the picture and the flag; until then it is the shared placeholder.
+    if (item.thumbnailPlaceholder) assert.equal(item.thumbnail, "/workflows/placeholder.svg", item.id);
+    else assert.equal(existsSync(join(root, "public", item.thumbnail)), true, `${item.id} ${item.thumbnail}`);
     assert.equal(item.routerTool, undefined);
     assert.ok(item.slots && item.slots.length > 0, item.id);
     const graph = JSON.parse(readFileSync(join(root, "src/workflows", item.group, item.id, "graph.api.json"), "utf8")) as ApiGraph;

@@ -13,6 +13,11 @@ const VIGNETTES = new Set([
   "3d-ouvert", "3d-point", "reperage",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
   "son-bruitage-video", "son-separer", "son-clone", "vid-h3-audio",
+  // Imported job cards (src/lib/workflow-import/jobs.ts), keyed by job id. 2026-11-16 batch.
+  "separate-layers", "edit-with-reference", "product-swap", "product-in-hand", "color-line-art", "exploded-view", "skin",
+  "thumbnail", "contact-references", "edit-clip", "edit-with-still", "restage-clip", "replace-person", "character-replacement",
+  "picture-to-film", "storyboard-film", "two-pictures-shot",
+  "clean-voice", "clean-clip-sound", "sound-from-picture", "sound-from-clip", "change-voice",
 ]);
 
 /** The « Repérer un lieu » card: free 3D scouting, opened from the rail and the 3D row. */
@@ -25,6 +30,8 @@ const ANIMEES = new Set([
   "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-prolonger", "vid-continuer", "vid-parler", "vid-avatar", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
+  "color-line-art", "exploded-view", "skin", "edit-clip", "edit-with-still", "restage-clip", "replace-person", "character-replacement",
+  "clean-voice", "clean-clip-sound",
 ]);
 
 /** Open-weight heads that reuse the thumbnail of the card they now lead. */
