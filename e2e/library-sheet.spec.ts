@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { allowSubscribedUniverse } from "./helpers/universe-subscription";
+import { expectReadableActiveTab } from "./helpers/active-tab-contrast";
 
 test.beforeEach(async ({ page }) => {
   await allowSubscribedUniverse(page);
@@ -108,8 +109,12 @@ test("the sheet keeps Framing, Cinema and Anime, and Anime cards show from the C
     expect(box!.height).toBeGreaterThanOrEqual(44);
     expect(box!.width).toBeGreaterThanOrEqual(44);
   }
+  await expectReadableActiveTab(sheet.locator("[data-glossary-cat=framing]"));
+  await sheet.locator("[data-glossary-cat=cinema]").click();
+  await expectReadableActiveTab(sheet.locator("[data-glossary-cat=cinema]"));
   await sheet.locator("[data-glossary-cat=anime]").click();
   await expect(sheet.locator("[data-glossary-cat=anime]")).toHaveAttribute("aria-pressed", "true");
+  await expectReadableActiveTab(sheet.locator("[data-glossary-cat=anime]"));
   await expect(sheet).toHaveAttribute("data-universe", "cinema");
   await expect(sheet.locator("[data-style-section=anime]").first()).toBeVisible();
   await expect(sheet.locator("[data-style-section=cinema]")).toHaveCount(0);

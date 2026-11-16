@@ -1,0 +1,30 @@
+/* Shared Framing · shots / Cinema / Anime filters: light pill, dark text (or the
+   inverse on a light skin). Specificity must beat .production-studio button:hover
+   so the active tab stays readable after a click. */
+.library-category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.library-category-tabs button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ps-line, var(--line));
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.library-category-tabs button[aria-pressed="true"],
+.library-category-tabs button[aria-pressed="true"]:hover,
+.library-category-tabs button[aria-pressed="true"]:hover:not(:disabled),
+.library-category-tabs button[aria-pressed="true"]:focus,
+.library-category-tabs button[aria-pressed="true"]:focus-visible {
+  border-color: var(--ps-ink, var(--fg));
+  background: var(--ps-ink, var(--fg));
+  color: var(--ps-bg, var(--bg));
+}

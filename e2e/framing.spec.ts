@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectReadableActiveTab } from "./helpers/active-tab-contrast";
 
 test("the glossary opens on Framing · shots; search by alias in any language; detail shows four languages", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -7,6 +8,7 @@ test("the glossary opens on Framing · shots; search by alias in any language; d
   await expect(glossary).toHaveAttribute("data-universe", "anime");
   await expect(page.locator("[data-glossary-cat]").first()).toHaveAttribute("data-glossary-cat", "framing");
   await expect(page.locator("[data-glossary-cat=framing]")).toHaveAttribute("aria-pressed", "true");
+  await expectReadableActiveTab(page.locator("[data-glossary-cat=framing]"));
   await expect(page.locator("[data-framing-card]")).toHaveCount(12);
 
   await page.locator("[data-glossary-search]").fill("Reißschwenk");
@@ -31,9 +33,11 @@ test("the glossary opens on Framing · shots; search by alias in any language; d
   await expect(detail).toHaveCount(0);
 
   await page.locator("[data-glossary-cat=anime]").click();
+  await expectReadableActiveTab(page.locator("[data-glossary-cat=anime]"));
   await expect(page).toHaveURL(/[?&]cat=anime/);
   await expect(page).toHaveURL(/[?&]u=anime/);
   await expect(page.locator("[data-framing-card]")).toHaveCount(0);
   await page.goto("/glossary?u=cinema&cat=cinema");
   await expect(page.locator("[data-glossary-cat=cinema]")).toHaveAttribute("aria-pressed", "true");
+  await expectReadableActiveTab(page.locator("[data-glossary-cat=cinema]"));
 });

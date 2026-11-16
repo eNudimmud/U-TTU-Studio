@@ -60,3 +60,15 @@ test("family remains a sub-filter of the selected tab", () => {
   assert.ok(ink.length > 0);
   assert.ok(ink.every(style => style.section === "anime" && style.family === "Ink"));
 });
+
+test("the shared tabs keep an inverted pill on the active filter, including hover", () => {
+  const css = readFileSync(new URL("../src/components/sections/library-category-tabs.css", import.meta.url), "utf8");
+  const tabs = readFileSync(new URL("../src/components/sections/library-category-tabs.tsx", import.meta.url), "utf8");
+  assert.match(tabs, /library-category-tabs\.css/);
+  assert.match(tabs, /"library-category-tabs"/);
+  assert.match(css, /button\[aria-pressed="true"\]:hover:not\(:disabled\)/);
+  assert.match(css, /background:\s*var\(--ps-ink, var\(--fg\)\)/);
+  assert.match(css, /color:\s*var\(--ps-bg, var\(--bg\)\)/);
+  const glossary = readFileSync(new URL("../src/components/glossary/glossary.css", import.meta.url), "utf8");
+  assert.doesNotMatch(glossary, /\.g-universe button\[aria-pressed="true"\][^}]*background:\s*var\(--surface-2\)/);
+});

@@ -6,6 +6,7 @@ import {
   GLOSSARY_CATEGORY_LABEL,
   type GlossaryCategory,
 } from "@/lib/sections/prompt-filters";
+import "./library-category-tabs.css";
 
 /** The three prompt-library filters, shared by /glossary and the in-studio sheet. */
 export function LibraryCategoryTabs({
@@ -19,7 +20,7 @@ export function LibraryCategoryTabs({
 }) {
   const { t } = useI18n();
   return (
-    <div className={className} role="group" aria-label={t("framing.category")}>
+    <div className={["library-category-tabs", className].filter(Boolean).join(" ")} role="group" aria-label={t("framing.category")}>
       {GLOSSARY_CATEGORIES.map(id => (
         <button
           key={id}
