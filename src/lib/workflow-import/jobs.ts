@@ -96,17 +96,30 @@ export const WORKFLOW_JOBS: readonly WorkflowJob[] = [
   { id: "character-replacement", shelf: "video", group: "story", gpu: true, title: copy("Character replacement", "Remplacement de personnage", "Figurentausch", "Sustitución de personaje"), line: copy("Needs a Comfy GPU subscription.", "Demande un abonnement GPU Comfy.", "Braucht ein Comfy-GPU-Abo.", "Necesita una suscripción GPU de Comfy."), models: ["scail2-replacement"] },
 ];
 
-const byWorkflow = new Map<string, WorkflowJob>();
-for (const job of WORKFLOW_JOBS) for (const id of job.models) byWorkflow.set(id, job);
-
 const manifests = new Map(WORKFLOWS.map(item => [item.id, item]));
+
+/** A recorded graph gap stays in the catalogue for a later wiring pass, and off every card. */
+function shownJob(job: WorkflowJob): WorkflowJob | null {
+  const models = job.models.filter(id => (GRAPH_GAPS[id] ?? []).length === 0);
+  if (models.length === 0) return null;
+  return models.length === job.models.length ? job : { ...job, models };
+}
+
+const visibleJobs: WorkflowJob[] = [];
+const byWorkflow = new Map<string, WorkflowJob>();
+for (const job of WORKFLOW_JOBS) {
+  const shown = shownJob(job);
+  if (!shown) continue;
+  visibleJobs.push(shown);
+  for (const id of shown.models) byWorkflow.set(id, shown);
+}
 
 export function workflowManifest(id: string): WorkflowManifest | null {
   return manifests.get(id) ?? null;
 }
 
 export function jobById(id: string): WorkflowJob | null {
-  return WORKFLOW_JOBS.find(job => job.id === id) ?? null;
+  return visibleJobs.find(job => job.id === id) ?? null;
 }
 
 export function jobByWorkflow(id: string): WorkflowJob | null {
@@ -115,7 +128,7 @@ export function jobByWorkflow(id: string): WorkflowJob | null {
 
 /** Jobs that add their own card. Merged jobs stay inside the existing studio card. */
 export function ownJobs(): WorkflowJob[] {
-  return WORKFLOW_JOBS.filter(job => !job.intent && !job.gpu);
+  return visibleJobs.filter(job => !job.intent && !job.gpu);
 }
 
 export function jobsInGroup(group: PurposeGroup): WorkflowJob[] {
@@ -128,11 +141,11 @@ export function jobsOnShelf(shelf: JobShelf): WorkflowJob[] {
 }
 
 export function subscriptionJobs(): WorkflowJob[] {
-  return WORKFLOW_JOBS.filter(job => job.gpu);
+  return visibleJobs.filter(job => job.gpu);
 }
 
 export function workflowsForIntent(intent: string): WorkflowManifest[] {
-  return WORKFLOW_JOBS.filter(job => job.intent === intent).flatMap(job => job.models.flatMap(id => {
+  return visibleJobs.filter(job => job.intent === intent).flatMap(job => job.models.flatMap(id => {
     const manifest = manifests.get(id);
     return manifest ? [manifest] : [];
   }));
