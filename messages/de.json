@@ -1875,7 +1875,7 @@
         "line": "Ändert, was du beschreibst, behält den Rest."
       },
       "ret-finaliser": {
-        "title": "Größer und schärfer",
+        "title": "Ein Bild vergrößern",
         "line": "Schärfer und doppelt so groß, nichts neu gemalt.",
         "tags": "fertigstellen hochskalieren schärfen"
       },
@@ -1953,8 +1953,8 @@
         "line": "Ein echter Ort wird deine Kulisse: eine 3D-Ansicht plus Straßenfotos."
       },
       "vid-genjutsu": {
-        "title": "Genjutsu — Figur ersetzen",
-        "line": "Neue Figur im Clip, gleiche Bewegung."
+        "title": "Figur ersetzen",
+        "line": "Neue Figur in der Einstellung, gleiche Bewegung."
       },
       "ret-angles-perso": {
         "title": "Acht Figurenwinkel",
@@ -2018,7 +2018,7 @@
       },
       "vid-continuer": {
         "title": "Die Einstellung verlängern",
-        "line": "Fügt etwa 5 Sekunden nach dem Ende des Clips an."
+        "line": "Fügt etwa 5 Sekunden nach dem Ende der Einstellung an."
       },
       "vid-avatar": {
         "title": "Bild folgt einer Stimme",
@@ -2053,11 +2053,11 @@
         "line": "Macht aus einer Strichzeichnung ein fertiges Bild und behält die Anlage."
       },
       "dec-style": {
-        "title": "In diesem Stil",
+        "title": "In einem Stil erstellen",
         "line": "Macht ein neues Bild im Stil einer Vorlage."
       },
       "dec-transfert": {
-        "title": "Stil übertragen",
+        "title": "In einem Stil neu malen",
         "line": "Behält dein Bild und malt es im Stil eines anderen."
       },
       "mont-titre": {
@@ -2081,8 +2081,8 @@
         "line": "Behält das Motiv und setzt einen neuen Ort dahinter."
       },
       "vid-omni": {
-        "title": "Aus mehreren Bildern",
-        "line": "Eine kurze Einstellung, die Person und Ort aus Standbildern hält."
+        "title": "Aus Referenzen drehen",
+        "line": "Eine Person und ein Ort werden eine Einstellung."
       },
       "3d-point": {
         "title": "Bild zu 3D",
@@ -3559,6 +3559,9 @@
   },
   "chrome": {
     "studio": "Studio",
+    "story": "Geschichte",
+    "tools": "Werkzeuge",
+    "library": "Bibliothek",
     "mine": "Mein Studio",
     "guide": "Guide",
     "uttu": "Uttu",
@@ -3638,18 +3641,19 @@
     },
     "fam": {
       "all": "Alle",
-      "creer": "Bild",
-      "retoucher": "Retusche",
+      "creer": "Bilder",
+      "retoucher": "Korrigieren",
       "video": "Video",
       "son": "Ton",
       "3d": "3D",
       "montage": "Montage",
-      "cast": "Besetzung",
-      "set": "Set",
-      "finish": "Abschluss",
+      "cast": "Personen",
+      "set": "Orte",
+      "finish": "Fertigstellen",
       "cinema": "Kino",
       "story": "Geschichte"
     },
+    "allTools": "Alle Werkzeuge",
     "montageTitle": "Einen Film schneiden",
     "montageLine": "Du schneidest, ordnest und exportierst auf diesem Gerät. Kein Render.",
     "montageMark": "Ohne Credits",

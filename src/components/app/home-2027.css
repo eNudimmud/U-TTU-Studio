@@ -64,6 +64,8 @@ html:has(.u-app[data-studio="outils"]),
 }
 
 .u-home-2027 { min-width: 0; max-width: 100%; }
+.u-home-weave { position: relative; min-height: 70vh; min-width: 0; }
+.u-home-weave .sw-app { position: absolute; inset: 0; }
 .u-home-2027 .u-hero {
   position: relative;
   display: block;

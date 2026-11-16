@@ -1875,7 +1875,7 @@
         "line": "Change ce que tu décris, garde le reste."
       },
       "ret-finaliser": {
-        "title": "Agrandir et rendre net",
+        "title": "Agrandir une image",
         "line": "Plus nette et deux fois plus grande, sans rien refaire.",
         "tags": "finaliser upscale netteté agrandir"
       },
@@ -1953,8 +1953,8 @@
         "line": "Un vrai lieu devient ton décor : une vue 3D, plus des photos de la rue."
       },
       "vid-genjutsu": {
-        "title": "Genjutsu — remplacer un personnage",
-        "line": "Change le personnage d’un clip en gardant son mouvement."
+        "title": "Remplacer un personnage",
+        "line": "Change le personnage d’un plan en gardant son mouvement."
       },
       "ret-angles-perso": {
         "title": "Huit angles du personnage",
@@ -1990,7 +1990,7 @@
       },
       "vid-doubler": {
         "title": "Doubler une prise",
-        "line": "VEED traduit un clip, lèvres recalées."
+        "line": "Traduit la parole d’un plan, lèvres recalées."
       },
       "vid-pika": {
         "title": "Vidéo fidèle, son inclus",
@@ -2053,11 +2053,11 @@
         "line": "Transforme un dessin au trait en image finie, et garde la disposition."
       },
       "dec-style": {
-        "title": "Dans ce style",
+        "title": "Créer dans un style",
         "line": "Fait une nouvelle image dans le style d’une image de référence."
       },
       "dec-transfert": {
-        "title": "Transférer un style",
+        "title": "Repeindre dans un style",
         "line": "Garde ton image, la peint dans le style d’une autre."
       },
       "mont-titre": {
@@ -2081,8 +2081,8 @@
         "line": "Garde le sujet, met un nouveau lieu derrière."
       },
       "vid-omni": {
-        "title": "Depuis plusieurs images",
-        "line": "Un plan court qui tient une personne et un lieu, à partir d’images."
+        "title": "Tourner depuis des références",
+        "line": "Une personne et un lieu deviennent un plan."
       },
       "3d-point": {
         "title": "Image vers 3D",
@@ -3559,6 +3559,9 @@
   },
   "chrome": {
     "studio": "Studio",
+    "story": "Récit",
+    "tools": "Outils",
+    "library": "Bibliothèque",
     "mine": "Mon studio",
     "guide": "Guide",
     "uttu": "Uttu",
@@ -3638,18 +3641,19 @@
     },
     "fam": {
       "all": "Tout",
-      "creer": "Image",
-      "retoucher": "Retouche",
+      "creer": "Images",
+      "retoucher": "Corriger",
       "video": "Vidéo",
       "son": "Son",
       "3d": "3D",
       "montage": "Montage",
-      "cast": "Distribution",
-      "set": "Décor",
+      "cast": "Personnes",
+      "set": "Lieux",
       "finish": "Finition",
       "cinema": "Cinéma",
       "story": "Récit"
     },
+    "allTools": "Tous les outils",
     "montageTitle": "Monter un film",
     "montageLine": "Tu coupes, tu ranges et tu exportes sur cet appareil. Aucun rendu.",
     "montageMark": "Sans crédits",

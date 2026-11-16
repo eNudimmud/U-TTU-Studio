@@ -1828,7 +1828,7 @@
       },
       "son-voix-ouverte": {
         "title": "Voice",
-        "line": "Reads your text in the voice of a clip you provide."
+        "line": "Reads your text in the voice of a recording you provide."
       },
       "son-voix": {
         "title": "Voice",
@@ -1856,7 +1856,7 @@
       },
       "son-clone": {
         "title": "Change voice",
-        "line": "Re-says a clip in another voice."
+        "line": "Re-says a recording in another voice."
       },
       "son-transcrire": {
         "title": "Transcribe",
@@ -1875,7 +1875,7 @@
         "line": "Changes what you describe, keeps the rest."
       },
       "ret-finaliser": {
-        "title": "Larger and sharper",
+        "title": "Enlarge a picture",
         "line": "Sharper and twice as large, nothing redrawn.",
         "tags": "finish upscale sharpen"
       },
@@ -1953,8 +1953,8 @@
         "line": "A real place becomes your set: a 3D view, plus street photos."
       },
       "vid-genjutsu": {
-        "title": "Genjutsu — replace a character",
-        "line": "Change a clip’s character while keeping its motion, using the Comfy workflow."
+        "title": "Replace a character",
+        "line": "Change a shot’s character while keeping its motion."
       },
       "ret-angles-perso": {
         "title": "Eight character angles",
@@ -1990,7 +1990,7 @@
       },
       "vid-doubler": {
         "title": "Dub a take",
-        "line": "VEED translates a clip’s speech and re-syncs the lips."
+        "line": "Translates a shot’s speech and re-syncs the lips."
       },
       "vid-pika": {
         "title": "Faithful video, with sound",
@@ -2018,7 +2018,7 @@
       },
       "vid-continuer": {
         "title": "Extend the shot",
-        "line": "Adds about 5 seconds after the end of the clip."
+        "line": "Adds about 5 seconds after the end of the shot."
       },
       "vid-avatar": {
         "title": "Talking picture from a voice",
@@ -2053,11 +2053,11 @@
         "line": "Turns a line drawing into a finished still, and keeps the layout."
       },
       "dec-style": {
-        "title": "In this style",
+        "title": "Create in a style",
         "line": "Makes a new picture in the style of a reference still."
       },
       "dec-transfert": {
-        "title": "Transfer a style",
+        "title": "Repaint in a style",
         "line": "Keeps your picture, paints it in another picture’s style."
       },
       "mont-titre": {
@@ -2081,8 +2081,8 @@
         "line": "Keeps the subject, puts a new place behind it."
       },
       "vid-omni": {
-        "title": "From several pictures",
-        "line": "A short shot that holds a person and a place, from stills."
+        "title": "Shoot from references",
+        "line": "A person and a place become one shot."
       },
       "3d-point": {
         "title": "Image to 3D",
@@ -3559,6 +3559,9 @@
   },
   "chrome": {
     "studio": "Studio",
+    "story": "Story",
+    "tools": "Tools",
+    "library": "Library",
     "mine": "My studio",
     "guide": "Guide",
     "uttu": "Uttu",
@@ -3638,18 +3641,19 @@
     },
     "fam": {
       "all": "All",
-      "creer": "Image",
-      "retoucher": "Edit",
+      "creer": "Images",
+      "retoucher": "Fix and clean",
       "video": "Video",
       "son": "Sound",
       "3d": "3D",
       "montage": "Montage",
-      "cast": "Cast",
-      "set": "Set",
-      "finish": "Finish",
+      "cast": "People",
+      "set": "Places",
+      "finish": "Finishing",
       "cinema": "Cinema",
       "story": "Story"
     },
+    "allTools": "All tools",
     "montageTitle": "Assemble a film",
     "montageLine": "Cut, order and export on this device. No render.",
     "montageMark": "No credits",

@@ -5,22 +5,25 @@
 // appears by catalogue entry (see shelves.ts). Unwired tools stay off the shelves.
 
 import { outilsAbonnement } from "@/lib/outils/access";
-import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
 import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { NextIntlClientProvider, useMessages, type AbstractIntlMessages } from "next-intl";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
-import { readLocaleValue } from "@/lib/i18n/config";
+import { htmlLang, readLocaleValue } from "@/lib/i18n/config";
 import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
 import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
 import { outilQuote } from "@/lib/outils/quote";
 import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
-import { jobsOnShelf, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
+import { jobsOnShelf, workflowsForIntent, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
+import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
+import { useStudioHome } from "./studio-home-context";
+import { StoryboardPage } from "../storyboard/storyboard-page";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
 import { ImportedSubscription, JobCards } from "./imported-tools";
@@ -136,7 +139,7 @@ function CreationTools() {
   };
   const importedShown = (["creer", "cast", "set", "retoucher", "video", "son", "finish", "3d", "cinema", "story"] as const).reduce((n, shelf) => n + shelfJobs(shelf).length, 0);
   const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + importedShown;
-  const total = !needle && fam === "all" ? NOMBRE_OUTILS : listed;
+  const total = listed;
   const fams = outilsFiltre.openWeightsOnly ? (["all", ...SHELF_ORDER] as readonly HomeFam[]) : HOME_FAMS;
   const toggle = (id: OpenShelf) => setOpen(current => current === id ? null : id);
   return <>
@@ -189,8 +192,8 @@ export function StudioHome() {
   return <BarreHome tous />;
 }
 
-/** The home: title, the creation bar and its thread, then the film door and every ready tool. */
-export function BarreHome({ tous = false, family = null, early = false }: { tous?: boolean; family?: string | null; early?: boolean } = {}) {
+/** The home: StoryWeave first, or the tools page (title, creation bar, film door, every ready tool). */
+export function BarreHome({ tous = false, family = null, early = false, story = false, storyboardMessages = null }: { tous?: boolean; family?: string | null; early?: boolean; story?: boolean; storyboardMessages?: AbstractIntlMessages | null } = {}) {
   const { t } = useI18n();
   const { connected, setSheet, media } = useStudio();
   // F14 · The home is in the server HTML, where no saved link is known: the server and the hydrating
@@ -214,6 +217,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     data-barre-v2=""
     data-outils-hub=""
     data-tous={tous ? "" : undefined}
+    data-home-story={story && storyboardMessages ? "" : undefined}
     data-threaded={threaded ? "" : undefined}
     data-early={early ? "" : undefined}
     inert={early}
@@ -221,7 +225,13 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
     aria-labelledby="u-title"
   >
     <div className="u-home-float">
-      <div className="u-hero">
+      {story && storyboardMessages ? <>
+        <h1 id="u-title" className="sr-only" tabIndex={-1}>{t("chrome.storyweave")}</h1>
+        <div className="u-home-weave" data-home-weave="">
+          <HomeWeave messages={storyboardMessages} />
+        </div>
+        <StoryPreview />
+      </> : <div className="u-hero">
         <div className="u-hero-media" aria-hidden="true">
           <img src={assetPath("/images/uttu-portrait-960.webp")} alt="" width={960} height={1440} fetchPriority="high" decoding="async" />
         </div>
@@ -249,8 +259,8 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
             </p>}
           </div>
         </div>
-      </div>
-      <HomeTools />
+      </div>}
+      {story && storyboardMessages ? null : <HomeTools />}
       <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
         <p className="u-universes-kicker">{t("clair.uniKicker")}</p>
         <h2 id="u-universes-title" className="u-clair-title">{t("clair.universesTitle")}</h2>
@@ -280,6 +290,19 @@ function HomeTools() {
   return <div className="u-home-tools u-credits-space" data-credits-space="">
     <CreationTools />
   </div>;
+}
+
+/** StoryWeave in the home frame. Placement only: the board itself is unchanged. */
+function HomeWeave({ messages }: { messages: AbstractIntlMessages }) {
+  const { locale } = useLocaleSwitch();
+  const base = useMessages();
+  return <NextIntlClientProvider locale={htmlLang(locale)} messages={{ ...base, ...messages }} timeZone="Europe/Zurich">
+    <StoryboardPage initialId={null} print={false} initialSw />
+  </NextIntlClientProvider>;
+}
+
+function StoryPreview() {
+  return null;
 }
 
 function Family({ fam, items, jobs, scout, open, onToggle }: { fam: CatalogueShelf; items: Outil[]; jobs: WorkflowJob[]; scout: boolean; open: boolean; onToggle(): void }) {
@@ -407,15 +430,32 @@ function TileCopy({ name, model, cost }: { name: string; model: string; cost: st
 
 function ToolCard({ outil }: { outil: Outil }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
+  const { outilsFiltre } = useStudio();
+  const offer = cheapestOffer(t, outil, locale, outilsFiltre.creditsOnly === true);
   return <button type="button" className="u-outil-card" data-outil={outil.id} data-etat="pret" onClick={() => openStudioTool(outil.id)}>
     <CardThumb id={outil.id} fam={familleVitrine(outil)} />
-    <TileCopy name={titre(t, outil.id)} model={modelLabel(t, outil.id)} cost={costLabel(t, outil)} />
+    <TileCopy name={titre(t, outil.id)} model={offer.model} cost={offer.cost} />
   </button>;
 }
 
-function costLabel(t: (key: string, values?: Record<string, string>) => string, outil: Outil): string | null {
+/** The card names the cheapest model that can run this job. Other models stay in the sheet. */
+function cheapestOffer(t: (key: string, values?: Record<string, string>) => string, outil: Outil, locale: string, creditsOnly: boolean): { model: string; cost: string | null } {
   const quote = outilQuote(outil, { seconds: outil.id === "vid-avatar" ? undefined : 5, mesh: "objet" });
-  return quote ? t("outils.estimate", { credits: formatEstimate(quote.credits) }) : null;
+  let model = modelLabel(t, outil.id);
+  let credits = quote?.credits ?? Number.POSITIVE_INFINITY;
+  let cost = quote ? t("outils.estimate", { credits: formatEstimate(quote.credits) }) : null;
+  if (!creditsOnly) return { model, cost };
+  for (const extra of workflowsForIntent(intentDe(outil.id))) {
+    const next = workflowQuote(extra);
+    const amount = next?.credits ?? Number.POSITIVE_INFINITY;
+    if (amount < credits) {
+      credits = amount;
+      model = extra.model;
+      cost = workflowPriceLabel(extra, {}, readLocaleValue(locale));
+    }
+  }
+  return { model, cost };
 }
 
 function ScoutCard() {

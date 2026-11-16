@@ -168,7 +168,7 @@
   "98": {
     "class_type": "GeminiNanoBanana2",
     "inputs": {
-      "prompt": "pixelart, 32x32 pixels sprite sheet, white background,  , 4 x 2 grid of images\n\ndancing",
+      "prompt": "pixelart, 32x32 pixels sprite sheet, white background, 4 x 2 grid of images of this character, performing the action already visible in the picture",
       "model": "Nano Banana 2 (Gemini 3.1 Flash Image)",
       "seed": 804086386519426,
       "aspect_ratio": "16:9",

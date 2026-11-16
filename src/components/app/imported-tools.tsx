@@ -262,17 +262,15 @@ function catalogueName(t: (key: string) => string, id: string): string {
 }
 
 function JobCard({ job, locale, mark }: { job: WorkflowJob; locale: Locale; mark?: string }) {
-  const copy = UI[locale];
   const id = defaultModel(job);
   const manifest = workflowManifest(id);
   const price = manifest && manifest.billing !== "gpu" ? workflowPriceLabel(manifest, {}, locale) : null;
-  const many = job.models.length > 1;
   return <button type="button" className="u-outil-card u-import-card" data-import-outil={job.gpu ? undefined : job.id} data-import-subscription={job.gpu ? job.id : undefined} data-import-models={job.models.length} onClick={() => openImported(job.id)}>
     <JobThumb group={job.group} />
     <span className="u-tile-copy">
       <span className="u-outil-name">{say(job.title, locale)}</span>
       <span className="u-outil-meta">
-        <span className="u-outil-model">{many ? copy.models.replace("{n}", String(job.models.length)) : manifest?.model}</span>
+        <span className="u-outil-model">{manifest?.model}</span>
         {price ? <span className="u-outil-cost u-cost-est">{price}</span> : null}
         {mark ? <span className="u-outil-cost">{mark}</span> : null}
       </span>

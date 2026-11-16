@@ -113,7 +113,7 @@
     "class_type": "StringConcatenate",
     "inputs": {
       "string_a": "strictly preserve the composition and outline of image 1. Reskin image 1 as ",
-      "string_b": "copper gas lamp",
+      "string_b": "the object drawn in image 1",
       "delimiter": ""
     },
     "_meta": {

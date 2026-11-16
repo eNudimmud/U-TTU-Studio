@@ -1875,7 +1875,7 @@
         "line": "Cambia lo que describes, conserva el resto."
       },
       "ret-finaliser": {
-        "title": "Más grande y nítida",
+        "title": "Ampliar una imagen",
         "line": "Más nítida y el doble de grande, sin rehacer nada.",
         "tags": "finalizar reescalar nitidez"
       },
@@ -1953,8 +1953,8 @@
         "line": "Un lugar real se convierte en tu decorado: una vista 3D y fotos de la calle."
       },
       "vid-genjutsu": {
-        "title": "Genjutsu — sustituir un personaje",
-        "line": "Cambia el personaje de un clip y conserva su movimiento."
+        "title": "Sustituir un personaje",
+        "line": "Cambia el personaje de un plano y conserva su movimiento."
       },
       "ret-angles-perso": {
         "title": "Ocho ángulos del personaje",
@@ -1990,7 +1990,7 @@
       },
       "vid-doubler": {
         "title": "Doblar una toma",
-        "line": "VEED traduce un clip y sincroniza los labios."
+        "line": "Traduce el habla de un plano y sincroniza los labios."
       },
       "vid-pika": {
         "title": "Vídeo fiel, con sonido",
@@ -2018,7 +2018,7 @@
       },
       "vid-continuer": {
         "title": "Alargar el plano",
-        "line": "Añade unos 5 segundos después del final del clip."
+        "line": "Añade unos 5 segundos después del final del plano."
       },
       "vid-avatar": {
         "title": "Imagen que sigue una voz",
@@ -2053,11 +2053,11 @@
         "line": "Convierte un dibujo de líneas en una imagen terminada y conserva la disposición."
       },
       "dec-style": {
-        "title": "En este estilo",
+        "title": "Crear en un estilo",
         "line": "Hace una imagen nueva con el estilo de una referencia."
       },
       "dec-transfert": {
-        "title": "Transferir un estilo",
+        "title": "Repintar en un estilo",
         "line": "Conserva tu imagen y la pinta con el estilo de otra."
       },
       "mont-titre": {
@@ -2081,8 +2081,8 @@
         "line": "Conserva el sujeto y pone un lugar nuevo detrás."
       },
       "vid-omni": {
-        "title": "Desde varias imágenes",
-        "line": "Un plano corto que sostiene a una persona y un lugar, a partir de fotos."
+        "title": "Rodar desde referencias",
+        "line": "Una persona y un lugar se vuelven un plano."
       },
       "3d-point": {
         "title": "De imagen a 3D",
@@ -3559,6 +3559,9 @@
   },
   "chrome": {
     "studio": "Studio",
+    "story": "Relato",
+    "tools": "Herramientas",
+    "library": "Biblioteca",
     "mine": "Mi estudio",
     "guide": "Guía",
     "uttu": "Uttu",
@@ -3638,18 +3641,19 @@
     },
     "fam": {
       "all": "Todo",
-      "creer": "Imagen",
-      "retoucher": "Retoque",
+      "creer": "Imágenes",
+      "retoucher": "Corregir",
       "video": "Vídeo",
       "son": "Sonido",
       "3d": "3D",
       "montage": "Montaje",
-      "cast": "Reparto",
-      "set": "Decorado",
+      "cast": "Personas",
+      "set": "Lugares",
       "finish": "Acabado",
       "cinema": "Cine",
       "story": "Relato"
     },
+    "allTools": "Todas las herramientas",
     "montageTitle": "Montar una película",
     "montageLine": "Cortas, ordenas y exportas en este dispositivo. Ningún render.",
     "montageMark": "Sin créditos",
