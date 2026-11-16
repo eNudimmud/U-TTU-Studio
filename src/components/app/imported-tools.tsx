@@ -19,6 +19,8 @@ import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { chosenFile, exclusiveFiles, fileRequired } from "@/lib/workflow-import/choice";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
+import { vignette } from "@/lib/outils/vignettes";
+import { CardThumb } from "./card-thumb";
 import { FamilyIcon } from "./studio-nav";
 import { useStudio } from "./studio-session";
 
@@ -183,7 +185,9 @@ const FAM: Record<PurposeGroup, Famille> = {
   gaming: "3d", edit: "retoucher", cinema: "creer", finish: "retoucher", video: "video", sound: "son", "3d": "3d", story: "video",
 };
 
-function JobThumb({ group }: { group: PurposeGroup }) {
+/** A job with a finished thumbnail shows it like any tool card; the others keep the family glyph. */
+function JobThumb({ id, group }: { id: string; group: PurposeGroup }) {
+  if (vignette(id)) return <CardThumb id={id} fam={FAM[group]} />;
   return <span className="u-outil-thumb u-job-thumb" aria-hidden="true"><FamilyIcon fam={FAM[group]} /></span>;
 }
 
@@ -267,7 +271,7 @@ function JobCard({ job, locale, mark }: { job: WorkflowJob; locale: Locale; mark
   const manifest = workflowManifest(id);
   const price = manifest && manifest.billing !== "gpu" ? workflowPriceLabel(manifest, {}, locale) : null;
   return <button type="button" className="u-outil-card u-import-card" data-import-outil={job.gpu ? undefined : job.id} data-import-subscription={job.gpu ? job.id : undefined} data-import-models={job.models.length} onClick={() => openImported(job.id)}>
-    <JobThumb group={job.group} />
+    <JobThumb id={job.id} group={job.group} />
     <span className="u-tile-copy">
       <span className="u-outil-name">{say(job.title, locale)}</span>
       <span className="u-outil-meta">

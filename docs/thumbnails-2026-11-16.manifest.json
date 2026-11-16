@@ -1,0 +1,258 @@
+{
+  "generated": "2026-11-16",
+  "timezone": "Europe/Zurich (UTC+1)",
+  "format": "640x400 webp + 1280x800 @2x webp; moving cards also have a 3 s silent loop (webm VP9 + mp4 H.264)",
+  "kinds": {
+    "result": "one real Comfy Router run per card, composed with scripts/brand/make_vignettes.py helpers",
+    "inputs": "composed from Grok Imagine inputs only, no paid run"
+  },
+  "code_changes": [
+    "vignettes.ts: job ids added to VIGNETTES (and ANIMEES for loops)",
+    "imported-tools.tsx: JobThumb shows CardThumb when the job has a thumbnail",
+    "card-thumb.tsx: CardThumb and its loop helpers moved out of studio-entry.tsx so both card kinds share them"
+  ],
+  "skipped": {
+    "weak render": [
+      "outfit",
+      "hdr",
+      "new-set-light",
+      "game-art"
+    ],
+    "blocked on the Router (no run)": [
+      "material-text",
+      "material-picture",
+      "material-extract",
+      "material-pbr",
+      "views-to-mesh",
+      "multiview-mesh",
+      "relight-reference",
+      "creative-upscale",
+      "voice-from-recording",
+      "music",
+      "translate-clip",
+      "talking-from-line",
+      "text-to-mesh"
+    ]
+  },
+  "tools": {
+    "separate-layers": {
+      "workflow": "seedream-layers",
+      "kind": "result",
+      "files": [
+        "separate-layers.webp",
+        "separate-layers@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "thumbnail": {
+      "workflow": "thumbnail",
+      "kind": "result",
+      "files": [
+        "thumbnail.webp",
+        "thumbnail@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "edit-with-reference": {
+      "workflow": "beeble-image-edit",
+      "kind": "result",
+      "files": [
+        "edit-with-reference.webp",
+        "edit-with-reference@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "product-swap": {
+      "workflow": "product-swap",
+      "kind": "result",
+      "files": [
+        "product-swap.webp",
+        "product-swap@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "product-in-hand": {
+      "workflow": "product-in-hand",
+      "kind": "result",
+      "files": [
+        "product-in-hand.webp",
+        "product-in-hand@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "color-line-art": {
+      "workflow": "color-line-art",
+      "kind": "result",
+      "files": [
+        "color-line-art.webp",
+        "color-line-art@2x.webp",
+        "color-line-art.webm",
+        "color-line-art.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "skin": {
+      "workflow": "magnific-skin",
+      "kind": "result",
+      "files": [
+        "skin.webp",
+        "skin@2x.webp",
+        "skin.webm",
+        "skin.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "contact-references": {
+      "workflow": "contact-step-1",
+      "kind": "result",
+      "files": [
+        "contact-references.webp",
+        "contact-references@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "clean-voice": {
+      "workflow": "veed-clean-audio",
+      "kind": "result",
+      "files": [
+        "clean-voice.webp",
+        "clean-voice@2x.webp",
+        "clean-voice.webm",
+        "clean-voice.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "clean-clip-sound": {
+      "workflow": "veed-clean-video",
+      "kind": "result",
+      "files": [
+        "clean-clip-sound.webp",
+        "clean-clip-sound@2x.webp",
+        "clean-clip-sound.webm",
+        "clean-clip-sound.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "edit-clip": {
+      "workflow": "omni-flash-edit",
+      "kind": "result",
+      "files": [
+        "edit-clip.webp",
+        "edit-clip@2x.webp",
+        "edit-clip.webm",
+        "edit-clip.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "edit-with-still": {
+      "workflow": "kling-omni-edit",
+      "kind": "result",
+      "files": [
+        "edit-with-still.webp",
+        "edit-with-still@2x.webp",
+        "edit-with-still.webm",
+        "edit-with-still.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "restage-clip": {
+      "workflow": "runway-aleph",
+      "kind": "result",
+      "files": [
+        "restage-clip.webp",
+        "restage-clip@2x.webp",
+        "restage-clip.webm",
+        "restage-clip.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "exploded-view": {
+      "workflow": "exploded-view",
+      "kind": "inputs",
+      "files": [
+        "exploded-view.webp",
+        "exploded-view@2x.webp",
+        "exploded-view.webm",
+        "exploded-view.mp4"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "sound-from-picture": {
+      "workflow": "seed-audio-image",
+      "kind": "inputs",
+      "files": [
+        "sound-from-picture.webp",
+        "sound-from-picture@2x.webp"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "sound-from-clip": {
+      "workflow": "seed-audio-clip",
+      "kind": "inputs",
+      "files": [
+        "sound-from-clip.webp",
+        "sound-from-clip@2x.webp"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "change-voice": {
+      "workflow": "eleven-speech-to-speech",
+      "kind": "inputs",
+      "files": [
+        "change-voice.webp",
+        "change-voice@2x.webp"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "replace-person": {
+      "workflow": "seedance-character-swap",
+      "kind": "inputs",
+      "files": [
+        "replace-person.webp",
+        "replace-person@2x.webp",
+        "replace-person.webm",
+        "replace-person.mp4"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "picture-to-film": {
+      "workflow": "script-to-shots",
+      "kind": "inputs",
+      "files": [
+        "picture-to-film.webp",
+        "picture-to-film@2x.webp"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "storyboard-film": {
+      "workflow": "storyboard-to-video",
+      "kind": "inputs",
+      "files": [
+        "storyboard-film.webp",
+        "storyboard-film@2x.webp"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "two-pictures-shot": {
+      "workflow": "seedance-prompt-video",
+      "kind": "inputs",
+      "files": [
+        "two-pictures-shot.webp",
+        "two-pictures-shot@2x.webp"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)"
+    },
+    "character-replacement": {
+      "workflow": "scail2-replacement",
+      "kind": "inputs",
+      "files": [
+        "character-replacement.webp",
+        "character-replacement@2x.webp",
+        "character-replacement.webm",
+        "character-replacement.mp4"
+      ],
+      "manifest": "unchanged (picture is not this workflow's output)",
+      "note": "same composition as replace-person"
+    }
+  }
+}
