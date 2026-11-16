@@ -6,9 +6,9 @@ test("the Story tab is a door to /storyboard, and the board itself stays on that
   const door = page.locator("[data-storyboard-entry]");
   await expect(door).toBeVisible();
   await expect(page.locator("[data-home-weave], [data-storyweave], [data-sw-ask]")).toHaveCount(0);
-  await expect(page.locator("[data-picture-shelf]")).toBeVisible();
-  await expect(page.locator("[data-home-ragdollz]")).toBeVisible();
-  await expect(page.locator("[data-home-gaming]")).toBeVisible();
+  await expect(page.locator("[data-picture-shelf], [data-home-ragdollz], [data-home-gaming]")).toHaveCount(0);
+  await expect(page.locator("[data-entry-link]")).toBeVisible();
+  await expect(page.locator("[data-universes]")).toBeVisible();
   const open = door.locator("a.u-primary");
   await expect(open).toBeVisible();
   await expect(open).toHaveAttribute("href", /\/storyboard$/);

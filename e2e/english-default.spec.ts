@@ -45,7 +45,7 @@ test.describe("English by default", () => {
     const page = await context.newPage();
     await page.goto("/studio/legacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("[data-home-tools]")).toHaveText("A picture on its own");
+    await expect(page.locator("[data-storyboard-entry] .u-primary")).toHaveText("Open the storyboards");
     await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
     expect(await frenchIn(page)).toEqual([]);
     await page.goto("/mon-studio");
@@ -60,7 +60,7 @@ test.describe("English by default", () => {
     const page = await context.newPage();
     await page.goto("/studio/legacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr-CH");
-    await expect(page.locator("[data-home-tools]")).toHaveText("Une image, toute seule");
+    await expect(page.locator("[data-storyboard-entry] .u-primary")).toHaveText("Ouvrir les storyboards");
     await context.close();
   });
 });

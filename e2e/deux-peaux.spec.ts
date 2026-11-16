@@ -27,8 +27,6 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       const ground = getComputedStyle(el, "::before");
       const canvas = document.querySelector(".u-home-canvas");
       const canvasStyle = canvas ? getComputedStyle(canvas) : null;
-      const open = document.querySelector("[data-home-tools]");
-      const openStyle = open ? getComputedStyle(open) : null;
       const read = (name: string) => style.getPropertyValue(name).trim();
       return {
         accent: read("--accent"),
@@ -40,8 +38,6 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
         onAccent: read("--on-accent"),
         ground: ground.backgroundImage,
         canvas: canvasStyle?.backgroundImage ?? "none",
-        openBg: openStyle?.backgroundColor ?? "",
-        openOpacity: openStyle?.opacity ?? "",
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
@@ -65,7 +61,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
     expect(skin.canvas).toBe("none");
     expect(skin.overflow).toBeLessThanOrEqual(1);
     await expect(page.locator("[data-prompt-card]")).toHaveCount(0);
-    await expect(page.locator("[data-home-tools]")).toBeVisible();
+    await expect(page.locator("[data-universes]")).toBeVisible();
     for (const size of SIZES) {
       await page.setViewportSize(size);
       const tight = await page.evaluate(() => {
@@ -231,8 +227,7 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       const door = await page.locator("[data-storyboard-entry] .u-primary").boundingBox();
       expect(door!.height, universe).toBeGreaterThanOrEqual(44);
       expect(door!.width, universe).toBeGreaterThanOrEqual(44);
-      const shelf = await page.locator("[data-home-tools]").evaluate(node => parseFloat(getComputedStyle(node).fontSize));
-      expect(shelf, universe).toBeGreaterThanOrEqual(28);
+      await expect(page.locator("[data-universes]")).toBeVisible();
     }
     expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
   }

@@ -5,10 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 // A stage address still opens behind the splash, and a saved link never flashes « Relier mon compte ». Nothing is sent, 0 credit.
 
 const COPY = {
-  fr: { shelf: "Une image, toute seule" },
-  en: { shelf: "A picture on its own" },
-  de: { shelf: "Ein Bild für sich" },
-  es: { shelf: "Una imagen, por su cuenta" },
+  fr: { open: "Ouvrir les storyboards" },
+  en: { open: "Open the storyboards" },
+  de: { open: "Storyboards öffnen" },
+  es: { open: "Abrir los guiones gráficos" },
 } as const;
 
 /** The page as the server sends it: no script of the app runs (the inline boot script still does). Styles stay; they share the chunks path. */
@@ -22,10 +22,11 @@ for (const [locale, copy] of Object.entries(COPY)) {
     await serverHtmlOnly(page);
     await page.goto("/studio/legacy");
     await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
-    await expect(page.locator("[data-home-tools]")).toHaveText(copy.shelf);
+    await expect(page.locator("[data-storyboard-entry] .u-primary")).toHaveText(copy.open);
+    await expect(page.locator("[data-picture-shelf], [data-home-ragdollz], [data-home-gaming]")).toHaveCount(0);
     await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
     await expect(page.locator("[data-splash]").filter({ visible: true })).toHaveCount(0);
-    const box = (await page.locator("[data-picture-shelf] .u-see-all").boundingBox())!;
+    const box = (await page.locator("[data-storyboard-entry] .u-primary").boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
   });
 }

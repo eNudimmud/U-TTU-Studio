@@ -61,12 +61,6 @@ const onLoad = (done: () => void) => {
 };
 const useAfterLoad = () => useSyncExternalStore(onLoad, () => document.readyState === "complete", () => false);
 
-/** Home bands share the card rule: the picture waits until the page has loaded, so it is not in the first HTML. */
-export function BandStill({ src }: { src: string }) {
-  const loaded = useAfterLoad();
-  return <img src={loaded ? assetPath(src) : undefined} alt="" width={640} height={400} />;
-}
-
 export function CardThumb({ id, fam }: { id: string; fam: Famille | "reperage" }) {
   const key = intentDe(id);
   const src = vignette(key), src2x = vignette2x(key), loop = vignetteAnimee(key);
