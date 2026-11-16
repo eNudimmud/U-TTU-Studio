@@ -1,7 +1,8 @@
-// How many tools the studio shows: one card per public tool, plus « Repérer un lieu ».
-// The landing, the rail and the tool list all read NOMBRE_OUTILS, which follows the same
-// build flag as the catalogue (GPU queue on → open weights, otherwise the credits list).
-// tests/outils-nombre.test.ts fails as soon as a constant and the catalogue disagree.
+// How many tools the catalogue counts: one card per public tool, plus « Repérer un lieu ».
+// The landing and the rail read NOMBRE_OUTILS, which follows the same build flag as the
+// catalogue (GPU queue on → open weights, otherwise the credits list). The studio tools
+// counter is the sum of the shelf headers on the page, so it also counts the on-device
+// montage editor. tests/outils-nombre.test.ts fails as soon as a constant and the catalogue disagree.
 
 import { gpuQueueEnabled } from "../gpu-queue.ts";
 import { NOMBRE_EMPLOIS_IMPORTES } from "../workflow-import/jobs.ts";

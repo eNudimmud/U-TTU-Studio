@@ -14,7 +14,7 @@ import { outilQuote } from "@/lib/outils/quote";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
-import { defaultModel, jobById, jobByWorkflow, subscriptionJobs, tierAt, workflowManifest, type QualityTier, type WorkflowJob } from "@/lib/workflow-import/jobs";
+import { defaultModel, jobById, jobByWorkflow, subscriptionJobs, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
@@ -29,7 +29,6 @@ const UI: Record<Locale, {
   placeholder: string;
   models: string;
   drop: string;
-  tier: Record<QualityTier, string>;
   cpu: string;
   llm: string;
   run: string;
@@ -46,7 +45,6 @@ const UI: Record<Locale, {
     placeholder: "Placeholder, not a result",
     models: "{n} models",
     drop: "Drop a file, or choose one",
-    tier: { draft: "Draft", standard: "Standard", pro: "Pro" },
     cpu: "runs on the CPU. This stays a credits tool.",
     llm: "The language-model step is not in this figure.",
     run: "Run",
@@ -78,7 +76,6 @@ const UI: Record<Locale, {
     placeholder: "Emplacement, pas un résultat",
     models: "{n} modèles",
     drop: "Dépose un fichier, ou choisis-en un",
-    tier: { draft: "Brouillon", standard: "Standard", pro: "Pro" },
     cpu: "tourne sur le CPU. L'outil reste en crédits.",
     llm: "L'étape de modèle de langue n'est pas dans ce chiffre.",
     run: "Lancer",
@@ -110,7 +107,6 @@ const UI: Record<Locale, {
     placeholder: "Platzhalter, kein Ergebnis",
     models: "{n} Modelle",
     drop: "Datei ablegen oder auswählen",
-    tier: { draft: "Entwurf", standard: "Standard", pro: "Pro" },
     cpu: "läuft auf der CPU. Das Werkzeug bleibt ein Credit-Werkzeug.",
     llm: "Der Sprachmodell-Schritt ist nicht in dieser Zahl.",
     run: "Starten",
@@ -142,7 +138,6 @@ const UI: Record<Locale, {
     placeholder: "Marcador, no es un resultado",
     models: "{n} modelos",
     drop: "Suelta un archivo o elige uno",
-    tier: { draft: "Borrador", standard: "Estándar", pro: "Pro" },
     cpu: "corre en la CPU. La herramienta sigue siendo de créditos.",
     llm: "El paso del modelo de lenguaje no está en esta cifra.",
     run: "Lanzar",
@@ -197,7 +192,6 @@ interface Choice {
   name: string;
   price: string | null;
   credits: number;
-  tier: QualityTier | null;
 }
 
 function workflowCredits(manifest: WorkflowManifest, values: Record<string, unknown>): number {
@@ -210,7 +204,7 @@ function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unk
     return manifest ? [manifest] : [];
   });
   const catalogue = catalogueIntent ? modelesIntent(catalogueIntent, filtre) : [];
-  const rows: Omit<Choice, "tier">[] = [
+  const rows: Choice[] = [
     ...workflows.map(manifest => ({
       id: manifest.id,
       kind: "workflow" as const,
@@ -229,8 +223,7 @@ function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unk
       };
     }),
   ];
-  const ordered = job.intent ? [...rows].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name)) : rows;
-  return ordered.map((row, index) => ({ ...row, tier: tierAt(index, ordered.length) }));
+  return job.intent ? [...rows].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name)) : rows;
 }
 
 function ModelChoices({ job, current, locale, values, catalogueIntent, filtre, onWorkflow, onCatalogue }: {
@@ -250,10 +243,9 @@ function ModelChoices({ job, current, locale, values, catalogueIntent, filtre, o
   return <div className="u-tool-step u-model-card" data-tool-step="modele">
     <span className="u-label">{t("outils.model")}</span>
     <div className="u-model-list" role="radiogroup" aria-label={t("outils.model")} data-model-menu="">
-      {rows.map(row => <button key={row.id} type="button" role="radio" className="u-model-row" aria-checked={row.id === current} data-model={row.id} data-tier={row.tier ?? "only"} onClick={() => row.kind === "catalogue" ? onCatalogue?.(row.id) : onWorkflow(row.id)}>
+      {rows.map(row => <button key={row.id} type="button" role="radio" className="u-model-row" aria-checked={row.id === current} data-model={row.id} onClick={() => row.kind === "catalogue" ? onCatalogue?.(row.id) : onWorkflow(row.id)}>
         <span className="u-model-name">{row.kind === "catalogue" ? catalogueName(t, row.id) : row.name}</span>
         <span className="u-model-side">
-          {row.tier ? <span className="u-model-tier">{copy.tier[row.tier]}</span> : null}
           {row.price ? <span className="u-model-price">{row.price}</span> : null}
           {row.id === current ? <span className="u-model-check" aria-hidden="true">✓</span> : null}
         </span>

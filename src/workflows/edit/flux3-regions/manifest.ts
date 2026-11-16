@@ -17,7 +17,7 @@ export const manifest = defineWorkflow({
   "partnerNodes": [
     "Flux3ImageNode"
   ],
-  "model": "Flux 3",
+  "model": "Flux 3 regions",
   "output": "image",
   "title": {
     "en": "Edit marked regions",

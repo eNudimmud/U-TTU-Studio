@@ -4,7 +4,6 @@
 // (Cast → Décor → Prise → Montage), then one horizontal shelf per family. A new ready tool
 // appears by catalogue entry (see shelves.ts). Unwired tools stay off the shelves.
 
-import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
 import { outilsAbonnement } from "@/lib/outils/access";
 import { lastTake } from "@/lib/barre/thread";
 import { THUMB_SIZES } from "@/lib/studio-hero";
@@ -16,7 +15,7 @@ import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Ou
 import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
 import { outilQuote } from "@/lib/outils/quote";
 import { REPERAGE_ID, vignette, vignette2x, vignetteAnimee } from "@/lib/outils/vignettes";
-import { jobsOnShelf, ownJobs, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
+import { jobsOnShelf, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
 import { FamilyIcon, scrollToFamily } from "./studio-nav";
@@ -135,9 +134,7 @@ function CreationTools() {
     return jobsOnShelf(shelf).filter(job => !needle || cherche(`${job.title[lang]} ${job.line[lang]} ${t(`clair.fam.${job.shelf}`)}`, query));
   };
   const importedShown = (["creer", "cast", "set", "retoucher", "video", "son", "finish", "3d", "cinema", "story"] as const).reduce((n, shelf) => n + shelfJobs(shelf).length, 0);
-  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + importedShown;
-  const importedJobs = outilsFiltre.openWeightsOnly ? 0 : ownJobs().length;
-  const total = !needle && fam === "all" ? cards.length + OUTILS_HORS_CATALOGUE + importedJobs : listed;
+  const total = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + importedShown;
   const fams = outilsFiltre.openWeightsOnly ? (["all", ...SHELF_ORDER] as readonly HomeFam[]) : HOME_FAMS;
   const toggle = (id: OpenShelf) => setOpen(current => current === id ? null : id);
   return <>

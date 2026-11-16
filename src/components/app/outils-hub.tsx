@@ -328,18 +328,14 @@ function ModelMenu({ current, options, onPick, onImported }: { current: string; 
       ...extras.map(item => ({ id: item.id, kind: "workflow" as const, name: item.model, price: null as ReturnType<typeof modelPrice>, credits: workflowQuote(item)?.high ?? Number.POSITIVE_INFINITY, label: workflowPriceLabel(item, {}, locale) })),
     ].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name));
     return <div className="u-model-list" ref={root} data-model-menu="" role="radiogroup" aria-label={t("outils.model")}>
-      {rows.map((item, index) => {
-        const tier = rows.length < 2 ? null : index === 0 ? "draft" : index === rows.length - 1 ? "pro" : "standard";
-        return <button key={item.id} type="button" role="radio" className="u-model-row" aria-checked={item.id === current} data-model={item.id} data-tier={tier ?? "only"} onClick={() => item.kind === "workflow" ? onImported?.(item.id) : onPick(item.id)}>
+      {rows.map(item => <button key={item.id} type="button" role="radio" className="u-model-row" aria-checked={item.id === current} data-model={item.id} onClick={() => item.kind === "workflow" ? onImported?.(item.id) : onPick(item.id)}>
           <span className="u-model-name">{item.name}</span>
           <span className="u-model-side">
-            {tier ? <span className="u-model-tier">{t(`outils.tier.${tier}`)}</span> : null}
             {item.kind === "catalogue" && item.price ? <span className="u-model-price">{pricePhrase(item.price.credits, item.price.unit, locale)}</span> : null}
             {item.kind === "workflow" && item.label ? <span className="u-model-price">{item.label}</span> : null}
             {item.id === current ? <span className="u-model-check" aria-hidden="true">✓</span> : null}
           </span>
-        </button>;
-      })}
+        </button>)}
     </div>;
   }
   return <div className="u-model-menu" ref={root} data-model-menu="">

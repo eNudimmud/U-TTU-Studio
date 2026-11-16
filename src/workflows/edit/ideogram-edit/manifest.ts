@@ -17,7 +17,7 @@ export const manifest = defineWorkflow({
   "partnerNodes": [
     "IdeogramPreciseEditApi"
   ],
-  "model": "Ideogram 4.5",
+  "model": "Ideogram 4.5 precise",
   "output": "image",
   "title": {
     "en": "Precise edit",

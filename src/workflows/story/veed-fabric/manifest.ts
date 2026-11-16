@@ -18,7 +18,7 @@ export const manifest = defineWorkflow({
   "partnerNodes": [
     "VeedFabricNode"
   ],
-  "model": "VEED",
+  "model": "VEED Fabric 1.0",
   "output": "video",
   "title": {
     "en": "Talking picture",

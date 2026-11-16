@@ -18,7 +18,7 @@ export const manifest = defineWorkflow({
     "GeminiNanoBanana2",
     "TripoImageToModelNode"
   ],
-  "model": "Tripo + Nano Banana 2",
+  "model": "Tripo + Nano Banana 2, with views",
   "output": "mesh",
   "title": {
     "en": "Picture to mesh, with views",

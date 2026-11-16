@@ -17,7 +17,7 @@ export const manifest = defineWorkflow({
   "partnerNodes": [
     "TopazVideoEnhanceV2"
   ],
-  "model": "Topaz Astra",
+  "model": "Topaz Astra 2",
   "output": "video",
   "title": {
     "en": "Sharpen the clip, fast",

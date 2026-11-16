@@ -18,7 +18,7 @@ export const manifest = defineWorkflow({
   "partnerNodes": [
     "ByteDance2ReferenceNodeV2"
   ],
-  "model": "Seedance 2.5",
+  "model": "Seedance 2.5 1080p",
   "output": "video",
   "title": {
     "en": "Picture to shot, 1080p",

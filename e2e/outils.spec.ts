@@ -197,7 +197,8 @@ test("compteur : l’annonce compte toutes les cartes affichées", async ({ page
   await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   const cards = await hub.locator(".u-outils-row > .u-outil-card").count();
   expect(cards).toBe(NOMBRE_OUTILS_OPEN_WEIGHTS);
-  await expect(hub.locator("[data-outils-tools] .eyebrow").first()).toContainText(`${cards} outils`);
+  const shelves = await hub.locator("[data-credits-space] .u-family-n").evaluateAll(nodes => nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
+  await expect(hub.locator("[data-outils-tools] .eyebrow").first()).toContainText(`${shelves} outils`);
 });
 
 test("copier la lumière d’une image : deux cases nommées, ton portrait et l’image de lumière", async ({ page }) => {
