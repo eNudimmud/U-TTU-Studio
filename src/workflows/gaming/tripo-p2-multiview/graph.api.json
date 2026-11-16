@@ -1,0 +1,64 @@
+{
+  "16": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "worker_doll_front.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "18": {
+    "class_type": "TripoPSeriesMultiviewToModelNode",
+    "inputs": {
+      "model": "P2",
+      "model.quad": false,
+      "model.face_limit": -1,
+      "model.texture": "standard",
+      "model.pbr": true,
+      "model.model_seed": 356602882,
+      "model.texture_alignment": "original_image",
+      "model.orientation": "default",
+      "model.texture_seed": 42,
+      "model.auto_size": false,
+      "model.export_uv": true,
+      "model.compress_geometry": false,
+      "model.image": [
+        "16",
+        0
+      ],
+      "model.image_back": [
+        "19",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "TripoPSeriesMultiviewToModelNode"
+    }
+  },
+  "19": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "worker_doll_back.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "21": {
+    "class_type": "Save3DAdvanced",
+    "inputs": {
+      "filename_prefix": "3d/Tripo_P2",
+      "viewport_state": "",
+      "width": 1024,
+      "height": 1024,
+      "model_3d": [
+        "18",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Save3DAdvanced"
+    }
+  }
+}

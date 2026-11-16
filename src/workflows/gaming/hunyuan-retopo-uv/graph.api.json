@@ -1,0 +1,67 @@
+{
+  "261": {
+    "class_type": "TencentModelTo3DUVNode",
+    "inputs": {
+      "seed": 637299919,
+      "model_3d": [
+        "262",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "TencentModelTo3DUVNode"
+    }
+  },
+  "262": {
+    "class_type": "TencentSmartTopologyNode",
+    "inputs": {
+      "polygon_type": "triangle",
+      "face_level": "medium",
+      "seed": 1051480327,
+      "model_3d": [
+        "265",
+        6
+      ]
+    },
+    "_meta": {
+      "title": "TencentSmartTopologyNode"
+    }
+  },
+  "263": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "model_retopo",
+      "mesh": [
+        "262",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveGLB"
+    }
+  },
+  "265": {
+    "class_type": "Load3D",
+    "inputs": {
+      "model_file": "toy.glb",
+      "width": 1024,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "Load3D"
+    }
+  },
+  "268": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "model_retopo_uv",
+      "mesh": [
+        "261",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveGLB"
+    }
+  }
+}

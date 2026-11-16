@@ -1,0 +1,80 @@
+// Declared estimate_credits figures. Nothing here calls Comfy.
+
+import { formatEstimate } from "../credits.ts";
+import type { Locale } from "../i18n/config.ts";
+import { readLocaleValue } from "../i18n/config.ts";
+import { pricePhrase, type ModelPriceUnit } from "../outils/model-label.ts";
+import type { WorkflowManifest } from "./schema.ts";
+
+export interface WorkflowQuote {
+  credits: number;
+  high: number;
+  unit: "run" | "second" | "image" | "layer" | "minute" | "frames";
+}
+
+function quantity(manifest: WorkflowManifest, values: Record<string, unknown>): number {
+  const price = manifest.price;
+  if (price.source !== "estimate_credits") return 1;
+  const key = price.unit === "second" ? "seconds"
+    : price.unit === "image" ? "images"
+    : price.unit === "layer" ? "layers"
+    : price.unit === "minute" ? "minutes"
+    : price.unit === "frames" ? "frames"
+    : "";
+  const given = key ? values[key] : undefined;
+  if (typeof given === "number" && Number.isFinite(given) && given > 0) return given;
+  if (price.exampleQuantity && price.exampleQuantity > 0) return price.exampleQuantity;
+  if (price.unit === "second") return 5;
+  if (price.unit === "frames") return price.per ?? 1;
+  return 1;
+}
+
+/** The figure a confirm dialog may authorize. Null when the inventory has no estimate. */
+export function workflowQuote(manifest: WorkflowManifest, values: Record<string, unknown> = {}): WorkflowQuote | null {
+  const price = manifest.price;
+  if (price.source !== "estimate_credits") return null;
+  const count = quantity(manifest, values);
+  const blocks = price.unit === "frames" ? Math.max(1, Math.ceil(count / (price.per ?? 1))) : price.unit === "run" ? 1 : count;
+  const credits = Math.round(price.credits * blocks * 100) / 100;
+  const rateHigh = price.high ?? price.credits;
+  const high = Math.round(rateHigh * (price.unit === "run" ? 1 : blocks) * 100) / 100;
+  return { credits, high: Math.max(credits, high), unit: price.unit };
+}
+
+function rangeLabel(credits: number, high: number, locale: Locale): string {
+  const single = pricePhrase(credits, "run", locale);
+  const low = formatEstimate(credits, locale);
+  const top = formatEstimate(high, locale);
+  return single.replace(low, `${low}–${top}`);
+}
+
+function quantityChosen(manifest: WorkflowManifest, values: Record<string, unknown>): boolean {
+  const price = manifest.price;
+  if (price.source !== "estimate_credits") return false;
+  const key = price.unit === "second" ? "seconds"
+    : price.unit === "image" ? "images"
+    : price.unit === "layer" ? "layers"
+    : price.unit === "minute" ? "minutes"
+    : price.unit === "frames" ? "frames"
+    : "";
+  const given = key ? values[key] : undefined;
+  return typeof given === "number" && Number.isFinite(given) && given > 0;
+}
+
+/**
+ * The line on a card. With no chosen length, a rate stays a rate (`per second`, `per image`).
+ * Once a length or a count is set, and for every flat figure, the line is `≈ X credits estimated`.
+ */
+export function workflowPriceLabel(manifest: WorkflowManifest, values: Record<string, unknown> = {}, locale?: string): string | null {
+  const price = manifest.price;
+  if (price.source !== "estimate_credits") return null;
+  const lang = readLocaleValue(locale);
+  if (price.high !== undefined && price.high > price.credits && price.unit === "run") return rangeLabel(price.credits, price.high, lang);
+  const quote = workflowQuote(manifest, values);
+  if (!quote) return null;
+  if (!quantityChosen(manifest, values) && (price.unit === "second" || price.unit === "image")) {
+    const unit: ModelPriceUnit = price.unit;
+    return pricePhrase(price.credits, unit, lang);
+  }
+  return pricePhrase(quote.credits, "run", lang);
+}

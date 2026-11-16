@@ -1,0 +1,137 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "game_style.png"
+    },
+    "_meta": {
+      "title": "Style Reference"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "gas_lamp.png"
+    },
+    "_meta": {
+      "title": "Sprite Reference"
+    }
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "texture_alpha",
+      "images": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save texture with alpha"
+    }
+  },
+  "4": {
+    "class_type": "RecraftRemoveBackgroundNode",
+    "inputs": {
+      "image": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "RecraftRemoveBackgroundNode"
+    }
+  },
+  "5": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "texture",
+      "images": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save texture"
+    }
+  },
+  "7": {
+    "class_type": "ImageCompare",
+    "inputs": {
+      "image_a": [
+        "2",
+        0
+      ],
+      "image_b": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompare"
+    }
+  },
+  "8": {
+    "class_type": "GeminiImage2Node",
+    "inputs": {
+      "prompt": [
+        "21",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 605332021762553,
+      "aspect_ratio": "1:1",
+      "resolution": "1K",
+      "response_modalities": "IMAGE",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "16",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GeminiImage2Node"
+    }
+  },
+  "16": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "2",
+        0
+      ],
+      "images.image1": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "17": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": "strictly preserve the composition and outline of image 1. Reskin image 1 as ",
+      "string_b": "copper gas lamp",
+      "delimiter": ""
+    },
+    "_meta": {
+      "title": "StringConcatenate"
+    }
+  },
+  "21": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "17",
+        0
+      ],
+      "string_b": " and restyle into the style of image 2. Black background",
+      "delimiter": ""
+    },
+    "_meta": {
+      "title": "StringConcatenate"
+    }
+  }
+}

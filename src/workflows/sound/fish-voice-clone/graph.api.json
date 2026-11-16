@@ -1,0 +1,59 @@
+{
+  "1": {
+    "class_type": "FishAudioTextToSpeech",
+    "inputs": {
+      "text": "[curious] Want a voice that sounds exactly like you?\n[calm] Record a short clip, clone it with Fish Audio, and type your script.\n[confident] Your voice, saying anything. Right in ComfyUI.",
+      "model": "s2.1-pro",
+      "model.temperature": 0.7,
+      "model.top_p": 0.7,
+      "model.speed": 1,
+      "model.volume": 0,
+      "model.normalize": true,
+      "seed": 731226986,
+      "model.voices.voice0": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "FishAudioTextToSpeech"
+    }
+  },
+  "5": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/Fish_audio_t2s",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveAudioAdvanced"
+    }
+  },
+  "10": {
+    "class_type": "FishAudioInstantVoiceClone",
+    "inputs": {
+      "enhance_audio_quality": true,
+      "files.audio0": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "FishAudioInstantVoiceClone"
+    }
+  },
+  "11": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "62d0a069159eda8931ad7a6bf2a867e2695cfeb088f6a6892ceb86744a516cd3.mp3"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  }
+}

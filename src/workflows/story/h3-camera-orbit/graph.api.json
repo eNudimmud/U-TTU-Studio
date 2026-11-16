@@ -1,0 +1,90 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "api_minimax_h3_max_camera_control_input.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "2": {
+    "class_type": "MinimaxHailuo03MaxCameraControlNode",
+    "inputs": {
+      "model": "MiniMax H3 Max",
+      "model.prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium-wide shot frames the woman in the red coat from <Picture 1>, standing on a wet city street at dusk, her long dark hair moving in the wind and red neon lettering glowing behind her. The camera holds an Arc Shot with small amplitude at slow speed around her while storefronts and passing headlights slide across the background. She turns her head toward the lens, her boots scuffing once on the wet asphalt, then looks past it as neon reflections travel across the ground.\n\noverall_soundscape: Rain ticks lightly on the metal awnings overhead. A single car swishes past on wet asphalt and fades.\n\nnon_diegetic_music: N/A",
+      "model.azimuth": 80,
+      "model.elevation": 8,
+      "model.distance": 0.9,
+      "model.duration": 5,
+      "model.resolution": "768P",
+      "model.prompt_expansion_mode": "balanced",
+      "model.seed": 42,
+      "model.image": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MinimaxHailuo03MaxCameraControlNode"
+    }
+  },
+  "3": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "4": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "api_minimax_h3_max_camera_control_music.mp3"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  },
+  "5": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 24,
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "auto",
+      "images": [
+        "3",
+        0
+      ],
+      "audio": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "6": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "api_minimax_h3_max_camera_control",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

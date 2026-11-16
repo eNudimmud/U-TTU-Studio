@@ -1,0 +1,242 @@
+{
+  "245": {
+    "class_type": "KlingOmniProEditVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "remove and outpaint the white borders of the video",
+      "keep_original_sound": true,
+      "resolution": "1080p",
+      "seed": 1652002455,
+      "video": [
+        "249",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KlingOmniProEditVideoNode"
+    }
+  },
+  "247": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "animated_man_framing.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "248": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "254",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetVideoComponents"
+    }
+  },
+  "249": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": [
+        "248",
+        2
+      ],
+      "images": [
+        "252:162",
+        0
+      ],
+      "audio": [
+        "248",
+        1
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "CreateVideo"
+    }
+  },
+  "254": {
+    "class_type": "Video Slice",
+    "inputs": {
+      "start_time": 0,
+      "duration": 0,
+      "strict_duration": false,
+      "video": [
+        "247",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Video Slice"
+    }
+  },
+  "270": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/9x16",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "245",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "302": {
+    "class_type": "JWImageResizeByShorterSide",
+    "inputs": {
+      "image": [
+        "248",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "JWImageResizeByShorterSide"
+    }
+  },
+  "252:285": {
+    "class_type": "ResolutionSelector",
+    "inputs": {
+      "aspect_ratio": "9:16 (Portrait Widescreen)",
+      "megapixels": 2,
+      "multiple": 8
+    },
+    "_meta": {
+      "title": "ResolutionSelector"
+    }
+  },
+  "252:230": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "252:285",
+        0
+      ],
+      "custom_height": [
+        "252:285",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "252:231": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "252:285",
+        0
+      ],
+      "custom_height": [
+        "252:285",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  },
+  "252:152": {
+    "class_type": "Paste By Mask",
+    "inputs": {
+      "image_base": [
+        "252:230",
+        0
+      ],
+      "image_to_paste": [
+        "252:229",
+        0
+      ],
+      "mask": [
+        "252:229",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Paste By Mask"
+    }
+  },
+  "252:153": {
+    "class_type": "ImageToMask",
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "252:152",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageToMask"
+    }
+  },
+  "252:162": {
+    "class_type": "ImageRemoveAlpha+",
+    "inputs": {
+      "image": [
+        "252:165",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageRemoveAlpha+"
+    }
+  },
+  "252:163": {
+    "class_type": "Get Image Size",
+    "inputs": {
+      "image": [
+        "302",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Get Image Size"
+    }
+  },
+  "252:165": {
+    "class_type": "Paste By Mask",
+    "inputs": {
+      "image_base": [
+        "252:231",
+        0
+      ],
+      "image_to_paste": [
+        "302",
+        0
+      ],
+      "mask": [
+        "252:152",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Paste By Mask"
+    }
+  },
+  "252:229": {
+    "class_type": "LayerUtility: ColorImage V2",
+    "inputs": {
+      "custom_width": [
+        "252:163",
+        0
+      ],
+      "custom_height": [
+        "252:163",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LayerUtility: ColorImage V2"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "kling4_gown_edit_input.mp4"
+    },
+    "_meta": {
+      "title": "LoadVideo"
+    }
+  },
+  "2": {
+    "class_type": "Kling4EditVideoNode",
+    "inputs": {
+      "model": "kling-4.0",
+      "model.prompt": "Edit @Video1: replace the frozen lake and the overcast sky with a rainy neon city street at night. Wet asphalt mirroring pink and cyan signage, rain streaks cutting through the light, low mist at street level. Keep the woman, her black tiered gown, the wide black hat, the gloves and jewellery unchanged, keep her movements, the three shots and the camera work exactly as they are, and keep the same rim-light direction so she still reads as a silhouette against the glow. Sound: rain on asphalt and distant traffic replace the wind.",
+      "model.resolution": "720p",
+      "model.aspect_ratio": "adaptive",
+      "model.seed": 42,
+      "model.video_1": [
+        "1",
+        0
+      ],
+      "model.audio": "native"
+    },
+    "_meta": {
+      "title": "Kling4EditVideoNode"
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/kling4_edit/kling4_gown_rain",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  }
+}

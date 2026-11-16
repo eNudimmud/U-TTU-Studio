@@ -45,6 +45,13 @@ import { joinContinuation } from "@/lib/router/continue";
 import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
 import { fitRouterFile } from "@/lib/router/fit";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
+import { graphVerdict } from "@/lib/cinema/workflow-policy";
+import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
+import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
+import { workflowQuote } from "@/lib/workflow-import/quote";
+import { blockReason } from "@/lib/workflow-import/registry";
+import type { WorkflowManifest } from "@/lib/workflow-import/schema";
+import { submitImported } from "@/lib/workflow-import/submit";
 import { grapheFinition } from "@/lib/look/finish-graph";
 import { noeudSortie } from "@/lib/render/sortie";
 import { isVideoGeste, VIDEO_GESTE_TEXT } from "@/lib/render/video-geste-meta";
@@ -70,7 +77,7 @@ import { templateLoad, templateNow, type TemplateId } from "@/lib/render/templat
 import { sessionTokens } from "@/lib/render/session";
 import { settleLandedTake } from "@/lib/render/settle-take";
 import { readInFlight, readRenderLink, sameRenderLink, saveInFlight, saveRenderLink, cleanApiKey, type InFlight, type RenderLink } from "@/lib/render/settings";
-import { DEFAULT_TAKE, comfyStorageUrl, takeProfile, takeWorkflow, type TakeSettings } from "@/lib/render/take-graph";
+import { DEFAULT_TAKE, comfyStorageUrl, takeProfile, takeWorkflow, type ApiGraph, type TakeSettings } from "@/lib/render/take-graph";
 import { DEFAULT_PREFS, prefsSession, readPrefs, savePrefs, type StudioPrefs } from "@/lib/studio-prefs";
 import { takePrompt } from "@/lib/render/take-prompt";
 import { rolesLtx } from "@/lib/render/take-roles";
@@ -254,6 +261,8 @@ export interface StudioSession {
   /** « Et ensuite ? » : one tool on an asset or a take. The source is never overwritten. */
   runSuite(input: SuiteRun): Promise<FinaliseOutcome>;
   runOutil(input: OutilRun): Promise<FinaliseOutcome>;
+  /** Imported workflow. Confirm is the caller's job. A missing key returns before any upload. */
+  runImported(input: { manifest: WorkflowManifest; graph: ApiGraph | null; values: Record<string, unknown>; files: Record<string, File[]>; confirmed: boolean; consent?: boolean }): Promise<{ ok: true; url: string } | { ok: false; code: string }>;
   renameCast(id: string, name: string): Promise<void>;
   renameDecor(id: string, name: string): Promise<void>;
   duplicateCast(id: string): Promise<void>;
@@ -2842,6 +2851,75 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     return clips.length;
   }, [demoOn, prepareMontageClip, reload, store]);
 
+  const runImported = useCallback(async (input: { manifest: WorkflowManifest; graph: ApiGraph | null; values: Record<string, unknown>; files: Record<string, File[]>; confirmed: boolean; consent?: boolean }): Promise<{ ok: true; url: string } | { ok: false; code: string }> => {
+    const manifest = input.manifest;
+    if (input.confirmed !== true) return { ok: false, code: "confirm" };
+    if (manifest.billing === "gpu") return { ok: false, code: "subscription" };
+    if (!client) return { ok: false, code: "link" };
+    const blocked = blockReason(manifest, { gpuQueue: gpuQueueEnabled() });
+    if (blocked) return { ok: false, code: blocked };
+    if (!input.graph || (GRAPH_GAPS[manifest.id] ?? []).length > 0) return { ok: false, code: "unwired" };
+    const verdict = graphVerdict(input.graph, OPEN_WEIGHTS_MODE);
+    if (!verdict.allowed) return { ok: false, code: "open-weights" };
+    const quote = workflowQuote(manifest, input.values);
+    if (!quote) return { ok: false, code: "no-quote" };
+    const fresh = await refreshBalance();
+    if (!fresh) return { ok: false, code: "balance" };
+    if (!creationAllowed(true, fresh.credits, quote.high)) return { ok: false, code: "ceiling" };
+    const names: Record<string, string[]> = {};
+    try {
+      for (const [key, list] of Object.entries(input.files)) {
+        names[key] = [];
+        for (const [index, file] of list.entries()) {
+          const fromName = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".") + 1).toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+          const ext = fromName || (file.type.startsWith("video/") ? "mp4" : file.type.startsWith("audio/") ? "wav" : "png");
+          names[key].push(await client.upload(file, `${manifest.id}-${key}-${index + 1}.${ext}`));
+        }
+      }
+    } catch {
+      return { ok: false, code: "upload" };
+    }
+    const sent = await submitImported({
+      manifest,
+      values: input.values,
+      files: names,
+      confirmed: true,
+      consent: input.consent,
+      graph: input.graph,
+      client,
+      gpuQueue: gpuQueueEnabled(),
+      openWeightsMode: OPEN_WEIGHTS_MODE,
+    });
+    if (!sent.ok) return sent;
+    const outputNode = Object.entries(input.graph).find(([, node]) => node.class_type.startsWith("Save"))?.[0];
+    let result;
+    try {
+      result = await (await readyTemplate<RunApi>("run")).followTake(client, sent.jobId, fresh.credits, () => {}, {
+        output: manifest.output,
+        outputNode,
+        deferMeasure: true,
+        holdMeasureUntilSaved: true,
+        onCost: info => { if (info.balanceAfter !== null) setBalance({ credits: info.balanceAfter, readAt: Date.now() }); },
+      });
+    } catch {
+      return { ok: false, code: "follow" };
+    }
+    if (!result.video.size) return { ok: false, code: "empty" };
+    const slug = await ensureActiveProject(store());
+    const vault = projectVault(store(), slug);
+    const at = new Date().toISOString();
+    const id = `${manifest.id}-${crypto.randomUUID()}`;
+    const ext = manifest.output === "video" ? "mp4" : manifest.output === "audio" ? (result.video.type.includes("wav") ? "wav" : "mp3") : manifest.output === "mesh" ? "glb" : "png";
+    const mediaPath = `Projets/${slug}/Assets/${id}.${ext}`;
+    const notePath = `Projets/${slug}/Assets/${id}.md`;
+    const kind = manifest.output === "video" ? "plan" as const : manifest.output === "audio" ? "son" as const : "importe" as const;
+    const prompt = Object.values(input.values).find(value => typeof value === "string") ?? "";
+    await writeBlob(vault, mediaPath, result.video);
+    await writeText(vault, notePath, assetNote({ id, kind, name: manifest.title.en, at, prompt: String(prompt), geste: manifest.id, template: manifest.template, refs: [], devis: quote.credits, cout: result.costCredits, media: mediaPath, note: notePath, preview: null, loose: false }));
+    await reload();
+    return { ok: true, url: URL.createObjectURL(result.video) };
+  }, [client, refreshBalance, reload, store]);
+
   // Mêmes en-têtes que les rendus : clé → x-api-key, connexion Comfy → Bearer (Router accepte les deux).
   const agentAuth = (): Promise<Record<string, string> | null> => getComfyAuthHeaders(
     link.mode === "key" ? { kind: "key", key: link.key } : link.mode === "session" ? { kind: "session", token: () => tokens.token() } : null,
@@ -2853,7 +2931,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
     pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
-    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
+    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runImported, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
     pickCast, pickDecor, poseTake, loadMontages, saveMontage, exportCoffre, importCoffre, importFiles, importAssets, refreshStudio,
     pendingRef, holdRef: setPendingRef, pendingClip, holdClip: setPendingClip, copyDecorTo,
     linkFolder, allowLinkedFolder, selectProject, createProject, outgoing,

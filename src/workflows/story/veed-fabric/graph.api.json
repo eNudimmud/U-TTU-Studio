@@ -1,0 +1,54 @@
+{
+  "1": {
+    "class_type": "VeedFabricNode",
+    "inputs": {
+      "model": "fabric-1.0",
+      "model.resolution": "720p",
+      "model.image": [
+        "2",
+        0
+      ],
+      "model.audio": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VeedFabricNode"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "black_fashion_portrait.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/VEED_Fabric_1.0",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "5": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "audio_see_beyond_the_light.mp3"
+    },
+    "_meta": {
+      "title": "LoadAudio"
+    }
+  }
+}

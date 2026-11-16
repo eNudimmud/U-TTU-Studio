@@ -21,6 +21,7 @@ import { FamilyIcon, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { CreationBar } from "./creation-bar";
 import { BarreFil, useFil } from "./barre-fil";
+import { ImportedQuickTools, ImportedSubscription } from "./imported-tools";
 import { SectionSwitch } from "./section-switch";
 
 type HomeFam = ShelfId | "all";
@@ -226,6 +227,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
         </div>
       </div>
       <HomeTools />
+      <ImportedQuickTools />
       <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
         <p className="u-universes-kicker">{t("clair.uniKicker")}</p>
         <h2 id="u-universes-title" className="u-clair-title">{t("clair.universesTitle")}</h2>
@@ -236,6 +238,7 @@ export function BarreHome({ tous = false, family = null, early = false }: { tous
       </section>
     </div>
     <SubscriptionTools />
+    <ImportedSubscription />
   </section>;
 }
 

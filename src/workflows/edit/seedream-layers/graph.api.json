@@ -1,0 +1,107 @@
+{
+  "15": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "victory_cover.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "20": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "32",
+        0
+      ],
+      "images.image1": [
+        "32",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "BatchImagesNode"
+    }
+  },
+  "22": {
+    "class_type": "BatchMasksNode",
+    "inputs": {
+      "masks.mask0": [
+        "32",
+        1
+      ],
+      "masks.mask1": [
+        "32",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "BatchMasksNode"
+    }
+  },
+  "23": {
+    "class_type": "SaveImageAdvanced",
+    "inputs": {
+      "filename_prefix": "layers/image_layer",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "images": [
+        "31",
+        0
+      ],
+      "format.channels": "auto"
+    },
+    "_meta": {
+      "title": "SaveImageAdvanced"
+    }
+  },
+  "25": {
+    "class_type": "ImageCompositor",
+    "inputs": {
+      "compositor": {},
+      "layers": [
+        "32",
+        5
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompositor"
+    }
+  },
+  "31": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "20",
+        0
+      ],
+      "alpha": [
+        "22",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "JoinImageWithAlpha"
+    }
+  },
+  "32": {
+    "class_type": "ByteDanceSeedreamLayerSeparationNodeV2",
+    "inputs": {
+      "model": "seedream 5.0 flash",
+      "model.prompt": "Separate the image into three layers: the main character and the ship; the background; text, icons, and graphic elements.",
+      "model.size": "auto",
+      "model.seed": 498392743,
+      "model.watermark": false,
+      "model.crop_layers": false,
+      "model.image": [
+        "15",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ByteDanceSeedreamLayerSeparationNodeV2"
+    }
+  }
+}

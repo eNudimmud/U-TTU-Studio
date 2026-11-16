@@ -1,0 +1,118 @@
+{
+  "21": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_basecolor",
+      "images": [
+        "28",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "basecolor"
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_normal",
+      "images": [
+        "28",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "normal"
+    }
+  },
+  "23": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_texture",
+      "images": [
+        "28",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "texture"
+    }
+  },
+  "24": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_roughness",
+      "images": [
+        "28",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "roughness"
+    }
+  },
+  "25": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_metalness",
+      "images": [
+        "28",
+        4
+      ]
+    },
+    "_meta": {
+      "title": "metalness"
+    }
+  },
+  "26": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_height",
+      "images": [
+        "28",
+        5
+      ]
+    },
+    "_meta": {
+      "title": "height"
+    }
+  },
+  "27": {
+    "class_type": "SaveText",
+    "inputs": {
+      "filename_prefix": "patina/%year%%month%%day%-%hour%%minute%_expanded_prompt",
+      "format": "txt",
+      "text": [
+        "28",
+        6
+      ]
+    },
+    "_meta": {
+      "title": "expanded prompt"
+    }
+  },
+  "28": {
+    "class_type": "PatinaMaterialNode",
+    "inputs": {
+      "prompt": "weathered red brick wall with pale lime mortar joints, seamless tileable PBR texture, sharp mortar lines, subtle surface grain, even diffuse lighting, no perspective",
+      "image_size": "1:1 (1024x1024)",
+      "basecolor": true,
+      "normal": true,
+      "roughness": true,
+      "metalness": true,
+      "height": true,
+      "upscale_factor": 0,
+      "seed": 1555424205,
+      "tiling_mode": "both",
+      "num_inference_steps": 8,
+      "tile_size": 128,
+      "tile_stride": 64,
+      "strength": 0.6,
+      "prompt_expansion": false,
+      "safety_checker": false
+    },
+    "_meta": {
+      "title": "Patina Material (text -> seamless PBR material)"
+    }
+  }
+}
