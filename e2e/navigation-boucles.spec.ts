@@ -30,13 +30,14 @@ test.describe("barre du bas et retours", () => {
     await expect(page.locator("[data-tabs]")).toBeHidden();
     await expect(page).toHaveURL(/#prise$/);
     await page.goto("/studio/legacy#outils");
-    await expect(page.locator("textarea:visible")).toHaveCount(1);
+    await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
+    await expect(page.locator("[data-sw-ask]")).toHaveCount(0);
   });
 
   test("un vieux lien #creer ouvre l'onglet Créer, pas Film", async ({ page }) => {
     await page.goto("/studio/legacy#creer");
     await expect(current(page)).toHaveAttribute("data-tab", "story");
-    await expect(page.locator("[data-sw-ask]")).toBeVisible();
+    await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
   });
 
   for (const card of ["[data-outil=img-klein]", "[data-outil-reperage]"]) {

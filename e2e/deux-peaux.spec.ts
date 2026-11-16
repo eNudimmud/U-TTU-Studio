@@ -61,7 +61,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
       expect(skin.ground).toContain("radial-gradient");
       expect(skin.ground).not.toMatch(/url\(/);
     }
-    await expect(page.locator("[data-home-weave]")).toBeVisible();
+    await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
     expect(skin.canvas).toBe("none");
     expect(skin.overflow).toBeLessThanOrEqual(1);
     await expect(page.locator("[data-prompt-card]")).toHaveCount(0);
@@ -228,8 +228,9 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       expect(geometry.outline, universe).toBe("none");
       expect(geometry.border, universe).toBe("0px");
       expect(geometry.accentBorder, universe).toBe(false);
-      const ask = await page.locator("[data-sw-ask]").boundingBox();
-      expect(ask!.height, universe).toBeGreaterThanOrEqual(44);
+      const door = await page.locator("[data-storyboard-entry] .u-primary").boundingBox();
+      expect(door!.height, universe).toBeGreaterThanOrEqual(44);
+      expect(door!.width, universe).toBeGreaterThanOrEqual(44);
       const shelf = await page.locator("[data-home-tools]").evaluate(node => parseFloat(getComputedStyle(node).fontSize));
       expect(shelf, universe).toBeGreaterThanOrEqual(28);
     }

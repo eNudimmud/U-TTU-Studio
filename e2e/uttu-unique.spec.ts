@@ -16,8 +16,8 @@ test("un seul champ d'envoi", async ({ page }, info) => {
     await page.setViewportSize({ width, height });
     for (const url of PAGES) {
       await page.goto(url);
-      await expect(page.locator("[data-home-weave]")).toBeVisible();
-      await expect(page.locator(SEND)).toHaveCount(1);
+      await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
+      await expect(page.locator(SEND)).toHaveCount(0);
       await expect(page.locator("[data-top-uttu]")).toHaveCount(1);
       await expect(page.locator("[data-chain-uttu], [data-barre-mode=agent], [data-drawer-assistant]")).toHaveCount(0);
       await expect(page.locator("[data-conversation-dock]")).toHaveCount(0);

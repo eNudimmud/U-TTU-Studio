@@ -4,15 +4,29 @@ import { test, expect } from '@playwright/test';
 // visible on screen, and the dialog is never cut off. Comfy is mocked, 0 credit.
 const sizes = [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1024, height: 600 }, { width: 1280, height: 800 }] as const;
 
+
+async function openConnectSheet(page: import('@playwright/test').Page) {
+  // The Story tab is now a light door, so Relier is in the first HTML and clickable
+  // before React attaches setSheet. Wait until the button is a hydrated client node.
+  const relier = page.locator('main').getByRole('button', { name: 'Relier', exact: true }).first();
+  await expect(relier).toBeVisible();
+  await page.waitForFunction(() => {
+    const buttons = [...document.querySelectorAll("main button")].filter((el) => el.textContent?.trim() === "Relier");
+    return buttons.some((node) => Object.keys(node).some((key) => key.startsWith("__reactProps")));
+  });
+  await relier.click();
+  const dialog = page.locator('dialog.u-native-sheet[open]');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 for (const size of sizes) test(`refused Comfy key shows a visible error at ${size.width}×${size.height}`, async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Viewports are set per case');
   await page.route(/\/api\/user(\?|$)/, r => r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"unauthorized"}' }));
   await page.route(/\/api\/(prompt|upload)/, r => r.abort());
   await page.setViewportSize(size);
   await page.goto('/studio/legacy');
-  await page.locator('main').getByRole('button', { name: 'Relier', exact: true }).first().click();
-  const dialog = page.locator('dialog.u-native-sheet[open]');
-  await expect(dialog).toBeVisible();
+  const dialog = await openConnectSheet(page);
   // Measure once the slide-up animation has ended, not mid-flight.
   await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
   const box = (await dialog.boundingBox())!;
@@ -36,10 +50,7 @@ const USER = { id: 'u1', email: 'test@example.invalid' };
 async function openSheet(page: import('@playwright/test').Page) {
   await page.route(/\/api\/(prompt|upload)/, r => r.abort());
   await page.goto('/studio/legacy');
-  await page.locator('main').getByRole('button', { name: 'Relier', exact: true }).first().click();
-  const dialog = page.locator('dialog.u-native-sheet[open]');
-  await expect(dialog).toBeVisible();
-  return dialog;
+  return openConnectSheet(page);
 }
 
 test('Se connecter avec Comfy: opens the proxied login, then links the Comfy session by itself', async ({ page, context }) => {

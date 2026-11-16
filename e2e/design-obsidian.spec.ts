@@ -21,7 +21,7 @@ const SIZES: { name: string; width: number; height: number }[] = [
 ];
 
 const PAGES = [
-  { id: "barre", url: "/studio/legacy#outils", ready: "[data-home-weave]" },
+  { id: "barre", url: "/studio/legacy#outils", ready: "[data-storyboard-entry]" },
   { id: "entree", url: "/studio/legacy#outils/tous", ready: "[data-tous]" },
   { id: "outil", url: "/studio/legacy#outils/img-klein", ready: "[data-tool-panel]" },
   { id: "film", url: "/studio/legacy#personnage", ready: "#u-title" },

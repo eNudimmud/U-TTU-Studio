@@ -59,7 +59,7 @@ test("bulle : accès direct à l’agent Uttu unique", async ({ page }) => {
 test("barre : « Tous les outils » descend aux outils de la même page, la barre reste", async ({ page }) => {
   // The « Pars d’un exemple » gallery (and its link) left the home on 29.10: the tools sit right under the bar.
   await page.goto("/studio/legacy");
-  await expect(page.locator("[data-home-weave]")).toBeVisible();
+  await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
   await expect(page.locator("[data-barre]")).toHaveCount(0);
   await expect(page.locator("[data-ex-galerie], [data-ex-strip], [data-barre-all-link]")).toHaveCount(0);
   await page.goto("/studio/legacy#outils/tous");
