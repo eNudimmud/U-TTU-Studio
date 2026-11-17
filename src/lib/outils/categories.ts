@@ -13,7 +13,7 @@ export function isCategory(id: string): id is CategoryId {
 
 const copy = (en: string, fr: string, de: string, es: string): Copy => ({ en, fr, de, es });
 
-export interface Category {
+interface Category {
   title: Copy;
   line: Copy;
   /** Label of the category switch on a phone (3 × 2 buttons). */
