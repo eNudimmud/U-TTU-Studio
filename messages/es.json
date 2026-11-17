@@ -2680,7 +2680,7 @@
       "subscription": {
         "q": "¿Necesito una suscripción de Comfy?",
         "k": "suscripción standard plan tarifa precios precio mensual api",
-        "a": "Las herramientas de créditos van por Router y no necesitan suscripción. « Necesita una suscripción » es el grupo Cloud. ANIME y CINE eligen sus modelos; tú no eliges un motor, y la pantalla cerrada no tiene botón de compra."
+        "a": "Las herramientas de créditos van por Router y no necesitan suscripción. ANIME y CINE necesitan una suscripción de Comfy Cloud y eligen sus modelos; tú no eliges un motor. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción. La pantalla cerrada no tiene botón de compra."
       },
       "credits": {
         "q": "¿Cómo compro créditos?",
@@ -2750,7 +2750,7 @@
       "which": {
         "q": "¿Qué herramienta elijo?",
         "k": "qué herramienta herramientas elegir necesito biblioteca familia consejo recomendar ángulo ángulos cámara multicámara luz efecto separar transición fotogramas",
-        "a": "Imagen rápida: GPT Image 2, ≈ 1,5 créditos estimados. Imagen foto: Seedream 5.5. ANIME y CINE necesitan una suscripción. Las herramientas de créditos, no. Los flujos Cloud sin Router van bajo « Necesita una suscripción »."
+        "a": "Imagen rápida: GPT Image 2, ≈ 1,5 créditos estimados. Imagen foto: Seedream 5.5. ANIME y CINE necesitan una suscripción. Las herramientas de créditos, no. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción."
       },
       "projects": {
         "q": "¿Dónde están mis proyectos?",
@@ -3442,7 +3442,7 @@
     "finishEdit": "Abrir el montaje"
   },
   "universe": {
-    "exception": "Cine y Anime eligen sus modelos por ti. Necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. Los flujos de Cloud sin ruta Router van aparte.",
+    "exception": "Cine y Anime eligen sus modelos por ti. Necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción.",
     "closed": {
       "eyebrow": "Cine · Anime",
       "title": "Modelos GPU dedicados",

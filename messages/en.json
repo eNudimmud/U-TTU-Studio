@@ -2680,7 +2680,7 @@
       "subscription": {
         "q": "Do I need a Comfy subscription?",
         "k": "subscription standard plan tier pricing price monthly api",
-        "a": "Credits tools use Router and need no subscription. Needs a subscription is the Cloud group. ANIME and CINEMA select their models; you do not pick an engine, and the closed screen has no purchase button."
+        "a": "Credits tools use Router and need no subscription. ANIME and CINEMA need a Comfy Cloud subscription and select their models; you do not pick an engine. On each Tools sheet, models that need a subscription are the last option. The closed screen has no purchase button."
       },
       "credits": {
         "q": "How do I buy credits?",
@@ -2750,7 +2750,7 @@
       "which": {
         "q": "Which tool should I pick?",
         "k": "which tool tools pick choose need library family advice recommend angle angles camera multi-camera light relight sound split transition keyframes",
-        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5. ANIME and CINEMA need a subscription. Credits tools do not. Cloud workflows with no Router path sit under Needs a subscription."
+        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5. ANIME and CINEMA need a subscription. Credits tools do not. On each Tools sheet, models that need a subscription are the last option."
       },
       "projects": {
         "q": "Where are my projects?",
@@ -3442,7 +3442,7 @@
     "finishEdit": "Edit the film"
   },
   "universe": {
-    "exception": "Cinema and Anime select their models for you. They need a Comfy Cloud subscription. Credits tools do not. Cloud workflows with no Router path are grouped apart.",
+    "exception": "Cinema and Anime select their models for you. They need a Comfy Cloud subscription. Credits tools do not. On each Tools sheet, models that need a subscription are the last option.",
     "closed": {
       "eyebrow": "Cinema · Anime",
       "title": "Dedicated GPU models",

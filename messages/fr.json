@@ -2680,7 +2680,7 @@
       "subscription": {
         "q": "Faut-il un abonnement Comfy ?",
         "k": "abonnement standard plan offre tarif tarifs prix mensuel api",
-        "a": "Les outils à crédits passent par Router et ne demandent pas d’abonnement. « Besoin d’un abonnement » est le groupe Cloud. ANIME et CINEMA choisissent leurs modèles ; tu ne choisis pas de moteur, et l’écran fermé n’a pas de bouton d’achat."
+        "a": "Les outils à crédits passent par Router et ne demandent pas d’abonnement. ANIME et CINEMA demandent un abonnement Comfy Cloud et choisissent leurs modèles ; tu ne choisis pas de moteur. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option. L’écran fermé n’a pas de bouton d’achat."
       },
       "credits": {
         "q": "Comment acheter des crédits ?",
@@ -2750,7 +2750,7 @@
       "which": {
         "q": "Quel outil choisir ?",
         "k": "quel outil outils choisir besoin bibliothèque famille conseil lequel recommander angle angles caméra multi-caméra lumière bruitage séparer transition clés",
-        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédit estimé. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Les flux Cloud sans Router sont sous « Besoin d’un abonnement »."
+        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédit estimé. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option."
       },
       "projects": {
         "q": "Où sont mes projets ?",
@@ -3442,7 +3442,7 @@
     "finishEdit": "Ouvrir le montage"
   },
   "universe": {
-    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les flux Cloud sans chemin Router sont groupés à part.",
+    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option.",
     "closed": {
       "eyebrow": "Cinéma · Anime",
       "title": "Modèles GPU dédiés",

@@ -2680,7 +2680,7 @@
       "subscription": {
         "q": "Brauche ich ein Comfy-Abo?",
         "k": "abo abonnement standard tarif preise preis monatlich api",
-        "a": "Credits-Werkzeuge laufen über Router und brauchen kein Abo. « Braucht ein Abo » ist die Cloud-Gruppe. ANIME und CINEMA wählen ihre Modelle; du suchst dir keins aus, und der geschlossene Schirm hat keinen Kaufknopf."
+        "a": "Credits-Werkzeuge laufen über Router und brauchen kein Abo. ANIME und CINEMA brauchen ein Comfy-Cloud-Abo und wählen ihre Modelle; du suchst dir keins aus. Auf jedem Blatt unter Werkzeuge sind Modelle, die ein Abo brauchen, die letzte Option. Der geschlossene Schirm hat keinen Kaufknopf."
       },
       "credits": {
         "q": "Wie kaufe ich Credits?",
@@ -2750,7 +2750,7 @@
       "which": {
         "q": "Welches Werkzeug soll ich nehmen?",
         "k": "welches werkzeug werkzeuge wählen bedarf bibliothek familie rat empfehlen Winkel Kamera Mehrkamera Licht Geräusch trennen Übergang Schlüsselbilder",
-        "a": "Schnelles Bild: GPT Image 2, ≈ 1,5 Credits geschätzt. Fotobild: Seedream 5.5. ANIME und CINEMA brauchen ein Abo. Credits-Werkzeuge nicht. Cloud-Workflows ohne Router stehen unter « Braucht ein Abo »."
+        "a": "Schnelles Bild: GPT Image 2, ≈ 1,5 Credits geschätzt. Fotobild: Seedream 5.5. ANIME und CINEMA brauchen ein Abo. Credits-Werkzeuge nicht. Auf jedem Blatt unter Werkzeuge sind Modelle, die ein Abo brauchen, die letzte Option."
       },
       "projects": {
         "q": "Wo sind meine Projekte?",
@@ -3442,7 +3442,7 @@
     "finishEdit": "Zum Schnitt"
   },
   "universe": {
-    "exception": "Kino und Anime wählen ihre Modelle für dich. Sie brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge nicht. Cloud-Workflows ohne Router-Pfad stehen getrennt.",
+    "exception": "Kino und Anime wählen ihre Modelle für dich. Sie brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge nicht. Auf jedem Blatt unter Werkzeuge sind Modelle, die ein Abo brauchen, die letzte Option.",
     "closed": {
       "eyebrow": "Kino · Anime",
       "title": "Eigene GPU-Modelle",
