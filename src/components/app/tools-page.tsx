@@ -11,10 +11,9 @@ import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, type Famille } from "@/lib/outils/catalogue";
 import { outilQuote } from "@/lib/outils/quote";
 import { CATEGORIES, CATEGORY, type CategoryId } from "@/lib/outils/categories";
-import { tasksFor, type ResolvedOption, type ResolvedTask } from "@/lib/outils/tasks";
+import { MONTAGE_CARD, tasksFor, type ResolvedOption, type ResolvedTask } from "@/lib/outils/tasks";
 import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { workflowPriceLabel } from "@/lib/workflow-import/quote";
-import { assetPath } from "@/lib/site";
 import { TAB_HASH } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
 import { CardThumb } from "./card-thumb";
@@ -74,7 +73,7 @@ function OptionThumb({ option }: { option: ResolvedOption }) {
   if (source.kind === "outil") return <CardThumb id={source.outil.id} fam={familleVitrine(source.outil)} />;
   if (source.kind === "job") return <JobThumb id={source.job.id} group={source.job.group} />;
   if (source.kind === "reperage") return <CardThumb id={REPERAGE_ID} fam="reperage" />;
-  return <span className="u-outil-thumb" aria-hidden="true"><img src={assetPath("/guide/tools/film-interpolation.webp")} alt="" width={640} height={400} loading="lazy" /></span>;
+  return <CardThumb id={MONTAGE_CARD} fam="video" />;
 }
 
 function searchText(t: T, task: ResolvedTask, views: readonly OptionView[]): string {
