@@ -17,7 +17,7 @@ import { useStudio } from "../studio-session";
 import { assetPath } from "@/lib/site";
 import { RueViewer, type RueHandle } from "../rue-viewer";
 import { creationAllowed } from "@/lib/creation/quotes";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, formatEstimate } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DETAIL_MAX, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib/repere3d/capture";
@@ -790,9 +790,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
 
     {step !== 1 && <footer className="u-rv-foot">
       {step === 2 && <button type="button" className="u-rv-primary" data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
-      {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" onClick={() => { setPrevisNote(""); setModal("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { credits: filmed.credits })}</button>}
+      {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" onClick={() => { setPrevisNote(""); setModal("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
       {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} disabled={!quoted || making} onClick={() => setModal("ask")}>
-        {t("rep3d.s3.go")}{quoted ? ` · ${t("rep3d.quote", { credits: quoted.credits })}` : ""}
+        {t("rep3d.s3.go")}{quoted ? ` · ${t("rep3d.quote", { n: quoted.credits, credits: formatEstimate(quoted.credits, locale) })}` : ""}
       </button>}
       {step === 4 && <>
         <button type="button" className="u-rv-secondary" data-rep3d-again="" onClick={() => { setMade(null); setStep(3); }}>{t("rep3d.s4.again")}</button>

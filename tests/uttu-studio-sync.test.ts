@@ -46,6 +46,8 @@ test("sync: no closed or hidden tool is named to the model or accepted as an act
 test("sync: quotes are written in credits, never as free, image vs video vs sound is explicit", () => {
   assert.equal(quoteText("fr", [3, 6], "mesure"), "≈ 3–6 crédits mesurés");
   assert.equal(quoteText("fr", [1, 1], "mesure"), "≈ 1 crédit mesuré");
+  assert.equal(quoteText("fr", [0.5, 1.5], "hypothese"), "≈ 0,5–1,5 crédit estimé");
+  assert.equal(quoteText("en", [0.5, 0.5], "hypothese"), "≈ 0.5 credits estimated");
   assert.equal(quoteText("en", [4, 6], "hypothese"), "≈ 4–6 credits estimated");
   assert.equal(quoteText("de", [2.46, 3.69], "hypothese"), "≈ 2,46–3,69 Credits geschätzt");
   assert.equal(quoteText("es", [480, 720], "hypothese"), "≈ 480–720 créditos estimados");

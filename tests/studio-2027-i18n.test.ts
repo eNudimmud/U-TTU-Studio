@@ -34,6 +34,25 @@ describe("studio 2027 chrome", () => {
     assert.deepEqual([1, 1.5].map(n => line("es", n)), ["≈ 1 crédito estimado", "≈ 1.5 créditos estimados"]);
   });
 
+  it("every credit line with a figure follows the same plural rule (no hand-written « 1 » case)", () => {
+    const keys = ["create.castButton", "create.decorButton", "p0.quote.estimated", "rep3d.quote", "rep3d.ask.line", "outils.cost", "uttu.comfy.invite", "uttu.comfy.gateBody", "uttu.comfy.spent", "uttu.comfy.spentMax"];
+    const one = { en: /\b1([.,]5)? credit\b/, fr: /\b1([.,]5)? crédit\b/, de: /\b1([.,]5)? Credit\b/, es: /\b1([.,]5)? crédito\b/ } as const;
+    for (const locale of LOCALES) {
+      const t = createTranslator({ locale, messages: catalogs[locale] as never }) as unknown as (key: string, values: Record<string, number | string>) => string;
+      for (const key of keys) {
+        assert.doesNotMatch(String(dig(catalogs[locale], key)), /select, 1 /, `${locale} ${key}`);
+        const line = (n: number) => t(key, { n, amount: n, low: n, credits: n, cost: n, high: n });
+        assert.match(line(1), one[locale], `${locale} ${key} 1`);
+        assert.doesNotMatch(line(2), one[locale], `${locale} ${key} 2`);
+        if (locale === "fr") assert.match(line(1.5), one.fr, `fr ${key} 1,5`);
+        else assert.doesNotMatch(line(1.5), one[locale], `${locale} ${key} 1.5`);
+      }
+    }
+    const fr = createTranslator({ locale: "fr", messages: catalogs.fr as never }) as unknown as (key: string, values: Record<string, number>) => string;
+    assert.equal(fr("create.castButton", { amount: 1.5 }), "Créer le personnage · ≈ 1,5 crédit estimé");
+    assert.equal(fr("rep3d.ask.line", { credits: 1, high: 2.5 }), "≈ 1 crédit estimé, 2,5 crédits au plus. Environ 20 secondes.");
+  });
+
   it("translates the shell, the picture shelf and the estimate line", () => {
     const need = [
       "chrome.story", "chrome.tools", "chrome.library", "chrome.guide", "chrome.menuAria",

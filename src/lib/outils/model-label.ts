@@ -3,7 +3,7 @@
 // A per-second model with no length yet shows its rate; once a length, resolution or reference
 // count changes the quote, the line shows that new figure.
 
-import { formatEstimate } from "../credits.ts";
+import { creditIsSingular, formatEstimate } from "../credits.ts";
 import { readLocaleValue, type Locale } from "../i18n/config.ts";
 import { creditQuote } from "../router/catalog.ts";
 import type { Outil } from "./catalogue.ts";
@@ -33,7 +33,7 @@ export interface ModelQuoteOptions {
   luma?: boolean;
 }
 
-/** `one` follows each language's plural rule (Intl.PluralRules): French is singular below 2 (« 1,5 crédit »), English, German and Spanish for exactly 1. */
+/** `one` is used where creditIsSingular says so: French below 2 (« 1,5 crédit »), English, German and Spanish for exactly 1. */
 const PHRASE: Record<Locale, { one: string; other: string; second: string; image: string }> = {
   en: { one: "credit estimated", other: "credits estimated", second: "per second", image: "per image" },
   fr: { one: "crédit estimé", other: "crédits estimés", second: "par seconde", image: "par image" },
@@ -87,7 +87,7 @@ export function modelPrice(outil: Outil, options: ModelQuoteOptions = {}): Model
 export function pricePhrase(credits: number, unit: ModelPriceUnit, locale?: string): string {
   const lang = readLocaleValue(locale);
   const words = PHRASE[lang];
-  const figure = `≈ ${formatEstimate(credits, lang)} ${new Intl.PluralRules(lang).select(credits) === "one" ? words.one : words.other}`;
+  const figure = `≈ ${formatEstimate(credits, lang)} ${creditIsSingular(credits, lang) ? words.one : words.other}`;
   if (unit === "second") return `${figure} ${words.second}`;
   if (unit === "image") return `${figure} ${words.image}`;
   return figure;

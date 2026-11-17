@@ -63,6 +63,8 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
   const native = !routerChatAllowed(OPEN_WEIGHTS_MODE);
   const ceiling = useMemo(() => perMessageCeiling(knowledge), [knowledge]);
   const cost = formatCr(locale, ceiling);
+  // The figure the line shows (one decimal) picks singular or plural.
+  const costN = Math.round(ceiling * 10) / 10;
 
   useEffect(() => {
     setLog(readLog()); loadKnowledge().then(setKnowledge, () => setFailed(true));
@@ -86,7 +88,7 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
       if (hit) return { role: "assistant", text: hit.text, at, hits: [hit], local: true };
       return { role: "assistant", text: t("uttu.comfy.nativeGuide"), at, local: true };
     }
-    return { role: "assistant", text: t("uttu.comfy.invite", { cost }), at, acts: ["connect"] };
+    return { role: "assistant", text: t("uttu.comfy.invite", { n: costN, cost }), at, acts: ["connect"] };
   }
   function send(value = text) {
     const clean = value.trim().slice(0, MAX_MESSAGE); if (!clean) return;
@@ -181,7 +183,7 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
         {turn.hits && turn.hits.length > 1 && <p className="u-small">{t("uttu.seeAlso")} {turn.hits.slice(1).map((hit, n) => <span key={hit.id}>{n > 0 && " · "}{hit.href ? <a href={assetPath(hit.href)}>{hit.title}</a> : <button type="button" className="u-link" onClick={() => send(hit.title)}>{hit.title}</button>}</span>)}</p>}
         {turn.hits?.[0]?.href && turn.role === "assistant" && <a className="u-uttu-go" href={assetPath(turn.hits[0].href)}>{t("uttu.open")} · {turn.hits[0].title}</a>}
         {turn.tool && knowledge && <ToolLink id={turn.tool} knowledge={knowledge} locale={locale} />}
-        {turn.comfy && <p className="u-small u-uttu-spent" data-uttu-spent="">{t(turn.comfy.measured ? "uttu.comfy.spent" : "uttu.comfy.spentMax", { cost: new Intl.NumberFormat(locale === "en" ? "en-GB" : locale, { maximumFractionDigits: 2 }).format(Math.max(0.01, turn.comfy.credits)) })}</p>}
+        {turn.comfy && <p className="u-small u-uttu-spent" data-uttu-spent="">{t(turn.comfy.measured ? "uttu.comfy.spent" : "uttu.comfy.spentMax", { n: Math.round(Math.max(0.01, turn.comfy.credits) * 100) / 100, cost: new Intl.NumberFormat(locale === "en" ? "en-GB" : locale, { maximumFractionDigits: 2 }).format(Math.max(0.01, turn.comfy.credits)) })}</p>}
         {turn.local && <p className="u-small">{t("uttu.comfy.local")}</p>}
         {turn.acts && turn.acts.length > 0 && <div className="u-uttu-acts" data-uttu-error={turn.error}>{turn.acts.filter(kind => kind !== "sim").map(kind => kind === "guide"
           ? <a key={kind} className="u-secondary" data-uttu-act={kind} href={assetPath("/guide")}>{t("uttu.guide.plan.link")}</a>
@@ -194,7 +196,7 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
     </div>
     {comfy && held !== null && <div className="u-uttu-gate" ref={gateRef} role="alertdialog" aria-labelledby="u-uttu-gate-title" data-uttu-gate="">
       <strong id="u-uttu-gate-title">{t("uttu.comfy.gateTitle")}</strong>
-      <p className="u-small">{t("uttu.comfy.gateBody", { cost })}</p>
+      <p className="u-small">{t("uttu.comfy.gateBody", { n: costN, cost })}</p>
       <div className="u-uttu-acts">
         <button type="button" className="u-primary" data-uttu-accept="" onClick={accept}>{t("uttu.comfy.accept")}</button>
         <button type="button" className="u-secondary" data-uttu-decline="" onClick={() => setHeld(null)}>{t("uttu.comfy.decline")}</button>
@@ -230,7 +232,7 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
       <div className="u-uttu-more-body">
         <p className="u-small">{t("uttu.comfy.welcome")}</p>
         {comfy ? <p className="u-small" data-uttu-paid-note="">{t(native ? "uttu.comfy.nativeNote" : linkMode === "session" ? "uttu.comfy.paidNoteSession" : "uttu.comfy.paidNote")}</p>
-          : <div className="u-uttu-invite"><p className="u-small">{t("uttu.comfy.invite", { cost })}</p><button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("uttu.comfy.inviteButton")}</button></div>}
+          : <div className="u-uttu-invite"><p className="u-small">{t("uttu.comfy.invite", { n: costN, cost })}</p><button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("uttu.comfy.inviteButton")}</button></div>}
         {knowledge && <p className="u-small u-uttu-version" data-uttu-version={knowledge.version.short}>{t("uttu.version", { version: knowledge.version.short })}</p>}
         {more}
       </div>

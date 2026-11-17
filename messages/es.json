@@ -767,8 +767,8 @@
     "prompt": "Texto",
     "castPromptPh": "Una mujer con abrigo oscuro, mirada calma.",
     "name": "Nombre",
-    "castButton": "{amount, select, 1 {Crear el personaje · ≈ 1 crédito estimado} other {Crear el personaje · ≈ {amount} créditos estimados}}",
-    "decorButton": "{amount, select, 1 {Crear el decorado · ≈ 1 crédito estimado} other {Crear el decorado · ≈ {amount} créditos estimados}}",
+    "castButton": "{amount, plural, one {Crear el personaje · ≈ # crédito estimado} other {Crear el personaje · ≈ # créditos estimados}}",
+    "decorButton": "{amount, plural, one {Crear el decorado · ≈ # crédito estimado} other {Crear el decorado · ≈ # créditos estimados}}",
     "castButtonClosed": "Crear el personaje",
     "decorButtonClosed": "Crear el decorado",
     "confirmTitle": "¿Crear ahora?",
@@ -1325,7 +1325,7 @@
       "versatile": "modelo versátil"
     },
     "quote": {
-      "estimated": "{low, select, 1 {≈ 1 crédito estimado} other {≈ {low} créditos estimados}}",
+      "estimated": "{n, plural, one {≈ {low} crédito estimado} other {≈ {low} créditos estimados}}",
       "measured": "≈ {credits} a {high} créditos estimados",
       "measuredBalance": "Medido en tus tomas: unos {credits} créditos.",
       "measuredBalanceRange": "≈ {credits} a {high} créditos estimados, medido en tus tomas.",
@@ -1491,7 +1491,7 @@
       "label": "Encuadre estricto",
       "soon": "pronto"
     },
-    "quote": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
+    "quote": "{n, plural, one {≈ {credits} crédito estimado} other {≈ {credits} créditos estimados}}",
     "refs": {
       "alt": "Foto {n}: {name}"
     },
@@ -1513,7 +1513,7 @@
     },
     "ask": {
       "title": "¿Crear este decorado?",
-      "line": "{credits, select, 1 {≈ 1 crédito estimado, {high} créditos como máximo. Unos 20 segundos.} other {≈ {credits} créditos estimados, {high} créditos como máximo. Unos 20 segundos.}}",
+      "line": "{credits, plural, one {≈ # crédito estimado, {high, plural, one {# crédito} other {# créditos}} como máximo. Unos 20 segundos.} other {≈ # créditos estimados, {high, plural, one {# crédito} other {# créditos}} como máximo. Unos 20 segundos.}}",
       "connect": "Vincula primero tu cuenta de Comfy: el decorado se crea con tus créditos de Comfy.",
       "low": "Tu saldo de Comfy es demasiado bajo para este decorado ({high} créditos como máximo).",
       "cancel": "Cancelar",
@@ -1624,7 +1624,7 @@
       "3d": "3D",
       "son": "Sonido"
     },
-    "cost": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
+    "cost": "{n, plural, one {≈ {credits} crédito estimado} other {≈ {credits} créditos estimados}}",
     "estimate": "{n, plural, one {≈ {credits} crédito estimado} other {≈ {credits} créditos estimados}}",
     "quickFallback": "Si no responde: ≈ {credits} créditos estimados.",
     "refusalBilled": "Un rechazo del proveedor se cobra igual.",
@@ -2180,7 +2180,6 @@
     "confirmBody": "Unos {credits} créditos, estimado. El precio final puede variar.",
     "confirmYes": "Confirmar",
     "confirmNo": "Cancelar",
-    "costEst": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
     "rowAll": "Ver todo",
     "rowLess": "Ver menos",
     "slot": {
@@ -2816,19 +2815,18 @@
     "comfy": {
       "mode": "Modo de U*TTU",
       "free": "Sin cuenta · simulador de costes",
-      "paid": "{cost, select, 1 {Agente Uttu · ≈ 1 crédito estimado por mensaje} other {Agente Uttu · ≈ {cost} créditos estimados por mensaje}}",
       "paidNote": "Agente Comfy activo: cada mensaje pasa por tu cuenta Comfy (GPT-5 Nano vía Comfy Router). El estudio no paga nada y no guarda tu clave. El agente no lanza nada: tú haces clic, tras el presupuesto habitual.",
       "paidNoteSession": "Agente Comfy activo: cada mensaje pasa por tu sesión de Comfy (GPT-5 Nano vía Comfy Router). El estudio no paga nada y no guarda nada de tu cuenta en sus servidores: tu sesión de Comfy se queda en este navegador. El agente no lanza nada: tú haces clic, tras el presupuesto habitual.",
-      "invite": "{cost, select, 1 {Para hablar con Uttu, vincula tu cuenta Comfy: cada mensaje cuesta como mucho ≈ 1 crédito estimado, pagado por tu cuenta.} other {Para hablar con Uttu, vincula tu cuenta Comfy: cada mensaje cuesta como mucho ≈ {cost} créditos estimados, pagados por tu cuenta.}}",
+      "invite": "{n, plural, one {Para hablar con Uttu, vincula tu cuenta Comfy: cada mensaje cuesta como mucho ≈ {cost} crédito estimado, pagado por tu cuenta.} other {Para hablar con Uttu, vincula tu cuenta Comfy: cada mensaje cuesta como mucho ≈ {cost} créditos estimados, pagados por tu cuenta.}}",
       "inviteButton": "Vincular mi cuenta Comfy",
       "gateTitle": "Antes de tu primer mensaje de pago",
-      "gateBody": "{cost, select, 1 {Cada mensaje al agente Comfy se cobra en tu cuenta Comfy: como mucho ≈ 1 crédito estimado, a menudo menos. El agente no lanza ningún render: te propone una acción, tú haces clic y el presupuesto habitual aparece antes de cualquier gasto. Tu acuerdo vale para esta sesión.} other {Cada mensaje al agente Comfy se cobra en tu cuenta Comfy: como mucho ≈ {cost} créditos estimados, a menudo menos. El agente no lanza ningún render: te propone una acción, tú haces clic y el presupuesto habitual aparece antes de cualquier gasto. Tu acuerdo vale para esta sesión.}}",
+      "gateBody": "{n, plural, one {Cada mensaje al agente Comfy se cobra en tu cuenta Comfy: como mucho ≈ {cost} crédito estimado, a menudo menos. El agente no lanza ningún render: te propone una acción, tú haces clic y el presupuesto habitual aparece antes de cualquier gasto. Tu acuerdo vale para esta sesión.} other {Cada mensaje al agente Comfy se cobra en tu cuenta Comfy: como mucho ≈ {cost} créditos estimados, a menudo menos. El agente no lanza ningún render: te propone una acción, tú haces clic y el presupuesto habitual aparece antes de cualquier gasto. Tu acuerdo vale para esta sesión.}}",
       "accept": "Acepto, enviar",
       "decline": "Ahora no",
       "thinking": "U*TTU está pensando en tu cuenta Comfy…",
       "send": "Enviar (de pago)",
-      "spent": "{cost, select, 1 {≈ 1 crédito estimado para este mensaje} other {≈ {cost} créditos estimados para este mensaje}}",
-      "spentMax": "{cost, select, 1 {como mucho ≈ 1 crédito estimado para este mensaje} other {como mucho ≈ {cost} créditos estimados para este mensaje}}",
+      "spent": "{n, plural, one {≈ {cost} crédito estimado para este mensaje} other {≈ {cost} créditos estimados para este mensaje}}",
+      "spentMax": "{n, plural, one {como mucho ≈ {cost} crédito estimado para este mensaje} other {como mucho ≈ {cost} créditos estimados para este mensaje}}",
       "local": "Calculado por el estudio, sin llamada de pago.",
       "nativeNote": "Modo de pesos abiertos: Uttu responde desde el estudio. El motor es Qwen3-VL 8B; esta conversación no llama a GPT-5 Nano ni envía ningún trabajo. Aquí no se usa ningún crédito.",
       "nativeGuide": "Respondo aquí sin un modelo alojado. Qwen3-VL 8B es el motor nativo y sigue siendo candidato: este panel no inicia una lectura en la nube. Describe una acción (personaje, decorado, toma) y la paso al plan de producción. No se envió nada.",

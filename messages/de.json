@@ -767,8 +767,8 @@
     "prompt": "Text",
     "castPromptPh": "Eine Frau im dunklen Mantel, ruhiger Blick.",
     "name": "Name",
-    "castButton": "{amount, select, 1 {Figur erstellen · ≈ 1 Credit geschätzt} other {Figur erstellen · ≈ {amount} Credits geschätzt}}",
-    "decorButton": "{amount, select, 1 {Ort erstellen · ≈ 1 Credit geschätzt} other {Ort erstellen · ≈ {amount} Credits geschätzt}}",
+    "castButton": "{amount, plural, one {Figur erstellen · ≈ # Credit geschätzt} other {Figur erstellen · ≈ # Credits geschätzt}}",
+    "decorButton": "{amount, plural, one {Ort erstellen · ≈ # Credit geschätzt} other {Ort erstellen · ≈ # Credits geschätzt}}",
     "castButtonClosed": "Figur erstellen",
     "decorButtonClosed": "Kulisse erstellen",
     "confirmTitle": "Jetzt erstellen?",
@@ -1325,7 +1325,7 @@
       "versatile": "vielseitiges Modell"
     },
     "quote": {
-      "estimated": "{low, select, 1 {≈ 1 Credit geschätzt} other {≈ {low} Credits geschätzt}}",
+      "estimated": "{n, plural, one {≈ {low} Credit geschätzt} other {≈ {low} Credits geschätzt}}",
       "measured": "≈ {credits} bis {high} Credits geschätzt",
       "measuredBalance": "Gemessen an deinen Takes: etwa {credits} Credits.",
       "measuredBalanceRange": "≈ {credits} bis {high} Credits geschätzt, gemessen an deinen Takes.",
@@ -1491,7 +1491,7 @@
       "label": "Strenger Rahmen",
       "soon": "bald"
     },
-    "quote": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
+    "quote": "{n, plural, one {≈ {credits} Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "refs": {
       "alt": "Foto {n}: {name}"
     },
@@ -1513,7 +1513,7 @@
     },
     "ask": {
       "title": "Diese Kulisse erstellen?",
-      "line": "{credits, select, 1 {≈ 1 Credit geschätzt, höchstens {high} Credits. Etwa 20 Sekunden.} other {≈ {credits} Credits geschätzt, höchstens {high} Credits. Etwa 20 Sekunden.}}",
+      "line": "{credits, plural, one {≈ # Credit geschätzt, höchstens {high, plural, one {# Credit} other {# Credits}}. Etwa 20 Sekunden.} other {≈ # Credits geschätzt, höchstens {high, plural, one {# Credit} other {# Credits}}. Etwa 20 Sekunden.}}",
       "connect": "Verbinde zuerst dein Comfy-Konto: Die Kulisse entsteht mit deinen Comfy-Credits.",
       "low": "Dein Comfy-Guthaben reicht nicht für diese Kulisse (höchstens {high} Credits).",
       "cancel": "Abbrechen",
@@ -1624,7 +1624,7 @@
       "3d": "3D",
       "son": "Ton"
     },
-    "cost": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
+    "cost": "{n, plural, one {≈ {credits} Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "estimate": "{n, plural, one {≈ {credits} Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "quickFallback": "Wenn es nicht antwortet: ≈ {credits} Credits geschätzt.",
     "refusalBilled": "Eine Ablehnung des Anbieters wird trotzdem berechnet.",
@@ -2180,7 +2180,6 @@
     "confirmBody": "Etwa {credits} Credits, geschätzt. Der Endpreis kann variieren.",
     "confirmYes": "Bestätigen",
     "confirmNo": "Abbrechen",
-    "costEst": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "rowAll": "Alle ansehen",
     "rowLess": "Weniger",
     "slot": {
@@ -2816,19 +2815,18 @@
     "comfy": {
       "mode": "U*TTU-Modus",
       "free": "Ohne Konto · Kostenrechner",
-      "paid": "{cost, select, 1 {Uttu-Agent · ≈ 1 Credit geschätzt pro Nachricht} other {Uttu-Agent · ≈ {cost} Credits geschätzt pro Nachricht}}",
       "paidNote": "Comfy-Agent aktiv: Jede Nachricht läuft über dein Comfy-Konto (GPT-5 Nano über Comfy Router). Das Studio zahlt nichts und speichert deinen Schlüssel nicht. Der Agent startet nichts: Du klickst, nach dem üblichen Kostenvoranschlag.",
       "paidNoteSession": "Comfy-Agent aktiv: Jede Nachricht läuft über deine Comfy-Anmeldung (GPT-5 Nano über Comfy Router). Das Studio zahlt nichts und speichert nichts von deinem Konto auf seinen Servern: Deine Comfy-Sitzung bleibt in diesem Browser. Der Agent startet nichts: Du klickst, nach dem üblichen Kostenvoranschlag.",
-      "invite": "{cost, select, 1 {Um mit Uttu zu sprechen, verbinde dein Comfy-Konto: Jede Nachricht kostet höchstens ≈ 1 Credit geschätzt, bezahlt von deinem Konto.} other {Um mit Uttu zu sprechen, verbinde dein Comfy-Konto: Jede Nachricht kostet höchstens ≈ {cost} Credits geschätzt, bezahlt von deinem Konto.}}",
+      "invite": "{n, plural, one {Um mit Uttu zu sprechen, verbinde dein Comfy-Konto: Jede Nachricht kostet höchstens ≈ {cost} Credit geschätzt, bezahlt von deinem Konto.} other {Um mit Uttu zu sprechen, verbinde dein Comfy-Konto: Jede Nachricht kostet höchstens ≈ {cost} Credits geschätzt, bezahlt von deinem Konto.}}",
       "inviteButton": "Mein Comfy-Konto verbinden",
       "gateTitle": "Vor deiner ersten kostenpflichtigen Nachricht",
-      "gateBody": "{cost, select, 1 {Jede Nachricht an den Comfy-Agenten wird deinem Comfy-Konto berechnet: höchstens ≈ 1 Credit geschätzt, oft weniger. Der Agent startet kein Rendering: Er schlägt eine Aktion vor, du klickst, und der übliche Kostenvoranschlag erscheint vor jeder Ausgabe. Deine Zustimmung gilt für diese Sitzung.} other {Jede Nachricht an den Comfy-Agenten wird deinem Comfy-Konto berechnet: höchstens ≈ {cost} Credits geschätzt, oft weniger. Der Agent startet kein Rendering: Er schlägt eine Aktion vor, du klickst, und der übliche Kostenvoranschlag erscheint vor jeder Ausgabe. Deine Zustimmung gilt für diese Sitzung.}}",
+      "gateBody": "{n, plural, one {Jede Nachricht an den Comfy-Agenten wird deinem Comfy-Konto berechnet: höchstens ≈ {cost} Credit geschätzt, oft weniger. Der Agent startet kein Rendering: Er schlägt eine Aktion vor, du klickst, und der übliche Kostenvoranschlag erscheint vor jeder Ausgabe. Deine Zustimmung gilt für diese Sitzung.} other {Jede Nachricht an den Comfy-Agenten wird deinem Comfy-Konto berechnet: höchstens ≈ {cost} Credits geschätzt, oft weniger. Der Agent startet kein Rendering: Er schlägt eine Aktion vor, du klickst, und der übliche Kostenvoranschlag erscheint vor jeder Ausgabe. Deine Zustimmung gilt für diese Sitzung.}}",
       "accept": "Einverstanden, senden",
       "decline": "Nicht jetzt",
       "thinking": "U*TTU denkt auf deinem Comfy-Konto nach …",
       "send": "Senden (kostenpflichtig)",
-      "spent": "{cost, select, 1 {≈ 1 Credit geschätzt für diese Nachricht} other {≈ {cost} Credits geschätzt für diese Nachricht}}",
-      "spentMax": "{cost, select, 1 {höchstens ≈ 1 Credit geschätzt für diese Nachricht} other {höchstens ≈ {cost} Credits geschätzt für diese Nachricht}}",
+      "spent": "{n, plural, one {≈ {cost} Credit geschätzt für diese Nachricht} other {≈ {cost} Credits geschätzt für diese Nachricht}}",
+      "spentMax": "{n, plural, one {höchstens ≈ {cost} Credit geschätzt für diese Nachricht} other {höchstens ≈ {cost} Credits geschätzt für diese Nachricht}}",
       "local": "Vom Studio berechnet, ohne kostenpflichtigen Aufruf.",
       "nativeNote": "Open-Weights-Modus: Uttu antwortet aus dem Studio. Die Engine ist Qwen3-VL 8B; dieses Gespräch ruft GPT-5 Nano nicht auf und sendet keinen Job. Hier wird kein Guthaben verbraucht.",
       "nativeGuide": "Ich antworte hier ohne gehostetes Modell. Qwen3-VL 8B ist die native Engine und noch ein Kandidat: dieses Feld startet keine Cloud-Lesung. Beschreib eine Aktion (Figur, Kulisse, Einstellung), dann gebe ich sie an den Produktionsplan. Es wurde nichts gesendet.",

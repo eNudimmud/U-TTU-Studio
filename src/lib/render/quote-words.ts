@@ -5,7 +5,7 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 
 /** The estimate, in the user's language: a measured quote reads as a range up to its billed upper bound. */
 export function quoteWords(t: Translate, quote: TakeQuote): string {
-  if (quote.source === "estimated") return t("p0.quote.estimated", { low: formatCredits(quote.estimate.credits), high: formatCredits(quote.estimate.creditsHigh) });
+  if (quote.source === "estimated") return t("p0.quote.estimated", { n: Math.round(quote.estimate.credits), low: formatCredits(quote.estimate.credits), high: formatCredits(quote.estimate.creditsHigh) });
   if (quote.source === "billed") return t("p0.quote.measured", { credits: formatCredits(quote.measure.credits), high: formatCredits(quote.measure.creditsHigh) });
   // Measured quotes read as a range: the measured take, up to the billed upper bound (bug 9: one take cost 5,98 for ≈ 4).
   if (quote.source === "balance") return quote.high !== null
