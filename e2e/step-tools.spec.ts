@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { NOMBRE_OUTILS_TOUS } from "../src/lib/outils/nombre";
 import { sectionTools } from "../src/lib/sections/tools";
 import type { Step } from "../src/lib/sections/registry";
 
@@ -16,13 +15,10 @@ const ROUTES: { stepParam: string; step: Step }[] = [
 
 test("chaque pas garde ses outils fermés, sans partenaire, avec un devis du registre", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
-  const lead = page.locator("[data-outils-tools] p").first();
-  const counts = page.locator("[data-credits-space] .u-family-n");
-  await expect(counts.first()).toHaveText(/\d/);
-  const shelves = await counts.evaluateAll(nodes => nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
-  await expect(lead).toContainText(new RegExp(`${shelves} (outils|tools)`));
-  await expect(lead).not.toContainText(String(NOMBRE_OUTILS_TOUS));
-  await expect(page.locator("[data-outil=vid-kling], [data-step-tool=vid-kling]")).toHaveCount(0);
+  await expect(page.locator("[data-tools-category]").first()).toContainText(/\d+ (outils?|tools?)/);
+  await page.locator("[data-tools-search]").fill("kling");
+  await expect(page.locator("[data-tools-results]")).toBeVisible();
+  await expect(page.locator("[data-task-cards~=vid-kling], [data-step-tool=vid-kling]")).toHaveCount(0);
 
   for (const { stepParam, step } of ROUTES) {
     await page.goto(`/studio/legacy?step=${stepParam}`);

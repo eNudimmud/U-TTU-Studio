@@ -43,8 +43,10 @@ test("« Tous les outils » : la page Outils n’a plus de grande barre, la bull
   await expect(page.locator("[data-ex-galerie], [data-ex-strip], [data-barre-all-link]")).toHaveCount(0);
   await page.goto("/studio/legacy#outils/tous");
   await expect(page).toHaveURL(/#outils\/tous$/);
-  await expect(page.locator("[data-tous] [data-outil]").first()).toBeVisible();
+  await expect(page.locator("[data-tous] [data-tools-category]").first()).toBeVisible();
   await expect(page.locator("[data-barre], [data-home-canvas]")).toHaveCount(0);
-  await expect(page.getByText("What do you want to make?")).toHaveCount(0);
-  await expect(page.getByText("Qu’est-ce que tu veux faire ?")).toHaveCount(0);
+  // The page asks in its header; the only text field is the tool search.
+  await expect(page.locator("[data-tous] textarea, [data-tous] [contenteditable]")).toHaveCount(0);
+  await expect(page.locator("[data-tous] input")).toHaveCount(1);
+  await expect(page.locator("[data-tous] input")).toHaveAttribute("data-tools-search", "");
 });

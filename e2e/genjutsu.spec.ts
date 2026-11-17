@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { simulateComfy } from "./helpers/simulate-comfy";
 import { OPEN_WEIGHTS_MODE } from "../src/lib/open-weights";
+import { openTool } from "./helpers/tools-page";
 
 // Partner node: hidden in open-weights mode (contest build). Runs with NEXT_PUBLIC_OPEN_WEIGHTS_MODE=off.
 test.skip(OPEN_WEIGHTS_MODE, "Genjutsu (Higgsfield) is a partner node, hidden in open-weights mode");
@@ -17,11 +18,7 @@ test("Genjutsu natif : références, devis, confirmation, vidéo et Mes créatio
   await page.route(/\/api\/upload\/image$/,route=>{uploads++;return route.fallback();});
   await page.route(/\/api\/(queue|interrupt)$/,route=>{cancels++;return route.fulfill({json:{}});});
   await page.goto("/studio/legacy#outils/tous");
-  await page.locator("[data-outils-search]").fill("genjutsu");
-  const card=page.locator('[data-outils-section="video"] [data-outil="vid-genjutsu"]');
-  await expect(card).toHaveCount(1);
-  await expect(card.locator("img")).toBeVisible();
-  await card.tap();
+  await openTool(page,"vid-genjutsu");
   const panel=page.locator('[data-tool-panel="vid-genjutsu"]');
   await expect(panel).toBeVisible();
   await expect(panel.locator('[data-model-current]')).toContainText("Higgsfield Genjutsu");
@@ -104,7 +101,9 @@ test("Genjutsu : le filtre des modèles s'applique aussi à l'accès direct", as
   await page.addInitScript(()=>localStorage.setItem("u-ttu-moteurs",JSON.stringify({openWeightsOnly:true,nanoBanana:false,engine:"ltx",engineManual:false})));
   page.on("request",r=>{if(r.method()==="POST"&&/\/api\/(upload|prompt)/.test(r.url()))posts++;});
   await page.goto("/studio/legacy#outils/tous");
-  await expect(page.locator('[data-outil="vid-genjutsu"]')).toHaveCount(0);
+  await page.locator("[data-tools-search]").fill("genjutsu");
+  await expect(page.locator("[data-tools-results]")).toBeVisible();
+  await expect(page.locator('[data-task-cards~="vid-genjutsu"]')).toHaveCount(0);
   await page.goto("/studio/legacy#outils/vid-genjutsu");
   const panel=page.locator('[data-tool-panel="vid-genjutsu"]');
   await panel.locator("[data-tool-go]").tap();

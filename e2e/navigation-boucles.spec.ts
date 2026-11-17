@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openTool } from "./helpers/tools-page";
 
 // The bottom bar is Story, Tools, Library and Guide.
 // The chain stays on a film stage. It is not on the story home, Tools, or Library.
@@ -25,7 +26,7 @@ test.describe("barre du bas et retours", () => {
     }
     // The old Cast → Shoot path and its step chain left the studio: Tools has no door to them.
     await page.goto("/studio/legacy#outils/tous");
-    await expect(page.locator("[data-outil]").first()).toBeVisible();
+    await expect(page.locator("[data-tools-category]").first()).toBeVisible();
     await expect(page.locator("[data-path], [data-film-nav-to]")).toHaveCount(0);
     await page.goto("/studio/legacy#outils");
     await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
@@ -38,7 +39,7 @@ test.describe("barre du bas et retours", () => {
     await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
   });
 
-  for (const card of ["[data-outil=img-klein]", "[data-outil-reperage]"]) {
+  for (const card of ["img-klein", "reperage"]) {
     test(`retour d'un outil sans boucle (${card})`, async ({ page }) => {
       await page.goto("/mon-studio");
       await page.locator("[data-tabs] a[data-tab=story]").click();
@@ -46,8 +47,7 @@ test.describe("barre du bas et retours", () => {
       // Image tools and the scout card live on Tools, not on the Story tab.
       await page.locator("[data-tabs] a[data-tab=tools]").click();
       await expect(current(page)).toHaveAttribute("data-tab", "tools");
-      await expect(page.locator(card).first()).toBeVisible();
-      await page.locator(card).first().click();
+      await openTool(page, card);
       await expect(page.locator("[data-outils-back]")).toBeVisible();
       await page.locator("[data-outils-back]").click();
       await expect(page.locator("[data-outils-back]")).toHaveCount(0);

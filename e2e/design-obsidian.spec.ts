@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NOMBRE_OUTILS_OPEN_WEIGHTS } from "../src/lib/outils/nombre";
 
 // DA Obsidian : the layout holds on every device (no sideways scroll), the rail and the bottom
 // bar switch at the right widths and the entry keeps one gold action.
@@ -92,37 +91,26 @@ test.describe("toutes les tailles d'écran", () => {
   }
 });
 
-test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async ({ page }) => {
+test("Outils : chaque tuile et chaque ligne a sa vignette réelle, sans la maquette 3D retirée", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
-  const entry = page.locator("[data-studio-entry]");
-  const shelfCounts = entry.locator("[data-credits-space] .u-family-n");
-  await expect(shelfCounts.first()).toBeVisible();
-  const shelves = await shelfCounts.evaluateAll(nodes => nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
-  await expect(entry.locator("[data-outils-count]")).toHaveText(`${shelves} outils`);
-  const cards = entry.locator(".u-outil-card");
-  await expect(cards).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS);
-  await expect(entry.locator(".u-outil-card .u-outil-glyph")).toHaveCount(0);
-  await expect(entry.locator("[data-outil-maquette]")).toHaveCount(0);
-  await expect(entry.getByText("Maquette 3D et cadrage")).toHaveCount(0);
-  const scout = entry.locator('[data-outils-section="set"] [data-outil-reperage]');
-  await expect(scout).toBeVisible();
-  expect((await scout.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-});
-
-test("page Outils unique : sans barre ni porte du film, une rangée par famille avec vignettes réelles", async ({ page }) => {
-  await page.goto("/studio/legacy#outils/tous");
-  const entry = page.locator("[data-studio-entry]");
-  await expect(entry.locator("[data-entry-uttu], [data-entry-prompt]")).toHaveCount(0);
+  const entry = page.locator("[data-studio-entry]:not([data-early])");
+  await expect(entry.locator("[data-entry-uttu], [data-entry-prompt], [data-entry-film]")).toHaveCount(0);
   await expect(page.locator("#u-title")).toHaveText("Outils");
-  await expect(page.locator("[data-entry-film]")).toHaveCount(0);
-  for (const fam of ["creer", "retoucher", "video", "3d", "son"]) await expect(entry.locator(`[data-outils-section="${fam}"]`)).toHaveCount(1);
-  const thumbs = entry.locator('[data-outils-section="creer"] .u-outil-thumb img');
-  await expect(thumbs.first()).toHaveAttribute("src", /\/exemples\/vignettes\/img-klein\.webp$/);
-  await expect(entry.locator("[data-outil-reperage]")).toBeVisible();
-  // At most one gold surface on the creation page.
+  const tiles = entry.locator("[data-tools-category]");
+  await expect(tiles.first()).toBeVisible();
+  await expect(entry.locator(".u-outil-glyph")).toHaveCount(0);
+  await expect(tiles.first().locator(".u-outil-thumb img")).toHaveAttribute("src", /\/exemples\/vignettes\/[a-z0-9-]+\.webp$/);
+  // At most one gold surface on the Tools page.
   const gold = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main *")].filter(el => {
     const style = getComputedStyle(el);
     return el.offsetParent && style.backgroundColor === "rgb(201, 167, 91)";
   }).length);
   expect(gold).toBeLessThanOrEqual(1);
+  await page.goto("/studio/legacy#outils/3d");
+  await expect(entry.locator("[data-outil-maquette]")).toHaveCount(0);
+  await expect(entry.getByText("Maquette 3D et cadrage")).toHaveCount(0);
+  const scout = entry.locator("[data-task=scout]");
+  await expect(scout).toBeVisible();
+  expect((await scout.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(entry.locator("[data-task] .u-outil-glyph")).toHaveCount(0);
 });

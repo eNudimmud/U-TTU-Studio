@@ -3,6 +3,7 @@ import { modelPrice, modelPriceLabel } from "../src/lib/outils/model-label";
 import { outilParId } from "../src/lib/outils/catalogue";
 import { readFileSync } from "node:fs";
 import { simulateComfy } from "./helpers/simulate-comfy";
+import { findTask, optionOf, taskWith } from "./helpers/tools-page";
 
 const CARDS = ["ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-avatar"] as const;
 
@@ -84,23 +85,27 @@ test("the seven credits tools show a model and a price, and stay off the open-we
   await expect(hub).toBeVisible();
   const credits = process.env.NEXT_PUBLIC_GPU_QUEUE !== "on";
   if (!credits) {
-    for (const id of CARDS) await expect(hub.locator(`[data-outil="${id}"]`)).toHaveCount(0);
-    await expect(hub.locator("[data-outil=ret-eclairer-ouvert]")).toBeVisible();
+    const search = hub.locator("[data-tools-search]");
+    // A variant (ret-relight) is listed under its open-weights intent; the others must not be listed at all.
+    for (const id of CARDS.filter(id => optionOf(id) === id)) {
+      await search.fill(taskWith(id).title.en);
+      await expect(hub.locator("[data-tools-results]")).toBeVisible();
+      await expect(hub.locator(`[data-task-cards~="${id}"]`)).toHaveCount(0);
+    }
+    await expect(await findTask(page, "ret-eclairer-ouvert")).toBeVisible();
     return;
   }
   for (const id of CARDS) {
-    // The catalogue re-renders when a card scrolls into view (thumbnails). Re-query until the node stays.
-    await expect(async () => {
-      const card = hub.locator(`[data-outil="${id}"]`);
-      await card.scrollIntoViewIfNeeded();
-      await expect(card).toBeVisible();
-      const box = await card.boundingBox();
-      expect(box && box.height >= 44 && box.width >= 44).toBe(true);
-    }).toPass();
+    await (await findTask(page, id)).click();
+    const option = page.locator(`[data-task-option="${optionOf(id)}"]`);
+    await expect(option).toBeVisible();
+    const box = await option.boundingBox();
+    expect(box && box.height >= 44 && box.width >= 44).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-task-sheet]")).toHaveCount(0);
   }
-  await hub.locator("[data-outil=ret-detourer]").scrollIntoViewIfNeeded();
-  await expect(hub.locator("[data-outil=ret-detourer]")).toBeVisible();
-  await hub.locator("[data-outil=ret-relight]").click();
+  await expect(await findTask(page, "ret-detourer")).toBeVisible();
+  await page.goto("/studio/legacy#outils/ret-relight");
   const panel = page.locator("[data-tool-model=ret-relight]");
   await expect(panel.locator("[data-model-current]")).toHaveText(openedLabel("ret-relight"));
   await expect(panel.locator("[data-model-current]")).toContainText(/crédits estimés/);

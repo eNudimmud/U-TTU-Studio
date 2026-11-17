@@ -1,4 +1,4 @@
-// The studio has two live places: Tools (#outils, #outils/<section or tool>) and the Montage tool
+// The studio has two live places: Tools (#outils, #outils/<category or tool>) and the Montage tool
 // (#outils/montage). The old pipeline words (#personnage, #prise, ?step=montage…) are retired: the
 // studio rewrites them to Tools first (studio-retired.ts); read here, they fall back on Tools.
 // The Cast, Décor, PRISE and Finaliser screens stay in the code until they are deleted (PR E).

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import manifest from "../src/app/manifest.ts";
 import { GUIDE_LINES, nextMoment } from "../src/lib/guide.ts";
-import { FAMILLES } from "../src/lib/outils/catalogue.ts";
+import { CATEGORIES, CATEGORY_OF_SECTION } from "../src/lib/outils/tasks.ts";
 import { HOME_HASH } from "../src/lib/studio-boot.ts";
 import { tabFromLocation } from "../src/lib/studio-route.ts";
 
@@ -28,12 +28,10 @@ describe("le studio, une app", () => {
     assert.match(read("src/app/studio/legacy/page.tsx"), /permanentRedirect\(withSearchParams\("\/studio"/);
     assert.doesNotMatch(read("src/app/studio/page.tsx"), /LegacyStudioRedirect/);
     assert.doesNotMatch(read("src/components/app/studio-app.tsx"), /Tous les outils|Uttu Agent|Mes créations/);
-    const rail = read("src/components/app/studio-nav.tsx");
-    assert.doesNotMatch(rail, /data-rail-fam=\{fam\}[^>]*#outils\/tous|#outils\/tous[^>]*data-rail-fam/);
-    for (const fam of FAMILLES) {
-      assert.match(rail, new RegExp(`familyHash\\(fam\\)`));
-      assert.equal(HOME_HASH.test(`#outils/${fam}`), true, fam);
-      assert.equal(tabFromLocation(`#outils/${fam}`, ""), "outils");
+    // A category and an old section id both land on the Tools page, painted by the early home.
+    for (const id of [...CATEGORIES, ...Object.keys(CATEGORY_OF_SECTION)]) {
+      assert.equal(HOME_HASH.test(`#outils/${id}`), true, id);
+      assert.equal(tabFromLocation(`#outils/${id}`, ""), "outils");
     }
     assert.equal(HOME_HASH.test("#outils/tous"), true);
     assert.equal(HOME_HASH.test("#lieu"), false);

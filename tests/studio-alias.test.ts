@@ -5,11 +5,11 @@ import { shellAlias } from "../src/lib/studio-alias.ts";
 
 test("cinema and anime routes land on Tools, never on a pipeline step, and keep the project", () => {
   assert.equal(shellAlias("cinema", null, {}), "/studio?u=cinema");
-  assert.equal(shellAlias("anime", "cast", {}), "/studio?u=anime#outils/cast");
-  assert.equal(shellAlias("cinema", "set", { project: "atelier" }), "/studio?project=atelier&u=cinema#outils/set");
-  assert.equal(shellAlias("anime", "shoot", { project: "atelier", plan: "p1" }), "/studio?project=atelier&u=anime#outils/video");
+  assert.equal(shellAlias("anime", "cast", {}), "/studio?u=anime#outils/make-image");
+  assert.equal(shellAlias("cinema", "set", { project: "atelier" }), "/studio?project=atelier&u=cinema#outils/3d");
+  assert.equal(shellAlias("anime", "shoot", { project: "atelier", plan: "p1" }), "/studio?project=atelier&u=anime#outils/make-video");
   assert.equal(shellAlias("cinema", "edit", { project: "atelier", job: "j7" }), "/studio?project=atelier&job=j7&u=cinema#outils/montage");
-  assert.equal(shellAlias("anime", "finish", {}), "/studio?u=anime#outils/finish");
+  assert.equal(shellAlias("anime", "finish", {}), "/studio?u=anime#outils/fix-image");
   assert.equal(shellAlias("nope", "cast", {}), null);
   assert.equal(shellAlias("cinema", "inconnu", {}), null);
   for (const step of ["cast", "set", "shoot", "edit", "finish"]) assert.doesNotMatch(shellAlias("cinema", step, {})!, /step=|#(personnage|decor|prise|montage|finaliser)$|storyboard|storyweave/i);
@@ -17,13 +17,13 @@ test("cinema and anime routes land on Tools, never on a pipeline step, and keep 
 
 test("prompts open the library, a qualified tool opens #outils, and the link context stays", () => {
   assert.equal(shellAlias("cinema", "prompts", { source: "shared" }), "/glossary?source=shared&u=cinema");
-  assert.equal(shellAlias("anime", "bible", { source: "shared" }), "/studio?source=shared&u=anime&bible=1#outils/cast");
+  assert.equal(shellAlias("anime", "bible", { source: "shared" }), "/studio?source=shared&u=anime&bible=1#outils/make-image");
   assert.equal(
     shellAlias("cinema", "cast", { project: "atelier" }, "ret-detourer"),
     "/studio?project=atelier&u=cinema#outils/ret-detourer",
   );
   assert.equal(shellAlias("anime", "shoot", {}, "../secret"), null);
-  assert.equal(shellAlias("cinema", "shoot", { u: "anime", step: "montage", project: "atelier" }), "/studio?project=atelier&u=cinema#outils/video");
+  assert.equal(shellAlias("cinema", "shoot", { u: "anime", step: "montage", project: "atelier" }), "/studio?project=atelier&u=cinema#outils/make-video");
 });
 
 test("the shell still holds the film stages until PR E, and the old section pages only redirect", () => {

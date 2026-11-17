@@ -13,11 +13,11 @@ test.beforeEach(async ({ context, page }) => {
 });
 
 test("les anciennes adresses atterrissent sur Tools, avec le projet et l’univers", async ({ page }) => {
-  // The pipeline steps are retired (PR B): Shoot opens Shots, Edit the Montage tool. Never StoryWeave.
+  // The pipeline steps are retired (PR B): Shoot opens Make a video, Edit the Montage tool. Never StoryWeave.
   await page.goto("/studio/cinema/shoot?project=atelier&plan=p1");
-  await expect(page).toHaveURL(/\/studio\?project=atelier&u=cinema#outils\/video$/);
+  await expect(page).toHaveURL(/\/studio\?project=atelier&u=cinema#outils\/make-video$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
-  await expect(page.locator("[data-outils-section=video]")).toBeVisible();
+  await expect(page.locator("[data-tools-page=make-video]")).toBeVisible();
 
   await page.goto("/studio/anime/edit?project=atelier");
   await expect(page).toHaveURL(/project=atelier/);
@@ -62,7 +62,7 @@ test("cgi ouvre Cinéma ; anime et look ouvrent l'accueil anime", async ({ page 
   await expect(page).toHaveURL(/source=shared/);
   await expect(page).toHaveURL(/u=anime/);
   await expect(page).toHaveURL(/bible=1/);
-  await expect(page).toHaveURL(/#outils\/cast$/);
+  await expect(page).toHaveURL(/#outils\/make-image$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
 });
 
@@ -115,9 +115,9 @@ test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est da
 
 test("copier une fiche depuis la promptothèque, y compris depuis Finitions, puis revenir aux outils", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  // Finaliser is retired (PR B): its address opens the Finish section of Tools.
+  // Finaliser is retired (PR B): its address opens Fix an image on Tools.
   await page.goto("/studio#finaliser");
-  await expect(page).toHaveURL(/#outils\/finish$/);
+  await expect(page).toHaveURL(/#outils\/fix-image$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
   await expect(page.locator("[data-promptotheque]")).toBeVisible();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);

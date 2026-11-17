@@ -45,8 +45,8 @@ it('rejects excess references before uploads and submission instead of losing th
   }
 });
 it('targets the requested project and montage, including an empty saved edit', () => {
-  assert.equal(studioTarget('prise', 'take-a', 'film'), '/studio?project=film#outils/video');
-  assert.equal(studioTarget('plan', 'plan-a', 'film'), '/studio?project=film#outils/video');
+  assert.equal(studioTarget('prise', 'take-a', 'film'), '/studio?project=film#outils/make-video');
+  assert.equal(studioTarget('plan', 'plan-a', 'film'), '/studio?project=film#outils/make-video');
   assert.equal(studioTarget('sequence', 'seq-a', 'film'), '/studio?project=film&sequence=seq-a#outils/montage');
   const one = emptyEdit('one', 'One'), two = emptyEdit('two', 'Two');
   const input = { saved: [one, two], sequences: [], shots: [], takes: [] };

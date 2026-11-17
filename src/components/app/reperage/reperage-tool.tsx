@@ -15,7 +15,7 @@ import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { STEP_TARGET } from "@/lib/studio-retired";
 import { useStudio } from "../studio-session";
-import { openStudioTool } from "../studio-entry";
+import { openStudioTool } from "../studio-nav";
 import { outilEtat, outilParId } from "@/lib/outils/catalogue";
 import { ExempleSaintFrancois } from "./exemple-sf";
 

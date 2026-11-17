@@ -3,25 +3,20 @@
 // The studio's persistent way around, on every studio page:
 // - the project rail lists the vault folders (uttu-coffre). Names stay readable from 768 px;
 //   below that they wrap in a row. Linking Obsidian, export and import stay on /mon-studio.
-// - from 768 px, StudioRail (unmounted) still describes the old tool rail: search, the five families,
-//   « Repérer un lieu », « Mes créations ». The top bar replaced that rail.
 // - below 768 px, a bottom bar: Studio · Mes créations · Guide. The account menu and the
 //   drawer stay in the top bar. Film left this bar.
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { assetPath } from "@/lib/site";
-import { FAMILLES, familleVitrine, outilsPublics, type Famille } from "@/lib/outils/catalogue";
-import { REPERAGE_ID } from "@/lib/outils/vignettes";
-import { OUTILS_HORS_CATALOGUE } from "@/lib/outils/nombre";
+import type { Famille } from "@/lib/outils/catalogue";
 import { useI18n } from "@/components/i18n/provider";
-import { PoweredBy, ComfyLogomark } from "@/components/powered-by";
 import { useStudio } from "./studio-session";
 import { useStudioHome } from "./studio-home-context";
 import type { Place, StudioView } from "./top-bar";
 
 const ICON = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
-export const FamilyIcon = ({ fam }: { fam: Famille | "reperage" | "film" | "creations" | "home" | "search" | "guide" }) => {
+export const FamilyIcon = ({ fam }: { fam: Famille | "reperage" | "film" | "creations" | "home" | "guide" }) => {
   switch (fam) {
     case "creer": return <svg {...ICON}><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="m3.5 16 5-5 4 4 3-3 5 5" /><circle cx="15.5" cy="9" r="1.5" /></svg>;
     case "retoucher": return <svg {...ICON}><path d="M4 20 15 9" /><path d="m14 5 1-2 1 2 2 1-2 1-1 2-1-2-2-1z" /><path d="m19 12 .6-1.2L21 10l-1.4-.8L19 8l-.6 1.2L17 10l1.4.8z" /></svg>;
@@ -32,45 +27,22 @@ export const FamilyIcon = ({ fam }: { fam: Famille | "reperage" | "film" | "crea
     case "film": return <svg {...ICON}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4" /></svg>;
     case "creations": return <svg {...ICON}><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></svg>;
     case "home": return <svg {...ICON}><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" /></svg>;
-    case "search": return <svg {...ICON}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>;
     case "guide": return <svg {...ICON}><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" /><path d="M9 8h6M9 12h6" /></svg>;
   }
 };
 
-const FAMILY_KEY = "u-ttu-famille";
-
-/** « Tous les outils »: #outils/tous is the Tools page, scrolled to the tools. */
+/** « Tous les outils »: #outils/tous is the Tools page home. */
 export const ALL_TOOLS_ID = "tous";
 
-/** Scrolls the entry to one family; used when the rail opens the entry from another page. */
-export function scrollToFamily(fam: string | null = null) {
-  let wanted = fam;
-  try {
-    if (!wanted) wanted = sessionStorage.getItem(FAMILY_KEY);
-    sessionStorage.removeItem(FAMILY_KEY);
-  } catch { if (!wanted) wanted = null; }
-  if (!wanted) return false;
-  const target = document.querySelector<HTMLElement>(`[data-outils-section="${wanted}"]`);
-  if (!target) return false;
-  target.scrollIntoView({ block: "start", behavior: "instant" });
-  target.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
-  return true;
-}
-
-/** Hash for one family on the tools home: `#outils/creer`, `#outils/son`, … */
-export function familyHash(fam: string) {
-  return `#outils/${fam}`;
-}
-
-function pickFamily(event: React.MouseEvent, fam: string) {
-  if (!document.querySelector(`[data-outils-section="${fam}"]`)) {
-    try { sessionStorage.setItem(FAMILY_KEY, fam); } catch { /* the entry still opens */ }
-    return;
+/** Opens #outils/<id> (a tool, a category, or the Tools home) in the studio. */
+export function openStudioTool(id: string | null, { replace = false }: { replace?: boolean } = {}) {
+  const hash = id ? `#outils/${id}` : "#outils";
+  const url = `${window.location.pathname}${window.location.search}${hash}`;
+  if (window.location.hash !== hash) {
+    if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
   }
-  if (window.location.hash === familyHash(fam)) {
-    event.preventDefault();
-    scrollToFamily(fam);
-  }
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
 /** Keeps --u-top-h equal to the top bar's real height, so the rail always starts under it. */
@@ -94,16 +66,6 @@ export function useTopHeight() {
   }, []);
 }
 
-function useCounts() {
-  const { outilsFiltre } = useStudio();
-  return useMemo(() => {
-    const counts = Object.fromEntries(FAMILLES.map(fam => [fam, 0])) as Record<Famille, number>;
-    for (const item of outilsPublics(outilsFiltre)) counts[familleVitrine(item)] += 1;
-    counts["3d"] += OUTILS_HORS_CATALOGUE; // « Repérer un lieu » sits in the 3D row, outside the catalogue.
-    return counts;
-  }, [outilsFiltre]);
-}
-
 const FOLDER = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
 /** Vault projects (uttu-coffre) in the studio rail. The section register stays a separate memory. */
@@ -121,39 +83,6 @@ export function StudioProjectRail() {
             </button>
           </li>)}
         </ul>
-  </aside>;
-}
-
-export function StudioRail({ place, onSearch }: { place: Place; onSearch(): void }) {
-  const { t } = useI18n();
-  const home = useStudioHome();
-  const counts = useCounts();
-  const total = FAMILLES.reduce((sum, fam) => sum + counts[fam], 0);
-  return <aside className="u-rail" aria-label={t("nav.rail")} data-rail="">
-    <button type="button" className="u-rail-item u-rail-search" onClick={onSearch} data-rail-search="" aria-label={t("outils.search")}>
-      <FamilyIcon fam="search" /><span className="u-rail-name">{t("outils.search")}</span>
-    </button>
-    <p className="u-rail-head eyebrow" aria-hidden="true">{t("outils.count", { n: String(total) })}</p>
-    <ul role="list" className="u-rail-list">
-      {FAMILLES.map(fam => <li key={fam}>
-        <a className="u-rail-item" href={assetPath(`${home}${familyHash(fam)}`)} data-rail-fam={fam} onClick={event => pickFamily(event, fam)} aria-label={`${t(`outils.fam.${fam}`)} · ${t("outils.count", { n: String(counts[fam]) })}`}>
-          <FamilyIcon fam={fam} /><span className="u-rail-name">{t(`outils.fam.${fam}`)}</span><span className="u-rail-n" aria-hidden="true">{counts[fam]}</span>
-        </a>
-      </li>)}
-      <li><a className="u-rail-item" href={assetPath(`${home}#outils/${REPERAGE_ID}`)} data-rail-reperage="" aria-label={t(`outils.t.${REPERAGE_ID}.title`)}>
-        <FamilyIcon fam="reperage" /><span className="u-rail-name">{t(`outils.t.${REPERAGE_ID}.title`)}</span>
-      </a></li>
-    </ul>
-    <span className="u-rail-sep" aria-hidden="true" />
-    <ul role="list" className="u-rail-list">
-      <li><a className="u-rail-item" href={assetPath("/mon-studio")} data-rail-creations="" aria-current={place === "creations" ? "page" : undefined} aria-label={t("top.creations")}>
-        <FamilyIcon fam="creations" /><span className="u-rail-name">{t("top.creations")}</span>
-      </a></li>
-    </ul>
-    <div className="u-rail-foot">
-      <PoweredBy className="u-rail-badge" />
-      <a className="u-rail-badge-mini" href="https://comfy.org/" target="_blank" rel="noopener noreferrer" aria-label={t("landing.poweredByLabel")}><ComfyLogomark size={22} /></a>
-    </div>
   </aside>;
 }
 

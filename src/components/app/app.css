@@ -1101,10 +1101,8 @@ em[data-storyboard-soon], em[data-sw-alpha] { display: inline-flex; align-items:
 .u-entry-film:hover { background: var(--surface); }
 .u-outils { display: grid; gap: 16px; max-width: 1180px; margin: 0 auto; width: 100%; }
 .u-outils-head h1 { margin: 0 0 4px; font-size: 24px; }
-.u-outils-tools { display: grid; gap: 10px; }
-.u-outils-search input { width: 100%; min-height: 44px; }
 .u-outils-families { flex-wrap: wrap; }
-.u-outils-family h2, .u-outils-strip-head h2 { margin: 8px 0; font: 600 12px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
+.u-outils-strip-head h2 { margin: 8px 0; font: 600 12px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
 .u-outils-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .u-outil-card { display: grid; align-content: start; gap: 6px; min-height: 96px; padding: 12px 14px; border: 1px solid var(--u-line); border-radius: var(--radius-card); background: var(--surface); color: var(--fg); text-align: left; font: inherit; }
 button.u-outil-card { cursor: pointer; }
@@ -1427,7 +1425,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-main > *:last-child, .u-home > *:last-child { scroll-margin-bottom: calc(var(--u-tabs-h) + 24px); }
   /* outils home: the last card row and the tools intro clear the bottom tabs. */
   .u-app[data-studio="outils"] .u-main { padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px)); }
-  .u-home h2, .u-outils-section h2, [data-outils-section] { scroll-margin-top: calc(var(--u-top-h) + 12px); }
+  .u-home h2, .u-outils-section h2 { scroll-margin-top: calc(var(--u-top-h) + 12px); }
   .u-app[data-studio="montage"] .u-main { padding-bottom: 8px; }
   .u-toast { bottom: calc(var(--u-tabs-h) + 12px); top: auto; }
 }
@@ -1443,12 +1441,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-rail-item { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--fg-2); font: 500 15px/1.2 var(--font-body); text-align: start; text-decoration: none; }
   .u-rail-item:hover { background: var(--surface); color: var(--fg); }
   .u-rail-item[aria-current="page"] { background: var(--surface-2); color: var(--fg); }
-  .u-rail-search { border: 1px solid var(--line); background: var(--surface); }
-  .u-rail-name, .u-rail-n, .u-rail-head, .u-rail-badge { display: none; }
-  .u-rail-sep { flex: none; height: 1px; margin: 8px 6px; background: var(--line); }
-  .u-rail-foot { margin-top: auto; padding-top: 12px; display: grid; justify-items: center; }
-  .u-rail-badge-mini { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-control); }
-  .u-rail-badge-mini:hover { background: var(--surface); }
   /* Fixed bottom bars start after the rail. */
   .u-app:not([data-studio="montage"]) .u-chain { left: var(--rail-w); width: auto; }
   .u-desk .u-create-bar { left: var(--rail-w); }
@@ -1458,13 +1450,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   :root { --rail-w: 248px; }
   .u-rail { padding-inline: 12px; }
   .u-rail-item { justify-content: flex-start; min-height: 44px; padding: 0 12px; }
-  .u-rail-name { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .u-rail-n { display: block; margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--fg-2); font-variant-numeric: tabular-nums; }
-  .u-rail-head { display: block; margin: 10px 12px 4px; }
-  .u-rail-search { color: var(--fg-2); }
-  .u-rail-foot { justify-items: start; }
-  .u-rail-badge { display: inline-flex; padding-inline: 8px; }
-  .u-rail-badge-mini { display: none; }
 }
 /* The film stages need the width at laptop size: the rail folds back to icons until 1440 px. */
 @media (min-width: 1280px) and (max-width: 1439px) {
@@ -1484,7 +1469,7 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app .u-chain { max-width: 1760px; margin-inline: auto; width: calc(100% - 24px); }
 }
 
-/* Entry: Uttu beside the question, then the film door, then one row per family. */
+/* Entry: the story door and the universes. The Tools page has its own sheet (tools-page.css). */
 .u-entry { width: min(1440px, 100%); gap: 20px; }
 .u-entry-link { background: var(--surface); border-radius: var(--radius-card); color: var(--fg-2); font-size: 14px; }
 .u-hero-uttu { order: -1; position: relative; margin: 0; aspect-ratio: 16 / 10; background: var(--bg); overflow: hidden; }
@@ -1523,12 +1508,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-app .u-entry-film:hover { background: var(--surface); border-color: var(--control); }
 
 .u-home-tools-open { width: auto; min-width: 44px; margin: 8px 16px 0; }
-.u-entry .u-outils-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px; }
-.u-entry .u-outils-search { flex: 1 1 260px; max-width: 480px; }
-.u-outils-family { display: grid; gap: 8px; min-width: 0; }
-.u-family-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.u-app .u-outils-family .u-family-head h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--fg); font: 600 20px/1.2 var(--font-heading); letter-spacing: -.02em; text-transform: none; }
-.u-family-n { color: var(--fg-2); font: 500 12px/1 var(--font-mono); }
 .u-family-all { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--fg-2); font: 500 14px/1 var(--font-body); }
 .u-family-all:hover { color: var(--fg); background: var(--surface); }
 .u-outils-row { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(168px, 44vw, 240px); gap: 12px; margin-inline: -16px; padding: 0 16px 4px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
@@ -1540,8 +1519,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 @media (max-width: 767px) { .u-outils-row:not([data-all]) { grid-auto-columns: calc(100% - 2px); } }
 @media (min-width: 1920px) { .u-outils-row { grid-auto-columns: 256px; } }
 
-.u-app .u-outil-card, .u-app button.u-local-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); text-align: start; }
-.u-app button.u-outil-card, .u-app button.u-local-card { min-height: 44px; }
+.u-app .u-outil-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); text-align: start; }
+.u-app button.u-outil-card { min-height: 44px; }
 .u-app button.u-outil-card:hover { border-color: var(--line-strong); background: var(--surface-2); }
 .u-confirm .u-primary, .u-confirm .u-link, .u-confirm-actions button { min-height: 44px; min-width: 44px; }
 .u-outil-thumb { display: block; aspect-ratio: 16 / 10; margin-bottom: 6px; border-radius: var(--radius-thumb); overflow: hidden; background: var(--surface-2); position: relative; }
@@ -1925,9 +1904,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
     overflow-y: auto;
   }
   .u-rail-item { min-height: 44px; }
-  .u-rail-sep { margin: 4px 6px; }
-  .u-rail-foot { padding-top: 4px; }
-  .u-rail-badge-mini { width: 44px; height: 44px; }
   .u-app[data-studio="montage"] .u-top { min-height: 44px; padding-block: 2px; }
   .u-app[data-studio="montage"] .u-chain { margin: 2px 8px 0; }
   .u-app[data-studio="montage"] .u-main { padding: 2px 8px 4px; }
@@ -2200,7 +2176,7 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-bleed { position: relative; width: 100%; max-width: none; margin: 0; gap: 16px; }
 /* The v2 home rule caps the column at 920px. This page is a canvas, so it takes the width it is given. */
 .u-barre-home[data-barre-v2].u-home-bleed { width: 100%; max-width: none; }
-.u-home-float, .u-home-tools { position: relative; }
+.u-home-float { position: relative; }
 .u-home-float { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; max-width: 100%; }
 .u-home-work { min-width: 0; max-width: 100%; }
 .u-home-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; max-width: 100%; }
@@ -2215,7 +2191,7 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .u-home-board .u-sections { display: contents; }
 .u-home-board .u-section-note { grid-column: 1 / -1; margin: 0; min-width: 0; color: var(--fg-2); font: 400 13px/1.45 var(--font-body); }
-.u-universe-card, .u-prompt-card, .u-home-tools { box-shadow: none; }
+.u-universe-card, .u-prompt-card { box-shadow: none; }
 button.u-section-door.u-universe-card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 72px; padding: 12px 16px; overflow: visible; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
 button.u-section-door.u-universe-card img { position: static; flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 button.u-section-door.u-universe-card .u-section-copy { position: static; display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; background: none; }
@@ -2228,11 +2204,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-prompt-card-go { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; }
 /* The card paints every span grey. This rule wins, so Open stays a real action. */
 .u-prompt-card > .u-prompt-card-go { background: var(--fg); color: var(--bg); opacity: 1; }
-.u-home-tools { display: grid; gap: 12px; min-width: 0; max-width: 100%; padding: 16px; border-radius: var(--radius-panel); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
-/* The rail leaves a tablet about 512 px. Cards and the family row must shrink into that, or the page scrolls sideways. */
-.u-home-tools > *, .u-credits-space .u-outils-row, .u-credits-space .u-outil-card, .u-credits-space .u-local-card, .u-credits-space .u-sub-card { min-width: 0; }
-.u-home-tools .eyebrow { margin: 0; color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
-.u-home-tools .u-outil-card { box-shadow: none; border: 1px solid var(--line); }
+/* The rail leaves a tablet about 512 px. Cards must shrink into that, or the page scrolls sideways. */
 @media (max-width: 1024px) {
   .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
 }
@@ -2270,13 +2242,12 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-bleed .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .u-home-board, .u-home-tools, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
-  .u-home-tools { animation-delay: .08s; }
-  .u-universe-card, .u-prompt-card, .u-home-tools .u-outil-card { transition: transform .22s ease, box-shadow .22s ease; }
-  .u-universe-card:hover, .u-prompt-card:hover, .u-home-tools .u-outil-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
+  .u-home-board, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
+  .u-universe-card, .u-prompt-card { transition: transform .22s ease, box-shadow .22s ease; }
+  .u-universe-card:hover, .u-prompt-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .u-home-board, .u-home-tools, .u-home-bleed .u-entry-film { animation: none; }
+  .u-home-board, .u-home-bleed .u-entry-film { animation: none; }
 }
 /* A phone quote used to land under the fixed tabs: the empty canvas kept 120 px. Once a thread
    is open and the canvas has no take, that reserved gap yields so the agreement stays above the tabs.
@@ -2476,7 +2447,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 /* Shoot keeps its action budget for the plan and its example. The reference library lives on the home and other steps, not in the shooting screen. */
 .u-app[data-studio="prise"] .u-library-link { display: none; }
 
-/* Vault projects in the rail. Names stay readable; the tool-family rail stays unmounted.
+/* Vault projects in the rail. Names stay readable.
    Linking a folder, export and import stay on /mon-studio. */
 .u-rail-folder-label { margin: 10px 12px 4px; }
 .u-rail-empty { margin: 4px 12px 8px; color: var(--fg-2); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -2541,44 +2512,22 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 /* Studio clair: credits tools open on the home, subscription workflows below. */
 .u-home-titleblock { min-width: 0; }
 .u-home-lead { margin: 6px 0 0; color: var(--fg-2); font: 400 15px/1.4 var(--font-body); }
-.u-clair-head, .u-clair-filters { display: grid; gap: 10px; }
+.u-clair-head { display: grid; gap: 10px; }
 .u-clair-head { gap: 4px; }
 .u-clair-title { margin: 0; color: var(--fg); font: 600 clamp(22px, 3vw, 28px)/1.15 var(--font-heading); letter-spacing: -.02em; }
 .u-clair-lead { margin: 0; color: var(--fg-2); font: 400 15px/1.45 var(--font-body); }
-.u-clair-fams { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
-.u-clair-fams::-webkit-scrollbar { display: none; }
-.u-clair-fam { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
-.u-clair-fam[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); }
-.u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; overflow: visible; }
-.u-universes, .u-subscription { display: grid; gap: 12px; min-width: 0; }
-.u-subscription { padding-bottom: 28px; }
+.u-universes { display: grid; gap: 12px; min-width: 0; }
 .u-model-list { display: grid; gap: 8px; }
 .u-model-card:has(.u-model-list) [data-model-current] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .u-model-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); text-align: start; cursor: pointer; }
 .u-model-row[aria-checked="true"] { border: 2px solid var(--accent, #c9a75b); background: color-mix(in srgb, var(--accent, #c9a75b) 22%, transparent); box-shadow: inset 0 0 0 1px var(--accent, #c9a75b); }
 .u-model-name { font-weight: 600; }
 .u-model-price { color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (max-width: 900px) {
-  .u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 700px) {
   /* The heading and the first tool row share the first screen. Search and the other rows follow. */
-  .u-credits-space { display: flex; flex-direction: column; gap: 8px; }
-  .u-credits-space > .u-outils-family { order: 3; }
-  .u-credits-space > .u-outils-family:first-of-type { order: 1; }
-  .u-credits-space > .u-outils-family:first-of-type h2 { margin: 2px 0 4px; }
-  .u-credits-space > .u-clair-filters { order: 2; display: grid; gap: 8px; }
-  .u-credits-space .u-outils-tools { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-items: stretch; }
-  .u-credits-space .u-outils-search { max-width: none; width: 100%; }
-  .u-credits-space .u-clair-lead, .u-credits-space .u-clair-head { min-width: 0; max-width: 100%; }
   .u-creation-bubble .u-barre-foot { grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-areas: "modes modes modes" "plus settings send"; }
   .u-creation-bubble .u-barre-plus-wrap { grid-area: plus; }
   .u-creation-bubble .u-barre-send { grid-area: send; }
-  .u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { grid-template-columns: 1fr; }
-  .u-credits-space .u-outil-card, .u-sub-card, .u-local-card {
-    display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 84px;
-  }
-  .u-credits-space .u-outil-thumb, .u-sub-card .u-outil-thumb, .u-local-card .u-outil-thumb { grid-row: 1 / span 3; margin: 0; aspect-ratio: 1; }
   .u-model-row { align-items: flex-start; flex-wrap: wrap; }
   .u-model-price { white-space: normal; }
 }
@@ -2594,9 +2543,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-model-side { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 .u-model-tier { color: var(--fg-2); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
 button.u-import-run { width: 100%; min-height: 54px; }
-.u-import-space { display: grid; gap: 18px; margin: 28px 0 8px; }
 .u-import-note { margin: 0; color: var(--fg-2); }
-.u-import-space .u-outils-row { display: flex; flex-wrap: wrap; gap: 16px; }
 button.u-import-card {
   display: flex;
   flex-direction: column;

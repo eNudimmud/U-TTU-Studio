@@ -1,6 +1,6 @@
 "use client";
 
-// Quick shelves for imported Comfy workflows.
+// Imported Comfy workflows: their cards, their sheet and their thumbnail.
 // The picture is a flagged placeholder. Run confirms, then uses the session client.
 
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
@@ -14,7 +14,7 @@ import { outilQuote } from "@/lib/outils/quote";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
-import { defaultModel, jobById, jobByWorkflow, subscriptionJobs, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
+import { defaultModel, jobById, jobByWorkflow, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { chosenFile, exclusiveFiles, fileRequired } from "@/lib/workflow-import/choice";
 import { blockReason } from "@/lib/workflow-import/registry";
@@ -28,7 +28,6 @@ const UI: Record<Locale, {
   groups: Record<PurposeGroup, string>;
   note: string;
   subTitle: string;
-  subLead: string;
   placeholder: string;
   models: string;
   drop: string;
@@ -44,7 +43,6 @@ const UI: Record<Locale, {
     groups: { gaming: "Gaming", edit: "Edit", cinema: "Cinema", finish: "Finish", video: "Video", sound: "Sound", "3d": "3D", story: "Story" },
     note: "Pictures are placeholders, not results.",
     subTitle: "Comfy subscription",
-    subLead: "This workflow needs a Comfy GPU subscription. It is not priced in credits.",
     placeholder: "Placeholder, not a result",
     models: "{n} models",
     drop: "Drop a file, or choose one",
@@ -75,7 +73,6 @@ const UI: Record<Locale, {
     groups: { gaming: "Jeu", edit: "Retouche", cinema: "Cinéma", finish: "Finition", video: "Vidéo", sound: "Son", "3d": "3D", story: "Récit" },
     note: "Les images sont des emplacements, pas des résultats.",
     subTitle: "Abonnement Comfy",
-    subLead: "Ce flux demande un abonnement GPU Comfy. Il n'a pas de prix en crédits.",
     placeholder: "Emplacement, pas un résultat",
     models: "{n} modèles",
     drop: "Dépose un fichier, ou choisis-en un",
@@ -106,7 +103,6 @@ const UI: Record<Locale, {
     groups: { gaming: "Spiel", edit: "Bearbeiten", cinema: "Kino", finish: "Abschluss", video: "Video", sound: "Ton", "3d": "3D", story: "Geschichte" },
     note: "Die Bilder sind Platzhalter, keine Ergebnisse.",
     subTitle: "Comfy-Abo",
-    subLead: "Dieser Workflow braucht ein Comfy-GPU-Abo. Er hat keinen Credit-Preis.",
     placeholder: "Platzhalter, kein Ergebnis",
     models: "{n} Modelle",
     drop: "Datei ablegen oder auswählen",
@@ -137,7 +133,6 @@ const UI: Record<Locale, {
     groups: { gaming: "Juego", edit: "Retoque", cinema: "Cine", finish: "Acabado", video: "Vídeo", sound: "Sonido", "3d": "3D", story: "Relato" },
     note: "Las imágenes son marcadores, no resultados.",
     subTitle: "Suscripción Comfy",
-    subLead: "Este flujo necesita una suscripción GPU de Comfy. No tiene precio en créditos.",
     placeholder: "Marcador, no es un resultado",
     models: "{n} modelos",
     drop: "Suelta un archivo o elige uno",
@@ -186,7 +181,7 @@ const FAM: Record<PurposeGroup, Famille> = {
 };
 
 /** A job with a finished thumbnail shows it like any tool card; the others keep the family glyph. */
-function JobThumb({ id, group }: { id: string; group: PurposeGroup }) {
+export function JobThumb({ id, group }: { id: string; group: PurposeGroup }) {
   if (vignette(id)) return <CardThumb id={id} fam={FAM[group]} />;
   return <span className="u-outil-thumb u-job-thumb" aria-hidden="true"><FamilyIcon fam={FAM[group]} /></span>;
 }
@@ -266,7 +261,7 @@ function catalogueName(t: (key: string) => string, id: string): string {
   return title === `outils.t.${id}.title` ? id : title;
 }
 
-function JobCard({ job, locale, mark }: { job: WorkflowJob; locale: Locale; mark?: string }) {
+function JobCard({ job, locale }: { job: WorkflowJob; locale: Locale }) {
   const id = defaultModel(job);
   const manifest = workflowManifest(id);
   const price = manifest && manifest.billing !== "gpu" ? workflowPriceLabel(manifest, {}, locale) : null;
@@ -277,35 +272,17 @@ function JobCard({ job, locale, mark }: { job: WorkflowJob; locale: Locale; mark
       <span className="u-outil-meta">
         <span className="u-outil-model">{manifest?.model}</span>
         {price ? <span className="u-outil-cost u-cost-est">{price}</span> : null}
-        {mark ? <span className="u-outil-cost">{mark}</span> : null}
       </span>
     </span>
   </button>;
 }
 
-/** One card per job. The parent decides which shelf they sit on, and passes none on an open-weights build. */
+/** One card per job. The parent passes none on an open-weights build. */
 export function JobCards({ jobs }: { jobs: readonly WorkflowJob[] }) {
   const { locale } = useLocaleSwitch();
   if (jobs.length === 0) return null;
   const lang = readLocaleValue(locale);
   return <>{jobs.map(job => <JobCard key={job.id} job={job} locale={lang} />)}</>;
-}
-
-export function ImportedSubscription() {
-  const { outilsFiltre } = useStudio();
-  const { locale } = useLocaleSwitch();
-  const lang = readLocaleValue(locale);
-  if (outilsFiltre.openWeightsOnly) return null;
-  const items = subscriptionJobs();
-  if (items.length === 0) return null;
-  const copy = UI[lang];
-  return <section className="u-import-space u-import-sub" data-import-subscription-space="" aria-labelledby="u-import-sub-title">
-    <h2 id="u-import-sub-title" className="u-clair-title">{copy.subTitle}</h2>
-    <p className="u-clair-lead">{copy.subLead}</p>
-    <div className="u-outils-row">
-      {items.map(job => <JobCard key={job.id} job={job} locale={lang} mark={copy.subTitle} />)}
-    </div>
-  </section>;
 }
 
 function defaultsOf(manifest: WorkflowManifest): Record<string, unknown> {

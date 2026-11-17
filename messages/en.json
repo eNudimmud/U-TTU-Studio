@@ -28,7 +28,6 @@
     "takeRunning": "take in progress",
     "sceneRunning": "scene in progress",
     "renderCredits": "Comfy account credits",
-    "rail": "Studio tools",
     "finish": "Finish"
   },
   "landing": {
@@ -1618,7 +1617,6 @@
     "title": "Tools",
     "entry": "What do you want to make?",
     "entryLead": "{n} Comfy tools, grouped by family.",
-    "search": "Search tools",
     "fam": {
       "creer": "Create",
       "retoucher": "Retouch",
@@ -3471,35 +3469,11 @@
     "navProjects": "Projects",
     "creditsTitle": "Works with credits",
     "creditsLead": "Comfy Router and partner nodes. Credits only — no subscription.",
-    "searchPh": "Remove background, voice, motion…",
-    "families": "Tool function",
-    "seeAll": "See all",
-    "seeLess": "See less",
-    "browserModel": "In the browser",
-    "deviceModel": "On this device",
     "closedWord": "Closed",
     "uniKicker": "Subscription universes",
-    "fam": {
-      "all": "All",
-      "creer": "Images",
-      "cast": "Characters",
-      "set": "Places",
-      "3d": "3D",
-      "video": "Shots",
-      "retoucher": "Fix",
-      "son": "Sound",
-      "finish": "Finish",
-      "montage": "Montage"
-    },
     "allTools": "All tools",
-    "montageTitle": "Assemble a film",
-    "montageLine": "Cut, order and export on this device. No render.",
-    "montageMark": "No credits",
     "universesTitle": "Two rooms of their own.",
     "universesLead": "Two subscription universes. Each one selects its own models. You do not pick an engine.",
-    "subTitle": "Needs a subscription",
-    "subLead": "These workflows run on Comfy Cloud. They stay apart from the credits tools.",
-    "subMark": "Subscription",
     "pictureTitle": "A picture on its own",
     "pictureLead": "Quick credits tools, when the work is one still or one clip. A film is built in Story.",
     "ragdollTitle": "RagDollz",
@@ -3508,16 +3482,28 @@
     "gamingTitle": "Gaming",
     "gamingLead": "Sprite sheets, turnarounds, a multiview mesh, and PBR.",
     "gamingOpen": "Open Gaming",
-    "gamingPageLead": "Jobs for a game: sprites, materials, and meshes. Each one stays a credits tool.",
-    "phase": {
-      "prepare": "Prepare",
-      "shoot": "Shoot",
-      "fix": "Fix",
-      "finish": "Finish"
-    },
-    "fixRow": {
-      "picture": "A picture",
-      "shot": "A shot"
-    }
+    "gamingPageLead": "Jobs for a game: sprites, materials, and meshes. Each one stays a credits tool."
+  },
+  "toolsPage": {
+    "ask": "What do you want to {word}?",
+    "askWord": "do",
+    "search": "Search a tool: background, voice, 3D…",
+    "clear": "Clear the search",
+    "tools": "{n, plural, one {# tool} other {# tools}}",
+    "models": "{n, plural, one {# model} other {# models}}",
+    "subscription": "Comfy subscription",
+    "free": "No credits",
+    "choose": "Choose a model",
+    "cheapest": "Cheapest",
+    "open": "Open the tool · {model}",
+    "quote": "You see the exact quote before anything is spent.",
+    "subNote": "Runs on your Comfy Cloud subscription, no credits.",
+    "freeNote": "Nothing is billed.",
+    "results": "{n, plural, one {# result} other {# results}}",
+    "none": "No tool matches. Try “background”, “voice” or “3D”.",
+    "close": "Close",
+    "categories": "Categories",
+    "inBrowser": "In the browser",
+    "onDevice": "On this device"
   }
 }

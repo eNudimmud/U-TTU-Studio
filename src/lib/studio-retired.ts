@@ -1,17 +1,17 @@
 // The old pipeline (CAST → DÉCOR → PRISE → Montage → Finaliser) is retired. Its addresses land on Tools,
-// never on StoryWeave: CAST opens Characters, DÉCOR Places, PRISE Shots, Finaliser Finish, Montage the
-// Montage tool. One table for the hash, ?step=, the /studio/{section}/{step} routes and studioTarget().
+// never on StoryWeave: CAST opens Make an image, DÉCOR 3D & sets, PRISE Make a video, Finaliser Fix an
+// image, Montage the Montage tool. One table for the hash, ?step=, the /studio/{section}/{step} routes and studioTarget().
 
 export const RETIRED_STEPS = ["cast", "set", "shoot", "edit", "finish"] as const;
 export type RetiredStep = (typeof RETIRED_STEPS)[number];
 
 /** The Tools address (hash, without « # ») each retired step opens. */
 export const STEP_TARGET: Record<RetiredStep, string> = {
-  cast: "outils/cast",
-  set: "outils/set",
-  shoot: "outils/video",
+  cast: "outils/make-image",
+  set: "outils/3d",
+  shoot: "outils/make-video",
   edit: "outils/montage",
-  finish: "outils/finish",
+  finish: "outils/fix-image",
 };
 
 /** Old words for the five steps, in every language they were written in. The photo sheet and the

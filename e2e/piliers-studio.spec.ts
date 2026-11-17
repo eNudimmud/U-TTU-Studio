@@ -21,8 +21,8 @@ test("Outils sont sur /studio, pas sous /legacy, sans grande barre", async ({ pa
   });
   await page.goto("/studio#outils/tous");
   await expect(page).not.toHaveURL(/\/studio\/legacy/);
-  await expect(page.locator("[data-credits-space]")).toBeVisible();
-  await expect(page.locator("[data-outils-search]")).toBeVisible();
+  await expect(page.locator("[data-tools-page]")).toBeVisible();
+  await expect(page.locator("[data-tools-search]")).toBeVisible();
   await expect(page.locator("[data-studio-entry] [data-barre]")).toHaveCount(0);
   await expect(page.locator("[data-universes], [data-section=cinema], [data-section=anime]")).toHaveCount(0);
   expect(paid).toEqual([]);
@@ -36,7 +36,7 @@ test("CINEMA et ANIME ouvrent la même coquille, avec leur univers", async ({ pa
   for (const section of ["cinema", "anime"]) {
     // CAST is retired (PR B): the old Cast address opens Characters on Tools, in its universe.
     await page.goto(`/studio/${section}/cast`);
-    await expect(page).toHaveURL(new RegExp(`/studio\\?u=${section}#outils/cast$`));
+    await expect(page).toHaveURL(new RegExp(`/studio\\?u=${section}#outils/make-image$`));
     await expect(page.locator(".ps-chain")).toHaveCount(0);
     await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
     await expect(page.locator(".u-app")).toHaveAttribute("data-universe", section);

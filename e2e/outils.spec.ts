@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { simulateComfy } from "./helpers/simulate-comfy";
 import { openToolsHub } from "./helpers/top-bar";
-import { NOMBRE_OUTILS_OPEN_WEIGHTS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
+import { openTool } from "./helpers/tools-page";
 // « Outils » : the hub, one panel for every tool, results with « Et ensuite ? » open.
 // Comfy is simulated: nothing leaves, nothing is spent, nothing is cancelled.
 
@@ -15,27 +15,30 @@ async function watch(page: Page) {
   return { graphs, cancels: () => cancels };
 }
 
-test("hub : un clic depuis la barre du haut, une carte par intention, recherche, bientôt absent", async ({ page }) => {
+test("hub : une carte par métier, recherche, bientôt absent, les anciennes adresses ouvrent une catégorie", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
-  const hub = page.locator("[data-studio-entry]");
+  const hub = page.locator("[data-studio-entry]:not([data-early])");
   await expect(hub.getByRole("heading", { name: "Outils", level: 1 })).toBeVisible();
-  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
-  await expect(hub.locator("article[data-outil][data-etat=bientot]")).toHaveCount(0);
-  await expect(hub.locator("[data-outil=ret-gommer]")).toHaveCount(0);
-  await expect(hub.locator("[data-outil=vid-kling]")).toHaveCount(0);
-  await expect(hub.locator("[data-outil=vid-wan]")).toContainText("Animer une image");
-  for (const card of (await hub.locator("button[data-outil]").all()).slice(0, 6)) expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await hub.locator("[data-outils-search]").fill("detourer");
-  // Image cut-out stays. The partner video cut-out stays off the list.
-  await expect(hub.locator("[data-outil]")).toHaveCount(1);
+  await expect(hub.locator("[data-etat=bientot]")).toHaveCount(0);
+  const search = hub.locator("[data-tools-search]");
+  await search.fill("detourer");
+  // Image cut-out stays. On the open-weights build the partner video cut-out stays off the list.
+  if (process.env.NEXT_PUBLIC_GPU_QUEUE === "on") await expect(hub.locator("[data-task]")).toHaveCount(1);
+  await expect(hub.locator("[data-task=remove-bg]")).toHaveAttribute("data-task-cards", /(^| )ret-detourer( |$)/);
+  for (const word of process.env.NEXT_PUBLIC_GPU_QUEUE === "on" ? ["kling", "gommer"] : []) {
+    await search.fill(word);
+    await expect(hub.locator("[data-tools-results=\"0\"]")).toBeVisible();
+  }
+  await search.fill("animer");
+  await expect(hub.locator("[data-task-cards~=vid-wan]")).toContainText("Animer une image");
 
-  // CAST and DÉCOR are retired (PR B): their addresses open the Characters and Places sections of Tools.
+  // CAST and DÉCOR are retired (PR B): their addresses open Make an image and 3D & sets.
   await page.goto("/studio/legacy#personnage");
-  await expect(page).toHaveURL(/\/studio#outils\/cast$/);
+  await expect(page).toHaveURL(/\/studio#outils\/make-image$/);
   await openToolsHub(page);
   await expect(page).toHaveURL(/#outils\/tous$/);
   await page.goto("/studio#decor");
-  await expect(page).toHaveURL(/\/studio#outils\/set$/);
+  await expect(page).toHaveURL(/\/studio#outils\/3d$/);
   await expect(page.locator("[data-step-tools]")).toHaveCount(0);
 });
 
@@ -114,9 +117,9 @@ test("sans compte relié : la raison et le lien « Relier mon compte » sont à 
 
 test("page de création unique : une carte ouvre son outil, plus de porte vers l’ancien pipeline", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
-  await expect(page.locator("[data-outil]").first()).toBeVisible();
+  await expect(page.locator("[data-tools-category]").first()).toBeVisible();
   await expect(page.locator("[data-entry-film], [data-path], [data-rail-film], .u-chain, [data-film-nav-to]")).toHaveCount(0);
-  await page.locator("button[data-outil=vid-wan]").click();
+  await openTool(page, "vid-wan");
   await expect(page).toHaveURL(/#outils\/vid-wan$/);
 });
 
@@ -152,52 +155,33 @@ test("raccord : deux cases visibles, image de départ et image d’arrivée", as
   await expect(panel.locator("[data-outil-input=image2] .u-label")).toHaveText("Image d’arrivée");
 });
 
-test("étagères : le nom reste sous la vignette, le modèle et le devis sur la ligne suivante, hauteurs égales", async ({ page }) => {
-  await page.goto("/studio/legacy#outils/tous");
+test("lignes : vignette, nom, ligne et devis estimé ; hauteurs égales", async ({ page }) => {
+  await page.goto("/studio/legacy#outils/make-image");
   const hub = page.locator("[data-studio-entry]:not([data-early])");
-  await expect(hub.locator("[data-outil]").first()).toBeVisible();
-  const shelf = hub.locator("[data-outils-section=creer]");
-  const cards = shelf.locator(".u-outil-card");
-  const count = await cards.count();
-  expect(count).toBeGreaterThan(1);
-  const metrics = await cards.evaluateAll(nodes => nodes.map(node => {
+  const rows = hub.locator("[data-task]");
+  await expect(rows.first()).toBeVisible();
+  const metrics = await rows.evaluateAll(nodes => nodes.map(node => {
     const thumb = node.querySelector(".u-outil-thumb");
-    const name = node.querySelector(".u-outil-name");
-    const meta = node.querySelector(".u-outil-meta");
-    const style = (el: Element | null) => el ? getComputedStyle(el) : null;
+    const name = node.querySelector(".u-tp-name");
     const box = (el: Element | null) => el ? el.getBoundingClientRect() : null;
     return {
       name: name?.textContent?.trim() ?? "",
-      meta: meta?.textContent?.trim() ?? "",
-      nameHidden: style(name)?.visibility === "hidden" || style(name)?.display === "none",
+      meta: node.querySelector(".u-tp-meta")?.textContent?.trim() ?? "",
       thumbH: Math.round(box(thumb)?.height ?? 0),
-      nameTop: Math.round(box(name)?.top ?? 0),
-      thumbBottom: Math.round(box(thumb)?.bottom ?? 0),
+      height: Math.round(node.getBoundingClientRect().height),
     };
   }));
-  const height = metrics[0].thumbH;
-  expect(height).toBeGreaterThan(40);
-  for (const card of metrics) {
-    expect(card.name.length).toBeGreaterThan(0);
-    expect(card.meta).toMatch(/≈/);
-    expect(card.nameHidden).toBe(false);
-    expect(card.thumbH).toBe(height);
-    expect(card.nameTop).toBeGreaterThanOrEqual(card.thumbBottom - 1);
+  expect(metrics.length).toBeGreaterThan(1);
+  const thumb = metrics[0].thumbH;
+  expect(thumb).toBeGreaterThan(40);
+  for (const row of metrics) {
+    expect(row.name.length).toBeGreaterThan(0);
+    expect(row.meta).toMatch(/≈ .* crédits estimés|Abonnement Comfy|Sans crédits/);
+    expect(row.thumbH).toBe(thumb);
+    expect(row.height).toBeGreaterThanOrEqual(44);
   }
-  await expect(hub.locator("[data-etat=bientot]")).toHaveCount(0);
   const text = await hub.innerText();
   expect(text).not.toMatch(/\b(fal|Mira|AAA|Soon|Bientôt)\b/);
-});
-
-test("compteur : l’annonce compte toutes les cartes affichées", async ({ page }) => {
-  await page.goto("/studio/legacy#outils/tous");
-  // F14 · the home paints before the studio opens; count once it is open (its prefs are read).
-  const hub = page.locator("[data-studio-entry]:not([data-early])");
-  await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
-  const cards = await hub.locator(".u-outils-row > .u-outil-card").count();
-  expect(cards).toBe(NOMBRE_OUTILS_OPEN_WEIGHTS);
-  const shelves = await hub.locator("[data-credits-space] .u-family-n").evaluateAll(nodes => nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
-  await expect(hub.locator("[data-outils-tools] .eyebrow").first()).toContainText(`${shelves} outils`);
 });
 
 test("copier la lumière d’une image : deux cases nommées, ton portrait et l’image de lumière", async ({ page }) => {
@@ -211,7 +195,7 @@ test("copier la lumière d’une image : deux cases nommées, ton portrait et l�
   await expect(panel.locator("[data-tool-go]")).toContainText("≈ 3 crédits");
 });
 
-test("les titres de rayon restent sous les barres collantes", async ({ page }, info) => {
+test("les titres restent sous la barre du haut et sous la recherche collante", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one run sets each viewport itself");
   const sizes = [
     { width: 1440, height: 900 },
@@ -220,28 +204,24 @@ test("les titres de rayon restent sous les barres collantes", async ({ page }, i
   ];
   for (const size of sizes) {
     await page.setViewportSize(size);
-    await page.goto("/studio/legacy#outils/tous");
+    await page.goto("/studio/legacy#outils/fix-image");
     const hub = page.locator("[data-studio-entry]:not([data-early])");
-    await expect(hub.locator("[data-home-tools]")).toBeVisible();
+    await expect(hub.locator("#u-tp-cat-title")).toBeVisible();
     const place = await page.evaluate(() => {
-      const heading = document.querySelector<HTMLElement>("[data-home-tools]");
-      const shelf = document.querySelector<HTMLElement>("[data-outils-section=retoucher] h2");
+      const heading = document.querySelector<HTMLElement>("#u-tp-cat-title");
       const bar = document.querySelector<HTMLElement>(".u-top");
-      if (!heading || !shelf || !bar) return null;
+      const search = document.querySelector<HTMLElement>(".u-tp-search");
+      if (!heading || !bar || !search) return null;
+      window.scrollTo(0, 400);
       heading.scrollIntoView({ block: "start" });
-      const afterTools = heading.getBoundingClientRect();
-      shelf.scrollIntoView({ block: "start" });
-      const afterShelf = shelf.getBoundingClientRect();
-      const barBox = bar.getBoundingClientRect();
-      return {
-        toolsTop: Math.round(afterTools.top),
-        shelfTop: Math.round(afterShelf.top),
-        barBottom: Math.round(barBox.bottom),
-      };
+      const top = heading.getBoundingClientRect().top;
+      const searchBox = search.getBoundingClientRect();
+      const sticky = getComputedStyle(search).position === "sticky";
+      return { top: Math.round(top), barBottom: Math.round(bar.getBoundingClientRect().bottom), searchBottom: sticky ? Math.round(searchBox.bottom) : 0 };
     });
     expect(place, `${size.width}`).toBeTruthy();
-    expect(place!.toolsTop, `${size.width} tools`).toBeGreaterThanOrEqual(place!.barBottom - 1);
-    expect(place!.shelfTop, `${size.width} shelf`).toBeGreaterThanOrEqual(place!.barBottom - 1);
+    expect(place!.top, `${size.width} title under the bar`).toBeGreaterThanOrEqual(place!.barBottom - 1);
+    expect(place!.top, `${size.width} title under the search`).toBeGreaterThanOrEqual(place!.searchBottom - 1);
   }
 });
 

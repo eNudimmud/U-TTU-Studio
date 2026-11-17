@@ -6,7 +6,7 @@ import { formatEstimate } from "@/lib/credits";
 import { outilQuote } from "@/lib/outils/quote";
 import { sectionTools } from "@/lib/sections/tools";
 import type { Step } from "@/lib/sections/registry";
-import { openStudioTool } from "./studio-entry";
+import { openStudioTool } from "./studio-nav";
 
 /** The step's own tools, closed until asked. Partners and unwired tools are already out of the inventory. */
 export function StepTools({ step }: { step: Step }) {

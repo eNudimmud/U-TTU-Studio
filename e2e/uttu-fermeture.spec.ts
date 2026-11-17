@@ -29,9 +29,9 @@ test("Escape closes Uttu and returns focus to the U*TTU button", async ({ page }
   await expect(uttu).toHaveAttribute("aria-expanded", "false");
 });
 
-/** First tool card whose centre is really on top (not under Uttu's panel or the bars). */
+/** First Tools category tile whose centre is really on top (not under Uttu's panel or the bars). */
 async function cardOutsidePanel(page: Page) {
-  for (const card of (await page.locator("button[data-outil]").all()).slice(0, 24)) {
+  for (const card of await page.locator("button[data-tools-category]").all()) {
     if (!(await card.isVisible())) continue;
     const free = await card.evaluate(node => {
       // Top of the scroll area: a phone sheet covers the lower half of the screen.
@@ -42,20 +42,20 @@ async function cardOutsidePanel(page: Page) {
       const hit = document.elementFromPoint(x, y);
       return Boolean(hit && node.contains(hit));
     });
-    if (free) return { card, id: (await card.getAttribute("data-outil"))! };
+    if (free) return { card, id: (await card.getAttribute("data-tools-category"))! };
   }
   return null;
 }
 
-test("a tap on a tool card while Uttu is open closes it and still opens the tool", async ({ page }) => {
+test("a tap on a Tools tile while Uttu is open closes it and still opens the category", async ({ page }) => {
   await simulateComfy(page);
-  // The old step chain left the studio; a tool card is the press outside that must still work.
+  // The old step chain left the studio; a Tools tile is the press outside that must still work.
   await page.goto("/studio/legacy#outils/tous");
-  await expect(page.locator("button[data-outil]").first()).toBeVisible();
+  await expect(page.locator("button[data-tools-category]").first()).toBeVisible();
   await openAssistant(page);
   await expect(panel(page)).toBeVisible();
   const hit = await cardOutsidePanel(page);
-  expect(hit, "a tool card outside the panel").toBeTruthy();
+  expect(hit, "a Tools tile outside the panel").toBeTruthy();
   await hit!.card.click();
   await expect(page).toHaveURL(new RegExp(`#outils/${hit!.id}$`));
   const size = page.viewportSize();
@@ -69,7 +69,7 @@ test("docked on a wide screen, Uttu stays open on a press outside and still clos
   await page.setViewportSize({ width: 1700, height: 900 });
   await simulateComfy(page);
   await page.goto("/studio/legacy#outils/tous");
-  await expect(page.locator("button[data-outil]").first()).toBeVisible();
+  await expect(page.locator("button[data-tools-category]").first()).toBeVisible();
   await openAssistant(page);
   await expect(panel(page)).toBeVisible();
   const hit = await cardOutsidePanel(page);
