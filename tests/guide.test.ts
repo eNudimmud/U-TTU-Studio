@@ -43,7 +43,7 @@ describe("guide", () => {
       const first = tasks.find(task => task.id === row.id)!.options.find(option => option.billing !== "subscription")!;
       for (const lang of LOCALES) {
         assert.equal(row.price[lang], optionPrice(first, lang), `${row.id} ${lang}`);
-        assert.match(row.price[lang], /^≈ .*(estimated|estimés|geschätzt|estimados)/, `${row.id} ${lang}`);
+        assert.match(row.price[lang], /^≈ .*(estimated|estimés?|geschätzt|estimados?)/, `${row.id} ${lang}`);
       }
     }
   });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { createTranslator } from "use-intl/core";
 
 const LOCALES = ["en", "fr", "de", "es"] as const;
 const read = (locale: string) => JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")) as Record<string, unknown>;
@@ -23,6 +24,14 @@ describe("studio 2027 chrome", () => {
   it("fails when a locale is missing a key the others have", () => {
     const keys = keysOf(catalogs.en).sort();
     for (const locale of LOCALES) assert.deepEqual(keysOf(catalogs[locale]).sort(), keys, locale);
+  });
+
+  it("writes the estimate line in the singular where each language does: French below 2, the others for exactly 1", () => {
+    const line = (locale: (typeof LOCALES)[number], n: number) => (createTranslator({ locale, messages: catalogs[locale] as never }) as unknown as (key: string, values: Record<string, number | string>) => string)("outils.estimate", { n, credits: String(n) });
+    assert.deepEqual([1, 1.5, 2].map(n => line("fr", n)), ["≈ 1 crédit estimé", "≈ 1.5 crédit estimé", "≈ 2 crédits estimés"]);
+    assert.deepEqual([1, 1.5].map(n => line("en", n)), ["≈ 1 credit estimated", "≈ 1.5 credits estimated"]);
+    assert.deepEqual([1, 1.5].map(n => line("de", n)), ["≈ 1 Credit geschätzt", "≈ 1.5 Credits geschätzt"]);
+    assert.deepEqual([1, 1.5].map(n => line("es", n)), ["≈ 1 crédito estimado", "≈ 1.5 créditos estimados"]);
   });
 
   it("translates the shell, the picture shelf and the estimate line", () => {

@@ -1625,7 +1625,7 @@
       "son": "Sonido"
     },
     "cost": "{credits, select, 1 {≈ 1 crédito estimado} other {≈ {credits} créditos estimados}}",
-    "estimate": "≈ {credits} créditos estimados",
+    "estimate": "{n, plural, one {≈ {credits} crédito estimado} other {≈ {credits} créditos estimados}}",
     "quickFallback": "Si no responde: ≈ {credits} créditos estimados.",
     "refusalBilled": "Un rechazo del proveedor se cobra igual.",
     "seedanceFaces": "Seedance rechaza los rostros reales. Un retrato se descarta.",

@@ -1625,7 +1625,7 @@
       "son": "Son"
     },
     "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
-    "estimate": "≈ {credits} crédits estimés",
+    "estimate": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
     "quickFallback": "S’il ne répond pas : ≈ {credits} crédits estimés.",
     "refusalBilled": "Un refus du fournisseur est quand même facturé.",
     "seedanceFaces": "Seedance refuse les vrais visages. Un portrait est écarté.",

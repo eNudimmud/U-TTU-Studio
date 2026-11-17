@@ -81,4 +81,16 @@ describe("model price label", () => {
     assert.equal(pricePhrase(14.77, "run", "ja"), pricePhrase(14.77, "run", "en"));
     assert.equal(modelPriceLabel("Kling", null, "fr"), "Kling");
   });
+
+  it("writes credit in the singular where each language does: French below 2, the others for exactly 1", () => {
+    assert.equal(pricePhrase(1, "run", "fr"), "≈ 1 crédit estimé");
+    assert.equal(pricePhrase(1.5, "run", "fr"), "≈ 1,5 crédit estimé");
+    assert.equal(pricePhrase(2, "run", "fr"), "≈ 2 crédits estimés");
+    assert.equal(pricePhrase(1, "run", "en"), "≈ 1 credit estimated");
+    assert.equal(pricePhrase(1.5, "run", "en"), "≈ 1.5 credits estimated");
+    assert.equal(pricePhrase(1, "image", "de"), "≈ 1 Credit geschätzt pro Bild");
+    assert.equal(pricePhrase(1.5, "run", "de"), "≈ 1,5 Credits geschätzt");
+    assert.equal(pricePhrase(1, "second", "es"), "≈ 1 crédito estimado por segundo");
+    assert.equal(pricePhrase(1.5, "run", "es"), "≈ 1,5 créditos estimados");
+  });
 });

@@ -87,7 +87,7 @@ export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
   </>;
 }
 
-/** The section whose top last crossed the sticky bars: drives the highlighted tab. */
+/** The section whose top last reached its anchor landing line: drives the highlighted tab. */
 function useActiveSection(ids: string[]): string {
   const [active, setActive] = useState(ids[0] ?? "");
   const key = ids.join(",");
@@ -95,9 +95,14 @@ function useActiveSection(ids: string[]): string {
     const list = key.split(",").filter(Boolean);
     const pick = () => {
       let current = list[0] ?? "";
+      // A section is current once its top reaches the line where an anchor jump puts it
+      // (the page's scroll padding plus the section's scroll margin), on every screen size.
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       for (const id of list) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 160) current = id;
+        if (!el) continue;
+        const landing = padding + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+        if (el.getBoundingClientRect().top <= landing + 2) current = id;
       }
       // The last section is too short to reach the bars: at the bottom of the page it is the current one.
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = list[list.length - 1] ?? current;

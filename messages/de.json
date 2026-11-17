@@ -1625,7 +1625,7 @@
       "son": "Ton"
     },
     "cost": "{credits, select, 1 {≈ 1 Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
-    "estimate": "≈ {credits} Credits geschätzt",
+    "estimate": "{n, plural, one {≈ {credits} Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "quickFallback": "Wenn es nicht antwortet: ≈ {credits} Credits geschätzt.",
     "refusalBilled": "Eine Ablehnung des Anbieters wird trotzdem berechnet.",
     "seedanceFaces": "Seedance lehnt echte Gesichter ab. Ein Porträt wird abgewiesen.",

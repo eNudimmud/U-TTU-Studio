@@ -1625,7 +1625,7 @@
       "son": "Sound"
     },
     "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
-    "estimate": "≈ {credits} credits estimated",
+    "estimate": "{n, plural, one {≈ {credits} credit estimated} other {≈ {credits} credits estimated}}",
     "quickFallback": "If it does not answer: ≈ {credits} credits estimated.",
     "refusalBilled": "A provider refusal is still billed.",
     "seedanceFaces": "Seedance refuses real faces. A portrait is turned away.",
