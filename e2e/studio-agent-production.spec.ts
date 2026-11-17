@@ -2,6 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { simulateComfy } from './helpers/simulate-comfy';
 import { openAssistant, showPlan } from './helpers/top-bar';
+
+// PR B « Redirections » : les écrans CAST, DÉCOR et PRISE (parcours de l’agent, revu en PR C) sont injoignables (leurs adresses ouvrent Tools). Ils sont supprimés en PR E, avec ce fichier.
+test.skip(true, 'PR B : écrans CAST, DÉCOR et PRISE (parcours de l’agent, revu en PR C) retirés du parcours, supprimés en PR E.');
 const image=readFileSync('public/exemples/cast-dj.webp');
 async function assistant(page:Page){const panel=page.locator('[data-assistant-panel]');if(!await panel.isVisible())await openAssistant(page);await showPlan(page);return panel;}
 async function approve(page:Page,operation:string){const panel=await assistant(page);const step=panel.locator(`[data-agent-step="${operation}"]`);await expect(step.locator('[data-agent-accept]')).toBeEnabled();await step.locator('[data-agent-accept]').click();await expect(step).toHaveAttribute('data-state','done');}

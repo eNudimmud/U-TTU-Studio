@@ -3,6 +3,9 @@ import { NOMBRE_OUTILS_TOUS } from "../src/lib/outils/nombre";
 import { sectionTools } from "../src/lib/sections/tools";
 import type { Step } from "../src/lib/sections/registry";
 
+// PR B « Redirections » : les écrans CAST, DÉCOR, PRISE et Finaliser sont injoignables (leurs adresses ouvrent Tools). Ils sont supprimés en PR E, avec ce fichier.
+test.skip(true, 'PR B : écrans CAST, DÉCOR, PRISE et Finaliser retirés du parcours, supprimés en PR E.');
+
 const ROUTES: { stepParam: string; step: Step }[] = [
   { stepParam: "personnage", step: "cast" },
   { stepParam: "scene", step: "set" },

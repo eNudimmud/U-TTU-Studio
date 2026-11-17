@@ -24,9 +24,10 @@ const PAGES = [
   { id: "barre", url: "/studio/legacy#outils", ready: "[data-storyboard-entry]" },
   { id: "entree", url: "/studio/legacy#outils/tous", ready: "[data-tous]" },
   { id: "outil", url: "/studio/legacy#outils/img-klein", ready: "[data-tool-panel]" },
-  { id: "film", url: "/studio/legacy#personnage", ready: "#u-title" },
-  { id: "prise", url: "/studio/legacy#prise", ready: "#u-title" },
-  { id: "montage", url: "/studio/legacy#montage", ready: "#u-title" },
+  // PR B: the old CAST and PRISE addresses land on Tools sections; Montage is the Montage tool.
+  { id: "film", url: "/studio#personnage", ready: "#u-title" },
+  { id: "prise", url: "/studio#prise", ready: "#u-title" },
+  { id: "montage", url: "/studio#outils/montage", ready: "#u-title" },
   { id: "creations", url: "/mon-studio", ready: "#u-title" },
   { id: "accueil", url: "/", ready: "h1" },
 ];
@@ -68,7 +69,8 @@ test.describe("toutes les tailles d'écran", () => {
         // The step chain left with the old pipeline: no page shows it. The old stages (gone in a later PR)
         // still hide the bottom tabs on a phone; the top bar's menu is the way back.
         await expect(chain).toHaveCount(0);
-        const oldStage = ["film", "prise", "montage"].includes(target.id);
+        // The Montage screen (a tool until PR D gives it its own page) still hides the bottom tabs on a phone.
+        const oldStage = target.id === "montage";
         if (portraitPhone && oldStage) {
           await expect(tabs).toBeHidden();
           await expect(page.locator("[data-top-burger]").filter({ visible: true })).toHaveCount(1);
@@ -80,8 +82,6 @@ test.describe("toutes les tailles d'écran", () => {
           }
         } else if (!shortLandscape) {
           await expect(tabs).toBeHidden();
-          // PRISE keeps the chain and the plan on the first screen (≤ 12 actions); the global links return on the other steps.
-          if (target.id === "prise") continue;
           const studio = page.locator("[data-top-studio]");
           await expect(studio).toBeVisible();
           const box = await studio.boundingBox();

@@ -13,6 +13,7 @@ import { lieuNote } from "@/lib/repere/lieu";
 import { assetPath } from "@/lib/site";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { REPERAGE_ID } from "@/lib/outils/vignettes";
+import { STEP_TARGET } from "@/lib/studio-retired";
 import { useStudio } from "../studio-session";
 import { openStudioTool } from "../studio-entry";
 import { outilEtat, outilParId } from "@/lib/outils/catalogue";
@@ -20,8 +21,9 @@ import { ExempleSaintFrancois } from "./exemple-sf";
 
 const Sheet = dynamic(() => import("./reperage-3d").then(module => module.Reperage3DSheet), { ssr: false, loading: () => <div className="u-rep3d is-boot" role="status" /> });
 
-/** Same page when the studio is open (the hash switches the tab), otherwise the studio page. */
-function goStudio(hash: "prise" | "scene") {
+/** Shots or Places on the Tools page (never the retired PRISE or DÉCOR): same page when the studio is open. */
+function goStudio(step: "shoot" | "set") {
+  const hash = STEP_TARGET[step];
   if (isStudioAppPath(window.location.pathname)) window.location.hash = hash;
   else window.location.assign(assetPath(`${STUDIO_PUBLIC}#${hash}`));
 }
@@ -61,8 +63,8 @@ export function ReperageTool({ onBack }: { onBack(): void }) {
       onCapture={input => saveLieuCapture(input)}
       onCaptured={() => setKept(value => value + 1)}
       onStreetPhoto={async (place, photo) => Boolean(await saveLieuPhoto({ name: place.name, note: lieuNote(place, "debout", false), photo }))}
-      onPrise={() => { setOpen(false); goStudio("prise"); }}
-      onDecor={() => { setOpen(false); goStudio("scene"); }}
+      onPrise={() => { setOpen(false); goStudio("shoot"); }}
+      onDecor={() => { setOpen(false); goStudio("set"); }}
     />}
   </div>;
 }

@@ -12,25 +12,26 @@ test.beforeEach(async ({ context, page }) => {
   await allowSubscribedUniverse(page);
 });
 
-test("les anciennes adresses atterrissent sur le bon pas, avec le projet", async ({ page }) => {
+test("les anciennes adresses atterrissent sur Tools, avec le projet et l’univers", async ({ page }) => {
+  // The pipeline steps are retired (PR B): Shoot opens Shots, Edit the Montage tool. Never StoryWeave.
   await page.goto("/studio/cinema/shoot?project=atelier&plan=p1");
-  await expect(page).toHaveURL(/\/studio\?project=atelier&plan=p1&u=cinema&step=prise/);
-  await expect(page).toHaveURL(/#prise$/);
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "prise");
+  await expect(page).toHaveURL(/\/studio\?project=atelier&u=cinema#outils\/video$/);
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
+  await expect(page.locator("[data-outils-section=video]")).toBeVisible();
 
   await page.goto("/studio/anime/edit?project=atelier");
   await expect(page).toHaveURL(/project=atelier/);
   await expect(page).toHaveURL(/u=anime/);
-  await expect(page).toHaveURL(/step=montage/);
-  await expect(page).toHaveURL(/#montage$/);
+  await expect(page).not.toHaveURL(/step=/);
+  await expect(page).toHaveURL(/#outils\/montage$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "montage");
 
   await page.goto("/studio/legacy?project=atelier#montage");
-  await expect(page).toHaveURL(/\/studio\/legacy\?project=atelier#montage$/);
+  await expect(page).toHaveURL(/\/studio\?project=atelier#outils\/montage$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "montage");
 
   await page.goto("/studio/legacy#outils/ret-detourer");
-  await expect(page).toHaveURL(/#outils\/ret-detourer$/);
+  await expect(page).toHaveURL(/\/studio#outils\/ret-detourer$/);
   await expect(page.locator("[data-tool-panel=ret-detourer]")).toBeVisible();
 
   await page.goto("/studio/cinema/cast/ret-detourer?project=atelier");
@@ -40,12 +41,11 @@ test("les anciennes adresses atterrissent sur le bon pas, avec le projet", async
   await expect(page.locator("[data-tool-panel=ret-detourer]")).toBeVisible();
 });
 
-test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) => {
+test("cgi ouvre Cinéma ; anime et look ouvrent l'accueil anime", async ({ page }) => {
   await page.goto("/studio/cgi?source=shared");
-  await expect(page).toHaveURL(/\/studio\?source=shared&u=cinema&step=personnage/);
-  await expect(page).toHaveURL(/#personnage$/);
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "lora");
-  await expect(page.locator("[data-universe-pick=cinema]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\/studio\?u=cinema&source=shared$/);
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
+  await expect(page.locator("[data-section=cinema]")).toHaveAttribute("aria-pressed", "true");
 
   for (const from of ["/anime", "/look"]) {
     await page.goto(`${from}?source=shared`);
@@ -62,7 +62,8 @@ test("cgi ouvre Cast ; anime et look ouvrent l'accueil anime", async ({ page }) 
   await expect(page).toHaveURL(/source=shared/);
   await expect(page).toHaveURL(/u=anime/);
   await expect(page).toHaveURL(/bible=1/);
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "lora");
+  await expect(page).toHaveURL(/#outils\/cast$/);
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
 });
 
 test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est dans l’en-tête, sans Film dans la barre", async ({ page }) => {
@@ -113,10 +114,12 @@ test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est da
   await expect(page.locator("[data-barre-input]")).toHaveCount(0);
 });
 
-test("copier une fiche n’écrit rien dans le champ, y compris depuis Finaliser", async ({ page, context }) => {
+test("copier une fiche n’écrit rien dans le champ, y compris depuis Finitions", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Finaliser is retired (PR B): its address opens the Finish section of Tools.
   await page.goto("/studio#finaliser");
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "finaliser");
+  await expect(page).toHaveURL(/#outils\/finish$/);
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
   await expect(page.locator("[data-promptotheque]")).toBeVisible();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
 

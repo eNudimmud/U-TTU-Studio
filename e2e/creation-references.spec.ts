@@ -154,9 +154,8 @@ test('vidéo : références existantes, audio, 10 s, format carré, 720p, son co
   const comfy=await simulateComfy(page);let graph:Record<string,{class_type:string;inputs:Record<string,unknown>}>={};
   comfy.setVideo(readFileSync('e2e/fixtures/prise-10s-vp9.mp4'));
   await page.route(/\/api\/prompt$/,r=>{graph=r.request().postDataJSON().prompt;return r.fallback();});
-  await page.goto('/studio/legacy#personnage');await page.getByLabel('Importer un personnage',{exact:true}).setInputFiles({...photo,name:'Uttu.webp'});
-  await expect(page.locator('.u-toast')).toHaveText('Ajouté : 1');
-  await page.goto('/studio/legacy#outils/tous');await openLibrary(page);await expect(page.locator('[data-ref-kind=cast]')).toHaveCount(1);await page.locator('[data-ref]').tap();
+  // CAST is retired (PR B): the existing character is a named reference made from the bar's library.
+  await page.goto('/studio#outils/tous');await openLibrary(page);await createRef(page,'Uttu');await expect(page.locator('[data-ref-kind=cast]')).toHaveCount(1);await page.locator('[data-ref]').tap();
   await page.locator('[data-barre-mode=video]').tap();await page.locator('[data-barre-settings]').tap();
   await page.locator('[data-barre-duree="10"]').tap();await page.locator('[data-barre-resolution="720p"]').tap();await page.locator('[data-barre-format="1:1"]').tap();await page.locator('[data-barre-sound]').tap();
   await page.locator('[data-barre-settings]').tap();
@@ -167,5 +166,5 @@ test('vidéo : références existantes, audio, 10 s, format carré, 720p, son co
   await page.locator('[data-fil-confirm]').tap();await page.locator('[data-bubble-return]').tap();await expect(page.locator('[data-fil-job=done]')).toHaveCount(1,{timeout:60000});
   expect(graph['136'].class_type).toBe('MiniMaxH3ReferenceToVideo');expect(graph['136'].inputs['ref_audios.ref_audio_0']).toEqual(['reference_audio',0]);expect(graph['132'].inputs.value).toBe(10);expect(graph['130'].inputs.audio).toBeUndefined();expect(graph['115'].inputs.aspect_ratio).toContain('1:1');
   await page.locator('[data-fil-result] > .u-fil-actions [data-montage-add]').tap();await expect(page.locator('[data-fil-result] [data-montage-done]')).toBeVisible();
-  await page.goto('/studio/legacy#montage');await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]')).toHaveCount(1);await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]').first()).toHaveAttribute('data-end','10.00');
+  await page.goto('/studio#outils/montage');await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]')).toHaveCount(1);await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]').first()).toHaveAttribute('data-end','10.00');
 });

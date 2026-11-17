@@ -8,13 +8,13 @@ export type SectionId = "cinema" | "anime";
 
 export interface StudioSection {
   id: SectionId;
-  /** Where the door leads. Anime keeps its existing route until its own PR gives it one. */
+  /** Where the door leads: the studio, filtered on this universe (Tools). */
   href: string;
   /** i18n keys: doors.<id>.name and doors.<id>.line (messages/*.json). */
   i18nKey: SectionId;
 }
 
 export const STUDIO_SECTIONS: readonly StudioSection[] = [
-  { id: "cinema", href: "/studio/cinema/cast", i18nKey: "cinema" },
-  { id: "anime", href: "/studio/anime/cast", i18nKey: "anime" },
+  { id: "cinema", href: "/studio?u=cinema", i18nKey: "cinema" },
+  { id: "anime", href: "/studio?u=anime", i18nKey: "anime" },
 ];

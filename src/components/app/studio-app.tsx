@@ -4,7 +4,10 @@ import dynamic from "next/dynamic";
 import type { AbstractIntlMessages } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { liftDelta, openBand } from "@/lib/mobile-band";
-import { isFamille } from "@/lib/outils/catalogue";
+import { outilParGeste } from "@/lib/outils/catalogue";
+import { isShelf } from "@/lib/outils/shelves";
+import { retiredHref } from "@/lib/studio-retired";
+import { assetPath } from "@/lib/site";
 import { TAB_HASH, tabFromLocation, type Tab } from "@/lib/studio-route";
 import { useI18n } from "@/components/i18n/provider";
 import { FormatProvider } from "./format-switch";
@@ -69,11 +72,15 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
 
   useEffect(() => {
     const apply = () => {
+      // A retired pipeline address (#personnage, #prise, ?step=montage…) is rewritten to Tools first.
+      const moved = retiredHref(window.location.hash, window.location.search, geste => outilParGeste(geste)?.id ?? null);
+      if (moved?.startsWith("/")) { window.location.replace(assetPath(moved)); return; }
+      if (moved) window.history.replaceState(window.history.state, "", `${window.location.pathname}${moved}`);
       const place = tabFromLocation(window.location.hash, window.location.search);
       if (place) setAsked(place);
       const askedTool = place === "outils" ? outilFromHash(window.location.hash) : null;
       setOutil(askedTool);
-      if (place === "outils" && !(askedTool && isFamille(askedTool))) {
+      if (place === "outils" && !(askedTool && isShelf(askedTool))) {
         window.scrollTo({ top: 0, behavior: "instant" });
         requestAnimationFrame(() => (document.getElementById("u-title") ?? document.querySelector<HTMLElement>("[data-tool-panel] h1"))?.focus({ preventScroll: true }));
       }
@@ -100,13 +107,15 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
   const arrive = useRef(false);
   const shownStage = useRef(section); shownStage.current = section;
   const go = useCallback((next: Tab) => {
-    const shown: Tab = next === "look" || next === "fiches" || next === "sphere" ? "lora" : next;
-    if (stageOf(shown) === shownStage.current) {
+    // A retired place opens its Tools address (TAB_HASH): a section, or the Montage tool.
+    const hash = TAB_HASH[next];
+    const shown: Tab = tabFromLocation(`#${hash}`, "") ?? "outils";
+    const tool = shown === "outils" ? outilFromHash(`#${hash}`) : null;
+    if (stageOf(shown) === shownStage.current && !tool) {
       window.scrollTo({ top: 0, behavior: "instant" });
       requestAnimationFrame(() => document.getElementById("u-title")?.focus({ preventScroll: true }));
-    } else arrive.current = true;
-    startSwitch(() => { setAsked(shown); setOutil(null); });
-    const hash = TAB_HASH[shown];
+    } else if (!tool) arrive.current = true;
+    startSwitch(() => { setAsked(shown); setOutil(tool); });
     const url = `${window.location.pathname}${window.location.search}#${hash}`;
     if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== url) window.history.pushState(null, "", url);
   }, []);

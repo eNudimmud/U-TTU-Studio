@@ -5,6 +5,8 @@ import { assetFromCast, assetFromDecor, type AssetRecord } from "@/lib/creation/
 import { assetPath } from "@/lib/site";
 import { isStudioAppPath } from "@/lib/studio-home";
 import { studioTarget } from "@/lib/coffre/target";
+import { STEP_TARGET } from "@/lib/studio-retired";
+import { ALL_TOOLS_ID } from "./creation-bar";
 import { cleanCardName } from "@/lib/creation/gallery";
 import { useI18n } from "@/components/i18n/provider";
 import { AssetGallery, type LibraryType } from "./asset-gallery";
@@ -99,7 +101,8 @@ export function ProjectGallery({ onUseRef, defaultFilter = "tout", type, dense, 
     const role = asset.kind === "decor" ? "lieu" as const : asset.kind === "personnage" ? "visage" as const : "style" as const;
     const url = asset.preview ? assetPath(asset.preview) : (asset.media && media[asset.media]) || "";
     holdRef({ id: `ref-${asset.id}`, role, name: asset.name, url, assetId: asset.preview ? null : asset.id });
-    window.location.hash = role === "lieu" ? "scene" : "personnage";
+    // The held reference waits in the creation bar at the top of Tools (CAST and DÉCOR are retired).
+    window.location.hash = `outils/${ALL_TOOLS_ID}`;
   }
 
   const thumb = pending ? (pending.preview ? assetPath(pending.preview) : (pending.media && media[pending.media]) || "") : "";
@@ -131,7 +134,7 @@ export function ProjectGallery({ onUseRef, defaultFilter = "tout", type, dense, 
           kind: asset.kind === "son" ? "audio" : /\.(mp4|webm|mov)$/i.test(source) ? "video" : "image",
           seconds: take?.settings.seconds,
         });
-        window.location.hash = "montage";
+        window.location.hash = STEP_TARGET.edit;
       }}
       onRename={(asset, name) => {
         if (asset.kind === "personnage") void renameCast(asset.id, name);

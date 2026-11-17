@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { firstScreen } from './helpers/explore';
 import { simulateComfy } from './helpers/film2-comfy';
 
+// PR B « Redirections » : les écrans PRISE et DÉCOR sont injoignables (leurs adresses ouvrent Tools). Ils sont supprimés en PR E, avec ce fichier.
+test.skip(true, 'PR B : écrans PRISE et DÉCOR retirés du parcours, supprimés en PR E.');
+
 // Refonte FILM · PR 4 — exemples refaits (DESIGN §6). Comfy simulated, 0 real credits.
 
 const SHOTS = process.env.FILM2_SHOTS;

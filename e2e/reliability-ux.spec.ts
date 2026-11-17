@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { openCreations, openToolsHub } from './helpers/top-bar';
+import { importOnMyStudio } from './helpers/import-file';
 
 const portrait = readFileSync('public/exemples/cast-dj.webp');
 
@@ -17,11 +18,8 @@ test('contrat vidéo LTX simulé : confirmation renouvelée, reçu, reprise et a
   await page.route(/\/api\/job\/video-recovery-123\/status$/, route => route.fulfill({ json: { status: done ? 'success' : 'in_progress' } }));
   await page.route(/\/api\/jobs\/video-recovery-123$/, route => route.fulfill({ json: { status: 'success', outputs: { '68': { images: [{ filename: 'raccord.mp4', subfolder: '', type: 'output' }] } } } })); // 68: SaveVideo of video_ltx2_5_flf2v
   await page.route(/\/api\/view\?/, route => route.fulfill({ contentType: 'video/mp4', body: video }));
-  await page.goto('/studio/legacy#personnage');
-  await expect(page.getByLabel('Importer un personnage', { exact: true })).toBeEnabled();
-  await page.getByLabel('Importer un personnage', { exact: true }).setInputFiles({ name: 'Portrait.webp', mimeType: 'image/webp', buffer: portrait });
-  // The step chain (and its « Prêt » mark) left the studio: the imported card's name form is the proof it is saved.
-  await expect(page.locator('[data-import-name]')).toBeVisible();
+  // CAST is retired (PR B): the portrait is imported from My studio, into the same project.
+  await importOnMyStudio(page, { name: 'Portrait.webp', mimeType: 'image/webp', buffer: portrait });
   // Raccord now lives in the « Outils » hub, one click from the top bar, in the single tool panel.
   await openToolsHub(page);
   await page.locator('[data-outil="vid-raccord"]').click();
@@ -46,7 +44,7 @@ test('contrat vidéo LTX simulé : confirmation renouvelée, reçu, reprise et a
   await expect(card).toHaveCount(1);
   await card.getByRole('button').first().click();
   await page.locator('.u-asset-detail').getByRole('button', { name: 'Ajouter au montage', exact: true }).click();
-  await expect(page).toHaveURL(/\/studio\/legacy\?project=my-film#montage$/);
+  await expect(page).toHaveURL(/\/studio\?project=my-film#outils\/montage$/);
   await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]')).toHaveCount(1);
   // The step chain's badge left with the chain: the cut's length shows once the clip is in it.
   await expect(page.locator('[data-fm-duree]')).toContainText(/\d+:\d\d/, { timeout: 20_000 });
@@ -60,11 +58,8 @@ test('contrat vidéo LTX simulé : confirmation renouvelée, reçu, reprise et a
 test('stockage réel, import conservé après fermeture et confirmation accessible au clavier', async ({ page, context }, info) => {
   const paid: string[] = [];
   await context.route(/\/api\/(prompt|upload|queue)/, route => { paid.push(route.request().url()); return route.abort(); });
-  await page.goto('/studio/legacy#personnage');
-  await expect(page.getByLabel('Importer un personnage', { exact: true })).toBeEnabled();
-  await page.getByLabel('Importer un personnage', { exact: true }).setInputFiles({ name: 'Portrait-archive.webp', mimeType: 'image/webp', buffer: portrait });
-  // The step chain (and its « Prêt » mark) left the studio: the imported card's name form is the proof it is saved.
-  await expect(page.locator('[data-import-name]')).toBeVisible();
+  await importOnMyStudio(page, { name: 'Portrait-archive.webp', mimeType: 'image/webp', buffer: portrait });
+  await page.goto('/studio#outils/tous');
   const credits = page.locator('header .u-credit');
   await credits.click();
   const dialog = page.getByRole('dialog');
@@ -98,7 +93,7 @@ test('stockage réel, import conservé après fermeture et confirmation accessib
   await page.close();
   const reopened = await context.newPage();
   await reopened.goto('/mon-studio');
-  await expect(reopened.locator('.u-asset-grid article[data-kind="personnage"]').filter({ hasText: 'Portrait-archive' })).toHaveCount(1);
+  await expect(reopened.locator('.u-asset-grid article').filter({ hasText: 'Portrait-archive' })).toHaveCount(1);
   await reopened.screenshot({ path: info.outputPath('storage-reopened.png'), fullPage: true });
   expect(paid).toEqual([]);
 });
@@ -113,11 +108,8 @@ test('contrat simulé : identifier un envoi ambigu ne crée jamais un autre rend
   await page.route(/\/api\/job\/existing-job-123\/status$/, route => route.fulfill({ json: { status: 'success' } }));
   await page.route(/\/api\/jobs\/existing-job-123$/, route => route.fulfill({ json: { status: 'success', outputs: { save: { images: [{ filename: 'recovered.webp', subfolder: '', type: 'output' }] } } } }));
   await page.route(/\/api\/view\?/, route => route.fulfill({ contentType: 'image/webp', body: portrait }));
-  await page.goto('/studio/legacy#personnage');
-  await expect(page.getByLabel('Importer un personnage', { exact: true })).toBeEnabled();
-  await page.getByLabel('Importer un personnage', { exact: true }).setInputFiles({ name: 'Initial.webp', mimeType: 'image/webp', buffer: portrait });
-  // The step chain (and its « Prêt » mark) left the studio: the imported card's name form is the proof it is saved.
-  await expect(page.locator('[data-import-name]')).toBeVisible();
+  await importOnMyStudio(page, { name: 'Initial.webp', mimeType: 'image/webp', buffer: portrait });
+  await page.goto('/studio#outils/tous');
   await page.evaluate(async key => {
     const account = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))), byte => byte.toString(16).padStart(2, '0')).join('');
     localStorage.setItem('u-ttu-operation', JSON.stringify({ version: 1, kind: 'cast', project: 'my-film', id: 'recovered-cast', name: 'Portrait récupéré', prompt: 'Test de récupération', at: '2026-10-16T00:00:00Z', account, refs: [], template: 'image_flux3_klein_t2i', quote: 4, balanceBefore: 100, jobId: null }));

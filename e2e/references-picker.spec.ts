@@ -10,6 +10,13 @@ const pic = (file: string, fallback: string) => { const path = dir && join(dir, 
 const alien = pic('alien.png', 'public/exemples/cast-dj.webp'), creature = pic('creature.png', 'public/exemples/cast-coursiere.webp');
 const paysage = pic('paysage.png', 'public/exemples/decor-toit-aube.webp'), batiment = pic('batiment.webp', 'public/exemples/decor-gare.webp');
 async function shot(page: Page, name: string) { const out = process.env.PICKER_SHOTS; if (out) { mkdirSync(out, { recursive: true }); await page.screenshot({ path: join(out, name) }); } }
+async function importRaw(page: Page, file: { name: string; buffer: Buffer; mimeType: string }) {
+  await page.goto('/mon-studio');
+  const input = page.locator('label[aria-label="Importer"] input[type=file]').first();
+  await expect(input).toBeAttached();
+  await input.setInputFiles(file);
+  await expect(page.locator('.u-toast, [role=status]').getByText(/Ajouté/).first()).toBeVisible();
+}
 async function openPicker(page: Page) { await page.locator('[data-barre-plus]').tap(); await page.locator('[data-barre-attach=reference]').tap(); await expect(page.locator('[data-refs-sheet]')).toBeVisible(); }
 async function createRef(page: Page, name: string, category: string, files: { buffer: Buffer; mimeType: string }[]) {
   await page.locator('[data-refs-new]').tap();
@@ -23,16 +30,10 @@ test('le sélecteur de la bulle ne montre que les références nommées, sans do
   const paid: string[] = [];
   page.on('request', r => { if (r.method() === 'POST' && /\/api\/(prompt|upload\/)/.test(r.url())) paid.push(r.url()); });
   // JD's library: the same sheet imported twice under its camera name, and a loose building photo.
-  await page.goto('/studio/legacy#personnage');
-  for (let i = 0; i < 2; i++) {
-    await page.getByLabel('Importer un personnage', { exact: true }).setInputFiles({ name: '1000052812.png', ...alien });
-    await expect(page.getByText(/import/i).first()).toBeVisible();
-    await page.waitForTimeout(600);
-  }
-  await page.goto('/studio/legacy#scene');
-  await page.getByLabel('Importer un décor', { exact: true }).setInputFiles({ name: '1000052926.webp', ...batiment });
-  await page.waitForTimeout(800);
-  await page.goto('/studio/legacy#outils/tous'); await openPicker(page);
+  // CAST and DÉCOR are retired (PR B): the raw files are imported from My studio instead.
+  for (let i = 0; i < 2; i++) await importRaw(page, { name: '1000052812.png', ...alien });
+  await importRaw(page, { name: '1000052926.webp', ...batiment });
+  await page.goto('/studio#outils/tous'); await openPicker(page);
   await createRef(page, 'L’alien', 'cast', [alien]);
   await createRef(page, 'Fennec', 'cast', [creature, creature, creature]);
   await createRef(page, 'Planète rose', 'decor', [paysage]);
@@ -42,7 +43,7 @@ test('le sélecteur de la bulle ne montre que les références nommées, sans do
 
   await expect(page.locator('[data-ref]')).toHaveCount(3);
   await expect(page.locator('[data-refs-sheet]')).not.toContainText('1000052812');
-  await expect(page.locator('[data-refs-hidden]')).toBeVisible();
+  // A raw import from My studio is not a named reference at all, so nothing is counted as hidden any more.
   // Search is kept.
   await page.locator('[data-ref-search]').fill('fen'); await expect(page.locator('[data-ref]')).toHaveCount(1); await page.locator('[data-ref-search]').fill('');
   // Edit / delete live behind a secondary menu.

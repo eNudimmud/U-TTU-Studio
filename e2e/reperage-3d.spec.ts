@@ -50,8 +50,8 @@ const SHEET = "Un vrai lieu en décor";
 const SEARCH = "Une adresse, une place, une ville";
 
 async function openSheet(page: Page) {
-  // The step chain left the studio; the set stage still opens by its address until it goes.
-  await page.goto("/studio/legacy#decor");
+  // DÉCOR is retired (PR B): the same sheet opens from the « Repérer un lieu » tool.
+  await page.goto("/studio#outils/reperage");
   await page.locator("[data-rep3d-open]").click();
   const sheet = page.getByRole("dialog", { name: SHEET });
   await expect(sheet).toBeVisible();
@@ -95,7 +95,8 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(sheet).toHaveAttribute("data-rep3d-step", "1");
   // Screen 1: the equation (an illustration, said so), the question, one action.
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un vrai lieu en décor");
-  await expect(page.locator("[data-rep3d-example-note]")).toContainText("faite hors Comfy");
+  // The tool page shows its own example too: read the sheet's note.
+  await expect(sheet.locator("[data-rep3d-example-note]")).toContainText("faite hors Comfy");
   await expect(sheet.getByRole("searchbox", { name: SEARCH })).toBeFocused();
   await expect(sheet.locator("footer")).toHaveCount(0);
   await expect(sheet.getByText(/PRISE|DÉCOR|cr\./)).toHaveCount(0);
@@ -220,7 +221,8 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
 
   // The view is a free capture, filed as a place.
   await expect(page.locator("[data-repere-2d], .maplibregl-canvas, [data-creer-decor]")).toHaveCount(0);
-  await expect(page.locator("[data-rep3d-entry]")).toHaveCount(1);
+  // Back on the « Repérer un lieu » tool page (DÉCOR is retired, PR B).
+  await expect(page.locator("[data-reperage-tool]")).toHaveCount(1);
   expect(outside).toEqual([]);
 });
 

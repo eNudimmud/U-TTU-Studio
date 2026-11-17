@@ -15,7 +15,7 @@ test("the Story tab no longer repeats the Tools catalogue shelf or the RagDollz 
   assert.match(home, /data-outils-section/);
   const hub = read("src/components/app/outils-hub.tsx");
   assert.match(hub, /tool === "gaming"/);
-  assert.match(hub, /isFamille\(tool\)/);
+  assert.match(hub, /isShelf\(tool\)/);
   const css = read("src/components/app/home-2027.css");
   assert.doesNotMatch(css, /u-picture-shelf|u-home-pair|u-home-band/);
   const thumbs = read("src/components/app/card-thumb.tsx");

@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { simulateComfy } from './helpers/film2-comfy';
 import { OPEN_WEIGHTS_MODE } from '../src/lib/open-weights';
 
+// PR B « Redirections » : les écrans CAST, DÉCOR et PRISE sont injoignables (leurs adresses ouvrent Tools). Ils sont supprimés en PR E, avec ce fichier.
+test.skip(true, 'PR B : écrans CAST, DÉCOR et PRISE retirés du parcours, supprimés en PR E.');
+
 // Refonte FILM · PR 7 — réglages en clair (). No engine, model or plumbing word in the default
 // view of Plans, CAST and DÉCOR; no « Avancé » fold; every option of « Réglages du plan » says its effect.
 

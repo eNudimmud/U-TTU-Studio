@@ -29,14 +29,14 @@ test("hub : un clic depuis la barre du haut, une carte par intention, recherche,
   // Image cut-out stays. The partner video cut-out stays off the list.
   await expect(hub.locator("[data-outil]")).toHaveCount(1);
 
+  // CAST and DÉCOR are retired (PR B): their addresses open the Characters and Places sections of Tools.
   await page.goto("/studio/legacy#personnage");
+  await expect(page).toHaveURL(/\/studio#outils\/cast$/);
   await openToolsHub(page);
   await expect(page).toHaveURL(/#outils\/tous$/);
-  // The Cast/Set chips left the hero; the set stage still opens by its address until it goes.
-  await page.goto("/studio/legacy#decor");
-  const strip = page.locator("[data-step-tools=set]");
-  await expect(strip).toHaveCount(1);
-  await expect(strip.locator("> button")).toHaveAttribute("aria-expanded", "false");
+  await page.goto("/studio#decor");
+  await expect(page).toHaveURL(/\/studio#outils\/set$/);
+  await expect(page.locator("[data-step-tools]")).toHaveCount(0);
 });
 
 test("panneau unique : entrée, exemple, bouton nommé d'après l'action, le résultat du jour en grand avec « Et ensuite ? » ouvert", async ({ page }) => {

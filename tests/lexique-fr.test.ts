@@ -78,10 +78,9 @@ describe("lexique français", () => {
     assert.equal(fr.nav.studio, "Mon studio");
   });
 
-  it("keeps #look and the fiche payers", () => {
-    const route = read("src/lib/studio-route.ts");
-    assert.match(route, /look: "look"/);
-    assert.match(route, /#look/);
+  it("keeps old #look links landing (on Characters) and the fiche payers", () => {
+    const retired = read("src/lib/studio-retired.ts");
+    assert.match(retired, /look: "cast"/);
     assert.match(read("package.json"), /"next-intl"/);
     assert.equal(fr._status, "source");
   });

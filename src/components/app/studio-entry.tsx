@@ -181,7 +181,8 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
   const woven = Boolean(story && storyboardMessages);
   useEffect(() => {
     if (family === "gaming") return;
-    if (family) { requestAnimationFrame(() => scrollToFamily(family)); return; }
+    // A section this build has no tool in (an old #personnage link on an open-weights build) lands on the list.
+    if (family) { requestAnimationFrame(() => { if (!scrollToFamily(family)) document.querySelector<HTMLElement>("[data-outils-tools]")?.scrollIntoView({ block: "start", behavior: "instant" }); }); return; }
     if (!tous) { requestAnimationFrame(() => scrollToFamily()); return; }
   }, [tous, family]);
 
