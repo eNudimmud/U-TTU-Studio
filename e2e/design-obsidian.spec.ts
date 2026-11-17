@@ -99,8 +99,10 @@ test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async
   await expect(shelfCounts.first()).toBeVisible();
   const shelves = await shelfCounts.evaluateAll(nodes => nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
   await expect(entry.locator("[data-outils-count]")).toHaveText(`${shelves} outils`);
-  const cards = entry.locator(".u-outil-card");
+  // Characters and Places also open on « import your own picture » (no credit): two cards that are not catalogue tools.
+  const cards = entry.locator(".u-outil-card:not([data-own-import])");
   await expect(cards).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS);
+  await expect(entry.locator("[data-own-import]")).toHaveCount(2);
   await expect(entry.locator(".u-outil-card .u-outil-glyph")).toHaveCount(0);
   await expect(entry.locator("[data-outil-maquette]")).toHaveCount(0);
   await expect(entry.getByText("Maquette 3D et cadrage")).toHaveCount(0);

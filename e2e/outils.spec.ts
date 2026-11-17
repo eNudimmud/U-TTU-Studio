@@ -194,8 +194,10 @@ test("compteur : l’annonce compte toutes les cartes affichées", async ({ page
   // F14 · the home paints before the studio opens; count once it is open (its prefs are read).
   const hub = page.locator("[data-studio-entry]:not([data-early])");
   await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
-  const cards = await hub.locator(".u-outils-row > .u-outil-card").count();
+  // The two « import your own » cards (Characters, Places) are counted in the announcement, not in the catalogue.
+  const cards = await hub.locator(".u-outils-row > .u-outil-card:not([data-own-import])").count();
   expect(cards).toBe(NOMBRE_OUTILS_OPEN_WEIGHTS);
+  await expect(hub.locator(".u-outils-row > [data-own-import]")).toHaveCount(2);
   const shelves = await hub.locator("[data-credits-space] .u-family-n").evaluateAll(nodes => nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
   await expect(hub.locator("[data-outils-tools] .eyebrow").first()).toContainText(`${shelves} outils`);
 });

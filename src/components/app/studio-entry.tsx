@@ -28,6 +28,7 @@ import { BarreFil, useFil } from "./barre-fil";
 import { ImportedSubscription, JobCards } from "./imported-tools";
 import { SectionSwitch } from "./section-switch";
 import { CardThumb } from "./card-thumb";
+import { OWN_IMPORT_WORDS, OwnImportCard, type OwnKind } from "./own-import";
 
 type HomeFam = ShelfId | "all";
 
@@ -103,10 +104,17 @@ function CreationTools() {
     if (shelf === "montage" || outilsFiltre.openWeightsOnly || (fam !== "all" && fam !== shelf)) return [];
     return jobsOnShelf(shelf).filter(job => !needle || cherche(`${job.title[lang]} ${job.line[lang]} ${t(`clair.fam.${job.shelf}`)}`, query));
   };
-  const sections = SHELF_ORDER.map(id => ({ id, items: shown(id), jobs: shelfJobs(id), scout: id === "set" && scout, bench: id === "montage" && bench }));
-  const total = sections.reduce((n, item) => n + item.items.length + item.jobs.length + (item.scout ? 1 : 0) + (item.bench ? 1 : 0), 0);
+  // Characters and Places open on « import your own picture »: the two things CAST and DÉCOR did that no tool does.
+  const own = (shelf: ShelfId): OwnKind | null => {
+    const kind = shelf === "cast" ? "personnage" : shelf === "set" ? "decor" : null;
+    if (!kind || (fam !== "all" && fam !== shelf)) return null;
+    return !needle || cherche(`${t(`ownImport.${kind}`)} ${t("ownImport.model")} ${t(`clair.fam.${shelf}`)} ${OWN_IMPORT_WORDS}`, query) ? kind : null;
+  };
+  const sections = SHELF_ORDER.map(id => ({ id, items: shown(id), jobs: shelfJobs(id), scout: id === "set" && scout, bench: id === "montage" && bench, own: own(id) }));
+  const extras = (item: (typeof sections)[number]) => (item.scout ? 1 : 0) + (item.bench ? 1 : 0) + (item.own ? 1 : 0);
+  const total = sections.reduce((n, item) => n + item.items.length + item.jobs.length + extras(item), 0);
   const toggle = (id: ShelfId) => setOpen(current => current === id ? null : id);
-  const visible = sections.filter(item => item.items.length + item.jobs.length + (item.scout ? 1 : 0) + (item.bench ? 1 : 0) > 0);
+  const visible = sections.filter(item => item.items.length + item.jobs.length + extras(item) > 0);
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <h2 className="u-tools-label" data-home-tools="">{t("entry.tools")}</h2>
@@ -133,7 +141,7 @@ function CreationTools() {
       const head = index === 0 || PHASE_OF[visible[index - 1].id] !== phase;
       return [
         head ? <p key={`phase-${phase}`} className="u-tools-phase" data-tools-phase={phase}><span aria-hidden="true">{["prepare", "shoot", "fix", "finish"].indexOf(phase) + 1}</span>{t(`clair.phase.${phase}`)}</p> : null,
-        <Section key={item.id} fam={item.id} items={item.items} jobs={item.jobs} scout={item.scout} bench={item.bench} open={open === item.id} onToggle={() => toggle(item.id)} />,
+        <Section key={item.id} fam={item.id} items={item.items} jobs={item.jobs} scout={item.scout} bench={item.bench} own={item.own} open={open === item.id} onToggle={() => toggle(item.id)} />,
       ];
     })}
   </>;
@@ -288,13 +296,14 @@ function GamingShelf() {
 }
 
 /** One Tools section. Fix splits into a picture row and a shot row; Montage ends on the on-device bench. */
-function Section({ fam, items, jobs, scout, bench, open, onToggle }: { fam: ShelfId; items: Outil[]; jobs: WorkflowJob[]; scout: boolean; bench: boolean; open: boolean; onToggle(): void }) {
+function Section({ fam, items, jobs, scout, bench, own = null, open, onToggle }: { fam: ShelfId; items: Outil[]; jobs: WorkflowJob[]; scout: boolean; bench: boolean; own?: OwnKind | null; open: boolean; onToggle(): void }) {
   const { t } = useI18n();
   const rowId = useId();
-  const count = items.length + jobs.length + (scout ? 1 : 0) + (bench ? 1 : 0);
+  const count = items.length + jobs.length + (scout ? 1 : 0) + (bench ? 1 : 0) + (own ? 1 : 0);
   if (count === 0) return null;
   const row = (id: string, cardItems: Outil[], cardJobs: WorkflowJob[], extra: React.ReactNode = null, className = "u-outils-row") =>
     <div id={id} className={className} data-all={open ? "" : undefined}>
+      {own && <OwnImportCard kind={own} />}
       {cardItems.map(item => <ToolCard key={item.id} outil={item} />)}
       <JobCards jobs={cardJobs} />
       {extra}

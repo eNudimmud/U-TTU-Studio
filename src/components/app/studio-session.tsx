@@ -797,12 +797,35 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     }
     return { ok: false, message: view.message, kind: view.kind, intact: view.intact, reconnect: view.reconnect, retry: view.retry };
   }, []);
+  // F3 for every tool: a send refused because an earlier render still holds the receipt says what the
+  // cloud is really doing (still running, finished and waiting to be saved), never only the generic line.
+  // Status reads only: nothing is sent.
+  /** A paid send refused before anything left: the true reason (F3), with « Réessayer » only when the cloud state is unknown. */
+  const blocked = useCallback((message: string): FinaliseOutcome => ({
+    ok: false, message, kind: "pending", intact: false, reconnect: false,
+    retry: !/^(Un rendu est encore en cours dans le cloud|Le rendu précédent est terminé) : /.test(message),
+  }), []);
+  const failReason = useCallback(async (error: unknown): Promise<Extract<FinaliseOutcome, { ok: false }>> => {
+    const outcome = failOutcome(error);
+    if (outcome.kind !== "pending" || !client) return outcome;
+    try {
+      const state = await pendingState(localStorage, client);
+      if (state.result === "cleared") { setNotice(t("runtimeSafe.cloudNoResult")); return outcome; }
+      const waiting = state.pending;
+      if (!waiting) return outcome;
+      return { ...outcome, message: pendingRefusal(state.stage, waiting.name || waiting.project || ""), retry: state.stage === null };
+    } catch {
+      return outcome;
+    }
+  }, [client, failOutcome, t]);
 
 
   // Synchronous guard before any await, plus an origin-wide Web Lock for tabs.
   // A receipt whose Comfy job already failed/cancelled is dropped so the visitor is not stuck.
-  const paid = useCallback(async <T,>(work: () => Promise<T>, refused: T): Promise<T> => {
-    if (paidBusy.current || following.current) return refused;
+  // `refused` may be built from the sentence: a tool then shows the true reason in its own panel (F3).
+  const paid = useCallback(async <T,>(work: () => Promise<T>, refused: T | ((message: string) => T)): Promise<T> => {
+    const refuse = (message: string): T => typeof refused === "function" ? (refused as (message: string) => T)(message) : refused;
+    if (paidBusy.current || following.current) return refuse(t("recovery.blocked"));
     paidBusy.current = true;
     setCreating(true);
     try {
@@ -819,8 +842,10 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         return work();
       });
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Opération interrompue.");
-      return refused;
+      const message = error instanceof Error ? error.message : "Opération interrompue.";
+      // A panel that shows the sentence itself does not get it twice as a toast.
+      if (typeof refused !== "function") setNotice(message);
+      return refuse(message);
     } finally { paidBusy.current = false; setCreating(false); }
   }, [client, t]);
 
@@ -1142,7 +1167,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } finally {
       setCreating(false);
     }
-  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [activeLook, client, completePending, failOutcome, failReason, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   const createDecor = useCallback(async (input: DecorInput) => {
     const row = input.geste ? gesteParId(input.geste) : null;
@@ -1252,7 +1277,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } finally {
       setCreating(false);
     }
-  }, [activeLook, client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [activeLook, client, completePending, failOutcome, failReason, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   const createStem = useCallback(async (input: { geste: string; text: string; confirmed: boolean }) => {
     const row = gesteParId(input.geste);
@@ -1305,7 +1330,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } finally {
       setCreating(false);
     }
-  }, [client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [client, completePending, failOutcome, failReason, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   // Finaliser : une passe sur le montage entier. Jamais d'annulation : le job va au bout.
   const finaliseMontage = useCallback(async (input: FinaliseInput): Promise<FinaliseOutcome> => {
@@ -1355,11 +1380,11 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       await reload();
       return { ok: true, path, url: URL.createObjectURL(result.video), cost: result.costCredits };
     } catch (error) {
-      return failOutcome(error);
+      return await failReason(error);
     } finally {
       setCreating(false);
     }
-  }, [client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [client, completePending, failOutcome, failReason, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   // Gestes vidéo de PRISE. Devis estimé, confirmé, plafond couvert par le solde. Jamais d'annulation.
   const runVideoGeste = useCallback(async (input: VideoGesteRun): Promise<FinaliseOutcome> => {
@@ -1419,11 +1444,11 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       await reload();
       return { ok: true, path, url: URL.createObjectURL(result.video), cost: result.costCredits };
     } catch (error) {
-      return failOutcome(error);
+      return await failReason(error);
     } finally {
       setCreating(false);
     }
-  }, [client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [client, completePending, failOutcome, failReason, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   // « Générer en 3D » de la maquette. Même règle : devis estimé, confirmé, plafond couvert. Jamais d'annulation.
   const runMeshGeste = useCallback(async (input: MeshGesteRun): Promise<FinaliseOutcome> => {
@@ -1465,11 +1490,11 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       await reload();
       return { ok: true, path, url: URL.createObjectURL(result.mesh), cost: result.costCredits };
     } catch (error) {
-      return failOutcome(error);
+      return await failReason(error);
     } finally {
       setCreating(false);
     }
-  }, [client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [client, completePending, failOutcome, failReason, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   // « Et ensuite ? ». Préparer → Vérifier → Estimer → Confirmer → Exécuter → Contrôler → Archiver.
   // The result is a new asset; the asset it starts from is only read. Jamais d'annulation.
@@ -1545,11 +1570,11 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       await reload();
       return { ok: true, path, url: URL.createObjectURL(result.video), cost: result.costCredits };
     } catch (error) {
-      return failOutcome(error);
+      return await failReason(error);
     } finally {
       setCreating(false);
     }
-  }, [client, completePending, failOutcome, fingerprint, prefs, refreshBalance, reload, store, t]);
+  }, [client, completePending, failOutcome, failReason, fingerprint, prefs, refreshBalance, reload, store, t]);
 
   // Hub tools: the same seven steps. « Et ensuite ? » rows go through runSuite; the others are
   // built by outilGraph and land in Mon studio as a new asset. Jamais d'annulation.
@@ -1755,13 +1780,13 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         holdUniverse("closed");
         return { ok: false, message: UNIVERSE_SUBSCRIPTION_MESSAGE, kind: "subscription" };
       }
-      const outcome = failOutcome(error);
+      const outcome = await failReason(error);
       // Never a silent switch: a Nano Banana failure says so, and Klein is the visitor's explicit choice.
       return engine === "nano" ? { ...outcome, message: t("bubble.nanoFailed", { reason: outcome.message }) } : outcome;
     } finally {
       setCreating(false);
     }
-  }, [activeLook, animeLook, client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, runSuite, store, t]);
+  }, [activeLook, animeLook, client, completePending, failOutcome, failReason, fingerprint, outilsFiltre, prefs, refreshBalance, reload, runSuite, store, t]);
 
   const rewriteCast = useCallback(async (cards: CastCard[]) => {
     const vault = store();
@@ -2931,7 +2956,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
     pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
-    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runImported, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
+    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), blocked), runVideoGeste: input => paid(() => runVideoGeste(input), blocked), runMeshGeste: input => paid(() => runMeshGeste(input), blocked), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), blocked), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), blocked), judgeOutcome), runImported, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
     pickCast, pickDecor, poseTake, loadMontages, saveMontage, exportCoffre, importCoffre, importFiles, importAssets, refreshStudio,
     pendingRef, holdRef: setPendingRef, pendingClip, holdClip: setPendingClip, copyDecorTo,
     linkFolder, allowLinkedFolder, selectProject, createProject, outgoing,

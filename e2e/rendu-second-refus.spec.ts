@@ -52,9 +52,9 @@ test('a second render while the first still runs says it is running, and sends n
 
   const again = await context.newPage();
   await sendTool(again, 'Marc, un homme de quarante ans.');
-  // The second send is refused and nothing leaves. The « true reason » sentence (F3, pendingRefusal) was
-  // only wired on the retired CAST screen; tools still show the generic refusal (to port in its own PR).
-  await expect(again.locator('[data-tool-why], [role=alert], .u-toast').getByText(/attend encore sa récupération|encore en cours dans le cloud/).first()).toBeVisible({ timeout: 15_000 });
+  // F3 on every tool: the refusal says what the cloud is really doing, named after the first render.
+  await expect(again.locator('[data-tool-fail]').getByText(/Un rendu est encore en cours dans le cloud : .*Léa.*\. Attends qu’il finisse/)).toBeVisible({ timeout: 15_000 });
+  await expect(again.getByText(/attend encore sa récupération/)).toHaveCount(0);
   await again.waitForTimeout(1_000);
   expect(comfy.prompts()).toBe(1);
 });

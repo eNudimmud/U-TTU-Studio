@@ -3672,5 +3672,18 @@
       "picture": "A picture",
       "shot": "A shot"
     }
+  },
+  "ownImport": {
+    "personnage": "Import a character",
+    "decor": "Import a place",
+    "model": "Your image",
+    "lead": "{name} is saved in My studio. Give it a name: that is the name you pick in the reference picker.",
+    "personnageLabel": "Character name",
+    "decorLabel": "Place name",
+    "save": "Keep this name",
+    "later": "Later",
+    "saved": "Name kept: {name}. It is ready in the reference picker.",
+    "open": "See it in My studio",
+    "title": "Your image is imported"
   }
 }

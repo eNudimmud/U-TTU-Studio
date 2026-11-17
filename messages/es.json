@@ -3672,5 +3672,18 @@
       "picture": "Una imagen",
       "shot": "Un plano"
     }
+  },
+  "ownImport": {
+    "personnage": "Importar un personaje",
+    "decor": "Importar un lugar",
+    "model": "Tu imagen",
+    "lead": "{name} está guardado en Mi estudio. Ponle un nombre: con ese nombre lo eliges en el selector de referencias.",
+    "personnageLabel": "Nombre del personaje",
+    "decorLabel": "Nombre del lugar",
+    "save": "Guardar este nombre",
+    "later": "Más tarde",
+    "saved": "Nombre guardado: {name}. Está listo en el selector de referencias.",
+    "open": "Ver en Mi estudio",
+    "title": "Tu imagen está importada"
   }
 }

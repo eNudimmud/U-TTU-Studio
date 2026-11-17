@@ -3672,5 +3672,18 @@
       "picture": "Ein Bild",
       "shot": "Eine Einstellung"
     }
+  },
+  "ownImport": {
+    "personnage": "Figur importieren",
+    "decor": "Ort importieren",
+    "model": "Dein Bild",
+    "lead": "{name} liegt in Mein Studio. Gib ihm einen Namen: unter diesem Namen findest du es in der Referenzauswahl.",
+    "personnageLabel": "Name der Figur",
+    "decorLabel": "Name des Orts",
+    "save": "Diesen Namen behalten",
+    "later": "Später",
+    "saved": "Name behalten: {name}. Es ist in der Referenzauswahl bereit.",
+    "open": "In Mein Studio ansehen",
+    "title": "Dein Bild ist importiert"
   }
 }
