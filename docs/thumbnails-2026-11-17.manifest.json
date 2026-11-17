@@ -1,0 +1,265 @@
+{
+  "generated": "2026-11-17",
+  "timezone": "Europe/Zurich (UTC+1)",
+  "format": "640x400 webp + 1280x800 @2x webp; moving cards also have a 4 s silent loop (webm VP9 + mp4 H.264)",
+  "kinds": {
+    "result": "one real Comfy Router run per card, cover-cropped to 16:10 with scripts/brand/make_vignettes.py helpers. When the card's own provider is Router-blocked, a top callable stand-in illustrates the use case."
+  },
+  "credits": {
+    "cap": 1447.67,
+    "spent": 1397.07,
+    "note": "10\u00d7 flux-3-image 2K, 4\u00d7 minimax-h3 768P 4 s, 8\u00d7 veo-3.1-fast 720p 4 s silent (including one redo of new-set-light), 1\u00d7 ltx-hdr 1 s."
+  },
+  "code_changes": [
+    "vignettes.ts: the 22 job ids join VIGNETTES (and ANIMEES for the twelve loops)",
+    "23 workflow manifests: thumbnail points at the still and thumbnailPlaceholder is false (voice-from-recording updates fish-voice-clone and heygen-voice)",
+    "tests/job-thumbnails.test.ts: the 22 move from WITHOUT into STILLS or LOOPS"
+  ],
+  "skipped": {},
+  "tools": {
+    "game-art": {
+      "workflow": "game-art-sprite",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K, stand-in for the game-art style run",
+      "files": [
+        "game-art.webp",
+        "game-art@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "outfit": {
+      "workflow": "outfit-combine",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K",
+      "files": [
+        "outfit.webp",
+        "outfit@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "contact-sheet": {
+      "workflow": "contact-sheet",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K",
+      "files": [
+        "contact-sheet.webp",
+        "contact-sheet@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "turnaround": {
+      "workflow": "turnaround-sheet",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K",
+      "files": [
+        "turnaround.webp",
+        "turnaround@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "material-text": {
+      "workflow": "patina-material",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K, stand-in (fal/patina is Router-blocked)",
+      "files": [
+        "material-text.webp",
+        "material-text@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "material-picture": {
+      "workflow": "patina-image-material",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K, stand-in (fal/patina is Router-blocked)",
+      "files": [
+        "material-picture.webp",
+        "material-picture@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "material-extract": {
+      "workflow": "patina-extract",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K, stand-in (fal/patina is Router-blocked)",
+      "files": [
+        "material-extract.webp",
+        "material-extract@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "material-pbr": {
+      "workflow": "patina-pbr",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K, stand-in (fal/patina is Router-blocked)",
+      "files": [
+        "material-pbr.webp",
+        "material-pbr@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "relight-reference": {
+      "workflow": "magnific-relight",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K, stand-in (Magnific is absent from the Router)",
+      "files": [
+        "relight-reference.webp",
+        "relight-reference@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "creative-upscale": {
+      "workflow": "magnific-upscale",
+      "kind": "result",
+      "model": "bfl/flux-3-image 2K, stand-in (Magnific is absent from the Router)",
+      "files": [
+        "creative-upscale.webp",
+        "creative-upscale@2x.webp"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "new-set-light": {
+      "workflow": "beeble-switchx",
+      "kind": "result",
+      "model": "veo/veo-3.1-fast-generate-001 720p 4 s silent; text-only redo (the I2V take stayed in the arcade)",
+      "files": [
+        "new-set-light.webp",
+        "new-set-light@2x.webp",
+        "new-set-light.webm",
+        "new-set-light.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "talking-from-line": {
+      "workflow": "heygen-talking-photo",
+      "kind": "result",
+      "model": "veo/veo-3.1-fast-generate-001 720p 4 s silent, stand-in (HeyGen talking is absent)",
+      "files": [
+        "talking-from-line.webp",
+        "talking-from-line@2x.webp",
+        "talking-from-line.webm",
+        "talking-from-line.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "camera-move": {
+      "workflow": "h3-camera-orbit",
+      "kind": "result",
+      "model": "minimax/minimax-h3 768P 4 s",
+      "files": [
+        "camera-move.webp",
+        "camera-move@2x.webp",
+        "camera-move.webm",
+        "camera-move.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "motion-transfer": {
+      "workflow": "kling-motion-control",
+      "kind": "result",
+      "model": "veo/veo-3.1-fast-generate-001 720p 4 s silent, stand-in (Kling Motion Control has no Router id)",
+      "files": [
+        "motion-transfer.webp",
+        "motion-transfer@2x.webp",
+        "motion-transfer.webm",
+        "motion-transfer.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "voice-from-recording": {
+      "workflow": "fish-voice-clone",
+      "kind": "result",
+      "model": "veo/veo-3.1-fast-generate-001 720p 4 s silent, stand-in (Fish Audio is absent); also maps heygen-voice",
+      "files": [
+        "voice-from-recording.webp",
+        "voice-from-recording@2x.webp",
+        "voice-from-recording.webm",
+        "voice-from-recording.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "translate-clip": {
+      "workflow": "heygen-translate",
+      "kind": "result",
+      "model": "veo/veo-3.1-fast-generate-001 720p 4 s silent, stand-in (HeyGen translate is absent)",
+      "files": [
+        "translate-clip.webp",
+        "translate-clip@2x.webp",
+        "translate-clip.webm",
+        "translate-clip.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "music": {
+      "workflow": "sonilo-song",
+      "kind": "result",
+      "model": "veo/veo-3.1-fast-generate-001 720p 4 s silent, stand-in (Sonilo is Router-blocked)",
+      "files": [
+        "music.webp",
+        "music@2x.webp",
+        "music.webm",
+        "music.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "text-to-mesh": {
+      "workflow": "meshy-text-topology",
+      "kind": "result",
+      "model": "minimax/minimax-h3 768P 4 s, stand-in (Meshy/Tripo topology is absent)",
+      "files": [
+        "text-to-mesh.webp",
+        "text-to-mesh@2x.webp",
+        "text-to-mesh.webm",
+        "text-to-mesh.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "multiview-mesh": {
+      "workflow": "tripo-31-multiview",
+      "kind": "result",
+      "model": "minimax/minimax-h3 768P 4 s, stand-in (Tripo is absent)",
+      "files": [
+        "multiview-mesh.webp",
+        "multiview-mesh@2x.webp",
+        "multiview-mesh.webm",
+        "multiview-mesh.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "views-to-mesh": {
+      "workflow": "tripo-p2-multiview",
+      "kind": "result",
+      "model": "minimax/minimax-h3 768P 4 s, stand-in (Tripo is absent)",
+      "files": [
+        "views-to-mesh.webp",
+        "views-to-mesh@2x.webp",
+        "views-to-mesh.webm",
+        "views-to-mesh.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "hdr": {
+      "workflow": "ltx-hdr",
+      "kind": "result",
+      "model": "ltx/ltx-video-to-video-hdr 1 s, ping-ponged to a 4 s silent loop",
+      "files": [
+        "hdr.webp",
+        "hdr@2x.webp",
+        "hdr.webm",
+        "hdr.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    },
+    "sheet-to-shots": {
+      "workflow": "kling-contact-shots",
+      "kind": "result",
+      "model": "veo/veo-3.1-fast-generate-001 720p 4 s silent, stand-in (contact-shots has no Router id)",
+      "files": [
+        "sheet-to-shots.webp",
+        "sheet-to-shots@2x.webp",
+        "sheet-to-shots.webm",
+        "sheet-to-shots.mp4"
+      ],
+      "manifest": "thumbnail set, thumbnailPlaceholder false"
+    }
+  }
+}

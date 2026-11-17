@@ -2,8 +2,8 @@ import { defineWorkflow } from "../../../lib/workflow-import/schema.ts";
 
 export const manifest = defineWorkflow({
   "schema": 1,
-  "thumbnail": "/workflows/placeholder.svg",
-  "thumbnailPlaceholder": true,
+  "thumbnail": "/exemples/vignettes/hdr.webp",
+  "thumbnailPlaceholder": false,
   "localCpu": [],
   "customNodes": [],
   "placement": {

@@ -6,12 +6,17 @@ import { jobById } from "../src/lib/workflow-import/jobs.ts";
 
 // 2026-11-16 batch: finished thumbnails on imported job cards, keyed by job id.
 const STILLS = ["separate-layers", "edit-with-reference", "product-swap", "product-in-hand", "thumbnail", "contact-references",
-  "picture-to-film", "storyboard-film", "two-pictures-shot", "sound-from-picture", "sound-from-clip", "change-voice"];
+  "picture-to-film", "storyboard-film", "two-pictures-shot", "sound-from-picture", "sound-from-clip", "change-voice",
+  "game-art", "outfit", "contact-sheet", "turnaround",
+  "material-text", "material-picture", "material-extract", "material-pbr",
+  "relight-reference", "creative-upscale"];
 const LOOPS = ["color-line-art", "exploded-view", "skin", "edit-clip", "edit-with-still", "restage-clip", "replace-person",
-  "character-replacement", "clean-voice", "clean-clip-sound"];
-// Not ready (weak render or blocked on the Router): they keep the family glyph.
-const WITHOUT = ["outfit", "hdr", "new-set-light", "game-art", "material-text", "material-picture", "material-extract", "material-pbr",
-  "views-to-mesh", "multiview-mesh", "relight-reference", "creative-upscale", "voice-from-recording", "music", "translate-clip", "talking-from-line", "text-to-mesh"];
+  "character-replacement", "clean-voice", "clean-clip-sound",
+  "new-set-light", "talking-from-line", "camera-move", "motion-transfer",
+  "voice-from-recording", "translate-clip", "music",
+  "text-to-mesh", "multiview-mesh", "views-to-mesh", "hdr", "sheet-to-shots"];
+// Every imported job that ships a public card now has a finished thumbnail.
+const WITHOUT: string[] = [];
 
 test("each finished job card has its 640x400 still, its @2x and, for moving jobs, its loop", () => {
   for (const id of [...STILLS, ...LOOPS]) {
