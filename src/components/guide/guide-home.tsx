@@ -96,6 +96,8 @@ function useActiveSection(ids: string[]): string {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= 160) current = id;
       }
+      // The last section is too short to reach the bars: at the bottom of the page it is the current one.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = list[list.length - 1] ?? current;
       setActive(current);
     };
     pick();
