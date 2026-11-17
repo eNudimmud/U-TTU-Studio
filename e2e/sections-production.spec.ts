@@ -62,7 +62,7 @@ test("cgi ouvre Cinéma ; anime et look ouvrent l'accueil anime", async ({ page 
   await expect(page).toHaveURL(/source=shared/);
   await expect(page).toHaveURL(/u=anime/);
   await expect(page).toHaveURL(/bible=1/);
-  await expect(page).toHaveURL(/#outils\/cast$/);
+  await expect(page).toHaveURL(/#outils\/make-image$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
 });
 
@@ -115,9 +115,9 @@ test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est da
 
 test("copier une fiche depuis la promptothèque, y compris depuis Finitions, puis revenir aux outils", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  // Finaliser is retired (PR B): its address opens the Finish section of Tools.
+  // Finaliser is retired (PR B): its address opens Fix an image on Tools.
   await page.goto("/studio#finaliser");
-  await expect(page).toHaveURL(/#outils\/finish$/);
+  await expect(page).toHaveURL(/#outils\/fix-image$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
   await expect(page.locator("[data-promptotheque]")).toBeVisible();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);

@@ -2,9 +2,10 @@ import { expect, test } from "@playwright/test";
 import { CATEGORIES, CATEGORY_OF_SECTION, tasksFor } from "../src/lib/outils/tasks";
 import { openTool } from "./helpers/tools-page";
 // Tools v2 (variant A): six categories, one row per job, a sheet that picks the model. The e2e build is
-// the open-weights one (NEXT_PUBLIC_GPU_QUEUE=on). Nothing runs: opening a tool spends nothing.
+// the open-weights one (NEXT_PUBLIC_GPU_QUEUE=on); the credits build lists its own models. Nothing runs:
+// opening a tool spends nothing.
 
-const SHOWN = tasksFor({ openWeightsOnly: true });
+const SHOWN = tasksFor(process.env.NEXT_PUBLIC_GPU_QUEUE === "on" ? { openWeightsOnly: true } : { creditsOnly: true });
 const count = (category: string) => SHOWN.filter(task => task.category === category).length;
 
 test("home: six category tiles with their counts, no composer", async ({ page }) => {

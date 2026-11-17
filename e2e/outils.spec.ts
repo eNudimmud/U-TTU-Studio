@@ -22,10 +22,10 @@ test("hub : une carte par métier, recherche, bientôt absent, les anciennes adr
   await expect(hub.locator("[data-etat=bientot]")).toHaveCount(0);
   const search = hub.locator("[data-tools-search]");
   await search.fill("detourer");
-  // Image cut-out stays. The partner video cut-out stays off the list.
-  await expect(hub.locator("[data-task]")).toHaveCount(1);
-  await expect(hub.locator("[data-task=remove-bg]")).toHaveAttribute("data-task-cards", "ret-detourer");
-  for (const word of ["kling", "gommer"]) {
+  // Image cut-out stays. On the open-weights build the partner video cut-out stays off the list.
+  if (process.env.NEXT_PUBLIC_GPU_QUEUE === "on") await expect(hub.locator("[data-task]")).toHaveCount(1);
+  await expect(hub.locator("[data-task=remove-bg]")).toHaveAttribute("data-task-cards", /(^| )ret-detourer( |$)/);
+  for (const word of process.env.NEXT_PUBLIC_GPU_QUEUE === "on" ? ["kling", "gommer"] : []) {
     await search.fill(word);
     await expect(hub.locator("[data-tools-results=\"0\"]")).toBeVisible();
   }
@@ -176,7 +176,7 @@ test("lignes : vignette, nom, ligne et devis estimé ; hauteurs égales", async 
   expect(thumb).toBeGreaterThan(40);
   for (const row of metrics) {
     expect(row.name.length).toBeGreaterThan(0);
-    expect(row.meta).toMatch(/≈ .* crédits estimés/);
+    expect(row.meta).toMatch(/≈ .* crédits estimés|Abonnement Comfy|Sans crédits/);
     expect(row.thumbH).toBe(thumb);
     expect(row.height).toBeGreaterThanOrEqual(44);
   }

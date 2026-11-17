@@ -1,9 +1,13 @@
 import { expect, type Page } from "@playwright/test";
+import { intentDe } from "../../src/lib/outils/catalogue";
 import { TASKS, type Task } from "../../src/lib/outils/tasks";
+
+/** The option a card is listed under: a catalogue variant is listed under its intent. */
+export const optionOf = (card: string) => intentDe(card);
 
 /** The Tools card that offers `card` (a catalogue tool, an imported job, scouting or montage) as a model. */
 export function taskWith(card: string): Task {
-  const task = TASKS.find(item => item.options.some(option => option.card === card));
+  const task = TASKS.find(item => item.options.some(option => option.card === optionOf(card)));
   if (!task) throw new Error(`no Tools card offers ${card}`);
   return task;
 }
@@ -20,6 +24,6 @@ export async function findTask(page: Page, card: string) {
 /** From the Tools page: search the card, open its sheet, pick the model and open the tool. */
 export async function openTool(page: Page, card: string) {
   await (await findTask(page, card)).click();
-  await page.locator(`[data-task-option="${card}"]`).click();
+  await page.locator(`[data-task-option="${optionOf(card)}"]`).click();
   await page.locator("[data-task-go]").click();
 }
