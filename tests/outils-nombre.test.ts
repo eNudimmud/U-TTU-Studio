@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { outilsPublics } from "../src/lib/outils/catalogue.ts";
-import { TOOL_DE, TOOL_ES } from "../src/lib/guide/tools-locale.ts";
 import { gpuQueueEnabled } from "../src/lib/gpu-queue.ts";
 import { NOMBRE_EMPLOIS_IMPORTES, NOMBRE_MONTAGE_LOCAL, NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
 import { DEFAULT_PREFS, filtreOutils } from "../src/lib/studio-prefs.ts";
@@ -21,15 +20,9 @@ test("the home page tool count is the credits catalogue", () => {
   assert.ok(NOMBRE_OUTILS_CREDITS < NOMBRE_OUTILS_TOUS);
 });
 
-test("the guide and the README name the same credits catalogue", () => {
+test("the README names the credits catalogue", () => {
   const readme = readFileSync("README.md", "utf8");
   assert.match(readme, new RegExp(`\\*\\*${NOMBRE_OUTILS_CREDITS} tools\\*\\*`));
-  const cards = JSON.parse(readFileSync("src/lib/guide/tools.json", "utf8")) as { id: string }[];
-  assert.equal(cards.length, NOMBRE_OUTILS_CREDITS);
-  for (const card of cards) {
-    assert.ok(TOOL_DE[card.id]?.name, `de ${card.id}`);
-    assert.ok(TOOL_ES[card.id]?.name, `es ${card.id}`);
-  }
 });
 
 test("no message hard-codes the tool count: every language reads {n}", () => {

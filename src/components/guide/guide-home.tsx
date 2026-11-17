@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocaleSwitch } from "@/components/i18n/provider";
 import { assetPath } from "@/lib/site";
+import { readLocaleValue } from "@/lib/i18n/config";
+import { CATEGORIES, CATEGORY } from "@/lib/outils/categories";
 import { guideHome } from "@/lib/guide/home-copy";
 import { GuideBar } from "./guide-bar";
 import "./guide.css";
@@ -30,7 +32,6 @@ export function GuideHome() {
       </div>
       <nav className="g-toc" aria-label={copy.kicker} ref={toc}>
         {copy.toc.map(item => <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined}>{item.label}</a>)}
-        <a href={assetPath("/guide/tools")}>{copy.toolsLink}</a>
       </nav>
       <section className="g-sec" id="start">
         <h2>{copy.startTitle}</h2>
@@ -65,10 +66,19 @@ export function GuideHome() {
         <h2>{copy.faqTitle}</h2>
         {copy.faq.map(item => <details key={item.q}><summary>{item.q}{item.q.includes("StoryWeave") && <span className="g-alpha" data-sw-alpha="">{copy.alpha}</span>}</summary><p>{item.a}</p></details>)}
       </section>
-      <section className="g-sec" id="tools">
-        <h2>{copy.toolsTitle}</h2>
-        <p className="g-muted">{copy.toolsBody}</p>
-        <a className="g-link" href={assetPath("/guide/tools")}>{copy.toolsLink} ›</a>
+      <section className="g-sec" id="sheet">
+        <h2>{copy.sheetTitle}</h2>
+        <p className="g-muted">{copy.sheetLead}</p>
+        <div className="g-cols">
+          {copy.sheet.map(item => <div className="g-col" key={item.n}>
+            <span className="n">{item.n}</span>
+            <b>{item.title}</b>
+            <span>{item.body}</span>
+          </div>)}
+        </div>
+        <nav className="g-cats" aria-label={copy.sheetCategories}>
+          {CATEGORIES.map(id => <a key={id} className="g-link" href={assetPath(`/studio#outils/${id}`)}>{CATEGORY[id].title[readLocaleValue(locale)]} ›</a>)}
+        </nav>
       </section>
     </div>
   </>;

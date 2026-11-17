@@ -3,7 +3,7 @@
 // the home, and a saved render link hides « Relier mon compte ». CSS reads the marks while the home is
 // early; the studio drops them once it is ready. It reads the link's mode only, never a key's value.
 
-import { CATEGORIES, CATEGORY_OF_SECTION } from "./outils/tasks.ts";
+import { CATEGORIES, CATEGORY_OF_SECTION } from "./outils/categories.ts";
 import { RENDER_LINK_KEY } from "./render/settings.ts";
 
 export const BOOT_MARKS = ["data-u-deep", "data-u-linked"] as const;

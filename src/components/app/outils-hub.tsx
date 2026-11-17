@@ -16,7 +16,7 @@ import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, formatEstimate } from "@/lib/credits";
 import { familleVitrine, intentDe, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
-import { categoryOf } from "@/lib/outils/tasks";
+import { categoryOf } from "@/lib/outils/categories";
 import { estAbonnement } from "@/lib/outils/access";
 import { creditRoute } from "@/lib/router/catalog";
 import { failView } from "@/lib/render/fail";

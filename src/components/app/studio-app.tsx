@@ -5,7 +5,7 @@ import type { AbstractIntlMessages } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { liftDelta, openBand } from "@/lib/mobile-band";
 import { outilParGeste } from "@/lib/outils/catalogue";
-import { categoryOf } from "@/lib/outils/tasks";
+import { categoryOf } from "@/lib/outils/categories";
 import { retiredHref } from "@/lib/studio-retired";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, tabFromLocation, type Tab } from "@/lib/studio-route";

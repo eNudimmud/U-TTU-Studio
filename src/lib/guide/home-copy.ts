@@ -22,9 +22,10 @@ export interface GuideHome {
   faqTitle: string;
   alpha: string;
   faq: { q: string; a: string }[];
-  toolsTitle: string;
-  toolsBody: string;
-  toolsLink: string;
+  sheetTitle: string;
+  sheetLead: string;
+  sheet: { n: string; title: string; body: string }[];
+  sheetCategories: string;
   openStudio: string;
 }
 
@@ -39,11 +40,12 @@ const en: GuideHome = {
     { id: "look", label: "Anime" },
     { id: "costs", label: "Costs" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Read a sheet" },
   ],
   startTitle: "Three things, then you shoot.",
   start: [
     { n: "01", title: "Sign in with Comfy", body: "Sign in with your Comfy account, or paste a key. Tools are paid with your credits. The key stays in this browser." },
-    { n: "02", title: "Pick a tool", body: "Characters, Places, Shots, Fix, Finish. The quote shows before anything runs.", href: "/studio#outils/tous", link: "Open Tools" },
+    { n: "02", title: "Pick a tool", body: "Six categories: make or fix an image, make or fix a video, sound and voice, 3D and sets. The quote shows before anything runs.", href: "/studio#outils/tous", link: "Open Tools" },
     { n: "03", title: "Ask Uttu when stuck", body: "The round button in the studio bar. She suggests; you launch." },
   ],
   cgiTitle: "Cinema",
@@ -72,12 +74,18 @@ const en: GuideHome = {
     { q: "Do I need a Comfy subscription?", a: "No, for the tools: they run on your Comfy credits. ANIME and CINEMA generations use specialised models and need a Comfy Cloud subscription. Credits tools work with credits only. Cloud workflows with no Router path sit under Needs a subscription." },
     { q: "Is my key safe?", a: "Your key stays in your browser; the studio keeps no key on a server. If it leaks, delete it on platform.comfy.org and make a new one." },
     { q: "Can I cancel a render?", a: "Once sent to Comfy, the studio never cancels it. If the page closes, “Recover the render” reads the job already sent, without starting a new one." },
-    { q: "Image or video: how do I create?", a: "In “What do you want to make?”, pick Image or Video before you type. A quick image is GPT Image 2. A photographic still is Seedream 5.5. Video from text is Pruna, or Veo 3.1 lite. ANIME and CINEMA keep their specialised models. The quote shows under the bubble before anything is sent." },
+    { q: "Image or video: how do I create?", a: "On Tools, open Make an image or Make a video, or ask Uttu with the round button. A quick image is GPT Image 2. A photographic still is Seedream 5.5. Video from text is Pruna, or Veo 3.1 lite. ANIME and CINEMA keep their specialised models. The quote shows before anything is sent." },
     { q: "What is StoryWeave?", a: "Talk with Uttu, a panel per character, place and scene, a four-track timeline. Open the public Alpha at /storyboard." },
   ],
-  toolsTitle: "Know every engine.",
-  toolsBody: "Plain notes on each engine: what it does best, where it slips, one tip, what it costs and its licence.",
-  toolsLink: "Browse the tools",
+  sheetTitle: "How to read a sheet",
+  sheetLead: "On Tools, each card is one job. Tap it and its sheet opens.",
+  sheet: [
+    { n: "01", title: "The job", body: "What you get, in one line, with an example picture." },
+    { n: "02", title: "The models", body: "Every model that can do it, cheapest first, each with what it does best. Pick one, then open the tool." },
+    { n: "03", title: "The price", body: "Each model reads “≈ X credits estimated”. The tool shows the exact quote again before anything is sent." },
+    { n: "04", title: "The subscription", body: "Models that need a Comfy Cloud subscription come last, marked Comfy subscription. The others run on credits." },
+  ],
+  sheetCategories: "Open a category",
   openStudio: "Open the studio",
 };
 
@@ -92,11 +100,12 @@ const fr: GuideHome = {
     { id: "look", label: "Anime" },
     { id: "costs", label: "Coûts" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Lire une fiche" },
   ],
   startTitle: "Trois choses, puis tu tournes.",
   start: [
     { n: "01", title: "Connecte-toi avec Comfy", body: "Connecte-toi avec ton compte Comfy, ou colle une clé. Les outils se paient avec tes crédits. La clé reste dans ce navigateur." },
-    { n: "02", title: "Choisis un outil", body: "Personnages, Lieux, Plans, Corriger, Finitions. Le devis s’affiche avant tout lancement.", href: "/studio#outils/tous", link: "Ouvrir les outils" },
+    { n: "02", title: "Choisis un outil", body: "Six catégories : créer ou retoucher une image, créer ou retoucher une vidéo, son et voix, 3D et décors. Le devis s’affiche avant tout lancement.", href: "/studio#outils/tous", link: "Ouvrir les outils" },
     { n: "03", title: "Demande à Uttu si tu bloques", body: "Le bouton rond dans la barre du studio. Elle propose ; tu lances." },
   ],
   cgiTitle: "Cinéma",
@@ -123,12 +132,18 @@ const fr: GuideHome = {
     { q: "Faut-il un abonnement Comfy ?", a: "Non, pour les outils : ils tournent avec tes crédits Comfy. Les générations ANIME et CINÉMA utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Les outils à crédits fonctionnent avec des crédits seulement. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement »." },
     { q: "Ma clé est-elle en sécurité ?", a: "Ta clé reste dans le navigateur ; le studio n’en garde aucune sur un serveur. Si elle fuit, supprime-la sur platform.comfy.org et fais-en une nouvelle." },
     { q: "Puis-je annuler un rendu ?", a: "Une fois envoyé à Comfy, le studio ne l’annule jamais. Si la page se ferme, « Récupérer le rendu » lit le travail déjà envoyé, sans en lancer un nouveau." },
-    { q: "Image ou vidéo : comment créer ?", a: "Dans « Qu’est-ce que tu veux faire ? », choisis Image ou Vidéo avant d’écrire. Une image rapide, c’est GPT Image 2. Une image photographique, c’est Seedream 5.5. La vidéo depuis le texte, c’est Pruna, ou Veo 3.1 lite. ANIME et CINÉMA gardent leurs modèles spécialisés. Le devis s’affiche sous la bulle avant tout envoi." },
+    { q: "Image ou vidéo : comment créer ?", a: "Dans Outils, ouvre Créer une image ou Créer une vidéo, ou demande à Uttu avec le bouton rond. Une image rapide, c’est GPT Image 2. Une image photographique, c’est Seedream 5.5. La vidéo depuis le texte, c’est Pruna, ou Veo 3.1 lite. ANIME et CINÉMA gardent leurs modèles spécialisés. Le devis s’affiche avant tout envoi." },
     { q: "Qu’est-ce que StoryWeave ?", a: "Parler avec Uttu, un panneau par personnage, lieu et scène, une timeline à quatre pistes. Ouvre l’Alpha publique sur /storyboard." },
   ],
-  toolsTitle: "Connais chaque moteur.",
-  toolsBody: "Des notes simples sur chaque moteur : ce qu’il fait de mieux, où il dérape, une astuce, son coût et sa licence.",
-  toolsLink: "Voir les outils",
+  sheetTitle: "Comment lire une fiche",
+  sheetLead: "Dans Outils, chaque carte est un métier. Touche-la et sa fiche s’ouvre.",
+  sheet: [
+    { n: "01", title: "Le métier", body: "Ce que tu obtiens, en une ligne, avec une image d’exemple." },
+    { n: "02", title: "Les modèles", body: "Chaque modèle qui sait le faire, du moins cher au plus cher, avec ce qu’il fait de mieux. Choisis-en un, puis ouvre l’outil." },
+    { n: "03", title: "Le prix", body: "Chaque modèle affiche « ≈ X crédits estimés ». L’outil remontre le devis exact avant tout envoi." },
+    { n: "04", title: "L’abonnement", body: "Les modèles qui demandent un abonnement Comfy Cloud viennent en dernier, marqués Abonnement Comfy. Les autres marchent avec des crédits." },
+  ],
+  sheetCategories: "Ouvrir une catégorie",
   openStudio: "Ouvrir le studio",
 };
 
@@ -143,11 +158,12 @@ const de: GuideHome = {
     { id: "look", label: "Anime" },
     { id: "costs", label: "Kosten" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Ein Blatt lesen" },
   ],
   startTitle: "Drei Dinge, dann drehst du.",
   start: [
     { n: "01", title: "Melde dich mit Comfy an", body: "Melde dich mit deinem Comfy-Konto an, oder füge einen Schlüssel ein. Werkzeuge werden mit deinen Credits bezahlt. Der Schlüssel bleibt in diesem Browser." },
-    { n: "02", title: "Wähl ein Werkzeug", body: "Figuren, Orte, Einstellungen, Korrigieren, Fertigstellen. Das Angebot steht da, bevor etwas läuft.", href: "/studio#outils/tous", link: "Werkzeuge öffnen" },
+    { n: "02", title: "Wähl ein Werkzeug", body: "Sechs Kategorien: ein Bild erstellen oder bearbeiten, ein Video erstellen oder bearbeiten, Ton und Stimme, 3D und Sets. Die Kalkulation steht da, bevor etwas läuft.", href: "/studio#outils/tous", link: "Werkzeuge öffnen" },
     { n: "03", title: "Frag Uttu, wenn du stockst", body: "Der runde Knopf in der Studioleiste. Sie schlägt vor; du startest." },
   ],
   cgiTitle: "Kino",
@@ -174,12 +190,18 @@ const de: GuideHome = {
     { q: "Brauche ich ein Comfy-Abo?", a: "Nein, für die Werkzeuge: sie laufen mit deinen Comfy-Credits. ANIME- und KINO-Generationen nutzen spezielle Modelle und brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge funktionieren nur mit Credits. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“." },
     { q: "Ist mein Schlüssel sicher?", a: "Dein Schlüssel bleibt im Browser; das Studio bewahrt keinen Schlüssel auf einem Server. Wenn er bekannt wird, lösch ihn auf platform.comfy.org und mach einen neuen." },
     { q: "Kann ich einen Render abbrechen?", a: "Einmal an Comfy gesendet, bricht das Studio ihn nie ab. Schließt die Seite, liest „Render wiederholen“ den schon gesendeten Job, ohne einen neuen zu starten." },
-    { q: "Bild oder Video: wie erstelle ich?", a: "Unter „Was willst du machen?“ wählst du Bild oder Video, bevor du schreibst. Ein schnelles Bild ist GPT Image 2. Ein fotografisches Standbild ist Seedream 5.5. Video aus Text ist Pruna, oder Veo 3.1 lite. ANIME und KINO behalten ihre speziellen Modelle. Das Angebot steht unter der Blase, bevor etwas gesendet wird." },
+    { q: "Bild oder Video: wie erstelle ich?", a: "Öffne unter Werkzeuge „Ein Bild erstellen“ oder „Ein Video erstellen“, oder frag Uttu über den runden Knopf. Ein schnelles Bild ist GPT Image 2. Ein fotografisches Standbild ist Seedream 5.5. Video aus Text ist Pruna, oder Veo 3.1 lite. ANIME und KINO behalten ihre speziellen Modelle. Die Kalkulation steht da, bevor etwas gesendet wird." },
     { q: "Was ist StoryWeave?", a: "Mit Uttu reden, ein Panel je Figur, Ort und Szene, eine Timeline mit vier Spuren. Die öffentliche Alpha ist unter /storyboard offen." },
   ],
-  toolsTitle: "Kenn jeden Motor.",
-  toolsBody: "Kurze Notizen zu jedem Motor: was er am besten kann, wo er rutscht, ein Tipp, was er kostet und seine Lizenz.",
-  toolsLink: "Werkzeuge ansehen",
+  sheetTitle: "So liest du ein Blatt",
+  sheetLead: "Unter Werkzeuge ist jede Karte eine Aufgabe. Tipp sie an, und ihr Blatt öffnet sich.",
+  sheet: [
+    { n: "01", title: "Die Aufgabe", body: "Was du bekommst, in einer Zeile, mit einem Beispielbild." },
+    { n: "02", title: "Die Modelle", body: "Jedes Modell, das es kann, das günstigste zuerst, mit seiner Stärke. Wähl eins und öffne das Werkzeug." },
+    { n: "03", title: "Der Preis", body: "Jedes Modell zeigt „≈ X Credits geschätzt“. Das Werkzeug zeigt die genaue Kalkulation noch einmal, bevor etwas gesendet wird." },
+    { n: "04", title: "Das Abo", body: "Modelle, die ein Comfy-Cloud-Abo brauchen, stehen zuletzt und sind als Comfy-Abo markiert. Die anderen laufen mit Credits." },
+  ],
+  sheetCategories: "Eine Kategorie öffnen",
   openStudio: "Studio öffnen",
 };
 
@@ -194,11 +216,12 @@ const es: GuideHome = {
     { id: "look", label: "Anime" },
     { id: "costs", label: "Costes" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Leer una ficha" },
   ],
   startTitle: "Tres cosas, y ruedas.",
   start: [
     { n: "01", title: "Entra con Comfy", body: "Entra con tu cuenta de Comfy, o pega una clave. Las herramientas se pagan con tus créditos. La clave se queda en este navegador." },
-    { n: "02", title: "Elige una herramienta", body: "Personajes, Lugares, Planos, Corregir, Acabado. El presupuesto aparece antes de que nada arranque.", href: "/studio#outils/tous", link: "Abrir herramientas" },
+    { n: "02", title: "Elige una herramienta", body: "Seis categorías: crear o retocar una imagen, crear o retocar un vídeo, sonido y voz, 3D y decorados. El presupuesto aparece antes de que nada arranque.", href: "/studio#outils/tous", link: "Abrir herramientas" },
     { n: "03", title: "Pregunta a Uttu si te atascas", body: "El botón redondo en la barra del estudio. Ella propone; tú lanzas." },
   ],
   cgiTitle: "Cine",
@@ -225,12 +248,18 @@ const es: GuideHome = {
     { q: "¿Necesito una suscripción de Comfy?", a: "No, para las herramientas: funcionan con tus créditos de Comfy. Las generaciones ANIME y CINE usan modelos especializados y necesitan una suscripción de Comfy Cloud. Las herramientas de créditos funcionan solo con créditos. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción »." },
     { q: "¿Mi clave está segura?", a: "Tu clave se queda en el navegador; el estudio no guarda ninguna clave en un servidor. Si se filtra, bórrala en platform.comfy.org y crea otra." },
     { q: "¿Puedo cancelar un render?", a: "Una vez enviado a Comfy, el estudio no lo cancela. Si la página se cierra, «Recuperar el render» lee el trabajo ya enviado, sin empezar uno nuevo." },
-    { q: "Imagen o vídeo: ¿cómo creo?", a: "En «¿Qué quieres hacer?», elige Imagen o Vídeo antes de escribir. Una imagen rápida es GPT Image 2. Una imagen fotográfica es Seedream 5.5. El vídeo desde el texto es Pruna, o Veo 3.1 lite. ANIME y CINE conservan sus modelos especializados. El presupuesto aparece bajo la burbuja antes de enviar nada." },
+    { q: "Imagen o vídeo: ¿cómo creo?", a: "En Herramientas, abre Crear una imagen o Crear un vídeo, o pregunta a Uttu con el botón redondo. Una imagen rápida es GPT Image 2. Una imagen fotográfica es Seedream 5.5. El vídeo desde el texto es Pruna, o Veo 3.1 lite. ANIME y CINE conservan sus modelos especializados. El presupuesto aparece antes de enviar nada." },
     { q: "¿Qué es StoryWeave?", a: "Hablar con Uttu, un panel por personaje, lugar y escena, una línea de tiempo de cuatro pistas. Abre la Alpha pública en /storyboard." },
   ],
-  toolsTitle: "Conoce cada motor.",
-  toolsBody: "Notas claras de cada motor: en qué destaca, dónde falla, un consejo, cuánto cuesta y su licencia.",
-  toolsLink: "Ver las herramientas",
+  sheetTitle: "Cómo leer una ficha",
+  sheetLead: "En Herramientas, cada tarjeta es una tarea. Tócala y se abre su ficha.",
+  sheet: [
+    { n: "01", title: "La tarea", body: "Lo que obtienes, en una línea, con una imagen de ejemplo." },
+    { n: "02", title: "Los modelos", body: "Cada modelo que sabe hacerlo, del más barato al más caro, con lo que hace mejor. Elige uno y abre la herramienta." },
+    { n: "03", title: "El precio", body: "Cada modelo muestra « ≈ X créditos estimados ». La herramienta vuelve a mostrar el presupuesto exacto antes de enviar nada." },
+    { n: "04", title: "La suscripción", body: "Los modelos que necesitan una suscripción de Comfy Cloud van al final, marcados Suscripción Comfy. Los demás funcionan con créditos." },
+  ],
+  sheetCategories: "Abrir una categoría",
   openStudio: "Abrir el estudio",
 };
 
