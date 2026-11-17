@@ -25,8 +25,10 @@ describe("accueil", () => {
     assert.match(home, /data-read-guide=""/);
     assert.match(home, /assetPath\("\/guide"\)/);
     assert.match(home, /assetPath\("\/studio"\)/);
-    assert.match(home, /data-look="cinema"/);
-    assert.match(home, /data-look="anime"/);
+    assert.match(home, /id="looks"/);
+    assert.match(home, /className="hv-btn hv-gold" href=\{studioHref\} data-looks-studio=""/);
+    assert.doesNotMatch(home, /data-look="cinema"|data-look="anime"/);
+    assert.doesNotMatch(home, /className="ln-pair"/);
     assert.match(home, /data-prompt-library=""/);
     assert.match(home, /assetPath\("\/glossary"\)/);
     assert.doesNotMatch(home, /uttu=1/);
@@ -42,7 +44,6 @@ describe("accueil", () => {
     assert.match(css, /max-height: 520px[\s\S]*\.ln-lead \{ display: block/);
     assert.doesNotMatch(css, /max-height: 520px[\s\S]*\.ln-lead, \.ln-fine \{ display: none/);
     assert.equal(existsSync("public/images/accueil/uttu-quai-1920.webp"), true);
-    assert.equal(existsSync("public/look/anime/hero-key.webp"), true);
     assert.equal(existsSync("public/exemples/decor-quai-nuit.webp"), true);
   });
 
@@ -57,9 +58,10 @@ describe("accueil", () => {
       assert.match(accueil.sub2, /\{n\}/, lang);
       assert.match(meta.description, /\{n\}/, lang);
       assert.doesNotMatch(`${accueil.h1} ${accueil.sub} ${accueil.sub2} ${meta.description}`, /3D staging|mise en scène 3D|3D-Inszenierung|puesta en escena 3D/, lang);
-      assert.doesNotMatch(`${accueil.sub} ${copy.heroLead} ${copy.animeBody}`, /Anime.?s material|matière de l.?anime|Materie von Anime|materia del anime|own material and accent|matière et l.?accent|eigene Materie|materia y el acento|\bpipeline\b/i, lang);
+      assert.doesNotMatch(`${accueil.sub} ${copy.heroLead} ${copy.looksLead}`, /Anime.?s material|matière de l.?anime|Materie von Anime|materia del anime|own material and accent|matière et l.?accent|eigene Materie|materia y el acento|\bpipeline\b/i, lang);
       assert.match(copy.heroLead, /five steps|cinq étapes|fünf Schritte|cinco pasos/i, lang);
-      assert.match(`${copy.heroLead} ${copy.cinemaBody} ${copy.animeBody}`, /live action|prise de vues réelles|Realfilm|imagen real|animation|Animation|animación/i, lang);
+      assert.match(copy.heroLead, /live action|prise de vues réelles|Realfilm|imagen real|animation|Animation|animación/i, lang);
+      assert.match(copy.looksLead, /studio|estudio|Studio/, lang);
       assert.match(landing.readGuide, /Guide|guide|guía/i, lang);
       assert.doesNotMatch(landing.readGuide, /gratuit|free|kostenlos|gratis|0 cr/i, lang);
       assert.equal(copy.steps.length, 5, lang);
@@ -67,8 +69,6 @@ describe("accueil", () => {
       assert.match(copy.steps[3]!.body, /browser|navigateur|Browser|navegador/i, lang);
       assert.match(copy.steps[3]!.body, /no render|aucun rendu|kein Rendering|sin render/, lang);
       assert.match(copy.steps[4]!.body, /regenerat|régénéré|neu erzeugt|regenera/i, lang);
-      assert.equal(copy.cinemaHref, "/studio?u=cinema", lang);
-      assert.equal(copy.animeHref, "/studio?u=anime", lang);
       assert.match(copy.libraryBody, /style|Stil|estilo/i, lang);
       assert.match(copy.libraryBody, /stay|reste|bleibt|se queda/i, lang);
       assert.match(copy.uttuCost, /estim|geschätzt/i, lang);
@@ -83,8 +83,6 @@ describe("accueil", () => {
         assert.ok(step.image && existsSync(`public${step.image}`), `${lang} ${step.id} has a real capture`);
         assert.ok(step.alt.trim(), `${lang} ${step.id} alt`);
       }
-      assert.equal(existsSync(`public${copy.cinemaImage}`), true, lang);
-      assert.equal(existsSync(`public${copy.animeImage}`), true, lang);
     }
     assert.match(catalog("de").accueil.h1, /Dein/);
     assert.match(catalog("es").accueil.h1, /^Tu /);

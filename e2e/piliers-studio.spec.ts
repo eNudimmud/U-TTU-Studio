@@ -24,8 +24,7 @@ test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) =
   await expect(page.locator("[data-studio-entry] [data-barre]")).toBeVisible();
   await expect(page.locator("[data-credits-space]")).toBeVisible();
   await expect(page.locator("[data-outils-search]")).toBeVisible();
-  await expect(page.locator("[data-section=cinema]")).toBeVisible();
-  await expect(page.locator("[data-section=anime]")).toBeVisible();
+  await expect(page.locator("[data-universes], [data-section=cinema], [data-section=anime]")).toHaveCount(0);
 
   await page.locator("[data-barre-input]").fill("Un quai la nuit, sans rendu");
   await page.locator("[data-barre-send]").click();
