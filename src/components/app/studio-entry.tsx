@@ -330,7 +330,7 @@ function Section({ fam, items, jobs, scout, bench, open, onToggle }: { fam: Shel
 function BenchCard() {
   const { t } = useI18n();
   return <button type="button" className="u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
-    <span className="u-outil-thumb" aria-hidden="true"><img src={assetPath("/guide/tools/film-interpolation.webp")} alt="" width={640} height={400} /></span>
+    <CardThumb id="montage" fam="video" />
     <span className="u-tile-copy">
       <span className="u-outil-name">{t("clair.montageTitle")}</span>
       <span className="u-outil-meta"><span className="u-outil-model">{t("clair.deviceModel")}</span> <span className="u-outil-cost u-cost-est">{t("clair.montageMark")}</span></span>
