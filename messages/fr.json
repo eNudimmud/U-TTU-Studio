@@ -3652,16 +3652,14 @@
     "fam": {
       "all": "Tout",
       "creer": "Images",
-      "retoucher": "Corriger",
-      "video": "Vidéo",
-      "son": "Son",
-      "3d": "3D",
-      "montage": "Montage",
-      "cast": "Personnes",
+      "cast": "Personnages",
       "set": "Lieux",
-      "finish": "Finition",
-      "cinema": "Cinéma",
-      "story": "Récit"
+      "3d": "3D",
+      "video": "Plans",
+      "retoucher": "Corriger",
+      "son": "Son",
+      "finish": "Finitions",
+      "montage": "Montage"
     },
     "allTools": "Tous les outils",
     "montageTitle": "Monter un film",
@@ -3680,6 +3678,16 @@
     "gamingTitle": "Jeu",
     "gamingLead": "Planches de sprites, vues tournantes, un mesh multi-vues, et du PBR.",
     "gamingOpen": "Ouvrir Jeu",
-    "gamingPageLead": "Des tâches pour un jeu : sprites, matières et meshes. Chacune reste un outil à crédits."
+    "gamingPageLead": "Des tâches pour un jeu : sprites, matières et meshes. Chacune reste un outil à crédits.",
+    "phase": {
+      "prepare": "Préparer",
+      "shoot": "Tourner",
+      "fix": "Corriger",
+      "finish": "Finir"
+    },
+    "fixRow": {
+      "picture": "Une image",
+      "shot": "Un plan"
+    }
   }
 }

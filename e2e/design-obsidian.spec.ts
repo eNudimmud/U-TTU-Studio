@@ -106,7 +106,7 @@ test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async
   await expect(entry.locator(".u-outil-card .u-outil-glyph")).toHaveCount(0);
   await expect(entry.locator("[data-outil-maquette]")).toHaveCount(0);
   await expect(entry.getByText("Maquette 3D et cadrage")).toHaveCount(0);
-  const scout = entry.locator('[data-outils-section="3d"] [data-outil-reperage]');
+  const scout = entry.locator('[data-outils-section="set"] [data-outil-reperage]');
   await expect(scout).toBeVisible();
   expect((await scout.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });

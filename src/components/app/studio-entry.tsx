@@ -12,7 +12,7 @@ import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { readLocaleValue } from "@/lib/i18n/config";
 import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, intentDe, outilsPublics, type Famille, type Outil } from "@/lib/outils/catalogue";
-import { groupByShelf, isCatalogueShelf, shelfOf, SHELF_ORDER, type CatalogueShelf, type ShelfId } from "@/lib/outils/shelves";
+import { fixRowOf, groupByShelf, PHASE_OF, shelfOf, SHELF_ORDER, type FixRow, type ShelfId } from "@/lib/outils/shelves";
 import { outilQuote } from "@/lib/outils/quote";
 import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { jobsInGroup, jobsOnShelf, workflowsForIntent, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
@@ -29,17 +29,7 @@ import { ImportedSubscription, JobCards } from "./imported-tools";
 import { SectionSwitch } from "./section-switch";
 import { CardThumb } from "./card-thumb";
 
-const EXTRA_SHELVES = ["cast", "set", "finish", "cinema", "story"] as const;
-type ExtraShelf = typeof EXTRA_SHELVES[number];
-type HomeFam = ShelfId | ExtraShelf | "all";
-type OpenShelf = ShelfId | ExtraShelf;
-
-/** New shelves sit next to the catalogue row they follow. Image, then Cast and Set; Sound, then Finish; 3D, then Cinema and Story. */
-const AFTER: Partial<Record<ShelfId, readonly ExtraShelf[]>> = {
-  creer: ["cast", "set"],
-  son: ["finish"],
-  "3d": ["cinema", "story"],
-};
+type HomeFam = ShelfId | "all";
 
 
 const noSubscribe = () => () => {};
@@ -107,7 +97,7 @@ export function KeyTitle({ text, word }: { text: string; word: string }) {
 }
 
 
-const HOME_FAMS: readonly HomeFam[] = ["all", "creer", "cast", "set", "retoucher", "video", "son", "finish", "3d", "cinema", "story", "montage"];
+const HOME_FAMS: readonly HomeFam[] = ["all", ...SHELF_ORDER];
 
 function haystack(t: (key: string) => string, item: Outil): string {
   const fam = familleVitrine(item);
@@ -122,7 +112,7 @@ function CreationTools() {
   const { outilsFiltre } = useStudio();
   const [query, setQuery] = useState("");
   const [fam, setFam] = useState<HomeFam>("all");
-  const [open, setOpen] = useState<OpenShelf | null>(null);
+  const [open, setOpen] = useState<ShelfId | null>(null);
   const searchId = useId();
   const lang = readLocaleValue(locale);
   const cards = useMemo(() => outilsPublics(outilsFiltre), [outilsFiltre]);
@@ -130,18 +120,16 @@ function CreationTools() {
   const needle = query.trim();
   const match = (item: Outil) => !needle || cherche(haystack(t, item), query);
   const shown = (id: ShelfId) => groups[id].filter(item => (fam === "all" || fam === id) && match(item));
-  const scout = (fam === "all" || fam === "3d") && (!needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("clair.browserModel")} ${t("clair.fam.3d")} reperage scout lieu place`, query));
+  const scout = (fam === "all" || fam === "set") && (!needle || cherche(`${t(`outils.t.${REPERAGE_ID}.title`)} ${t(`outils.t.${REPERAGE_ID}.line`)} ${t("clair.browserModel")} ${t("clair.fam.set")} reperage scout lieu place`, query));
   const bench = (fam === "all" || fam === "montage") && (!needle || cherche(`${t("clair.montageTitle")} ${t("clair.montageLine")} ${t("clair.deviceModel")} ${t("clair.fam.montage")} montage edit cut`, query));
-  const montage = shown("montage");
-  const shelfJobs = (shelf: JobShelf): WorkflowJob[] => {
-    if (outilsFiltre.openWeightsOnly || (fam !== "all" && fam !== shelf)) return [];
+  const shelfJobs = (shelf: ShelfId): WorkflowJob[] => {
+    if (shelf === "montage" || outilsFiltre.openWeightsOnly || (fam !== "all" && fam !== shelf)) return [];
     return jobsOnShelf(shelf).filter(job => !needle || cherche(`${job.title[lang]} ${job.line[lang]} ${t(`clair.fam.${job.shelf}`)}`, query));
   };
-  const importedShown = (["creer", "cast", "set", "retoucher", "video", "son", "finish", "3d", "cinema", "story"] as const).reduce((n, shelf) => n + shelfJobs(shelf).length, 0);
-  const listed = SHELF_ORDER.reduce((n, id) => n + shown(id).length, 0) + (scout ? 1 : 0) + (bench ? 1 : 0) + importedShown;
-  const total = listed;
-  const fams = outilsFiltre.openWeightsOnly ? (["all", ...SHELF_ORDER] as readonly HomeFam[]) : HOME_FAMS;
-  const toggle = (id: OpenShelf) => setOpen(current => current === id ? null : id);
+  const sections = SHELF_ORDER.map(id => ({ id, items: shown(id), jobs: shelfJobs(id), scout: id === "set" && scout, bench: id === "montage" && bench }));
+  const total = sections.reduce((n, item) => n + item.items.length + item.jobs.length + (item.scout ? 1 : 0) + (item.bench ? 1 : 0), 0);
+  const toggle = (id: ShelfId) => setOpen(current => current === id ? null : id);
+  const visible = sections.filter(item => item.items.length + item.jobs.length + (item.scout ? 1 : 0) + (item.bench ? 1 : 0) > 0);
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
       <h2 className="u-tools-label" data-home-tools="">{t("entry.tools")}</h2>
@@ -153,15 +141,24 @@ function CreationTools() {
         <input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("clair.searchPh")} data-outils-search="" autoComplete="off" />
       </label>
       <div className="u-clair-fams" role="toolbar" aria-label={t("clair.families")}>
-        {fams.map(id => <button key={id} type="button" className="u-clair-fam" aria-pressed={fam === id} data-clair-fam={id} onClick={() => { setFam(id); if (id !== "all") requestAnimationFrame(() => scrollToFamily(id)); }}>{t(`clair.fam.${id}`)}</button>)}
+        {HOME_FAMS.map((id, index) => {
+          const previous = HOME_FAMS[index - 1];
+          const split = id !== "all" && previous && previous !== "all" && PHASE_OF[id] !== PHASE_OF[previous];
+          return <span key={id} className="u-clair-fam-slot">
+            {split ? <span className="u-clair-fam-sep" aria-hidden="true" /> : null}
+            <button type="button" className="u-clair-fam" aria-pressed={fam === id} data-clair-fam={id} onClick={() => { setFam(id); if (id !== "all") requestAnimationFrame(() => scrollToFamily(id)); }}>{t(`clair.fam.${id}`)}</button>
+          </span>;
+        })}
       </div>
     </div>
-    {SHELF_ORDER.flatMap(id => [
-      id === "montage"
-        ? ((bench || montage.length > 0) ? <EditCard key={id} items={montage} bench={bench} open={open === id} onToggle={() => toggle(id)} /> : null)
-        : <Family key={id} fam={id} items={shown(id)} jobs={shelfJobs(id)} scout={id === "3d" && scout} open={open === id} onToggle={() => toggle(id)} />,
-      ...(AFTER[id] ?? []).map(extra => <ExtraShelf key={extra} shelf={extra} jobs={shelfJobs(extra)} open={open === extra} onToggle={() => toggle(extra)} />),
-    ])}
+    {visible.map((item, index) => {
+      const phase = PHASE_OF[item.id];
+      const head = index === 0 || PHASE_OF[visible[index - 1].id] !== phase;
+      return [
+        head ? <p key={`phase-${phase}`} className="u-tools-phase" data-tools-phase={phase}><span aria-hidden="true">{["prepare", "shoot", "fix", "finish"].indexOf(phase) + 1}</span>{t(`clair.phase.${phase}`)}</p> : null,
+        <Section key={item.id} fam={item.id} items={item.items} jobs={item.jobs} scout={item.scout} bench={item.bench} open={open === item.id} onToggle={() => toggle(item.id)} />,
+      ];
+    })}
   </>;
 }
 
@@ -172,7 +169,7 @@ export function SubscriptionTools() {
   const cards = useMemo(() => outilsAbonnement(outilsFiltre), [outilsFiltre]);
   if (cards.length === 0) return null;
   const groups = groupByShelf(cards);
-  const shelves = (Object.keys(groups) as ShelfId[]).filter((fam): fam is CatalogueShelf => isCatalogueShelf(fam) && groups[fam].length > 0);
+  const shelves = SHELF_ORDER.filter(fam => fam !== "montage" && groups[fam].length > 0);
   return <section className="u-subscription" data-subscription-space="" aria-labelledby="u-sub-title">
     <h2 id="u-sub-title" className="u-clair-title">{t("clair.subTitle")}</h2>
     <p className="u-clair-lead">{t("clair.subLead")}</p>
@@ -313,58 +310,55 @@ function GamingShelf() {
   </div>;
 }
 
-function Family({ fam, items, jobs, scout, open, onToggle }: { fam: CatalogueShelf; items: Outil[]; jobs: WorkflowJob[]; scout: boolean; open: boolean; onToggle(): void }) {
+/** One Tools section. Fix splits into a picture row and a shot row; Montage ends on the on-device bench. */
+function Section({ fam, items, jobs, scout, bench, open, onToggle }: { fam: ShelfId; items: Outil[]; jobs: WorkflowJob[]; scout: boolean; bench: boolean; open: boolean; onToggle(): void }) {
   const { t } = useI18n();
   const rowId = useId();
-  const count = items.length + jobs.length + (scout ? 1 : 0);
+  const count = items.length + jobs.length + (scout ? 1 : 0) + (bench ? 1 : 0);
   if (count === 0) return null;
-  return <section className="u-outils-family u-shelf" id={`outils/${fam}`} data-outils-section={fam} data-shelf-open={open ? "" : undefined} aria-labelledby={`${rowId}-h`}>
+  const row = (id: string, cardItems: Outil[], cardJobs: WorkflowJob[], extra: React.ReactNode = null, className = "u-outils-row") =>
+    <div id={id} className={className} data-all={open ? "" : undefined}>
+      {cardItems.map(item => <ToolCard key={item.id} outil={item} />)}
+      <JobCards jobs={cardJobs} />
+      {extra}
+    </div>;
+  let body: React.ReactNode;
+  if (fam === "retoucher") {
+    const rows = (["picture", "shot"] as const satisfies readonly FixRow[]).map(kind => ({
+      kind,
+      items: items.filter(item => fixRowOf(item) === kind),
+      jobs: jobs.filter(job => fixRowOf(job) === kind),
+    })).filter(item => item.items.length + item.jobs.length > 0);
+    body = rows.map(item => <div key={item.kind} className="u-fix-row" data-fix-row={item.kind}>
+      <h3 className="u-fix-row-title">{t(`clair.fixRow.${item.kind}`)} <span className="u-fix-row-n">{item.items.length + item.jobs.length}</span></h3>
+      {row(`${rowId}-${item.kind}`, item.items, item.jobs)}
+    </div>);
+  } else {
+    const extra = <>
+      {scout && <ScoutCard />}
+      {bench && <BenchCard />}
+    </>;
+    body = row(rowId, items, jobs, extra, fam === "montage" ? "u-outils-row u-edit-row" : "u-outils-row");
+  }
+  return <section className="u-outils-family u-shelf" id={`outils/${fam}`} data-outils-section={fam} data-tools-phase-of={PHASE_OF[fam]} data-shelf-open={open ? "" : undefined} aria-labelledby={`${rowId}-h`}>
     <div className="u-family-head">
       <h2 id={`${rowId}-h`} tabIndex={-1}>{t(`clair.fam.${fam}`)} <span className="u-family-n">{count}</span></h2>
       <button type="button" className="u-see-all" data-see={fam} aria-expanded={open} onClick={onToggle}>{open ? t("clair.seeLess") : t("clair.seeAll")}</button>
     </div>
-    <div id={rowId} className="u-outils-row" data-all={open ? "" : undefined}>
-      {items.map(item => <ToolCard key={item.id} outil={item} />)}
-      <JobCards jobs={jobs} />
-      {scout && <ScoutCard />}
-    </div>
+    {body}
   </section>;
 }
 
-function ExtraShelf({ shelf, jobs, open, onToggle }: { shelf: ExtraShelf; jobs: WorkflowJob[]; open: boolean; onToggle(): void }) {
+/** Montage on this device: no credits. */
+function BenchCard() {
   const { t } = useI18n();
-  const rowId = useId();
-  if (jobs.length === 0) return null;
-  return <section className="u-outils-family u-shelf" id={`outils/${shelf}`} data-outils-section={shelf} data-shelf-open={open ? "" : undefined} aria-labelledby={`${rowId}-h`}>
-    <div className="u-family-head">
-      <h2 id={`${rowId}-h`} tabIndex={-1}>{t(`clair.fam.${shelf}`)} <span className="u-family-n">{jobs.length}</span></h2>
-      <button type="button" className="u-see-all" data-see={shelf} aria-expanded={open} onClick={onToggle}>{open ? t("clair.seeLess") : t("clair.seeAll")}</button>
-    </div>
-    <div id={rowId} className="u-outils-row" data-all={open ? "" : undefined}>
-      <JobCards jobs={jobs} />
-    </div>
-  </section>;
-}
-
-function EditCard({ items, bench, open, onToggle }: { items: Outil[]; bench: boolean; open: boolean; onToggle(): void }) {
-  const { t } = useI18n();
-  const count = items.length + (bench ? 1 : 0);
-  return <section className="u-outils-family u-shelf" id="outils/montage" data-outils-section="montage" data-shelf-open={open ? "" : undefined} aria-labelledby="u-edit-h">
-    <div className="u-family-head">
-      <h2 id="u-edit-h" tabIndex={-1}>{t("clair.fam.montage")} <span className="u-family-n">{count}</span></h2>
-      <button type="button" className="u-see-all" data-see="montage" aria-expanded={open} onClick={onToggle}>{open ? t("clair.seeLess") : t("clair.seeAll")}</button>
-    </div>
-    <div className="u-outils-row u-edit-row" data-all={open ? "" : undefined}>
-      {items.map(item => <ToolCard key={item.id} outil={item} />)}
-      {bench && <button type="button" className="u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
-        <span className="u-outil-thumb" aria-hidden="true"><img src={assetPath("/guide/tools/film-interpolation.webp")} alt="" width={640} height={400} /></span>
-        <span className="u-tile-copy">
-          <span className="u-outil-name">{t("clair.montageTitle")}</span>
-          <span className="u-outil-meta"><span className="u-outil-model">{t("clair.deviceModel")}</span> <span className="u-outil-cost u-cost-est">{t("clair.montageMark")}</span></span>
-        </span>
-      </button>}
-    </div>
-  </section>;
+  return <button type="button" className="u-local-card" data-local-tool="montage" data-etat="pret" onClick={() => goHash("montage")}>
+    <span className="u-outil-thumb" aria-hidden="true"><img src={assetPath("/guide/tools/film-interpolation.webp")} alt="" width={640} height={400} /></span>
+    <span className="u-tile-copy">
+      <span className="u-outil-name">{t("clair.montageTitle")}</span>
+      <span className="u-outil-meta"><span className="u-outil-model">{t("clair.deviceModel")}</span> <span className="u-outil-cost u-cost-est">{t("clair.montageMark")}</span></span>
+    </span>
+  </button>;
 }
 
 function TileCopy({ name, model, cost }: { name: string; model: string; cost: string | null }) {

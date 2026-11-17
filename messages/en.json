@@ -3652,16 +3652,14 @@
     "fam": {
       "all": "All",
       "creer": "Images",
-      "retoucher": "Fix and clean",
-      "video": "Video",
-      "son": "Sound",
-      "3d": "3D",
-      "montage": "Montage",
-      "cast": "People",
+      "cast": "Characters",
       "set": "Places",
-      "finish": "Finishing",
-      "cinema": "Cinema",
-      "story": "Story"
+      "3d": "3D",
+      "video": "Shots",
+      "retoucher": "Fix",
+      "son": "Sound",
+      "finish": "Finish",
+      "montage": "Montage"
     },
     "allTools": "All tools",
     "montageTitle": "Assemble a film",
@@ -3680,6 +3678,16 @@
     "gamingTitle": "Gaming",
     "gamingLead": "Sprite sheets, turnarounds, a multiview mesh, and PBR.",
     "gamingOpen": "Open Gaming",
-    "gamingPageLead": "Jobs for a game: sprites, materials, and meshes. Each one stays a credits tool."
+    "gamingPageLead": "Jobs for a game: sprites, materials, and meshes. Each one stays a credits tool.",
+    "phase": {
+      "prepare": "Prepare",
+      "shoot": "Shoot",
+      "fix": "Fix",
+      "finish": "Finish"
+    },
+    "fixRow": {
+      "picture": "A picture",
+      "shot": "A shot"
+    }
   }
 }

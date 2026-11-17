@@ -3652,16 +3652,14 @@
     "fam": {
       "all": "Todo",
       "creer": "Imágenes",
-      "retoucher": "Corregir",
-      "video": "Vídeo",
-      "son": "Sonido",
-      "3d": "3D",
-      "montage": "Montaje",
-      "cast": "Personas",
+      "cast": "Personajes",
       "set": "Lugares",
+      "3d": "3D",
+      "video": "Planos",
+      "retoucher": "Corregir",
+      "son": "Sonido",
       "finish": "Acabado",
-      "cinema": "Cine",
-      "story": "Relato"
+      "montage": "Montaje"
     },
     "allTools": "Todas las herramientas",
     "montageTitle": "Montar una película",
@@ -3680,6 +3678,16 @@
     "gamingTitle": "Juego",
     "gamingLead": "Hojas de sprites, vueltas, un modelo de varias vistas y PBR.",
     "gamingOpen": "Abrir Juego",
-    "gamingPageLead": "Tareas para un juego: sprites, materiales y modelos. Cada una sigue siendo una herramienta de créditos."
+    "gamingPageLead": "Tareas para un juego: sprites, materiales y modelos. Cada una sigue siendo una herramienta de créditos.",
+    "phase": {
+      "prepare": "Preparar",
+      "shoot": "Rodar",
+      "fix": "Corregir",
+      "finish": "Terminar"
+    },
+    "fixRow": {
+      "picture": "Una imagen",
+      "shot": "Un plano"
+    }
   }
 }
