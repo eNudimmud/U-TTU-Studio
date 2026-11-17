@@ -11,7 +11,7 @@ import { proxyComfy } from "../src/lib/comfy-proxy.ts";
 import { createRenderClient, RenderError } from "../src/lib/render/client.ts";
 import { SUBSCRIPTION_REQUIRED_MESSAGE, isSubscriptionRequiredType } from "../src/lib/render/subscription-required.ts";
 import { failView } from "../src/lib/render/fail.ts";
-import { creationUsesGpu } from "../src/lib/look/universe-plan.ts";
+import { creationQuoteUniverse } from "../src/lib/look/universe-plan.ts";
 import { gesteParId, gesteVisible } from "../src/lib/workflows/registre.ts";
 import { outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { vignette, vignetteAnimee } from "../src/lib/outils/vignettes.ts";
@@ -43,12 +43,12 @@ test("payment_required is a subscription refusal on the key path and the Bearer 
   await prompt402({ origin: STUDIO, "content-type": "application/json", authorization: "Bearer firebase-id-token-value" });
 });
 
-test("the creation bar uses the GPU only for a chosen Anime or Cinema universe", () => {
-  assert.equal(creationUsesGpu({ picked: null, animeLook: false }), false);
-  assert.equal(creationUsesGpu({ picked: "anime", animeLook: false }), true);
-  assert.equal(creationUsesGpu({ picked: "cinema", animeLook: false }), true);
-  assert.equal(creationUsesGpu({ picked: null, animeLook: true }), true);
-  assert.equal(creationUsesGpu({ picked: "cinema", animeLook: true }), true);
+test("the GPU quote applies only to a chosen Anime or Cinema universe", () => {
+  assert.equal(creationQuoteUniverse({ picked: null, animeLook: false }), null);
+  assert.equal(creationQuoteUniverse({ picked: "anime", animeLook: false }), "anime");
+  assert.equal(creationQuoteUniverse({ picked: "cinema", animeLook: false }), "cinema");
+  assert.equal(creationQuoteUniverse({ picked: null, animeLook: true }), "anime");
+  assert.equal(creationQuoteUniverse({ picked: "cinema", animeLook: true }), "anime");
 });
 
 test("Nano Banana and Veo JSON become the media bytes", async () => {

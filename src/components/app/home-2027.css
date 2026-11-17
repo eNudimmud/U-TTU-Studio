@@ -108,40 +108,6 @@ html:has(.u-app[data-studio="outils"]),
   white-space: nowrap;
   flex: none;
 }
-.u-home-2027 .u-hero {
-  position: relative;
-  display: block;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  overflow: visible;
-  box-shadow: none;
-}
-.u-home-2027 .u-hero-media {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.u-home-2027 .u-hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 72% 18%;
-  transform: scale(1.06);
-}
-.u-home-2027 .u-hero-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 34%, color-mix(in srgb, var(--bg) 28%, transparent) 68%, transparent 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg) 25%, transparent), transparent 22%, var(--bg) 100%);
-}
-.u-home-2027 .u-hero-copy { position: relative; z-index: 1; min-width: 0; max-width: 760px; }
 .u-home-2027 .u-barre-title {
   font-family: var(--font-title), Georgia, serif;
   font-weight: 400;
@@ -150,18 +116,8 @@ html:has(.u-app[data-studio="outils"]),
   letter-spacing: -0.02em;
   max-width: 9em;
 }
-.u-home-2027 .u-barre-title em,
-.u-home-2027 .u-key { font-style: italic; color: var(--accent); }
+.u-home-2027 .u-barre-title em { font-style: italic; color: var(--accent); }
 .u-home-2027 .u-home-lead { max-width: 36em; }
-.u-home-2027 .u-home-stage { min-height: 0; }
-.u-home-2027 .u-home-glass {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-}
-.u-home-2027 .u-uttu-line { margin: 8px 0 0; color: var(--fg-2); font-size: 13px; }
-.u-home-2027 .u-uttu-line em { font-style: normal; color: var(--fg); }
 .u-home-2027 .u-path {
   display: flex;
   flex-wrap: wrap;
@@ -184,9 +140,6 @@ html:has(.u-app[data-studio="outils"]),
 }
 .u-home-2027 .u-path-step b { font-weight: 560; letter-spacing: -0.02em; font-size: 15px; }
 .u-home-2027 .u-path-step span { color: var(--fg-3, var(--fg-2)); font-size: 13px; font-weight: 400; }
-.u-home-2027 .u-home-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.u-home-2027 .u-project-chip,
-.u-home-2027 .u-connect-chip { border: 0; background: transparent; box-shadow: none; }
 
 .u-home-2027 .u-home-tools {
   border: 0;
@@ -242,7 +195,6 @@ html:has(.u-app[data-studio="outils"]),
   letter-spacing: -0.02em;
   line-height: 1;
 }
-.u-home-2027 .u-connect-chip .u-secondary { width: auto; min-width: 44px; min-height: 44px; padding: 0 16px; }
 .u-home-2027 .u-see-all {
   min-height: 44px;
   min-width: 44px;
@@ -533,20 +485,7 @@ html:has(.u-app[data-studio="outils"]),
   border: 0;
   border-radius: 999px;
 }
-
-.u-home-2027[data-tous] .u-hero-media { display: none; }
-.u-home-2027[data-tous] .u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { display: none; }
-/* Tools: title, film door and composer stay reachable, short enough that the catalogue starts on the first screen. */
-.u-home-2027[data-tous] .u-hero-copy { display: grid; gap: 2px; }
-.u-home-2027[data-tous] .u-barre-title { font-size: clamp(26px, 3vw, 34px); }
-.u-home-2027[data-tous] .u-home-lead { margin: 0; font-size: 14px; }
-.u-home-2027[data-tous] .u-path { margin-top: 0; gap: 0 18px; }
-.u-home-2027[data-tous] .u-path-step { min-height: 44px; }
-.u-home-2027[data-tous] .u-path-step span { white-space: normal; }
-.u-home-2027[data-tous] .u-home-glass { padding: 8px 16px; }
-.u-home-2027[data-tous] .u-home-glass .u-barre-field textarea { min-height: 44px; max-height: 68px; }
-.u-home-2027[data-tous] .u-uttu-line { margin-top: 2px; }
-.u-home-2027[data-tous] .u-home-actions { margin-top: 0; }
+/* Tools: the catalogue starts on the first screen. */
 .u-home-2027[data-tous] .u-credits-space { margin-top: 4px; }
 .u-app[data-home="story"] .u-universes { padding-top: 20px; }
 /* Desktop first screen: the storyboard door, then Cinema and Anime. */
@@ -619,11 +558,9 @@ html:has(.u-app[data-studio="outils"]),
 @media (max-height: 860px) {
   .u-home-2027 .u-barre-title { font-size: clamp(34px, 5vw, 56px); }
   .u-home-2027 .u-home-lead { margin-top: 6px; }
-  .u-home-2027 .u-uttu-line { margin-top: 4px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .u-app[data-studio="outils"] .u-top { border-bottom: 0; background: transparent; }
-  .u-home-2027 .u-hero-media { display: none; }
   .u-home-2027 .u-path { margin-top: 0; }
 }
 @media (max-width: 767px) {
@@ -631,34 +568,8 @@ html:has(.u-app[data-studio="outils"]),
   .u-app:has(.u-library) .u-main {
     padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px));
   }
-  .u-home-2027[data-tous] .u-uttu-line,
-  .u-home-2027[data-tous] .u-home-lead { display: none; }
-  .u-home-2027[data-tous] .u-barre-title { font-size: 28px; }
-  .u-home-2027[data-tous] .u-path { gap: 2px 16px; margin-top: 0; }
-  .u-home-2027[data-tous] .u-home-glass { margin-bottom: 0; padding: 4px 16px; }
-  .u-home-2027[data-tous] .u-entry-link { margin-top: 0; }
   .u-home-2027[data-tous].u-entry { gap: 8px; }
-  .u-home-2027[data-tous] .u-path { flex-wrap: wrap; max-width: 100%; }
   .u-home-2027[data-tous] .u-tools-label { margin-top: 4px; }
-  .u-home-2027[data-tous] .u-creation-bubble .u-barre-foot {
-    grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
-    grid-template-areas: none;
-  }
-  .u-home-2027[data-tous] .u-creation-bubble .u-barre-modes,
-  .u-home-2027[data-tous] .u-creation-bubble .u-barre-plus-wrap,
-  .u-home-2027[data-tous] .u-creation-bubble .u-barre-settings-wrap,
-  .u-home-2027[data-tous] .u-creation-bubble .u-barre-send { grid-area: auto; width: auto; }
-  .u-home-2027[data-tous] .u-barre-modes button > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
   .u-home-2027[data-tous] .u-credits-space > .u-outils-family:first-of-type { order: 1; }
   .u-home-2027[data-tous] .u-credits-space > .u-clair-filters { order: 2; }
   .u-home-2027[data-tous] .u-credits-space > .u-outils-family { order: 3; }
@@ -676,6 +587,5 @@ html:has(.u-app[data-studio="outils"]),
   overflow: visible;
 }
 @media (prefers-reduced-motion: reduce) {
-  .u-home-2027 .u-outil-thumb img,
-  .u-home-2027 .u-hero-media img { transition: none; transform: none; }
+  .u-home-2027 .u-outil-thumb img { transition: none; transform: none; }
 }

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { STYLE_PRESERVE, STYLE_RECIPES, styleInstruction } from "../src/lib/sections/styles.ts";
-import { FRAMING_CARDS, FRAMING_PRESERVE, framingCameraLine, framingInstruction } from "../src/lib/sections/framing.ts";
+import { FRAMING_CARDS, FRAMING_PRESERVE, framingInstruction } from "../src/lib/sections/framing.ts";
 
 const LOCALES = ["en", "fr", "de", "es"] as const;
 type Code = (typeof LOCALES)[number];
@@ -65,7 +65,7 @@ test("the style signature stays: palettes and avoid lists are the originals, tre
 test("every framing prompt is camera only, in every language shipped", () => {
   for (const card of FRAMING_CARDS) {
     const variants = card.variants ?? [];
-    const english = [framingInstruction(card), framingCameraLine(card), ...variants.map(v => framingInstruction(card, v)), FRAMING_PRESERVE].join("\n");
+    const english = [framingInstruction(card), ...variants.map(v => framingInstruction(card, v)), FRAMING_PRESERVE].join("\n");
     assert.deepEqual(hits(english, SCENE.en), [], card.id);
     for (const code of LOCALES) {
       const shipped = [card.terms[code], ...card.aliases.map(a => a.terms[code]), ...variants.map(v => v.label[code]), catalogs[code].framing.def[card.id]].join("\n");

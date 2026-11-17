@@ -90,7 +90,7 @@ test("en anglais aussi, une ancienne adresse atterrit sur une section nommée", 
   await expect(page.locator("[data-outils-section=video] h2")).toContainText("Shots");
   await page.goto("/studio#personnage");
   await expect(page).toHaveURL(/#outils\/cast$/);
-  await expect(page.locator("[data-outils-tools] h2")).toContainText("Tools");
+  await expect(page.locator("#u-title")).toContainText("Tools");
 });
 
 test("la carte Montage ouvre l’outil Montage (#outils/montage), jamais PRISE", async ({ page }) => {

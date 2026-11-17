@@ -544,11 +544,6 @@ export function framingInstruction(card: FramingCard, variant?: FramingVariant):
   return `${(variant ?? card).prompt.trim()}\n\n${FRAMING_PRESERVE}`;
 }
 
-/** The camera words alone, for a new creation in the bar (no « keep the existing image » line). */
-export function framingCameraLine(card: FramingCard, variant?: FramingVariant): string {
-  return (variant ?? card).prompt.trim();
-}
-
 const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Search by term and alias in all four languages, plus variant names. Framing only: never style cards. */

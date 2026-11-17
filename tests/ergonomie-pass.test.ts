@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { formatCredits, setCreditLocale } from "../src/lib/credits.ts";
-import { composeCreation, safeStudioReturn } from "../src/lib/creation/style-slot.ts";
+import { safeStudioReturn } from "../src/lib/creation/style-slot.ts";
 import { DEFAULT_PROJECT_NAME, projectSlug } from "../src/lib/coffre/project.ts";
 import { phrase } from "../src/lib/i18n/phrase.ts";
 import { studioHome } from "../src/lib/sections/redirect.ts";
@@ -43,17 +43,6 @@ describe("ergonomie pass", () => {
     assert.match(phrase(tr("en"), "Solde illisible."), /Balance unreadable/);
     assert.match(phrase(tr("en"), "La prise n’a pas abouti."), /did not finish/);
     assert.equal(phrase(tr("fr"), HTTP_402), HTTP_402);
-  });
-
-  it("adds a style beside the sentence and never replaces it", () => {
-    const sentence = "A red paper kite over a quiet harbour";
-    const style = "A late-generation VHS image. Preserve the existing subjects.";
-    const composed = composeCreation(sentence, style);
-    assert.match(composed, new RegExp(`^${sentence}\\n\\n`));
-    assert.match(composed, /Preserve the existing subjects/);
-    assert.equal(composeCreation(sentence, ""), sentence);
-    assert.equal(composeCreation(sentence, sentence), sentence);
-    assert.equal(composeCreation("  ", style), style);
   });
 
   it("returns from the library only to a studio page", () => {

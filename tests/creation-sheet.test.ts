@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isSheet, withoutSheets } from '../src/lib/creation/sheet.ts';
+import { isSheet } from '../src/lib/creation/sheet.ts';
 
 /** A smooth gradient with soft blobs: a photo-like picture with no straight seam. */
 function photo(w: number, h: number): Uint8Array {
@@ -23,11 +23,4 @@ test('a board of abutting panels is a sheet, a seamless picture is not', () => {
   assert.equal(isSheet(photo(700, 467), 700, 467), false);
   assert.equal(isSheet(photo(467, 700), 467, 700), false);
   assert.equal(isSheet(board(40, 40), 40, 40), false, 'too small to judge: kept');
-});
-
-test('a sheet is dropped only when its reference keeps a clean picture', () => {
-  const slots = [{ ref: 0, picture: 'a' }, { ref: 1, picture: 'fizz-board' }, { ref: 1, picture: 'fizz' }, { ref: 2, picture: 'ship-board' }, { ref: 2, picture: 'ship' }, { ref: 3, picture: 'only-board' }];
-  const sheet = [false, true, false, true, false, true];
-  assert.deepEqual(withoutSheets(slots, sheet).map(s => s.picture), ['a', 'fizz', 'ship', 'only-board']);
-  assert.deepEqual(withoutSheets(slots, slots.map(() => false)), slots, 'no board: nothing changes');
 });

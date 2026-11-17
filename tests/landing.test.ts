@@ -70,7 +70,6 @@ describe("accueil", () => {
       assert.equal("steps" in copy, false, lang);
       assert.equal(copy.trust.length, 3, lang);
       assert.match(copy.libraryBody, /style|Stil|estilo/i, lang);
-      assert.match(copy.libraryBody, /stay|reste|bleibt|se queda/i, lang);
       assert.match(copy.uttuCost, /estim|geschätzt/i, lang);
       assert.equal(copy.swTitle, "StoryWeave", lang);
       assert.equal(copy.alphaWord, "Alpha", lang);

@@ -85,8 +85,8 @@ export function withPreparedHashes(bindings: readonly ReferenceBinding[], prepar
 }
 
 /**
- * Browser port: decodes the picture and looks for panel seams (sheet.ts). Unlike `pictureIsSheet`,
- * a decode failure throws, so the picture is reported unreadable instead of passing as clean.
+ * Browser port: decodes the picture and looks for panel seams (sheet.ts). A decode failure throws,
+ * so the picture is reported unreadable instead of passing as clean.
  */
 export async function classifyPicture(file: Blob): Promise<"clean" | "sheet"> {
   if (typeof createImageBitmap !== "function" || typeof document === "undefined") throw new Error("no decoder");

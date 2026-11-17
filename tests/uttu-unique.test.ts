@@ -11,11 +11,10 @@ describe("Uttu et le guide, repliés", () => {
     assert.doesNotMatch(read("src/components/app/studio-session.tsx"), /ConversationDock/);
   });
 
-  it("one Uttu, and the guide is a studio link rather than a bar slot", () => {
+  it("one Uttu, and the guide is a studio link", () => {
     const top = read("src/components/app/top-bar.tsx");
     const tabs = read("src/components/app/studio-nav.tsx");
     const shell = read("src/components/app/shell-row.tsx");
-    const bubble = read("src/components/app/creation-bar.tsx");
     assert.match(top, /data-top-uttu/);
     assert.equal(top.match(/data-top-uttu/g)?.length, 1);
     assert.doesNotMatch(top, /data-drawer-assistant/);
@@ -23,7 +22,6 @@ describe("Uttu et le guide, repliés", () => {
     assert.match(tabs, /id: "guide"/);
     assert.match(top, /className="u-guide-link" data-studio-guide="" href=\{assetPath\("\/guide"\)\}/);
     assert.doesNotMatch(shell, /data-studio-guide|u-shell-btn[^>]*guide/);
-    assert.doesNotMatch(bubble, /data-barre-mode="agent"/);
   });
 
   it("Uttu proposes and does not start a render", () => {

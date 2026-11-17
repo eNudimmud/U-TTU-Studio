@@ -84,17 +84,6 @@ test('closed: four sizes, 44 px targets, no side scroll, the portrait stays', as
 test('closed: the studio keeps the door, marked Soon, and it opens the holding page', async ({ page }) => {
   test.skip(!STORYBOARD_CLOSED, 'the board is open again');
   await page.goto('/studio/legacy');
-  const bar = page.locator('[data-barre]');
-  await bar.locator('[data-barre-plus]').click();
-  const item = page.locator('[data-barre-storyboard]');
-  await expect(item).toBeVisible();
-  await expect(item.locator('[data-storyboard-soon]')).toHaveText(/Soon|Bientôt|Bald|Pronto/);
-  expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await item.click();
-  await expect(page).toHaveURL(/\/storyboard/);
-  await expect(page.locator('[data-storyboard-holding][data-storyboard-gate="closed"]')).toBeVisible();
-
-  await page.goto('/studio/legacy');
   const entry = page.locator('[data-storyboard-entry]');
   await expect(entry).toBeVisible({ timeout: 20_000 });
   await expect(entry.locator('[data-storyboard-soon]')).toBeVisible();
@@ -116,10 +105,8 @@ test('open Alpha: /storyboard is StoryWeave; ?storyboard=0 hides it, ?storyboard
   await expect(page.locator('[data-u11]')).toHaveCount(0);
   expect((await page.goto('/storyboard?storyboard=0'))?.status()).toBe(404);
   await page.goto('/studio/legacy?storyboard=0#outils/tous');
-  const bar = page.locator('[data-barre]');
-  await bar.locator('[data-barre-plus]').click();
-  await expect(bar.locator('[data-barre-attach]')).toHaveCount(3);
-  await expect(page.locator('[data-barre-storyboard]')).toHaveCount(0);
+  // The studio keeps the choice once it has hydrated (a client cookie).
+  await expect(page.locator('[data-studio-entry]:not([data-early])')).toBeVisible({ timeout: 60_000 });
   expect((await page.goto('/storyboard'))?.status()).toBe(404);
   expect((await page.goto('/storyboard?storyboard=1'))?.status()).toBe(200);
   await expect(page.locator('.sw-app')).toBeVisible({ timeout: 60_000 });
@@ -161,27 +148,4 @@ test('legacy hatch: ?storyboard=legacy still opens the paper page; an unknown na
   const url = page.url();
   await page.goto(`${url.split('?')[0]}/print?storyboard=legacy`);
   await expect(page.locator('[data-sb-print-page]').first()).toBeVisible({ timeout: 60_000 });
-});
-
-test('bubble: « Make a storyboard » opens StoryWeave Alpha with the idea, and sends nothing', async ({ page }) => {
-  test.setTimeout(120_000);
-  const posts = watchPrompts(page);
-  await page.goto('/studio/legacy#outils/tous');
-  const bar = page.locator('[data-barre]');
-  const idea = 'Uttu traverse la ville sous la pluie.';
-  await bar.locator('textarea').fill(idea);
-  await bar.locator('[data-barre-plus]').click();
-  const item = page.locator('[data-barre-storyboard]');
-  await expect(item).toBeVisible();
-  expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await expect(item).not.toContainText(FREE);
-  await expect(item).not.toContainText(/Soon|Bientôt|Bald|Pronto/);
-  await expect(item.locator('[data-sw-alpha]')).toHaveText('Alpha');
-  await item.click();
-  await expect(page).toHaveURL(/\/storyboard\?idee=/);
-  await expect(page.locator('[data-storyweave][data-ready="true"]')).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('[data-sw-ask]')).toHaveValue(idea);
-  await expect(page.locator('[data-storyboard-holding]')).toHaveCount(0);
-  await expect(page.locator('.sw-app')).not.toContainText(FREE);
-  expect(posts, 'the idea is not sent').toEqual([]);
 });

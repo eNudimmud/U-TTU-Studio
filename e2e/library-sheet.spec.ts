@@ -7,13 +7,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 // The top-bar « Prompt library » opens over the studio, Framing first, in both skins.
+// The Tools page has no composer any more: a pick is copied, never sent to a bar.
 for (const universe of ["cinema", "anime"] as const) {
-  test(`the library opens over the studio (${universe}) and fills the bar's camera slot`, async ({ page, context }) => {
+  test(`the library opens over the studio (${universe}) and copies a camera prompt`, async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto(`/studio?u=${universe}#outils/tous`);
-    const input = page.locator("[data-barre-input]");
-    await expect(input).toBeEditable();
-    await input.fill("A red paper kite over a quiet harbour");
     await page.locator("[data-topbar] [data-promptotheque]").click();
     await expect(page).toHaveURL(/\/studio/);
     const sheet = page.locator("[data-library-sheet]");
@@ -35,28 +33,13 @@ for (const universe of ["cinema", "anime"] as const) {
     await detail.locator("[data-framing-copy-detail]").click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain("Change only the camera");
-    await expect(input).toHaveValue("A red paper kite over a quiet harbour");
-
-    await detail.locator("[data-framing-use-go]").click();
-    await expect(sheet).toHaveCount(0);
-    await expect(input).toHaveValue("A red paper kite over a quiet harbour");
-    const chip = page.locator("[data-barre-camera]");
-    await expect(chip).toBeVisible();
-    await expect(chip).toContainText(/Contre-plongée|Low-angle/);
-    const clear = page.locator("[data-barre-camera-clear]");
-    expect((await clear.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-
-    // The pick survives a reload with the draft, and leaves with one click.
-    await page.reload();
-    await expect(page.locator("[data-barre-camera]")).toBeVisible();
-    await page.locator("[data-barre-camera-clear]").click();
-    await expect(page.locator("[data-barre-camera]")).toHaveCount(0);
+    await expect(detail.locator("[data-framing-use-go], [data-framing-use]")).toHaveCount(0);
   });
 }
 
-test("Escape closes the sheet; a style goes to the style slot; the page stays one click away", async ({ page }) => {
+test("Escape closes the sheet; a style is copied; the page stays one click away", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/studio#outils/tous");
-  await expect(page.locator("[data-barre-input]")).toBeEditable();
   await page.locator("[data-promptotheque]").click();
   const sheet = page.locator("[data-library-sheet]");
   await expect(sheet).toBeVisible();
@@ -65,27 +48,26 @@ test("Escape closes the sheet; a style goes to the style slot; the page stays on
   await page.locator("[data-promptotheque]").click();
   await sheet.locator("[data-glossary-cat=cinema]").click();
   await sheet.locator(".ps-style-card").first().click();
-  await page.locator("[data-style-use-go]").click();
-  await expect(sheet).toHaveCount(0);
-  await expect(page.locator("[data-barre-style]")).toBeVisible();
-  await expect(page.locator("[data-barre-input]")).not.toHaveValue(/Preserve the existing subjects/);
-  await page.locator("[data-promptotheque]").click();
+  await expect(page.locator("[data-style-use-go]")).toHaveCount(0);
+  await page.locator(".ps-recipe .ps-actions button").first().click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/Preserve the existing subjects/);
+  await page.locator(".ps-recipe .ps-dialog-head button").click();
+  await expect(page.locator(".ps-recipe")).toHaveCount(0);
   await sheet.locator("[data-library-sheet-full]").click();
   await expect(page).toHaveURL(/\/glossary\?u=cinema&from=/);
 });
 
-test("from a tool page, a pick lands in the home bar", async ({ page }) => {
-  // The Finaliser stage is retired (PR B); a tool page has no creation bar either.
+test("from a tool page, the library opens over the tool and closes back to it", async ({ page }) => {
   await page.goto("/studio#outils/ret-detourer");
   await expect(page.locator("[data-tool-panel=ret-detourer]")).toBeVisible();
-  await expect(page.locator("[data-barre-input]")).toHaveCount(0);
   await page.locator("[data-promptotheque]").click();
   const sheet = page.locator("[data-library-sheet]");
   await sheet.locator(".ps-library-search input").fill("dutch");
-  await sheet.locator("[data-framing-card=dutch-angle]").click();
-  await page.locator("[data-framing-use-go]").click();
-  await expect(page.locator("[data-barre-input]")).toBeEditable();
-  await expect(page.locator("[data-barre-camera]")).toBeVisible();
+  await expect(sheet.locator("[data-framing-card=dutch-angle]")).toBeVisible();
+  await sheet.locator("[data-library-sheet-close]").click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/#outils\/ret-detourer$/);
+  await expect(page.locator("[data-tool-panel=ret-detourer]")).toBeVisible();
 });
 
 test("Shoot keeps its action budget: no library link there", async ({ page }) => {
@@ -97,7 +79,6 @@ test("Shoot keeps its action budget: no library link there", async ({ page }) =>
 
 test("the sheet keeps Framing, Cinema and Anime, and Anime cards show from the Cinema universe", async ({ page }) => {
   await page.goto("/studio?u=cinema#outils/tous");
-  await expect(page.locator("[data-barre-input]")).toBeEditable();
   await page.locator("[data-topbar] [data-promptotheque]").click();
   const sheet = page.locator("[data-library-sheet]");
   await expect(sheet).toBeVisible();

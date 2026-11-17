@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { cherche, dansFamille, FAMILLES, INTENT_MODELES, OUTILS, intentDe, modelesIntent, outilEtat, outilParGeste, outilRow, outilsOnglet, outilsPublics } from "../src/lib/outils/catalogue.ts";
-import { routePrompt } from "../src/lib/outils/route.ts";
 import { OUTIL_BASES } from "../src/lib/outils/base.ts";
 import { outilExample, outilGraph, outilQuote } from "../src/lib/outils/graphs.ts";
 import { gesteOuvert, TEMPLATES_OFFICIELS } from "../src/lib/workflows/registre.ts";
@@ -135,14 +134,6 @@ describe("hub Outils", () => {
     // Nano stays off unless the visitor asks for it; the open card is still there.
     assert.equal(cards.some(item => item.id === "img-nano"), false);
     assert.equal(outilsPublics({ nanoBanana: true }).some(item => item.id === "img-nano"), true);
-  });
-
-  it("routes a free prompt to a still, a video tool, or the film", () => {
-    assert.deepEqual(routePrompt("Une femme au manteau sombre, regard calme."), { kind: "outil", id: "img-klein" });
-    assert.deepEqual(routePrompt("Animer un portrait : elle se tourne vers la caméra."), { kind: "outil", id: "vid-wan" });
-    assert.deepEqual(routePrompt("Une vidéo d'un chat qui dort."), { kind: "outil", id: "vid-texte" });
-    assert.deepEqual(routePrompt("Un court film : un personnage, un lieu, un plan."), { kind: "film" });
-    assert.deepEqual(routePrompt("A short film: a character and a place."), { kind: "film" });
   });
 
   it("never names a model in a « bientôt » reason", () => {

@@ -15,7 +15,7 @@ import { Close, Film, Plus } from "./glyphs";
 import { ReferenceLibrary } from "./reference-library";
 import { useStudio } from "./studio-session";
 
-export interface DialogueBarProps {
+interface DialogueBarProps {
   placeholder: string;
   seed?: string;
   /** A turn is in flight. Send stays off. */

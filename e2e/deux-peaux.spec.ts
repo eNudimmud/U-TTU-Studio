@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { simulateComfy } from "./helpers/simulate-comfy";
 import { allowSubscribedUniverse } from "./helpers/universe-subscription";
 
 // Two skins, one DOM. Comfy is never called. The render ground stays a flat colour.
@@ -65,7 +64,7 @@ test("cinéma et anime habillent le même écran, sans image de fond", async ({ 
     for (const size of SIZES) {
       await page.setViewportSize(size);
       const tight = await page.evaluate(() => {
-        const nodes = [...document.querySelectorAll<HTMLElement>("[data-section], [data-studio-guide], [data-promptotheque], [data-fil-confirm], [data-film-nav-to], .u-primary, .u-prompt-card-go")];
+        const nodes = [...document.querySelectorAll<HTMLElement>("[data-section], [data-studio-guide], [data-promptotheque], [data-film-nav-to], .u-primary, .u-prompt-card-go")];
         const small = nodes.filter(node => {
           const box = node.getBoundingClientRect();
           const shown = getComputedStyle(node).display !== "none" && box.width > 0 && box.height > 0;
@@ -124,63 +123,20 @@ function studioShape() {
   };
 }
 
-/** Shared geometry: one inset, one selected border, credits on the composer edge. */
+/** Shared geometry: one selected border, and no film door. */
 function homeGeometry() {
-  const rect = (selector: string) => document.querySelector(selector)?.getBoundingClientRect() ?? null;
-  const glass = rect(".u-home-glass");
-  const field = rect(".u-barre-field textarea");
-  const route = rect(".u-barre-route");
-  const title = rect("#u-title");
-  const chain = document.querySelector(".u-chain.u-steps");
-  const board = rect(".u-home-board");
   const pressed = document.querySelector("button.u-section-door.u-universe-card[aria-pressed='true']");
   const card = pressed ? getComputedStyle(pressed) : null;
-  const step = rect(".u-chain.u-steps .u-step");
-  const connect = document.querySelector(".u-connect-chip .u-secondary");
   const app = document.querySelector(".u-app");
   const probe = document.createElement("span");
   probe.style.color = "var(--accent)";
   app?.append(probe);
   const accent = getComputedStyle(probe).color;
   probe.remove();
-  const chainBox = chain?.getBoundingClientRect();
-  const inset = (node: DOMRect | null) => {
-    if (!node || !glass) return true;
-    return Math.round(node.left) >= Math.round(glass.left) + 12 && Math.round(node.right) <= Math.round(glass.right) - 12;
-  };
   return {
-    pad: glass ? getComputedStyle(document.querySelector(".u-home-glass")!).paddingTop : "",
-    routeDelta: field && route ? Math.round(route.left - field.left) : 0,
-    edge: title && glass && board ? Math.round(Math.max(title.left, glass.left, board.left) - Math.min(title.left, glass.left, board.left)) : 99,
-    chainDelta: title && chain && chainBox ? Math.round(chainBox.left + parseFloat(getComputedStyle(chain).paddingLeft) - title.left) : 99,
-    shellDelta: (() => {
-      const chip = document.querySelector(".u-shell-btn");
-      if (!chip || !title) return 0;
-      const box = chip.getBoundingClientRect();
-      return box.width > 0 ? Math.round(box.left - title.left) : 0;
-    })(),
     outline: card?.outlineStyle ?? "",
     border: card?.borderTopWidth ?? "",
     accentBorder: card ? card.borderTopColor === accent : false,
-    stepH: step?.height ?? 0,
-    chainInset: chainBox ? Math.round(window.innerWidth - chainBox.right) : 0,
-    shellGap: (() => {
-      const chip = document.querySelector(".u-shell-btn");
-      if (!chip || !chainBox || chip.getBoundingClientRect().width === 0) return 16;
-      return Math.round(chip.getBoundingClientRect().top - chainBox.bottom);
-    })(),
-    lead: (() => {
-      const lead = document.querySelector(".u-home-tools .eyebrow");
-      const probe = document.createElement("span");
-      probe.style.fontFamily = "var(--font-body)";
-      document.querySelector(".u-app")?.append(probe);
-      const body = getComputedStyle(probe).fontFamily;
-      probe.remove();
-      if (!lead) return { size: "", family: "", track: 0, weight: "", body };
-      const style = getComputedStyle(lead);
-      return { size: style.fontSize, family: style.fontFamily, track: parseFloat(style.letterSpacing), weight: style.fontWeight, body };
-    })(),
-    connectBorder: connect ? getComputedStyle(connect).borderTopWidth : "",
     film: (() => {
       const node = document.querySelector("[data-entry-film]");
       if (!node) return { opacity: 0, inView: false, h: 0 };
@@ -191,7 +147,6 @@ function homeGeometry() {
       const inView = shown && box.top >= 0 && box.left >= 0 && box.bottom <= window.innerHeight && box.right <= window.innerWidth;
       return { opacity, inView, h: Math.round(box.height) };
     })(),
-    nested: inset(rect(".u-fil-head")) && inset(rect(".u-fil-job")) && inset(rect(".u-fil-user")) && inset(rect(".u-fil-new")),
   };
 }
 
@@ -232,10 +187,7 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
     expect(shapes[1], `empty home ${size.width}×${size.height}`).toEqual(shapes[0]);
   }
 
-  await simulateComfy(page);
-  await page.addInitScript(() => {
-    for (const key of Object.keys(localStorage)) if (key.startsWith("u-ttu-barre-fil")) localStorage.removeItem(key);
-  });
+  // The Tools page: no composer any more, the same elements in both skins.
   for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(size);
     const shapes = [];
@@ -244,36 +196,14 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       await page.goto(`/studio?u=${universe}#outils/tous`);
       await settled(page);
       await expect(page.locator("[data-entry-link]")).toHaveCount(0);
-      await page.locator("[data-barre-input]").fill("A quiet quay in the rain, morning light");
-      await page.locator("[data-barre-send]").click();
-      await expect(page.locator("[data-fil-confirm]")).toBeVisible();
+      await expect(page.locator("[data-barre]")).toHaveCount(0);
       shapes.push(await page.evaluate(studioShape));
       const geometry = await page.evaluate(homeGeometry);
       // The old film door (Cast/Set/Shoot/Edit chips) left the home with the pipeline.
       expect(geometry.film, `${universe} ${size.width}`).toEqual({ opacity: 0, inView: false, h: 0 });
       films.push(geometry.film);
-      expect(geometry.routeDelta, universe).toBe(0);
-      expect(geometry.nested, universe).toBe(true);
-      const type = await page.evaluate(() => {
-        const label = document.querySelector(".u-home-glass .u-label");
-        const cost = document.querySelector(".u-fil-cost");
-        const route = document.querySelector(".u-barre-route");
-        const limit = document.querySelector(".u-bubble-limit");
-        const read = (node: Element | null) => node ? getComputedStyle(node).fontFamily : "";
-        const size = (node: Element | null) => node ? parseFloat(getComputedStyle(node).fontSize) : 0;
-        return {
-          label: size(label),
-          costFamily: read(cost),
-          routeFamily: read(route),
-          limitFamily: read(limit),
-          labelFamily: read(label),
-        };
-      });
-      expect(type.label, universe).toBeGreaterThanOrEqual(12);
-      expect(type.costFamily, universe).toBe(type.labelFamily);
-      expect(type.routeFamily, universe).toBe(type.limitFamily);
     }
-    expect(shapes[1], `quote ${size.width}×${size.height}`).toEqual(shapes[0]);
-    expect(films[1], `quote film door ${size.width}×${size.height}`).toEqual(films[0]);
+    expect(shapes[1], `tools ${size.width}×${size.height}`).toEqual(shapes[0]);
+    expect(films[1], `tools film door ${size.width}×${size.height}`).toEqual(films[0]);
   }
 });

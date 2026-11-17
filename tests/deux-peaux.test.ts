@@ -46,9 +46,7 @@ describe("two skins, one studio", () => {
     assert.match(css, /--radius-panel: 20px/);
     assert.match(css, /--radius-card: 14px/);
     assert.match(css, /--radius-nested: 10px/);
-    assert.match(home, /\.u-home-glass \{[^}]*padding: 16px/);
     assert.match(home, /button\.u-section-door\.u-universe-card\[aria-pressed="true"\] \{[^}]*border: 1px solid var\(--accent\)/);
-    assert.doesNotMatch(home, /\.u-app\[data-universe="anime"\] \.u-home-glass \{[^}]*padding-bottom: 8px/);
     assert.match(home, /\.u-chain\.u-steps \.u-step \{[^}]*min-height: 44px/);
   });
 

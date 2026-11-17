@@ -1413,9 +1413,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 @media (max-width: 767px) {
   .u-top-nav { display: none; }
   .u-tile-scroll > .u-tile { flex-basis: calc(100% - 16px); }
-  .u-barre-settings-wrap { max-width: 48px; }
-  .u-barre-settings-pill { max-width: 48px; padding: 0; justify-content: center; gap: 0; }
-  .u-barre-settings-pill span { display: none; }
   :root { --u-tabs-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
   .u-tabs { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
   .u-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 4px 2px; border-radius: 10px; color: var(--fg-2); font: 500 12px/1.15 var(--font-body); text-align: center; overflow-wrap: anywhere; }
@@ -1490,7 +1487,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 /* Entry: Uttu beside the question, then the film door, then one row per family. */
 .u-entry { width: min(1440px, 100%); gap: 20px; }
 .u-entry-link { background: var(--surface); border-radius: var(--radius-card); color: var(--fg-2); font-size: 14px; }
-.u-hero { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
 .u-hero-uttu { order: -1; position: relative; margin: 0; aspect-ratio: 16 / 10; background: var(--bg); overflow: hidden; }
 .u-hero-uttu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
 .u-hero-uttu figcaption { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: var(--radius-thumb); background: rgba(15, 15, 17, .78); color: var(--fg); font: 500 12px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
@@ -1512,11 +1508,9 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
   .u-app .u-entry-go { width: auto; }
 }
 @media (min-width: 900px) {
-  .u-hero { grid-template-columns: minmax(0, 1fr) clamp(260px, 26vw, 380px); gap: 28px; padding: 28px; }
   .u-hero-uttu { order: 0; aspect-ratio: 2 / 3; border-radius: var(--radius-card); align-self: stretch; }
   .u-app .u-entry-ask { padding: 0; }
 }
-@media (min-width: 1920px) { .u-hero { grid-template-columns: minmax(0, 1fr) 420px; } }
 
 .u-app .u-entry-film { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 112px; padding: 20px 24px; border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; color: var(--fg); text-align: start; }
 .u-entry-film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; opacity: .45; }
@@ -1529,8 +1523,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-app .u-entry-film:hover { background: var(--surface); border-color: var(--control); }
 
 .u-home-tools-open { width: auto; min-width: 44px; margin: 8px 16px 0; }
-.u-barre-style { display: grid; gap: 8px; }
-.u-barre-style .u-secondary { justify-self: start; width: auto; min-width: 44px; }
 .u-entry .u-outils-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px; }
 .u-entry .u-outils-search { flex: 1 1 260px; max-width: 480px; }
 .u-outils-family { display: grid; gap: 8px; min-width: 0; }
@@ -1750,10 +1742,6 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-barre-round { display: inline-grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); color: var(--fg); cursor: pointer; }
 .u-barre-round[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .u-barre-round svg { width: 22px; height: 22px; }
-.u-barre-modes { display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); }
-.u-barre-modes [role="radiogroup"] { display: contents; }
-.u-barre-modes button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-2); font: 500 14px/1 var(--font-body); cursor: pointer; }
-.u-barre-modes button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
 .u-barre-mode-name { display: none; }
 .u-barre-send { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-left: auto; flex: 0 0 auto; min-height: 48px; min-width: 48px; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); color: var(--fg-2); font: 600 13px/1.15 var(--font-body); text-align: start; cursor: pointer; }
 .u-barre-send-cost { display: none; }
@@ -1777,29 +1765,12 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-barre-chip-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px; background: linear-gradient(transparent, rgba(15, 15, 17, .86)); color: var(--fg); font: 600 11px/1.2 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-barre-chip-x { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
 .u-barre-chip-x svg { width: 22px; height: 22px; padding: 4px; border-radius: 999px; background: rgba(15, 15, 17, .82); }
-.u-barre-chip-add { display: grid; place-items: center; width: 76px; height: 76px; border: 1px dashed var(--line-strong); border-radius: 14px; background: transparent; color: var(--fg-2); cursor: pointer; }
-.u-barre-chip-add svg { width: 22px; height: 22px; }
-.u-barre-settings-wrap { position: relative; flex: 0 1 auto; min-width: 0; max-width: min(200px, 38vw); }
-.u-barre-settings-pill { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 48px; padding: 0 14px 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); color: var(--fg); font: 500 13px/1.2 var(--font-body); cursor: pointer; }
-.u-barre-settings-pill[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
-.u-barre-settings-pill svg { flex: 0 0 auto; width: 20px; height: 20px; }
-.u-barre-settings-pill span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.u-barre-settings { position: fixed; z-index: 80; top: 0; left: 0; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; width: min(320px, calc(100vw - 16px)); max-height: min(70dvh, calc(100dvh - var(--u-top-h) - var(--u-tabs-h) - 24px)); padding: 10px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); box-shadow: 0 18px 50px rgba(0, 0, 0, .5); overflow: auto; overscroll-behavior: contain; }
-.u-barre-seg { display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); }
-.u-barre-seg button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-2); font: 500 14px/1 var(--font-body); white-space: nowrap; cursor: pointer; }
-.u-barre-seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-/* Three engines plus the open-weights note: the group wraps inside the 320 px panel instead of overflowing. */
-.u-barre-seg[data-barre-engine-group] { flex-wrap: wrap; max-width: 100%; border-radius: 22px; }
-.u-barre-seg[data-barre-engine-group] small { flex-basis: 100%; padding: 4px 10px; }
 @media (max-width: 420px) {
   .u-barre-mode-name { display: none; }
-  .u-barre-settings-pill span { max-width: 9.5rem; }
 }
 @media (max-height: 430px), (max-width: 900px) and (max-height: 430px) {
   .u-barre-foot { gap: 6px; }
-  .u-barre-settings-pill { max-width: min(180px, 36vw); padding-inline: 10px; }
 }
-.u-barre-route { margin: -8px 4px 0; color: var(--fg-2); font: 500 12px/1.4 var(--font-mono); }
 .u-barre-ideas { display: grid; gap: 10px; }
 .u-barre-ideas h2 { margin: 0; font: 600 17px/1.2 var(--font-body); }
 .u-barre-idea-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; }
@@ -1810,30 +1781,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-barre-idea-kind { position: absolute; z-index: 1; top: 10px; left: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: rgba(15, 15, 17, .72); }
 .u-barre-idea-kind svg { width: 18px; height: 18px; }
 .u-barre-idea:hover { border-color: var(--line-strong); }
-/* Le fil: the bar's conversation. Bubbles on the right, the studio's cards on the left. */
-.u-barre-home[data-threaded] .u-barre-title { font-size: clamp(26px, 5vw, 34px); }
-.u-barre-home[data-threaded] > .u-barre { position: sticky; bottom: 8px; z-index: 5; }
-.u-fil { display: grid; gap: 10px; }
-.u-fil-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.u-fil-head h2 { margin: 0; }
-.u-app .u-fil-new { width: auto; min-height: 44px; padding: 0 16px; }
-.u-fil-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.u-fil-list > li { scroll-margin-top: 76px; }
-.u-fil-user { justify-self: end; display: grid; gap: 8px; max-width: min(560px, 88%); padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 18px 18px 6px 18px; background: var(--surface-2); }
-.u-fil-user p { margin: 0; font: 400 16px/1.45 var(--font-body); overflow-wrap: anywhere; }
-.u-fil-mode { justify-self: end; color: var(--fg-2); font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
-.u-fil-refs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.u-fil-ref { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 10px 2px 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font: 500 12px/1.2 var(--font-body); }
-.u-fil-ref img { width: 28px; height: 28px; border-radius: 999px; object-fit: cover; }
-.u-fil-ref-dot { width: 28px; height: 28px; border-radius: 999px; background: var(--surface-2); }
-.u-fil-job, .u-fil-agent, .u-fil-note { justify-self: start; display: grid; gap: 10px; width: min(640px, 100%); padding: 12px 14px; border: 1px solid var(--line); border-radius: 18px 18px 18px 6px; background: var(--surface); }
-.u-fil-note p, .u-fil-agent p, .u-fil-job p { margin: 0; overflow-wrap: anywhere; }
-.u-fil-who { color: var(--fg-2); font: 600 12px/1.3 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
-.u-fil-cost { color: var(--fg); text-transform: none; letter-spacing: 0; }
-.u-fil-confirm, .u-fil-progress, .u-fil-result { display: grid; gap: 10px; }
 .u-fil-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .u-app .u-fil-actions .u-primary, .u-app .u-fil-actions .u-secondary { width: auto; min-height: 44px; padding: 0 16px; }
-.u-app .u-fil-open { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
 .u-fil-bar { position: relative; display: block; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .u-fil-bar span { position: absolute; inset: 0 auto 0 0; width: 35%; border-radius: 999px; background: var(--accent); animation: u-fil-run 1.4s ease-in-out infinite; }
 @keyframes u-fil-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
@@ -1849,17 +1798,9 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-comfy-progress-note { margin: 0; }
 .u-rv-making .u-comfy-progress { justify-self: center; }
 .u-tool-stage-progress .u-comfy-progress { width: 100%; }
-.u-fil-progress .u-comfy-progress { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .u-comfy-progress-bar span { transition: none; }
 }
-
-.u-fil-media { display: block; width: 100%; max-height: 56vh; border-radius: 14px; background: var(--bg); object-fit: contain; }
-.u-fil-result[data-aspect="vertical"] .u-fil-media { max-width: min(360px, 100%); }
-.u-fil-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.u-app .u-fil-links .u-secondary { width: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; }
-.u-app .u-fil-agent .u-text-button { justify-self: start; min-height: 44px; }
-@media (max-height: 520px) { .u-barre-home[data-threaded] > .u-barre { position: static; } .u-fil-media { max-height: 70vh; } }
 .u-refs-sheet { padding-bottom: 0; }
 .u-refs-sheet[open] { display: flex; flex-direction: column; gap: 12px; }
 .u-refs-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
@@ -1937,22 +1878,11 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-barre-home[data-barre-v2] > .u-entry-link { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .u-barre-home[data-barre-v2] > .u-entry-link img { flex: none; }
 .u-barre-home[data-barre-v2] > .u-entry-link span { flex: 1; min-width: 0; font: 500 14px/1.35 var(--font-body); }
-.u-fil-quote-ex { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; margin: 8px 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-.u-fil-quote-ex img { width: 72px; height: 48px; object-fit: cover; border-radius: 8px; }
 
 /* Native creation bubble and the shared project reference library. */
 .u-creation-bubble .u-barre-foot { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 44px; gap: 6px; }
-.u-barre-home[data-threaded] > .u-creation-bubble { position: relative; bottom: auto; }
-.u-creation-bubble .u-barre-modes { min-width: 0; display: flex; }
-.u-creation-bubble .u-barre-modes button { flex: 1; min-width: 44px; min-height: 44px; padding: 0 8px; gap: 5px; }
-.u-creation-bubble .u-barre-settings-pill { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
-.u-creation-bubble .u-barre-settings-pill > span { display: none; }
 .u-creation-bubble .u-barre-send { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
-.u-creation-bubble .u-barre-settings { display: grid; gap: 10px; overflow-y: auto; }
-.u-creation-bubble .u-barre-settings button { min-width: 44px; min-height: 44px; }
 .u-bubble-limit { margin: 6px 0 0; color: var(--fg-2); font: 400 12px/1.4 var(--font-body); }
-.u-bubble-audio { display: flex; align-items: center; gap: 8px; }
-.u-bubble-audio > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .u-app .u-bubble-agent { justify-self: start; min-width: 44px; min-height: 44px; }
 .u-named-refs { max-width: calc(100vw - 24px); overflow: auto; }
 .u-named-refs > .u-small, .u-named-refs > .u-field { margin: 0; flex-shrink: 0; }
@@ -1972,20 +1902,9 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-named-editor-foot { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; bottom: 0; padding-top: 8px; background: var(--bg); }
 .u-named-editor-foot button { flex: 1; min-width: 90px; min-height: 44px; }
 .u-named-delete { display: grid; gap: 12px; padding-bottom: 16px; }
-.u-bubble-render { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: var(--bg); color: var(--fg); }
-.u-bubble-render[open] { display: flex; overflow: auto; }
-.u-bubble-render > div { width: min(640px, 100%); display: grid; gap: 20px; min-width: 0; margin: auto; }
-.u-bubble-render p { overflow-wrap: anywhere; }
-.u-bubble-render .u-secondary { justify-self: start; min-width: 90px; min-height: 44px; }
 @media (min-width: 600px) {
   .u-creation-bubble .u-barre-foot { grid-template-columns: 44px minmax(150px, 1fr) auto 44px; }
-  .u-creation-bubble .u-barre-settings-pill { width: auto; padding: 0 12px; }
-  .u-creation-bubble .u-barre-settings-pill > span { display: inline; }
 }
-.u-fil-quote-ex p { margin: 0; font: 500 13px/1.35 var(--font-body); }
-.u-fil-quote-ex small { color: var(--fg-2); }
-
-
 
 /* (22) 844×390 landscape: compact header + scrollable rail so Film / Mes créations stay reachable. */
 @media (max-height: 430px) and (orientation: landscape) {
@@ -2286,57 +2205,7 @@ button.u-section-door[aria-pressed="true"] { background: var(--surface); }
 .u-home-work { min-width: 0; max-width: 100%; }
 .u-home-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0; max-width: 100%; }
 .u-home-titleblock { min-width: 0; flex: 1 1 16rem; max-width: 100%; }
-.u-home-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; max-width: 100%; }
 .u-home-bleed .u-barre-title { margin: 0; color: var(--fg); font-size: clamp(32px, 3vw, 40px); line-height: 1.1; }
-/* The stage is the page itself. A bordered panel here would put a second frame around the bar. */
-.u-home-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 0; background: transparent; }
-.u-home-canvas { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; overflow: hidden; background: transparent; }
-.u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { padding: 0; }
-.u-home-canvas [data-home-work] { position: absolute; inset: 0; width: auto; height: auto; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: auto; object-fit: contain; border: 0; border-radius: 12px; background: transparent; }
-.u-home-stage:has([data-home-canvas="work"]) .u-fil-media { display: none; }
-.u-connect-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 100%; margin: 0; padding: 0 16px; min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
-.u-connect-chip img { flex: none; width: 16px; height: 16px; filter: brightness(0) invert(1); }
-.u-connect-chip .u-secondary { width: auto; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--fg); font: 500 14px/1 var(--font-body); }
-.u-home-glass {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: none;
-  width: 100%;
-  margin: 0;
-  padding: 16px;
-  border-radius: var(--radius-panel);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
-}
-.u-home-glass .u-barre { flex: none; }
-.u-home-glass .u-barre { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.u-home-glass .u-fil { gap: 12px; }
-.u-home-glass .u-fil-head { min-height: 44px; align-items: center; }
-.u-home-glass .u-label,
-.u-home-glass .u-fil-who,
-.u-home-glass .u-fil-mode { color: var(--fg-2); font: 600 12px/1.35 var(--font-body); font-variant-caps: normal; letter-spacing: .06em; text-transform: uppercase; }
-.u-home-glass .u-fil-cost { color: var(--fg-2); font: 500 12px/1.35 var(--font-body); font-variant-caps: normal; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
-.u-home-glass .u-fil-user,
-.u-home-glass .u-fil-job,
-.u-home-glass .u-fil-agent,
-.u-home-glass .u-fil-note { max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-nested); box-shadow: none; }
-.u-home-glass .u-fil-job,
-.u-home-glass .u-fil-agent,
-.u-home-glass .u-fil-note { width: 100%; }
-.u-home-glass .u-fil-user { width: auto; }
-.u-home-glass .u-fil-new,
-.u-home-glass .u-fil-actions .u-primary,
-.u-home-glass .u-fil-actions .u-secondary { border-radius: var(--radius-pill); font: 500 14px/1 var(--font-body); }
-.u-home-glass .u-fil-new { border: 1px solid var(--line); background: transparent; }
-.u-home-glass:has(.u-fil) .u-barre { margin-top: 16px; padding-top: 0; border-top: 1px solid var(--line); }
-.u-home-glass .u-barre-field textarea { min-height: 44px; padding-inline: 0; font-size: 16px; }
-.u-home-glass .u-bubble-limit,
-.u-home-glass .u-barre-route,
-.u-home-glass .u-barre-route strong { margin: 0; padding: 0; color: var(--fg-2); font: 500 12px/1.4 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
-.u-home-glass .u-bubble-limit { margin-top: 8px; }
-.u-home-glass .u-barre-route { margin-top: 4px; }
 .u-app .u-home-bleed .u-entry-film { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: auto; height: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); box-shadow: none; overflow: visible; color: var(--fg); box-sizing: border-box; animation: none; opacity: 1; }
 .u-app .u-home-bleed .u-entry-film::after { content: none; }
 .u-app .u-home-bleed .u-entry-film-copy { position: static; display: grid; text-align: end; }
@@ -2371,14 +2240,10 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   /* In a column, flex-basis 16rem is a height. That left a ~210px hole under the subtitle. */
   .u-home-top { align-items: flex-start; flex-direction: column; justify-content: flex-start; }
   .u-home-titleblock { flex: 0 1 auto; }
-  .u-home-actions { width: 100%; flex-wrap: nowrap; justify-content: flex-start; }
-  .u-home-actions .u-project-chip, .u-home-actions .u-connect-chip { flex: 0 0 auto; }
   .u-app .u-home-bleed .u-entry-film { flex: 1 1 auto; min-width: 44px; max-width: 100%; }
   .u-app .u-home-bleed .u-entry-film-copy { min-width: 0; }
   .u-app .u-home-bleed .u-entry-film-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
-  .u-home-stage { min-height: 340px; }
-  .u-home-canvas { min-height: 120px; padding: 16px; }
   .u-home-board { grid-template-columns: 1fr 1fr; padding-bottom: calc(8px + var(--u-tabs-h, 0px)); }
   .u-prompt-card { grid-column: 1 / -1; min-height: 64px; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
   .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
@@ -2390,8 +2255,6 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-bleed .u-bubble-agent { display: none; }
   .u-home-float { gap: 8px; }
   .u-home-bleed .u-barre-title { font-size: 26px; }
-  .u-home-stage { min-height: 220px; }
-  .u-home-canvas { min-height: 72px; padding: 12px; }
   .u-app .u-home-bleed .u-entry-film-copy span { display: none; }
   button.u-section-door.u-universe-card .u-section-copy span, .u-prompt-card > span:not(.u-prompt-card-go) { display: none; }
   .u-prompt-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 10px; min-height: 64px; }
@@ -2400,76 +2263,29 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-bleed { gap: 8px; }
   .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); gap: 6px; }
   .u-home-float { grid-template-columns: minmax(0, 1fr); }
-  .u-home-top, .u-home-stage { grid-column: 1; align-self: start; }
+  .u-home-top { grid-column: 1; align-self: start; }
   .u-home-top { align-items: center; }
-  /* The first screen has to keep the title and the quote. The catalogues sit past that short window. */
-  .u-home-tools, .u-subscription { display: none; }
-  .u-home-canvas { display: none; }
   .u-universes .u-home-board { grid-template-columns: 1fr; }
   .u-prompt-card { grid-column: auto; min-height: 56px; }
-  .u-home-stage { min-height: 0; }
-  .u-home-canvas { min-height: 0; padding: 8px; }
   .u-home-bleed .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
-  .u-home-glass { padding: 8px; }
-  .u-home-glass .u-barre { padding: 0; }
-  .u-home-glass:has(.u-fil) .u-barre { margin-top: 4px; padding-top: 0; }
-  /* A quote on a short phone must keep the steps, the title and Start in one screen.
-     The shell row repeats the doors already in the side column, so it yields. */
-  .u-app:has([data-barre-home][data-threaded]) .u-shell-row { display: none; }
-  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 4px; }
-  .u-barre-home[data-threaded] .u-home-bleed { gap: 4px; }
-  .u-barre-home[data-threaded] .u-home-float { gap: 4px; }
-  .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
-  .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { display: none; }
-  .u-barre-home[data-threaded] .u-home-glass { margin-bottom: 0; }
-  .u-barre-home[data-threaded] .u-fil,
-  .u-barre-home[data-threaded] .u-fil-list,
-  .u-barre-home[data-threaded] .u-fil-confirm { gap: 4px; }
-  .u-barre-home[data-threaded] .u-fil-job,
-  .u-barre-home[data-threaded] .u-fil-user { padding: 6px 10px; gap: 4px; }
-  .u-barre-home[data-threaded] .u-fil-confirm { gap: 4px; }
-  .u-barre-home[data-threaded] .u-fil-head { min-height: 0; }
-  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
-  .u-barre-home[data-threaded] .u-barre { gap: 4px; }
-  .u-barre-home[data-threaded] .u-barre-route,
-  .u-barre-home[data-threaded] .u-bubble-limit { margin-top: 2px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
+  .u-home-board, .u-home-tools, .u-home-bleed .u-entry-film { animation: u-lift .5s cubic-bezier(.2, .7, .2, 1) both; }
   .u-home-tools { animation-delay: .08s; }
   .u-universe-card, .u-prompt-card, .u-home-tools .u-outil-card { transition: transform .22s ease, box-shadow .22s ease; }
   .u-universe-card:hover, .u-prompt-card:hover, .u-home-tools .u-outil-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .u-home-board, .u-home-tools, .u-connect-chip, .u-home-bleed .u-entry-film { animation: none; }
+  .u-home-board, .u-home-tools, .u-home-bleed .u-entry-film { animation: none; }
 }
 /* A phone quote used to land under the fixed tabs: the empty canvas kept 120 px. Once a thread
    is open and the canvas has no take, that reserved gap yields so the agreement stays above the tabs.
    The same 8 px rhythm keeps the composer’s credit line above the tab bar. */
-@media (max-width: 767px) {
-  .u-barre-home[data-threaded] .u-home-stage { min-height: 0; }
-  .u-barre-home[data-threaded]:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 0; padding: 0; }
-}
 @media (max-width: 767px) and (orientation: portrait) {
   .u-shell-row { padding-block: 8px; }
-  .u-barre-home[data-threaded] .u-home-float,
-  .u-barre-home[data-threaded] .u-home-top,
-  .u-barre-home[data-threaded] .u-fil { gap: 8px; }
-  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 4px; }
-  .u-barre-home[data-threaded] .u-home-glass { padding: 12px; }
-  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; }
-  .u-barre-home[data-threaded] .u-barre { gap: 8px; }
-  .u-barre-home[data-threaded] .u-fil-job,
-  .u-barre-home[data-threaded] .u-fil-user { padding: 8px 12px; }
-  .u-barre-home[data-threaded] .u-fil-confirm { gap: 8px; }
-  .u-barre-home[data-threaded] .u-barre-route { margin-top: 4px; }
 }
 @keyframes u-lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* An empty canvas used to reserve up to half the screen, so the cards fell below the fold.
-   It keeps one grid step so the home still has a canvas to land on. */
-.u-home-stage:has([data-home-canvas="empty"]) { min-height: 0; }
-.u-home-stage:has([data-home-canvas="empty"]) .u-home-canvas { min-height: 8px; padding: 0; }
 /* Header, steps, selector, title, panel and cards share one inset. */
 .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { padding-inline: 16px; }
 .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-left: 16px; padding-right: 16px; }
@@ -2482,10 +2298,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { padding-right: 28px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { margin: 0; font-size: 20px; line-height: 1.1; }
   .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps { height: 48px; }
-  .u-barre-home[data-threaded] .u-home-glass { padding: 0 8px 4px; }
-  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 0; }
 }
 /* A 390 px phone: the steps scroll inside the page inset, and the selector sits a grid step under them. */
 @media (max-width: 767px) and (orientation: portrait) {
@@ -2498,36 +2311,23 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
     -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
     mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
   }
-  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row,
-  .u-app:has([data-barre-home][data-threaded]) .u-shell-row { padding-top: 16px; padding-bottom: 8px; }
+  .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { padding-top: 16px; padding-bottom: 8px; }
 }
 @media (max-height: 700px) and (min-height: 501px) {
-  .u-barre-home.u-home-bleed[data-threaded] { padding-top: 0; }
-  .u-barre-home.u-home-bleed[data-threaded] .u-barre-title { font-size: 24px; line-height: 1.15; }
-  .u-app:has([data-barre-home][data-threaded]) .u-main { padding-top: 8px; }
   .u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps,
   .u-app[data-studio="outils"]:has(.u-home-bleed) .u-shell-row { height: 48px; min-height: 48px; }
-  .u-barre-home[data-threaded] .u-home-glass { padding: 8px; }
-  .u-barre-home[data-threaded] .u-home-float,
-  .u-barre-home[data-threaded] .u-fil { gap: 8px; }
-  .u-barre-home[data-threaded] .u-home-glass:has(.u-fil) .u-barre { margin-top: 8px; padding-top: 0; }
-  .u-barre-home[data-threaded] .u-fil-job,
-  .u-barre-home[data-threaded] .u-fil-user { padding: 8px 12px; }
 }
 
 /* Anime keeps the studio's shapes. These rules only recolour marks that are painted white or yellow,
    keep every step at 44 px, and sit a take on flat paper instead of the dark checker. */
 .u-app[data-universe="anime"] .brand-mark { filter: brightness(0); }
-.u-app[data-universe="anime"] .u-connect-chip img { filter: brightness(0); }
 .u-app[data-universe="anime"] .u-prompt-card > .u-prompt-card-go { background: var(--accent); color: var(--on-accent); }
 .u-app[data-universe="anime"] .u-chain.u-steps .u-step { box-sizing: border-box; height: 44px; min-height: 44px; min-width: 44px; }
 .u-app[data-universe="anime"] .u-create-bar { background: var(--surface); color: var(--fg); border-color: var(--line-strong); }
 .u-app[data-universe="anime"] .u-suite-done img,
 .u-app[data-universe="anime"] .u-suite-done video,
 .u-app[data-universe="anime"] .u-fm-preview,
-.u-app[data-universe="anime"] .u-film-result video,
-.u-app[data-universe="anime"] .u-home-canvas[data-home-canvas="work"],
-.u-app[data-universe="anime"] .u-home-canvas [data-home-work] { background-color: var(--canvas); background-image: none; }
+.u-app[data-universe="anime"] .u-film-result video { background-color: var(--canvas); background-image: none; }
 
 /* The two cards are the only universe selector on the home. One quiet line says what the choice changes:
    the dedicated models, never the five steps. The line never takes more than two lines. */
@@ -2741,7 +2541,6 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 /* Studio clair: credits tools open on the home, subscription workflows below. */
 .u-home-titleblock { min-width: 0; }
 .u-home-lead { margin: 6px 0 0; color: var(--fg-2); font: 400 15px/1.4 var(--font-body); }
-.u-project-chip { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: 500 14px/1 var(--font-body); cursor: pointer; }
 .u-clair-head, .u-clair-filters { display: grid; gap: 10px; }
 .u-clair-head { gap: 4px; }
 .u-clair-title { margin: 0; color: var(--fg); font: 600 clamp(22px, 3vw, 28px)/1.15 var(--font-heading); letter-spacing: -.02em; }
@@ -2773,9 +2572,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-credits-space .u-outils-search { max-width: none; width: 100%; }
   .u-credits-space .u-clair-lead, .u-credits-space .u-clair-head { min-width: 0; max-width: 100%; }
   .u-creation-bubble .u-barre-foot { grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-areas: "modes modes modes" "plus settings send"; }
-  .u-creation-bubble .u-barre-modes { grid-area: modes; width: 100%; min-width: 0; }
   .u-creation-bubble .u-barre-plus-wrap { grid-area: plus; }
-  .u-creation-bubble .u-barre-settings-wrap { grid-area: settings; justify-self: end; }
   .u-creation-bubble .u-barre-send { grid-area: send; }
   .u-credits-space .u-outils-row[data-all], .u-sub-row, .u-edit-row { grid-template-columns: 1fr; }
   .u-credits-space .u-outil-card, .u-sub-card, .u-local-card {
@@ -2789,15 +2586,7 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
   .u-home-float { grid-template-columns: minmax(0, 1.2fr) minmax(200px, .8fr); }
   .u-home-work { grid-column: 1; grid-row: 1; align-self: start; min-width: 0; }
   .u-universes { grid-column: 2; grid-row: 1; align-self: start; display: grid; min-width: 0; }
-  .u-home-tools, .u-subscription, .u-home-canvas, .u-import-space { display: none; }
-  .u-home-lead, .u-home-glass .u-bubble-limit, .u-home-glass .u-barre-route { display: none; }
-  /* Relier stays on the empty home. Once a quote is open, that row yields so the agreement fits. */
-  .u-home-actions .u-project-chip, .u-home-actions .u-entry-film { display: none; }
-  .u-barre-home[data-threaded] .u-home-actions { display: none; }
-  .u-home-glass { padding: 4px; }
-  /* 44 px is the smallest hit target. The short screen keeps that floor and stops the field from growing. */
-  .u-home-glass .u-barre-field textarea { min-height: 44px; max-height: 44px; }
-  .u-home-glass .u-fil { gap: 4px; }
+  .u-home-lead { display: none; }
 }
 
 .u-job-thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; background: linear-gradient(165deg, var(--surface-2), var(--bg) 70%); color: var(--fg-2); }

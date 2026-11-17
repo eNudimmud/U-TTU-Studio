@@ -24,20 +24,6 @@ describe("home: one universe selector", () => {
     }
   });
 
-  it("quotes the resting line as ≈ X credits estimated in every language", () => {
-    const quote = (code: string, credits: string) => {
-      const text: string = catalogs[code].barre.about;
-      const match = text.match(/^\{credits, select, 1 \{([^}]*)\} other \{(.*)\}\}$/);
-      assert.ok(match, `${code}: ${text}`);
-      return (credits === "1" ? match[1] : match[2]).replace("{credits}", credits);
-    };
-    assert.equal(quote("en", "2"), "≈ 2 credits estimated");
-    assert.equal(quote("en", "1"), "≈ 1 credit estimated");
-    assert.equal(quote("fr", "2"), "≈ 2 crédits estimés");
-    assert.equal(quote("de", "2"), "≈ 2 Credits geschätzt");
-    assert.equal(quote("es", "2"), "≈ 2 créditos estimados");
-  });
-
   it("keeps the pills off the home and puts the prompt library in the top bar", () => {
     const top = read("src/components/app/top-bar.tsx");
     assert.match(top, /<ShellRow home=\{place === "creer"\} \/>/);

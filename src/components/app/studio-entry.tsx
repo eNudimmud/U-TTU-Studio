@@ -4,8 +4,6 @@
 // keeps the prompt, the film door and one shelf per purpose. A new ready tool appears by catalogue entry.
 
 import { outilsAbonnement } from "@/lib/outils/access";
-import { lastTake } from "@/lib/barre/thread";
-import { THUMB_SIZES } from "@/lib/studio-hero";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AbstractIntlMessages } from "next-intl";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
@@ -18,13 +16,12 @@ import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { jobsInGroup, jobsOnShelf, workflowsForIntent, type JobShelf, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { assetPath } from "@/lib/site";
+import { storyboardDansCePoste } from "@/lib/storyboard/drapeau";
 import { TAB_HASH, type Tab } from "@/lib/studio-route";
-import { FamilyIcon, scrollToFamily } from "./studio-nav";
+import { ALL_TOOLS_ID, scrollToFamily } from "./studio-nav";
 import { useStudio } from "./studio-session";
 import { useStudioHome } from "./studio-home-context";
 import { StoryboardEntry } from "../storyboard/storyboard-entry";
-import { ALL_TOOLS_ID, CreationBar } from "./creation-bar";
-import { BarreFil, useFil } from "./barre-fil";
 import { ImportedSubscription, JobCards } from "./imported-tools";
 import { SectionSwitch } from "./section-switch";
 import { CardThumb } from "./card-thumb";
@@ -66,12 +63,6 @@ function modelLabel(t: (key: string) => string, id: string) {
   return value === key ? titre(t, id) : value;
 }
 
-/** The title with its one gold key word (« créer »), the rest white. */
-export function KeyTitle({ text, word }: { text: string; word: string }) {
-  const at = word ? text.toLocaleLowerCase().indexOf(word.toLocaleLowerCase()) : -1;
-  if (at < 0) return <>{text}</>;
-  return <>{text.slice(0, at)}<em className="u-key">{text.slice(at, at + word.length)}</em>{text.slice(at + word.length)}</>;
-}
 
 
 const HOME_FAMS: readonly HomeFam[] = ["all", ...SHELF_ORDER];
@@ -109,7 +100,7 @@ function CreationTools() {
   const visible = sections.filter(item => item.items.length + item.jobs.length + (item.scout ? 1 : 0) + (item.bench ? 1 : 0) > 0);
   return <>
     <div className="u-outils-tools" data-outils-tools="" tabIndex={-1}>
-      <h2 className="u-tools-label" data-home-tools="">{t("entry.tools")}</h2>
+      <h1 id="u-title" className="u-tools-label" data-home-tools="" tabIndex={-1}>{t("entry.tools")}</h1>
       <p className="eyebrow" aria-live="polite" data-outils-count={total}>{total ? t("outils.count", { n: String(total) }) : t("outils.none")}</p>
     </div>
     <div className="u-clair-filters">
@@ -166,19 +157,18 @@ export function StudioHome() {
   return <BarreHome tous />;
 }
 
-/** The home: a door to /storyboard first, or the tools page (title, creation bar, film door, every ready tool). */
+/** The home: a door to /storyboard first, or the tools page (every ready tool, no composer: the Uttu bubble asks). */
 export function BarreHome({ tous = false, family = null, early = false, story = false, storyboardMessages = null }: { tous?: boolean; family?: string | null; early?: boolean; story?: boolean; storyboardMessages?: AbstractIntlMessages | null } = {}) {
   const { t } = useI18n();
-  const { connected, setSheet, media } = useStudio();
+  const { connected, setSheet } = useStudio();
   // F14 · The home is in the server HTML, where no saved link is known: the server and the hydrating
   // client both show « Relier mon compte », then the client's answer. A linked visitor never sees it
   // flash: the boot script's data-u-linked hides it until then (app.css).
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const askLink = hydrated ? !connected : true;
-  const runner = useFil();
-  const threaded = runner.fil.messages.length > 0;
-  const work = lastTake(runner.fil.messages, media);
   const woven = Boolean(story && storyboardMessages);
+  // An explicit ?storyboard=0 / =1 on a studio page is kept for this browser, as on /storyboard.
+  useEffect(() => { storyboardDansCePoste(); }, []);
   useEffect(() => {
     if (family === "gaming") return;
     // A section this build has no tool in (an old #personnage link on an open-weights build) lands on the list.
@@ -194,7 +184,6 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
     data-outils-hub=""
     data-tous={tous ? "" : undefined}
     data-home-story={story && storyboardMessages ? "" : undefined}
-    data-threaded={threaded ? "" : undefined}
     data-early={early ? "" : undefined}
     inert={early}
     aria-busy={early || undefined}
@@ -209,34 +198,7 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
           <span>{t("entry.linkTitle")}</span>
           <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
         </p>}
-      </> : family === "gaming" ? <GamingShelf /> : <div className="u-hero">
-        <div className="u-hero-media" aria-hidden="true">
-          <img src={assetPath("/images/uttu-portrait-960.webp")} alt="" width={960} height={1440} fetchPriority="high" decoding="async" />
-        </div>
-        <div className="u-hero-copy">
-          <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
-          <p className="u-home-lead">{t("clair.heroLead")}</p>
-          <div className="u-home-stage" data-home-stage="">
-            <div className="u-home-canvas" data-home-canvas={work ? "work" : "empty"}>
-              {work?.kind === "image" && <img src={work.src} alt={work.alt} data-home-work="" />}
-              {work?.kind === "video" && <video src={work.src} aria-label={work.alt} data-home-work="" controls playsInline muted loop preload="metadata" />}
-            </div>
-            <div className="u-home-glass">
-              <BarreFil runner={runner} />
-              <CreationBar onSend={input => runner.send(input)} preview={runner.preview} />
-            </div>
-          </div>
-          <p className="u-uttu-line"><em>Uttu</em> {t("clair.uttuRest")}</p>
-          <div className="u-home-actions">
-            <ProjectChip />
-            {askLink && <p className="u-entry-link u-connect-chip" data-entry-link="">
-              <img src={assetPath("/exemples/comfy-logomark-yellow.svg")} alt="" width={18} height={18} />
-              <span>{t("entry.linkTitle")}</span>
-              <button type="button" className="u-secondary" onClick={() => setSheet("connect")}>{t("entry.link")}</button>
-            </p>}
-          </div>
-        </div>
-      </div>}
+      </> : family === "gaming" ? <GamingShelf /> : null}
       {woven || family === "gaming" ? null : <HomeTools />}
       {woven ? <section className="u-universes" data-universes="" aria-labelledby="u-universes-title">
         <p className="u-universes-kicker">{t("clair.uniKicker")}</p>
@@ -254,16 +216,6 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
   </section>;
 }
 
-/** A project is optional. The chip opens the switcher; starting a tool does not ask for one. */
-function ProjectChip() {
-  const { t } = useI18n();
-  const { studio } = useStudio();
-  if (!studio.projectName) return null;
-  const label = studio.projectName || t("clair.noProject");
-  return <button type="button" className="u-project-chip" data-project-chip="" onClick={() => {
-    document.querySelector<HTMLButtonElement>("[data-project-switcher] .u-proj-toggle")?.click();
-  }}>{label}</button>;
-}
 
 /** The credits catalogue is the home. A family address still scrolls to that row. */
 function HomeTools() {

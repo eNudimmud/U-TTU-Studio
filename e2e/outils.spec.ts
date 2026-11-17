@@ -18,7 +18,7 @@ async function watch(page: Page) {
 test("hub : un clic depuis la barre du haut, une carte par intention, recherche, bientôt absent", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const hub = page.locator("[data-studio-entry]");
-  await expect(hub.getByRole("heading", { name: "Qu’est-ce que tu veux faire ?" })).toBeVisible();
+  await expect(hub.getByRole("heading", { name: "Outils", level: 1 })).toBeVisible();
   await expect(hub.locator("[data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
   await expect(hub.locator("article[data-outil][data-etat=bientot]")).toHaveCount(0);
   await expect(hub.locator("[data-outil=ret-gommer]")).toHaveCount(0);

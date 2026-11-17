@@ -14,23 +14,17 @@ test.beforeEach(async ({ context, page }) => {
   await allowSubscribedUniverse(page);
 });
 
-test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) => {
+test("Outils sont sur /studio, pas sous /legacy, sans grande barre", async ({ page }) => {
   const paid: string[] = [];
   page.on("request", request => {
     if (/\/api\/prompt|comfy\.org|studio-agent/.test(request.url())) paid.push(request.url());
   });
   await page.goto("/studio#outils/tous");
   await expect(page).not.toHaveURL(/\/studio\/legacy/);
-  await expect(page.locator("[data-studio-entry] [data-barre]")).toBeVisible();
   await expect(page.locator("[data-credits-space]")).toBeVisible();
   await expect(page.locator("[data-outils-search]")).toBeVisible();
+  await expect(page.locator("[data-studio-entry] [data-barre]")).toHaveCount(0);
   await expect(page.locator("[data-universes], [data-section=cinema], [data-section=anime]")).toHaveCount(0);
-
-  await page.locator("[data-barre-input]").fill("Un quai la nuit, sans rendu");
-  await page.locator("[data-barre-send]").click();
-  await expect(page.locator("[data-fil-user]")).toContainText("Un quai la nuit, sans rendu");
-  await expect(page.locator("[data-fil-job=confirm]")).toBeVisible();
-  await expect(page.locator("[data-fil-cancel]")).toBeVisible();
   expect(paid).toEqual([]);
 
   await page.goto("/studio#outils/img-qwen");

@@ -46,9 +46,8 @@ import { modelUsable, workflowsForIntent } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { workflowById } from "@/lib/workflow-import/registry";
 import { BarreHome, openStudioTool } from "./studio-entry";
-import { ALL_TOOLS_ID } from "./creation-bar";
+import { ALL_TOOLS_ID } from "./studio-nav";
 import { ToolShell, ToolStage, type StageView } from "./tool-shell";
-import { REFS_HANDOFF_KEY, isRefsHandoff, takeHandoff } from "@/lib/barre/model";
 import { ReperageTool } from "./reperage/reperage-tool";
 import { REPERAGE_ID, UTTU_PORTRAIT_HD } from "@/lib/outils/vignettes";
 import { marquerModeleAbsent, modeleAbsent, pikaRefusModele } from "@/lib/outils/pika-h3-flex";
@@ -498,21 +497,6 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     window.addEventListener("u-ttu-source", apply);
     return () => window.removeEventListener("u-ttu-source", apply);
   }, [outil.id, outil.entrees, outil.reglages, media]);
-  // The creation bar hands its photos and references over once, in slot order (image, then image2).
-  useEffect(() => {
-    let raw: string | null = null;
-    try { raw = sessionStorage.getItem(REFS_HANDOFF_KEY); } catch { return; }
-    if (!raw || !raw.includes(`"tool":"${outil.id}"`)) return;
-    const handed = takeHandoff(sessionStorage, REFS_HANDOFF_KEY, isRefsHandoff);
-    if (!handed || handed.tool !== outil.id) return;
-    const slots = outil.entrees.filter(slot => slot === "image" || slot === "image2");
-    const placed: Partial<Record<Entree, Picked>> = {};
-    handed.images.slice(0, slots.length).forEach((item, index) => {
-      const url = item.path && media[item.path] ? media[item.path] : item.url;
-      placed[slots[index]] = { url, name: item.name, path: item.path };
-    });
-    setInputs(current => ({ ...current, ...placed }));
-  }, [outil.id, outil.entrees, media]);
   useEffect(() => {
     if (outil.texte === "aucun") return;
     try {
