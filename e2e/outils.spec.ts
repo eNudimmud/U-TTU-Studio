@@ -176,7 +176,7 @@ test("lignes : vignette, nom, ligne et devis estimé ; hauteurs égales", async 
   expect(thumb).toBeGreaterThan(40);
   for (const row of metrics) {
     expect(row.name.length).toBeGreaterThan(0);
-    expect(row.meta).toMatch(/≈ .* crédits estimés|Abonnement Comfy|Sans crédits/);
+    expect(row.meta).toMatch(/≈ .* crédits? estimés?|Abonnement Comfy|Sans crédits/);
     expect(row.thumbH).toBe(thumb);
     expect(row.height).toBeGreaterThanOrEqual(44);
   }

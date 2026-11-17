@@ -27,7 +27,7 @@ test("an image tool shows the model name and its price", async ({ page }, info) 
   const current = panel.locator("[data-model-current]");
   await expect(current).toHaveText(openedLabel("img-klein", "GPT Image 2"));
   await expect(current).toContainText("GPT Image 2");
-  await expect(current).toContainText(/≈ .+ crédits estimés par image/);
+  await expect(current).toContainText(/≈ .+ crédits? estimés? par image/);
   await expect(panel).not.toContainText(/\bAAA\b/);
   expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   await panel.screenshot({ path: `test-results/shots/model-price-image-${info.project.name}.png` });
@@ -39,7 +39,7 @@ test("a video tool shows the model name and its price", async ({ page }, info) =
   const current = panel.locator("[data-model-current]");
   await expect(current).toHaveText(openedLabel("vid-texte", "Pruna"));
   await expect(current).toContainText("Pruna");
-  await expect(current).toContainText(/≈ .+ crédits estimés/);
+  await expect(current).toContainText(/≈ .+ crédits? estimés?/);
   await expect(panel).not.toContainText(/\bAAA\b/);
   expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   await panel.screenshot({ path: `test-results/shots/model-price-video-${info.project.name}.png` });
@@ -57,7 +57,7 @@ test("change model options show the name and the price, and stay tappable", asyn
   const options = panel.locator("[data-model]");
   expect(await options.count()).toBeGreaterThan(1);
   for (const option of await options.all()) {
-    await expect(option).toContainText(/crédits estimés/);
+    await expect(option).toContainText(/crédits? estimés?/);
     await expect(option).not.toContainText(/\bAAA\b/);
     expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }

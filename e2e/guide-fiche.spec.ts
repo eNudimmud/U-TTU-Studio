@@ -24,3 +24,11 @@ test("the Guide explains how to read a sheet and links to the six categories", a
   await page.locator(".g-tabs a").nth(1).click();
   await expect(page).toHaveURL(/\/studio#outils\/tous$/);
 });
+
+test("the Guide contents highlight the section an anchor jump lands on", async ({ page }) => {
+  await page.goto("/guide");
+  for (const id of ["costs", "look", "faq", "sheet", "start"]) {
+    await page.locator(`.g-toc a[href="#${id}"]`).click();
+    await expect(page.locator('.g-toc a[aria-current="true"]')).toHaveAttribute("href", `#${id}`);
+  }
+});
