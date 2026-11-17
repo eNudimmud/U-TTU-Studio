@@ -32,7 +32,7 @@ function anime(look: ProjectLook | null): look is ProjectLook {
  * on purpose. The default screen shows Cinema without that choice, and then the
  * creation bar stays on Router.
  */
-export function creationUsesGpu(input: { picked: "anime" | "cinema" | null; animeLook: boolean }): boolean {
+function creationUsesGpu(input: { picked: "anime" | "cinema" | null; animeLook: boolean }): boolean {
   return input.animeLook || input.picked === "anime" || input.picked === "cinema";
 }
 

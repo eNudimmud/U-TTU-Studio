@@ -56,7 +56,6 @@ test("the public address mounts StoryWeave, never the old board by default", () 
   assert.equal(storyweaveHref(true), "/storyboard?storyboard=sw");
   assert.match(readFileSync("src/components/landing/home.tsx", "utf8"), /href=\{assetPath\("\/storyboard"\)\}/);
   assert.doesNotMatch(readFileSync("src/components/landing/home.tsx", "utf8"), /soonWord/);
-  assert.match(readFileSync("src/components/app/creation-bar.tsx", "utf8"), /'\/storyboard'\)/);
   // Tools never send to StoryWeave: the old step chain (and its StoryWeave link) left the top bar.
   assert.equal(existsSync("src/components/app/project-chain.tsx"), false);
   assert.doesNotMatch(readFileSync("src/components/app/top-bar.tsx", "utf8"), /storyweaveHref|\/storyboard/);
@@ -73,7 +72,6 @@ test("public Alpha copy in EN, FR, DE and ES names the open board and keeps Alph
     assert.equal(storyweave.name, "StoryWeave", lang);
     assert.equal(storyweave.alpha, "Alpha", lang);
     assert.equal(main.chrome.storyweave, "StoryWeave", lang);
-    assert.equal(main.chrome.alpha, "Alpha", lang);
     assert.equal(GUIDE_HOME[lang].alpha, "Alpha", lang);
     assert.equal(landing.swTitle, "StoryWeave", lang);
     assert.equal(landing.alphaWord, "Alpha", lang);
@@ -81,7 +79,6 @@ test("public Alpha copy in EN, FR, DE and ES names the open board and keeps Alph
     assert.ok(entry.open.trim(), `${lang} open action`);
     assert.doesNotMatch(entry.lead, SHUT, lang);
     assert.doesNotMatch(entry.open, SHUT, lang);
-    assert.doesNotMatch(main.barre.attach.storyboardLine, SHUT, lang);
     assert.doesNotMatch(`${landing.swBody} ${landing.swLink}`, SHUT, lang);
     assert.match(landing.swLink, /StoryWeave/, lang);
     assert.ok(faq, `${lang} guide question`);
@@ -98,6 +95,5 @@ test("Alpha sits on the board chrome and every heading that names StoryWeave", (
   assert.match(readFileSync("src/components/landing/home.tsx", "utf8"), /copy\.swTitle[\s\S]*data-sw-alpha/);
   assert.match(readFileSync("src/components/guide/guide-home.tsx", "utf8"), /StoryWeave[\s\S]*data-sw-alpha/);
   assert.match(readFileSync("src/components/storyboard/storyboard-entry.tsx", "utf8"), /storyweave\.alpha[\s\S]*data-sw-alpha|data-sw-alpha[\s\S]*storyweave\.alpha/);
-  assert.match(readFileSync("src/components/app/creation-bar.tsx", "utf8"), /chrome\.alpha/);
   assert.match(readFileSync("src/app/storyboard/[[...id]]/page.tsx", "utf8"), /StoryWeave Alpha · U\*TTU Studio/);
 });

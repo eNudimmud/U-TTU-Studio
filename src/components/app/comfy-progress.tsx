@@ -1,7 +1,7 @@
 "use client";
 
 // One shared wait surface for every long Comfy tool: determinate bar + % +
-// elapsed / ≈ remaining. Used by barre-fil, ToolStage, repérage→décor, outils,
+// elapsed / ≈ remaining. Used by ToolStage, repérage→décor, outils,
 // vidéo, PRISE, son/3D, finaliser and montage export.
 
 import { useEffect, useState } from "react";

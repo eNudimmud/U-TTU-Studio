@@ -4,9 +4,6 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import dynamic from "next/dynamic";
 import { useI18n } from "@/components/i18n/provider";
 import { assetPath } from "@/lib/site";
-import { BARRE_CAMERA_KEY, BARRE_SLOT_EVENT, BARRE_STYLE_KEY, type BarreSlot } from "@/lib/creation/style-slot";
-import type { PromptUse } from "@/lib/sections/styles";
-import type { LibraryPick } from "@/components/sections/prompt-library";
 import { Close } from "./glyphs";
 import { UniverseSwitch, UniverseSync, useUniverse, type Universe } from "./universe";
 import "@/components/sections/studio.css";
@@ -54,41 +51,6 @@ export function PromptLibraryLink() {
   </>;
 }
 
-/** The bar reads this draft when it mounts. A session key alone is lost if the effect runs twice. */
-function rememberDraft(patch: Record<string, unknown>) {
-  try {
-    const keys: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith("u-ttu-creation-draft:")) keys.push(key);
-    }
-    if (keys.length === 0) keys.push("u-ttu-creation-draft:nouveau");
-    for (const key of keys) {
-      const draft = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
-      localStorage.setItem(key, JSON.stringify({ ...draft, ...patch }));
-    }
-  } catch { /* the session copy remains */ }
-}
-
-/** Sends a library pick to the bar on screen, or keeps it for the bar on the studio home. */
-function deliver(pick: BarreSlot, section: Universe): "here" | "away" {
-  if (document.querySelector("[data-barre-input]")) {
-    window.dispatchEvent(new CustomEvent(BARRE_SLOT_EVENT, { detail: pick }));
-    return "here";
-  }
-  try {
-    if (pick.slot === "style") sessionStorage.setItem(BARRE_STYLE_KEY, pick.text);
-    else sessionStorage.setItem(BARRE_CAMERA_KEY, JSON.stringify(pick));
-  } catch { /* the copy button in the card remains */ }
-  rememberDraft(pick.slot === "style" ? { style: pick.text } : { camera: pick, mode: pick.mode });
-  const next = new URLSearchParams();
-  const project = new URLSearchParams(window.location.search).get("project");
-  if (project) next.set("project", project);
-  next.set("u", section);
-  window.location.assign(assetPath(`/studio?${next}#outils/tous`));
-  return "away";
-}
-
 /** The library over the studio: same cards, copy and states in both skins; only the material follows the universe. */
 function LibrarySheet({ section, fullHref, close }: { section: Universe; fullHref: string; close: () => void }) {
   const { t } = useI18n();
@@ -99,12 +61,6 @@ function LibrarySheet({ section, fullHref, close }: { section: Universe; fullHre
     if (!dialog.open) dialog.showModal();
     return () => dialog.close();
   }, []);
-  const use = (card: { title: string }, use: PromptUse, prompt: string, kind: LibraryPick) => {
-    const pick: BarreSlot = kind === "framing"
-      ? { slot: "camera", name: card.title, text: prompt, mode: use === "motion" ? "video" : "image" }
-      : { slot: "style", name: card.title, text: prompt };
-    if (deliver(pick, section) === "here") close();
-  };
   return <dialog
     ref={ref}
     className="u-library-sheet"
@@ -120,7 +76,7 @@ function LibrarySheet({ section, fullHref, close }: { section: Universe; fullHre
       <button type="button" className="u-top-icon" data-library-sheet-close="" aria-label={t("top.close")} onClick={close}><Close /></button>
     </header>
     <div className={`production-studio ps-${section} u-library-body`}>
-      <PromptLibrary section={section} target="bar" onUse={use} />
+      <PromptLibrary section={section} />
     </div>
   </dialog>;
 }

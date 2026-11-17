@@ -42,31 +42,3 @@ export function isSheet(gray: ArrayLike<number>, w: number, h: number): boolean 
   return seams(seamProfile(gray, w, h, true)).length + seams(seamProfile(gray, w, h, false)).length >= 2;
 }
 
-export interface SheetSlot { ref: number; picture: string }
-/** The slots kept: a board goes when its reference keeps a clean picture, else it stays as it was. */
-export function withoutSheets<S extends SheetSlot>(slots: readonly S[], sheet: readonly boolean[]): S[] {
-  const clean = new Set(slots.filter((s, i) => !sheet[i]).map(s => s.ref));
-  return slots.filter((s, i) => !sheet[i] || !clean.has(s.ref));
-}
-
-/** Browser only: reads a picture and says whether it is a board. False when it cannot be read. */
-export async function pictureIsSheet(file: Blob): Promise<boolean> {
-  try {
-    if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return false;
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, SHEET_SCAN_SIDE / Math.max(bitmap.width, bitmap.height));
-    const w = Math.max(1, Math.round(bitmap.width * scale)), h = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = h;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) { bitmap.close(); return false; }
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    bitmap.close();
-    const rgba = ctx.getImageData(0, 0, w, h).data;
-    const gray = new Uint8Array(w * h);
-    for (let i = 0; i < gray.length; i++) gray[i] = (rgba[i * 4] * 299 + rgba[i * 4 + 1] * 587 + rgba[i * 4 + 2] * 114) / 1000;
-    return isSheet(gray, w, h);
-  } catch {
-    return false;
-  }
-}

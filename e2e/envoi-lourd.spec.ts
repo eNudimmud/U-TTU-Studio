@@ -99,30 +99,3 @@ test("Finaliser : une vidéo de 25 Mo n’est jamais dégradée, elle est refus�
   expect(await relay.refused()).toBe(0);
   expect(seen).toHaveLength(0);
 });
-
-test("Bulle · références (#158) : une référence de 9 Mo part sous la limite et l’image arrive", async ({ page }, info) => {
-  await simulateComfy(page);
-  const relay = await simulateRelay(page);
-  const seen = await graphs(page);
-  await page.goto("/studio/legacy#outils/tous");
-  await page.locator("[data-barre-plus]").tap();
-  await page.locator("[data-barre-attach=reference]").tap();
-  await page.locator("[data-refs-new]").tap();
-  await page.locator("[data-ref-name]").fill("Léa");
-  await page.locator("[data-ref-category]").selectOption("cast");
-  await page.locator("[data-ref-photos]").setInputFiles(heavyJpeg(info.outputPath("lea.jpg")));
-  await page.locator("[data-ref-save]").tap();
-  await expect(page.locator("[data-ref-editor]")).toHaveCount(0);
-  await page.locator("[data-ref]").filter({ hasText: "Léa" }).tap();
-  await page.locator("[data-barre-input]").fill("Léa sur un quai, sous la pluie");
-  await page.locator("[data-barre-send]").tap();
-  await page.locator("[data-fil-confirm]").tap();
-  await expect(page.locator("[data-bubble-render]")).toBeVisible();
-  await page.locator("[data-bubble-return]").tap();
-  await expect(page.locator("[data-fil-job=done]")).toHaveCount(1, { timeout: 60_000 });
-  expect(seen).toHaveLength(1);
-  const sent = await relay.sent();
-  expect(sent.length).toBeGreaterThan(0);
-  for (const file of sent) expect(file.bytes).toBeLessThan(RELAY_LIMIT);
-  expect(await relay.refused()).toBe(0);
-});

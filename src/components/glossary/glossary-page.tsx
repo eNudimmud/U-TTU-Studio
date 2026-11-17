@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FramingDetail, FramingShot, copyFramingText } from "@/components/framing/framing-parts";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
-import { BARRE_STYLE_KEY, safeStudioReturn } from "@/lib/creation/style-slot";
+import { safeStudioReturn } from "@/lib/creation/style-slot";
 import { styleInstruction, type StyleRecipe } from "@/lib/sections/styles";
 import { framingInstruction, type FramingCard, type FramingFamily } from "@/lib/sections/framing";
 import type { Section } from "@/lib/sections/registry";
@@ -61,30 +61,6 @@ export function GlossaryPage({ initial, category = "framing", from = null }: { i
   async function copyShot(card: FramingCard) {
     setFailed(!(await copyFramingText(framingInstruction(card))));
     setCopied(card.id);
-  }
-
-  function useInBar(style: StyleRecipe) {
-    const text = styleInstruction(style);
-    try { sessionStorage.setItem(BARRE_STYLE_KEY, text); } catch { /* the copy button remains */ }
-    // The creation bar reads its draft on the tools page. Keep the style there too, so a return that
-    // does not remount still shows the treatment beside the sentence.
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (!key?.startsWith("u-ttu-creation-draft:")) continue;
-        const draft = JSON.parse(localStorage.getItem(key) ?? "{}") as { style?: string };
-        draft.style = text;
-        localStorage.setItem(key, JSON.stringify(draft));
-      }
-    } catch { /* the session copy remains */ }
-    const origin = safeStudioReturn(from);
-    const parsed = new URL(origin, "http://studio.local");
-    const next = new URLSearchParams();
-    const project = parsed.searchParams.get("project");
-    if (project) next.set("project", project);
-    next.set("u", section);
-    const hash = parsed.hash.startsWith("#outils") ? parsed.hash : "#outils/tous";
-    window.location.assign(assetPath(`/studio?${next}${hash}`));
   }
 
   async function copy(style: StyleRecipe) {
@@ -147,7 +123,6 @@ export function GlossaryPage({ initial, category = "framing", from = null }: { i
           <p className="g-family">{style.family}</p>
           <h2>{style.title}</h2>
           <p className="g-blurb">{style.treatment}</p>
-          <button type="button" className="g-use" data-glossary-use={style.id} onClick={() => useInBar(style)}>{t("shell.useInBar")}</button>
           {copied === style.id && <p className="g-status" role="status" data-glossary-status="">{failed ? t("shell.promptCopyFail") : t("shell.promptCopied")}</p>}
         </div>
       </article>)}

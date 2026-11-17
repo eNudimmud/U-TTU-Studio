@@ -109,11 +109,11 @@ test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async
   expect((await scout.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
-test("page de création unique : la barre, sans porte du film, une rangée par famille avec vignettes réelles", async ({ page }) => {
+test("page Outils unique : sans barre ni porte du film, une rangée par famille avec vignettes réelles", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const entry = page.locator("[data-studio-entry]");
   await expect(entry.locator("[data-entry-uttu], [data-entry-prompt]")).toHaveCount(0);
-  await expect(page.locator("#u-title em")).toHaveCount(1);
+  await expect(page.locator("#u-title")).toHaveText("Outils");
   await expect(page.locator("[data-entry-film]")).toHaveCount(0);
   for (const fam of ["creer", "retoucher", "video", "3d", "son"]) await expect(entry.locator(`[data-outils-section="${fam}"]`)).toHaveCount(1);
   const thumbs = entry.locator('[data-outils-section="creer"] .u-outil-thumb img');

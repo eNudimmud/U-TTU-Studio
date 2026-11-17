@@ -1125,8 +1125,7 @@
     "mesure": "Lecture du coût réel…",
     "keepOpen": "Garde cet onglet ouvert. Le rendu va au bout, il n'est jamais annulé.",
     "cost": "Coût réel : {credits} crédits.",
-    "costUnknown": "Coût réel pas encore lisible sur le solde.",
-    "costGpu": "≈ {credits} crédits estimés d’après le temps de calcul ({seconds} s) ; le solde ne montre pas encore cette prise."
+    "costUnknown": "Coût réel pas encore lisible sur le solde."
   },
   "depart": {
     "label": "Exemple — refais-le"
@@ -2728,7 +2727,7 @@
       "bubble": {
         "q": "Image ou vidéo : comment créer ?",
         "k": "créer bulle image vidéo photo clip choisir différence générer tourne",
-        "a": "Dans « Qu’est-ce que tu veux faire ? », choisis Image ou Vidéo. Une image rapide, c’est GPT Image 2. Une photo, c’est Seedream 5.5. La vidéo depuis le texte, c’est Pruna. ANIME et CINÉMA gardent des modèles spécialisés, dont LTX et MiniMax H3, et demandent un abonnement Comfy Cloud. Le devis « ≈ X crédits estimés » s’affiche avant tout envoi."
+        "a": "Ouvre Outils et choisis le travail : une image, une vidéo, une voix ou un son. Chaque outil affiche « ≈ X crédits estimés » avant tout envoi. ANIME et CINÉMA gardent des modèles spécialisés, dont LTX et MiniMax H3, et demandent un abonnement Comfy Cloud. Tu peux aussi me demander ici."
       },
       "refs": {
         "q": "Comment utiliser des références ?",
@@ -2871,65 +2870,14 @@
     }
   },
   "barre": {
-    "title": "Qu’est-ce que tu veux faire ?",
-    "titleKey": "faire",
-    "modes": "Ce que tu crées",
-    "mode": {
-      "image": "Image",
-      "video": "Vidéo",
-      "agent": "Agent"
-    },
-    "ph": {
-      "image": "Décris l’image à créer",
-      "video": "Décris la vidéo à créer",
-      "agent": "Dis à l’agent ce que tu veux faire"
-    },
     "plus": "Joindre",
     "attached": "Joint à ta demande",
     "remove": "Retirer {name}",
-    "attach": {
-      "photo": "Photo",
-      "photoLine": "Depuis ton appareil",
-      "reference": "Référence",
-      "storyboard": "Faire un storyboard",
-      "storyboardLine": "Uttu en fait un storyboard que tu peux regarder. Rien n'est filmé tant que tu n'as pas approuvé.",
-      "storyboardSoon": "Bientôt",
-      "storyboardSoonLine": "StoryWeave Alpha arrive. Tes storyboards restent où ils sont."
-    },
-    "settings": "Réglages",
-    "duree": "Durée",
-    "format": "Format",
-    "send": "Envoyer",
-    "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
-    "where": {
-      "agent": "l’assistant",
-      "agentHere": "U*TTU",
-      "needRef": "—"
-    },
     "refs": {
       "filter": "Filtrer",
       "tout": "Tout"
     },
     "fil": {
-      "title": "Ta conversation",
-      "new": "Nouvelle conversation",
-      "needText": "Écris ce que tu veux créer.",
-      "videoAsImage": "Le dernier résultat est une vidéo. Pour la retoucher, ouvre « Et ensuite ? » sous la vidéo.",
-      "alreadyVideo": "Le dernier résultat est déjà une vidéo. Utilise « Et ensuite ? » pour la prolonger ou la fluidifier.",
-      "needRef": "Pour une vidéo, joins un personnage, un décor ou une photo, ou crée d'abord une image puis dis « anime-la ».",
-      "busy": "Une création est déjà en cours ici. Attends son résultat, puis relance.",
-      "toolClosed": "Cet outil n'est pas disponible pour l'instant. Ouvre-le pour voir pourquoi.",
-      "readFailed": "Une image jointe n'a pas pu être lue. Rien n'est parti.",
-      "lastName": "Dernier résultat",
-      "agentSafe": "Rien ne se lance d'ici : chaque création te demande ton accord, avec son estimation.",
-      "toAssistant": "Continuer avec l'assistant",
-      "openTool": "Ouvrir dans l'outil",
-      "confirmLine": "Rien ne part avant ton accord. Le prix final peut varier.",
-      "needLink": "Relie ton compte Comfy pour lancer cette création.",
-      "go": "Lancer · {cost}",
-      "goNoQuote": "Lancer",
-      "confirmPrise": "Vérifie la prise dans la fenêtre de confirmation. Rien ne part avant ton accord.",
-      "showConfirm": "Revoir la confirmation",
       "stage": {
         "envoi": "Envoi de ta demande…",
         "file": "En file d'attente sur ton compte…",
@@ -2938,61 +2886,12 @@
         "mesure": "Lecture du coût réel…",
         "calculStart": "Création en cours…"
       },
-      "inCreations": "Le fichier est dans Mes créations.",
-      "saved": "Enregistré dans Mes créations.",
-      "animate": "Animer ici",
-      "animateText": "Anime-la : ",
-      "modify": "Modifier ici",
-      "modifyText": "Modifie-la : ",
       "inMontage": "Ajouté au montage",
-      "montageFailed": "Pas pu l'ajouter au montage. Réessaie depuis Mes créations.",
-      "cancelled": "Annulé. Rien n'est parti.",
-      "interrupted": "La page a été rechargée pendant la création. Si elle a abouti, elle est dans Mes créations.",
-      "retry": "Relancer",
-      "toCreations": "Mes créations"
+      "montageFailed": "Pas pu l'ajouter au montage. Réessaie depuis Mes créations."
     },
     "galerie": {
-      "labExample": "Exemple · résultat attendu",
-      "quoteNear": "Exemple proche",
-      "tool": {
-        "klein": "Image rapide · Klein",
-        "modifier": "Modifier · Klein",
-        "prise": "PRISE · LTX",
-        "wan": "Animer · Wan"
-      },
-      "quai": {
-        "title": "Le quai, la nuit"
-      },
-      "uttuQuai": {
-        "title": "Uttu sur le quai"
-      },
-      "rueAube": {
-        "title": "La même rue, à l'aube"
-      },
-      "pluie": {
-        "title": "Sous la pluie"
-      },
-      "gare": {
-        "title": "Un hall de gare"
-      },
-      "hallAnime": {
-        "title": "Le hall s'anime"
-      },
-      "quaiRegard": {
-        "title": "Le même quai, autre regard"
-      },
-      "toit": {
-        "title": "Un toit au lever du jour"
-      }
-    },
-    "needText": "Écris ce qu’il faut créer avant d’envoyer.",
-    "opening": "La barre s’ouvre encore.",
-    "sending": "Envoi.",
-    "about": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
-    "styleOn": "Style ajouté. Ton texte reste tel que tu l’as écrit.",
-    "styleClear": "Retirer le style",
-    "cameraOn": "Caméra : {name}. Ton texte reste tel que tu l’as écrit.",
-    "cameraClear": "Retirer la caméra"
+      "labExample": "Exemple · résultat attendu"
+    }
   },
   "shell": {
     "source": "Source",
@@ -3033,7 +2932,6 @@
     "promptBibleDone": "Direction artistique ajoutée à la bible du projet.",
     "promptUseIn": "Utiliser dans {step}",
     "promptNote": "Recettes originales inspirées de ces repères artistiques. Le texte copié est un traitement de style et laisse intacts le sujet, le lieu, l’action et le cadrage déjà choisis.",
-    "useInBar": "Utiliser dans la barre",
     "libraryFull": "Ouvrir la page complète"
   },
   "progress": {
@@ -3122,8 +3020,7 @@
       "dolly-zoom": "Travelling et zoom en sens inverse : le sujet garde sa taille, l’arrière-plan s’étire ou se resserre.",
       "handheld": "Tenue à l’épaule ou à la main ; un léger tremblé organique.",
       "long-take": "Toute une scène en un seul plan continu, sans coupe."
-    },
-    "barHint": "Dans la barre, seuls les mots de caméra sont ajoutés. Copier garde la ligne complète, pour retoucher une image existante."
+    }
   },
   "namedRefs": {
     "title": "Références",
@@ -3153,7 +3050,6 @@
     "addPhotos": "Ajouter des photos",
     "removePhoto": "Retirer la photo {n}",
     "photoCount": "{n} photo(s)",
-    "menuHelp": "Choisir ou créer une référence nommée",
     "failed": "La référence n’a pas pu être enregistrée. Réessaie.",
     "invalid": "Ajoute un nom et de 1 à 3 images valides.",
     "changed": "Cette référence a changé. Rouvre-la avant de continuer.",
@@ -3168,51 +3064,7 @@
     "moreName": "Plus d’actions pour {name}"
   },
   "bubble": {
-    "mentionHint": "@ cite une référence",
-    "tooManyRefs": "Trop de références pour ce modèle : sept au plus par image. Retire une référence puis renvoie.",
-    "audio": "Audio",
-    "audioHelp": "Joindre un son de référence à une vidéo",
-    "removeAudio": "Retirer le son",
-    "resolution": "Résolution",
-    "soundOn": "Son activé",
-    "soundOff": "Son désactivé",
-    "referenceCount": "{n} / {max} références jointes à cette création",
-    "imageEngine": "Image · Klein · Propulsé par ComfyUI",
-    "imageTitle": "Créer une image",
-    "videoTitle": "Créer une vidéo",
-    "rendering": "Création en cours",
-    "back": "Retour",
-    "continues": "Tu peux revenir à la bulle. Le rendu continue chez Comfy et son résultat y arrivera. La progression affichée est estimée.",
-    "favorite": "Favori",
-    "favorited": "En favori",
-    "keep": "Garder",
-    "kept": "Gardé",
-    "redo": "Refaire",
-    "share": "Partager",
-    "asReference": "Ajouter comme référence",
-    "saveFailed": "L’enregistrement a échoué. Réessaie.",
-    "shareFailed": "Le partage n’a pas abouti. Réessaie.",
-    "draftFailed": "Le brouillon n’a pas pu être sauvegardé sur cet appareil.",
     "invalid": "Vérifie tes options : au plus 7 références visuelles et un son en mode Vidéo.",
-    "asImageReference": "Utiliser la dernière image comme référence",
-    "runningConversation": "Attends le résultat pour commencer une nouvelle conversation. Tu peux continuer à parcourir le Studio.",
-    "imageEngineQwen": "Image · Qwen Image 2.1 · Propulsé par ComfyUI",
-    "imageEngineFlux2": "Image · FLUX.2 dev · Propulsé par ComfyUI",
-    "priceUnconfirmed": "prix à confirmer",
-    "engine": "Moteur image",
-    "engineName": {
-      "nano": "Nano Banana 2.1",
-      "klein": "Klein",
-      "qwen": "Qwen Image 2.1",
-      "flux2": "FLUX.2 dev"
-    },
-    "engineHelp": {
-      "nano": "Compose tes références, chaque photo lue à part (partenaire Google via Comfy).",
-      "klein": "Le modèle ouvert du studio.",
-      "qwen": "Modèle ouvert : lit chaque photo à part et garde ton action telle quelle.",
-      "flux2": "Modèle ouvert, fort avec plusieurs références. Plus lent et plus cher que Klein."
-    },
-    "engineStudioOnly": "Modèles open weights seulement.",
     "nanoFailed": "Nano Banana 2.1 n’a pas abouti : {reason} Rien n’a été relancé. Pour réessayer avec Klein, choisis-le dans les réglages de la bulle."
   },
   "genjutsu": {
@@ -3570,7 +3422,6 @@
     "guide": "Guide",
     "uttu": "Uttu",
     "storyweave": "StoryWeave",
-    "alpha": "Alpha",
     "look": "ANIME Studio",
     "lookAnime": "Anime",
     "openGuide": "Ouvrir le guide",
@@ -3617,17 +3468,13 @@
     }
   },
   "clair": {
-    "heroLead": "Pars d’une phrase, d’une image, ou d’un outil. Les outils à crédits sont dessous. Cinéma et Anime restent à part.",
-    "noProject": "Pas de projet",
     "navProjects": "Projets",
-    "modeSound": "Son",
     "creditsTitle": "Marche avec des crédits",
     "creditsLead": "Comfy Router et nœuds partenaires. Des crédits seulement — pas d’abonnement.",
     "searchPh": "Détourer, voix, mouvement…",
     "families": "Fonction de l’outil",
     "seeAll": "Tout voir",
     "seeLess": "Réduire",
-    "uttuRest": "propose. Tu lances.",
     "browserModel": "Dans le navigateur",
     "deviceModel": "Sur cet appareil",
     "closedWord": "Fermé",

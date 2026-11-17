@@ -111,10 +111,9 @@ test("l’accueil n’a qu’un sélecteur d’univers, la Promptothèque est da
   await expect(glossary.locator("[data-glossary-cat=framing]")).toHaveAttribute("aria-pressed", "true");
   await expect(glossary).toHaveAttribute("data-universe", "cinema");
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
-  await expect(page.locator("[data-barre-input]")).toHaveCount(0);
 });
 
-test("copier une fiche n’écrit rien dans le champ, y compris depuis Finitions", async ({ page, context }) => {
+test("copier une fiche depuis la promptothèque, y compris depuis Finitions, puis revenir aux outils", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   // Finaliser is retired (PR B): its address opens the Finish section of Tools.
   await page.goto("/studio#finaliser");
@@ -124,12 +123,6 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finitions
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
 
   await page.goto("/studio#outils/tous");
-  await expect(page.locator("[data-barre-input]")).toBeEditable();
-  await expect(page.locator("[data-barre-send]")).toBeDisabled();
-  await expect(page.locator("[data-barre-why]")).toContainText(/Write what to create|Écris ce/);
-  await page.locator("[data-barre-input]").fill("A red paper kite over a quiet harbour");
-  const before = await page.locator("[data-barre-input]").inputValue();
-  await expect(page.locator("[data-barre-send]")).toBeEnabled();
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
   await expect(page.locator("[data-prompt-card]")).toHaveCount(0);
   // A plain click opens the library over the studio; its « full page » link is the glossary.
@@ -139,7 +132,7 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finitions
   await expect(page).toHaveURL(/\/glossary\?/);
   await expect(page).toHaveURL(/[?&]u=cinema(?:&|$)/);
   await expect(page).toHaveURL(/from=/);
-  await expect(page.locator("[data-barre-input]")).toHaveCount(0);
+  await expect(page.locator("[data-glossary-live]")).toBeAttached();
   await page.locator("[data-glossary-cat=cinema]").click();
   await expect(page).toHaveURL(/[?&]cat=cinema(?:&|$)/);
   const copy = page.locator("[data-glossary-copy]").first();
@@ -156,18 +149,11 @@ test("copier une fiche n’écrit rien dans le champ, y compris depuis Finitions
   expect(text).not.toContain("patched work jacket");
   expect(text).not.toContain("35 mm");
   await expect(page.locator("[data-glossary-entry=industrial-realism] .g-blurb")).not.toContainText(/industrial port|35 mm|handheld/i);
+  // The composer left Tools: a card is copied, there is no « use in the bar » any more.
+  await expect(page.locator("[data-glossary-use]")).toHaveCount(0);
   await page.locator("[data-glossary-back]").click();
-  await expect(page.locator("[data-barre-input]")).toHaveValue(before);
-  await page.locator("[data-promptotheque]").click();
-  await page.locator("[data-library-sheet-full]").click();
-  await expect(page.locator("[data-glossary-live]")).toBeAttached();
-  await page.locator("[data-glossary-cat=cinema]").click();
-  await page.locator("[data-glossary-use=industrial-realism]").click();
-  await expect(page.locator("[data-barre-input]")).toHaveValue(before);
-  await expect(page.locator("[data-barre-style]")).toBeVisible();
-  await expect(page.locator("[data-barre-input]")).not.toHaveValue(/Preserve the existing subjects/);
+  await expect(page).toHaveURL(/\/studio(\?[^#]*)?#outils\/tous$/);
   await expect(page.locator("[data-prompt-panel]")).toHaveCount(0);
-  await expect(page.locator("[data-home-canvas=empty]")).toHaveCount(1);
   await expect(page.locator("[data-entry-hero]")).toHaveCount(0);
 });
 

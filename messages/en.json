@@ -1125,8 +1125,7 @@
     "mesure": "Reading the real cost…",
     "keepOpen": "Keep this tab open. The render runs to the end; it is never cancelled.",
     "cost": "Real cost: {credits} credits.",
-    "costUnknown": "Real cost not readable on the balance yet.",
-    "costGpu": "≈ {credits} credits estimated from compute time ({seconds} s); the balance does not show this job yet."
+    "costUnknown": "Real cost not readable on the balance yet."
   },
   "depart": {
     "label": "Example — make it yours"
@@ -2728,7 +2727,7 @@
       "bubble": {
         "q": "Image or video: how do I create?",
         "k": "create bubble image picture video photo clip choose difference generate shoot",
-        "a": "In “What do you want to make?”, pick Image or Video. A quick image is GPT Image 2. A photo is Seedream 5.5. Video from text is Pruna. ANIME and CINEMA keep specialised models, including LTX and MiniMax H3, and need a Comfy Cloud subscription. The quote “≈ X credits estimated” shows before anything is sent."
+        "a": "Open Tools and pick the job: an image, a video, a voice or a sound. Each tool shows “≈ X credits estimated” before anything is sent. ANIME and CINEMA keep specialised models, including LTX and MiniMax H3, and need a Comfy Cloud subscription. You can also ask me here."
       },
       "refs": {
         "q": "How do I use references?",
@@ -2871,65 +2870,14 @@
     }
   },
   "barre": {
-    "title": "What do you want to make?",
-    "titleKey": "make",
-    "modes": "What you create",
-    "mode": {
-      "image": "Image",
-      "video": "Video",
-      "agent": "Agent"
-    },
-    "ph": {
-      "image": "Describe the image to create",
-      "video": "Describe the video to create",
-      "agent": "Tell the agent what you want to do"
-    },
     "plus": "Attach",
     "attached": "Attached to your request",
     "remove": "Remove {name}",
-    "attach": {
-      "photo": "Photo",
-      "photoLine": "From your device",
-      "reference": "Reference",
-      "storyboard": "Make a storyboard",
-      "storyboardLine": "Uttu turns this story into a storyboard you can watch. Nothing is filmed until you approve.",
-      "storyboardSoon": "Soon",
-      "storyboardSoonLine": "StoryWeave Alpha is coming. Boards you already made stay where they are."
-    },
-    "settings": "Settings",
-    "duree": "Length",
-    "format": "Format",
-    "send": "Send",
-    "cost": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
-    "where": {
-      "agent": "the assistant",
-      "agentHere": "U*TTU",
-      "needRef": "—"
-    },
     "refs": {
       "filter": "Filter",
       "tout": "All"
     },
     "fil": {
-      "title": "Your conversation",
-      "new": "New conversation",
-      "needText": "Write what you want to make.",
-      "videoAsImage": "The last result is a video. To retouch it, open “What next?” under the video.",
-      "alreadyVideo": "The last result is already a video. Use “What next?” to extend or smooth it.",
-      "needRef": "For a video, attach a character, a location or a photo, or make an image first, then say “animate it”.",
-      "busy": "Something is already being made here. Wait for its result, then send again.",
-      "toolClosed": "This tool isn't available right now. Open it to see why.",
-      "readFailed": "An attached image couldn't be read. Nothing went out.",
-      "lastName": "Last result",
-      "agentSafe": "Nothing starts from here: every creation asks for your OK, with its estimate.",
-      "toAssistant": "Continue with the assistant",
-      "openTool": "Open in the tool",
-      "confirmLine": "Nothing goes out before your OK. The final price may vary.",
-      "needLink": "Connect your Comfy account to start this creation.",
-      "go": "Start · {cost}",
-      "goNoQuote": "Start",
-      "confirmPrise": "Check the take in the confirmation window. Nothing goes out before your OK.",
-      "showConfirm": "Show the confirmation again",
       "stage": {
         "envoi": "Sending your request…",
         "file": "Queued on your account…",
@@ -2938,61 +2886,12 @@
         "mesure": "Reading the real cost…",
         "calculStart": "Creating…"
       },
-      "inCreations": "The file is in My creations.",
-      "saved": "Saved in My creations.",
-      "animate": "Animate here",
-      "animateText": "Animate it: ",
-      "modify": "Edit here",
-      "modifyText": "Edit it: ",
       "inMontage": "Added to the edit",
-      "montageFailed": "Couldn't add it to the edit. Try again from My creations.",
-      "cancelled": "Cancelled. Nothing went out.",
-      "interrupted": "The page reloaded during the creation. If it finished, it's in My creations.",
-      "retry": "Try again",
-      "toCreations": "My creations"
+      "montageFailed": "Couldn't add it to the edit. Try again from My creations."
     },
     "galerie": {
-      "labExample": "Example · expected result",
-      "quoteNear": "Nearby example",
-      "tool": {
-        "klein": "Quick image · Klein",
-        "modifier": "Retouch · Klein",
-        "prise": "SHOOT · LTX",
-        "wan": "Animate · Wan"
-      },
-      "quai": {
-        "title": "The quay at night"
-      },
-      "uttuQuai": {
-        "title": "Uttu on the quay"
-      },
-      "rueAube": {
-        "title": "The same street at dawn"
-      },
-      "pluie": {
-        "title": "In the rain"
-      },
-      "gare": {
-        "title": "A station hall"
-      },
-      "hallAnime": {
-        "title": "The hall comes alive"
-      },
-      "quaiRegard": {
-        "title": "The same quay, another look"
-      },
-      "toit": {
-        "title": "A roof at daybreak"
-      }
-    },
-    "needText": "Write what to create before sending.",
-    "opening": "The bar is still opening.",
-    "sending": "Sending.",
-    "about": "{credits, select, 1 {≈ 1 credit estimated} other {≈ {credits} credits estimated}}",
-    "styleOn": "Style added. Your text stays as you wrote it.",
-    "styleClear": "Remove style",
-    "cameraOn": "Camera: {name}. Your text stays as you wrote it.",
-    "cameraClear": "Remove camera"
+      "labExample": "Example · expected result"
+    }
   },
   "shell": {
     "source": "Source",
@@ -3033,7 +2932,6 @@
     "promptBibleDone": "Artistic direction added to the project bible.",
     "promptUseIn": "Use in {step}",
     "promptNote": "Original recipes inspired by these artistic references. The copied text is a style treatment and leaves the existing subject, place, action and camera untouched.",
-    "useInBar": "Use in the bar",
     "libraryFull": "Open the full page"
   },
   "progress": {
@@ -3122,8 +3020,7 @@
       "dolly-zoom": "Dolly and zoom in opposite directions: the subject keeps its size while the background stretches or shrinks.",
       "handheld": "Operated on the shoulder or in hand; a small organic shake.",
       "long-take": "A whole scene in one unbroken shot, no cut."
-    },
-    "barHint": "In the bar, only the camera words are added. Copy keeps the full line, for editing an image you already have."
+    }
   },
   "namedRefs": {
     "title": "References",
@@ -3153,7 +3050,6 @@
     "addPhotos": "Add photos",
     "removePhoto": "Remove photo {n}",
     "photoCount": "{n} photo(s)",
-    "menuHelp": "Choose or create a named reference",
     "failed": "Could not save the reference. Try again.",
     "invalid": "Add a name and 1 to 3 valid images.",
     "changed": "This reference changed. Open it again to continue.",
@@ -3168,51 +3064,7 @@
     "moreName": "More actions for {name}"
   },
   "bubble": {
-    "mentionHint": "@ mentions a reference",
-    "tooManyRefs": "Too many references for this model: seven at most per image. Remove one and send again.",
-    "audio": "Audio",
-    "audioHelp": "Attach reference audio to a video",
-    "removeAudio": "Remove audio",
-    "resolution": "Resolution",
-    "soundOn": "Sound on",
-    "soundOff": "Sound off",
-    "referenceCount": "{n} / {max} references attached to this creation",
-    "imageEngine": "Image · Klein · Powered by ComfyUI",
-    "imageTitle": "Create an image",
-    "videoTitle": "Create a video",
-    "rendering": "Creating",
-    "back": "Back",
-    "continues": "You can return to the bubble. Generation continues on Comfy and its result will arrive here. Progress is estimated.",
-    "favorite": "Favorite",
-    "favorited": "Favorited",
-    "keep": "Keep",
-    "kept": "Kept",
-    "redo": "Redo",
-    "share": "Share",
-    "asReference": "Add as reference",
-    "saveFailed": "Could not save. Try again.",
-    "shareFailed": "Sharing did not complete. Try again.",
-    "draftFailed": "Could not save the draft on this device.",
     "invalid": "Check your options: up to 7 visual references and one audio in Video mode.",
-    "asImageReference": "Use the last frame as reference",
-    "runningConversation": "Wait for the result before starting a new conversation. You can keep browsing the Studio.",
-    "imageEngineQwen": "Image · Qwen Image 2.1 · Powered by ComfyUI",
-    "imageEngineFlux2": "Image · FLUX.2 dev · Powered by ComfyUI",
-    "priceUnconfirmed": "price to be confirmed",
-    "engine": "Image engine",
-    "engineName": {
-      "nano": "Nano Banana 2.1",
-      "klein": "Klein",
-      "qwen": "Qwen Image 2.1",
-      "flux2": "FLUX.2 dev"
-    },
-    "engineHelp": {
-      "nano": "Composes your references, each photo read on its own (Google partner via Comfy).",
-      "klein": "The studio’s open model.",
-      "qwen": "Open model: reads each photo on its own and keeps your action as written.",
-      "flux2": "Open model, strong with several references. Slower and pricier than Klein."
-    },
-    "engineStudioOnly": "Open-weights models only.",
     "nanoFailed": "Nano Banana 2.1 did not finish: {reason} Nothing was rerun. To try again with Klein, pick it in the bubble settings."
   },
   "genjutsu": {
@@ -3570,7 +3422,6 @@
     "guide": "Guide",
     "uttu": "Uttu",
     "storyweave": "StoryWeave",
-    "alpha": "Alpha",
     "look": "ANIME Studio",
     "lookAnime": "Anime",
     "openGuide": "Open the Guide",
@@ -3617,17 +3468,13 @@
     }
   },
   "clair": {
-    "heroLead": "Start from a sentence, a picture, or a tool. Credits tools are below. Cinema and Anime stay apart.",
-    "noProject": "No project",
     "navProjects": "Projects",
-    "modeSound": "Sound",
     "creditsTitle": "Works with credits",
     "creditsLead": "Comfy Router and partner nodes. Credits only — no subscription.",
     "searchPh": "Remove background, voice, motion…",
     "families": "Tool function",
     "seeAll": "See all",
     "seeLess": "See less",
-    "uttuRest": "suggests. You launch.",
     "browserModel": "In the browser",
     "deviceModel": "On this device",
     "closedWord": "Closed",

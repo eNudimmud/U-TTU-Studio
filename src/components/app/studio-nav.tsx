@@ -39,6 +39,9 @@ export const FamilyIcon = ({ fam }: { fam: Famille | "reperage" | "film" | "crea
 
 const FAMILY_KEY = "u-ttu-famille";
 
+/** « Tous les outils »: #outils/tous is the Tools page, scrolled to the tools. */
+export const ALL_TOOLS_ID = "tous";
+
 /** Scrolls the entry to one family; used when the rail opens the entry from another page. */
 export function scrollToFamily(fam: string | null = null) {
   let wanted = fam;
@@ -57,14 +60,6 @@ export function scrollToFamily(fam: string | null = null) {
 /** Hash for one family on the tools home: `#outils/creer`, `#outils/son`, … */
 export function familyHash(fam: string) {
   return `#outils/${fam}`;
-}
-
-/** Opens the tools home on one family (the bar's « + › Son » uses it). */
-export function openFamily(fam: string) {
-  try { sessionStorage.setItem(FAMILY_KEY, fam); } catch { /* the list still opens */ }
-  const hash = familyHash(fam);
-  if (window.location.hash !== hash) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
-  window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
 function pickFamily(event: React.MouseEvent, fam: string) {

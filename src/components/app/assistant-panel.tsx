@@ -14,7 +14,6 @@ import type { Edit } from '@/lib/montage/edit';
 import { useStudio } from './studio-session';
 import { MediaLibrary, MEDIA_SELECT_EVENT } from './media-library';
 import { UttuFree } from './uttu-free';
-import { AGENT_HANDOFF_EVENT, AGENT_HANDOFF_KEY, isAgentHandoff, takeHandoff } from '@/lib/barre/model';
 
 const KEY = 'u-ttu-assistant';
 /** « Plus d’options » of the panel: closed by default, remembered once opened. */
@@ -141,8 +140,8 @@ export function AssistantPanel() {
   const [more, setMoreState] = useState(false);
   useEffect(() => { try { setMoreState(window.localStorage.getItem(MORE_KEY) === '1'); } catch {} }, []);
   const setMore = useCallback((next: boolean) => { setMoreState(next); try { window.localStorage.setItem(MORE_KEY, next ? '1' : '0'); } catch {} }, []);
-  // The plan lives behind « Plus d’options »: a handoff (Agent mode of the creation bar, « Préparer
-  // le plan » in a reply) or a newly picked reference opens it, so nothing lands out of sight.
+  // The plan lives behind « Plus d’options »: a handoff (« Préparer le plan » in a reply) or a newly
+  // picked reference opens it, so nothing lands out of sight.
   const handToPlan = useCallback((text: string) => {
     setQuery(text.slice(0, 2000)); setModelConfirm(false); setMore(true);
     // Two frames, so the plan field exists after « Plus d’options » opens. A field the visitor
@@ -154,15 +153,6 @@ export function AssistantPanel() {
       node!.focus({ preventScroll: true });
     }));
   }, [setMore]);
-  // Mode Agent of the creation bar: the sentence lands in this field, ready to send; nothing runs by itself.
-  // It is read once the project is loaded, so the load that clears the field never wipes it.
-  const settled = open && session.ready && !(project && loaded !== project);
-  useEffect(() => {
-    if (!settled) return;
-    const ask = () => { const text = takeHandoff(window.sessionStorage, AGENT_HANDOFF_KEY, isAgentHandoff); if (text) handToPlan(text); };
-    ask();
-    window.addEventListener(AGENT_HANDOFF_EVENT, ask); return () => window.removeEventListener(AGENT_HANDOFF_EVENT, ask);
-  }, [settled, handToPlan]);
   const picked = conversation.selectedIds.length;
   const pickedBefore = useRef(picked);
   useEffect(() => { if (picked > pickedBefore.current) setMore(true); pickedBefore.current = picked; }, [picked, setMore]);

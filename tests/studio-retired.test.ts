@@ -71,10 +71,7 @@ test("no retired address, creation target or universe door leads to StoryWeave o
   for (const hash of Object.values(TAB_HASH)) assert.match(hash, /^outils(\/|$)/);
 });
 
-test("the task bell, the bar's « Open » and the palette never point at a retired step", () => {
+test("the task bell and the palette never point at a retired step", () => {
   const top = readFileSync("src/components/app/top-bar.tsx", "utf8");
   assert.doesNotMatch(top, /#prise|#scene|#personnage|#finaliser/);
-  const fil = readFileSync("src/components/app/barre-fil.tsx", "utf8");
-  assert.doesNotMatch(fil, /"#prise"|PRISE_HANDOFF_KEY/);
-  assert.match(fil, /VIDEO_TOOL = "vid-ltx-image"/);
 });

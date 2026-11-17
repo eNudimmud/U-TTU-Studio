@@ -36,41 +36,10 @@ async function lastMainVisible(page: Page) {
 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }] as const) {
-  test(`chrome mobile ${viewport.width}×${viewport.height} : menu + et bas de page hors header/tabs`, async ({ page }) => {
+  test(`chrome mobile ${viewport.width}×${viewport.height} : bas de la page Outils hors header/tabs`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/studio/legacy#outils/tous");
-    await expect(page.locator("[data-barre]")).toBeVisible();
-    await page.locator("[data-barre-plus]").click();
-    const menu = page.locator("[data-barre-menu]");
-    await expect(menu).toBeVisible();
-    await expect(menu).toHaveAttribute("data-place", /above|below|sheet/);
-
-    const items = menu.locator("[data-barre-attach]");
-    const count = await items.count();
-    expect(count).toBeGreaterThanOrEqual(3);
-    for (let i = 0; i < count; i++) {
-      const sel = `[data-barre-menu] [data-barre-attach]:nth-child(${i + 1})`;
-      // nth-child on buttons — use evaluate index instead
-      const hit = await page.evaluate(index => {
-        const btn = document.querySelectorAll<HTMLElement>("[data-barre-menu] [data-barre-attach]")[index];
-        if (!btn) return { covered: true, reason: "missing" };
-        const r = btn.getBoundingClientRect();
-        const x = Math.round(r.left + Math.min(r.width / 2, 40));
-        const y = Math.round(r.top + r.height / 2);
-        const topEl = document.querySelector<HTMLElement>(".u-top");
-        const tabsEl = document.querySelector<HTMLElement>(".u-tabs");
-        const top = topEl && getComputedStyle(topEl).display !== "none" ? topEl.getBoundingClientRect() : null;
-        const tabs = tabsEl && getComputedStyle(tabsEl).display !== "none" && getComputedStyle(tabsEl).position !== "static"
-          ? tabsEl.getBoundingClientRect() : null;
-        const inBand = (!top || r.top >= top.bottom - 1) && (!tabs || r.bottom <= tabs.top + 1);
-        const at = document.elementFromPoint(x, y);
-        const coveredByChrome = Boolean(at?.closest(".u-top, .u-tabs"));
-        return { covered: !inBand || coveredByChrome, reason: !inBand ? "oob" : coveredByChrome ? "chrome" : "ok", y, topBottom: top?.bottom, tabsTop: tabs?.top ?? null, place: document.querySelector("[data-barre-menu]")?.getAttribute("data-place") };
-      }, i);
-      expect(hit, `item ${i}`).toMatchObject({ covered: false });
-    }
-
-    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-studio-entry][data-tous]:not([data-early])")).toBeVisible();
     const foot = await lastMainVisible(page);
     expect(foot?.underTabs).toBeFalsy();
   });

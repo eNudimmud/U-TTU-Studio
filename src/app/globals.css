@@ -107,7 +107,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 600; letter-spac
 h1:focus, h2:focus { outline: none; }
 /* The one display title of a screen: Instrument Serif, white, with at most one gold key word. */
 .u-display { font-family: var(--font-title); font-weight: 400; letter-spacing: -.01em; line-height: 1.04; }
-.u-display em, .u-key { font-style: italic; color: var(--accent); }
+.u-display em { font-style: italic; color: var(--accent); }
 .u-cost-est { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 img { display: block; }
 svg { flex-shrink: 0; }

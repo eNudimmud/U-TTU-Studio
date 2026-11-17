@@ -6,12 +6,12 @@ import { assetPath } from "@/lib/site";
 import { isStudioAppPath } from "@/lib/studio-home";
 import { studioTarget } from "@/lib/coffre/target";
 import { STEP_TARGET } from "@/lib/studio-retired";
-import { ALL_TOOLS_ID } from "./creation-bar";
 import { cleanCardName } from "@/lib/creation/gallery";
 import { useI18n } from "@/components/i18n/provider";
 import { AssetGallery, type LibraryType } from "./asset-gallery";
 import { useStudio } from "./studio-session";
 import { UndoToast } from "./tool-shell";
+import { ALL_TOOLS_ID } from "./studio-nav";
 
 function takeLabel(line: string, id: string, at: string): string {
   const cleaned = cleanCardName(line);
