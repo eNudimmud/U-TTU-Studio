@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GuideHome } from "@/components/guide/guide-home";
+import { guideCosts } from "@/lib/guide/costs";
 import { loadCatalog } from "@/lib/i18n/catalog";
 import { requestLocale } from "@/lib/i18n/server";
 
@@ -9,5 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <GuideHome />;
+  return <GuideHome costs={guideCosts()} />;
 }

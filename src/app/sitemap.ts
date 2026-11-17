@@ -9,7 +9,6 @@ const PAGES: { path: string; priority: number }[] = [
   ...["cinema","anime"].flatMap(section=>["cast","set","shoot","edit","finish","prompts","bible"].map(step=>({path:`/studio/${section}/${step}`,priority:0.6}))),
   { path: "/guide", priority: 0.7 },
   { path: "/guide/cinema", priority: 0.5 },
-  { path: "/guide/tools", priority: 0.4 },
   { path: "/guide/anime", priority: 0.4 },
 ];
 

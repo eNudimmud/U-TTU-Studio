@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { CATEGORIES, CATEGORY_OF_SECTION, tasksFor } from "../src/lib/outils/tasks";
+import { CATEGORIES, CATEGORY_OF_SECTION } from "../src/lib/outils/categories";
+import { tasksFor } from "../src/lib/outils/tasks";
 import { openTool } from "./helpers/tools-page";
 // Tools v2 (variant A): six categories, one row per job, a sheet that picks the model. The e2e build is
 // the open-weights one (NEXT_PUBLIC_GPU_QUEUE=on); the credits build lists its own models. Nothing runs:

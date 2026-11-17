@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import manifest from "../src/app/manifest.ts";
 import { GUIDE_LINES, nextMoment } from "../src/lib/guide.ts";
-import { CATEGORIES, CATEGORY_OF_SECTION } from "../src/lib/outils/tasks.ts";
+import { CATEGORIES, CATEGORY_OF_SECTION } from "../src/lib/outils/categories.ts";
 import { HOME_HASH } from "../src/lib/studio-boot.ts";
 import { tabFromLocation } from "../src/lib/studio-route.ts";
 

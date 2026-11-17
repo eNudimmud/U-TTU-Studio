@@ -3,13 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocaleSwitch } from "@/components/i18n/provider";
 import { assetPath } from "@/lib/site";
+import { readLocaleValue } from "@/lib/i18n/config";
+import { CATEGORIES, CATEGORY } from "@/lib/outils/categories";
 import { guideHome } from "@/lib/guide/home-copy";
+import type { GuideCost } from "@/lib/guide/costs";
 import { GuideBar } from "./guide-bar";
 import "./guide.css";
 
-export function GuideHome() {
+/** `costs` comes from the server (lib/guide/costs.ts): the prices Tools shows, without loading the catalogue here. */
+export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
   const { locale } = useLocaleSwitch();
   const copy = guideHome(locale);
+  const lang = readLocaleValue(locale);
   const active = useActiveSection(copy.toc.map(item => item.id));
   const toc = useRef<HTMLElement>(null);
   // Keep the current tab in view inside the scrolling row.
@@ -30,7 +35,6 @@ export function GuideHome() {
       </div>
       <nav className="g-toc" aria-label={copy.kicker} ref={toc}>
         {copy.toc.map(item => <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined}>{item.label}</a>)}
-        <a href={assetPath("/guide/tools")}>{copy.toolsLink}</a>
       </nav>
       <section className="g-sec" id="start">
         <h2>{copy.startTitle}</h2>
@@ -57,7 +61,7 @@ export function GuideHome() {
       <section className="g-sec" id="costs">
         <h2>{copy.costsTitle}</h2>
         <div>
-          {copy.costs.map(row => <div className="g-row" key={row.label}><span>{row.label}</span><span>{row.price}</span></div>)}
+          {costs.map(row => <div className="g-row" key={row.id} data-guide-cost={row.id}><span>{row.title[lang]}</span><span>{row.price[lang]}</span></div>)}
         </div>
         <p className="g-muted">{copy.costsNote}</p>
       </section>
@@ -65,10 +69,19 @@ export function GuideHome() {
         <h2>{copy.faqTitle}</h2>
         {copy.faq.map(item => <details key={item.q}><summary>{item.q}{item.q.includes("StoryWeave") && <span className="g-alpha" data-sw-alpha="">{copy.alpha}</span>}</summary><p>{item.a}</p></details>)}
       </section>
-      <section className="g-sec" id="tools">
-        <h2>{copy.toolsTitle}</h2>
-        <p className="g-muted">{copy.toolsBody}</p>
-        <a className="g-link" href={assetPath("/guide/tools")}>{copy.toolsLink} ›</a>
+      <section className="g-sec" id="sheet">
+        <h2>{copy.sheetTitle}</h2>
+        <p className="g-muted">{copy.sheetLead}</p>
+        <div className="g-cols">
+          {copy.sheet.map(item => <div className="g-col" key={item.n}>
+            <span className="n">{item.n}</span>
+            <b>{item.title}</b>
+            <span>{item.body}</span>
+          </div>)}
+        </div>
+        <nav className="g-cats" aria-label={copy.sheetCategories}>
+          {CATEGORIES.map(id => <a key={id} className="g-link" href={assetPath(`/studio#outils/${id}`)}>{CATEGORY[id].title[lang]} ›</a>)}
+        </nav>
       </section>
     </div>
   </>;
@@ -86,6 +99,8 @@ function useActiveSection(ids: string[]): string {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= 160) current = id;
       }
+      // The last section is too short to reach the bars: at the bottom of the page it is the current one.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = list[list.length - 1] ?? current;
       setActive(current);
     };
     pick();

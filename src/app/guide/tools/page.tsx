@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import { GuideTools } from "@/components/guide/guide-tools";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Tools · Guide · U*TTU Studio",
-  description: "Plain notes on each engine: what it does best, one tip, and an estimated cost.",
-};
-
+// The engine notes left the Guide: Tools is the one catalogue (Tools v2). The Guide keeps « How to read a sheet ».
 export default function Page() {
-  return <GuideTools />;
+  permanentRedirect("/studio#outils/tous");
 }

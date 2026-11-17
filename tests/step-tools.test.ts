@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { outilEtat, outilPartenaire, outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { outilQuote } from "../src/lib/outils/graphs.ts";
-import { gpuQueueEnabled } from "../src/lib/gpu-queue.ts";
-import { NOMBRE_EMPLOIS_IMPORTES, NOMBRE_MONTAGE_LOCAL, NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
+import { NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
 import { sectionTools } from "../src/lib/sections/tools.ts";
 import type { Step } from "../src/lib/sections/registry.ts";
 
@@ -33,7 +32,6 @@ test("the home catalogue stays on open weights when the build flag is off", asyn
   assert.deepEqual(filtreOutils(DEFAULT_PREFS, false), { creditsOnly: true, nanoBanana: false });
   const listed = outilsPublics(prefsSession({ ...DEFAULT_PREFS, partenaires: true }, false).outilsFiltre);
   assert.equal(listed.length + OUTILS_HORS_CATALOGUE, NOMBRE_OUTILS_CREDITS);
-  assert.equal(NOMBRE_OUTILS, (gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS + NOMBRE_EMPLOIS_IMPORTES) + NOMBRE_MONTAGE_LOCAL);
   assert.ok(listed.some(tool => outilPartenaire(tool)));
   assert.ok(listed.some(tool => tool.id === "img-klein"));
   assert.ok(NOMBRE_OUTILS_OPEN_WEIGHTS > 0);

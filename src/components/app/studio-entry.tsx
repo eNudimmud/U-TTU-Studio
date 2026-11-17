@@ -6,7 +6,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { AbstractIntlMessages } from "next-intl";
 import { useI18n } from "@/components/i18n/provider";
-import type { CategoryId } from "@/lib/outils/tasks";
+import type { CategoryId } from "@/lib/outils/categories";
 import { jobsInGroup } from "@/lib/workflow-import/jobs";
 import { assetPath } from "@/lib/site";
 import { storyboardDansCePoste } from "@/lib/storyboard/drapeau";

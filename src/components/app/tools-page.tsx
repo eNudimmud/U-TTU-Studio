@@ -7,12 +7,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { readLocaleValue, type Locale } from "@/lib/i18n/config";
-import { formatEstimate } from "@/lib/credits";
 import { cherche, familleVitrine, type Famille } from "@/lib/outils/catalogue";
-import { outilQuote } from "@/lib/outils/quote";
-import { CATEGORIES, CATEGORY, MONTAGE_CARD, tasksFor, type CategoryId, type ResolvedOption, type ResolvedTask } from "@/lib/outils/tasks";
+import { CATEGORIES, CATEGORY, type CategoryId } from "@/lib/outils/categories";
+import { MONTAGE_CARD, optionPrice, tasksFor, type ResolvedOption, type ResolvedTask } from "@/lib/outils/tasks";
 import { REPERAGE_ID } from "@/lib/outils/vignettes";
-import { workflowPriceLabel } from "@/lib/workflow-import/quote";
 import { TAB_HASH } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
 import { CardThumb } from "./card-thumb";
@@ -46,18 +44,10 @@ function view(t: T, option: ResolvedOption, lang: Locale): OptionView {
   const source = option.source;
   if (source.kind === "reperage") return { ...base, model: t("toolsPage.inBrowser"), price: t("toolsPage.free"), open: () => openStudioTool(REPERAGE_ID) };
   if (source.kind === "montage") return { ...base, model: t("toolsPage.onDevice"), price: t("toolsPage.free"), open: () => openMontage() };
-  const subscription = option.billing === "subscription" ? t("toolsPage.subscription") : null;
-  if (source.kind === "job") {
-    const { job, manifest } = source;
-    const price = subscription ?? (manifest ? workflowPriceLabel(manifest, {}, lang) : null);
-    return { ...base, model: manifest?.model ?? job.title[lang], price, open: () => openStudioTool(job.id) };
-  }
+  const price = option.billing === "subscription" ? t("toolsPage.subscription") : optionPrice(option, lang);
+  if (source.kind === "job") return { ...base, model: source.manifest?.model ?? source.job.title[lang], price, open: () => openStudioTool(source.job.id) };
   const { outil, offer } = source;
-  if (offer !== outil && "model" in offer) {
-    return { ...base, model: offer.model, price: subscription ?? workflowPriceLabel(offer, {}, lang), open: () => openStudioTool(offer.id) };
-  }
-  const quote = subscription ? null : outilQuote(outil, { seconds: outil.id === "vid-avatar" ? undefined : 5, mesh: "objet" });
-  const price = subscription ?? (quote ? t("outils.estimate", { credits: formatEstimate(quote.credits, lang) }) : null);
+  if (offer !== outil && "model" in offer) return { ...base, model: offer.model, price, open: () => openStudioTool(offer.id) };
   return { ...base, model: modelName(t, outil.id), price, open: () => openStudioTool(outil.id) };
 }
 
