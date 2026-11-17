@@ -6,7 +6,7 @@
 
 const VIGNETTES = new Set([
   "img-klein", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-seedream-fond", "img-nano", "img-refs", "img-360", "img-croquis",
-  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-relight", "ret-effacer-texte", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "ret-remplir", "dec-fond", "dec-saison", "dec-structure", "dec-croquis", "dec-style", "dec-transfert", "mont-titre",
+  "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-relight", "ret-effacer-texte", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "ret-remplir", "dec-fond", "dec-saison", "dec-structure", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "montage",
   "ret-angles-perso", "ret-angles-decor", "ret-camera",
   "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-h3-refs", "vid-multi", "vid-transition-style", "vid-vidu", "vid-prolonger", "vid-continuer", "vid-parler", "vid-avatar", "vid-finaliser", "vid-omni", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer", "vid-fluidifier", "vid-mouvement",
@@ -36,6 +36,7 @@ const ANIMEES = new Set([
   "ret-modifier", "ret-finaliser", "ret-elargir", "ret-detourer", "ret-eclairer", "ret-relight", "ret-effacer-texte", "ret-remplir", "dec-fond", "dec-saison", "dec-structure",
   "vid-wan", "vid-texte", "vid-veo", "vid-restyle", "vid-raccord", "vid-prolonger", "vid-continuer", "vid-parler", "vid-avatar", "vid-finaliser",
   "vid-recadrer", "vid-detourer", "vid-levres", "vid-effacer",
+  "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer",
   "son-voix-ouverte", "son-dialogue", "son-musique-ouverte", "son-bruitage-ouvert", "son-musique-video",
   "color-line-art", "exploded-view", "skin", "edit-clip", "edit-with-still", "restage-clip", "replace-person", "character-replacement",
   "clean-voice", "clean-clip-sound",
