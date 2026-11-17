@@ -3,20 +3,23 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { gpuQueueEnabled } from "../src/lib/gpu-queue.ts";
-import { NOMBRE_EMPLOIS_IMPORTES, NOMBRE_MONTAGE_LOCAL, NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
+import { NOMBRE_CARTES_CREDITS, NOMBRE_CARTES_OPEN_WEIGHTS, NOMBRE_OUTILS, NOMBRE_OUTILS_CREDITS, NOMBRE_OUTILS_OPEN_WEIGHTS, NOMBRE_OUTILS_TOUS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre.ts";
+import { tasksFor } from "../src/lib/outils/tasks.ts";
 import { DEFAULT_PREFS, filtreOutils } from "../src/lib/studio-prefs.ts";
-test("the announced count is one list, the same on a second read", () => {
+test("the landing count is the Tools cards of this build, the same on a second read", () => {
   const first = outilsPublics(filtreOutils(DEFAULT_PREFS)).map(tool => tool.id);
   const second = outilsPublics(filtreOutils({ openWeightsOnly: true, nanoBanana: true })).map(tool => tool.id);
   assert.deepEqual(second, first);
-  assert.equal(first.length + OUTILS_HORS_CATALOGUE + (gpuQueueEnabled() ? 0 : NOMBRE_EMPLOIS_IMPORTES) + NOMBRE_MONTAGE_LOCAL, NOMBRE_OUTILS);
+  assert.equal(tasksFor(filtreOutils(DEFAULT_PREFS)).length, NOMBRE_OUTILS);
+  assert.equal(tasksFor({ creditsOnly: true }).length, NOMBRE_CARTES_CREDITS);
+  assert.equal(tasksFor({ openWeightsOnly: true }).length, NOMBRE_CARTES_OPEN_WEIGHTS);
 });
 
-test("the home page tool count is the credits catalogue", () => {
+test("the catalogue entry counts match the catalogue", () => {
   assert.equal(NOMBRE_OUTILS_TOUS, outilsPublics({}).length + OUTILS_HORS_CATALOGUE);
   assert.equal(NOMBRE_OUTILS_OPEN_WEIGHTS, outilsPublics({ openWeightsOnly: true }).length + OUTILS_HORS_CATALOGUE);
   assert.equal(NOMBRE_OUTILS_CREDITS, outilsPublics({ creditsOnly: true }).length + OUTILS_HORS_CATALOGUE);
-  assert.equal(NOMBRE_OUTILS, (gpuQueueEnabled() ? NOMBRE_OUTILS_OPEN_WEIGHTS : NOMBRE_OUTILS_CREDITS + NOMBRE_EMPLOIS_IMPORTES) + NOMBRE_MONTAGE_LOCAL);
+  assert.equal(NOMBRE_OUTILS, gpuQueueEnabled() ? NOMBRE_CARTES_OPEN_WEIGHTS : NOMBRE_CARTES_CREDITS);
   assert.ok(NOMBRE_OUTILS_CREDITS < NOMBRE_OUTILS_TOUS);
 });
 

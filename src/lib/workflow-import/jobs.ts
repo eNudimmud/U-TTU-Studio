@@ -148,9 +148,6 @@ export function workflowsForIntent(intent: string): WorkflowManifest[] {
   }));
 }
 
-/** Credits jobs that are not already an existing studio card. */
-export const NOMBRE_EMPLOIS_IMPORTES = ownJobs().length;
-
 export function modelUsable(id: string): boolean {
   const manifest = manifests.get(id);
   if (!manifest) return false;

@@ -6,9 +6,10 @@
 import type { FiltreGestes } from "../workflows/registre.ts";
 import type { Copy, WorkflowManifest } from "../workflow-import/schema.ts";
 import { defaultModel, ownJobs, subscriptionJobs, workflowManifest, workflowsForIntent, type WorkflowJob } from "../workflow-import/jobs.ts";
-import { workflowQuote } from "../workflow-import/quote.ts";
+import { workflowPriceLabel, workflowQuote } from "../workflow-import/quote.ts";
 import { outilsAbonnement } from "./access.ts";
 import { intentDe, outilsPublics, type Outil } from "./catalogue.ts";
+import { pricePhrase } from "./model-label.ts";
 import { outilQuote } from "./quote.ts";
 import { REPERAGE_ID } from "./vignettes.ts";
 import type { CategoryId } from "./categories.ts";
@@ -209,8 +210,11 @@ export interface ResolvedTask extends Omit<Task, "options"> {
 }
 
 /** The cheapest way to run a catalogue card: its own models, or a credits workflow joined to it. */
+/** The quote Tools shows for a catalogue card: five seconds of video (the avatar is priced by its text), an object mesh. */
+const toolsQuote = (outil: Outil) => outilQuote(outil, { seconds: outil.id === "vid-avatar" ? undefined : 5, mesh: "objet" });
+
 function cheapestOffer(outil: Outil, filtre: FiltreGestes): { offer: Outil | WorkflowManifest; credits: number | null } {
-  const quote = outilQuote(outil, { seconds: outil.id === "vid-avatar" ? undefined : 5, mesh: "objet" });
+  const quote = toolsQuote(outil);
   let offer: Outil | WorkflowManifest = outil;
   let credits = quote?.credits ?? null;
   if (!filtre.creditsOnly) return { offer, credits };
@@ -264,4 +268,15 @@ export function tasksFor(filtre: FiltreGestes = {}): ResolvedTask[] {
       .map(item => item.option);
     return options.length > 0 ? [{ ...task, options }] : [];
   });
+}
+
+/** The price Tools writes for a credits option (« ≈ X credits estimated »). Null for free and subscription options, or with no quote. */
+export function optionPrice(option: ResolvedOption, locale: string): string | null {
+  if (option.billing !== "credits") return null;
+  const source = option.source;
+  if (source.kind === "job") return source.manifest ? workflowPriceLabel(source.manifest, {}, locale) : null;
+  if (source.kind !== "outil") return null;
+  if (source.offer !== source.outil && "model" in source.offer) return workflowPriceLabel(source.offer, {}, locale);
+  const quote = toolsQuote(source.outil);
+  return quote ? pricePhrase(quote.credits, "run", locale) : null;
 }

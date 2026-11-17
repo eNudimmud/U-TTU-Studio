@@ -17,7 +17,6 @@ export interface GuideHome {
   lookBody: string;
   animeGuideLink: string;
   costsTitle: string;
-  costs: { label: string; price: string }[];
   costsNote: string;
   faqTitle: string;
   alpha: string;
@@ -55,17 +54,7 @@ const en: GuideHome = {
   lookBody: "A setting of the whole project, chosen once in ANIME Studio. Stills use Krea 2 Turbo and a style LoRA; acting shots use Wan 2.2 with AniSora; wide shots and camera moves go to LTX-2.5; Finish uses a Real-ESRGAN anime pass. These generations need a Comfy Cloud subscription. Credits tools work with credits only. Cloud workflows with no Router path sit under Needs a subscription. Choosing the look starts no render.",
   animeGuideLink: "ANIME Studio prompting guide — terms, style vocabulary, good vs bad prompts",
   costsTitle: "A quote before every credit.",
-  costs: [
-    { label: "Quick image · GPT Image 2", price: "≈ 1.5 credits estimated" },
-    { label: "Photo image · Seedream 5.5", price: "≈ 6.03 credits estimated" },
-    { label: "Video from text · Pruna", price: "≈ 22.65–37.7 credits estimated" },
-    { label: "Voice · HeyGen", price: "≈ 2.26 credits estimated" },
-    { label: "Finish a picture · SeedVR2", price: "≈ 2.11 credits estimated" },
-    { label: "Finish a 5 s video · FlashVSR", price: "≈ 25.32 credits estimated" },
-    { label: "A message to Uttu", price: "≈ 0.3 credits estimated at most" },
-    { label: "Edit and MP4 export", price: "no render" },
-  ],
-  costsNote: "The exact quote is shown again in the tool before you confirm. ANIME and CINEMA need a Comfy Cloud subscription. Credits tools do not. Cloud workflows with no Router path sit under Needs a subscription. Nothing is sent from this page.",
+  costsNote: "Each row is the cheapest model of that Tools card. The exact quote is shown again in the tool before you confirm. ANIME and CINEMA need a Comfy Cloud subscription. Credits tools do not. Cloud workflows with no Router path sit under Needs a subscription. Nothing is sent from this page.",
   faqTitle: "Questions",
   alpha: "Alpha",
   faq: [
@@ -114,17 +103,7 @@ const fr: GuideHome = {
   lookBody: "Un réglage de tout le projet, choisi une fois dans ANIME Studio. Les images utilisent Krea 2 Turbo et un LoRA de style ; le jeu utilise Wan 2.2 avec AniSora ; les plans larges et les mouvements de caméra vont vers LTX-2.5 ; Finaliser utilise une passe Real-ESRGAN anime. Ces générations demandent un abonnement Comfy Cloud. Les outils à crédits fonctionnent avec des crédits seulement. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ». Choisir le look ne lance aucun rendu.",
   animeGuideLink: "Guide de prompting ANIME Studio — termes, vocabulaire de style, bons et mauvais prompts",
   costsTitle: "Un devis avant chaque crédit.",
-  costs: [
-    { label: "Image rapide · GPT Image 2", price: "≈ 1,5 crédits estimés" },
-    { label: "Image photo · Seedream 5.5", price: "≈ 6,03 crédits estimés" },
-    { label: "Vidéo depuis le texte · Pruna", price: "≈ 22,65–37,7 crédits estimés" },
-    { label: "Voix · HeyGen", price: "≈ 2,26 crédits estimés" },
-    { label: "Finaliser une image · SeedVR2", price: "≈ 2,11 crédits estimés" },
-    { label: "Finaliser une vidéo de 5 s · FlashVSR", price: "≈ 25,32 crédits estimés" },
-    { label: "Un message à Uttu", price: "≈ 0,3 crédit estimé au plus" },
-    { label: "Montage et export MP4", price: "aucun rendu" },
-  ],
-  costsNote: "Le devis exact s’affiche encore dans l’outil avant ta confirmation. ANIME et CINÉMA demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ». Rien n’est envoyé depuis cette page.",
+  costsNote: "Chaque ligne est le modèle le moins cher de cette carte dans Outils. Le devis exact s’affiche encore dans l’outil avant ta confirmation. ANIME et CINÉMA demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ». Rien n’est envoyé depuis cette page.",
   faqTitle: "Questions",
   faq: [
     { q: "Comment je commence ?", a: "Ouvre le studio et connecte-toi avec Comfy, ou colle une clé, puis choisis un outil. Chaque bouton montre ≈ combien de crédits il coûte avant de partir." },
@@ -172,17 +151,7 @@ const de: GuideHome = {
   lookBody: "Eine Einstellung für das ganze Projekt, einmal in ANIME Studio gewählt. Standbilder nutzen Krea 2 Turbo und ein Stil-LoRA; Spiel nutzt Wan 2.2 mit AniSora; weite Einstellungen und Kamerafahrten gehen an LTX-2.5; Finalisieren nutzt Real-ESRGAN anime. Diese Generationen brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge funktionieren nur mit Credits. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“. Die Wahl startet kein Rendering.",
   animeGuideLink: "ANIME-Studio-Prompting-Guide — Begriffe, Stilvokabular, gute und schlechte Prompts",
   costsTitle: "Ein Angebot vor jedem Credit.",
-  costs: [
-    { label: "Schnelles Bild · GPT Image 2", price: "≈ 1,5 Credits geschätzt" },
-    { label: "Fotobild · Seedream 5.5", price: "≈ 6,03 Credits geschätzt" },
-    { label: "Video aus Text · Pruna", price: "≈ 22,65–37,7 Credits geschätzt" },
-    { label: "Stimme · HeyGen", price: "≈ 2,26 Credits geschätzt" },
-    { label: "Bild finalisieren · SeedVR2", price: "≈ 2,11 Credits geschätzt" },
-    { label: "5-s-Video finalisieren · FlashVSR", price: "≈ 25,32 Credits geschätzt" },
-    { label: "Eine Nachricht an Uttu", price: "≈ 0,3 Credits geschätzt, höchstens" },
-    { label: "Schnitt und MP4-Export", price: "kein Rendering" },
-  ],
-  costsNote: "Das genaue Angebot steht noch einmal im Werkzeug, bevor du bestätigst. ANIME und KINO brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge nicht. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“. Von dieser Seite wird nichts gesendet.",
+  costsNote: "Jede Zeile ist das günstigste Modell dieser Karte unter Werkzeuge. Das genaue Angebot steht noch einmal im Werkzeug, bevor du bestätigst. ANIME und KINO brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge nicht. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“. Von dieser Seite wird nichts gesendet.",
   faqTitle: "Fragen",
   faq: [
     { q: "Wie fange ich an?", a: "Öffne das Studio und melde dich mit Comfy an, oder füge einen Schlüssel ein, dann wähl ein Werkzeug. Jeder Knopf zeigt ≈ wie viele Credits er kostet, bevor er startet." },
@@ -230,17 +199,7 @@ const es: GuideHome = {
   lookBody: "Un ajuste de todo el proyecto, elegido una vez en ANIME Studio. Las imágenes usan Krea 2 Turbo y un LoRA de estilo; la interpretación usa Wan 2.2 con AniSora; los planos abiertos y los movimientos de cámara van a LTX-2.5; Finalizar usa un pase Real-ESRGAN anime. Estas generaciones necesitan una suscripción de Comfy Cloud. Las herramientas de créditos funcionan solo con créditos. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ». Elegir el look no lanza ningún render.",
   animeGuideLink: "Guía de prompting de ANIME Studio — términos, vocabulario de estilo, prompts buenos y malos",
   costsTitle: "Un presupuesto antes de cada crédito.",
-  costs: [
-    { label: "Imagen rápida · GPT Image 2", price: "≈ 1,5 créditos estimados" },
-    { label: "Imagen foto · Seedream 5.5", price: "≈ 6,03 créditos estimados" },
-    { label: "Vídeo desde el texto · Pruna", price: "≈ 22,65–37,7 créditos estimados" },
-    { label: "Voz · HeyGen", price: "≈ 2,26 créditos estimados" },
-    { label: "Finalizar una imagen · SeedVR2", price: "≈ 2,11 créditos estimados" },
-    { label: "Finalizar un vídeo de 5 s · FlashVSR", price: "≈ 25,32 créditos estimados" },
-    { label: "Un mensaje a Uttu", price: "≈ 0,3 créditos estimados como máximo" },
-    { label: "Montaje y exportación MP4", price: "sin render" },
-  ],
-  costsNote: "El presupuesto exacto vuelve a mostrarse en la herramienta antes de confirmar. ANIME y CINE necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ». Desde esta página no se envía nada.",
+  costsNote: "Cada fila es el modelo más barato de esa tarjeta en Herramientas. El presupuesto exacto vuelve a mostrarse en la herramienta antes de confirmar. ANIME y CINE necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ». Desde esta página no se envía nada.",
   faqTitle: "Preguntas",
   faq: [
     { q: "¿Cómo empiezo?", a: "Abre el estudio y entra con Comfy, o pega una clave, y elige una herramienta. Cada botón muestra ≈ cuántos créditos cuesta antes de arrancar." },

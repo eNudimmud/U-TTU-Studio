@@ -6,12 +6,15 @@ import { assetPath } from "@/lib/site";
 import { readLocaleValue } from "@/lib/i18n/config";
 import { CATEGORIES, CATEGORY } from "@/lib/outils/categories";
 import { guideHome } from "@/lib/guide/home-copy";
+import type { GuideCost } from "@/lib/guide/costs";
 import { GuideBar } from "./guide-bar";
 import "./guide.css";
 
-export function GuideHome() {
+/** `costs` comes from the server (lib/guide/costs.ts): the prices Tools shows, without loading the catalogue here. */
+export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
   const { locale } = useLocaleSwitch();
   const copy = guideHome(locale);
+  const lang = readLocaleValue(locale);
   const active = useActiveSection(copy.toc.map(item => item.id));
   const toc = useRef<HTMLElement>(null);
   // Keep the current tab in view inside the scrolling row.
@@ -58,7 +61,7 @@ export function GuideHome() {
       <section className="g-sec" id="costs">
         <h2>{copy.costsTitle}</h2>
         <div>
-          {copy.costs.map(row => <div className="g-row" key={row.label}><span>{row.label}</span><span>{row.price}</span></div>)}
+          {costs.map(row => <div className="g-row" key={row.id} data-guide-cost={row.id}><span>{row.title[lang]}</span><span>{row.price[lang]}</span></div>)}
         </div>
         <p className="g-muted">{copy.costsNote}</p>
       </section>
@@ -77,7 +80,7 @@ export function GuideHome() {
           </div>)}
         </div>
         <nav className="g-cats" aria-label={copy.sheetCategories}>
-          {CATEGORIES.map(id => <a key={id} className="g-link" href={assetPath(`/studio#outils/${id}`)}>{CATEGORY[id].title[readLocaleValue(locale)]} ›</a>)}
+          {CATEGORIES.map(id => <a key={id} className="g-link" href={assetPath(`/studio#outils/${id}`)}>{CATEGORY[id].title[lang]} ›</a>)}
         </nav>
       </section>
     </div>

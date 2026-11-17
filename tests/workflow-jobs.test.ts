@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
 import { GRAPH_GAPS } from "../src/lib/workflow-import/gaps.gen.ts";
-import { defaultModel, jobById, jobByWorkflow, NOMBRE_EMPLOIS_IMPORTES, ownJobs, subscriptionJobs, workflowManifest, workflowsForIntent, WORKFLOW_JOBS } from "../src/lib/workflow-import/jobs.ts";
+import { defaultModel, jobById, jobByWorkflow, ownJobs, subscriptionJobs, workflowManifest, workflowsForIntent, WORKFLOW_JOBS } from "../src/lib/workflow-import/jobs.ts";
 import type { Control } from "../src/lib/workflow-import/schema.ts";
 
 function requiredFiles(id: string): string {
@@ -35,7 +35,6 @@ test("every imported workflow belongs to one job, and own cards are jobs", () =>
     assert.equal(jobByWorkflow(id), null, id);
     assert.equal(WORKFLOW_JOBS.some(job => job.models.includes(id)), false, id);
   }
-  assert.equal(ownJobs().length, NOMBRE_EMPLOIS_IMPORTES);
   assert.equal(subscriptionJobs().length, 1);
 });
 
