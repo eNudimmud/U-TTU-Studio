@@ -1269,7 +1269,7 @@
     "routerNeedVideo": "Il manque une vidéo. Rien n’a été envoyé.",
     "routerRefused": "Le routeur a refusé ce rendu. Rien n’a été enregistré.",
     "routerProvider": "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.",
-    "quickFallback": "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.",
+    "quickFallback": "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédit estimé.",
     "routerInvalid": "Cette demande ne correspond pas à ce que le modèle accepte. Rien n’a été envoyé. L’outil reste disponible.",
     "routerNotEnabled": "Ce modèle n’est pas encore au routeur. Rien n’a été envoyé.",
     "routerRefusedContent": "Le fournisseur a refusé ce contenu.",
@@ -2750,7 +2750,7 @@
       "which": {
         "q": "Quel outil choisir ?",
         "k": "quel outil outils choisir besoin bibliothèque famille conseil lequel recommander angle angles caméra multi-caméra lumière bruitage séparer transition clés",
-        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédits estimés. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Les flux Cloud sans Router sont sous « Besoin d’un abonnement »."
+        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédit estimé. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Les flux Cloud sans Router sont sous « Besoin d’un abonnement »."
       },
       "projects": {
         "q": "Où sont mes projets ?",
