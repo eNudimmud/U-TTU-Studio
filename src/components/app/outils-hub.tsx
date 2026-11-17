@@ -16,7 +16,7 @@ import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, formatEstimate } from "@/lib/credits";
 import { familleVitrine, intentDe, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
-import { isShelf } from "@/lib/outils/shelves";
+import { categoryOf } from "@/lib/outils/tasks";
 import { estAbonnement } from "@/lib/outils/access";
 import { creditRoute } from "@/lib/router/catalog";
 import { failView } from "@/lib/render/fail";
@@ -45,8 +45,8 @@ import { ImportedSheet, openImportedJob } from "./imported-tools";
 import { modelUsable, workflowsForIntent } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { workflowById } from "@/lib/workflow-import/registry";
-import { BarreHome, openStudioTool } from "./studio-entry";
-import { ALL_TOOLS_ID } from "./studio-nav";
+import { BarreHome } from "./studio-entry";
+import { ALL_TOOLS_ID, openStudioTool } from "./studio-nav";
 import { ToolShell, ToolStage, type StageView } from "./tool-shell";
 import { ReperageTool } from "./reperage/reperage-tool";
 import { REPERAGE_ID, UTTU_PORTRAIT_HD } from "@/lib/outils/vignettes";
@@ -100,9 +100,10 @@ function nomModele(t: (key: string) => string, id: string) {
 /** `early`: the studio is still opening (F14), only the home is asked for then. */
 export function OutilsHub({ tool, early = false, storyboardMessages = null }: { tool: string | null; early?: boolean; storyboardMessages?: AbstractIntlMessages | null }) {
   const { outilsFiltre } = useStudio();
-  if (tool === "gaming") return <BarreHome family="gaming" early={early} />;
+  if (tool === "gaming") return <BarreHome gaming early={early} />;
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
-  if (tool && isShelf(tool)) return <BarreHome family={tool} early={early} />;
+  const category = tool ? categoryOf(tool) : null;
+  if (category) return <BarreHome category={category} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
   const opened = tool ? openImportedJob(tool) : null;
   if (opened?.job.intent) {

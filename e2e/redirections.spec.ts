@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { allowSubscribedUniverse } from "./helpers/universe-subscription";
+import { openTool } from "./helpers/tools-page";
 
 // PR B · Old pipeline addresses land on Tools, never on StoryWeave and never on a blank page.
 // Nothing here talks to Comfy.
@@ -12,29 +13,25 @@ test.beforeEach(async ({ context, page }) => {
   });
 });
 
-async function landsOnSection(page: Page, section: string) {
-  await expect(page).toHaveURL(new RegExp(`/studio(\\?[^#]*)?#outils/${section}$`));
+async function landsOnCategory(page: Page, category: string) {
+  await expect(page).toHaveURL(new RegExp(`/studio(\\?[^#]*)?#outils/${category}$`));
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
-  // The section when this build has tools in it, else the Tools list (open-weights builds have no Characters).
-  const shelf = page.locator(`[data-outils-section=${section}]`);
-  await expect(page.locator("[data-outils-tools]")).toBeAttached();
-  if (await shelf.count()) await expect(shelf).toBeInViewport();
-  else await expect(page.locator("[data-outils-tools]")).toBeInViewport();
+  await expect(page.locator(`[data-tools-page="${category}"]`)).toBeInViewport();
   await expect(page.locator("[data-step-tools], .u-film-plans, [data-storyboard-entry]")).toHaveCount(0);
   await expect(page).not.toHaveURL(/storyboard|storyweave/);
 }
 
 const SECTIONS: [string, string][] = [
-  ["#personnage", "cast"], ["#lora", "cast"], ["#look", "cast"],
-  ["#scene", "set"], ["#decor", "set"], ["#lieu", "set"],
-  ["#prise", "video"], ["#take", "video"], ["#plan", "video"],
-  ["#finaliser", "finish"], ["#finish", "finish"],
+  ["#personnage", "make-image"], ["#lora", "make-image"], ["#look", "make-image"],
+  ["#scene", "3d"], ["#decor", "3d"], ["#lieu", "3d"],
+  ["#prise", "make-video"], ["#take", "make-video"], ["#plan", "make-video"],
+  ["#finaliser", "fix-image"], ["#finish", "fix-image"],
 ];
 
-test("les anciennes ancres du studio ouvrent la section Tools", async ({ page }) => {
-  for (const [hash, section] of SECTIONS) {
+test("les anciennes ancres du studio ouvrent une catégorie de Tools", async ({ page }) => {
+  for (const [hash, category] of SECTIONS) {
     await page.goto(`/studio${hash}`);
-    await landsOnSection(page, section);
+    await landsOnCategory(page, category);
   }
 });
 
@@ -50,18 +47,18 @@ test("Montage ouvre l’outil Montage ; la bibliothèque ouvre Mes créations", 
 
 test("les anciennes routes et ?step= redirigent côté serveur, en gardant projet et univers", async ({ page }) => {
   const routes: [string, RegExp, string][] = [
-    ["/studio/cinema/cast?project=atelier", /\/studio\?project=atelier&u=cinema#outils\/cast$/, "cast"],
-    ["/studio/anime/set", /\/studio\?u=anime#outils\/set$/, "set"],
-    ["/studio/cinema/shoot?project=atelier&plan=p1", /\/studio\?project=atelier&u=cinema#outils\/video$/, "video"],
-    ["/studio/anime/finish", /\/studio\?u=anime#outils\/finish$/, "finish"],
-    ["/studio?step=prise", /\/studio#outils\/video$/, "video"],
-    ["/studio/legacy#personnage", /\/studio#outils\/cast$/, "cast"],
-    ["/studio/legacy?project=atelier#prise", /\/studio\?project=atelier#outils\/video$/, "video"],
+    ["/studio/cinema/cast?project=atelier", /\/studio\?project=atelier&u=cinema#outils\/make-image$/, "make-image"],
+    ["/studio/anime/set", /\/studio\?u=anime#outils\/3d$/, "3d"],
+    ["/studio/cinema/shoot?project=atelier&plan=p1", /\/studio\?project=atelier&u=cinema#outils\/make-video$/, "make-video"],
+    ["/studio/anime/finish", /\/studio\?u=anime#outils\/fix-image$/, "fix-image"],
+    ["/studio?step=prise", /\/studio#outils\/make-video$/, "make-video"],
+    ["/studio/legacy#personnage", /\/studio#outils\/make-image$/, "make-image"],
+    ["/studio/legacy?project=atelier#prise", /\/studio\?project=atelier#outils\/make-video$/, "make-video"],
   ];
   for (const [from, to, section] of routes) {
     await page.goto(from);
     await expect(page, from).toHaveURL(to);
-    await landsOnSection(page, section);
+    await landsOnCategory(page, section);
   }
   await page.goto("/studio/anime/edit");
   await expect(page).toHaveURL(/\/studio\?u=anime#outils\/montage$/);
@@ -78,28 +75,26 @@ test("les anciennes routes et ?step= redirigent côté serveur, en gardant proje
   await expect(page.locator("[data-tool-panel=ret-detourer]")).toBeVisible();
 });
 
-test("un ancien favori sur / (#prise) ouvre la section Plans", async ({ page }) => {
+test("un ancien favori sur / (#prise) ouvre « Créer une vidéo »", async ({ page }) => {
   await page.goto("/#prise");
-  await landsOnSection(page, "video");
+  await landsOnCategory(page, "make-video");
 });
 
-test("en anglais aussi, une ancienne adresse atterrit sur une section nommée", async ({ page, context }) => {
+test("en anglais aussi, une ancienne adresse atterrit sur une catégorie nommée", async ({ page, context }) => {
   await context.addCookies([{ name: "u-ttu-locale", value: "en", url: "http://127.0.0.1:3000" }]);
   await page.goto("/studio/cinema/shoot");
-  await landsOnSection(page, "video");
-  await expect(page.locator("[data-outils-section=video] h2")).toContainText("Shots");
+  await landsOnCategory(page, "make-video");
+  await expect(page.locator("#u-tp-cat-title")).toContainText("Make a video");
   await page.goto("/studio#personnage");
-  await expect(page).toHaveURL(/#outils\/cast$/);
+  await expect(page).toHaveURL(/#outils\/make-image$/);
   await expect(page.locator("#u-title")).toContainText("Tools");
 });
 
-test("la carte Montage ouvre l’outil Montage (#outils/montage), jamais PRISE", async ({ page }) => {
+test("« Monter un film » ouvre l’outil Montage (#outils/montage), jamais PRISE", async ({ page }) => {
   await page.goto("/studio#outils/montage");
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "montage");
   await page.goto("/studio#outils/tous");
-  const bench = page.locator("[data-local-tool=montage]");
-  await bench.scrollIntoViewIfNeeded();
-  await bench.click();
+  await openTool(page, "montage");
   await expect(page).toHaveURL(/#outils\/montage$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "montage");
 });

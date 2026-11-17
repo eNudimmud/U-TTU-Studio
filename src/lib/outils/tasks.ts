@@ -42,7 +42,7 @@ export const CATEGORY: Readonly<Record<CategoryId, Category>> = {
   "3d": { title: copy("3D & sets", "3D et décors", "3D & Sets", "3D y decorados"), line: copy("Objects, materials, scouting", "Objets, matières, repérage", "Objekte, Materialien, Motivsuche", "Objetos, materiales, localización"), short: copy("3D", "3D", "3D", "3D"), thumb: "3d-point" },
 };
 
-export interface TaskOption {
+interface TaskOption {
   /** Catalogue intent head, imported job id, REPERAGE_ID or MONTAGE_CARD. */
   card: string;
   /** What this option does differently, under the model name. */
@@ -224,6 +224,12 @@ export const CATEGORY_OF_SECTION: Readonly<Record<string, CategoryId>> = {
   finish: "fix-image",
 };
 
+/** The category a #outils/<id> address shows: a category id, or an old section id. Null for anything else. */
+export function categoryOf(id: string): CategoryId | null {
+  if (isCategory(id)) return id;
+  return Object.hasOwn(CATEGORY_OF_SECTION, id) ? CATEGORY_OF_SECTION[id] : null;
+}
+
 /** What one option costs and what opens. */
 export type OptionSource =
   | { kind: "outil"; outil: Outil; offer: Outil | WorkflowManifest }
@@ -245,7 +251,7 @@ export interface ResolvedTask extends Omit<Task, "options"> {
 }
 
 /** The cheapest way to run a catalogue card: its own models, or a credits workflow joined to it. */
-export function cheapestOffer(outil: Outil, filtre: FiltreGestes): { offer: Outil | WorkflowManifest; credits: number | null } {
+function cheapestOffer(outil: Outil, filtre: FiltreGestes): { offer: Outil | WorkflowManifest; credits: number | null } {
   const quote = outilQuote(outil, { seconds: outil.id === "vid-avatar" ? undefined : 5, mesh: "objet" });
   let offer: Outil | WorkflowManifest = outil;
   let credits = quote?.credits ?? null;

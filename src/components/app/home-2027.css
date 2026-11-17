@@ -1,6 +1,6 @@
 /* Home 2027. Hierarchy from type, space and pictures. No card strokes.
    Depth on the header and the tool sheet is blur, not a line.
-   Shelves share one thumbnail ratio so names start on the same line. */
+   Cards share one thumbnail ratio so names start on the same line. */
 
 /* Header and the step row are one glass stack. The step row has no stroke. */
 .u-app[data-studio="outils"] {
@@ -34,9 +34,6 @@
 html:has(.u-app[data-studio="outils"]),
 .u-app[data-studio="outils"] .u-main {
   scroll-padding-top: var(--u-sticky-stack);
-}
-.u-home-2027 :is(h2, h3, [data-home-tools], [data-outils-section], .u-shelf, .u-universes, .u-outils-family) {
-  scroll-margin-top: var(--u-sticky-stack);
 }
 .u-app[data-studio="outils"] .u-credit { border: 0; background: transparent; }
 .u-tool-stage-frame { border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); }
@@ -140,61 +137,6 @@ html:has(.u-app[data-studio="outils"]),
 }
 .u-home-2027 .u-path-step b { font-weight: 560; letter-spacing: -0.02em; font-size: 15px; }
 .u-home-2027 .u-path-step span { color: var(--fg-3, var(--fg-2)); font-size: 13px; font-weight: 400; }
-
-.u-home-2027 .u-home-tools {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 8px 0 0;
-}
-/* Phone used to pull the first shelf above search. Shelves stay in order. */
-.u-home-2027 .u-credits-space > .u-outils-tools,
-.u-home-2027 .u-credits-space > .u-clair-filters,
-.u-home-2027 .u-credits-space > .u-outils-family,
-.u-home-2027 .u-credits-space > .u-outils-family:first-of-type {
-  order: 0;
-}
-.u-home-2027 .u-tools-label {
-  margin: 18px 0 0;
-  font-family: var(--font-title), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(28px, 4vw, 40px);
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-.u-home-2027 .u-clair-fam {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--fg-2);
-  padding: 0 12px;
-}
-.u-home-2027 .u-clair-fam[aria-pressed="true"] {
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-.u-home-2027 .u-outils-search input {
-  border: 0;
-  background: transparent;
-  padding-inline: 0;
-  box-shadow: none;
-}
-.u-home-2027 .u-family-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.u-home-2027 .u-outils-family .u-family-head h2,
-.u-home-2027 .u-shelf h3 {
-  font-family: var(--font-title), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(32px, 4vw, 44px);
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
 .u-home-2027 .u-see-all {
   min-height: 44px;
   min-width: 44px;
@@ -205,10 +147,6 @@ html:has(.u-app[data-studio="outils"]),
   font-size: 14px;
   cursor: pointer;
 }
-.u-home-2027 .u-credits-space .u-outils-row,
-.u-home-2027 .u-credits-space .u-sub-row,
-.u-home-2027 .u-credits-space .u-edit-row,
-.u-home-2027 .u-subscription .u-outils-row,
 .u-home-2027 .u-tools-intro .u-outils-row {
   display: grid;
   grid-auto-flow: row;
@@ -221,10 +159,6 @@ html:has(.u-app[data-studio="outils"]),
   overflow: visible;
   scroll-snap-type: none;
 }
-.u-home-2027 .u-credits-space .u-outil-card,
-.u-home-2027 .u-credits-space .u-local-card,
-.u-home-2027 .u-credits-space .u-sub-card,
-.u-home-2027 .u-subscription .u-outil-card,
 .u-home-2027 .u-tools-intro .u-outil-card {
   display: flex;
   flex-direction: column;
@@ -241,9 +175,7 @@ html:has(.u-app[data-studio="outils"]),
   box-shadow: none;
   text-align: start;
 }
-.u-home-2027 .u-outil-card:hover,
-.u-home-2027 .u-local-card:hover,
-.u-home-2027 .u-sub-card:hover { border: 0; background: transparent; }
+.u-home-2027 .u-outil-card:hover { border: 0; background: transparent; }
 .u-home-2027 .u-outil-thumb {
   display: block;
   width: 100%;
@@ -261,7 +193,6 @@ html:has(.u-app[data-studio="outils"]),
   transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .u-home-2027 .u-outil-card:hover .u-outil-thumb img,
-.u-home-2027 .u-local-card:hover .u-outil-thumb img,
 .u-home-2027 .u-outil-card:focus-visible .u-outil-thumb img { transform: scale(1.045); }
 .u-home-2027 .u-tile-copy { display: grid; gap: 3px; padding: 10px 2px 6px; }
 .u-home-2027 .u-outil-name {
@@ -297,43 +228,6 @@ html:has(.u-app[data-studio="outils"]),
   line-height: 1.35;
   white-space: nowrap;
 }
-/* Tools sections in production order: a phase line, then its sections. Fix has a picture row and a shot row. */
-.u-home-2027 .u-tools-phase {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 40px 0 0;
-  color: var(--accent);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.u-home-2027 .u-tools-phase > span {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  font-size: 11px;
-  letter-spacing: 0;
-}
-.u-home-2027 .u-tools-phase::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.u-home-2027 .u-clair-fam-slot { display: contents; }
-.u-home-2027 .u-clair-fam-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--line-strong); }
-.u-home-2027 .u-shelf .u-fix-row-title {
-  margin: 18px 0 0;
-  color: var(--fg-2);
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-.u-home-2027 .u-shelf .u-fix-row-title .u-fix-row-n { font-weight: 400; }
-
 @media (max-width: 420px) {
   .u-home-2027 .u-outil-cost { font-size: 11px; }
 }
@@ -411,11 +305,6 @@ html:has(.u-app[data-studio="outils"]),
   background: transparent;
   box-shadow: none;
 }
-.u-home-2027 .u-subscription { border: 0; background: transparent; }
-.u-home-2027 .u-subscription .u-clair-title {
-  font-family: var(--font-title), Georgia, serif;
-  font-weight: 400;
-}
 
 .u-tool-panel {
   border: 0;
@@ -486,7 +375,6 @@ html:has(.u-app[data-studio="outils"]),
   border-radius: 999px;
 }
 /* Tools: the catalogue starts on the first screen. */
-.u-home-2027[data-tous] .u-credits-space { margin-top: 4px; }
 .u-app[data-home="story"] .u-universes { padding-top: 20px; }
 /* Desktop first screen: the storyboard door, then Cinema and Anime. */
 @media (min-width: 1100px) {
@@ -521,23 +409,12 @@ html:has(.u-app[data-studio="outils"]),
   }
 }
 @media (min-width: 1080px) {
-  .u-home-2027 .u-credits-space .u-outils-row,
-  .u-home-2027 .u-credits-space .u-sub-row,
-  .u-home-2027 .u-credits-space .u-edit-row,
-  .u-home-2027 .u-subscription .u-outils-row,
   .u-home-2027 .u-tools-intro .u-outils-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 22px 16px;
   }
 }
 @media (max-width: 699px) {
-  .u-home-2027 .u-credits-space .u-outil-thumb,
-  .u-home-2027 .u-sub-card .u-outil-thumb,
-  .u-home-2027 .u-local-card .u-outil-thumb {
-    grid-row: auto;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-  }
   .u-home-2027 .u-outil-name { font-size: 16px; }
   .u-home-2027 .u-home-board button.u-section-door.u-universe-card {
     display: block;
@@ -569,17 +446,6 @@ html:has(.u-app[data-studio="outils"]),
     padding-bottom: calc(128px + var(--u-tabs-h) + env(safe-area-inset-bottom, 0px));
   }
   .u-home-2027[data-tous].u-entry { gap: 8px; }
-  .u-home-2027[data-tous] .u-tools-label { margin-top: 4px; }
-  .u-home-2027[data-tous] .u-credits-space > .u-outils-family:first-of-type { order: 1; }
-  .u-home-2027[data-tous] .u-credits-space > .u-clair-filters { order: 2; }
-  .u-home-2027[data-tous] .u-credits-space > .u-outils-family { order: 3; }
-  .u-home-2027[data-tous] .u-credits-space > .u-tools-phase { order: 3; }
-  .u-home-2027[data-tous] .u-credits-space > .u-tools-phase:first-of-type { order: 1; }
-  .u-home-2027[data-tous] .u-clair-fams {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
 }
 .u-library .u-lib-tabs,
 .u-library .u-choice-row {

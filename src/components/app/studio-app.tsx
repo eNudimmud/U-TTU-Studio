@@ -5,7 +5,7 @@ import type { AbstractIntlMessages } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { liftDelta, openBand } from "@/lib/mobile-band";
 import { outilParGeste } from "@/lib/outils/catalogue";
-import { isShelf } from "@/lib/outils/shelves";
+import { categoryOf } from "@/lib/outils/tasks";
 import { retiredHref } from "@/lib/studio-retired";
 import { assetPath } from "@/lib/site";
 import { TAB_HASH, tabFromLocation, type Tab } from "@/lib/studio-route";
@@ -17,6 +17,7 @@ import { StudioProvider, useStudio } from "./studio-session";
 import { RenduSuivi } from "./rendu-suivi";
 import "./app.css";
 import "./home-2027.css";
+import "./tools-page.css";
 import { StudioSplash } from "./splash";
 import { BOOT_MARKS } from "@/lib/studio-boot";
 import { StudioHomeProvider } from "./studio-home-context";
@@ -78,9 +79,15 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
       if (moved) window.history.replaceState(window.history.state, "", `${window.location.pathname}${moved}`);
       const place = tabFromLocation(window.location.hash, window.location.search);
       if (place) setAsked(place);
-      const askedTool = place === "outils" ? outilFromHash(window.location.hash) : null;
+      let askedTool = place === "outils" ? outilFromHash(window.location.hash) : null;
+      // An old Tools section (#outils/creer, #outils/son…) is now the category that holds its tools.
+      const category = askedTool ? categoryOf(askedTool) : null;
+      if (category && category !== askedTool) {
+        askedTool = category;
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#outils/${category}`);
+      }
       setOutil(askedTool);
-      if (place === "outils" && !(askedTool && isShelf(askedTool))) {
+      if (place === "outils") {
         window.scrollTo({ top: 0, behavior: "instant" });
         requestAnimationFrame(() => (document.getElementById("u-title") ?? document.querySelector<HTMLElement>("[data-tool-panel] h1"))?.focus({ preventScroll: true }));
       }

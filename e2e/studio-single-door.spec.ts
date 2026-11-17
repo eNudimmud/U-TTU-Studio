@@ -18,7 +18,7 @@ test("the Story tab keeps the Cinema and Anime rooms, and Tools does not repeat 
   await expect(page.locator("[data-home-tools]")).toBeVisible();
   await expect(page.locator("[data-universes]")).toHaveCount(0);
   await expect(page.locator("[data-section=cinema], [data-section=anime]")).toHaveCount(0);
-  await expect(page.locator('[data-outils-section="creer"] [data-outil]')).toHaveCount(5);
+  await expect(page.locator("[data-tools-category]").first()).toBeVisible();
 
   await page.goto("/studio/legacy#outils/tous");
   await expect(page.locator("[data-tous]")).toBeVisible();

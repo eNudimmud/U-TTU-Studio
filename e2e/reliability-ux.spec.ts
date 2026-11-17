@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { openCreations, openToolsHub } from './helpers/top-bar';
 import { importOnMyStudio } from './helpers/import-file';
+import { openTool } from "./helpers/tools-page";
 
 const portrait = readFileSync('public/exemples/cast-dj.webp');
 
@@ -22,7 +23,7 @@ test('contrat vidéo LTX simulé : confirmation renouvelée, reçu, reprise et a
   await importOnMyStudio(page, { name: 'Portrait.webp', mimeType: 'image/webp', buffer: portrait });
   // Raccord now lives in the « Outils » hub, one click from the top bar, in the single tool panel.
   await openToolsHub(page);
-  await page.locator('[data-outil="vid-raccord"]').click();
+  await openTool(page, 'vid-raccord');
   const panel = page.locator('[data-tool-panel="vid-raccord"]');
   await panel.locator('[data-outil-input="image"] input[type=file]').setInputFiles({ name: 'image.webp', mimeType: 'image/webp', buffer: portrait });
   // Both pictures of a bridge are in view: « Image de départ » and « Image d’arrivée », no fold to open.

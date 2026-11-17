@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
 import { GRAPH_GAPS } from "../src/lib/workflow-import/gaps.gen.ts";
-import { defaultModel, jobById, jobByWorkflow, jobsOnShelf, NOMBRE_EMPLOIS_IMPORTES, ownJobs, subscriptionJobs, workflowManifest, workflowsForIntent, WORKFLOW_JOBS, type JobShelf } from "../src/lib/workflow-import/jobs.ts";
+import { defaultModel, jobById, jobByWorkflow, NOMBRE_EMPLOIS_IMPORTES, ownJobs, subscriptionJobs, workflowManifest, workflowsForIntent, WORKFLOW_JOBS } from "../src/lib/workflow-import/jobs.ts";
 import type { Control } from "../src/lib/workflow-import/schema.ts";
 
 function requiredFiles(id: string): string {
@@ -36,15 +36,6 @@ test("every imported workflow belongs to one job, and own cards are jobs", () =>
     assert.equal(WORKFLOW_JOBS.some(job => job.models.includes(id)), false, id);
   }
   assert.equal(ownJobs().length, NOMBRE_EMPLOIS_IMPORTES);
-  // Tools sections in production order; Cinema and Story are no longer Tools rows.
-  assert.deepEqual(jobsOnShelf("creer").map(job => job.id), ["game-art", "product-swap", "product-in-hand", "color-line-art", "thumbnail"]);
-  assert.deepEqual(jobsOnShelf("cast").map(job => job.id), ["outfit", "contact-sheet", "contact-references", "turnaround"]);
-  assert.deepEqual(jobsOnShelf("set").map(job => job.id), ["material-text", "material-picture", "material-extract", "material-pbr", "new-set-light"]);
-  assert.deepEqual(jobsOnShelf("3d").map(job => job.id), ["text-to-mesh", "multiview-mesh", "views-to-mesh"]);
-  assert.deepEqual(jobsOnShelf("video").map(job => job.id), ["exploded-view", "talking-from-line", "camera-move", "motion-transfer", "picture-to-film", "storyboard-film", "two-pictures-shot", "sheet-to-shots"]);
-  assert.deepEqual(jobsOnShelf("retoucher").map(job => job.id), ["separate-layers", "edit-with-reference", "relight-reference", "edit-clip", "edit-with-still", "restage-clip", "replace-person"]);
-  assert.deepEqual(jobsOnShelf("son").map(job => job.id), ["voice-from-recording", "clean-voice", "clean-clip-sound", "translate-clip", "music", "sound-from-picture", "sound-from-clip", "change-voice"]);
-  assert.deepEqual(jobsOnShelf("finish").map(job => job.id), ["skin", "creative-upscale", "hdr"]);
   assert.equal(subscriptionJobs().length, 1);
 });
 
@@ -119,11 +110,7 @@ test("a shared card is one job, and each option has its own name", () => {
 });
 
 test("a visible card never offers a model whose official graph is incomplete", () => {
-  const shelves: JobShelf[] = ["creer", "cast", "set", "3d", "video", "retoucher", "son", "finish"];
-  const visible = [
-    ...shelves.flatMap(shelf => jobsOnShelf(shelf)),
-    ...subscriptionJobs(),
-  ];
+  const visible = [...ownJobs(), ...subscriptionJobs()];
   const intents = [...new Set(WORKFLOW_JOBS.flatMap(job => job.intent ? [job.intent] : []))];
   for (const intent of intents) {
     for (const manifest of workflowsForIntent(intent)) {
@@ -139,6 +126,6 @@ test("a visible card never offers a model whose official graph is incomplete", (
     assert.equal(jobByWorkflow(id), null, id);
     assert.equal(workflowManifest(id)?.id, id, id);
   }
-  assert.equal(jobsOnShelf("3d").some(job => job.id === "retopology"), false);
+  assert.equal(ownJobs().some(job => job.id === "retopology"), false);
   assert.equal(jobById("retopology"), null);
 });

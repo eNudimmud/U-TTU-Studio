@@ -13,11 +13,11 @@ test.beforeEach(async ({ context, page }) => {
 });
 
 test("les anciennes adresses atterrissent sur Tools, avec le projet et l’univers", async ({ page }) => {
-  // The pipeline steps are retired (PR B): Shoot opens Shots, Edit the Montage tool. Never StoryWeave.
+  // The pipeline steps are retired (PR B): Shoot opens Make a video, Edit the Montage tool. Never StoryWeave.
   await page.goto("/studio/cinema/shoot?project=atelier&plan=p1");
-  await expect(page).toHaveURL(/\/studio\?project=atelier&u=cinema#outils\/video$/);
+  await expect(page).toHaveURL(/\/studio\?project=atelier&u=cinema#outils\/make-video$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
-  await expect(page.locator("[data-outils-section=video]")).toBeVisible();
+  await expect(page.locator("[data-tools-page=make-video]")).toBeVisible();
 
   await page.goto("/studio/anime/edit?project=atelier");
   await expect(page).toHaveURL(/project=atelier/);

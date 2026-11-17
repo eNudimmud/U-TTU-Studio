@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { simulateComfy } from "./helpers/simulate-comfy";
+import { taskWith } from "./helpers/tools-page";
 
 const STILL = "e2e/fixtures/reperage-terrain.png";
 const CLIP = "e2e/fixtures/prise-5s-vp9.mp4";
@@ -96,5 +97,9 @@ test("the new cards stay off the open-weights grid", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const hub = page.locator("[data-studio-entry]");
   await expect(hub).toBeVisible();
-  for (const tool of TOOLS) await expect(hub.locator(`[data-outil="${tool.id}"]`)).toHaveCount(0);
+  for (const tool of TOOLS) {
+    await hub.locator("[data-tools-search]").fill(taskWith(tool.id).title.en);
+    await expect(hub.locator("[data-tools-results]")).toBeVisible();
+    await expect(hub.locator(`[data-task-cards~="${tool.id}"]`)).toHaveCount(0);
+  }
 });

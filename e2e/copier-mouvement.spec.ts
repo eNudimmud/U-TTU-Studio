@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 import { simulateComfy } from "./helpers/simulate-comfy";
+import { openTool } from "./helpers/tools-page";
 
 test.use({ hasTouch:true });
 
@@ -28,8 +29,7 @@ test("Copier un mouvement : la vidéo de pose est ré-encodée sous la limite du
   },RELAY_LIMIT);
   await page.route(/\/api\/prompt$/,route=>{graphs.push(route.request().postDataJSON().prompt);return route.fallback();});
   await page.goto("/studio/legacy#outils/tous");
-  await page.locator("[data-outils-search]").fill("mouvement");
-  await page.locator('[data-outil="vid-mouvement"]').first().tap();
+  await openTool(page,"vid-mouvement");
   const panel=page.locator('[data-tool-panel="vid-mouvement"]');
   await expect(panel).toBeVisible();
   const clip=process.env.MOUVEMENT_CLIP;

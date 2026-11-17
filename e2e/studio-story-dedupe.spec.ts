@@ -15,9 +15,8 @@ test("the Story tab keeps the door, connect and universes, and leaves the catalo
   await page.goto("/studio#outils/tous");
   await expect(page.locator("[data-tous]")).toBeVisible();
   await expect(page.locator("[data-home-tools]")).toBeVisible();
-  await expect(page.locator('[data-outils-section="creer"] [data-outil]').first()).toBeVisible();
-  await expect(page.locator('[data-outils-section="creer"] [data-outil]')).toHaveCount(5);
-  await expect(page.locator('[data-outils-section="3d"]')).toBeVisible();
+  await expect(page.locator("[data-tools-category=make-image]")).toBeVisible();
+  await expect(page.locator("[data-tools-category=3d]")).toBeVisible();
   await expect(page.locator("[data-universes]")).toHaveCount(0);
   await page.goto("/studio#outils/gaming");
   await expect(page.locator("[data-gaming-row]")).toBeVisible();

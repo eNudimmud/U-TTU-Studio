@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openTool } from "./helpers/tools-page";
 
 // F14 · /studio/legacy paints its home from the server HTML: the title, the creation bar and the film door
 // do not wait for the scripts or the local studio. The canvas is empty until the visitor has a take.
@@ -63,7 +64,7 @@ test("the same home stays once the studio is ready: no second mount, the film do
   expect(await page.evaluate(() => document.documentElement.getAttributeNames().filter(name => name.startsWith("data-u-")))).toEqual([]);
   await page.goto("/studio/legacy#outils/tous");
   await expect(page.locator("[data-entry-film], [data-path]")).toHaveCount(0);
-  await page.locator("button[data-outil=vid-wan]").click();
+  await openTool(page, "vid-wan");
   await expect(page).toHaveURL(/#outils\/vid-wan$/);
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
   expect(errors).toEqual([]);

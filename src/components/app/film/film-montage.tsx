@@ -23,7 +23,7 @@ import { useAgentDraft } from "../use-agent-draft";
 import { appendAgentMedia, localMediaDuration, type TimedResource } from "@/lib/agent/montage";
 import "./film-montage.css";
 import { StepTools } from "../step-tools";
-import { openStudioTool } from "../studio-entry";
+import { openStudioTool } from "../studio-nav";
 import { rememberSource } from "../et-ensuite";
 import { outilEtat, outilParId } from "@/lib/outils/catalogue";
 

@@ -119,7 +119,7 @@ function studioShape() {
   if (root) walk(root);
   return {
     rows,
-    tools: [...document.querySelectorAll("[data-outil]")].map(node => node.getAttribute("data-outil")),
+    tools: [...document.querySelectorAll("[data-tools-category], [data-task]")].map(node => node.getAttribute("data-tools-category") ?? node.getAttribute("data-task")),
   };
 }
 

@@ -28,7 +28,6 @@
     "takeRunning": "prise en cours",
     "sceneRunning": "scène en cours",
     "renderCredits": "Crédits du compte de rendu",
-    "rail": "Outils du studio",
     "finish": "FINALISER"
   },
   "landing": {
@@ -1618,7 +1617,6 @@
     "title": "Outils",
     "entry": "Que veux-tu créer ?",
     "entryLead": "{n} outils Comfy, rangés par famille.",
-    "search": "Chercher un outil",
     "fam": {
       "creer": "Créer",
       "retoucher": "Retoucher",
@@ -3471,35 +3469,11 @@
     "navProjects": "Projets",
     "creditsTitle": "Marche avec des crédits",
     "creditsLead": "Comfy Router et nœuds partenaires. Des crédits seulement — pas d’abonnement.",
-    "searchPh": "Détourer, voix, mouvement…",
-    "families": "Fonction de l’outil",
-    "seeAll": "Tout voir",
-    "seeLess": "Réduire",
-    "browserModel": "Dans le navigateur",
-    "deviceModel": "Sur cet appareil",
     "closedWord": "Fermé",
     "uniKicker": "Univers sur abonnement",
-    "fam": {
-      "all": "Tout",
-      "creer": "Images",
-      "cast": "Personnages",
-      "set": "Lieux",
-      "3d": "3D",
-      "video": "Plans",
-      "retoucher": "Corriger",
-      "son": "Son",
-      "finish": "Finitions",
-      "montage": "Montage"
-    },
     "allTools": "Tous les outils",
-    "montageTitle": "Monter un film",
-    "montageLine": "Tu coupes, tu ranges et tu exportes sur cet appareil. Aucun rendu.",
-    "montageMark": "Sans crédits",
     "universesTitle": "Deux salles à part.",
     "universesLead": "Deux univers d’abonnement. Chacun choisit ses modèles. Tu ne choisis pas de moteur.",
-    "subTitle": "Besoin d’un abonnement",
-    "subLead": "Ces flux tournent sur Comfy Cloud. Ils restent à part des outils à crédits.",
-    "subMark": "Abonnement",
     "pictureTitle": "Une image, toute seule",
     "pictureLead": "Des outils à crédits, quand le travail est une image ou un plan. Un film se construit dans Récit.",
     "ragdollTitle": "RagDollz",
@@ -3508,16 +3482,28 @@
     "gamingTitle": "Jeu",
     "gamingLead": "Planches de sprites, vues tournantes, un mesh multi-vues, et du PBR.",
     "gamingOpen": "Ouvrir Jeu",
-    "gamingPageLead": "Des tâches pour un jeu : sprites, matières et meshes. Chacune reste un outil à crédits.",
-    "phase": {
-      "prepare": "Préparer",
-      "shoot": "Tourner",
-      "fix": "Corriger",
-      "finish": "Finir"
-    },
-    "fixRow": {
-      "picture": "Une image",
-      "shot": "Un plan"
-    }
+    "gamingPageLead": "Des tâches pour un jeu : sprites, matières et meshes. Chacune reste un outil à crédits."
+  },
+  "toolsPage": {
+    "ask": "Qu’est-ce que tu veux {word} ?",
+    "askWord": "faire",
+    "search": "Chercher un outil : fond, voix, 3D…",
+    "clear": "Effacer la recherche",
+    "tools": "{n, plural, one {# outil} other {# outils}}",
+    "models": "{n, plural, one {# modèle} other {# modèles}}",
+    "subscription": "Abonnement Comfy",
+    "free": "Sans crédits",
+    "choose": "Choisis un modèle",
+    "cheapest": "Le moins cher",
+    "open": "Ouvrir l’outil · {model}",
+    "quote": "Tu vois le devis exact avant toute dépense.",
+    "subNote": "Tourne sur ton abonnement Comfy Cloud, sans crédits.",
+    "freeNote": "Rien n’est facturé.",
+    "results": "{n, plural, one {# résultat} other {# résultats}}",
+    "none": "Aucun outil. Essaie « fond », « voix » ou « 3D ».",
+    "close": "Fermer",
+    "categories": "Catégories",
+    "inBrowser": "Dans le navigateur",
+    "onDevice": "Sur cet appareil"
   }
 }

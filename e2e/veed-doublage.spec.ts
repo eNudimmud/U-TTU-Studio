@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { simulateComfy } from "./helpers/simulate-comfy";
 import { OPEN_WEIGHTS_MODE } from "../src/lib/open-weights";
+import { openTool } from "./helpers/tools-page";
 
 // Partner node: hidden in open-weights mode (contest build). Runs with NEXT_PUBLIC_OPEN_WEIGHTS_MODE=off.
 test.skip(OPEN_WEIGHTS_MODE, "VEED Dubbing is a partner node, hidden in open-weights mode");
@@ -18,10 +19,7 @@ test("Doubler une prise (VEED) : langues, version, devis par seconde, confirmati
   await page.route(/\/api\/prompt$/,route=>{graphs.push(route.request().postDataJSON().prompt);return route.fallback();});
   await page.route(/\/api\/(queue|interrupt)$/,route=>{cancels++;return route.fulfill({json:{}});});
   await page.goto("/studio/legacy#outils/tous");
-  await page.locator("[data-outils-search]").fill("doubler");
-  const card=page.locator('[data-outil="vid-doubler"]').first();
-  await expect(card).toBeVisible();
-  await card.tap();
+  await openTool(page,"vid-doubler");
   const panel=page.locator('[data-tool-panel="vid-doubler"]');
   await expect(panel).toBeVisible();
   await expect(panel).not.toContainText(/gratuit/i);

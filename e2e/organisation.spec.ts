@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { openCreations, openPlan } from "./helpers/top-bar";
-import { NOMBRE_OUTILS_OPEN_WEIGHTS, OUTILS_HORS_CATALOGUE } from "../src/lib/outils/nombre";
 
 // One top bar on every page: Créer, project switcher, search over tools and creations,
 // recent tasks, the docked assistant, and the tool switch card. All local, nothing is sent.
@@ -24,9 +23,9 @@ test("barre du haut : Récit ouvre l’histoire, Outils le catalogue, recherche 
   await expect(page.locator("[data-sw-ask]")).toHaveCount(0);
   await expect(page).not.toHaveURL(/#outils\/tous$/);
   await openNav(page, "[data-top-tools]");
-  await expect(page.locator("[data-credits-space]")).toBeVisible();
+  await expect(page.locator("[data-tools-page]")).toBeVisible();
   await expect(page).toHaveURL(/#outils\/tous$/);
-  await expect(page.locator("[data-credits-space] [data-outil]")).toHaveCount(NOMBRE_OUTILS_OPEN_WEIGHTS - OUTILS_HORS_CATALOGUE);
+  await expect(page.locator("[data-tools-category]")).toHaveCount(6);
 
   await page.keyboard.press("Control+k");
   const palette = page.locator("[data-palette]");
@@ -68,7 +67,7 @@ test("carte d'outil : récents et « Voir tous les outils » sans quitter le pan
 test("sélecteur de projet : créer un projet en un geste, il devient le projet en cours", async ({ page }) => {
   // The project switcher left the old step chain for the top bar (the drawer on a phone).
   await page.goto("/studio/legacy#outils/tous");
-  await expect(page.locator("[data-outil]").first()).toBeVisible();
+  await expect(page.locator("[data-tools-category]").first()).toBeVisible();
   const narrow = (page.viewportSize()?.width ?? 1280) < 768;
   const switcher = narrow
     ? page.locator("#u-drawer [data-project-switcher]")

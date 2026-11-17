@@ -96,11 +96,11 @@ describe("P0 · carte de fiabilité en sept étapes", () => {
 });
 
 describe("P0 · liens, jargon et gestes fermés", () => {
-  it("sends #decor and #décor to Places, #cast to Characters and #plan to Shots (Tools)", () => {
-    assert.equal(retiredHref("#decor", ""), "#outils/set");
-    assert.equal(retiredHref("#d%C3%A9cor", ""), "#outils/set");
-    assert.equal(retiredHref("#cast", ""), "#outils/cast");
-    assert.equal(retiredHref("#plan", ""), "#outils/video");
+  it("sends #decor and #décor to 3D & sets, #cast to Make an image and #plan to Make a video (Tools)", () => {
+    assert.equal(retiredHref("#decor", ""), "#outils/3d");
+    assert.equal(retiredHref("#d%C3%A9cor", ""), "#outils/3d");
+    assert.equal(retiredHref("#cast", ""), "#outils/make-image");
+    assert.equal(retiredHref("#plan", ""), "#outils/make-video");
     assert.equal(tabFromLocation("#decor", ""), "outils");
   });
   it("hides closed gestures", () => {
