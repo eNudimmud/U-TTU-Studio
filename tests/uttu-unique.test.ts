@@ -12,12 +12,10 @@ describe("Uttu et le guide, repliés", () => {
   });
 
   it("one Uttu, and the guide is a studio link rather than a bar slot", () => {
-    const chain = read("src/components/app/project-chain.tsx");
     const top = read("src/components/app/top-bar.tsx");
     const tabs = read("src/components/app/studio-nav.tsx");
     const shell = read("src/components/app/shell-row.tsx");
     const bubble = read("src/components/app/creation-bar.tsx");
-    assert.doesNotMatch(chain, /data-chain-uttu/);
     assert.match(top, /data-top-uttu/);
     assert.equal(top.match(/data-top-uttu/g)?.length, 1);
     assert.doesNotMatch(top, /data-drawer-assistant/);

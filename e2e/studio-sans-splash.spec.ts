@@ -62,8 +62,9 @@ test("the same home stays once the studio is ready: no second mount, the film do
   await expect(page.locator("[data-splash]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.getAttributeNames().filter(name => name.startsWith("data-u-")))).toEqual([]);
   await page.goto("/studio/legacy#outils/tous");
-  await page.locator("[data-entry-film]").click();
-  await expect(page).toHaveURL(/#prise$/);
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "prise");
+  await expect(page.locator("[data-entry-film], [data-path]")).toHaveCount(0);
+  await page.locator("button[data-outil=vid-wan]").click();
+  await expect(page).toHaveURL(/#outils\/vid-wan$/);
+  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
   expect(errors).toEqual([]);
 });

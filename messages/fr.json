@@ -19,8 +19,6 @@
     "character": "CAST",
     "scene": "DÉCOR",
     "take": "PRISE",
-    "edit": "MONTAGE",
-    "chain": "CAST, DÉCOR, PRISE, MONTAGE, FINALISER",
     "sphere": "Sphère",
     "sheets": "Fiches",
     "studio": "Mon studio",
@@ -50,7 +48,6 @@
     "sub2": "{n} outils sur ton compte Comfy, payés avec tes crédits, avec un devis avant chacun.",
     "g1": "Un personnage, le même d’un plan à l’autre.",
     "g1Alt": "Uttu, déesse arachnéenne de la création, encapuchonnée, sur un quai la nuit",
-    "flowTitle": "Les mêmes cinq étapes",
     "flow": {
       "cast": {
         "name": "CAST"
@@ -756,7 +753,6 @@
     "noText": "Aucun texte ne part avec ce geste."
   },
   "stage": {
-    "ready": "Prêt",
     "name": "Nom",
     "chooseDecor": "Choisis un décor",
     "connectComfy": "Connecter mon compte Comfy",
@@ -765,8 +761,7 @@
     "engine": {
       "ltx": "LTX · Mouvement simple",
       "h3": "MiniMax H3 · Jusqu’à neuf images"
-    },
-    "next": "Étape suivante"
+    }
   },
   "create": {
     "castLead": "Crée ton personnage, puis réutilise-le.",
@@ -2430,7 +2425,6 @@
   "entry": {
     "linkTitle": "Pour lancer un rendu, relie ton compte Comfy.",
     "link": "Relier",
-    "film": "Réaliser un film",
     "filmLine": "Personnage, lieu, plan, puis montage.",
     "tools": "Outils"
   },
@@ -3638,17 +3632,6 @@
     "deviceModel": "Sur cet appareil",
     "closedWord": "Fermé",
     "uniKicker": "Univers sur abonnement",
-    "pathLabel": "Le film",
-    "path": {
-      "cast": "CAST",
-      "castLine": "qui",
-      "decor": "DÉCOR",
-      "decorLine": "où",
-      "prise": "PRISE",
-      "priseLine": "le plan",
-      "montage": "Montage",
-      "montageLine": "la coupe"
-    },
     "fam": {
       "all": "Tout",
       "creer": "Images",

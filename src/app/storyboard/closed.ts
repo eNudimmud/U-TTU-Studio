@@ -1,7 +1,7 @@
 /**
  * Public StoryWeave Alpha on /storyboard.
  * Flip this one line to true to put the holding page back (see storyboardMount).
- * The studio bar, the project chain and the landing page use `storyweaveHref()`.
+ * The landing page and the Story tab use `storyweaveHref()`.
  * `?storyboard=sw` still opens StoryWeave. `?storyboard=legacy` is the old board.
  * `?storyboard=0` still hides the door.
  */
@@ -35,7 +35,7 @@ export function storyboardMount(asked: string | null | undefined, closed = STORY
   return asked === "legacy" ? "legacy" : "storyweave";
 }
 
-/** The one address the studio, the project chain and the landing page use for StoryWeave. */
+/** The one address the Story tab and the landing page use for StoryWeave. */
 export function storyweaveHref(closed = STORYBOARD_CLOSED): string {
   return closed ? "/storyboard?storyboard=sw" : "/storyboard";
 }

@@ -19,8 +19,6 @@
     "character": "Besetzung",
     "scene": "Kulisse",
     "take": "Take",
-    "edit": "Schnitt",
-    "chain": "Besetzung, Kulisse, Take, Schnitt, Finalisieren",
     "sphere": "Sphäre",
     "sheets": "Karten",
     "studio": "Mein Studio",
@@ -50,7 +48,6 @@
     "sub2": "{n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, mit einer Kalkulation vor jedem.",
     "g1": "Eine Figur, dieselbe in jeder Einstellung.",
     "g1Alt": "Uttu, eine verhüllte spinnenartige Göttin der Schöpfung, auf einem nächtlichen Kai",
-    "flowTitle": "Dieselben fünf Schritte",
     "flow": {
       "cast": {
         "name": "BESETZUNG"
@@ -756,7 +753,6 @@
     "noText": "Mit dieser Geste geht kein Text."
   },
   "stage": {
-    "ready": "Bereit",
     "name": "Name",
     "chooseDecor": "Kulisse wählen",
     "connectComfy": "Mein Comfy-Konto verbinden",
@@ -765,8 +761,7 @@
     "engine": {
       "ltx": "LTX · Einfache Bewegung",
       "h3": "MiniMax H3 · Bis zu neun Bilder"
-    },
-    "next": "Nächster Schritt"
+    }
   },
   "create": {
     "castLead": "Erschaffe die Figur, dann nutze sie wieder.",
@@ -2430,7 +2425,6 @@
   "entry": {
     "linkTitle": "Zum Rendern verbindest du dein Comfy-Konto.",
     "link": "Verbinden",
-    "film": "Einen Film machen",
     "filmLine": "Figur, Ort, Einstellung, dann der Schnitt.",
     "tools": "Werkzeuge"
   },
@@ -3638,17 +3632,6 @@
     "deviceModel": "Auf diesem Gerät",
     "closedWord": "Geschlossen",
     "uniKicker": "Abo-Universen",
-    "pathLabel": "Der Film",
-    "path": {
-      "cast": "Cast",
-      "castLine": "wer",
-      "decor": "Décor",
-      "decorLine": "wo",
-      "prise": "Prise",
-      "priseLine": "die Einstellung",
-      "montage": "Montage",
-      "montageLine": "der Schnitt"
-    },
     "fam": {
       "all": "Alle",
       "creer": "Bilder",

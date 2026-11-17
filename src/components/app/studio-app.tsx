@@ -66,7 +66,6 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
   const { ready, sheet, notice, setNotice } = studio;
   const [asked, setAsked] = useState<Tab | null>(initialTab);
   const [outil, setOutil] = useState<string | null>(null);
-  const [cutReady, setCutReady] = useState(false);
 
   useEffect(() => {
     const apply = () => {
@@ -192,7 +191,7 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
   const { active: universe } = useUniverse();
   const gate = useUniverseGate();
   return <FormatProvider><div className="u-app" data-studio={section} data-home={storyHome ? "story" : section === "outils" ? "tools" : undefined} data-universe={universe}>
-    <TopBar place={place} view={view} step={section === "outils" ? null : section} onStep={go} cutReady={cutReady} />
+    <TopBar place={place} view={view} />
     <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || switching || gate.slow} data-switching={switching ? "" : undefined}>
       {gate.held ? <UniverseClosed reason={gate.held} onBack={leaveClosedUniverse} onRetry={() => void retryClosedUniverse()} /> : <>
       {ready && <RenduSuivi />}
@@ -203,7 +202,7 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
         : !ready ? <StudioSplash />
         : section === "scene" ? <DecorStage onPrise={() => go("prise")} />
         : section === "prise" ? <FilmPlans goCast={() => go("lora")} goDecor={() => go("scene")} onMontage={() => go("montage")} />
-        : section === "montage" ? <FilmMontage onFilled={setCutReady} onPlans={() => go("prise")} onFinish={() => go("finaliser")} />
+        : section === "montage" ? <FilmMontage onPlans={() => go("prise")} onFinish={() => go("finaliser")} />
         : section === "finaliser" ? <FilmFinish onEdit={() => go("montage")} />
         : <CastStage onDecor={() => go("scene")} />}
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}

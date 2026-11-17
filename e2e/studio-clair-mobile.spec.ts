@@ -73,18 +73,17 @@ test.describe("studio clair on a phone", () => {
       await page.goto("/studio#outils/tous");
       const place = await page.evaluate(() => {
         const title = document.querySelector<HTMLElement>("#u-title");
-        const path = document.querySelector<HTMLElement>("[data-entry-film]");
         const row = document.querySelector<HTMLElement>("[data-credits-space] [data-outils-section] .u-outils-row");
         const tabs = document.querySelector<HTMLElement>(".u-tabs");
         const lead = document.querySelector<HTMLElement>(".u-home-lead");
-        if (!title || !path || !row || !tabs || !lead) return null;
+        if (!title || !row || !tabs || !lead) return null;
         const box = (el: HTMLElement) => {
           const r = el.getBoundingClientRect();
           return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
         };
         return {
           title: box(title),
-          path: box(path),
+          film: document.querySelectorAll("[data-entry-film], [data-path]").length,
           row: box(row),
           tabs: box(tabs),
           lead: box(lead),
@@ -96,8 +95,7 @@ test.describe("studio clair on a phone", () => {
       expect(place!.scroll, locale).toBe(0);
       expect(place!.overflow, locale).toBeLessThanOrEqual(1);
       expect(place!.title.bottom, `${locale} question`).toBeLessThan(place!.tabs.top);
-      expect(place!.path.bottom, `${locale} film path`).toBeLessThanOrEqual(place!.tabs.top + 1);
-      expect(place!.path.bottom - place!.path.top, `${locale} path target`).toBeGreaterThanOrEqual(44);
+      expect(place!.film, `${locale} no film path`).toBe(0);
       expect(place!.row.top, `${locale} shelves follow the hero`).toBeGreaterThan(place!.lead.top);
       expect(posts, locale).toEqual([]);
       await context.close();

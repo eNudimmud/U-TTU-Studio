@@ -23,12 +23,10 @@ test.describe("barre du bas et retours", () => {
       await expect(current(page)).toHaveAttribute("data-tab", id);
       for (const box of await tabs.all()) expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    // The film path on Tools opens the plan; the chain lives on that stage, not on Tools.
+    // The old Cast → Shoot path and its step chain left the studio: Tools has no door to them.
     await page.goto("/studio/legacy#outils/tous");
-    await page.locator("[data-path=prise]").click();
-    await expect(page.locator("[data-film-nav-to]")).toHaveCount(5);
-    await expect(page.locator("[data-tabs]")).toBeHidden();
-    await expect(page).toHaveURL(/#prise$/);
+    await expect(page.locator("[data-outil]").first()).toBeVisible();
+    await expect(page.locator("[data-path], [data-film-nav-to]")).toHaveCount(0);
     await page.goto("/studio/legacy#outils");
     await expect(page.locator("[data-storyboard-entry]")).toBeVisible();
     await expect(page.locator("[data-sw-ask]")).toHaveCount(0);

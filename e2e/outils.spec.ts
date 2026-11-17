@@ -32,7 +32,8 @@ test("hub : un clic depuis la barre du haut, une carte par intention, recherche,
   await page.goto("/studio/legacy#personnage");
   await openToolsHub(page);
   await expect(page).toHaveURL(/#outils\/tous$/);
-  await page.locator("[data-path=decor]").click();
+  // The Cast/Set chips left the hero; the set stage still opens by its address until it goes.
+  await page.goto("/studio/legacy#decor");
   const strip = page.locator("[data-step-tools=set]");
   await expect(strip).toHaveCount(1);
   await expect(strip.locator("> button")).toHaveAttribute("aria-expanded", "false");
@@ -111,14 +112,12 @@ test("sans compte relié : la raison et le lien « Relier mon compte » sont à 
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("page de création unique : une carte ouvre son outil, le film ouvre PRISE", async ({ page }) => {
+test("page de création unique : une carte ouvre son outil, plus de porte vers l’ancien pipeline", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
+  await expect(page.locator("[data-outil]").first()).toBeVisible();
+  await expect(page.locator("[data-entry-film], [data-path], [data-rail-film], .u-chain, [data-film-nav-to]")).toHaveCount(0);
   await page.locator("button[data-outil=vid-wan]").click();
   await expect(page).toHaveURL(/#outils\/vid-wan$/);
-  await page.goto("/studio/legacy#outils/tous");
-  await page.locator("[data-entry-film]").click();
-  await expect(page).toHaveURL(/#prise$/);
-  await expect(page.locator(".u-chain")).toBeVisible();
 });
 
 test('passer d’un outil à l’autre : un seul panneau à la fois, plus de liste des anciens résultats', async ({ page }) => {

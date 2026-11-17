@@ -249,9 +249,8 @@ test("les deux peaux ont les mêmes éléments, rôles et libellés", async ({ p
       await expect(page.locator("[data-fil-confirm]")).toBeVisible();
       shapes.push(await page.evaluate(studioShape));
       const geometry = await page.evaluate(homeGeometry);
-      expect(geometry.film.opacity, `${universe} ${size.width}`).toBeGreaterThan(0);
-      expect(geometry.film.inView, `${universe} ${size.width}`).toBe(true);
-      expect(geometry.film.h, universe).toBeGreaterThanOrEqual(44);
+      // The old film door (Cast/Set/Shoot/Edit chips) left the home with the pipeline.
+      expect(geometry.film, `${universe} ${size.width}`).toEqual({ opacity: 0, inView: false, h: 0 });
       films.push(geometry.film);
       expect(geometry.routeDelta, universe).toBe(0);
       expect(geometry.nested, universe).toBe(true);

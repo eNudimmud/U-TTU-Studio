@@ -15,13 +15,10 @@
 .ln-wrap { max-width: 1160px; margin: 0 auto; padding: 0 max(20px, 4vw) 80px; }
 .ln-wrap > section { padding-top: 96px; }
 .ln h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.05; margin: 8px 0 12px; }
-.ln-steps { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
-.ln-steps a { color: inherit; text-decoration: none; display: block; }
-.ln-im, .ln-ph { aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: var(--surface); display: grid; place-items: center; }
-.ln-im img, .ln-strip img, .ln-duo img, .ln-split img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ln-n { display: block; margin-top: 14px; font: 11px var(--font-mono); letter-spacing: .14em; color: var(--accent); }
-.ln-steps b, .ln h3 { font-family: var(--font-title), Georgia, serif; font-weight: 400; font-size: 26px; }
-.ln-steps p, .ln-duo p { color: var(--fg-2); font-size: 14px; }
+.ln-ph { aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: var(--surface); display: grid; place-items: center; }
+.ln-strip img, .ln-duo img, .ln-split img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ln h3 { font-family: var(--font-title), Georgia, serif; font-weight: 400; font-size: 26px; }
+.ln-duo p { color: var(--fg-2); font-size: 14px; }
 .ln-go { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
 .ln-ph { padding: 16px; color: var(--fg-3); font: 12px var(--font-mono); text-align: center; }
 .ln-split, .ln-duo, .ln-models { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
@@ -53,7 +50,7 @@
 .ln-licence { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fg-2); font-size: 14px; max-width: 80ch; }
 @media (max-width: 900px) {
   .ln-hide { display: none; }
-  .ln-steps, .ln-split, .ln-duo, .ln-models { grid-template-columns: 1fr; }
+  .ln-split, .ln-duo, .ln-models { grid-template-columns: 1fr; }
   .ln-hero { min-height: 100svh; }
 }
 /* Phone portrait: Uttu sits in a sharp 4:5 band above the title instead of a blown-up landscape cover. */
