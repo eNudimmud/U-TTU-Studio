@@ -37,8 +37,6 @@ async function cloud(context: BrowserContext) {
   return { prompts: () => prompts, statuses: () => statuses, finish() { finished = true; } };
 }
 
-// The chain opens with the project switcher; CAST is the step, not the first button.
-const castStep = (page: Page) => page.locator('[data-film-nav-to="lora"]');
 const hide = (page: Page, hidden: boolean) => page.evaluate(value => {
   (window as unknown as { __hidden?: boolean }).__hidden = value;
   document.dispatchEvent(new Event('visibilitychange'));
@@ -71,7 +69,6 @@ test('a render left running is followed again on return, saved without opening C
   await expect(recover).toBeVisible();
   const box = await recover.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
-  await expect(castStep(back)).toHaveAttribute('data-state', 'vide');
 
   // 3 · In the background: no status reads at all.
   await hide(back, true);
@@ -82,7 +79,10 @@ test('a render left running is followed again on return, saved without opening C
   // 4 · The cloud finishes; back in the foreground the result is saved at once, without a tap.
   comfy.finish();
   await hide(back, false);
-  await expect(castStep(back)).toHaveAttribute('data-state', 'pret', { timeout: 6_000 });
   await expect(banner).toHaveCount(0, { timeout: 6_000 });
+  expect(comfy.prompts()).toBe(1);
+  // The step chain (and its « ready » mark) left the studio: the saved character shows in My studio.
+  await back.goto('/mon-studio?type=personnages');
+  await expect(back.locator('main')).toContainText('Léa', { timeout: 10_000 });
   expect(comfy.prompts()).toBe(1);
 });

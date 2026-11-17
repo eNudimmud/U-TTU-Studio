@@ -65,15 +65,13 @@ test.describe("toutes les tailles d'écran", () => {
         const chain = page.locator("[data-film-nav-to]");
         const portraitPhone = size.width < 768 && size.height >= size.width;
         const shortLandscape = size.height <= 500 && size.width > size.height;
-        if (["film", "prise", "montage"].includes(target.id)) {
-          await expect(chain).toHaveCount(5);
-        } else if (["entree", "outil", "creations", "barre"].includes(target.id)) {
-          await expect(chain).toHaveCount(0);
-        }
-        const filmStage = ["film", "prise", "montage"].includes(target.id);
-        if (portraitPhone && filmStage) {
-          // The chain is the film navigation; the bottom tabs would exceed 12 actions on the plan.
+        // The step chain left with the old pipeline: no page shows it. The old stages (gone in a later PR)
+        // still hide the bottom tabs on a phone; the top bar's menu is the way back.
+        await expect(chain).toHaveCount(0);
+        const oldStage = ["film", "prise", "montage"].includes(target.id);
+        if (portraitPhone && oldStage) {
           await expect(tabs).toBeHidden();
+          await expect(page.locator("[data-top-burger]").filter({ visible: true })).toHaveCount(1);
         } else if (portraitPhone) {
           await expect(tabs).toBeVisible();
           for (const item of await tabs.locator("a").all()) {
@@ -111,12 +109,12 @@ test("entrée : chaque carte a sa vignette, sans la maquette 3D retirée", async
   expect((await scout.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
-test("page de création unique : la barre, la porte du film, une rangée par famille avec vignettes réelles", async ({ page }) => {
+test("page de création unique : la barre, sans porte du film, une rangée par famille avec vignettes réelles", async ({ page }) => {
   await page.goto("/studio/legacy#outils/tous");
   const entry = page.locator("[data-studio-entry]");
   await expect(entry.locator("[data-entry-uttu], [data-entry-prompt]")).toHaveCount(0);
   await expect(page.locator("#u-title em")).toHaveCount(1);
-  await expect(page.locator("[data-entry-film]")).toBeVisible();
+  await expect(page.locator("[data-entry-film]")).toHaveCount(0);
   for (const fam of ["creer", "retoucher", "video", "3d", "son"]) await expect(entry.locator(`[data-outils-section="${fam}"]`)).toHaveCount(1);
   const thumbs = entry.locator('[data-outils-section="creer"] .u-outil-thumb img');
   await expect(thumbs.first()).toHaveAttribute("src", /\/exemples\/vignettes\/img-klein\.webp$/);

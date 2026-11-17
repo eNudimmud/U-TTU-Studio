@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { STORYBOARD_CLOSED, storyboardDoor, storyboardHeld, storyboardMount, storyweaveHref } from "../src/app/storyboard/closed.ts";
 import { GUIDE_HOME } from "../src/lib/guide/home-copy.ts";
@@ -57,8 +57,9 @@ test("the public address mounts StoryWeave, never the old board by default", () 
   assert.match(readFileSync("src/components/landing/home.tsx", "utf8"), /href=\{assetPath\("\/storyboard"\)\}/);
   assert.doesNotMatch(readFileSync("src/components/landing/home.tsx", "utf8"), /soonWord/);
   assert.match(readFileSync("src/components/app/creation-bar.tsx", "utf8"), /'\/storyboard'\)/);
-  assert.match(readFileSync("src/components/app/project-chain.tsx", "utf8"), /storyweaveHref\(\)/);
-  assert.match(readFileSync("src/components/app/project-chain.tsx", "utf8"), /!STORYBOARD_CLOSED &&/);
+  // Tools never send to StoryWeave: the old step chain (and its StoryWeave link) left the top bar.
+  assert.equal(existsSync("src/components/app/project-chain.tsx"), false);
+  assert.doesNotMatch(readFileSync("src/components/app/top-bar.tsx", "utf8"), /storyweaveHref|\/storyboard/);
 });
 
 test("public Alpha copy in EN, FR, DE and ES names the open board and keeps Alpha", () => {
@@ -95,7 +96,6 @@ test("Alpha sits on the board chrome and every heading that names StoryWeave", (
   assert.match(readFileSync("src/components/storyboard/storyboard-holding.tsx", "utf8"), /data-sw-alpha/);
   assert.match(readFileSync("src/components/storyweave/storyweave.tsx", "utf8"), /storyweave\.name[\s\S]*data-sw-alpha/);
   assert.match(readFileSync("src/components/landing/home.tsx", "utf8"), /copy\.swTitle[\s\S]*data-sw-alpha/);
-  assert.match(readFileSync("src/components/app/project-chain.tsx", "utf8"), /chrome\.storyweave[\s\S]*data-sw-alpha/);
   assert.match(readFileSync("src/components/guide/guide-home.tsx", "utf8"), /StoryWeave[\s\S]*data-sw-alpha/);
   assert.match(readFileSync("src/components/storyboard/storyboard-entry.tsx", "utf8"), /storyweave\.alpha[\s\S]*data-sw-alpha|data-sw-alpha[\s\S]*storyweave\.alpha/);
   assert.match(readFileSync("src/components/app/creation-bar.tsx", "utf8"), /chrome\.alpha/);

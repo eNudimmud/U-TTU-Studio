@@ -64,10 +64,9 @@ describe("tools sections", () => {
       for (const phase of PHASES) assert.equal(typeof clair.phase[phase], "string", `${code} ${phase}`);
       for (const row of ["picture", "shot"]) assert.equal(typeof clair.fixRow[row], "string", `${code} ${row}`);
       assert.equal(typeof clair.seeAll, "string");
-      const prise = { en: "Shoot", fr: "PRISE", de: "Prise", es: "Prise" } as const;
-      const decor = { en: "Set", fr: "DÉCOR", de: "Décor", es: "Décor" } as const;
-      assert.equal(clair.path.prise, prise[code as keyof typeof prise]);
-      assert.equal(clair.path.decor, decor[code as keyof typeof decor]);
+      // The Cast/Set/Shoot/Edit chips left the hero with the old pipeline.
+      assert.equal(clair.path, undefined, code);
+      assert.equal(clair.pathLabel, undefined, code);
     }
     const en = JSON.parse(readFileSync("messages/en.json", "utf8")).clair;
     assert.deepEqual(SHELF_ORDER.map(id => en.fam[id]), ["Images", "Characters", "Places", "3D", "Shots", "Fix", "Sound", "Finish", "Montage"]);

@@ -32,7 +32,7 @@ export function ProjectGallery({ onUseRef, defaultFilter = "tout", type, dense, 
 }) {
   const { t } = useI18n();
   const session = useStudio();
-  const { cast, decor, media, studio, loose, pickCast, pickDecor, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo, copyDecorTo, importAssets, refreshStudio, holdRef, holdClip } = session;
+  const { cast, decor, media, studio, loose, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo, copyDecorTo, importAssets, refreshStudio, holdRef, holdClip } = session;
   const [pending, setPending] = useState<AssetRecord | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -115,18 +115,8 @@ export function ProjectGallery({ onUseRef, defaultFilter = "tout", type, dense, 
       title={title}
       projects={studio.projects.filter(item => item.slug !== studio.project)}
       onRefresh={() => void refreshStudio()}
-      onEmptyDecor={() => { window.location.hash = "scene"; }}
       onImport={files => void importAssets(files, defaultFilter === "personnage" || defaultFilter === "decor" ? defaultFilter : undefined)}
       onUseRef={holdAsRef}
-      onPrise={asset => {
-        if (!isStudioAppPath(window.location.pathname)) {
-          window.location.href = assetPath(studioTarget(asset.kind === 'decor' ? 'lieu' : asset.kind === 'personnage' ? 'personnage' : 'prise', asset.id, studio.project));
-          return;
-        }
-        if (asset.kind === "decor") void pickDecor(asset.id);
-        else if (asset.kind === "personnage") void pickCast(asset.id);
-        window.location.hash = "prise";
-      }}
       onMontage={asset => {
         if (!isStudioAppPath(window.location.pathname)) {
           window.location.href = assetPath(studioTarget('asset', asset.id, studio.project));

@@ -94,7 +94,8 @@ function AtelierFrame() {
     const list: Note[] = [];
     const sequences = studio.sequences.length > 0 ? studio.sequences.map(item => ({ id: item.id, name: item.name })) : (showDemo ? DEMO_SEQUENCES : []);
     for (const item of sequences) list.push({ id: item.id, kind: "sequence", name: item.name, text: t("atelier.sequences"), href: studioHref(showDemo, "sequence", item.id) });
-    for (const shot of studio.shots) list.push({ id: shot.id, kind: "sequence", name: shot.name, text: shot.note, href: studioHref(false, "plan", shot.id) });
+    // A shot note has no link: the PRISE stage left the studio. Montage stays a tool, so a sequence still opens it.
+    for (const shot of studio.shots) list.push({ id: shot.id, kind: "sequence", name: shot.name, text: shot.note, href: null });
     const memory = memoryFilled(studio.memory)
       ? [
           ...(["bible", "style", "lexique", "prompts"] as const).filter(kind => studio.memory[kind].trim()).map(kind => ({ id: kind, name: t(`memory.${kind}`), text: studio.memory[kind] })),

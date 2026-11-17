@@ -66,17 +66,15 @@ test("carte d'outil : récents et « Voir tous les outils » sans quitter le pan
 });
 
 test("sélecteur de projet : créer un projet en un geste, il devient le projet en cours", async ({ page }) => {
-  await page.goto("/studio/legacy#personnage");
-  const narrow = (page.viewportSize()?.width ?? 1280) < 900;
+  // The project switcher left the old step chain for the top bar (the drawer on a phone).
+  await page.goto("/studio/legacy#outils/tous");
+  await expect(page.locator("[data-outil]").first()).toBeVisible();
+  const narrow = (page.viewportSize()?.width ?? 1280) < 768;
   const switcher = narrow
     ? page.locator("#u-drawer [data-project-switcher]")
-    : page.locator(".u-chain [data-project-switcher]").filter({ visible: true }).first();
-  if (narrow) {
-    await page.locator("[data-chain-menu], [data-top-burger]").filter({ visible: true }).first().click();
-    await expect(switcher).toBeVisible();
-  } else {
-    await expect(switcher).toBeVisible();
-  }
+    : page.locator(".u-topbar .u-top-left [data-project-switcher]");
+  if (narrow) await page.locator("[data-top-burger]").filter({ visible: true }).first().click();
+  await expect(switcher).toBeVisible();
   await switcher.locator("button").first().click();
   await expect(switcher.locator("[data-project-new]")).toBeVisible();
   await switcher.locator("[data-project-new]").fill("Court métrage");

@@ -3,22 +3,9 @@
 
 export type LandingLocale = "en" | "fr" | "de" | "es";
 
-export interface LandingStep {
-  id: string;
-  name: string;
-  body: string;
-  href: string;
-  go: string;
-  image: string;
-  alt: string;
-}
-
 export interface LandingCopy {
   readGuide: string;
   heroLead: string;
-  stepsTitle: string;
-  stepsLead: string;
-  steps: LandingStep[];
   looksEyebrow: string;
   looksTitle: string;
   looksLead: string;
@@ -45,16 +32,7 @@ export interface LandingCopy {
 
 const en: LandingCopy = {
   readGuide: "Read the Guide",
-  heroLead: "Cast, Set, Shoot, Edit, Finish — the same five steps for Cinema and Anime. Only the models change: live action or animation.",
-  stepsTitle: "Cast, Set, Shoot, Edit, Finish.",
-  stepsLead: "Cinema and Anime use these five steps, in this order.",
-  steps: [
-    { id: "cast", name: "Cast", body: "The people in the film, filed as references.", href: "/studio#personnage", go: "Open Cast", image: "/images/accueil/uttu-portrait-1280.webp", alt: "Uttu, the character, from her official references" },
-    { id: "set", name: "Set", body: "A place from a text, a photo or a real location.", href: "/studio#scene", go: "Open Set", image: "/exemples/decor-quai-nuit.webp", alt: "A cobbled quay at night" },
-    { id: "shoot", name: "Shoot", body: "Put them in the set, frame the shot, then render.", href: "/studio#prise", go: "Open Shoot", image: "/exemples/outils/prise-uttu-quai-poster.jpg", alt: "The shot: Uttu walking on the quay at night" },
-    { id: "edit", name: "Edit", body: "Video, voice, music and text on four tracks. MP4 export in your browser — no render.", href: "/studio#montage", go: "Open Edit", image: "/media/accueil/edit-timeline.webp", alt: "The Edit timeline: four shots on one track, the second selected" },
-    { id: "finish", name: "Finish", body: "Sharper and larger. Nothing is regenerated.", href: "/studio#finaliser", go: "Open Finish", image: "/media/accueil/finaliser-avant-apres-1280.webp", alt: "The same quay shot, before (left) and after Finish (right)" },
-  ],
+  heroLead: "Use the tools one at a time, or tell the whole story in StoryWeave. Cinema and Anime share one studio. Only the models change: live action or animation.",
   looksEyebrow: "Cinema and Anime",
   looksTitle: "Two looks, one studio.",
   looksLead: "Cinema and Anime sit side by side in the studio. Choosing one starts no render.",
@@ -79,24 +57,14 @@ const en: LandingCopy = {
   trust: ["Open source, MIT licence", "Sign in with Comfy, or paste a key. We keep neither", "Nothing runs without your OK"],
 };
 
-function tr(base: LandingCopy, patch: Partial<LandingCopy> & { steps?: LandingStep[] }): LandingCopy {
-  return { ...base, ...patch, steps: patch.steps ?? base.steps };
+function tr(base: LandingCopy, patch: Partial<LandingCopy>): LandingCopy {
+  return { ...base, ...patch };
 }
 
-const step = (index: number, patch: Pick<LandingStep, "name" | "body" | "go" | "alt">): LandingStep => ({ ...en.steps[index]!, ...patch });
 
 const fr = tr(en, {
   readGuide: "Lire le guide",
-  heroLead: "Cast, Décor, Prise, Montage, Finaliser — les mêmes cinq étapes pour le cinéma et l’anime. Seuls les modèles changent : prise de vues réelles ou animation.",
-  stepsTitle: "Cast, Décor, Prise, Montage, Finaliser.",
-  stepsLead: "Le cinéma et l’anime utilisent ces cinq étapes, dans cet ordre.",
-  steps: [
-    step(0, { name: "CAST", body: "Les personnes du film, rangées comme références.", go: "Ouvrir CAST", alt: "Uttu, le personnage, d’après ses références officielles" }),
-    step(1, { name: "DÉCOR", body: "Un lieu à partir d’un texte, d’une photo ou d’un vrai endroit.", go: "Ouvrir DÉCOR", alt: "Un quai pavé, de nuit" }),
-    step(2, { name: "PRISE", body: "Place-les dans le décor, cadre, puis lance le rendu.", go: "Ouvrir PRISE", alt: "La prise : Uttu marche sur le quai, de nuit" }),
-    step(3, { name: "MONTAGE", body: "Vidéo, voix, musique et texte sur quatre pistes. Export MP4 dans ton navigateur — aucun rendu.", go: "Ouvrir MONTAGE", alt: "La timeline du montage : quatre plans sur une piste, le deuxième sélectionné" }),
-    step(4, { name: "FINALISER", body: "Plus net et plus grand. Rien n’est régénéré.", go: "Ouvrir FINALISER", alt: "Le même plan du quai, avant (à gauche) et après finaliser (à droite)" }),
-  ],
+  heroLead: "Utilise les outils un par un, ou raconte toute l’histoire dans StoryWeave. Le cinéma et l’anime partagent un studio. Seuls les modèles changent : prise de vues réelles ou animation.",
   looksEyebrow: "Cinéma et Anime",
   looksTitle: "Deux regards, un studio.",
   looksLead: "Le cinéma et l’anime restent côte à côte dans le studio. Choisir l’un ne lance aucun rendu.",
@@ -121,16 +89,7 @@ const fr = tr(en, {
 
 const de = tr(en, {
   readGuide: "Guide lesen",
-  heroLead: "Besetzung, Kulisse, Take, Schnitt, Finalisieren — dieselben fünf Schritte für Kino und Anime. Nur die Modelle ändern sich: Realfilm oder Animation.",
-  stepsTitle: "Besetzung, Kulisse, Take, Schnitt, Finalisieren.",
-  stepsLead: "Kino und Anime nutzen diese fünf Schritte, in dieser Reihenfolge.",
-  steps: [
-    step(0, { name: "Besetzung", body: "Die Personen des Films, abgelegt als Referenzen.", go: "Besetzung öffnen", alt: "Uttu, die Figur, nach ihren offiziellen Referenzen" }),
-    step(1, { name: "Kulisse", body: "Ein Ort aus Text, Foto oder einem echten Platz.", go: "Kulisse öffnen", alt: "Ein gepflasterter Kai bei Nacht" }),
-    step(2, { name: "Take", body: "Setze sie in die Kulisse, kadriere, dann rendere.", go: "Take öffnen", alt: "Der Take: Uttu geht nachts über den Kai" }),
-    step(3, { name: "Schnitt", body: "Video, Stimme, Musik und Text auf vier Spuren. MP4-Export im Browser — kein Rendering.", go: "Schnitt öffnen", alt: "Die Schnitt-Timeline: vier Einstellungen auf einer Spur, die zweite ausgewählt" }),
-    step(4, { name: "Finalisieren", body: "Schärfer und größer. Nichts wird neu erzeugt.", go: "Finalisieren öffnen", alt: "Dieselbe Kai-Einstellung, vorher (links) und nach dem Finalisieren (rechts)" }),
-  ],
+  heroLead: "Nutze die Werkzeuge einzeln, oder erzähl die ganze Geschichte in StoryWeave. Kino und Anime teilen ein Studio. Nur die Modelle ändern sich: Realfilm oder Animation.",
   looksEyebrow: "Kino und Anime",
   looksTitle: "Zwei Blicke, ein Studio.",
   looksLead: "Kino und Anime stehen im Studio nebeneinander. Die Wahl startet kein Rendering.",
@@ -155,16 +114,7 @@ const de = tr(en, {
 
 const es = tr(en, {
   readGuide: "Leer la guía",
-  heroLead: "Reparto, Decorado, Toma, Montaje, Finalizar — los mismos cinco pasos para cine y anime. Solo cambian los modelos: imagen real o animación.",
-  stepsTitle: "Reparto, Decorado, Toma, Montaje, Finalizar.",
-  stepsLead: "Cine y anime usan estos cinco pasos, en este orden.",
-  steps: [
-    step(0, { name: "Reparto", body: "Las personas de la película, guardadas como referencias.", go: "Abrir Reparto", alt: "Uttu, el personaje, según sus referencias oficiales" }),
-    step(1, { name: "Decorado", body: "Un lugar desde un texto, una foto o un sitio real.", go: "Abrir Decorado", alt: "Un muelle empedrado, de noche" }),
-    step(2, { name: "Toma", body: "Ponlas en el decorado, encuadra y luego renderiza.", go: "Abrir Toma", alt: "La toma: Uttu camina por el muelle, de noche" }),
-    step(3, { name: "Montaje", body: "Vídeo, voz, música y texto en cuatro pistas. Exportación MP4 en tu navegador — sin render.", go: "Abrir Montaje", alt: "La línea de tiempo del montaje: cuatro planos en una pista, el segundo seleccionado" }),
-    step(4, { name: "Finalizar", body: "Más nítido y más grande. Nada se regenera.", go: "Abrir Finalizar", alt: "El mismo plano del muelle, antes (izquierda) y después de finalizar (derecha)" }),
-  ],
+  heroLead: "Usa las herramientas una a una, o cuenta toda la historia en StoryWeave. Cine y anime comparten un estudio. Solo cambian los modelos: imagen real o animación.",
   looksEyebrow: "Cine y Anime",
   looksTitle: "Dos miradas, un estudio.",
   looksLead: "Cine y anime quedan juntos en el estudio. Elegir uno no lanza ningún render.",

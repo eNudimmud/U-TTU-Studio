@@ -6,12 +6,13 @@ import { GUIDE_HOME } from "../src/lib/guide/home-copy.ts";
 const FORBIDDEN = /\b(free|gratuit|gratis|kostenlos|mira)\b/i;
 
 describe("guide", () => {
-  it("describes five steps, estimated costs, and no free or Mira", () => {
+  it("no five-step pipeline, estimated costs, and no free or Mira", () => {
     for (const [locale, copy] of Object.entries(GUIDE_HOME)) {
       const text = JSON.stringify(copy);
       assert.equal(FORBIDDEN.test(text), false, locale);
-      assert.equal(copy.steps.length, 5, locale);
-      assert.match(copy.steps[4]!.body, /regenerat|régénéré|neu erzeugt|regenera/i, locale);
+      assert.equal("steps" in copy, false, locale);
+      assert.equal(copy.toc.some(item => item.id === "steps"), false, locale);
+      assert.doesNotMatch(text, /#personnage|#prise|#scene|#montage|#finaliser|\/studio\/cgi/, locale);
       assert.ok(copy.costs.every(row => /estim|geschätzt|render|rendu/i.test(row.price)), locale);
       assert.equal(copy.faq.some(item => /Nano Banana/.test(item.a)), false, locale);
       const sub = copy.faq.find(item => /subscription|abonnement|Abo|suscripci[oó]n/i.test(item.q));

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -68,21 +68,14 @@ describe("lexique français", () => {
     assert.equal(values.includes("Coffre"), false);
   });
 
-  it("names the chain, the file engine and the file path apart", () => {
-    const chainFile = read("src/components/app/project-chain.tsx");
-    const chain = chainFile.slice(chainFile.indexOf("export const CHAIN"), chainFile.indexOf("const MenuIcon"));
-    assert.match(chain, /key: "nav.character"/);
-    assert.match(chain, /key: "nav.scene"/);
-    assert.match(chain, /key: "nav.take"/);
-    assert.match(chain, /key: "nav.finish"/);
+  it("the step chain is gone; the stage names left in FR stay in the house words", () => {
+    assert.equal(existsSync("src/components/app/project-chain.tsx"), false);
     assert.equal(fr.nav.character, "CAST");
     assert.equal(fr.nav.scene, "DÉCOR");
     assert.equal(fr.nav.take, "PRISE");
-    assert.equal(fr.nav.edit, "MONTAGE");
     assert.equal(fr.nav.finish, "FINALISER");
-    assert.equal(fr.nav.chain, "CAST, DÉCOR, PRISE, MONTAGE, FINALISER");
+    assert.equal(fr.nav.chain, undefined);
     assert.equal(fr.nav.studio, "Mon studio");
-    assert.doesNotMatch(chain, /Personnage \(fichier\)|Look|Rôle/);
   });
 
   it("keeps #look and the fiche payers", () => {

@@ -111,7 +111,7 @@ test('carte du plan : de l’accueil au POST en ≤ 3 taps et 1 champ, puis la p
 
   // On the cut without a tap.
   await page.locator('[data-film-montage]').click();
-  await expect(page.locator('.u-chain [aria-current="page"]')).toContainText('MONTAGE');
+  await expect(page.locator('.u-app')).toHaveAttribute('data-studio', 'montage');
   // PR 9: two views; MONTAGE shows the length of the film once a shot is in it.
   await expect(page.locator('[data-fm-duree]')).toContainText(/\d+:\d\d/, { timeout: 20_000 });
 });

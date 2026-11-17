@@ -59,23 +59,6 @@ export function HomeLanding() {
       </section>
 
       <div className="ln-wrap">
-        <section id="steps">
-          <p className="eyebrow">{t("accueil.flowTitle")}</p>
-          <h2>{copy.stepsTitle}</h2>
-          <p className="ln-lead">{copy.stepsLead}</p>
-          <ol className="ln-steps">
-            {copy.steps.map((step, index) => <li key={step.id}>
-              <a href={assetPath(step.href)}>
-                <div className="ln-im"><img src={assetPath(step.image)} alt={step.alt} width={800} height={600} loading="lazy" decoding="async" /></div>
-                <span className="ln-n">0{index + 1}</span>
-                <b>{step.name}</b>
-                <p>{step.body}</p>
-                <span className="ln-go">{step.go}</span>
-              </a>
-            </li>)}
-          </ol>
-        </section>
-
         <section id="looks">
           <p className="eyebrow">{copy.looksEyebrow}</p>
           <h2>{copy.looksTitle}</h2>

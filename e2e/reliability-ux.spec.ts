@@ -20,7 +20,8 @@ test('contrat vidéo LTX simulé : confirmation renouvelée, reçu, reprise et a
   await page.goto('/studio/legacy#personnage');
   await expect(page.getByLabel('Importer un personnage', { exact: true })).toBeEnabled();
   await page.getByLabel('Importer un personnage', { exact: true }).setInputFiles({ name: 'Portrait.webp', mimeType: 'image/webp', buffer: portrait });
-  await expect(page.getByRole('navigation').getByRole('button', { name: 'CAST' })).toContainText('Prêt');
+  // The step chain (and its « Prêt » mark) left the studio: the imported card's name form is the proof it is saved.
+  await expect(page.locator('[data-import-name]')).toBeVisible();
   // Raccord now lives in the « Outils » hub, one click from the top bar, in the single tool panel.
   await openToolsHub(page);
   await page.locator('[data-outil="vid-raccord"]').click();
@@ -47,8 +48,8 @@ test('contrat vidéo LTX simulé : confirmation renouvelée, reçu, reprise et a
   await page.locator('.u-asset-detail').getByRole('button', { name: 'Ajouter au montage', exact: true }).click();
   await expect(page).toHaveURL(/\/studio\/legacy\?project=my-film#montage$/);
   await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]')).toHaveCount(1);
-  // Nav badge flips once the cut is filled; vault write is awaited in montage-stage.
-  await expect(page.getByRole('button', { name: /MONTAGE/ })).not.toContainText('Vide');
+  // The step chain's badge left with the chain: the cut's length shows once the clip is in it.
+  await expect(page.locator('[data-fm-duree]')).toContainText(/\d+:\d\d/, { timeout: 20_000 });
   await page.reload();
   await expect(page.getByRole('region', { name: 'MONTAGE' })).toBeVisible();
   await expect(page.locator('[data-fm-track="plans"] [data-fm-clip]')).toHaveCount(1);
@@ -62,7 +63,8 @@ test('stockage réel, import conservé après fermeture et confirmation accessib
   await page.goto('/studio/legacy#personnage');
   await expect(page.getByLabel('Importer un personnage', { exact: true })).toBeEnabled();
   await page.getByLabel('Importer un personnage', { exact: true }).setInputFiles({ name: 'Portrait-archive.webp', mimeType: 'image/webp', buffer: portrait });
-  await expect(page.getByRole('navigation').getByRole('button', { name: 'CAST' })).toContainText('Prêt');
+  // The step chain (and its « Prêt » mark) left the studio: the imported card's name form is the proof it is saved.
+  await expect(page.locator('[data-import-name]')).toBeVisible();
   const credits = page.locator('header .u-credit');
   await credits.click();
   const dialog = page.getByRole('dialog');
@@ -114,7 +116,8 @@ test('contrat simulé : identifier un envoi ambigu ne crée jamais un autre rend
   await page.goto('/studio/legacy#personnage');
   await expect(page.getByLabel('Importer un personnage', { exact: true })).toBeEnabled();
   await page.getByLabel('Importer un personnage', { exact: true }).setInputFiles({ name: 'Initial.webp', mimeType: 'image/webp', buffer: portrait });
-  await expect(page.getByRole('navigation').getByRole('button', { name: 'CAST' })).toContainText('Prêt');
+  // The step chain (and its « Prêt » mark) left the studio: the imported card's name form is the proof it is saved.
+  await expect(page.locator('[data-import-name]')).toBeVisible();
   await page.evaluate(async key => {
     const account = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))), byte => byte.toString(16).padStart(2, '0')).join('');
     localStorage.setItem('u-ttu-operation', JSON.stringify({ version: 1, kind: 'cast', project: 'my-film', id: 'recovered-cast', name: 'Portrait récupéré', prompt: 'Test de récupération', at: '2026-10-16T00:00:00Z', account, refs: [], template: 'image_flux3_klein_t2i', quote: 4, balanceBefore: 100, jobId: null }));

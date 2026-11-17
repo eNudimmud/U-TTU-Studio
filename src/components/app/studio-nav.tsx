@@ -4,9 +4,9 @@
 // - the project rail lists the vault folders (uttu-coffre). Names stay readable from 768 px;
 //   below that they wrap in a row. Linking Obsidian, export and import stay on /mon-studio.
 // - from 768 px, StudioRail (unmounted) still describes the old tool rail: search, the five families,
-//   « Repérer un lieu », « Réaliser un film », « Mes créations ». The top bar replaced that rail.
+//   « Repérer un lieu », « Mes créations ». The top bar replaced that rail.
 // - below 768 px, a bottom bar: Studio · Mes créations · Guide. The account menu and the
-//   drawer stay in the top bar. Film left this bar; the five steps are the chain.
+//   drawer stay in the top bar. Film left this bar.
 
 import { useEffect, useMemo } from "react";
 import { assetPath } from "@/lib/site";
@@ -151,9 +151,6 @@ export function StudioRail({ place, onSearch }: { place: Place; onSearch(): void
     </ul>
     <span className="u-rail-sep" aria-hidden="true" />
     <ul role="list" className="u-rail-list">
-      <li><a className="u-rail-item" href={assetPath(`${home}#prise`)} data-rail-film="" aria-current={place === "realiser" || place === "montage" ? "page" : undefined} aria-label={t("entry.film")}>
-        <FamilyIcon fam="film" /><span className="u-rail-name">{t("entry.film")}</span>
-      </a></li>
       <li><a className="u-rail-item" href={assetPath("/mon-studio")} data-rail-creations="" aria-current={place === "creations" ? "page" : undefined} aria-label={t("top.creations")}>
         <FamilyIcon fam="creations" /><span className="u-rail-name">{t("top.creations")}</span>
       </a></li>

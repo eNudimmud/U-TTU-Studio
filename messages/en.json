@@ -19,8 +19,6 @@
     "character": "Cast",
     "scene": "Set",
     "take": "Shoot",
-    "edit": "Edit",
-    "chain": "Cast, set, shoot, edit, finish",
     "sphere": "Library",
     "sheets": "Sheets",
     "studio": "My studio",
@@ -50,7 +48,6 @@
     "sub2": "{n} tools on your Comfy account, paid with your credits, with a quote before every one.",
     "g1": "One character, the same in every shot.",
     "g1Alt": "Uttu, a hooded arachnid goddess of creation on a night quay",
-    "flowTitle": "The same five steps",
     "flow": {
       "cast": {
         "name": "CAST"
@@ -756,7 +753,6 @@
     "noText": "No text is sent with this action."
   },
   "stage": {
-    "ready": "Ready",
     "name": "Name",
     "chooseDecor": "Pick a set",
     "connectComfy": "Connect my Comfy account",
@@ -765,8 +761,7 @@
     "engine": {
       "ltx": "LTX · Simple motion",
       "h3": "MiniMax H3 · Up to nine pictures"
-    },
-    "next": "Next"
+    }
   },
   "create": {
     "castLead": "Create your character, then reuse them.",
@@ -2430,7 +2425,6 @@
   "entry": {
     "linkTitle": "To run a render, connect your Comfy account.",
     "link": "Connect",
-    "film": "Make a film",
     "filmLine": "Character, place, shot, then the edit.",
     "tools": "Tools"
   },
@@ -3638,17 +3632,6 @@
     "deviceModel": "On this device",
     "closedWord": "Closed",
     "uniKicker": "Subscription universes",
-    "pathLabel": "The film",
-    "path": {
-      "cast": "Cast",
-      "castLine": "who",
-      "decor": "Set",
-      "decorLine": "where",
-      "prise": "Shoot",
-      "priseLine": "the shot",
-      "montage": "Edit",
-      "montageLine": "the cut"
-    },
     "fam": {
       "all": "All",
       "creer": "Images",

@@ -2,7 +2,7 @@
 
 // One top bar for every studio page:
 // logo · Studio · Mes créations | search · account and credits · language menu.
-// The five steps and the universe live under it. Below 1024 px the same items live in one drawer.
+// The current project sits beside the logo. The universe lives under it. Below 1024 px the same items live in one drawer.
 // The rail (from 768 px) and the bottom bar (phones) come with it: see studio-nav.tsx.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -13,12 +13,10 @@ import { cherche, familleVitrine, outilsPublics } from "@/lib/outils/catalogue";
 import { clearTasks, listTasks, subscribeTasks, type Task } from "@/lib/tasks";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { Brand } from "@/components/brand";
-import type { Tab } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
 import { toggleAssistant, useAssistantOpen } from "./assistant-panel";
 import { StudioProjectRail, StudioTabs, useTopHeight } from "./studio-nav";
 import { useStudioHome } from "./studio-home-context";
-import { ProjectChain } from "./project-chain";
 import { PromptLibraryLink, ShellRow } from "./shell-row";
 import { LienAbonnement } from "./lien-abonnement";
 import { SUBSCRIPTION_REQUIRED_MESSAGE } from "@/lib/render/subscription-required";
@@ -55,13 +53,10 @@ function useTasks(): Task[] {
   return tasks;
 }
 
-export function TopBar({ place, view, step = null, onStep, cutReady = false }: { place: Place; view?: StudioView; step?: string | null; onStep?(tab: Tab): void; cutReady?: boolean }) {
+export function TopBar({ place, view }: { place: Place; view?: StudioView }) {
   const shown: StudioView = view ?? (place === "creations" ? "library" : place === "creer" ? "story" : "stage");
   const { t, say } = useI18n();
-  const { ready, connected, balance, balanceNote, setSheet, cast, decor } = useStudio();
-  const own = (id: string) => !id.startsWith("demo-");
-  const castReady = cast.some(card => own(card.id) && Boolean(card.sheet || card.preview || card.photos.length));
-  const decorReady = decor.some(card => own(card.id) && Boolean(card.sheet || card.preview));
+  const { ready, connected, balance, balanceNote, setSheet } = useStudio();
   const assistantOpen = useAssistantOpen();
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -93,6 +88,7 @@ export function TopBar({ place, view, step = null, onStep, cutReady = false }: {
     <header className="u-top u-topbar" data-topbar="">
       <div className="u-top-left">
         <Brand className="u-mark" href={assetPath("/")} />
+        <ProjectSwitcher />
       </div>
       <nav className="u-top-nav" aria-label={t("top.nav")}>
         <MainNav place={place} view={shown} />
@@ -115,7 +111,6 @@ export function TopBar({ place, view, step = null, onStep, cutReady = false }: {
       </div>
     </header>
     <StudioProjectRail />
-    {shown === "stage" && <ProjectChain step={step ?? (place === "look" ? "look" : null)} onStep={onStep} project={<ProjectSwitcher />} onMenu={() => setDrawer(true)} ready={{ lora: castReady, scene: decorReady, prise: castReady && decorReady, montage: cutReady, finaliser: cutReady }} />}
     <ShellRow home={place === "creer"} />
     {drawer && <div className="u-drawer-scrim" onClick={() => setDrawer(false)}>
       <aside id="u-drawer" className="u-drawer" data-drawer="" role="dialog" aria-modal="true" aria-label={t("top.menu")} onClick={event => event.stopPropagation()}>
@@ -273,7 +268,6 @@ function SearchPalette({ onClose }: { onClose(): void }) {
   const needle = query.trim();
   const places = [
     { id: "look", href: "/anime", label: t("chrome.look"), line: t("chrome.lookAnime") },
-    { id: "finish", href: `${home}#finaliser`, label: t("nav.finish"), line: t("chrome.finishLead") },
     { id: "guide", href: "/guide", label: t("chrome.guide"), line: t("chrome.openGuide") },
   ].filter(item => !needle || cherche(`${item.label} ${item.line}`, needle));
   const tools = outilsPublics(outilsFiltre).filter(item => !needle || cherche(`${t(`outils.t.${item.id}.title`)} ${t(`outils.t.${item.id}.line`)} ${t(`outils.fam.${familleVitrine(item)}`)}`, needle)).slice(0, needle ? 8 : 6);

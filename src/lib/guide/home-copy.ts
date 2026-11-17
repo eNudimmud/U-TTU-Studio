@@ -10,8 +10,6 @@ export interface GuideHome {
   toc: { id: string; label: string }[];
   startTitle: string;
   start: { n: string; title: string; body: string; href?: string; link?: string }[];
-  stepsTitle: string;
-  steps: { title: string; body: string }[];
   cgiTitle: string;
   cgiBody: string;
   cgiLink: string;
@@ -34,10 +32,9 @@ const en: GuideHome = {
   kicker: "Guide",
   title: "Learn here.",
   titleEm: "Shoot",
-  lede: "How the studio works, what each step does, what things cost. The studio stays clean for your work; every explanation lives here.",
+  lede: "How the studio works, what each tool does, what things cost. The studio stays clean for your work; every explanation lives here.",
   toc: [
     { id: "start", label: "Start" },
-    { id: "steps", label: "The 5 steps" },
     { id: "cgi", label: "Cinema" },
     { id: "look", label: "Anime" },
     { id: "costs", label: "Costs" },
@@ -46,16 +43,8 @@ const en: GuideHome = {
   startTitle: "Three things, then you shoot.",
   start: [
     { n: "01", title: "Sign in with Comfy", body: "Sign in with your Comfy account, or paste a key. Tools are paid with your credits. The key stays in this browser." },
-    { n: "02", title: "Make your first character", body: "One sentence or up to 4 photos. The quote shows before anything runs.", href: "/studio#personnage", link: "Open Cast" },
+    { n: "02", title: "Pick a tool", body: "Characters, Places, Shots, Fix, Finish. The quote shows before anything runs.", href: "/studio#outils/tous", link: "Open Tools" },
     { n: "03", title: "Ask Uttu when stuck", body: "The round button in the studio bar. She suggests; you launch." },
-  ],
-  stepsTitle: "Cast · Set · Shoot · Edit · Finish",
-  steps: [
-    { title: "Cast", body: "Your characters, the same face in every shot." },
-    { title: "Set", body: "A place from a text, a photo, or a real location scouted in 3D." },
-    { title: "Shoot", body: "Prepare, frame, preview in 3D, render, keep the best take." },
-    { title: "Edit", body: "Four tracks — video, voice, music, text. MP4 export runs in your browser, no render." },
-    { title: "Finish", body: "Makes the kept takes sharper and larger. Nothing is regenerated." },
   ],
   cgiTitle: "Cinema",
   cgiBody: "Cinema generations use specialised models \u2014 Klein, Qwen, LTX, MiniMax H3, SeedVR2 \u2014 and need a Comfy Cloud subscription. The prompting guide uses precise terms: anamorphic, rack focus, golden hour. Credits tools work with credits only. Cloud workflows with no Router path sit under Needs a subscription.",
@@ -78,7 +67,7 @@ const en: GuideHome = {
   faqTitle: "Questions",
   alpha: "Alpha",
   faq: [
-    { q: "How do I start?", a: "Open the studio and sign in with Comfy, or paste a key, then start with Cast. Every button shows ≈ how many credits it costs before it starts." },
+    { q: "How do I start?", a: "Open the studio and sign in with Comfy, or paste a key, then pick a tool. Every button shows ≈ how many credits it costs before it starts." },
     { q: "What costs credits?", a: "Image, video and sound renders, on your Comfy account, paid with your credits. Uttu’s replies cost a little; touring the studio, scouting a place on the map and exporting your edit start no render." },
     { q: "Do I need a Comfy subscription?", a: "No, for the tools: they run on your Comfy credits. ANIME and CINEMA generations use specialised models and need a Comfy Cloud subscription. Credits tools work with credits only. Cloud workflows with no Router path sit under Needs a subscription." },
     { q: "Is my key safe?", a: "Your key stays in your browser; the studio keeps no key on a server. If it leaks, delete it on platform.comfy.org and make a new one." },
@@ -96,10 +85,9 @@ const fr: GuideHome = {
   ...en,
   title: "Apprends ici.",
   titleEm: "Tourne",
-  lede: "Comment le studio marche, ce que fait chaque étape, ce que ça coûte. Le studio reste net pour ton travail ; chaque explication est ici.",
+  lede: "Comment le studio marche, ce que fait chaque outil, ce que ça coûte. Le studio reste net pour ton travail ; chaque explication est ici.",
   toc: [
     { id: "start", label: "Commencer" },
-    { id: "steps", label: "Les 5 étapes" },
     { id: "cgi", label: "Cinéma" },
     { id: "look", label: "Anime" },
     { id: "costs", label: "Coûts" },
@@ -108,16 +96,8 @@ const fr: GuideHome = {
   startTitle: "Trois choses, puis tu tournes.",
   start: [
     { n: "01", title: "Connecte-toi avec Comfy", body: "Connecte-toi avec ton compte Comfy, ou colle une clé. Les outils se paient avec tes crédits. La clé reste dans ce navigateur." },
-    { n: "02", title: "Fais ton premier personnage", body: "Une phrase, ou jusqu’à 4 photos. Le devis s’affiche avant tout lancement.", href: "/studio#personnage", link: "Ouvrir CAST" },
+    { n: "02", title: "Choisis un outil", body: "Personnages, Lieux, Plans, Corriger, Finitions. Le devis s’affiche avant tout lancement.", href: "/studio#outils/tous", link: "Ouvrir les outils" },
     { n: "03", title: "Demande à Uttu si tu bloques", body: "Le bouton rond dans la barre du studio. Elle propose ; tu lances." },
-  ],
-  stepsTitle: "CAST · DÉCOR · PRISE · MONTAGE · FINALISER",
-  steps: [
-    { title: "CAST", body: "Tes personnages, le même visage dans chaque plan." },
-    { title: "DÉCOR", body: "Un lieu à partir d’un texte, d’une photo, ou d’un vrai endroit repéré en 3D." },
-    { title: "PRISE", body: "Préparer, cadrer, prévisualiser en 3D, rendre, garder la meilleure prise." },
-    { title: "MONTAGE", body: "Quatre pistes — vidéo, voix, musique, texte. L’export MP4 tourne dans ton navigateur, aucun rendu." },
-    { title: "FINALISER", body: "Rend les prises gardées plus nettes et plus grandes. Rien n’est régénéré." },
   ],
   cgiTitle: "Cinéma",
   cgiBody: "Les générations Cinéma utilisent des modèles spécialisés — Klein, Qwen, LTX, MiniMax H3, SeedVR2 — et demandent un abonnement Comfy Cloud. Le guide de prompting utilise des termes précis : anamorphic, rack focus, golden hour. Les outils à crédits fonctionnent avec des crédits seulement. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ».",
@@ -138,7 +118,7 @@ const fr: GuideHome = {
   costsNote: "Le devis exact s’affiche encore dans l’outil avant ta confirmation. ANIME et CINÉMA demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement ». Rien n’est envoyé depuis cette page.",
   faqTitle: "Questions",
   faq: [
-    { q: "Comment je commence ?", a: "Ouvre le studio et connecte-toi avec Comfy, ou colle une clé, puis commence par CAST. Chaque bouton montre ≈ combien de crédits il coûte avant de partir." },
+    { q: "Comment je commence ?", a: "Ouvre le studio et connecte-toi avec Comfy, ou colle une clé, puis choisis un outil. Chaque bouton montre ≈ combien de crédits il coûte avant de partir." },
     { q: "Qu’est-ce qui coûte des crédits ?", a: "Les rendus image, vidéo et son, sur ton compte Comfy, payés avec tes crédits. Les réponses d’Uttu coûtent un peu ; visiter le studio, repérer un lieu sur la carte et exporter le montage ne lancent aucun rendu." },
     { q: "Faut-il un abonnement Comfy ?", a: "Non, pour les outils : ils tournent avec tes crédits Comfy. Les générations ANIME et CINÉMA utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Les outils à crédits fonctionnent avec des crédits seulement. Les flux Cloud sans chemin Router sont sous « Besoin d’un abonnement »." },
     { q: "Ma clé est-elle en sécurité ?", a: "Ta clé reste dans le navigateur ; le studio n’en garde aucune sur un serveur. Si elle fuit, supprime-la sur platform.comfy.org et fais-en une nouvelle." },
@@ -156,10 +136,9 @@ const de: GuideHome = {
   ...en,
   title: "Lern hier.",
   titleEm: "Dreh",
-  lede: "Wie das Studio arbeitet, was jeder Schritt tut, was es kostet. Das Studio bleibt ruhig für deine Arbeit; jede Erklärung steht hier.",
+  lede: "Wie das Studio arbeitet, was jedes Werkzeug tut, was es kostet. Das Studio bleibt ruhig für deine Arbeit; jede Erklärung steht hier.",
   toc: [
     { id: "start", label: "Start" },
-    { id: "steps", label: "Die 5 Schritte" },
     { id: "cgi", label: "Kino" },
     { id: "look", label: "Anime" },
     { id: "costs", label: "Kosten" },
@@ -168,16 +147,8 @@ const de: GuideHome = {
   startTitle: "Drei Dinge, dann drehst du.",
   start: [
     { n: "01", title: "Melde dich mit Comfy an", body: "Melde dich mit deinem Comfy-Konto an, oder füge einen Schlüssel ein. Werkzeuge werden mit deinen Credits bezahlt. Der Schlüssel bleibt in diesem Browser." },
-    { n: "02", title: "Mach deine erste Figur", body: "Ein Satz oder bis zu 4 Fotos. Das Angebot steht da, bevor etwas läuft.", href: "/studio#personnage", link: "Besetzung öffnen" },
+    { n: "02", title: "Wähl ein Werkzeug", body: "Figuren, Orte, Einstellungen, Korrigieren, Fertigstellen. Das Angebot steht da, bevor etwas läuft.", href: "/studio#outils/tous", link: "Werkzeuge öffnen" },
     { n: "03", title: "Frag Uttu, wenn du stockst", body: "Der runde Knopf in der Studioleiste. Sie schlägt vor; du startest." },
-  ],
-  stepsTitle: "Besetzung · Kulisse · Take · Schnitt · Finalisieren",
-  steps: [
-    { title: "Besetzung", body: "Deine Figuren, dasselbe Gesicht in jeder Einstellung." },
-    { title: "Kulisse", body: "Ein Ort aus Text, Foto oder einem echten Platz in 3D." },
-    { title: "Take", body: "Vorbereiten, kadrieren, in 3D ansehen, rendern, den besten Take behalten." },
-    { title: "Schnitt", body: "Vier Spuren — Video, Stimme, Musik, Text. Der MP4-Export läuft im Browser, kein Rendering." },
-    { title: "Finalisieren", body: "Macht die behaltenen Takes schärfer und größer. Nichts wird neu erzeugt." },
   ],
   cgiTitle: "Kino",
   cgiBody: "Kino-Generationen nutzen spezielle Modelle \u2014 Klein, Qwen, LTX, MiniMax H3, SeedVR2 \u2014 und brauchen ein Comfy-Cloud-Abo. Der Prompting-Guide nutzt präzise Begriffe: anamorphic, rack focus, golden hour. Credits-Werkzeuge funktionieren nur mit Credits. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“.",
@@ -198,7 +169,7 @@ const de: GuideHome = {
   costsNote: "Das genaue Angebot steht noch einmal im Werkzeug, bevor du bestätigst. ANIME und KINO brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge nicht. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“. Von dieser Seite wird nichts gesendet.",
   faqTitle: "Fragen",
   faq: [
-    { q: "Wie fange ich an?", a: "Öffne das Studio und melde dich mit Comfy an, oder füge einen Schlüssel ein, dann beginn mit der Besetzung. Jeder Knopf zeigt ≈ wie viele Credits er kostet, bevor er startet." },
+    { q: "Wie fange ich an?", a: "Öffne das Studio und melde dich mit Comfy an, oder füge einen Schlüssel ein, dann wähl ein Werkzeug. Jeder Knopf zeigt ≈ wie viele Credits er kostet, bevor er startet." },
     { q: "Was kostet Credits?", a: "Bild-, Video- und Ton-Renders auf deinem Comfy-Konto, bezahlt mit deinen Credits. Uttus Antworten kosten wenig; das Studio ansehen, einen Ort auf der Karte suchen und den Schnitt exportieren starten kein Rendering." },
     { q: "Brauche ich ein Comfy-Abo?", a: "Nein, für die Werkzeuge: sie laufen mit deinen Comfy-Credits. ANIME- und KINO-Generationen nutzen spezielle Modelle und brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge funktionieren nur mit Credits. Cloud-Workflows ohne Router-Pfad stehen unter „Braucht ein Abo“." },
     { q: "Ist mein Schlüssel sicher?", a: "Dein Schlüssel bleibt im Browser; das Studio bewahrt keinen Schlüssel auf einem Server. Wenn er bekannt wird, lösch ihn auf platform.comfy.org und mach einen neuen." },
@@ -216,10 +187,9 @@ const es: GuideHome = {
   ...en,
   title: "Aprende aquí.",
   titleEm: "Rueda",
-  lede: "Cómo funciona el estudio, qué hace cada paso, cuánto cuesta. El estudio se queda limpio para tu trabajo; cada explicación vive aquí.",
+  lede: "Cómo funciona el estudio, qué hace cada herramienta, cuánto cuesta. El estudio se queda limpio para tu trabajo; cada explicación vive aquí.",
   toc: [
     { id: "start", label: "Empezar" },
-    { id: "steps", label: "Los 5 pasos" },
     { id: "cgi", label: "Cine" },
     { id: "look", label: "Anime" },
     { id: "costs", label: "Costes" },
@@ -228,16 +198,8 @@ const es: GuideHome = {
   startTitle: "Tres cosas, y ruedas.",
   start: [
     { n: "01", title: "Entra con Comfy", body: "Entra con tu cuenta de Comfy, o pega una clave. Las herramientas se pagan con tus créditos. La clave se queda en este navegador." },
-    { n: "02", title: "Haz tu primer personaje", body: "Una frase o hasta 4 fotos. El presupuesto aparece antes de que nada arranque.", href: "/studio#personnage", link: "Abrir Reparto" },
+    { n: "02", title: "Elige una herramienta", body: "Personajes, Lugares, Planos, Corregir, Acabado. El presupuesto aparece antes de que nada arranque.", href: "/studio#outils/tous", link: "Abrir herramientas" },
     { n: "03", title: "Pregunta a Uttu si te atascas", body: "El botón redondo en la barra del estudio. Ella propone; tú lanzas." },
-  ],
-  stepsTitle: "Reparto · Decorado · Toma · Montaje · Finalizar",
-  steps: [
-    { title: "Reparto", body: "Tus personajes, la misma cara en cada plano." },
-    { title: "Decorado", body: "Un lugar desde un texto, una foto o un sitio real en 3D." },
-    { title: "Toma", body: "Preparar, encuadrar, previsualizar en 3D, renderizar, guardar la mejor toma." },
-    { title: "Montaje", body: "Cuatro pistas — vídeo, voz, música, texto. La exportación MP4 corre en tu navegador, sin render." },
-    { title: "Finalizar", body: "Hace las tomas guardadas más nítidas y más grandes. Nada se regenera." },
   ],
   cgiTitle: "Cine",
   cgiBody: "Las generaciones de Cine usan modelos especializados — Klein, Qwen, LTX, MiniMax H3, SeedVR2 — y necesitan una suscripción de Comfy Cloud. La guía de prompting usa términos precisos: anamorphic, rack focus, golden hour. Las herramientas de créditos funcionan solo con créditos. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ».",
@@ -258,7 +220,7 @@ const es: GuideHome = {
   costsNote: "El presupuesto exacto vuelve a mostrarse en la herramienta antes de confirmar. ANIME y CINE necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción ». Desde esta página no se envía nada.",
   faqTitle: "Preguntas",
   faq: [
-    { q: "¿Cómo empiezo?", a: "Abre el estudio y entra con Comfy, o pega una clave, y empieza por Reparto. Cada botón muestra ≈ cuántos créditos cuesta antes de arrancar." },
+    { q: "¿Cómo empiezo?", a: "Abre el estudio y entra con Comfy, o pega una clave, y elige una herramienta. Cada botón muestra ≈ cuántos créditos cuesta antes de arrancar." },
     { q: "¿Qué cuesta créditos?", a: "Los renders de imagen, vídeo y sonido, en tu cuenta de Comfy, pagados con tus créditos. Las respuestas de Uttu cuestan un poco; recorrer el estudio, explorar un lugar en el mapa y exportar el montaje no lanzan ningún render." },
     { q: "¿Necesito una suscripción de Comfy?", a: "No, para las herramientas: funcionan con tus créditos de Comfy. Las generaciones ANIME y CINE usan modelos especializados y necesitan una suscripción de Comfy Cloud. Las herramientas de créditos funcionan solo con créditos. Los flujos de Cloud sin ruta Router están bajo « Necesita una suscripción »." },
     { q: "¿Mi clave está segura?", a: "Tu clave se queda en el navegador; el estudio no guarda ninguna clave en un servidor. Si se filtra, bórrala en platform.comfy.org y crea otra." },

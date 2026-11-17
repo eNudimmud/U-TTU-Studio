@@ -43,16 +43,10 @@ export function GuideHome() {
           </div>)}
         </div>
       </section>
-      <section className="g-sec" id="steps">
-        <h2>{copy.stepsTitle}</h2>
-        <div className="g-cols">
-          {copy.steps.map(item => <div className="g-col" key={item.title}><b>{item.title}</b><span>{item.body}</span></div>)}
-        </div>
-      </section>
       <section className="g-sec" id="cgi">
         <h2>{copy.cgiTitle}</h2>
         <p className="g-muted">{copy.cgiBody}</p>
-        <p><a className="g-link" href={assetPath("/studio/cgi")}>{copy.cgiLink} ›</a> · <a className="g-link" href={assetPath("/guide/cgi")}>/guide/cgi</a></p>
+        <p><a className="g-link" href={assetPath("/studio?u=cinema")}>{copy.cgiLink} ›</a> · <a className="g-link" href={assetPath("/guide/cgi")}>/guide/cgi</a></p>
       </section>
       <section className="g-sec" id="look">
         <h2>{copy.lookTitle}</h2>

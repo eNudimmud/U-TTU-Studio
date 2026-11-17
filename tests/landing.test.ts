@@ -34,7 +34,8 @@ describe("accueil", () => {
     assert.doesNotMatch(home, /uttu=1/);
     assert.doesNotMatch(home, /accueil\.also|loop-stage|Discover with Uttu/);
     assert.doesNotMatch(home, /vid-h3|Higgsfield|Genjutsu|id="h3"|id="anime"/);
-    assert.match(copySource, /#personnage[\s\S]*#scene[\s\S]*#prise[\s\S]*#montage[\s\S]*#finaliser/);
+    assert.doesNotMatch(copySource, /#personnage|#scene|#prise|#montage|#finaliser/);
+    assert.doesNotMatch(home, /id="steps"|ln-steps/);
     assert.doesNotMatch(home, /<section id="models">|<section id="costs">/);
     assert.match(home, /<PoweredBy className="hv-badge" \/>/);
     assert.match(home, /LanguageSwitcher/);
@@ -59,16 +60,15 @@ describe("accueil", () => {
       assert.match(meta.description, /\{n\}/, lang);
       assert.doesNotMatch(`${accueil.h1} ${accueil.sub} ${accueil.sub2} ${meta.description}`, /3D staging|mise en scène 3D|3D-Inszenierung|puesta en escena 3D/, lang);
       assert.doesNotMatch(`${accueil.sub} ${copy.heroLead} ${copy.looksLead}`, /Anime.?s material|matière de l.?anime|Materie von Anime|materia del anime|own material and accent|matière et l.?accent|eigene Materie|materia y el acento|\bpipeline\b/i, lang);
-      assert.match(copy.heroLead, /five steps|cinq étapes|fünf Schritte|cinco pasos/i, lang);
+      // The old five-step pipeline left the studio: tools, or StoryWeave.
+      assert.doesNotMatch(copy.heroLead, /five steps|cinq étapes|fünf Schritte|cinco pasos|Cast|CAST|PRISE/, lang);
+      assert.match(copy.heroLead, /StoryWeave/, lang);
       assert.match(copy.heroLead, /live action|prise de vues réelles|Realfilm|imagen real|animation|Animation|animación/i, lang);
       assert.match(copy.looksLead, /studio|estudio|Studio/, lang);
       assert.match(landing.readGuide, /Guide|guide|guía/i, lang);
       assert.doesNotMatch(landing.readGuide, /gratuit|free|kostenlos|gratis|0 cr/i, lang);
-      assert.equal(copy.steps.length, 5, lang);
+      assert.equal("steps" in copy, false, lang);
       assert.equal(copy.trust.length, 3, lang);
-      assert.match(copy.steps[3]!.body, /browser|navigateur|Browser|navegador/i, lang);
-      assert.match(copy.steps[3]!.body, /no render|aucun rendu|kein Rendering|sin render/, lang);
-      assert.match(copy.steps[4]!.body, /regenerat|régénéré|neu erzeugt|regenera/i, lang);
       assert.match(copy.libraryBody, /style|Stil|estilo/i, lang);
       assert.match(copy.libraryBody, /stay|reste|bleibt|se queda/i, lang);
       assert.match(copy.uttuCost, /estim|geschätzt/i, lang);
@@ -79,10 +79,6 @@ describe("accueil", () => {
       assert.doesNotMatch(packed, OVERPROMISE, lang);
       assert.equal(/\bfal\b/i.test(packed), false, lang);
       assert.equal(/\b(free|gratuit|kostenlos|gratis)\b/i.test(packed), false, lang);
-      for (const step of copy.steps) {
-        assert.ok(step.image && existsSync(`public${step.image}`), `${lang} ${step.id} has a real capture`);
-        assert.ok(step.alt.trim(), `${lang} ${step.id} alt`);
-      }
     }
     assert.match(catalog("de").accueil.h1, /Dein/);
     assert.match(catalog("es").accueil.h1, /^Tu /);

@@ -45,33 +45,10 @@ export function openStudioTool(id: string | null, { replace = false }: { replace
 }
 
 
-export function goFilm() {
-  // Refonte FILM: the film door opens the plan card (PRISE), CAST and DÉCOR open from Qui and Où.
-  goHash("prise");
-}
-
 function goHash(tab: Tab) {
   const hash = `#${TAB_HASH[tab]}`;
   if (window.location.hash !== hash) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
-}
-
-const PATH: readonly { id: "cast" | "decor" | "prise" | "montage"; tab: Tab }[] = [
-  { id: "cast", tab: "lora" },
-  { id: "decor", tab: "scene" },
-  { id: "prise", tab: "prise" },
-  { id: "montage", tab: "montage" },
-];
-
-/** Cast, Décor, Prise, Montage. Prise keeps the film door (`data-entry-film`). */
-function FilmPath() {
-  const { t } = useI18n();
-  return <nav className="u-path" aria-label={t("clair.pathLabel")}>
-    {PATH.map(step => <button key={step.id} type="button" className="u-path-step" data-path={step.id} data-entry-film={step.id === "prise" ? "" : undefined} onClick={() => step.id === "prise" ? goFilm() : goHash(step.tab)}>
-      <b>{t(`clair.path.${step.id}`)}</b>
-      <span>{t(`clair.path.${step.id}Line`)}</span>
-    </button>)}
-  </nav>;
 }
 
 function titre(t: (key: string) => string, id: string) {
@@ -238,7 +215,6 @@ export function BarreHome({ tous = false, family = null, early = false, story = 
         <div className="u-hero-copy">
           <h1 id="u-title" className="u-display u-barre-title" tabIndex={-1}><KeyTitle text={t("barre.title")} word={t("barre.titleKey")} /></h1>
           <p className="u-home-lead">{t("clair.heroLead")}</p>
-          <FilmPath />
           <div className="u-home-stage" data-home-stage="">
             <div className="u-home-canvas" data-home-canvas={work ? "work" : "empty"}>
               {work?.kind === "image" && <img src={work.src} alt={work.alt} data-home-work="" />}

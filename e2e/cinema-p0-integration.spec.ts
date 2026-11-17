@@ -110,7 +110,7 @@ test('P0: board → selected shot → plain request on that shot only → undo �
   await page.locator('[data-sb-export]').click();
   await page.locator('[data-sb-export-video]').click();
   await expect(page).toHaveURL(/\/studio\/legacy#montage$/);
-  await expect(page.locator('.u-chain [aria-current="page"]')).toContainText('MONTAGE', { timeout: 30_000 });
+  await expect(page.locator('.u-app')).toHaveAttribute('data-studio', 'montage', { timeout: 30_000 });
   await page.waitForTimeout(1500);
   expect(posts, 'no paid POST, no cancel').toEqual([]);
 });

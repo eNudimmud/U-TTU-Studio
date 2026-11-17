@@ -19,8 +19,6 @@
     "character": "Reparto",
     "scene": "Decorado",
     "take": "Toma",
-    "edit": "Montaje",
-    "chain": "Reparto, decorado, toma, montaje, finalizar",
     "sphere": "Esfera",
     "sheets": "Fichas",
     "studio": "Mi estudio",
@@ -50,7 +48,6 @@
     "sub2": "{n} herramientas en tu cuenta de Comfy, pagadas con tus créditos, con un presupuesto antes de cada una.",
     "g1": "Un personaje, el mismo en cada plano.",
     "g1Alt": "Uttu, diosa arácnida de la creación, encapuchada, en un muelle de noche",
-    "flowTitle": "Los mismos cinco pasos",
     "flow": {
       "cast": {
         "name": "REPARTO"
@@ -756,7 +753,6 @@
     "noText": "Con este gesto no sale ningún texto."
   },
   "stage": {
-    "ready": "Listo",
     "name": "Nombre",
     "chooseDecor": "Elige un decorado",
     "connectComfy": "Conectar mi cuenta Comfy",
@@ -765,8 +761,7 @@
     "engine": {
       "ltx": "LTX · Movimiento simple",
       "h3": "MiniMax H3 · Hasta nueve imágenes"
-    },
-    "next": "Siguiente paso"
+    }
   },
   "create": {
     "castLead": "Crea tu personaje, luego reutilízalo.",
@@ -2430,7 +2425,6 @@
   "entry": {
     "linkTitle": "Para lanzar un render, vincula tu cuenta Comfy.",
     "link": "Vincular",
-    "film": "Hacer una película",
     "filmLine": "Personaje, lugar, plano y montaje.",
     "tools": "Herramientas"
   },
@@ -3638,17 +3632,6 @@
     "deviceModel": "En este dispositivo",
     "closedWord": "Cerrado",
     "uniKicker": "Universos de suscripción",
-    "pathLabel": "La película",
-    "path": {
-      "cast": "Cast",
-      "castLine": "quién",
-      "decor": "Décor",
-      "decorLine": "dónde",
-      "prise": "Prise",
-      "priseLine": "el plano",
-      "montage": "Montage",
-      "montageLine": "el corte"
-    },
     "fam": {
       "all": "Todo",
       "creer": "Imágenes",

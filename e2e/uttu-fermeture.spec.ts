@@ -4,7 +4,7 @@ import { openAssistant } from "./helpers/top-bar";
 
 // F10 · Uttu is never stuck open: Escape closes it and gives the keyboard back to the U*TTU button,
 // and on a phone, tablet or laptop (panel floating over the studio) a press outside closes it while
-// that press still does its job, e.g. a tap on the chain changes the stage. Nothing is sent, 0 credit.
+// that press still does its job, e.g. a tap on a tool card opens the tool. Nothing is sent, 0 credit.
 const panel = (page: Page) => page.locator("[data-assistant-panel]");
 const open = async (page: Page) => {
   await page.locator("[data-top-uttu]").filter({ visible: true }).first().click();
@@ -29,23 +29,35 @@ test("Escape closes Uttu and returns focus to the U*TTU button", async ({ page }
   await expect(uttu).toHaveAttribute("aria-expanded", "false");
 });
 
-test("a tap on the chain while Uttu is open closes it and still changes the stage", async ({ page }) => {
+/** First tool card whose centre is really on top (not under Uttu's panel or the bars). */
+async function cardOutsidePanel(page: Page) {
+  for (const card of (await page.locator("button[data-outil]").all()).slice(0, 24)) {
+    if (!(await card.isVisible())) continue;
+    const free = await card.evaluate(node => {
+      // Top of the scroll area: a phone sheet covers the lower half of the screen.
+      node.scrollIntoView({ block: "start", behavior: "instant" });
+      const r = node.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+      const hit = document.elementFromPoint(x, y);
+      return Boolean(hit && node.contains(hit));
+    });
+    if (free) return { card, id: (await card.getAttribute("data-outil"))! };
+  }
+  return null;
+}
+
+test("a tap on a tool card while Uttu is open closes it and still opens the tool", async ({ page }) => {
   await simulateComfy(page);
-  await page.goto("/studio/legacy#personnage");
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "lora");
+  // The old step chain left the studio; a tool card is the press outside that must still work.
+  await page.goto("/studio/legacy#outils/tous");
+  await expect(page.locator("button[data-outil]").first()).toBeVisible();
   await openAssistant(page);
   await expect(panel(page)).toBeVisible();
-  // No step of the chain sits under the panel: each one can be tapped.
-  const p = (await panel(page).boundingBox())!;
-  for (const step of await page.locator("[data-film-nav-to]").all()) {
-    const b = await step.boundingBox();
-    if (!b) continue;
-    const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-    expect(cx < p.x || cy < p.y || cy > p.y + p.height, `step at ${Math.round(cx)},${Math.round(cy)} is under the panel`).toBe(true);
-  }
-  const decor = page.locator("[data-film-nav-to=scene]");
-  await decor.click();
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "scene");
+  const hit = await cardOutsidePanel(page);
+  expect(hit, "a tool card outside the panel").toBeTruthy();
+  await hit!.card.click();
+  await expect(page).toHaveURL(new RegExp(`#outils/${hit!.id}$`));
   const size = page.viewportSize();
   const sheet = (size?.width ?? 1280) < 768 || ((size?.height ?? 800) <= 500 && (size?.width ?? 0) > (size?.height ?? 0));
   if (sheet) await expect(panel(page)).toHaveCount(0);
@@ -56,11 +68,14 @@ test("docked on a wide screen, Uttu stays open on a press outside and still clos
   test.skip(testInfo.project.name !== "desktop", "one wide run");
   await page.setViewportSize({ width: 1700, height: 900 });
   await simulateComfy(page);
-  await page.goto("/studio/legacy#personnage");
+  await page.goto("/studio/legacy#outils/tous");
+  await expect(page.locator("button[data-outil]").first()).toBeVisible();
   await openAssistant(page);
   await expect(panel(page)).toBeVisible();
-  await page.locator("[data-film-nav-to=scene]").click();
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "scene");
+  const hit = await cardOutsidePanel(page);
+  expect(hit).toBeTruthy();
+  await hit!.card.click();
+  await expect(page).toHaveURL(new RegExp(`#outils/${hit!.id}$`));
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
