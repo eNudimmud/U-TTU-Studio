@@ -95,14 +95,14 @@ function useActiveSection(ids: string[]): string {
     const list = key.split(",").filter(Boolean);
     const pick = () => {
       let current = list[0] ?? "";
-      // A section is current once its top reaches the line where an anchor jump puts it
-      // (the page's scroll padding plus the section's scroll margin), on every screen size.
+      // A section is current once its top reaches the line where an anchor jump puts it (the page's
+      // scroll padding plus the section's scroll margin), or the top third of the screen if that is lower.
       const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       for (const id of list) {
         const el = document.getElementById(id);
         if (!el) continue;
         const landing = padding + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
-        if (el.getBoundingClientRect().top <= landing + 2) current = id;
+        if (el.getBoundingClientRect().top <= Math.max(landing + 2, window.innerHeight / 3)) current = id;
       }
       // The last section is too short to reach the bars: at the bottom of the page it is the current one.
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = list[list.length - 1] ?? current;
