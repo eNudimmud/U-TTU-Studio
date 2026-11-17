@@ -31,4 +31,8 @@ test("the Guide contents highlight the section an anchor jump lands on", async (
     await page.locator(`.g-toc a[href="#${id}"]`).click();
     await expect(page.locator('.g-toc a[aria-current="true"]')).toHaveAttribute("href", `#${id}`);
   }
+  // The sticky bar itself is never masked: only its row of tabs fades, so the page never shows through it.
+  const bar = await page.locator(".g-toc").evaluate(el => { const s = getComputedStyle(el); return { mask: s.maskImage || s.webkitMaskImage, bg: s.backgroundColor }; });
+  expect(bar.mask).toBe("none");
+  expect(bar.bg).not.toMatch(/rgba\(.*, 0\)|transparent/);
 });
