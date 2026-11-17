@@ -345,6 +345,43 @@ html:has(.u-app[data-studio="outils"]),
   line-height: 1.35;
   white-space: nowrap;
 }
+/* Tools sections in production order: a phase line, then its sections. Fix has a picture row and a shot row. */
+.u-home-2027 .u-tools-phase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 40px 0 0;
+  color: var(--accent);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.u-home-2027 .u-tools-phase > span {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.u-home-2027 .u-tools-phase::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.u-home-2027 .u-clair-fam-slot { display: contents; }
+.u-home-2027 .u-clair-fam-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--line-strong); }
+.u-home-2027 .u-shelf .u-fix-row-title {
+  margin: 18px 0 0;
+  color: var(--fg-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.u-home-2027 .u-shelf .u-fix-row-title .u-fix-row-n { font-weight: 400; }
+
 @media (max-width: 420px) {
   .u-home-2027 .u-outil-cost { font-size: 11px; }
 }
@@ -625,6 +662,8 @@ html:has(.u-app[data-studio="outils"]),
   .u-home-2027[data-tous] .u-credits-space > .u-outils-family:first-of-type { order: 1; }
   .u-home-2027[data-tous] .u-credits-space > .u-clair-filters { order: 2; }
   .u-home-2027[data-tous] .u-credits-space > .u-outils-family { order: 3; }
+  .u-home-2027[data-tous] .u-credits-space > .u-tools-phase { order: 3; }
+  .u-home-2027[data-tous] .u-credits-space > .u-tools-phase:first-of-type { order: 1; }
   .u-home-2027[data-tous] .u-clair-fams {
     flex-wrap: nowrap;
     overflow-x: auto;

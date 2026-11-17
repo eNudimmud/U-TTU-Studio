@@ -3652,16 +3652,14 @@
     "fam": {
       "all": "Alle",
       "creer": "Bilder",
-      "retoucher": "Korrigieren",
-      "video": "Video",
-      "son": "Ton",
-      "3d": "3D",
-      "montage": "Montage",
-      "cast": "Personen",
+      "cast": "Figuren",
       "set": "Orte",
+      "3d": "3D",
+      "video": "Einstellungen",
+      "retoucher": "Korrigieren",
+      "son": "Ton",
       "finish": "Fertigstellen",
-      "cinema": "Kino",
-      "story": "Geschichte"
+      "montage": "Montage"
     },
     "allTools": "Alle Werkzeuge",
     "montageTitle": "Einen Film schneiden",
@@ -3680,6 +3678,16 @@
     "gamingTitle": "Spiel",
     "gamingLead": "Sprite-Blätter, Rundansichten, ein Mesh aus mehreren Ansichten und PBR.",
     "gamingOpen": "Spiel öffnen",
-    "gamingPageLead": "Aufgaben für ein Spiel: Sprites, Materialien und Meshes. Jede bleibt ein Credits-Werkzeug."
+    "gamingPageLead": "Aufgaben für ein Spiel: Sprites, Materialien und Meshes. Jede bleibt ein Credits-Werkzeug.",
+    "phase": {
+      "prepare": "Vorbereiten",
+      "shoot": "Drehen",
+      "fix": "Korrigieren",
+      "finish": "Abschließen"
+    },
+    "fixRow": {
+      "picture": "Ein Bild",
+      "shot": "Eine Einstellung"
+    }
   }
 }

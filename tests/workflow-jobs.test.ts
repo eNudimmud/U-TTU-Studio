@@ -36,16 +36,15 @@ test("every imported workflow belongs to one job, and own cards are jobs", () =>
     assert.equal(WORKFLOW_JOBS.some(job => job.models.includes(id)), false, id);
   }
   assert.equal(ownJobs().length, NOMBRE_EMPLOIS_IMPORTES);
-  assert.deepEqual(jobsOnShelf("story").map(job => job.id), ["picture-to-film", "storyboard-film", "sheet-to-shots"]);
-  assert.deepEqual(jobsOnShelf("cinema").map(job => job.id), ["product-swap", "product-in-hand", "color-line-art", "exploded-view"]);
+  // Tools sections in production order; Cinema and Story are no longer Tools rows.
+  assert.deepEqual(jobsOnShelf("creer").map(job => job.id), ["game-art", "product-swap", "product-in-hand", "color-line-art", "thumbnail"]);
   assert.deepEqual(jobsOnShelf("cast").map(job => job.id), ["outfit", "contact-sheet", "contact-references", "turnaround"]);
-  assert.deepEqual(jobsOnShelf("set").map(job => job.id), ["material-text", "material-picture", "material-extract", "material-pbr"]);
-  assert.deepEqual(jobsOnShelf("video").map(job => job.id), ["talking-from-line", "camera-move", "motion-transfer", "two-pictures-shot"]);
-  assert.deepEqual(jobsOnShelf("retoucher").map(job => job.id), ["separate-layers", "edit-with-reference", "new-set-light", "edit-clip", "edit-with-still", "restage-clip", "replace-person"]);
-  assert.deepEqual(jobsOnShelf("son").map(job => job.id), ["voice-from-recording", "clean-voice", "clean-clip-sound", "translate-clip", "music", "sound-from-picture", "sound-from-clip", "change-voice"]);
-  assert.deepEqual(jobsOnShelf("finish").map(job => job.id), ["relight-reference", "skin", "creative-upscale", "hdr"]);
-  assert.deepEqual(jobsOnShelf("creer").map(job => job.id), ["game-art", "thumbnail"]);
+  assert.deepEqual(jobsOnShelf("set").map(job => job.id), ["material-text", "material-picture", "material-extract", "material-pbr", "new-set-light"]);
   assert.deepEqual(jobsOnShelf("3d").map(job => job.id), ["text-to-mesh", "multiview-mesh", "views-to-mesh"]);
+  assert.deepEqual(jobsOnShelf("video").map(job => job.id), ["exploded-view", "talking-from-line", "camera-move", "motion-transfer", "picture-to-film", "storyboard-film", "two-pictures-shot", "sheet-to-shots"]);
+  assert.deepEqual(jobsOnShelf("retoucher").map(job => job.id), ["separate-layers", "edit-with-reference", "relight-reference", "edit-clip", "edit-with-still", "restage-clip", "replace-person"]);
+  assert.deepEqual(jobsOnShelf("son").map(job => job.id), ["voice-from-recording", "clean-voice", "clean-clip-sound", "translate-clip", "music", "sound-from-picture", "sound-from-clip", "change-voice"]);
+  assert.deepEqual(jobsOnShelf("finish").map(job => job.id), ["skin", "creative-upscale", "hdr"]);
   assert.equal(subscriptionJobs().length, 1);
 });
 
@@ -120,7 +119,7 @@ test("a shared card is one job, and each option has its own name", () => {
 });
 
 test("a visible card never offers a model whose official graph is incomplete", () => {
-  const shelves: JobShelf[] = ["creer", "cast", "set", "video", "retoucher", "son", "finish", "3d", "cinema", "story"];
+  const shelves: JobShelf[] = ["creer", "cast", "set", "3d", "video", "retoucher", "son", "finish"];
   const visible = [
     ...shelves.flatMap(shelf => jobsOnShelf(shelf)),
     ...subscriptionJobs(),

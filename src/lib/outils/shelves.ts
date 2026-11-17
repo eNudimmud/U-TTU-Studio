@@ -1,35 +1,63 @@
-// Home shelves. A tool joins a shelf from its catalogue family (`familleVitrine`).
-// Adding a ready tool is a catalogue entry: no shelf list to edit, and unwired
-// tools (`bientot`) never become tiles. Montage is the on-device bench, not a
-// catalogue row. Room for about twenty more tools is the same path.
+// Tools page sections, in production order: Prepare (Images, Characters, Places, 3D), Shoot (Shots),
+// Fix (a picture, then a shot), Finish (Sound, Finish, Montage). A catalogue tool joins a section from its
+// family (`familleVitrine`) unless SECTION_OF moves it; an imported job carries its section (`shelf`).
+// Section ids stay the old shelf ids so #outils/<id> links keep working.
 
 import { familleVitrine, intentDe, type Outil } from "./catalogue.ts";
 
-/** Image, Edit, Video, Sound, 3D, then the on-device Montage bench. */
-export const SHELF_ORDER = ["creer", "retoucher", "video", "son", "3d", "montage"] as const;
+export const SHELF_ORDER = ["creer", "cast", "set", "3d", "video", "retoucher", "son", "finish", "montage"] as const;
 export type ShelfId = (typeof SHELF_ORDER)[number];
 
-export type CatalogueShelf = Exclude<ShelfId, "montage">;
+export const PHASES = ["prepare", "shoot", "fix", "finish"] as const;
+export type Phase = (typeof PHASES)[number];
 
-const CATALOGUE_SHELVES = new Set<CatalogueShelf>(["creer", "retoucher", "video", "son", "3d"]);
+export const PHASE_OF: Record<ShelfId, Phase> = {
+  creer: "prepare", cast: "prepare", set: "prepare", "3d": "prepare",
+  video: "shoot",
+  retoucher: "fix",
+  son: "finish", finish: "finish", montage: "finish",
+};
 
-/** Titles and video finishes measured on 15 Nov. They sit on Montage, next to the on-device bench. */
-const MONTAGE_TOOLS = new Set(["mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer"]);
+/** Fix shows two rows: a picture, then a shot. */
+export type FixRow = "picture" | "shot";
 
-export function isCatalogueShelf(id: string): id is CatalogueShelf {
-  return CATALOGUE_SHELVES.has(id as CatalogueShelf);
+/** Catalogue tools whose family is not their section. */
+const SECTION_OF: Readonly<Record<string, ShelfId>> = {
+  "cast-essayage": "cast",
+  "dec-saison": "set",
+  "dec-structure": "set",
+  "dec-croquis": "creer",
+  "dec-style": "creer",
+  "ret-finaliser": "finish",
+  "vid-finaliser": "finish",
+  "vid-restyle": "retoucher",
+  "vid-recadrer": "retoucher",
+  "vid-levres": "retoucher",
+  "vid-effacer-video": "retoucher",
+  "vid-fond-video": "retoucher",
+  "vid-vert": "retoucher",
+  "vid-fond-remplacer": "retoucher",
+  "mont-titre": "montage",
+};
+
+/** Imported jobs on Fix that change a shot rather than a picture. */
+const SHOT_JOBS = new Set(["edit-clip", "edit-with-still", "restage-clip", "replace-person"]);
+
+/** The section a ready catalogue tool belongs to. */
+export function shelfOf(outil: Outil): ShelfId {
+  return SECTION_OF[intentDe(outil.id)] ?? familleVitrine(outil);
+}
+
+/** On Fix: a catalogue tool that works on video, or a job from SHOT_JOBS, sits on the shot row. */
+export function fixRowOf(item: Outil | { id: string; shelf: string }): FixRow {
+  if ("sous" in item) return item.sous === "video" ? "shot" : "picture";
+  return SHOT_JOBS.has(item.id) ? "shot" : "picture";
 }
 
 export type ShelfGroups = Record<ShelfId, Outil[]>;
 
-/** The shelf a ready catalogue tool belongs to. Montage holds the bench plus the title and video-finish cards. */
-export function shelfOf(outil: Outil): ShelfId {
-  if (MONTAGE_TOOLS.has(intentDe(outil.id))) return "montage";
-  return familleVitrine(outil);
-}
-
 export function groupByShelf(outils: readonly Outil[]): ShelfGroups {
-  const groups: ShelfGroups = { creer: [], retoucher: [], video: [], son: [], "3d": [], montage: [] };
+  const groups = Object.fromEntries(SHELF_ORDER.map(id => [id, [] as Outil[]])) as ShelfGroups;
   for (const outil of outils) groups[shelfOf(outil)].push(outil);
   return groups;
 }
