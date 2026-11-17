@@ -21,7 +21,7 @@ import { takeProfile } from "@/lib/render/take-graph";
 import { assetPath } from "@/lib/site";
 import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { sourceFile, lastFrame } from "@/lib/suite/media";
-import { AGENT_HANDOFF_EVENT, AGENT_HANDOFF_KEY, PRISE_HANDOFF_KEY, REFS_HANDOFF_KEY, priseHandoff, writeHandoff, type BarreMode, type BarreSettings } from "@/lib/barre/model";
+import { AGENT_HANDOFF_EVENT, AGENT_HANDOFF_KEY, REFS_HANDOFF_KEY, writeHandoff, type BarreMode, type BarreSettings } from "@/lib/barre/model";
 import {
   append, busyJob, clearFil, emptyFil, findJob, lastResult, loadFil, patchJob, planSend, prisePrompt, priseSettings, saveFil, projectFilStore,
   type Fil, type FilJob, type FilLink, type FilRef, type FilRoute,
@@ -312,7 +312,7 @@ export function useFil(): FilRunner {
     const plan = planSend({ ...input, text: input.text.trim() || "…", last: lastResult(fil), lastName: t("barre.fil.lastName") });
     if (plan.kind === "agent") return { route: "agent", where: t("barre.where.agentHere"), quote: null };
     if (plan.kind === "note") return { route: "note", where: t("barre.where.needRef"), quote: null };
-    return { route: plan.route.kind === "prise" ? "prise" : plan.route.id, where: plan.route.kind === "prise" ? t("nav.take") : t(`outils.t.${plan.route.id}.title`), quote: quoteOf(plan.route) };
+    return { route: plan.route.kind === "prise" ? "prise" : plan.route.id, where: t(`outils.t.${plan.route.kind === "prise" ? VIDEO_TOOL : plan.route.id}.title`), quote: quoteOf(plan.route) };
   }, [fil, quoteOf, t]);
 
   return useMemo(() => ({ fil, send, confirm, cancel, retry, reset, preview, mark }), [fil, send, confirm, cancel, retry, reset, preview, mark]);
@@ -320,20 +320,26 @@ export function useFil(): FilRunner {
 
 /** « Ouvrir dans l'outil »: the same tool page, already filled, for fine control. */
 function openInTool(job: FilJob) {
-  if (job.route.kind === "prise") {
-    writeHandoff(window.sessionStorage, PRISE_HANDOFF_KEY, priseHandoff(job.text, job.route.cast.concat(job.route.decor ? [job.route.decor] : []).map(ref => ({ kind: ref.kind === "decor" ? "decor" as const : "cast" as const, id: ref.id, name: ref.name, src: ref.src })), job.route.settings));
-    go("#prise");
-    return;
-  }
+  // A video shot from the bar opens the video tool, filled with its characters and place (never PRISE).
+  const tool = toolOf(job);
+  const refs = job.route.kind === "prise" ? job.route.cast.concat(job.route.decor ? [job.route.decor] : []) : job.route.images;
   try { sessionStorage.setItem("u-ttu-consigne", job.text); } catch { /* the tool still opens */ }
-  const images = job.route.images.filter(ref => ref.src && !ref.src.startsWith("blob:") || ref.path).map(ref => ({ name: ref.name, url: ref.src, path: ref.path }));
-  if (images.length) writeHandoff(window.sessionStorage, REFS_HANDOFF_KEY, { tool: job.route.id, images });
-  go(`#outils/${job.route.id}`);
+  const images = refs.filter(ref => ref.src && !ref.src.startsWith("blob:") || ref.path).map(ref => ({ name: ref.name, url: ref.src, path: ref.path }));
+  if (images.length) writeHandoff(window.sessionStorage, REFS_HANDOFF_KEY, { tool, images });
+  go(`#outils/${tool}`);
+}
+
+/** Characters and a place, to a shot: the same engine the bar ran (LTX image to video). */
+const VIDEO_TOOL = "vid-ltx-image";
+
+/** The tool a job opens in: its own, or the video tool for a shot. */
+function toolOf(job: FilJob): string {
+  return job.route.kind === "prise" ? VIDEO_TOOL : job.route.id;
 }
 
 function toolName(t: (k: string, v?: Record<string, string | number>) => string, job: FilJob) {
   if (job.route.kind === 'outil' && job.route.creation) return t(job.route.creation.mode === 'image' ? 'bubble.imageTitle' : 'bubble.videoTitle');
-  return job.route.kind === "prise" ? t("nav.take") : t(`outils.t.${job.route.id}.title`);
+  return t(`outils.t.${toolOf(job)}.title`);
 }
 
 export function BarreFil({ runner }: { runner: FilRunner }) {
@@ -431,7 +437,7 @@ function JobCard({ job, runner }: { job: FilJob; runner: FilRunner }) {
   const cost = job.quote !== null ? `${t("barre.cost", { credits: formatCredits(job.quote) })}${unconfirmed ? ` (${t("bubble.priceUnconfirmed")})` : ""}` : null;
   const url = job.url || (job.path ? media[job.path] : "") || "";
   const poster = job.poster ? (job.poster.startsWith("Projets/") ? media[job.poster] : job.poster) : undefined;
-  const open = job.route.kind === 'outil' && job.route.creation ? null : <a className="u-text-button u-fil-open" href={job.route.kind === "prise" ? "#prise" : `#outils/${job.route.id}`} data-fil-open="" onClick={event => { event.preventDefault(); openInTool(job); }}>{t("barre.fil.openTool")}</a>;
+  const open = job.route.kind === 'outil' && job.route.creation ? null : <a className="u-text-button u-fil-open" href={`#outils/${toolOf(job)}`} data-fil-open="" onClick={event => { event.preventDefault(); openInTool(job); }}>{t("barre.fil.openTool")}</a>;
   const duration = job.route.kind === 'outil' && job.route.creation ? job.route.creation.settings.duration : 5;
   const choices = job.route.kind === 'outil' ? job.route.creation : undefined;
   const dimensions = choices ? bubbleSize(choices.settings, choices.mode) : null;

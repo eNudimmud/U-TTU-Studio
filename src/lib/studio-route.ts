@@ -1,44 +1,32 @@
-// The chain is Cast → Set → Shoot → Edit → Finish. The photo sheet is not a step.
-// Old links still land: #look opens the photos (never the Anime look — that is /look),
-// #creer the creation page, #lora and #rôle open Cast, #plateau #decor #lieu #place the set, #take the shot.
+// The studio has two live places: Tools (#outils, #outils/<section or tool>) and the Montage tool
+// (#outils/montage). The old pipeline words (#personnage, #prise, ?step=montage…) are retired: the
+// studio rewrites them to Tools first (studio-retired.ts); read here, they fall back on Tools.
+// The Cast, Décor, PRISE and Finaliser screens stay in the code until they are deleted (PR E).
+
+import { STEP_TARGET, TOOLS_WORDS, retiredWord } from "./studio-retired.ts";
 
 export type Tab = "look" | "lora" | "scene" | "prise" | "montage" | "finaliser" | "sphere" | "fiches" | "outils";
 
-const ALIASES: Record<string, Tab> = {
-  look: "look", photos: "look", style: "look", identite: "look", identité: "look",
-  lora: "lora", former: "lora", entrainer: "lora", entraîner: "lora", double: "lora", role: "lora", rôle: "lora", personnage: "lora", personnages: "lora", cast: "lora",
-  scene: "scene", scène: "scene", plateau: "scene", monde: "scene", decor: "scene", décor: "scene", decors: "scene", décors: "scene", set: "scene", lieu: "scene", lieux: "scene", place: "scene", places: "scene", kulisse: "scene", decorado: "scene",
-  prise: "prise", take: "prise", studio: "prise", plan: "prise", plans: "prise", toma: "prise",
-  montage: "montage", monter: "montage", edit: "montage",
-  finaliser: "finaliser", finish: "finaliser", finition: "finaliser", finalizar: "finaliser", finalisieren: "finaliser",
-  sphere: "sphere", sphère: "sphere", bibliotheque: "sphere", bibliothèque: "sphere",
-  fiches: "fiches", fiche: "fiches",
-  outils: "outils", outil: "outils", creer: "outils", créer: "outils", tools: "outils", werkzeuge: "outils", herramientas: "outils",
-};
-
-/** Hash written when the adherent opens a place from the chain. */
+/** Hash written when the studio moves to a place. Retired places write their Tools address. */
 export const TAB_HASH: Record<Tab, string> = {
-  look: "photos",
-  lora: "personnage",
-  scene: "scene",
-  prise: "prise",
-  montage: "montage",
-  finaliser: "finaliser",
-  sphere: "sphere",
-  fiches: "fiches",
+  look: STEP_TARGET.cast,
+  lora: STEP_TARGET.cast,
+  scene: STEP_TARGET.set,
+  prise: STEP_TARGET.shoot,
+  montage: STEP_TARGET.edit,
+  finaliser: STEP_TARGET.finish,
+  sphere: STEP_TARGET.cast,
+  fiches: STEP_TARGET.cast,
   outils: "outils",
 };
 
-/** The place a link asks for, or null when it asks for none. */
+/** The place a link asks for, or null when it asks for none. Only Tools and the Montage tool. */
 export function tabFromLocation(hash: string, search: string): Tab | null {
-  const raw = decodeURIComponent(hash.replace(/^#/, "").split(/[?&/]/)[0] ?? "").trim().toLowerCase();
-  if (raw && ALIASES[raw]) return ALIASES[raw];
+  const parts = decodeURIComponent(hash.replace(/^#/, "")).split(/[?&/]/).map(part => part.trim().toLowerCase());
+  const raw = parts[0] ?? "";
+  if ((TOOLS_WORDS as readonly string[]).includes(raw)) return parts[1] === "montage" ? "montage" : "outils";
+  if (raw && retiredWord(raw)) return "outils";
   const step = new URLSearchParams(search).get("step")?.trim().toLowerCase() ?? "";
-  return ALIASES[step] ?? null;
-}
-
-/** Without a link, the studio opens on the next step: Personnage, then Scène, then Prise. */
-export function resumeTab(state: { lookReady: boolean; hasScene: boolean }): Tab {
-  if (!state.lookReady) return "lora";
-  return state.hasScene ? "prise" : "scene";
+  if ((TOOLS_WORDS as readonly string[]).includes(step)) return "outils";
+  return retiredWord(step) ? "outils" : null;
 }

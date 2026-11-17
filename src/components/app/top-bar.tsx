@@ -9,6 +9,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { formatCredits } from "@/lib/credits";
 import { assetPath } from "@/lib/site";
 import { studioTarget } from "@/lib/coffre/target";
+import { STEP_TARGET } from "@/lib/studio-retired";
 import { cherche, familleVitrine, outilsPublics } from "@/lib/outils/catalogue";
 import { clearTasks, listTasks, subscribeTasks, type Task } from "@/lib/tasks";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
@@ -199,7 +200,8 @@ export function ProjectSwitcher({ inDrawer = false }: { inDrawer?: boolean }) {
 function TaskRelaunch({ task, close }: { task: Task; close(): void }) {
   const { t } = useI18n();
   const home = useStudioHome();
-  const href = task.tool ? `${home}#outils/${task.tool}` : task.id === "prise" ? `${home}#prise` : task.label === "taches.decor" ? `${home}#scene` : `${home}#personnage`;
+  // A task without its own tool reopens its Tools section: Shots, Places or Characters.
+  const href = `${home}#${task.tool ? `outils/${task.tool}` : task.id === "prise" ? STEP_TARGET.shoot : task.label === "taches.decor" ? STEP_TARGET.set : STEP_TARGET.cast}`;
   return <a className="u-link" data-task-relaunch="" href={assetPath(href)} onClick={close}>{t("taches.relaunch")}</a>;
 }
 

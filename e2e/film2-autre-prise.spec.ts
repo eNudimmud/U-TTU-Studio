@@ -3,6 +3,9 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { simulateComfy } from './helpers/film2-comfy';
 
+// PR B « Redirections » : les écrans PRISE sont injoignables (leurs adresses ouvrent Tools). Ils sont supprimés en PR E, avec ce fichier.
+test.skip(true, 'PR B : écrans PRISE retirés du parcours, supprimés en PR E.');
+
 // MONTAGE gap · « Autre prise » and « Modifier et refaire » on the result (Comfy simulated, 0 real credits).
 // Both are one more take of the same plan: only the take is quoted, the cut keeps the first take,
 // every take is in « Mes plans ».

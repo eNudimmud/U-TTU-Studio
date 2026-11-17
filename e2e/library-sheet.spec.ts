@@ -74,9 +74,10 @@ test("Escape closes the sheet; a style goes to the style slot; the page stays on
   await expect(page).toHaveURL(/\/glossary\?u=cinema&from=/);
 });
 
-test("from another step, a pick lands in the home bar", async ({ page }) => {
-  await page.goto("/studio#finaliser");
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "finaliser");
+test("from a tool page, a pick lands in the home bar", async ({ page }) => {
+  // The Finaliser stage is retired (PR B); a tool page has no creation bar either.
+  await page.goto("/studio#outils/ret-detourer");
+  await expect(page.locator("[data-tool-panel=ret-detourer]")).toBeVisible();
   await expect(page.locator("[data-barre-input]")).toHaveCount(0);
   await page.locator("[data-promptotheque]").click();
   const sheet = page.locator("[data-library-sheet]");
@@ -88,6 +89,7 @@ test("from another step, a pick lands in the home bar", async ({ page }) => {
 });
 
 test("Shoot keeps its action budget: no library link there", async ({ page }) => {
+  test.skip(true, "PR B : l’écran PRISE est injoignable (#prise ouvre Plans dans Tools) ; il est supprimé en PR E.");
   await page.goto("/studio#prise");
   await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "prise");
   await expect(page.locator("[data-promptotheque]")).toBeHidden();

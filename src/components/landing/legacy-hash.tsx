@@ -2,18 +2,20 @@
 
 import { useEffect } from "react";
 import { assetPath } from "@/lib/site";
+import { retiredHref } from "@/lib/studio-retired";
 
-const STUDIO_HASHES = new Set(["creer", "look", "photos", "sphere", "sphère", "identite", "identité", "bibliotheque", "bibliothèque", "studio", "plateau", "scene", "scène", "lieu", "lieux", "place", "places", "take", "prise", "personnage", "lora", "role", "rôle", "former", "finaliser", "finish", "montage", "edit"]);
-
-/** Old bookmark hashes lived on `/`. Send them to the studio. */
+/** Old bookmark hashes lived on `/`. A pipeline step opens its Tools address; #creer opens Tools. */
 export function LegacyStudioHash() {
   useEffect(() => {
     const go = () => {
       const hash = window.location.hash;
       if (!hash || hash === "#") return;
-      const raw = decodeURIComponent(hash.replace(/^#/, "").split(/[?&]/)[0]).trim().toLowerCase();
-      if (raw === "compte") window.location.replace(assetPath("/studio"));
-      else if (STUDIO_HASHES.has(raw)) window.location.replace(`${assetPath("/studio")}${hash}`);
+      let raw = "";
+      try { raw = decodeURIComponent(hash.replace(/^#/, "").split(/[?&]/)[0]).trim().toLowerCase(); } catch { return; }
+      if (raw === "compte") { window.location.replace(assetPath("/studio")); return; }
+      if (raw === "creer" || raw === "créer") { window.location.replace(assetPath("/studio#outils")); return; }
+      const moved = retiredHref(hash, "");
+      if (moved) window.location.replace(assetPath(moved.startsWith("/") ? moved : `/studio${moved}`));
     };
     go();
     window.addEventListener("hashchange", go);

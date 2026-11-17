@@ -8,6 +8,11 @@ import { familleVitrine, intentDe, type Outil } from "./catalogue.ts";
 export const SHELF_ORDER = ["creer", "cast", "set", "3d", "video", "retoucher", "son", "finish", "montage"] as const;
 export type ShelfId = (typeof SHELF_ORDER)[number];
 
+/** True for a Tools section id: #outils/<id> scrolls to that section. */
+export function isShelf(id: string): id is ShelfId {
+  return (SHELF_ORDER as readonly string[]).includes(id);
+}
+
 export const PHASES = ["prepare", "shoot", "fix", "finish"] as const;
 export type Phase = (typeof PHASES)[number];
 

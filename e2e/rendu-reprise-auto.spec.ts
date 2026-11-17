@@ -46,14 +46,12 @@ test('a render left running is followed again on return, saved without opening C
   test.setTimeout(120_000);
   const comfy = await cloud(context);
 
-  // 1 · Send a CAST render, then close the tab while the cloud is still working.
-  await page.goto('/studio/legacy#personnage');
-  await expect(page.getByRole('heading', { name: 'CAST' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Nom' }).fill('Léa');
-  await page.getByRole('textbox', { name: 'Texte', exact: true }).fill('Une femme de trente ans, manteau rouge, cheveux courts.');
-  await page.locator('[data-cast-gold]').scrollIntoViewIfNeeded();
-  await page.locator('[data-cast-gold]').click();
-  await page.locator('[data-create-confirm]').click();
+  // 1 · Send a render from a tool (CAST is retired, PR B), then close the tab while the cloud is still working.
+  await page.goto('/studio#outils/img-klein');
+  const panel = page.locator('[data-tool-panel="img-klein"]');
+  await panel.locator('[data-tool-step="consigne"] textarea').fill('Léa, une femme de trente ans, manteau rouge, cheveux courts.');
+  await panel.locator('[data-tool-go]').click();
+  await panel.locator('[data-tool-confirm]').click();
   await expect.poll(comfy.prompts, { timeout: 20_000 }).toBe(1);
   // The receipt that lets a later visit follow this job (no second POST).
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('u-ttu-operation') ?? '{}').jobId ?? null)).toBe('reprise-job-1');
@@ -61,7 +59,7 @@ test('a render left running is followed again on return, saved without opening C
 
   // 2 · Come back: the studio says it follows the render, and the recovery button is on the page.
   const back = await context.newPage();
-  await back.goto('/studio/legacy#personnage');
+  await back.goto('/studio#outils/tous');
   const banner = back.locator('[data-rendu-suivi]');
   await expect(banner).toBeVisible({ timeout: 15_000 });
   await expect(banner).toHaveAttribute('data-rendu-suivi', /queue|prepare|render/);
@@ -81,8 +79,8 @@ test('a render left running is followed again on return, saved without opening C
   await hide(back, false);
   await expect(banner).toHaveCount(0, { timeout: 6_000 });
   expect(comfy.prompts()).toBe(1);
-  // The step chain (and its « ready » mark) left the studio: the saved character shows in My studio.
-  await back.goto('/mon-studio?type=personnages');
-  await expect(back.locator('main')).toContainText('Léa', { timeout: 10_000 });
+  // The saved picture shows in My studio.
+  await back.goto('/mon-studio?type=images');
+  await expect(back.locator('.u-asset-grid article').first()).toBeVisible({ timeout: 10_000 });
   expect(comfy.prompts()).toBe(1);
 });

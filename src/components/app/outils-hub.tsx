@@ -15,7 +15,8 @@ import { LienAbonnement } from "./lien-abonnement";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, formatEstimate } from "@/lib/credits";
-import { familleVitrine, intentDe, isFamille, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
+import { familleVitrine, intentDe, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
+import { isShelf } from "@/lib/outils/shelves";
 import { estAbonnement } from "@/lib/outils/access";
 import { creditRoute } from "@/lib/router/catalog";
 import { failView } from "@/lib/render/fail";
@@ -102,7 +103,7 @@ export function OutilsHub({ tool, early = false, storyboardMessages = null }: { 
   const { outilsFiltre } = useStudio();
   if (tool === "gaming") return <BarreHome family="gaming" early={early} />;
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
-  if (tool && isFamille(tool)) return <BarreHome family={tool} early={early} />;
+  if (tool && isShelf(tool)) return <BarreHome family={tool} early={early} />;
   if (tool === ALL_TOOLS_ID) return <BarreHome tous early={early} />;
   const opened = tool ? openImportedJob(tool) : null;
   if (opened?.job.intent) {

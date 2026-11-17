@@ -40,11 +40,12 @@ test("Outils et la bulle sont sur /studio, pas sous /legacy", async ({ page }) =
 
 test("CINEMA et ANIME ouvrent la même coquille, avec leur univers", async ({ page }) => {
   for (const section of ["cinema", "anime"]) {
+    // CAST is retired (PR B): the old Cast address opens Characters on Tools, in its universe.
     await page.goto(`/studio/${section}/cast`);
-    await expect(page).toHaveURL(new RegExp(`/studio\\?u=${section}&step=personnage#personnage$`));
+    await expect(page).toHaveURL(new RegExp(`/studio\\?u=${section}#outils/cast$`));
     await expect(page.locator(".ps-chain")).toHaveCount(0);
-    await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "lora");
-    await expect(page.locator(`[data-universe-pick=${section}]`)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "outils");
+    await expect(page.locator(".u-app")).toHaveAttribute("data-universe", section);
     await expect(page.locator("[data-promptotheque]")).toBeVisible();
     await expect(page.locator("[data-top-film]")).toHaveCount(0);
   }

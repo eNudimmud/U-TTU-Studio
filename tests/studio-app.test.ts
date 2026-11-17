@@ -5,47 +5,27 @@ import manifest from "../src/app/manifest.ts";
 import { GUIDE_LINES, nextMoment } from "../src/lib/guide.ts";
 import { FAMILLES } from "../src/lib/outils/catalogue.ts";
 import { HOME_HASH } from "../src/lib/studio-boot.ts";
-import { resumeTab, tabFromLocation } from "../src/lib/studio-route.ts";
+import { tabFromLocation } from "../src/lib/studio-route.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const catalog = read("messages/fr.json");
 const appFiles = readdirSync("src/components/app").filter(name => name.endsWith(".tsx")).map(name => `src/components/app/${name}`);
 
 describe("le studio, une app", () => {
-  it("opens on the next gesture and keeps old links working", () => {
+  it("opens on Tools, and every retired pipeline word falls back on Tools", () => {
     assert.equal(tabFromLocation("", ""), null);
-    assert.equal(resumeTab({ lookReady: false, hasScene: true }), "lora");
-    assert.equal(resumeTab({ lookReady: true, hasScene: false }), "scene");
-    assert.equal(resumeTab({ lookReady: true, hasScene: true }), "prise");
-    assert.equal(tabFromLocation("", "?step=look"), "look");
-    // « Créer » is a bottom tab: an old #creer link lands on it, never on Film (CAST).
+    // « Créer » is Tools: an old #creer link lands on it, never on Film (CAST).
     assert.equal(tabFromLocation("#creer", ""), "outils");
     assert.equal(tabFromLocation("#créer", ""), "outils");
-    assert.equal(tabFromLocation("#photos", ""), "look");
-    assert.equal(tabFromLocation("#plateau", ""), "scene");
-    assert.equal(tabFromLocation("#lieu", ""), "scene");
-    assert.equal(tabFromLocation("#lieux", ""), "scene");
-    assert.equal(tabFromLocation("#Lieu", ""), "scene");
-    assert.equal(tabFromLocation("#place", ""), "scene");
-    assert.equal(tabFromLocation("#places", ""), "scene");
-    assert.equal(tabFromLocation("#finaliser", ""), "finaliser");
-    assert.equal(tabFromLocation("#finish", ""), "finaliser");
-    assert.equal(tabFromLocation("#look", ""), "look");
-    assert.equal(tabFromLocation("#Take", ""), "prise");
-    assert.equal(tabFromLocation("#sphère", ""), "sphere");
-    assert.equal(tabFromLocation("#fiches", ""), "fiches");
-    assert.equal(tabFromLocation("#fiche", ""), "fiches");
-    assert.equal(tabFromLocation("#lora", ""), "lora");
-    assert.equal(tabFromLocation("#personnage", ""), "lora");
-    assert.equal(tabFromLocation("#rôle", ""), "lora");
-    assert.equal(tabFromLocation("#Former", ""), "lora");
+    for (const word of ["#photos", "#plateau", "#lieu", "#Lieu", "#places", "#finaliser", "#finish", "#look", "#Take", "#sphère", "#fiches", "#lora", "#personnage", "#rôle", "#Former", "#montage", "#edit"]) {
+      assert.equal(tabFromLocation(word, ""), "outils", word);
+    }
+    assert.equal(tabFromLocation("", "?step=prise"), "outils");
     assert.equal(tabFromLocation("#compte", ""), null);
-    assert.equal(tabFromLocation("#montage", ""), "montage");
-    assert.equal(tabFromLocation("#monter", ""), "montage");
-    assert.equal(tabFromLocation("#edit", ""), "montage");
-    assert.equal(tabFromLocation("#inconnu", "?step=prise"), "prise");
+    // The Montage tool is the one live place outside the Tools page.
+    assert.equal(tabFromLocation("#outils/montage", ""), "montage");
     assert.match(read("src/app/studio/page.tsx"), /<StudioApp initialTab=\{initialTab\}/);
-    assert.match(read("src/app/studio/legacy/page.tsx"), /home="\/studio\/legacy"/);
+    assert.match(read("src/app/studio/legacy/page.tsx"), /permanentRedirect\(withSearchParams\("\/studio"/);
     assert.doesNotMatch(read("src/app/studio/page.tsx"), /LegacyStudioRedirect/);
     assert.doesNotMatch(read("src/components/app/studio-app.tsx"), /Tous les outils|Uttu Agent|Mes créations/);
     const rail = read("src/components/app/studio-nav.tsx");
@@ -57,7 +37,7 @@ describe("le studio, une app", () => {
     }
     assert.equal(HOME_HASH.test("#outils/tous"), true);
     assert.equal(HOME_HASH.test("#lieu"), false);
-    assert.match(read("src/components/landing/legacy-hash.tsx"), /"lieu"/);
+    assert.match(read("src/components/landing/legacy-hash.tsx"), /retiredHref/);
   });
 
 

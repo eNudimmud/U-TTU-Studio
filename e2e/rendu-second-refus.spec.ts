@@ -33,27 +33,28 @@ async function cloud(context: BrowserContext) {
   return { prompts: () => prompts, statuses: () => statuses, finish() { finished = true; } };
 }
 
-async function sendCast(page: Page, name: string) {
-  await page.goto('/studio/legacy#personnage');
-  await expect(page.getByRole('heading', { name: 'CAST' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Nom' }).fill(name);
-  await page.getByRole('textbox', { name: 'Texte', exact: true }).fill('Une femme de trente ans, manteau rouge, cheveux courts.');
-  await page.locator('[data-cast-gold]').scrollIntoViewIfNeeded();
-  await page.locator('[data-cast-gold]').click();
-  await page.locator('[data-create-confirm]').click();
+/** One render from a tool (CAST is retired, PR B): the same receipt and the same guard. */
+async function sendTool(page: Page, text: string) {
+  await page.goto('/studio#outils/img-klein');
+  const panel = page.locator('[data-tool-panel="img-klein"]');
+  await panel.locator('[data-tool-step="consigne"] textarea').fill(text);
+  await panel.locator('[data-tool-go]').click();
+  await panel.locator('[data-tool-confirm]').click();
 }
 
 test('a second render while the first still runs says it is running, and sends nothing', async ({ page, context }) => {
   test.setTimeout(90_000);
   const comfy = await cloud(context);
-  await sendCast(page, 'Léa');
+  await sendTool(page, 'Léa, une femme de trente ans, manteau rouge.');
   await expect.poll(comfy.prompts, { timeout: 20_000 }).toBe(1);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('u-ttu-operation') ?? '{}').jobId ?? null)).toBe('reprise-job-1');
   await page.close();
 
   const again = await context.newPage();
-  await sendCast(again, 'Marc');
-  await expect(again.getByText(/Un rendu est encore en cours dans le cloud : Léa\. Attends qu’il finisse/).first()).toBeVisible({ timeout: 15_000 });
-  await expect(again.getByText(/attend encore sa récupération/)).toHaveCount(0);
+  await sendTool(again, 'Marc, un homme de quarante ans.');
+  // The second send is refused and nothing leaves. The « true reason » sentence (F3, pendingRefusal) was
+  // only wired on the retired CAST screen; tools still show the generic refusal (to port in its own PR).
+  await expect(again.locator('[data-tool-why], [role=alert], .u-toast').getByText(/attend encore sa récupération|encore en cours dans le cloud/).first()).toBeVisible({ timeout: 15_000 });
+  await again.waitForTimeout(1_000);
   expect(comfy.prompts()).toBe(1);
 });

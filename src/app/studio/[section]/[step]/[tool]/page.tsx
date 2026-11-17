@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { LegacySearch } from "@/lib/sections/redirect";
 import { isSection, isStep } from "@/lib/sections/registry";
 import { sectionTools } from "@/lib/sections/tools";
@@ -9,5 +9,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!isSection(section) || !isStep(step) || !sectionTools(step).some(entry => entry.tool.id === tool)) notFound();
   const dest = shellAlias(section, step, await searchParams, tool);
   if (!dest) notFound();
-  redirect(dest);
+  permanentRedirect(dest);
 }

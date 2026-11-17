@@ -109,13 +109,15 @@ test('P0: board → selected shot → plain request on that shot only → undo �
   await ready(page);
   await page.locator('[data-sb-export]').click();
   await page.locator('[data-sb-export-video]').click();
-  await expect(page).toHaveURL(/\/studio\/legacy#montage$/);
+  // The old board's export goes through /studio/legacy#montage, which now lands on the Montage tool (PR B).
+  await expect(page).toHaveURL(/\/studio#outils\/montage$/);
   await expect(page.locator('.u-app')).toHaveAttribute('data-studio', 'montage', { timeout: 30_000 });
   await page.waitForTimeout(1500);
   expect(posts, 'no paid POST, no cancel').toEqual([]);
 });
 
 test('P0: the legacy ?film2=0 link and the studio open on one plan composer, with no paid POST', async ({ page }, info) => {
+  test.skip(true, 'PR B : l’écran PRISE est injoignable (#prise ouvre Plans dans Tools) ; il est supprimé en PR E.');
   test.skip(info.project.name !== 'desktop', 'sizes are set here');
   await simulateComfy(page);
   const posts = watchPosts(page);

@@ -7,6 +7,7 @@ import { emptyPlan } from "../src/lib/prise/decision.ts";
 
 import { etapeCourante, protocole } from "../src/lib/fiabilite.ts";
 import { tabFromLocation } from "../src/lib/studio-route.ts";
+import { retiredHref } from "../src/lib/studio-retired.ts";
 import { chooseExportRoute, exportExtension } from "../src/lib/montage/encode.ts";
 import { orderSequence } from "../src/lib/montage/arrivee.ts";
 import type { Edit } from "../src/lib/montage/edit.ts";
@@ -95,11 +96,12 @@ describe("P0 · carte de fiabilité en sept étapes", () => {
 });
 
 describe("P0 · liens, jargon et gestes fermés", () => {
-  it("opens DÉCOR from #decor and #décor", () => {
-    assert.equal(tabFromLocation("#decor", ""), "scene");
-    assert.equal(tabFromLocation("#d%C3%A9cor", ""), "scene");
-    assert.equal(tabFromLocation("#cast", ""), "lora");
-    assert.equal(tabFromLocation("#plan", ""), "prise");
+  it("sends #decor and #décor to Places, #cast to Characters and #plan to Shots (Tools)", () => {
+    assert.equal(retiredHref("#decor", ""), "#outils/set");
+    assert.equal(retiredHref("#d%C3%A9cor", ""), "#outils/set");
+    assert.equal(retiredHref("#cast", ""), "#outils/cast");
+    assert.equal(retiredHref("#plan", ""), "#outils/video");
+    assert.equal(tabFromLocation("#decor", ""), "outils");
   });
   it("hides closed gestures", () => {
     const picker = read("src/components/app/geste-picker.tsx");

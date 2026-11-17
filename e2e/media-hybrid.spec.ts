@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { openPlan } from './helpers/top-bar';
+import { importOnMyStudio } from './helpers/import-file';
 const image=readFileSync('public/exemples/cast-dj.webp');
 const id='12345678-1234-4234-8234-123456789abc';
 test('hybrid library: metadata only, dedup, classification, lazy download, reopen and missing remote (mocked)',async({page},info)=>{
@@ -15,9 +16,8 @@ test('hybrid library: metadata only, dedup, classification, lazy download, reope
  await page.route(new RegExp(`/api/assets/${id}$`),r=>r.fulfill(missing?{status:404,json:{}}:{json:row}));
  await page.route(new RegExp(`/api/v2/assets/${id}$`),r=>r.fulfill({json:{...row,content_type:'image/webp',size_bytes:image.length,url:'https://expired.invalid/old',url_expires_at:'2020-01-01T00:00:00Z'}}));
  await page.route(new RegExp(`/api/v2/assets/${id}/content$`),r=>{downloads++;return r.fulfill({contentType:'image/webp',body:image});});
- await page.goto('/studio/legacy#personnage');
- await page.getByLabel('Importer un personnage',{exact:true}).setInputFiles({name:'Local.webp',mimeType:'image/webp',buffer:image});
- await page.goto('/mon-studio');
+ // CAST is retired (PR B): the local picture is imported from My studio, which stays open.
+ await importOnMyStudio(page,{name:'Local.webp',mimeType:'image/webp',buffer:image});
  const library=page.locator('#mediatheque');await library.locator('[data-media-sync]').click();
  const remote=library.locator('[data-media-id^="cloud:"]');await expect(remote).toHaveCount(1);expect(downloads).toBe(0);
  await library.locator('[data-media-sync]').click();await expect(remote).toHaveCount(1);
@@ -62,9 +62,8 @@ test('hybrid library: selected cloud video and audio persist on the native timel
  for(const row of rows){
   await page.route(new RegExp(`/api/v2/assets/${row.id}/content$`),r=>{downloads++;return r.fulfill({contentType:row.mime_type,body:row.id===id?video:sound});});
  }
- await page.goto('/studio/legacy#personnage');
- await page.getByLabel('Importer un personnage',{exact:true}).setInputFiles({name:'Local.webp',mimeType:'image/webp',buffer:image});
- await page.goto('/mon-studio');
+ // CAST is retired (PR B): the local picture is imported from My studio, which stays open.
+ await importOnMyStudio(page,{name:'Local.webp',mimeType:'image/webp',buffer:image});
  const library=page.locator('#mediatheque');await library.locator('[data-media-sync]').click();
  await expect(library.locator('[data-media-id^="cloud:"]')).toHaveCount(2);expect(downloads).toBe(0);
  const panel=page.locator('[data-assistant-panel]');

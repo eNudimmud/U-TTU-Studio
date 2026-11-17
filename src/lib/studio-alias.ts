@@ -1,22 +1,15 @@
-// Old section addresses land on the one studio shell. Cast, Décor and the Film
-// stages stay mounted by that shell; this module only builds the address.
-// A project, plan or job already in the link is kept. The hash is the step.
+// Old section addresses (/studio/{cinema,anime}/{cast,set,shoot,edit,finish}[/tool]) land on Tools in the
+// one studio shell: the universe is kept as ?u=, the step opens its Tools section (studio-retired.ts).
+// A project or job already in the link is kept. Never StoryWeave.
 
 import type { LegacySearch } from "./sections/redirect.ts";
-import { isSection, isStep, type Step } from "./sections/registry.ts";
-
-const STEP_HASH: Record<Step, string> = {
-  cast: "personnage",
-  set: "decor",
-  shoot: "prise",
-  edit: "montage",
-  finish: "finaliser",
-};
+import { isSection, isStep } from "./sections/registry.ts";
+import { STEP_TARGET } from "./studio-retired.ts";
 
 const EXTRA = new Set(["prompts", "bible"]);
-const OWN = new Set(["u", "step", "promptotheque", "bible"]);
+const OWN = new Set(["u", "step", "promptotheque", "bible", "plan", "take"]);
 
-/** Address of the shell for one old section route, or null when the route is unknown. */
+/** Address for one old section route, or null when the route is unknown. */
 export function shellAlias(section: string, step: string | null, search: LegacySearch, tool?: string | null): string | null {
   if (!isSection(section)) return null;
   if (step && !isStep(step) && !EXTRA.has(step)) return null;
@@ -27,14 +20,9 @@ export function shellAlias(section: string, step: string | null, search: LegacyS
     if (Array.isArray(value)) for (const item of value) params.append(key, item);
     else if (value !== undefined) params.append(key, value);
   }
-  if (step === "prompts") {
-    params.set("u", section);
-    return `/glossary?${params.toString()}`;
-  }
   params.set("u", section);
-  const hashStep = step && isStep(step) ? STEP_HASH[step] : "personnage";
-  params.set("step", tool ? "outils" : hashStep);
+  if (step === "prompts") return `/glossary?${params.toString()}`;
   if (step === "bible") params.set("bible", "1");
-  const hash = tool ? `#outils/${tool}` : `#${hashStep}`;
-  return `/studio?${params.toString()}${hash}`;
+  const hash = tool ? `outils/${tool}` : step === "bible" ? STEP_TARGET.cast : step && isStep(step) ? STEP_TARGET[step] : null;
+  return `/studio?${params.toString()}${hash ? `#${hash}` : ""}`;
 }

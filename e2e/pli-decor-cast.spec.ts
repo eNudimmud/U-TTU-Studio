@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { simulateComfy } from './helpers/simulate-comfy';
 
+// PR B « Redirections » : les écrans CAST et DÉCOR sont injoignables (leurs adresses ouvrent Tools). Ils sont supprimés en PR E, avec ce fichier.
+test.skip(true, 'PR B : écrans CAST et DÉCOR retirés du parcours, supprimés en PR E.');
+
 // DÉCOR keeps its text field and gold button on the first screen; CAST says what is ready after an import.
 const SIZES = [[390, 844], [844, 390], [1024, 600], [1280, 800]] as const;
 
