@@ -79,12 +79,17 @@ test("a hop that comes straight back shows an explicit error, never a redirect l
   await expect(page.locator("[data-loop-retry]")).toHaveAttribute("href", `${AUTHORIZED}/studio?uttu_hop=1`);
 });
 
-test("authorized origin reached through a hop: markers dropped, language kept", async ({ request, baseURL }) => {
+test("authorized origin reached through a hop: one redirect in total, markers dropped, language kept", async ({ request, page }) => {
+  // The landing renders in place: no second redirect to the clean URL.
   const land = await request.get("/studio?uttu=1&uttu_hop=1&uttu_lang=de", { maxRedirects: 0 });
-  expect(land.status()).toBe(307);
-  const back = new URL(land.headers().location, baseURL);
-  expect(`${back.pathname}${back.search}`).toBe("/studio?uttu=1");
+  expect(land.status()).toBe(200);
   expect(land.headers()["set-cookie"]).toContain("u-ttu-locale=de");
+  expect(await land.text()).toMatch(/<html lang="de"/);
+  await page.goto("/studio?uttu=1&uttu_hop=1&uttu_lang=de");
+  await expect.poll(() => new URL(page.url()).search).toBe("?uttu=1");
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
   const studio = await request.get("/studio?demo=1", { maxRedirects: 0 });
   expect(studio.status()).toBe(200);
 });

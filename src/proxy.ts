@@ -7,7 +7,14 @@ import { studioOriginGate } from "@/lib/studio-origin-gate";
 // to the login-authorized origin when this host cannot log in to Comfy (src/lib/studio-origin.ts).
 export async function proxy(request: NextRequest) {
   const gate = studioOriginGate(request);
-  if (gate) return gate;
+  if (gate instanceof Response) return gate;
+  if (gate) {
+    // Landed from a hop: render here (one redirect in total, not two), with the carried language.
+    const response = NextResponse.next({ request: { headers: gate.headers } });
+    response.headers.set("cache-control", "no-store");
+    if (gate.setCookie) response.headers.append("set-cookie", gate.setCookie);
+    return response;
+  }
   if (request.nextUrl.pathname.startsWith("/api/router")) return relayRouter(request);
   // Comfy media is same-site only when the frame is this host.
   const comfy = await proxyComfy(request);

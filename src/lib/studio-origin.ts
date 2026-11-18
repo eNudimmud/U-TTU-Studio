@@ -20,6 +20,12 @@ export const LANG_PARAM = "uttu_lang";
 export const HOP_COOKIE = "u-ttu-hop";
 export const HOP_COOKIE_SECONDS = 20;
 
+/**
+ * Inline, before hydration: a page that landed through a hop renders with the markers still in
+ * its URL. Drop them from the address bar (and from any copied link) without a reload.
+ */
+export const HOP_CLEANUP_SCRIPT = `try{var u=new URL(location.href);if(u.searchParams.has("${HOP_PARAM}")||u.searchParams.has("${LANG_PARAM}")){u.searchParams.delete("${HOP_PARAM}");u.searchParams.delete("${LANG_PARAM}");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}`;
+
 export type StudioOriginConfig = { origin: string; authorized: readonly string[] };
 
 export function studioOriginConfig(env: { origin?: string | null; hosts?: string | null } = {}): StudioOriginConfig {
@@ -61,10 +67,15 @@ export function isLoginAuthorizedHost(host: string | null | undefined, config: S
   return config.authorized.some(entry => entry.startsWith(".") ? name === entry.slice(1) || name.endsWith(entry) : name === entry);
 }
 
+/** Our own app pages, as opposed to Comfy's proxied login pages. A hop lands on them in place. */
+export function isAppPage(pathname: string): boolean {
+  // /look too: its links go to the studio, so the whole look → studio path stays on one origin.
+  return /^\/(studio|mon-studio|storyboard|look)(\/|$)/.test(pathname);
+}
+
 /** Pages that need the Comfy session: they must run on an authorized origin. */
 export function needsAuthorizedOrigin(pathname: string, isDocument: boolean): boolean {
-  // /look too: its links go to the studio, so the whole look → studio path stays on one origin.
-  if (/^\/(studio|mon-studio|storyboard|look)(\/|$)/.test(pathname)) return true;
+  if (isAppPage(pathname)) return true;
   // Comfy's own pages (login, sign-up, user check, post-login return) are proxied here.
   return isDocument && (/^\/(cloud|oauth)(\/|$)/.test(pathname) || pathname === "/login" || pathname === "/user-select");
 }
