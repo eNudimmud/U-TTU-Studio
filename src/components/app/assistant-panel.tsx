@@ -130,7 +130,7 @@ export function AssistantPanel() {
   const [mediaQuery, setMediaQuery] = useState('');
   const [proposedSequence, setProposedSequence] = useState('');
   const [selectedPath, setSelectedPath] = useState('');
-  const operations = useMemo(() => studioActionRegistry(session.prefs, t), [session.prefs, t]);
+  const operations = useMemo(() => studioActionRegistry(session.outilsFiltre, t, locale), [session.outilsFiltre, t, locale]);
   const context = productionContext(session, operations, conversation.selectedIds, edits, receipts);
   const contextRef = useRef(context); contextRef.current = context;
   const plan = conversation.plan ? refreshPlan(conversation.plan, context) : null;

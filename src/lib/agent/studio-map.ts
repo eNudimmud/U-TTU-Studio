@@ -1,48 +1,57 @@
-/** Read-only production map for the Studio Agent. No workflow execution authority. */
+/**
+ * Read-only production map for the Studio Agent. No workflow execution authority.
+ * It is the Tools page itself: every model of every card (tasksFor, optionTool), opened at
+ * `#outils/<id>`. A catalogue tool that the page does not show is listed as disabled, never planned.
+ * `area` is the pinned kernel's label (kernel/production.ts); the studio's own place is `place`.
+ */
 import { OUTILS, outilEtat, type Outil } from "../outils/catalogue.ts";
-import { REGISTRE, gesteOuvert, gesteVisible, type FiltreGestes } from "../workflows/registre.ts";
+import { optionTool, tasksFor, type ResolvedOption } from "../outils/tasks.ts";
+import { REGISTRE, type FiltreGestes } from "../workflows/registre.ts";
+import type { Operation } from "./kernel/production.ts";
+import type { StudioPlace } from "../studio-route.ts";
+import type { Copy } from "../workflow-import/schema.ts";
 
-export type StudioArea = "cast" | "decor" | "prise" | "montage" | "outils" | "coffre" | "projets";
-export interface StudioOperation {
-  id: string;
-  area: StudioArea;
-  label: string;
-  status: "ready" | "disabled";
-  inputKinds: readonly string[];
-  outputKind: string;
-  requiresPrompt: boolean;
-  toolId?: string;
+export interface StudioOperation extends Operation {
+  place: StudioPlace;
+  toolId: string;
+  /** The Tools card that lists this model, or undefined for a tool the page does not show. */
+  taskId?: string;
+  /** The card's title and line, for models that have no catalogue text of their own. */
+  card?: { title: Copy; line: Copy };
+  /** True when outils.t.<toolId> names it (a catalogue tool). */
+  catalogued: boolean;
   template?: string;
-  quote?: { credits: number; ceiling: number; estimated: boolean };
-  reason?: string;
 }
-const areaFor = (tool: Outil): StudioArea => tool.onglets[0] ?? (tool.sous === "son" ? "montage" : tool.sous === "video" ? "prise" : "outils");
-/** The actual tool/gesture registries, not a second manually maintained list. */
+
+/** The registry bounds of a credits tool, as before; other options show their quote on their sheet. */
+function quoteOf(option: ResolvedOption, outil: Outil | undefined): Operation["quote"] {
+  const row = option.billing === "credits" && outil ? REGISTRE.find(item => item.id === outil.geste) : undefined;
+  return row?.credits != null && row.high != null ? { credits: row.credits, ceiling: row.high, estimated: row.nature !== "mesure" } : undefined;
+}
+
 export function studioProductionMap(filters: FiltreGestes = {}): StudioOperation[] {
-  const operations: StudioOperation[] = OUTILS.map(tool => {
-    const state = outilEtat(tool, filters);
-    const row = REGISTRE.find(item => item.id === tool.geste);
-    return {
-      id: `tool:${tool.id}`, area: areaFor(tool), label: tool.id,
-      status: state.kind === "pret" ? "ready" : "disabled",
-      inputKinds: tool.entrees.map(entry => entry === "image2" ? "image" : entry),
-      outputKind: tool.sortie, requiresPrompt: tool.texte === "requis",
-      toolId: tool.id, template: tool.template,
-      ...(state.kind === "pret" && row?.credits != null && row.high != null ? { quote: { credits: row.credits, ceiling: row.high, estimated: row.nature !== "mesure" } } : {}),
-      ...(state.kind !== "pret" ? { reason: state.kind === "bientot" ? state.raison : "hidden-by-preferences" } : {}),
-    };
-  });
-  for (const gesture of REGISTRE) {
-    if (gesture.onglet !== "cast" && gesture.onglet !== "decor" && gesture.onglet !== "prise" && gesture.onglet !== "montage") continue;
-    const ready = gesteOuvert(gesture) && gesteVisible(gesture, filters);
-    operations.push({
-      id: `gesture:${gesture.id}`, area: gesture.onglet, label: gesture.clef,
-      status: ready ? "ready" : "disabled",
-      inputKinds: gesture.fournit, outputKind: gesture.still ?? "unknown",
-      requiresPrompt: gesture.fournit.includes("texte"), template: gesture.template,
-      ...(ready && gesture.credits != null && gesture.high != null ? { quote: { credits: gesture.credits, ceiling: gesture.high, estimated: gesture.nature !== "mesure" } } : {}),
-      ...(!ready ? { reason: gesture.raison ?? "not-ready" } : {}),
+  const operations = new Map<string, StudioOperation>();
+  for (const task of tasksFor(filters)) for (const option of task.options) {
+    const toolId = optionTool(option);
+    if (operations.has(toolId)) continue;
+    const outil = option.source.kind === "outil" ? option.source.outil : undefined;
+    operations.set(toolId, {
+      id: `tool:${toolId}`, area: "outils", place: "tools", label: toolId, status: "ready", toolId, taskId: task.id,
+      card: { title: task.title, line: task.line }, catalogued: OUTILS.some(tool => tool.id === toolId),
+      inputKinds: outil ? outil.entrees.map(entry => entry === "image2" ? "image" : entry) : [],
+      outputKind: outil?.sortie ?? task.category, requiresPrompt: outil?.texte === "requis",
+      template: outil?.template, quote: quoteOf(option, outil),
     });
   }
-  return operations;
+  for (const tool of OUTILS) {
+    if (operations.has(tool.id)) continue;
+    const state = outilEtat(tool, filters);
+    operations.set(tool.id, {
+      id: `tool:${tool.id}`, area: "outils", place: "tools", label: tool.id, status: "disabled", toolId: tool.id, catalogued: true,
+      inputKinds: tool.entrees.map(entry => entry === "image2" ? "image" : entry), outputKind: tool.sortie,
+      requiresPrompt: tool.texte === "requis", template: tool.template,
+      reason: state.kind === "bientot" ? state.raison : "not-on-tools-page",
+    });
+  }
+  return [...operations.values()];
 }
