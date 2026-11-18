@@ -30,7 +30,8 @@ describe("guide", () => {
       assert.doesNotMatch(weave.a, /coming soon|bientôt|kommt bald|pronto|en camino/i, locale);
     }
     const faq = JSON.parse(readFileSync("messages/en.json", "utf8")).uttu.faq;
-    assert.match(faq.tabs.a, /five steps/);
+    assert.doesNotMatch(faq.tabs.a, /five steps/);
+    assert.match(faq.tabs.a, /no pipeline of steps/);
     assert.equal(faq.bubble.a.includes("Nano Banana"), false);
     assert.match(readFileSync("src/app/sitemap.ts", "utf8"), /\/guide/);
   });

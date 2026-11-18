@@ -9,7 +9,7 @@ import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { readLocaleValue, type Locale } from "@/lib/i18n/config";
 import { cherche, familleVitrine, type Famille } from "@/lib/outils/catalogue";
 import { CATEGORIES, CATEGORY, type CategoryId } from "@/lib/outils/categories";
-import { MONTAGE_CARD, optionPrice, tasksFor, type ResolvedOption, type ResolvedTask } from "@/lib/outils/tasks";
+import { MONTAGE_CARD, optionModel, optionPrice, optionTool, tasksFor, type ResolvedOption, type ResolvedTask } from "@/lib/outils/tasks";
 import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { TAB_HASH } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
@@ -34,21 +34,12 @@ interface OptionView {
   open(): void;
 }
 
-function modelName(t: T, id: string): string {
-  const key = `outils.modelName.${id}`;
-  return t.has(key) ? t(key) : t(`outils.t.${id}.title`);
-}
-
 function view(t: T, option: ResolvedOption, lang: Locale): OptionView {
   const base = { key: option.card, hint: option.hint ? option.hint[lang] : null, billing: option.billing };
-  const source = option.source;
-  if (source.kind === "reperage") return { ...base, model: t("toolsPage.inBrowser"), price: t("toolsPage.free"), open: () => openStudioTool(REPERAGE_ID) };
-  if (source.kind === "montage") return { ...base, model: t("toolsPage.onDevice"), price: t("toolsPage.free"), open: () => openMontage() };
-  const price = option.billing === "subscription" ? t("toolsPage.subscription") : optionPrice(option, lang);
-  if (source.kind === "job") return { ...base, model: source.manifest?.model ?? source.job.title[lang], price, open: () => openStudioTool(source.job.id) };
-  const { outil, offer } = source;
-  if (offer !== outil && "model" in offer) return { ...base, model: offer.model, price, open: () => openStudioTool(offer.id) };
-  return { ...base, model: modelName(t, outil.id), price, open: () => openStudioTool(outil.id) };
+  const model = optionModel(option, lang, key => (t.has(key) ? t(key) : undefined));
+  const price = option.billing === "free" ? t("toolsPage.free") : option.billing === "subscription" ? t("toolsPage.subscription") : optionPrice(option, lang);
+  const open = option.source.kind === "montage" ? openMontage : () => openStudioTool(optionTool(option));
+  return { ...base, model, price, open };
 }
 
 function openMontage() {

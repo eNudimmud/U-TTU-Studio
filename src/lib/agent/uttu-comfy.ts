@@ -14,7 +14,6 @@
 import { searchFaq, type Knowledge, type UttuLocale, UTTU_LOCALES } from "./uttu.ts";
 import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
 import { routeAllowed } from "../cinema/workflow-policy.ts";
-import { creditIsSingular } from "../credits.ts";
 
 export const ROUTER_MODEL = "openai/gpt-5-nano";
 export const ROUTER_URL = `https://api.comfy.org/v2/models/${ROUTER_MODEL}`;
@@ -55,69 +54,41 @@ export interface ChatResult {
 const LANG: Record<UttuLocale, string> = { fr: "français", en: "English", de: "Deutsch", es: "español" };
 const UNKNOWN: Record<UttuLocale, string> = { fr: "Je ne sais pas.", en: "I don’t know.", de: "Das weiß ich nicht.", es: "No lo sé." };
 
-/** Ids the model may name. Only public, ready tools: the studio opens them, the visitor launches. */
+/** Ids the model may name: every model of a Tools card (#outils/<id>), the Montage tool included. The visitor launches. */
 export function allowedTools(k: Knowledge): string[] {
-  return k.tools.filter(t => t.public && t.etat === "pret").map(t => t.id);
+  return [...new Set(k.tasks.flatMap(task => task.options.map(option => option.tool)))];
 }
 
-/** How a cost is written in each language: « ≈ 3–6 crédits estimés ». The word is never « free ». */
-const CREDIT_WORD: Record<UttuLocale, { one: [string, string, string]; many: [string, string, string] }> = {
-  fr: { one: ["crédit", "estimé", "mesuré"], many: ["crédits", "estimés", "mesurés"] },
-  en: { one: ["credit", "estimated", "measured"], many: ["credits", "estimated", "measured"] },
-  de: { one: ["Credit", "geschätzt", "gemessen"], many: ["Credits", "geschätzt", "gemessen"] },
-  es: { one: ["crédito", "estimado", "medido"], many: ["créditos", "estimados", "medidos"] },
-};
-const OUTPUT_KIND: Record<string, string> = { image: "image", video: "video", audio: "sound", mesh: "3D" };
-const fmt = (locale: UttuLocale, n: number) => new Intl.NumberFormat(locale === "en" ? "en-GB" : locale, { maximumFractionDigits: 2 }).format(n);
-
-/** « ≈ 3–6 crédits estimés », from the registry bounds only. Null when the studio has no price. */
-export function quoteText(locale: UttuLocale, cost: readonly [number, number] | null, nature: string | null): string | null {
-  if (!cost) return null;
-  const [low, high] = cost;
-  const [word, estimated, measured] = creditIsSingular(high, locale) ? CREDIT_WORD[locale].one : CREDIT_WORD[locale].many;
-  const range = low === high ? fmt(locale, low) : `${fmt(locale, low)}–${fmt(locale, high)}`;
-  return `≈ ${range} ${word} ${nature === "mesure" ? measured : estimated}`;
-}
-
-/** Guide entries sent with every message, so the model always knows the studio's main paths. */
-export const GUIDE_FAQ = ["tabs", "bubble", "refs", "prise5", "upload", "finaliser", "which", "start", "subscription", "cost", "cancel", "who"] as const;
+/** Guide entries sent with every message, so the model always knows the studio's main paths. Which tool for a job is the Tools page itself. */
+export const GUIDE_FAQ = ["tabs", "montage", "refs", "upload", "finaliser", "start", "subscription", "cost", "cancel", "who"] as const;
 
 /**
- * The knowledge the model sees for one question: tabs, every open tool (output kind and its
- * registry quote), the open gestures of the four tabs, then the FAQ entries closest to the
- * question and the guide entries, until the budget is spent. Every number comes from the registry.
+ * The knowledge the model sees for one question: the top bar's places, the Tools page (categories,
+ * job cards, their models cheapest first and subscription last, with the price each sheet writes),
+ * then the FAQ entries closest to the question and the guide entries, until the budget is spent.
+ * All of it comes from knowledge.json, built from the studio's own sources.
  */
 export function buildPack(k: Knowledge, locale: UttuLocale, question: string, budget = PACK_BUDGET): string {
   const L = k.locales[locale];
   const sections: string[] = [];
-  const tabs = k.tabs.map(tab => L.tabs[tab.id] ? `- ${tab.id}: ${L.tabs[tab.id].title}: ${L.tabs[tab.id].line}` : "").filter(Boolean);
-  sections.push(`TABS\n${tabs.join("\n")}`);
-  const open = new Set(allowedTools(k));
-  const tools = k.tools.filter(t => open.has(t.id) && L.tools[t.id]).map(t => {
-    const info = L.tools[t.id];
-    const quote = quoteText(locale, t.cost, t.nature);
-    const head = `- ${t.id}: ${info.title}${info.model ? ` (${info.model})` : ""} [${OUTPUT_KIND[t.sortie] ?? t.sortie}${quote ? ` · ${quote}` : ""}]: ${info.line}`;
-    // Other open-weight models of the same card that carry a guide tip, by model name only: the id is the card's.
-    const others = (t.variantes ?? []).map(id => ({ tool: k.tools.find(item => item.id === id), info: L.tools[id] })).filter(item => item.tool && item.info?.tip).map(({ tool, info: other }) => {
-      const cost = quoteText(locale, tool!.cost, tool!.nature);
-      return `  + ${other.model ?? other.title}${cost ? ` [${cost}]` : ""}${other.tip ? `: ${other.tip}` : ""}`;
+  const places = k.places.map(p => L.places[p.id] ? `- ${p.id}: ${L.places[p.id].title}: ${L.places[p.id].line}` : "").filter(Boolean);
+  sections.push(`PLACES (the only places of the studio)\n${places.join("\n")}`);
+  const page = k.categories.map(c => {
+    const cat = L.categories[c.id];
+    const cards = k.tasks.filter(task => task.category === c.id && L.tasks[task.id]).map(task => {
+      const info = L.tasks[task.id];
+      const models = task.options.map((option, index) => {
+        const o = info.options[index];
+        return `  - ${option.tool}: ${o.model}${o.price ? ` [${o.price}]` : ""}${o.hint ? ` (${o.hint})` : ""}`;
+      });
+      return [`* ${info.title}: ${info.line}`, ...models].join("\n");
     });
-    return [head, ...others].join("\n");
+    return [`## ${cat?.title ?? c.id}: ${cat?.line ?? ""}`, ...cards].join("\n");
   });
-  sections.push(`TOOLS (id: name [output · quote]: what it does; + = other model of the card)\n${tools.join("\n")}`);
-  const seenStep = new Set<string>();
-  const gestures = k.gestures.filter(g => g.ouvert && !g.option && (g.onglet === "cast" || g.onglet === "decor" || g.onglet === "prise" || g.onglet === "montage") && L.gestures[g.clef]).filter(g => {
-    const key = `${g.onglet}:${L.gestures[g.clef].title}`;
-    if (seenStep.has(key)) return false;
-    seenStep.add(key); return true;
-  }).map(g => {
-    const quote = quoteText(locale, g.cost, g.nature);
-    return `- ${L.tabs[g.onglet]?.title ?? g.onglet}: ${L.gestures[g.clef].title}${quote ? ` [${quote}]` : ""}`;
-  });
-  if (gestures.length) sections.push(`STEPS (tab: action [quote])\n${[...new Set(gestures)].join("\n")}`);
+  sections.push(`TOOLS PAGE (## category, * card, then its models cheapest first, subscription last: « - id: model [price] (hint) »)\n${page.join("\n")}`);
   const hits = searchFaq(k, locale, question, 6).filter(hit => hit.kind === "faq").map(hit => hit.id);
   const order = [...new Set([...hits, ...GUIDE_FAQ])];
-  const faq = order.map(id => L.faq.find(f => f.id === id)).filter(Boolean).map(f => `Q: ${f!.q}\nA: ${f!.a.replaceAll("{version}", k.version.short)}`);
+  const faq = order.map(id => L.faq.find(f => f.id === id)).filter(Boolean).map(f => `Q: ${f!.q}\nA: ${f!.a}`);
   let pack = sections.join("\n\n");
   if (pack.length > budget) return pack.slice(0, budget);
   let head = "\n\nFAQ";
@@ -150,10 +121,10 @@ export function buildInstructions(locale: UttuLocale, pack: string, version: str
     `You are Uttu, the guide of U*TTU Studio (version ${version}), a film studio that runs only on ComfyUI and Comfy Cloud.`,
     `Answer in ${LANG[locale]} unless the visitor clearly writes another of: français, English, Deutsch, español. Speak to the visitor informally (French: « tu », German: « du », Spanish: « tú »).`,
     `Use ONLY the KNOWLEDGE below. If the answer is not in it, say exactly « ${UNKNOWN[locale]} » and suggest the guide or the cost estimator. Never invent features, prices, models or links.`,
-    "Costs: quote only the « ≈ … » figures written in TOOLS, STEPS or FAQ, word for word, and add that the studio shows the exact quote before anything is launched. Never compute a total, never invent a price, never call anything free: a render always costs credits; only guiding, estimating, scouting and the timeline launch no render.",
-    "Answer simply, for a beginner: which tool or tab fits, image, video, sound or 3D, what to bring, one next step at most. Never recite the studio's steps unless asked. Finaliser improves, it never regenerates. Only tools in TOOLS exist.",
+    "Costs: quote only the « ≈ … » figures written in TOOLS PAGE or FAQ, word for word, and add that the studio shows the exact quote before anything is launched. Never compute a total, never invent a price, never call anything free: a render always costs credits; only guiding, estimating, scouting and the timeline launch no render.",
+    "Answer simply, for a beginner: which Tools category and card fits, image, video, sound or 3D, what to bring, one next step at most. The studio has only the places in PLACES: there is no pipeline of steps and no composer bar, and a Tools result is never sent to Story. Only the cards and models in TOOLS PAGE exist.",
     "Name a character, place or project only if their project data lists it, as theirs; else stay generic. French: « un plan », never « une plan ».",
-    "You cannot launch, buy, cancel or change anything. When the visitor wants something made, set action to \"plan\" with their request rewritten as one short order; the studio prepares the plan and the visitor clicks to launch after a quote. When one tool fits, set action to \"open_tool\" with its id from TOOLS. Otherwise action is \"none\".",
+    "You cannot launch, buy, cancel or change anything. When the visitor wants something made, set action to \"plan\" with their request rewritten as one short order; the studio prepares the plan and the visitor clicks to launch after a quote. When one model fits, set action to \"open_tool\" with its id from TOOLS PAGE. Otherwise action is \"none\".",
     "Keep the reply under 110 words, plain text, no markdown. No stories, no backstory: you are Uttu, a helpful studio guide.",
     "",
     "KNOWLEDGE",

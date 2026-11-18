@@ -2658,18 +2658,16 @@
       "lead": "For an action in your project, the plan breaks the work into steps and opens the right module."
     },
     "tabs": {
-      "cast": "Your characters: from text or photos, then their sheet of views.",
-      "decor": "Your places: from text or a photo, time of day, weather, an object.",
-      "prise": "Your video shots: a character in a set, a bridge, a camera move.",
-      "montage": "You assemble your takes, add voice, music and effects, then export.",
-      "outils": "Credits tools first, by function. Subscription workflows are listed below.",
-      "projets": "My creations: reopen a project or import a backup."
+      "story": "StoryWeave, the studio home: talk with Uttu, a panel per character, place and scene, a four-track timeline.",
+      "tools": "{categoryCount} categories of job cards. Each card lists its models, cheapest first, the Comfy subscription last. A Tools result is not sent to {story}.",
+      "library": "Your creations and projects: reopen one or import a backup.",
+      "guide": "How the studio works, what it costs, and the FAQ."
     },
     "faq": {
       "start": {
         "q": "How do I start?",
         "k": "start begin first steps sign up getting started works guide",
-        "a": "Open the studio. Works with credits is first. A project is optional. Sign in with Comfy, or paste a key. ANIME and CINEMA need a Comfy Cloud subscription."
+        "a": "Open the studio: {story} opens first. For one image, video, sound or 3D object, open {tools} and pick a card. A project is optional. Sign in with Comfy, or paste a key. ANIME and CINEMA need a Comfy Cloud subscription."
       },
       "free": {
         "q": "What costs credits?",
@@ -2718,8 +2716,13 @@
       },
       "tabs": {
         "q": "How is the studio organised?",
-        "k": "tabs steps organisation sections cast set take edit",
-        "a": "The home opens on Works with credits. Subscription workflows sit below. Cinema and Anime select their models. The five steps — Cast, Set, Shoot, Edit, Finish — stay in a project. Finish never regenerates."
+        "k": "places tabs organisation sections menu story tools library guide categories",
+        "a": "Four places in the top bar: {places}. {tools} has {categoryCount} categories ({categories}) and {taskCount} job cards; each card lists its models, cheapest first, the subscription last. There is no pipeline of steps and no composer bar."
+      },
+      "montage": {
+        "q": "Where do I edit my film?",
+        "k": "edit editing assemble timeline cut clips film where",
+        "a": "Editing is a card in {tools}: {editCard}. It runs on this device, with no credits."
       },
       "bubble": {
         "q": "Image or video: how do I create?",
@@ -2731,20 +2734,15 @@
         "k": "references reference named name character setting object style attach photos library same face",
         "a": "A named reference is a name and up to 3 photos of the same subject, filed as Character, Setting, Object or Style. Create it from “References” in the bubble, then tap its card to attach it to your creation. It stays in your project and keeps the same face or place from one render to the next. For a video from references: “Reference-true video”. “Two pictures blended” (≈ 100 credits estimated) stays behind “Change model”, only if asked."
       },
-      "prise5": {
-        "q": "How do I shoot a Take?",
-        "k": "take shoot shot shots steps prepare preview generate review scene",
-        "a": "A Take has 5 steps: 1. Prepare (character, set, action, mood, references); 2. Shots (build the list, tune the chosen shot); 3. Preview (check the framing before spending credits); 4. Generate (the quote first, then you confirm); 5. Review (keep the good version, run again or send it to Edit)."
-      },
       "upload": {
         "q": "How do I send my photos, videos or sounds?",
         "k": "send upload import file files photo video sound audio original quality heavy size drop",
         "a": "Drop them in the tool or in “References”. With your Comfy account connected, the file goes in original quality (up to 200 MB) to private storage, is handed to your Comfy account, then deleted from the storage. If that path is not available, your browser shrinks it before sending. Images, MP4, MOV or WebM videos and sounds are accepted."
       },
       "finaliser": {
-        "q": "What does Finish do?",
-        "k": "finish finalise finalize improve upscale sharp sharper quality 1080p remake regenerate",
-        "a": "Finish improves what exists and never remakes it: an image becomes sharper and twice as large, a take or the whole edit becomes larger and sharper. Acting, sound and timing stay. The quote shows first, estimated per 5-second block for video."
+        "q": "Does enlarging remake my picture?",
+        "k": "finish finalise finalize improve upscale enlarge sharp sharper quality 1080p remake regenerate",
+        "a": "No. In {tools}, enlarging an image or a video improves what exists and never remakes it: acting, sound and timing stay. The quote shows first."
       },
       "which": {
         "q": "Which tool should I pick?",
@@ -2754,7 +2752,7 @@
       "projects": {
         "q": "Where are my projects?",
         "k": "projects backup storage files saved device zip export obsidian vault folder",
-        "a": "Your projects are saved in this browser, on this device. You reopen them from “My creations”. Remember to download a backup: the browser can erase its data when space runs low. On a computer with Chrome or Edge, “Connect my Obsidian folder” also files your sheets and images in the folder you pick."
+        "a": "Your projects are saved in this browser, on this device. You reopen them from {library}. Remember to download a backup: the browser can erase its data when space runs low. On a computer with Chrome or Edge, “Connect my Obsidian folder” also files your sheets and images in the folder you pick."
       },
       "local": {
         "q": "How does Uttu work?",
@@ -2764,7 +2762,7 @@
       "who": {
         "q": "Who are you?",
         "k": "who are you introduce name uttu",
-        "a": "I’m Uttu, the U*TTU studio guide. I explain the steps, answer common questions and estimate costs. For an action in your project, I hand over to the production plan."
+        "a": "I’m Uttu, the U*TTU studio guide. I explain the studio, answer common questions and estimate costs. For an action in your project, I hand over to the production plan."
       },
       "agent": {
         "q": "Is there a fuller agent?",
@@ -2774,7 +2772,7 @@
       "openWeights": {
         "q": "What are open models?",
         "k": "open weights open partner proprietary hidden option settings",
-        "a": "The home lists credits tools. Cloud workflows that need a subscription are grouped below. ANIME and CINEMA need that subscription. You do not pick an engine inside them."
+        "a": "In {tools}, each card lists its models, cheapest first; models that need a Comfy Cloud subscription come last. ANIME and CINEMA need that subscription. You do not pick an engine inside them."
       },
       "language": {
         "q": "How do I change the language?",
@@ -2793,24 +2791,14 @@
       }
     },
     "alias": {
-      "cast-texte": "portrait, character, face, character text",
-      "cast-photos": "character photo, portrait photo",
-      "cast-planche": "sheet, sheet of views, character sheet",
-      "cast-tenue": "outfit, hairstyle",
-      "decor-texte": "set, place, location",
-      "decor-photo": "set photo, place photo, location photo",
-      "decor-heure": "time of day, weather",
-      "prise-plan": "take, ltx take, shot, ltx shot, ltx, video shot, video, videos",
-      "prise-plan-h3": "h3 take, h3 shot, h3",
-      "prise-camera": "camera, camera move",
-      "mont-voix": "voice, voice over",
-      "mont-musique": "music",
-      "mont-effet": "sound effect, sfx",
-      "suite-detourer": "cutout, remove background",
-      "suite-animer": "animate, animation",
-      "suite-parler": "make talk, talking",
-      "img-klein": "image, quick image",
-      "3d-ouvert": "3d, 3d object"
+      "img-klein": "image, quick image, portrait",
+      "vid-texte": "video, videos, video shot, shot",
+      "son-voix": "voice, voice over",
+      "son-bruitage": "sound effect, sfx",
+      "ret-detourer": "cutout, remove background",
+      "vid-wan": "animate, animation",
+      "vid-avatar": "make talk, talking",
+      "3d-point": "3d, 3d object"
     },
     "comfy": {
       "mode": "U*TTU mode",
@@ -2848,10 +2836,6 @@
       "welcome": "I’m Uttu, the studio’s agent. Tell me what you want to shoot: I answer, suggest the tool or the plan, and you see the quote before any render. Each message is paid by your Comfy account."
     },
     "refs": "Attached references: {list}",
-    "modelTip": {
-      "ret-lumiere-image": "portrait then light picture, no prompt; a light that contrasts with the portrait, or little changes.",
-      "vid-fasth3": "FastH3 keeps the place better: character picture, place picture, the action in one sentence; the studio writes the structured prompt."
-    },
     "greeting": "Hi, I’m Uttu. What do you want to shoot?",
     "perMessage": "{n, plural, one {≈ # credit estimated per message} other {≈ # credits estimated per message}}",
     "connectShort": "Connect Comfy",
