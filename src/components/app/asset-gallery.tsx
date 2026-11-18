@@ -9,6 +9,7 @@ import { assetPath } from "@/lib/site";
 import { useStudioHome } from "./studio-home-context";
 import { EtEnsuite } from "./et-ensuite";
 import { Check, KindMark, Refresh, Search, Share, type MarkKind } from "./glyphs";
+import { withCreditCounts } from "@/lib/credits";
 
 /** A gallery clip stays a poster-sized box until the card is near the screen. */
 function LazyClip({ src }: { src: string }) {
@@ -186,7 +187,7 @@ export function AssetGallery({ assets, media, defaultFilter = "tout", onRefresh,
         {current.geste === "repere" && current.prompt ? <div><dt>{t("assets.credit")}</dt><dd>{current.prompt}</dd></div> : null}
         <div><dt>{t("assets.geste")}</dt><dd>{gesteParId(current.geste) ? t(`gestes.${gesteParId(current.geste)!.clef}.title`) : t("assets.none")}</dd></div>
         <div><dt>{t("assets.refs")}</dt><dd>{current.refs.length > 0 ? current.refs.join(", ") : t("assets.none")}</dd></div>
-        <div><dt>{t("assets.cost")}</dt><dd>{current.cout !== null ? t("assets.credits", { amount: current.cout }) : current.devis !== null ? t("assets.estimate", { amount: current.devis }) : t("assets.none")}</dd></div>
+        <div><dt>{t("assets.cost")}</dt><dd>{current.cout !== null ? t("assets.credits", withCreditCounts({ amount: current.cout }, "amount")) : current.devis !== null ? t("assets.estimate", { amount: current.devis }) : t("assets.none")}</dd></div>
         <div><dt>{t("assets.date")}</dt><dd>{current.at || t("assets.none")}</dd></div>
       </dl>
       {type && <p className="u-label u-item-label">{t("creations.use")}</p>}

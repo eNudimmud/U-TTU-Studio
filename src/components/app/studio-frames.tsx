@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { type TakeQuote } from "@/lib/render/billed-quote";
 import { protocole } from "@/lib/fiabilite";
@@ -52,7 +52,7 @@ export function CreditSheet() {
   const creditsLoading = !ready || (connected && !balance && !balanceNote);
   return <Frame title={t("sheet.walletTitle")} onClose={() => setSheet(null)}>
     <p>{t("sheet.walletLead")}</p>
-    <p className="u-cost" data-state={creditsLoading ? "load" : connected ? "on" : "off"}>{creditsLoading ? t("sheet.balanceLoading") : connected && balance ? t("sheet.credits", { amount: formatCredits(balance.credits) }) : connected ? say(balanceNote) : t("sheet.notLinked")}</p>
+    <p className="u-cost" data-state={creditsLoading ? "load" : connected ? "on" : "off"}>{creditsLoading ? t("sheet.balanceLoading") : connected && balance ? t("sheet.credits", withCreditCounts({ amount: formatCredits(balance.credits) }, "amount")) : connected ? say(balanceNote) : t("sheet.notLinked")}</p>
     <p className="u-small" data-credit-quote="">{quoteWords(t, takeQuote)}</p>
     <RecoveryPanel />
     {OPEN_WEIGHTS_MODE ? null : <fieldset className="u-model-options" data-compte-partenaires="">
@@ -232,6 +232,6 @@ export function gateReason(t: Translate, quote: TakeQuote, credits: number | nul
   if (quote.source === "unmeasured") return t("p0.quote.none");
   const high = quote.source === "estimated" ? quote.estimate.creditsHigh : quote.source === "billed" ? quote.measure.creditsHigh : quote.credits;
   if (credits === null) return t("p0.gate.noBalance");
-  if (credits < high) return t("p0.gate.low", { credits: formatCredits(credits), high: formatCredits(high) });
+  if (credits < high) return t("p0.gate.low", withCreditCounts({ credits: formatCredits(credits), high: formatCredits(high) }, "credits"));
   return "";
 }

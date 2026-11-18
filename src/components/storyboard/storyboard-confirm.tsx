@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { devisStoryboard, type EtapeDevis } from "@/lib/storyboard/devis";
 import { trouverPlan, type Storyboard } from "@/lib/storyboard/storyboard";
 import { useStudio } from "../app/studio-session";
@@ -42,8 +42,8 @@ export function StoryboardConfirm({ sb, ids, data, onStart, onClose }: { sb: Sto
           </li>;
         })}
       </ol>
-      <p className="sb-total"><strong>{t("film2.total")}</strong><strong className="sb-mono" data-sb-total="">{total === null ? t("storyboard.board.noQuote") : t("film2.credits", { n: formatCredits(total) })}</strong></p>
-      <p className="sb-small sb-muted">{apres !== null ? t("film2.soldeApres", { n: apres < 0 ? `−${formatCredits(-apres)}` : formatCredits(apres) }) : t("film2.soldeInconnu")}</p>
+      <p className="sb-total"><strong>{t("film2.total")}</strong><strong className="sb-mono" data-sb-total="">{total === null ? t("storyboard.board.noQuote") : t("film2.credits", withCreditCounts({ n: formatCredits(total) }, "n"))}</strong></p>
+      <p className="sb-small sb-muted">{apres !== null ? t("film2.soldeApres", withCreditCounts({ n: apres < 0 ? `−${formatCredits(-apres)}` : formatCredits(apres) }, "n")) : t("film2.soldeInconnu")}</p>
       {court
         ? <button ref={start} type="button" className="sb-gold" data-sb-topup="" onClick={() => { onClose(); setSheet("credits"); }}>{t("storyboard.confirm.topUp")}</button>
         : total === null

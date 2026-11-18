@@ -14,7 +14,7 @@ import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { LienAbonnement } from "./lien-abonnement";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
-import { formatCredits, formatEstimate } from "@/lib/credits";
+import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { familleVitrine, intentDe, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
 import { categoryOf } from "@/lib/outils/categories";
 import { estAbonnement } from "@/lib/outils/access";
@@ -837,7 +837,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
       </div>
       <span className="u-label">{t("doublage.tier")}</span>
       <div className="u-choice-row" role="group" aria-label={t("doublage.tier")}>
-        {VEED_TIERS.map(id => <button key={id} type="button" className="u-chip" aria-pressed={doublage.tier === id} data-doublage-tier={id} {...lock} onClick={() => { setDoublage(current => ({ ...current, tier: id })); reset(); }}>{t(`doublage.tiers.${id}`, { credits: String(VEED_CREDITS_PER_SECOND[id]) })}</button>)}
+        {VEED_TIERS.map(id => <button key={id} type="button" className="u-chip" aria-pressed={doublage.tier === id} data-doublage-tier={id} {...lock} onClick={() => { setDoublage(current => ({ ...current, tier: id })); reset(); }}>{t(`doublage.tiers.${id}`, withCreditCounts({ credits: String(VEED_CREDITS_PER_SECOND[id]) }, "credits"))}</button>)}
       </div>
       {sameLang && <p className="u-why" role="alert" data-doublage-same="">{t("doublage.same")}</p>}
     </fieldset>}
@@ -898,7 +898,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
         {outcome.retry && <button type="button" className="u-link" data-tool-retry="" onClick={() => { setOutcome(null); press(); }}>{t("recovery.retry")}</button>}
       </p>}
     </div>}
-    {outcome?.ok && <p className="u-small" data-tool-done="" data-tool-cost={outcome.cost === null ? (costPending ? "lecture" : "non-lu") : "lu"}>{t("suite.done")} {outcome.cost !== null ? t("finaliser.cost", { credits: formatCredits(outcome.cost) }) : costPending ? t("finaliser.mesure") : t("outils.costUnread")}</p>}
+    {outcome?.ok && <p className="u-small" data-tool-done="" data-tool-cost={outcome.cost === null ? (costPending ? "lecture" : "non-lu") : "lu"}>{t("suite.done")} {outcome.cost !== null ? t("finaliser.cost", withCreditCounts({ credits: formatCredits(outcome.cost) }, "credits")) : costPending ? t("finaliser.mesure") : t("outils.costUnread")}</p>}
     {ask && quote && <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>

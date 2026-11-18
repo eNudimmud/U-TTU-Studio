@@ -28,6 +28,27 @@ export function creditIsSingular(value: number, locale?: string): boolean {
   return new Intl.PluralRules(tag).select(value) === "one";
 }
 
+/**
+ * The number a shown figure reads as (« 1,5 », « 1.5 », « 1’234 », « 2.345 », « −3 »), so the
+ * messages' `{xCount, plural, …}` agree with the figure on screen. No studio formatter writes three
+ * decimals, so a separator followed by exactly three digits is a thousands separator.
+ */
+function creditCount(shown: string | number): number {
+  if (typeof shown === "number") return shown;
+  const text = shown.replace(/\u2212/g, "-").replace(/[^\d.,-]/g, "");
+  const parts = text.split(/[.,]/);
+  const last = parts.length > 1 ? parts[parts.length - 1] : null;
+  const decimals = last !== null && last.length !== 3 ? last : "";
+  const whole = (decimals ? parts.slice(0, -1) : parts).join("");
+  const value = Number(`${whole}${decimals ? `.${decimals}` : ""}`);
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** Message arguments plus `<name>Count` for each named figure: the plural selector of « crédit(s) ». */
+export function withCreditCounts<T extends Record<string, string | number>>(args: T, ...names: (keyof T & string)[]): T & Record<`${string}Count`, number> {
+  return { ...args, ...Object.fromEntries(names.map(name => [`${name}Count`, creditCount(args[name])])) } as T & Record<`${string}Count`, number>;
+}
+
 /** Quote figure with up to two decimals: 0.57 stays 0.57, 9 stays 9. */
 export function formatEstimate(value: number, locale?: string): string {
   const tag = locale ? (CREDIT_LOCALE[locale] ?? locale) : creditLocale;

@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { finishPlan } from "@/lib/film/finish-step";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { playSpan, type Edit, type VideoClip } from "@/lib/montage/edit";
 import { chooseEdit } from "@/lib/montage/from-takes";
 import { useProjectLook } from "@/components/look/use-look";
@@ -72,7 +72,7 @@ export function FilmFinish({ onEdit }: { onEdit(): void }) {
         {edit.video.map((item, index) => <FinishRow key={item.id} clip={item} index={index} anime={anime} on={item.id === picked} onPick={() => { setPicked(item.id); setAsk(false); setNote(""); }} />)}
       </ul>}
     {plan && clip && <div className="u-finish-act">
-      <p data-finish-engine="">{plan.engine === "realesrgan-anime" ? t("chrome.finishEngineAnime") : t("chrome.finishEngineSeed")} · {t("chrome.finishQuote", { n: formatCredits(plan.credits), high: formatCredits(plan.high) })}</p>
+      <p data-finish-engine="">{plan.engine === "realesrgan-anime" ? t("chrome.finishEngineAnime") : t("chrome.finishEngineSeed")} · {t("chrome.finishQuote", withCreditCounts({ n: formatCredits(plan.credits), high: formatCredits(plan.high) }, "high"))}</p>
       {!ask
         ? <button type="button" className="u-film-gold" data-finish-go="" {...warmIntent("finaliser")} onClick={() => setAsk(true)}>{t("chrome.finishThis")}</button>
         : <button type="button" className="u-film-gold" data-finish-confirm="" {...warmIntent("finaliser")} onClick={() => void confirm()}>{t("chrome.finishConfirm")}</button>}

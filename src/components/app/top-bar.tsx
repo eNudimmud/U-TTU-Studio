@@ -6,7 +6,7 @@
 // The rail (from 768 px) and the bottom bar (phones) come with it: see studio-nav.tsx.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { assetPath } from "@/lib/site";
 import { studioTarget } from "@/lib/coffre/target";
 import { STEP_TARGET } from "@/lib/studio-retired";
@@ -69,7 +69,7 @@ export function TopBar({ place, view }: { place: Place; view?: StudioView }) {
     : !connected
       ? t("sheet.notLinked")
       : balance
-        ? t("sheet.credits", { amount: formatCredits(balance.credits) })
+        ? t("sheet.credits", withCreditCounts({ amount: formatCredits(balance.credits) }, "amount"))
         : (balanceNote ? say(balanceNote) : t("sheet.balanceUnread"));
 
   useEffect(() => {
