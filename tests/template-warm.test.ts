@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createTemplateWarm, type TemplateId } from "../src/lib/render/template-warm.ts";
+import { createTemplateWarm, panelGenerates, type TemplateId } from "../src/lib/render/template-warm.ts";
 
 function delayed<T>(value: T, ms: number): Promise<T> {
   return new Promise(resolve => setTimeout(() => resolve(value), ms));
@@ -44,4 +44,14 @@ test("the studio reads a settled template before it awaits one", () => {
   assert.match(app, /prefetchPanel\(/);
   const rail = readFileSync("src/components/storyweave/sound-desk.tsx", "utf8");
   assert.match(rail, /prefetchPanel\("storyweave"\)/);
+});
+
+test("Comfy graphs warm on a tool sheet or a stage, never on the Story home or a Tools list", () => {
+  const isTool = (id: string) => id === "img-klein";
+  assert.equal(panelGenerates("outils", null, isTool), false, "Story home");
+  assert.equal(panelGenerates("outils", "make-image", isTool), false, "a Tools category");
+  assert.equal(panelGenerates("outils", "img-klein", isTool), true, "a tool sheet");
+  assert.equal(panelGenerates("montage", null, isTool), true, "a stage");
+  const app = readFileSync("src/components/app/studio-app.tsx", "utf8");
+  assert.match(app, /if \(generates\) prefetchPanel\(section\)/);
 });

@@ -86,6 +86,15 @@ export function prefetchPanelNow(panel: StudioPanel) {
   warmIds(PANEL_TEMPLATES[panel]);
 }
 
+/**
+ * Comfy graphs (outils/base, the top-10 templates…) warm only where something can be generated: a
+ * tool sheet or a stage. The Story home and the Tools lists stay light; Generate still warms on
+ * hover and focus (warmIntent).
+ */
+export function panelGenerates(panel: StudioPanel, tool: string | null, isTool: (id: string) => boolean): boolean {
+  return panel !== "outils" || Boolean(tool && isTool(tool));
+}
+
 /** After the panel paints, warm its chunks on idle so the download is not on the click. */
 export function prefetchPanel(panel: StudioPanel) {
   const run = () => warmIds(PANEL_TEMPLATES[panel]);
