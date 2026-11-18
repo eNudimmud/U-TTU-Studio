@@ -43,7 +43,8 @@ test("prompt: persona, language, informal address, knowledge only, registry quot
   assert.match(fr, /« Je ne sais pas\. »/);
   assert.match(fr, /quote only the « ≈ … » figures/);
   assert.match(fr, /never call anything free/);
-  assert.match(fr, /Finaliser improves, it never regenerates/);
+  assert.match(fr, /only the places in PLACES: there is no pipeline of steps and no composer bar, and a Tools result is never sent to Story/);
+  assert.doesNotMatch(fr, /Finaliser|STEPS/);
   assert.doesNotMatch(fr, /Mira/);
   assert.match(fr, /cannot launch/);
   assert.match(fr, /ComfyUI and Comfy Cloud/);
@@ -52,11 +53,12 @@ test("prompt: persona, language, informal address, knowledge only, registry quot
   assert.match(buildInstructions("en", "P", "v"), /English[\s\S]*I don’t know/);
 });
 
-test("pack: targeted FAQ first, tools and tabs always, never over budget, prices only from the registry", () => {
+test("pack: targeted FAQ first, places and the Tools page always, never over budget, prices only from the registry", () => {
   const pack = buildPack(k, "fr", "où coller ma clé ?");
   assert.ok(pack.length <= PACK_BUDGET);
-  assert.match(pack, /^TABS/);
-  assert.match(pack, /TOOLS/);
+  assert.match(pack, /^PLACES/);
+  assert.match(pack, /\nTOOLS PAGE/);
+  assert.doesNotMatch(pack, /\nSTEPS|\nTABS/);
   const faqStart = pack.indexOf("FAQ");
   assert.ok(faqStart > 0);
   const firstQ = pack.slice(faqStart).split("\n").find(line => line.startsWith("Q: "));
@@ -107,7 +109,8 @@ test("cost: studio math from the Router rate card, ceiling shown before the firs
   const e = estimateBody(body);
   assert.equal(e.inputTokens, Math.ceil(JSON.stringify(body).length / 3));
   assert.equal(e.outputTokens, MAX_OUTPUT_TOKENS);
-  assert.ok(e.credits > 0.1 && e.credits < 0.2, String(e.credits));
+  // The Tools page (60 cards and their models) travels with every message: ≈ 0.2, under the 0.3 ceiling.
+  assert.ok(e.credits > 0.1 && e.credits < 0.25, String(e.credits));
   const ceiling = perMessageCeiling(k);
   assert.equal(ceiling, 0.3);
   assert.ok(perMessageCeiling(null) >= 0.1 && perMessageCeiling(null) <= 0.3);

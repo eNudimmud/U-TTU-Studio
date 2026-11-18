@@ -1,34 +1,33 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { knowledge } from "../scripts/agent-knowledge.mjs";
-import { REGISTRE } from "../src/lib/workflows/registre.ts";
 import { formatCr, simItems, simulate, simulateText, type Knowledge } from "../src/lib/agent/uttu.ts";
 
 const k = knowledge("local", false) as Knowledge;
-const reg = (id: string) => REGISTRE.find(g => g.id === id)!;
+const cost = (id: string) => k.tools.find(t => t.id === id)!.cost!;
 
-test("3 portraits + 2 LTX takes uses the studio cost table, in every language", () => {
-  const low = 3 * reg("cast-texte").credits! + 2 * reg("prise-plan").credits!;
-  const high = 3 * reg("cast-texte").high! + 2 * reg("prise-plan").high!;
+test("3 quick images + 2 voices uses the Tools prices, in every language", () => {
+  const low = Math.floor((3 * cost("img-klein")[0] + 2 * cost("son-voix")[0]) * 10) / 10;
+  const high = Math.ceil((3 * cost("img-klein")[1] + 2 * cost("son-voix")[1]) * 10) / 10;
   const cases = [
-    ["fr", "Combien coûtent 3 portraits + 2 prises LTX ?"],
-    ["en", "How much for 3 portraits + 2 LTX takes?"],
-    ["de", "Was kosten 3 Porträts + 2 LTX-Takes?"],
-    ["es", "¿Cuánto cuestan 3 retratos + 2 tomas LTX?"],
+    ["fr", "Combien coûtent 3 images rapides + 2 voix ?"],
+    ["en", "How much for 3 quick images + 2 voices?"],
+    ["de", "Was kosten 3 schnelle Bilder + 2 Stimmen?"],
+    ["es", "¿Cuánto cuestan 3 imágenes rápidas + 2 voces?"],
   ] as const;
   for (const [locale, q] of cases) {
     const sim = simulateText(k, locale, q);
     assert.ok(sim, `${locale}: ${q}`);
-    assert.deepEqual(sim.lines.map(l => [l.item.id, l.qty]), [["cast-texte", 3], ["prise-plan", 2]], locale);
+    assert.deepEqual(sim.lines.map(l => [l.item.id, l.qty]), [["img-klein", 3], ["son-voix", 2]], locale);
     assert.equal(sim.low, low, locale);
     assert.equal(sim.high, high, locale);
   }
 });
 
 test("number words and several separators are understood", () => {
-  const sim = simulateText(k, "fr", "trois portraits, deux prises ltx et une musique : combien ?");
+  const sim = simulateText(k, "fr", "trois images rapides, deux voix et un bruitage : combien ?");
   assert.ok(sim);
-  assert.deepEqual(sim.lines.map(l => [l.item.id, l.qty]), [["cast-texte", 3], ["prise-plan", 2], ["mont-musique", 1]]);
+  assert.deepEqual(sim.lines.map(l => [l.item.id, l.qty]), [["img-klein", 3], ["son-voix", 2], ["son-bruitage", 1]]);
 });
 
 test("actions and plain questions are not mistaken for a quote", () => {
@@ -39,9 +38,9 @@ test("actions and plain questions are not mistaken for a quote", () => {
 });
 
 test("unknown items with a count are reported, never priced", () => {
-  const sim = simulateText(k, "fr", "2 zèbres + 1 portrait");
+  const sim = simulateText(k, "fr", "2 zèbres + 1 voix");
   assert.ok(sim);
-  assert.deepEqual(sim.lines.map(l => l.item.id), ["cast-texte"]);
+  assert.deepEqual(sim.lines.map(l => l.item.id), ["son-voix"]);
   assert.equal(sim.unknown.length, 1);
 });
 
@@ -54,7 +53,7 @@ test("only priced items of the studio can be picked", () => {
 });
 
 test("picks merge, and totals are bounded to one decimal", () => {
-  const item = simItems(k, "fr").find(i => i.id === "cast-texte")!;
+  const item = simItems(k, "fr").find(i => i.id === "img-klein")!;
   const sim = simulate([{ item, qty: 2 }, { item, qty: 1 }]);
   assert.equal(sim.lines.length, 1);
   assert.equal(sim.lines[0].qty, 3);

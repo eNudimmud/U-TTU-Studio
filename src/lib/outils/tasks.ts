@@ -13,6 +13,7 @@ import { pricePhrase } from "./model-label.ts";
 import { outilQuote } from "./quote.ts";
 import { REPERAGE_ID } from "./vignettes.ts";
 import type { CategoryId } from "./categories.ts";
+import type { Locale } from "../i18n/config.ts";
 
 /** The on-device montage bench (no credits). It opens the Montage screen, not a #outils/<id> panel. */
 export const MONTAGE_CARD = "montage";
@@ -279,4 +280,24 @@ export function optionPrice(option: ResolvedOption, locale: string): string | nu
   if (source.offer !== source.outil && "model" in source.offer) return workflowPriceLabel(source.offer, {}, locale);
   const quote = toolsQuote(source.outil);
   return quote ? pricePhrase(quote.credits, "run", locale) : null;
+}
+
+/** The id an option opens at #outils/<id>. The Montage tool is #outils/montage. */
+export function optionTool(option: ResolvedOption): string {
+  const source = option.source;
+  if (source.kind === "reperage") return REPERAGE_ID;
+  if (source.kind === "montage") return MONTAGE_CARD;
+  if (source.kind === "job") return source.job.id;
+  return source.offer !== source.outil && "model" in source.offer ? source.offer.id : source.outil.id;
+}
+
+/** The model name a sheet shows for an option. `text` reads a message key and is undefined when the key is missing. */
+export function optionModel(option: ResolvedOption, lang: Locale, text: (key: string) => string | undefined): string {
+  const source = option.source;
+  if (source.kind === "reperage") return text("toolsPage.inBrowser") ?? REPERAGE_ID;
+  if (source.kind === "montage") return text("toolsPage.onDevice") ?? MONTAGE_CARD;
+  if (source.kind === "job") return source.manifest?.model ?? source.job.title[lang];
+  const { outil, offer } = source;
+  if (offer !== outil && "model" in offer) return offer.model;
+  return text(`outils.modelName.${outil.id}`) ?? text(`outils.t.${outil.id}.title`) ?? outil.id;
 }

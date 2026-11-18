@@ -93,9 +93,13 @@ test("Agent Uttu : une question de coût reste locale, et un 402 du routeur n’
   await panel.locator("[data-uttu-send]").click();
   await expect(panel.locator("[data-uttu-gate]")).toHaveCount(0);
   await expect(lastReply(panel)).not.toContainText("Crédits insuffisants");
-  await panel.locator("[data-uttu-input]").fill("Combien coûtent 3 portraits + 2 prises LTX ?");
+  await panel.locator("[data-uttu-input]").fill("Combien coûtent 3 images rapides + 2 voix ?");
   await panel.locator("[data-uttu-send]").click();
-  await expect(lastReply(panel).locator("[data-uttu-total]")).toContainText("48–72");
+  // Tools prices, which depend on the build (credits or open weights): two lines, one bounded total.
+  await expect(lastReply(panel).locator("li")).toHaveCount(2);
+  await expect(lastReply(panel).locator("li").first()).toContainText("3 ×");
+  await expect(lastReply(panel).locator("li").last()).toContainText("2 ×");
+  await expect(lastReply(panel).locator("[data-uttu-total]")).toHaveText(/^≈ \d+(,\d)?–\d+(,\d)? crédits estimés$/);
   await expect(lastReply(panel).locator(".u-small").last()).toContainText("sans appel payant");
   expect(calls.length).toBe(0);
 });

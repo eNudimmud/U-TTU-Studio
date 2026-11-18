@@ -10,6 +10,7 @@ import { formatCredits } from "@/lib/credits";
 import { assetPath } from "@/lib/site";
 import { studioTarget } from "@/lib/coffre/target";
 import { STEP_TARGET } from "@/lib/studio-retired";
+import { placeHref } from "@/lib/studio-route";
 import { cherche, familleVitrine, outilsPublics } from "@/lib/outils/catalogue";
 import { clearTasks, listTasks, subscribeTasks, type Task } from "@/lib/tasks";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
@@ -141,10 +142,10 @@ function MainNav({ view, onPick }: { place: Place; view: StudioView; onPick?(): 
   const { t } = useI18n();
   const home = useStudioHome();
   return <ul className="u-top-links" role="list">
-    <li><a href={assetPath(home)} onClick={onPick} data-top-studio="" data-top-story="" aria-current={view === "story" ? "page" : undefined}>{t("chrome.story")}</a></li>
-    <li><a href={assetPath(`${home}#outils/tous`)} onClick={onPick} data-top-tools="" aria-current={view === "tools" ? "page" : undefined}>{t("chrome.tools")}</a></li>
-    <li><a href={assetPath("/mon-studio")} onClick={onPick} data-top-creations="" data-top-library="" aria-current={view === "library" ? "page" : undefined}>{t("chrome.library")}</a></li>
-    <li><a href={assetPath("/guide")} onClick={onPick} data-top-guide="" data-studio-guide="">{t("chrome.guide")}</a></li>
+    <li><a href={assetPath(placeHref("story", home))} onClick={onPick} data-top-studio="" data-top-story="" aria-current={view === "story" ? "page" : undefined}>{t("chrome.story")}</a></li>
+    <li><a href={assetPath(placeHref("tools", home))} onClick={onPick} data-top-tools="" aria-current={view === "tools" ? "page" : undefined}>{t("chrome.tools")}</a></li>
+    <li><a href={assetPath(placeHref("library"))} onClick={onPick} data-top-creations="" data-top-library="" aria-current={view === "library" ? "page" : undefined}>{t("chrome.library")}</a></li>
+    <li><a href={assetPath(placeHref("guide"))} onClick={onPick} data-top-guide="" data-studio-guide="">{t("chrome.guide")}</a></li>
   </ul>;
 }
 
