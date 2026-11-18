@@ -30,3 +30,15 @@ export function tabFromLocation(hash: string, search: string): Tab | null {
   if ((TOOLS_WORDS as readonly string[]).includes(step)) return "outils";
   return retiredWord(step) ? "outils" : null;
 }
+
+/** The four places of the top bar, in order. Story is the studio home (StoryWeave); Tools opens on all
+ *  its categories. The top bar, the tab bar and Uttu all read this list. */
+export const STUDIO_PLACES = ["story", "tools", "library", "guide"] as const;
+type StudioPlace = (typeof STUDIO_PLACES)[number];
+
+/** The address of a place. `home` is the studio home (« /studio », or the demo's own). */
+export function placeHref(place: StudioPlace, home = "/studio"): string {
+  if (place === "story") return home;
+  if (place === "tools") return `${home}#outils/tous`;
+  return place === "library" ? "/mon-studio" : "/guide";
+}

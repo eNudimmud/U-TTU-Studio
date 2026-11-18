@@ -1,42 +1,47 @@
 /**
  * Uttu, free mode: no language model, no network call, no credit.
- * Everything here reads `public/agent/knowledge.json`, built from the studio's own
- * catalogue, registry and messages by `scripts/agent-knowledge.mjs`.
+ * Everything here reads `public/agent/knowledge.json`, built at every release by
+ * `scripts/agent-knowledge.mjs` from the studio's own sources: the four places of the top bar
+ * (studio-route.ts), the Tools page (tasks.ts and categories.ts: categories, job cards and their
+ * models, cheapest first, subscription last), the tool catalogue for prices, and the messages.
  * Costs come from the registry table only; nothing is invented.
  */
+
+import type { Copy } from "../workflow-import/schema.ts";
 
 export const UTTU_LOCALES = ["fr", "en", "de", "es"] as const;
 export type UttuLocale = (typeof UTTU_LOCALES)[number];
 
+/** A public, ready catalogue tool with its registry price bounds: what the cost simulator can add up. */
 export interface KnowledgeTool {
-  id: string; famille: string; sous: string; entrees: readonly string[]; sortie: string; texte: string;
-  etat: "pret" | "bientot" | "masque"; public: boolean; geste: string | null;
-  cost: [number, number] | null; nature: string | null; tranche: boolean; partenaire: boolean;
-  /** Open-weight models offered inside this public card (« Changer de modèle »), in studio order. */
-  variantes: string[];
+  id: string; cost: [number, number] | null; nature: string | null; tranche: boolean; partenaire: boolean;
 }
-export interface KnowledgeGesture {
-  id: string; onglet: string; clef: string; ouvert: boolean; option: string | null;
-  cost: [number, number] | null; nature: string; partenaire: boolean;
-}
-export interface KnowledgeTab { id: string; href: string; tools: number; gestures: number }
+/** A place of the top bar: Story, Tools, Library, Guide. */
+export interface KnowledgePlace { id: string; href: string }
+/** A Tools category, opened at #outils/<id>. */
+export interface KnowledgeCategory { id: string; href: string }
+/** One model of a job card, in the sheet's order (cheapest first, subscription last). */
+interface KnowledgeOption { tool: string; billing: "credits" | "subscription" | "free"; href: string }
+/** A job card of the Tools page. Its link opens its first (cheapest) model. */
+export interface KnowledgeTask { id: string; category: string; href: string; options: KnowledgeOption[] }
 export interface KnowledgeFaq { id: string; q: string; k: string; a: string }
 export interface KnowledgeLocale {
-  tabs: Record<string, { title: string; line: string }>;
-  tools: Record<string, { title: string; line: string; model?: string; tip?: string }>;
-  gestures: Record<string, { title: string; phrase: string }>;
-  families: Record<string, string>;
+  places: Record<string, { title: string; line: string }>;
+  categories: Record<string, { title: string; line: string }>;
+  /** Per job card: its title, line and search words, and per model its name, hint and price as the sheet writes them. */
+  tasks: Record<string, { title: string; line: string; keywords: string; options: { model: string; hint?: string; price: string | null }[] }>;
+  tools: Record<string, { title: string; model?: string }>;
   faq: KnowledgeFaq[];
   alias: Record<string, string>;
 }
 export interface KnowledgeDoc { file: string; title: string; summary: string }
 export interface Knowledge {
-  schema: 1;
+  schema: 2;
   version: { sha: string; short: string };
-  tabs: KnowledgeTab[];
-  families: string[];
+  places: KnowledgePlace[];
+  categories: KnowledgeCategory[];
+  tasks: KnowledgeTask[];
   tools: KnowledgeTool[];
-  gestures: KnowledgeGesture[];
   docs: KnowledgeDoc[];
   locales: Record<UttuLocale, KnowledgeLocale>;
 }
@@ -53,35 +58,40 @@ function asTree(node: MessageTree | string | undefined): MessageTree {
 function asString(node: MessageTree | string | undefined): string | undefined {
   return typeof node === "string" ? node : undefined;
 }
+
+/** A message by dotted key, or undefined. */
+export function messageAt(messages: Messages, key: string): string | undefined {
+  let node: MessageTree | string | undefined = messages;
+  for (const part of key.split(".")) node = asTree(node)[part];
+  return asString(node);
+}
+
+/** A job card as the Tools page resolves it, with its models already named and priced per language. */
+interface BuildTask {
+  id: string; category: string; title: Copy; line: Copy; keywords?: string;
+  options: readonly { tool: string; billing: KnowledgeOption["billing"]; hint?: Copy; model: Record<UttuLocale, string>; price: Record<UttuLocale, string | null> }[];
+}
 interface BuildInput {
   sha: string;
-  tools: readonly { id: string; famille: string; sous: string; entrees: readonly string[]; sortie: string; texte: string; geste?: string; parTranche?: boolean; onglets: readonly string[] }[];
+  /** The top bar's places and their addresses (studio-route.ts). */
+  places: readonly KnowledgePlace[];
+  /** The Tools categories in page order, with their copy (categories.ts). */
+  categories: readonly { id: string; title: Copy; line: Copy }[];
+  /** The job cards this build shows (tasksFor). */
+  tasks: readonly BuildTask[];
+  tools: readonly { id: string; parTranche?: boolean }[];
   toolState(id: string): "pret" | "bientot" | "masque";
   publicTools: readonly string[];
-  /** The other models of a public card, in « Changer de modèle » order. */
-  variants?(id: string): readonly string[];
-  /** Router models that « Change model » offers on a credits card. Empty outside the credits catalogue. */
-  creditVariants?: ReadonlySet<string>;
   toolRow(id: string): { credits: number | null; high: number | null; nature: string; partenaire: boolean } | null;
-  gestures: readonly { id: string; onglet: string; clef: string; credits: number | null; high: number | null; nature: string; partenaire: boolean; option?: string }[];
-  gestureOpen(id: string): boolean;
-  families: readonly string[];
   messages: Record<UttuLocale, Messages>;
   docs: readonly { file: string; text: string }[];
 }
 
-export const STUDIO_TABS: readonly { id: string; href: string; nav: string }[] = [
-  { id: "cast", href: "/studio#personnage", nav: "character" },
-  { id: "decor", href: "/studio#scene", nav: "scene" },
-  { id: "prise", href: "/studio#prise", nav: "take" },
-  { id: "montage", href: "/studio#montage", nav: "edit" },
-  { id: "outils", href: "/studio#outils", nav: "" },
-  { id: "projets", href: "/mon-studio", nav: "studio" },
-];
-const SIM_TABS = new Set(["cast", "decor", "prise", "montage", "suite"]);
+/** The Montage tool's id: it opens at #outils/montage. */
+const MONTAGE_TOOL = "montage";
+
+/** A Tools address: a category, a tool or the Montage tool. */
 export const toolHref = (id: string) => `/studio#outils/${id}`;
-export const gestureHref = (onglet: string, id: string) =>
-  onglet === "cast" ? `/studio?geste=${id}#personnage` : onglet === "decor" ? `/studio?geste=${id}#scene` : onglet === "prise" ? "/studio#prise" : onglet === "montage" ? "/studio#montage" : null;
 
 /** Keeps the first paragraph of a Markdown doc, plain and short. */
 export function docSummary(file: string, text: string): KnowledgeDoc {
@@ -103,78 +113,66 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 export function buildKnowledge(input: BuildInput): Knowledge {
   const sha = input.sha || "local";
   const publicSet = new Set(input.publicTools);
-  const tools: KnowledgeTool[] = input.tools.map(tool => {
+  // Only what the studio shows: public and ready.
+  const tools: KnowledgeTool[] = input.tools.filter(tool => publicSet.has(tool.id) && input.toolState(tool.id) === "pret").map(tool => {
     const row = input.toolRow(tool.id);
-    const etat = input.toolState(tool.id);
     return {
-      id: tool.id, famille: tool.famille, sous: tool.sous, entrees: [...tool.entrees], sortie: tool.sortie, texte: tool.texte,
-      etat, public: publicSet.has(tool.id), geste: tool.geste ?? null,
-      cost: etat === "pret" && row?.credits != null && row.high != null ? [round2(row.credits), round2(row.high)] : null,
-      nature: row?.nature ?? null, tranche: Boolean(tool.parTranche), partenaire: Boolean(row?.partenaire), variantes: [],
+      id: tool.id,
+      cost: row?.credits != null && row.high != null ? [round2(row.credits), round2(row.high)] : null,
+      nature: row?.nature ?? null, tranche: Boolean(tool.parTranche), partenaire: Boolean(row?.partenaire),
     };
   });
-  // Open-weight variants stay. A Router model of the same card is named too, because
-  // « Change model » offers it on a credits tool. Other partner models stay unnamed.
-  const byId = new Map(tools.map(t => [t.id, t]));
-  for (const t of tools) {
-    if (!t.public || t.etat !== "pret") continue;
-    t.variantes = (input.variants?.(t.id) ?? []).filter(id => {
-      const other = byId.get(id);
-      if (!other || id === t.id || other.etat !== "pret" || other.public) return false;
-      if (!other.partenaire) return true;
-      return input.creditVariants?.has(id) ?? false;
-    });
-  }
-  // Closed gestures have no price and no graph: Uttu never offers them.
-  const gestures: KnowledgeGesture[] = input.gestures.filter(g => g.onglet !== "outils" && input.gestureOpen(g.id)).map(g => {
-    const ouvert = input.gestureOpen(g.id);
-    return {
-      id: g.id, onglet: g.onglet, clef: g.clef, ouvert, option: g.option ?? null,
-      cost: ouvert && g.credits != null && g.high != null ? [round2(g.credits), round2(g.high)] : null,
-      nature: g.nature, partenaire: g.partenaire,
-    };
+  const categories: KnowledgeCategory[] = input.categories.map(c => ({ id: c.id, href: toolHref(c.id) }));
+  const tasks: KnowledgeTask[] = input.tasks.map(task => {
+    const options = task.options.map(o => ({ tool: o.tool, billing: o.billing, href: toolHref(o.tool) }));
+    return { id: task.id, category: task.category, href: options[0]?.href ?? toolHref(task.category), options };
   });
-  const tabs: KnowledgeTab[] = STUDIO_TABS.map(tab => ({
-    id: tab.id, href: tab.href,
-    tools: tab.id === "outils" ? tools.filter(t => t.public).length : input.tools.filter(t => t.onglets.includes(tab.id) && publicSet.has(t.id)).length,
-    gestures: gestures.filter(g => g.onglet === tab.id && g.ouvert).length,
-  }));
   const locales = {} as Record<UttuLocale, KnowledgeLocale>;
+  const montage = input.tasks.find(task => task.options.some(option => option.tool === MONTAGE_TOOL));
   for (const locale of UTTU_LOCALES) {
+    const chromeNode = asTree(input.messages[locale].chrome);
+    const place = (id: string) => asString(chromeNode[id]) ?? id;
+    const montageCategory = montage && input.categories.find(c => c.id === montage.category);
+    // Live figures and names in the authored copy: « {tools} has {categoryCount} categories… ».
+    const values: Record<string, string> = {
+      version: sha.slice(0, 7),
+      places: input.places.map(p => place(p.id)).join(", "),
+      categoryCount: String(input.categories.length),
+      categories: input.categories.map(c => c.title[locale]).join(", "),
+      taskCount: String(input.tasks.length),
+      editCard: montage && montageCategory ? [place("tools"), montageCategory.title[locale], montage.title[locale]].join(" › ") : place("tools"),
+      ...Object.fromEntries(input.places.map(p => [p.id, place(p.id)])),
+    };
+    const fill = (text: string) => text.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
     const m = input.messages[locale];
     const u = asTree(m.uttu);
     const outils = asTree(m.outils);
-    const nav = asTree(m.nav);
-    const gestesNode = asTree(m.gestes);
-    const tabsNode = asTree(u.tabs);
+    const placesNode = asTree(u.tabs);
     const toolsNode = asTree(outils.t);
-    const fam = asTree(outils.fam);
     const modelName = asTree(outils.modelName);
-    const tips = asTree(u.modelTip);
     locales[locale] = {
-      tabs: Object.fromEntries(STUDIO_TABS.map(tab => [tab.id, { title: tab.nav ? asString(nav[tab.nav]) ?? tab.id : asString(outils.title) ?? tab.id, line: asString(tabsNode[tab.id]) ?? "" }])),
-      tools: Object.fromEntries(tools.filter(t => t.etat === "pret").map(t => {
+      places: Object.fromEntries(input.places.map(p => [p.id, { title: place(p.id), line: fill(asString(placesNode[p.id]) ?? "") }])),
+      categories: Object.fromEntries(input.categories.map(c => [c.id, { title: c.title[locale], line: c.line[locale] }])),
+      tasks: Object.fromEntries(input.tasks.map(task => [task.id, {
+        title: task.title[locale], line: task.line[locale], keywords: task.keywords ?? "",
+        options: task.options.map(o => ({ model: o.model[locale], ...(o.hint ? { hint: o.hint[locale] } : {}), price: o.price[locale] })),
+      }])),
+      tools: Object.fromEntries(tools.map(t => {
         const card = asTree(toolsNode[t.id]);
         const model = asString(modelName[t.id]);
-        const tip = asString(tips[t.id]);
-        return [t.id, { title: asString(card.title) ?? t.id, line: asString(card.line) ?? "", ...(model ? { model } : {}), ...(tip ? { tip } : {}) }] as const;
+        return [t.id, { title: asString(card.title) ?? t.id, ...(model ? { model } : {}) }] as const;
       })),
-      gestures: Object.fromEntries(gestures.filter(g => g.ouvert).map(g => {
-        const row = asTree(gestesNode[g.clef]);
-        return [g.clef, { title: asString(row.title) ?? g.clef, phrase: asString(row.phrase) ?? "" }] as const;
-      })),
-      families: Object.fromEntries(input.families.map(f => [f, asString(fam[f]) ?? f])),
       faq: Object.entries(asTree(u.faq)).map(([id, item]) => {
         const row = asTree(item);
-        return { id, q: asString(row.q) ?? "", k: asString(row.k) ?? "", a: asString(row.a) ?? "" };
+        return { id, q: asString(row.q) ?? "", k: asString(row.k) ?? "", a: fill(asString(row.a) ?? "") };
       }),
       alias: Object.fromEntries(Object.entries(asTree(u.alias)).filter((entry): entry is [string, string] => typeof entry[1] === "string")),
     };
   }
   return {
-    schema: 1,
+    schema: 2,
     version: { sha, short: sha.slice(0, 7) },
-    tabs, families: [...input.families], tools, gestures,
+    places: [...input.places], categories, tasks, tools,
     docs: input.docs.map(doc => docSummary(doc.file, doc.text)),
     locales,
   };
@@ -197,27 +195,30 @@ const near = (a: string, b: string) => a === b || (a.length >= 5 && b.length >= 
 
 /* ---------- FAQ search ---------- */
 
-export interface FaqHit { kind: "faq" | "tool" | "gesture" | "tab" | "doc"; id: string; title: string; text: string; href?: string; score: number }
+export interface FaqHit { kind: "faq" | "place" | "category" | "task" | "doc"; id: string; title: string; text: string; href?: string; score: number }
 
 type Entry = Omit<FaqHit, "score"> & { q: string; key: string };
 function entries(k: Knowledge, locale: UttuLocale): Entry[] {
   const L = k.locales[locale];
   const list: Entry[] = [];
-  for (const f of L.faq) list.push({ kind: "faq", id: f.id, title: f.q, text: f.a.replaceAll("{version}", k.version.short), q: f.q, key: f.k });
-  for (const tab of k.tabs) { const t = L.tabs[tab.id]; if (t) list.push({ kind: "tab", id: tab.id, title: t.title, text: t.line, href: tab.href, q: t.title, key: "" }); }
-  for (const tool of k.tools) {
-    const t = L.tools[tool.id]; if (!t || !tool.public) continue;
-    list.push({ kind: "tool", id: tool.id, title: t.title, text: t.line, href: toolHref(tool.id), q: t.title, key: `${L.families[tool.famille] ?? ""} ${tool.sous} ${tool.sortie}` });
+  for (const f of L.faq) list.push({ kind: "faq", id: f.id, title: f.q, text: f.a, q: f.q, key: f.k });
+  for (const place of k.places) { const t = L.places[place.id]; if (t) list.push({ kind: "place", id: place.id, title: t.title, text: t.line, href: place.href, q: t.title, key: "" }); }
+  for (const c of k.categories) {
+    const t = L.categories[c.id]; if (!t) continue;
+    // The answer names the category's cards, as its page lists them.
+    const cards = k.tasks.filter(task => task.category === c.id).map(task => L.tasks[task.id]?.title).filter(Boolean).join(", ");
+    list.push({ kind: "category", id: c.id, title: t.title, text: cards ? `${t.line} — ${cards}` : t.line, href: c.href, q: t.title, key: L.places.tools?.title ?? "" });
   }
-  for (const g of k.gestures) {
-    const t = L.gestures[g.clef]; const href = gestureHref(g.onglet, g.id); if (!t || !g.ouvert || g.option || !href) continue;
-    list.push({ kind: "gesture", id: g.id, title: t.title, text: t.phrase, href, q: t.title, key: L.tabs[g.onglet]?.title ?? "" });
+  for (const task of k.tasks) {
+    const t = L.tasks[task.id]; if (!t) continue;
+    const models = t.options.map(o => `${o.model} ${o.hint ?? ""}`).join(" ");
+    list.push({ kind: "task", id: task.id, title: t.title, text: t.line, href: task.href, q: t.title, key: `${t.keywords} ${L.categories[task.category]?.title ?? ""} ${models}` });
   }
   if (locale === "fr" || locale === "en") for (const d of k.docs) if (d.summary) list.push({ kind: "doc", id: d.file, title: d.title, text: d.summary, q: d.title, key: "" });
   return list;
 }
 
-const WEIGHT = { faq: 1, tab: 0.9, tool: 0.8, gesture: 0.75, doc: 0.45 } as const;
+const WEIGHT = { faq: 1, place: 0.9, category: 0.85, task: 0.8, doc: 0.45 } as const;
 
 /** Best local answers for a question, highest score first. Empty when nothing is close enough. */
 export function searchFaq(k: Knowledge, locale: UttuLocale, question: string, limit = 3): FaqHit[] {
@@ -245,30 +246,25 @@ function shortQuestion(k: Knowledge, locale: UttuLocale, question: string): FaqH
   if (raw.length < 2) return [];
   for (const f of k.locales[locale].faq) {
     const keys = new Set(fold(f.k).split(/[^\p{L}\p{N}]+/u));
-    if (raw.every(w => keys.has(w))) return [{ kind: "faq", id: f.id, title: f.q, text: f.a.replaceAll("{version}", k.version.short), score: 0.5 }];
+    if (raw.every(w => keys.has(w))) return [{ kind: "faq", id: f.id, title: f.q, text: f.a, score: 0.5 }];
   }
   return [];
 }
 
 /* ---------- Cost simulator ---------- */
 
-export interface SimItem { id: string; kind: "gesture" | "tool"; title: string; group: string; cost: [number, number]; tranche: boolean; nature: string }
+interface SimItem { id: string; kind: "tool"; title: string; group: string; cost: [number, number]; tranche: boolean; nature: string }
 export interface SimLine { item: SimItem; qty: number; low: number; high: number }
 export interface SimResult { lines: SimLine[]; low: number; high: number; unknown: string[]; tranche: boolean }
 
-/** Every priced gesture of the four tabs and « Et ensuite ? », and every public ready tool. Nothing else has a price. */
+/** Every public ready tool of the catalogue, with its registry bounds. Nothing else has a price. */
 export function simItems(k: Knowledge, locale: UttuLocale): SimItem[] {
   const L = k.locales[locale];
   const items: SimItem[] = [];
-  for (const g of k.gestures) {
-    if (!g.cost || !g.ouvert || g.option || !SIM_TABS.has(g.onglet)) continue;
-    const title = L.gestures[g.clef]?.title ?? g.clef;
-    items.push({ id: g.id, kind: "gesture", title, group: L.tabs[g.onglet]?.title ?? g.onglet, cost: g.cost, tranche: false, nature: g.nature });
-  }
   for (const t of k.tools) {
-    if (!t.cost || t.etat !== "pret") continue;
+    if (!t.cost) continue;
     const model = L.tools[t.id]?.model;
-    items.push({ id: t.id, kind: "tool", title: `${L.tools[t.id]?.title ?? t.id}${model ? ` · ${model}` : ""}`, group: L.tabs.outils?.title ?? "outils", cost: t.cost, tranche: t.tranche, nature: t.nature ?? "hypothese" });
+    items.push({ id: t.id, kind: "tool", title: `${L.tools[t.id]?.title ?? t.id}${model ? ` · ${model}` : ""}`, group: L.places.tools?.title ?? "Tools", cost: t.cost, tranche: t.tranche, nature: t.nature ?? "hypothese" });
   }
   return items;
 }
@@ -364,6 +360,16 @@ export function simulateText(k: Knowledge, locale: UttuLocale, text: string): Si
 
 /** The visitor asks about a price (« combien », "cost", « Kosten »…), not only names items. */
 export const asksCost = (text: string) => COST_WORDS.test(fold(text));
+
+/** « Où est… ? », « Quels outils… ? »: a question about the studio, answered by the guide, never
+ *  handed to the production plan even when it names a job (montage, retouche…). */
+const ASKS_WHERE: Record<UttuLocale, RegExp> = {
+  fr: /^(ou|quel|quels|quelle|quelles|comment|qu est ce|c est quoi|a quoi)\b/,
+  en: /^(where|which|what|how)\b/,
+  de: /^(wo|welche[rsmn]?|was|wie)\b/,
+  es: /^(donde|cual|cuales|que|como)\b/,
+};
+export const asksAboutStudio = (locale: UttuLocale, text: string) => ASKS_WHERE[locale].test(fold(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim());
 
 export function formatCr(locale: UttuLocale, value: number): string {
   return new Intl.NumberFormat(locale === "en" ? "en-GB" : locale, { maximumFractionDigits: 1 }).format(value);

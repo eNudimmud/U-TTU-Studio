@@ -177,14 +177,12 @@ describe("open-weights mode: Uttu's knowledge", () => {
   it("names a partner tool only when the credits catalogue can run it", async () => {
     const { knowledge } = await import("../scripts/agent-knowledge.mjs");
     const { creditRoute } = await import("../src/lib/router/catalog.ts");
-    const k = knowledge("local", true) as { tools: { id: string; etat: string; public: boolean; cost: unknown; partenaire: boolean }[]; gestures: { id: string; partenaire: boolean }[]; locales: Record<string, { tools: Record<string, unknown> }> };
-    for (const tool of k.tools.filter(item => item.public && item.partenaire)) assert.ok(creditRoute(tool.id), tool.id);
-    for (const tool of k.tools.filter(item => item.partenaire && !creditRoute(item.id))) {
-      assert.equal(tool.public, false, tool.id);
-      for (const locale of Object.values(k.locales)) assert.equal(tool.id in locale.tools, false, tool.id);
-    }
-    assert.ok(k.tools.some(item => item.id === "img-flux3" && item.public));
-    assert.ok(k.tools.some(item => item.id === "3d-tripo" && !item.public));
+    const k = knowledge("local", true, false) as { tools: { id: string; partenaire: boolean }[]; tasks: { options: { tool: string }[] }[]; locales: Record<string, { tools: Record<string, unknown> }> };
+    for (const tool of k.tools.filter(item => item.partenaire)) assert.ok(creditRoute(tool.id), tool.id);
+    const named = new Set([...k.tools.map(item => item.id), ...k.tasks.flatMap(task => task.options.map(option => option.tool))]);
+    for (const locale of Object.values(k.locales)) for (const id of Object.keys(locale.tools)) named.add(id);
+    assert.ok(named.has("img-flux3"));
+    assert.equal(named.has("3d-tripo"), false);
   });
 });
 

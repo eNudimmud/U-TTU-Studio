@@ -9,7 +9,7 @@ import { withCreditCounts } from "@/lib/credits";
 import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { routerChatAllowed } from "@/lib/agent/conversation-route";
 import { useI18n } from "@/components/i18n/provider";
-import { asksCost, formatCr, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimItem, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
+import { asksAboutStudio, asksCost, formatCr, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
 import { HISTORY, MAX_MESSAGE, perMessageCeiling, type AgentAction, type AgentErrorCode, type ChatResult, type ProjectContext } from "@/lib/agent/uttu-comfy";
 import { bytesToBase64 } from "@/lib/router/media";
 import { DESCRIBE_MODEL, describeStillBody, readGeminiText } from "@/lib/router/nov15";
@@ -22,8 +22,6 @@ const ERROR_CODES: readonly AgentErrorCode[] = ["auth", "credits", "subscription
 const ERROR_ACTS: Partial<Record<AgentErrorCode, Act[]>> = { auth: ["connect"], credits: ["guide"], subscription: ["guide"] };
 function session(key: string): string | null { try { return window.sessionStorage.getItem(key); } catch { return null; } }
 function setSession(key: string, value: string) { try { window.sessionStorage.setItem(key, value); } catch {} }
-/** A gesture title says what, its tab says where: « Cast · Depuis un texte ». */
-const label = (item: SimItem) => item.kind === "gesture" ? `${item.group} · ${item.title}` : item.title;
 
 let cache: Promise<Knowledge> | null = null;
 function loadKnowledge(): Promise<Knowledge> {
@@ -83,6 +81,11 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
     if (!knowledge) return { role: "assistant", text: t(failed ? "uttu.loadError" : "uttu.loading"), at };
     const sim = simulateText(knowledge, locale, value);
     if (sim) return { role: "assistant", text: t("uttu.sim.reply"), at, sim, local: true };
+    if (native && asksAboutStudio(locale, value)) {
+      // The answer, then the closest card or category to open (« Voir aussi »).
+      const hits = searchFaq(knowledge, locale, value, 2);
+      if (hits.length) return { role: "assistant", text: hits[0].text, at, hits, local: true };
+    }
     if (isAction(value)) return { role: "assistant", text: t("uttu.planHint"), at, acts: native ? ["plan"] : ["plan", "connect"], plan: value, local: native };
     if (native) {
       const hit = searchFaq(knowledge, locale, value, 1)[0];
@@ -246,7 +249,7 @@ function SimView({ sim, locale }: { sim: SimResult; locale: UttuLocale }) {
   const { t } = useI18n();
   const f = (n: number) => formatCr(locale, n);
   return <div className="u-uttu-sim" data-uttu-result="">
-    <ul>{sim.lines.map(line => <li key={line.item.id}>{t("uttu.sim.line", withCreditCounts({ qty: line.qty, name: label(line.item), low: f(line.low), high: f(line.high) }, "high"))}</li>)}</ul>
+    <ul>{sim.lines.map(line => <li key={line.item.id}>{t("uttu.sim.line", withCreditCounts({ qty: line.qty, name: line.item.title, low: f(line.low), high: f(line.high) }, "high"))}</li>)}</ul>
     <p className="u-uttu-total" data-uttu-total="">{t("uttu.sim.total", withCreditCounts({ low: f(sim.low), high: f(sim.high) }, "high"))}</p>
     {sim.unknown.length > 0 && <p className="u-small">{t("uttu.sim.unknown", { list: sim.unknown.join(", ") })}</p>}
     {sim.tranche && <p className="u-small">{t("uttu.sim.perBlock")}</p>}
@@ -258,12 +261,15 @@ function SimView({ sim, locale }: { sim: SimResult; locale: UttuLocale }) {
 /** The model names a tool; the studio links it and prices it from the registry. Launch stays in the tool. */
 function ToolLink({ id, knowledge, locale }: { id: string; knowledge: Knowledge; locale: UttuLocale }) {
   const { t } = useI18n();
+  const L = knowledge.locales[locale];
   const tool = knowledge.tools.find(item => item.id === id);
-  const name = knowledge.locales[locale].tools[id]?.title ?? id;
+  const task = knowledge.tasks.find(item => item.options.some(option => option.tool === id));
   // A knowledge file built without open-weights mode can still name a partner tool: no link to a hidden page.
-  if (!tool || (OPEN_WEIGHTS_MODE && tool.partenaire)) return null;
+  if ((!tool && !task) || (OPEN_WEIGHTS_MODE && tool?.partenaire)) return null;
+  const model = task ? L.tasks[task.id]?.options[task.options.findIndex(option => option.tool === id)]?.model : undefined;
+  const name = L.tools[id]?.title ?? (task && model ? `${L.tasks[task.id].title} · ${model}` : id);
   return <p className="u-uttu-tool">
     <a className="u-uttu-go" data-uttu-tool={id} href={assetPath(toolHref(id))}>{t("uttu.comfy.openTool", { name })}</a>
-    {tool.cost && <span className="u-small" data-uttu-tool-cost=""> · {t("uttu.comfy.toolCost", withCreditCounts({ low: formatCr(locale, tool.cost[0]), high: formatCr(locale, tool.cost[1]) }, "high"))}</span>}
+    {tool?.cost && <span className="u-small" data-uttu-tool-cost=""> · {t("uttu.comfy.toolCost", withCreditCounts({ low: formatCr(locale, tool.cost[0]), high: formatCr(locale, tool.cost[1]) }, "high"))}</span>}
   </p>;
 }

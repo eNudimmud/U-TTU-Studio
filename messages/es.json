@@ -2648,18 +2648,16 @@
       "lead": "Para una acción en tu proyecto, el plan divide el trabajo en pasos y abre el módulo adecuado."
     },
     "tabs": {
-      "cast": "Tus personajes: desde un texto o fotos, y luego su hoja de vistas.",
-      "decor": "Tus lugares: desde un texto o una foto, la hora, el tiempo, un objeto.",
-      "prise": "Tus planos de vídeo: un personaje en un decorado, un raccord, un movimiento de cámara.",
-      "montage": "Montas tus tomas, añades voz, música y efectos, y exportas.",
-      "outils": "Primero las herramientas de créditos, por función. Los flujos de suscripción van debajo.",
-      "projets": "Mis creaciones: vuelve a abrir un proyecto o importa una copia."
+      "story": "StoryWeave, el inicio del estudio: hablar con Uttu, un panel por personaje, lugar y escena, una línea de tiempo de cuatro pistas.",
+      "tools": "{categoryCount} categorías de tarjetas de tarea. Cada tarjeta lista sus modelos, del más barato al más caro, la suscripción de Comfy al final. Un resultado de {tools} no se envía a {story}.",
+      "library": "Tus creaciones y proyectos: vuelve a abrirlos o importa una copia.",
+      "guide": "Cómo funciona el estudio, cuánto cuesta y las preguntas frecuentes."
     },
     "faq": {
       "start": {
         "q": "¿Cómo empiezo?",
         "k": "empezar comenzar inicio primeros pasos registro funciona guía",
-        "a": "Abre el estudio. Las herramientas de créditos van primero. Un proyecto es opcional. Entra con Comfy, o pega una clave. ANIME y CINE necesitan una suscripción de Comfy Cloud."
+        "a": "Abre el estudio: {story} se abre primero. Para una imagen, un vídeo, un sonido o un objeto 3D, abre {tools} y elige una tarjeta. Un proyecto es opcional. Entra con Comfy, o pega una clave. ANIME y CINE necesitan una suscripción de Comfy Cloud."
       },
       "free": {
         "q": "¿Qué cuesta créditos?",
@@ -2708,8 +2706,13 @@
       },
       "tabs": {
         "q": "¿Cómo está organizado el estudio?",
-        "k": "pestañas pasos organización secciones reparto decorado toma montaje",
-        "a": "El inicio abre en las herramientas de créditos. Los flujos de suscripción van debajo. Cine y Anime eligen sus modelos. Los cinco pasos siguen en un proyecto. Finalizar nunca regenera."
+        "k": "lugares pestañas organización secciones menú relato herramientas biblioteca guía categorías",
+        "a": "Cuatro lugares en la barra superior: {places}. {tools} tiene {categoryCount} categorías ({categories}) y {taskCount} tarjetas de tarea; cada tarjeta lista sus modelos, del más barato al más caro, la suscripción al final. No hay cadena de pasos ni gran barra de escritura."
+      },
+      "montage": {
+        "q": "¿Dónde está el montaje?",
+        "k": "montaje montar ensamblar timeline cortar película dónde",
+        "a": "El montaje es una tarjeta de {tools}: {editCard}. Funciona en este dispositivo, sin créditos."
       },
       "bubble": {
         "q": "Imagen o vídeo: ¿cómo creo?",
@@ -2721,20 +2724,15 @@
         "k": "referencias referencia nombrada nombre personaje escenario objeto estilo adjuntar fotos biblioteca cara",
         "a": "Una referencia con nombre es un nombre y hasta 3 fotos del mismo tema, clasificada como Personaje, Escenario, Objeto o Estilo. Créala desde «Referencias» en la burbuja y toca su tarjeta para adjuntarla. Se queda en tu proyecto y mantiene la misma cara o el mismo lugar de un render a otro. Para un vídeo a partir de referencias: «Vídeo fiel a referencias». «Dos imágenes combinadas» (≈ 100 créditos estimados) queda tras «Cambiar de modelo», solo si se pide."
       },
-      "prise5": {
-        "q": "¿Cómo ruedo una Toma?",
-        "k": "toma rodar plano planos pasos preparar previsualizar generar revisar escena",
-        "a": "Una Toma tiene 5 pasos: 1. Preparar (personaje, decorado, acción, ambiente, referencias); 2. Planos (crea la lista y ajusta el plano elegido); 3. Previsualizar (revisa el encuadre antes de gastar créditos); 4. Generar (primero el presupuesto, luego confirmas); 5. Revisar (guarda la buena versión, relanza o envíala al Montaje)."
-      },
       "upload": {
         "q": "¿Cómo envío mis fotos, vídeos o sonidos?",
         "k": "enviar subir importar archivo archivos foto vídeo sonido audio calidad original pesado tamaño soltar",
         "a": "Suéltalos en la herramienta o en «Referencias». Con tu cuenta de Comfy vinculada, el archivo va en calidad original (hasta 200 MB) a un almacenamiento privado, pasa a tu cuenta de Comfy y luego se borra del almacenamiento. Si esa vía no está disponible, tu navegador lo reduce antes de enviarlo. Se aceptan imágenes, vídeos MP4, MOV o WebM y sonidos."
       },
       "finaliser": {
-        "q": "¿Qué hace Finalizar?",
+        "q": "¿Ampliar rehace mi imagen?",
         "k": "finalizar mejorar ampliar nítido nitidez calidad 1080p rehacer regenerar",
-        "a": "Finalizar mejora lo que existe y nunca lo rehace: una imagen gana nitidez y dobla su tamaño, una toma o todo el montaje se vuelve más grande y más nítido. La actuación, el sonido y el ritmo se quedan. El presupuesto aparece antes, estimado por bloques de 5 segundos en vídeo."
+        "a": "No. En {tools}, ampliar una imagen o un vídeo mejora lo que existe y nunca lo rehace: la actuación, el sonido y el ritmo se quedan. El presupuesto aparece antes."
       },
       "which": {
         "q": "¿Qué herramienta elijo?",
@@ -2744,7 +2742,7 @@
       "projects": {
         "q": "¿Dónde están mis proyectos?",
         "k": "proyectos copia almacenamiento archivos guardados dispositivo zip exportar obsidian bóveda carpeta",
-        "a": "Tus proyectos se guardan en este navegador, en este dispositivo. Los vuelves a abrir desde «Mis creaciones». Descarga una copia: el navegador puede borrar sus datos si le falta espacio. En un ordenador con Chrome o Edge, «Vincular mi carpeta de Obsidian» guarda también tus fichas e imágenes en la carpeta que elijas."
+        "a": "Tus proyectos se guardan en este navegador, en este dispositivo. Los vuelves a abrir desde {library}. Descarga una copia: el navegador puede borrar sus datos si le falta espacio. En un ordenador con Chrome o Edge, «Vincular mi carpeta de Obsidian» guarda también tus fichas e imágenes en la carpeta que elijas."
       },
       "local": {
         "q": "¿Cómo funciona Uttu?",
@@ -2754,7 +2752,7 @@
       "who": {
         "q": "¿Quién eres?",
         "k": "quién eres presenta nombre uttu",
-        "a": "Soy Uttu, el guía del estudio U*TTU. Te explico los pasos, respondo las preguntas frecuentes y estimo costes. Para una acción en tu proyecto, paso el testigo al plan de producción."
+        "a": "Soy Uttu, el guía del estudio U*TTU. Te explico el estudio, respondo las preguntas frecuentes y estimo costes. Para una acción en tu proyecto, paso el testigo al plan de producción."
       },
       "agent": {
         "q": "¿Hay un agente más completo?",
@@ -2764,7 +2762,7 @@
       "openWeights": {
         "q": "¿Qué son los modelos abiertos?",
         "k": "open weights abiertos socio propietario oculto opción ajustes",
-        "a": "El inicio lista las herramientas de créditos. Los flujos Cloud que necesitan suscripción van debajo. ANIME y CINE necesitan esa suscripción. No eliges un motor dentro."
+        "a": "En {tools}, cada tarjeta lista sus modelos, del más barato al más caro; los modelos que necesitan una suscripción de Comfy Cloud van al final. ANIME y CINE necesitan esa suscripción. No eliges un motor dentro."
       },
       "language": {
         "q": "¿Cómo cambio el idioma?",
@@ -2783,24 +2781,14 @@
       }
     },
     "alias": {
-      "cast-texte": "retrato, personaje, cara, personaje texto",
-      "cast-photos": "personaje foto, retrato foto",
-      "cast-planche": "hoja de vistas, hoja",
-      "cast-tenue": "vestuario, peinado",
-      "decor-texte": "decorado, lugar",
-      "decor-photo": "decorado foto, lugar foto",
-      "decor-heure": "hora, tiempo",
-      "prise-plan": "toma, toma ltx, plano, plano ltx, ltx, plano video, video, vídeo, videos, vídeos",
-      "prise-plan-h3": "toma h3, plano h3, h3",
-      "prise-camera": "camara, movimiento camara",
-      "mont-voix": "voz, voz en off",
-      "mont-musique": "musica",
-      "mont-effet": "efecto sonoro",
-      "suite-detourer": "recortar, recorte",
-      "suite-animer": "animar, animacion",
-      "suite-parler": "hacer hablar",
-      "img-klein": "imagen, imagen rapida",
-      "3d-ouvert": "3d, objeto 3d"
+      "img-klein": "imagen, imagen rapida, retrato",
+      "vid-texte": "video, vídeo, videos, vídeos, plano video, plano",
+      "son-voix": "voz, voces, voz en off",
+      "son-bruitage": "efecto sonoro",
+      "ret-detourer": "recortar, recorte",
+      "vid-wan": "animar, animacion",
+      "vid-avatar": "hacer hablar",
+      "3d-point": "3d, objeto 3d"
     },
     "comfy": {
       "mode": "Modo de U*TTU",
@@ -2838,10 +2826,6 @@
       "welcome": "Soy Uttu, el agente del estudio. Dime qué quieres rodar: te respondo, te propongo la herramienta o el plan y ves el presupuesto antes de cualquier render. Cada mensaje lo paga tu cuenta Comfy."
     },
     "refs": "Referencias adjuntas: {list}",
-    "modelTip": {
-      "ret-lumiere-image": "retrato y luego imagen de luz, sin instrucción; luz que contraste con el retrato, si no cambia poco.",
-      "vid-fasth3": "FastH3 conserva mejor el lugar: personaje, lugar, la acción en una frase; el estudio escribe la instrucción estructurada."
-    },
     "greeting": "Hola, soy Uttu. ¿Qué quieres rodar?",
     "perMessage": "{n, plural, one {≈ # crédito estimado por mensaje} other {≈ # créditos estimados por mensaje}}",
     "connectShort": "Vincular Comfy",

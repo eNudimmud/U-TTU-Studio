@@ -35,7 +35,7 @@ test("the guide answers simply: no pipeline lecture, « un plan », no reply-for
   const prompt = buildInstructions("fr", "PACK", "abc1234");
   assert.doesNotMatch(prompt, /CAST → DÉCOR → PRISE/);
   assert.doesNotMatch(prompt, /in 5 steps/);
-  assert.match(prompt, /Never recite the studio's steps/);
+  assert.match(prompt, /there is no pipeline of steps and no composer bar/);
   assert.match(prompt, /« un plan », never « une plan »/);
   assert.match(prompt, /only if their project data lists it, as theirs/);
 });
