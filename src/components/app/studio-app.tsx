@@ -218,7 +218,7 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
         : !ready ? <StudioSplash />
         : section === "scene" ? <DecorStage onPrise={() => go("prise")} />
         : section === "prise" ? <FilmPlans goCast={() => go("lora")} goDecor={() => go("scene")} onMontage={() => go("montage")} />
-        : section === "montage" ? <FilmMontage onPlans={() => go("prise")} onFinish={() => go("finaliser")} />
+        : section === "montage" ? <FilmMontage />
         : section === "finaliser" ? <FilmFinish onEdit={() => go("montage")} />
         : <CastStage onDecor={() => go("scene")} />}
       {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}

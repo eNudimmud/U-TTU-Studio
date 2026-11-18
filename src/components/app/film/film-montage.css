@@ -3,7 +3,6 @@
 .u-fm > *, .u-fm-body > * { min-width: 0; }
 .u-fm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .u-fm-head .u-film-title { flex: 1 1 160px; min-width: 0; margin: 0; }
-.u-fm-next { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .u-fm .u-fm-export { flex: 0 0 auto; width: auto; min-width: 120px; padding: 0 20px; }
 .u-fm-tool kbd { display: none; font: inherit; opacity: .7; }
 .u-fm-body { display: grid; gap: 10px; }
@@ -50,8 +49,6 @@
 .u-fm-bin-item { display: grid; gap: 4px; flex: 0 0 88px; min-height: 44px; padding: 0; border: 1px solid var(--u-line-strong, #2a2a2e); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 11px; text-align: left; overflow: hidden; cursor: pointer; }
 .u-fm-bin-item img, .u-fm-bin-ph { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #1b1b1f; display: block; }
 .u-fm-bin-item > span:last-child { padding: 0 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.u-fm-bin-plus { place-items: center; border-style: dashed; font-size: 12px; }
-.u-fm-bin-plus > span:first-child { font-size: 24px; }
 .u-fm-net { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 12px; border: 1px solid var(--u-line-strong, #2a2a2e); border-radius: 14px; cursor: pointer; }
 .u-fm-net input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent, #d9b15c); }
 .u-fm-net span { display: grid; gap: 4px; }
@@ -62,7 +59,6 @@
   .u-fm-barre { flex-wrap: wrap; overflow-x: visible; }
   .u-fm-sep { display: none; }
   .u-fm-tool { flex: 1 1 72px; min-width: 72px; min-height: 44px; }
-  .u-fm-next { flex: 1 1 100%; }
 }
 @media (max-width: 1023px) {
   .u-fm { flex: 1 1 auto; min-height: 0; max-height: 100%; }
