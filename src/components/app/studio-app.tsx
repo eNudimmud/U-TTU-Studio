@@ -2,13 +2,13 @@
 
 import dynamic from "next/dynamic";
 import type { AbstractIntlMessages } from "next-intl";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { liftDelta, openBand } from "@/lib/mobile-band";
 import { outilParGeste } from "@/lib/outils/catalogue";
 import { categoryOf } from "@/lib/outils/categories";
 import { retiredHref } from "@/lib/studio-retired";
 import { assetPath } from "@/lib/site";
-import { TAB_HASH, tabFromLocation, type Tab } from "@/lib/studio-route";
+import { tabFromLocation, type Tab } from "@/lib/studio-route";
 import { useI18n } from "@/components/i18n/provider";
 import { FormatProvider } from "./format-switch";
 import { outilFromHash, OutilsHub } from "./outils-hub";
@@ -29,14 +29,8 @@ import { AssistantPanel, toggleAssistant } from "./assistant-panel";
 import { LienAbonnement } from "./lien-abonnement";
 import { prefetchPanel } from "@/lib/render/template-warm";
 
-/** Cast, décor, PRISE, montage and finish each carry their own panel. The home (Outils) does not wait for them. */
+/** The Montage tool carries its own panel. The home (Tools) does not wait for it. */
 const FilmMontage = dynamic(() => import("./film/film-montage").then(m => m.FilmMontage));
-const FilmFinish = dynamic(() => import("./film/film-finish").then(m => m.FilmFinish));
-const FilmPlans = dynamic(() => import("./film/film-plans").then(m => m.FilmPlans));
-const CastStage = dynamic(() => import("./stage-screens").then(m => m.CastStage));
-const DecorStage = dynamic(() => import("./stage-screens").then(m => m.DecorStage));
-
-type Stage = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils";
 
 /** Next's history sync writes the canonical path and drops the hash. A tool address has to stay. */
 function keepToolHash() {
@@ -53,10 +47,6 @@ function keepToolHash() {
   };
 }
 keepToolHash();
-
-function stageOf(tab: Tab): Stage {
-  return tab === "scene" || tab === "prise" || tab === "montage" || tab === "finaliser" || tab === "outils" ? tab : "lora";
-}
 
 export function StudioApp({ initialTab = null, home = "/studio", storyboardMessages = null }: { initialTab?: Tab | null; home?: string; storyboardMessages?: AbstractIntlMessages | null }) {
   return <StudioHomeProvider home={home}><StudioProvider><AppFrame initialTab={initialTab ?? null} storyboardMessages={storyboardMessages} /></StudioProvider></StudioHomeProvider>;
@@ -104,34 +94,9 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
     return () => window.removeEventListener("hashchange", apply);
   }, []);
 
-  const tab: Tab = asked ?? "outils";
-  const section: Stage = stageOf(tab);
+  // Two live places: Tools (home, categories, tool sheets) and the Montage tool.
+  const section: Tab = asked ?? "outils";
 
-  // Switching tab mounts a whole stage (PRISE is the heaviest). Render it as a transition so the tap
-  // paints at once (the tab lights up, the old stage stays until the new one is ready) instead of
-  // freezing the main thread for the full mount. Scroll and focus follow once the new stage is in.
-  const [switching, startSwitch] = useTransition();
-  const arrive = useRef(false);
-  const shownStage = useRef(section); shownStage.current = section;
-  const go = useCallback((next: Tab) => {
-    // A retired place opens its Tools address (TAB_HASH): a section, or the Montage tool.
-    const hash = TAB_HASH[next];
-    const shown: Tab = tabFromLocation(`#${hash}`, "") ?? "outils";
-    const tool = shown === "outils" ? outilFromHash(`#${hash}`) : null;
-    if (stageOf(shown) === shownStage.current && !tool) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      requestAnimationFrame(() => document.getElementById("u-title")?.focus({ preventScroll: true }));
-    } else if (!tool) arrive.current = true;
-    startSwitch(() => { setAsked(shown); setOutil(tool); });
-    const url = `${window.location.pathname}${window.location.search}#${hash}`;
-    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== url) window.history.pushState(null, "", url);
-  }, []);
-  useEffect(() => {
-    if (switching || !arrive.current) return;
-    arrive.current = false;
-    window.scrollTo({ top: 0, behavior: "instant" });
-    requestAnimationFrame(() => document.getElementById("u-title")?.focus({ preventScroll: true }));
-  }, [switching, section]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 6000);
@@ -201,14 +166,14 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
 
   useEffect(() => { prefetchPanel(section); }, [section]);
   useCreateBarReserve();
-  const place = section === "montage" ? "montage" : section === "finaliser" ? "finish" : section === "outils" ? "creer" : "realiser";
+  const place = section === "montage" ? "montage" : "creer";
   const storyHome = section === "outils" && !outil;
   const view = storyHome ? "story" : section === "outils" ? "tools" : "stage";
   const { active: universe } = useUniverse();
   const gate = useUniverseGate();
   return <FormatProvider><div className="u-app" data-studio={section} data-home={storyHome ? "story" : section === "outils" ? "tools" : undefined} data-universe={universe}>
     <TopBar place={place} view={view} />
-    <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || switching || gate.slow} data-switching={switching ? "" : undefined}>
+    <main id="contenu" className="u-main" tabIndex={-1} aria-busy={!ready || gate.slow}>
       {gate.held ? <UniverseClosed reason={gate.held} onBack={leaveClosedUniverse} onRetry={() => void retryClosedUniverse()} /> : <>
       {ready && <RenduSuivi />}
       {/* F14 · The home (title, bar, the film door with the LCP picture) is in the server HTML and does
@@ -216,17 +181,13 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
           and after ready, so the home is never mounted twice. */}
       {section === "outils" && (ready || !outil) ? <OutilsHub tool={outil} early={!ready} storyboardMessages={storyboardMessages} />
         : !ready ? <StudioSplash />
-        : section === "scene" ? <DecorStage onPrise={() => go("prise")} />
-        : section === "prise" ? <FilmPlans goCast={() => go("lora")} goDecor={() => go("scene")} onMontage={() => go("montage")} />
-        : section === "montage" ? <FilmMontage />
-        : section === "finaliser" ? <FilmFinish onEdit={() => go("montage")} />
-        : <CastStage onDecor={() => go("scene")} />}
-      {/* Shown instead of the home only when the address already asks for a stage (see STUDIO_BOOT). */}
+        : <FilmMontage />}
+      {/* Shown instead of the home only when the address already asks for the Montage tool (see STUDIO_BOOT). */}
       {!ready && section === "outils" && !outil && <StudioSplash early />}
       </>}
     </main>
-    {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
-    {notice && !gate.held && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
+    {/* The Montage tool shows the notice inline (under its header); the floating toast stays elsewhere and over sheets. */}
+    {notice && !gate.held && !(section === "montage" && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
     <AssistantPanel />
     {/* The Story tab is a compact door now, not the board, so these sheets open here too. */}
     {sheet === "credits" && <CreditSheet />}

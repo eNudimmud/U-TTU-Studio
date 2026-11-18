@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { EXEMPLE_PAR_GESTE } from "../src/lib/workflows/tuiles.ts";
 
 describe("exemple de départ", () => {
   it("has the French labels and the same keys in every language", () => {

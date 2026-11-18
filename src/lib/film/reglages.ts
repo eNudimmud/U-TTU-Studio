@@ -4,9 +4,9 @@
 // sera envoyé ». A duration with no quote for the chosen rendu is not offered: no price, no spend.
 
 import type { Camera, Format, Paroles, Rendu } from "./registre.ts";
-import { DEFAULT_TAKE, TAKE_SECONDS, type TakeSeconds, type TakeSettings } from "../render/take-graph.ts";
+import { DEFAULT_TAKE, type TakeSeconds, type TakeSettings } from "../render/take-graph.ts";
 
-export interface ReglagesFilm {
+interface ReglagesFilm {
   duree: TakeSeconds;
   format: Format;
   /** null: what the sentence says (or nothing). */
@@ -18,10 +18,7 @@ export interface ReglagesFilm {
 }
 
 export const REGLAGES_FILM: ReglagesFilm = { duree: 5, format: "paysage", camera: null, paroles: "aucune", texte: "", rendu: "fidele" };
-export const REGLAGES_KEY = "u-ttu-film2-reglages";
-export const DUREES: readonly TakeSeconds[] = TAKE_SECONDS;
 export const CAMERAS: readonly Camera[] = ["fixe", "suit", "approche", "autour"];
-export const PAROLES: readonly Paroles[] = ["aucune", "replique", "voixoff"];
 export const RENDUS: readonly Rendu[] = ["rapide", "fidele"];
 
 export function reglagesVersTake(reglages: Pick<ReglagesFilm, "duree" | "format" | "rendu">): TakeSettings {
@@ -46,30 +43,4 @@ export function ligneDuPlan(phrase: string, reglages: Pick<ReglagesFilm, "camera
   if (reglages.paroles === "replique" && texte) parts.push(`The character says: "${texte}"`);
   if (reglages.paroles === "voixoff" && texte) parts.push(`Voice-over: "${texte}"`);
   return parts.filter(Boolean).join(" ");
-}
-
-/** The settings with a quote: a duration missing a price for this rendu falls back to the closest priced one. */
-export function reglagesChiffres(reglages: ReglagesFilm, prix: (settings: TakeSettings) => number | null): ReglagesFilm {
-  if (prix(reglagesVersTake(reglages)) !== null) return reglages;
-  const priced = DUREES.filter(duree => prix(reglagesVersTake({ ...reglages, duree })) !== null);
-  if (!priced.length) return reglages;
-  const duree = priced.reduce((best, item) => Math.abs(item - reglages.duree) < Math.abs(best - reglages.duree) ? item : best, priced[0]!);
-  return { ...reglages, duree };
-}
-
-export function lireReglages(raw: string | null | undefined): ReglagesFilm {
-  try {
-    const data = JSON.parse(raw ?? "null") as Partial<ReglagesFilm> | null;
-    if (!data || typeof data !== "object") return { ...REGLAGES_FILM };
-    return {
-      duree: DUREES.includes(data.duree as TakeSeconds) ? data.duree as TakeSeconds : REGLAGES_FILM.duree,
-      format: data.format === "portrait" ? "portrait" : "paysage",
-      camera: CAMERAS.includes(data.camera as Camera) ? data.camera as Camera : null,
-      paroles: PAROLES.includes(data.paroles as Paroles) ? data.paroles as Paroles : "aucune",
-      texte: typeof data.texte === "string" ? data.texte.slice(0, 160) : "",
-      rendu: data.rendu === "rapide" ? "rapide" : "fidele",
-    };
-  } catch {
-    return { ...REGLAGES_FILM };
-  }
 }

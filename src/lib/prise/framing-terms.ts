@@ -3,7 +3,6 @@
 import { FRAMING_CARDS, type FramingCard, type FramingTerms } from "../sections/framing.ts";
 import type { Locale } from "../i18n/config.ts";
 import type { Cadrage, CameraMove } from "./copy.ts";
-import type { Camera } from "../film/registre.ts";
 import type { Cadrage as StoryboardCadrage } from "../storyboard/storyboard.ts";
 
 type Source = { card: string; alias?: string };
@@ -32,14 +31,6 @@ export const CAMERA_FRAMING: Record<CameraMove, Source> = {
   epaule: { card: "handheld" },
 };
 
-/** The four plain-language moves of « Réglages du plan ». */
-export const FILM_CAMERA_FRAMING: Record<Camera, Source> = {
-  fixe: { card: "eye-level", alias: "static" },
-  suit: { card: "tracking", alias: "follow" },
-  approche: { card: "push-in" },
-  autour: { card: "arc" },
-};
-
 const byId = new Map<string, FramingCard>(FRAMING_CARDS.map(card => [card.id, card]));
 
 function termsOf(source: Source): FramingTerms {
@@ -62,10 +53,6 @@ export function cadrageLabel(cadrage: Cadrage, locale: Locale): string {
 
 export function cameraMoveLabel(move: CameraMove, locale: Locale): string {
   return shortTerm(termsOf(CAMERA_FRAMING[move])[locale]);
-}
-
-export function filmCameraTerm(camera: Camera, locale: Locale): string {
-  return shortTerm(termsOf(FILM_CAMERA_FRAMING[camera])[locale]);
 }
 
 /** One name of a term by position (« Insert · detail shot », 1 → « Detail shot »), capitalised. */
