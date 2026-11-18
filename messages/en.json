@@ -2430,7 +2430,7 @@
     "createProject": "Create project",
     "conversation": "Project conversation",
     "you": "You",
-    "welcome": "Describe what you want to produce. I can prepare characters, locations, shots, edits, tools and backups using this project’s resources.",
+    "welcome": "Describe what you want to produce. I prepare characters, locations and shots in Story, a Tools card, the edit and backups in the Library, with this project’s resources.",
     "placeholder": "Prepare three shots with this character…",
     "send": "Prepare my plan",
     "references": "Selected references",
