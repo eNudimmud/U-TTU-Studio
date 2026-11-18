@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { createTranslator } from "use-intl/core";
 
 const LOCALES = ["en", "fr", "de", "es"] as const;
 const read = (locale: string) => JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")) as Record<string, unknown>;
@@ -23,6 +24,33 @@ describe("studio 2027 chrome", () => {
   it("fails when a locale is missing a key the others have", () => {
     const keys = keysOf(catalogs.en).sort();
     for (const locale of LOCALES) assert.deepEqual(keysOf(catalogs[locale]).sort(), keys, locale);
+  });
+
+  it("writes the estimate line in the singular where each language does: French below 2, the others for exactly 1", () => {
+    const line = (locale: (typeof LOCALES)[number], n: number) => (createTranslator({ locale, messages: catalogs[locale] as never }) as unknown as (key: string, values: Record<string, number | string>) => string)("outils.estimate", { n, credits: String(n) });
+    assert.deepEqual([1, 1.5, 2].map(n => line("fr", n)), ["≈ 1 crédit estimé", "≈ 1.5 crédit estimé", "≈ 2 crédits estimés"]);
+    assert.deepEqual([1, 1.5].map(n => line("en", n)), ["≈ 1 credit estimated", "≈ 1.5 credits estimated"]);
+    assert.deepEqual([1, 1.5].map(n => line("de", n)), ["≈ 1 Credit geschätzt", "≈ 1.5 Credits geschätzt"]);
+    assert.deepEqual([1, 1.5].map(n => line("es", n)), ["≈ 1 crédito estimado", "≈ 1.5 créditos estimados"]);
+  });
+
+  it("every credit line with a figure follows the same plural rule (no hand-written « 1 » case)", () => {
+    const keys = ["create.castButton", "create.decorButton", "p0.quote.estimated", "rep3d.quote", "rep3d.ask.line", "outils.cost", "uttu.comfy.invite", "uttu.comfy.gateBody", "uttu.comfy.spent", "uttu.comfy.spentMax"];
+    const one = { en: /\b1([.,]5)? credit\b/, fr: /\b1([.,]5)? crédit\b/, de: /\b1([.,]5)? Credit\b/, es: /\b1([.,]5)? crédito\b/ } as const;
+    for (const locale of LOCALES) {
+      const t = createTranslator({ locale, messages: catalogs[locale] as never }) as unknown as (key: string, values: Record<string, number | string>) => string;
+      for (const key of keys) {
+        assert.doesNotMatch(String(dig(catalogs[locale], key)), /select, 1 /, `${locale} ${key}`);
+        const line = (n: number) => t(key, { n, amount: n, low: n, credits: n, cost: n, high: n });
+        assert.match(line(1), one[locale], `${locale} ${key} 1`);
+        assert.doesNotMatch(line(2), one[locale], `${locale} ${key} 2`);
+        if (locale === "fr") assert.match(line(1.5), one.fr, `fr ${key} 1,5`);
+        else assert.doesNotMatch(line(1.5), one[locale], `${locale} ${key} 1.5`);
+      }
+    }
+    const fr = createTranslator({ locale: "fr", messages: catalogs.fr as never }) as unknown as (key: string, values: Record<string, number>) => string;
+    assert.equal(fr("create.castButton", { amount: 1.5 }), "Créer le personnage · ≈ 1,5 crédit estimé");
+    assert.equal(fr("rep3d.ask.line", { credits: 1, high: 2.5 }), "≈ 1 crédit estimé, 2,5 crédits au plus. Environ 20 secondes.");
   });
 
   it("translates the shell, the picture shelf and the estimate line", () => {

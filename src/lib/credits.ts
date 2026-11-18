@@ -22,6 +22,12 @@ export function formatCredits(value: number, locale?: string): string {
   return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(Math.round(value));
 }
 
+/** Whether « credit » is singular for this figure: French below 2 (« 1,5 crédit »), English, German and Spanish for exactly 1. The rule ICU `plural` applies in the messages. */
+export function creditIsSingular(value: number, locale?: string): boolean {
+  const tag = locale ? (CREDIT_LOCALE[locale] ?? locale) : creditLocale;
+  return new Intl.PluralRules(tag).select(value) === "one";
+}
+
 /** Quote figure with up to two decimals: 0.57 stays 0.57, 9 stays 9. */
 export function formatEstimate(value: number, locale?: string): string {
   const tag = locale ? (CREDIT_LOCALE[locale] ?? locale) : creditLocale;

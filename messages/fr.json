@@ -767,8 +767,8 @@
     "prompt": "Texte",
     "castPromptPh": "Une femme au manteau sombre, regard calme.",
     "name": "Nom",
-    "castButton": "{amount, select, 1 {Créer le personnage · ≈ 1 crédit estimé} other {Créer le personnage · ≈ {amount} crédits estimés}}",
-    "decorButton": "{amount, select, 1 {Créer le décor · ≈ 1 crédit estimé} other {Créer le décor · ≈ {amount} crédits estimés}}",
+    "castButton": "{amount, plural, one {Créer le personnage · ≈ # crédit estimé} other {Créer le personnage · ≈ # crédits estimés}}",
+    "decorButton": "{amount, plural, one {Créer le décor · ≈ # crédit estimé} other {Créer le décor · ≈ # crédits estimés}}",
     "castButtonClosed": "Créer le personnage",
     "decorButtonClosed": "Créer le décor",
     "confirmTitle": "Créer maintenant ?",
@@ -1269,7 +1269,7 @@
     "routerNeedVideo": "Il manque une vidéo. Rien n’a été envoyé.",
     "routerRefused": "Le routeur a refusé ce rendu. Rien n’a été enregistré.",
     "routerProvider": "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.",
-    "quickFallback": "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédits estimés.",
+    "quickFallback": "Luma n’a pas répondu. L’image continue sur le modèle rapide, ≈ 1,5 crédit estimé.",
     "routerInvalid": "Cette demande ne correspond pas à ce que le modèle accepte. Rien n’a été envoyé. L’outil reste disponible.",
     "routerNotEnabled": "Ce modèle n’est pas encore au routeur. Rien n’a été envoyé.",
     "routerRefusedContent": "Le fournisseur a refusé ce contenu.",
@@ -1325,7 +1325,7 @@
       "versatile": "modèle polyvalent"
     },
     "quote": {
-      "estimated": "{low, select, 1 {≈ 1 crédit estimé} other {≈ {low} crédits estimés}}",
+      "estimated": "{n, plural, one {≈ {low} crédit estimé} other {≈ {low} crédits estimés}}",
       "measured": "≈ {credits} à {high} crédits estimés",
       "measuredBalance": "Mesuré sur tes prises : environ {credits} crédits.",
       "measuredBalanceRange": "≈ {credits} à {high} crédits estimés, mesuré sur tes prises.",
@@ -1491,7 +1491,7 @@
       "label": "Cadre strict",
       "soon": "bientôt"
     },
-    "quote": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
+    "quote": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
     "refs": {
       "alt": "Photo {n} : {name}"
     },
@@ -1513,7 +1513,7 @@
     },
     "ask": {
       "title": "Créer ce décor ?",
-      "line": "{credits, select, 1 {≈ 1 crédit estimé, {high} crédits au plus. Environ 20 secondes.} other {≈ {credits} crédits estimés, {high} crédits au plus. Environ 20 secondes.}}",
+      "line": "{credits, plural, one {≈ # crédit estimé, {high, plural, one {# crédit} other {# crédits}} au plus. Environ 20 secondes.} other {≈ # crédits estimés, {high, plural, one {# crédit} other {# crédits}} au plus. Environ 20 secondes.}}",
       "connect": "Relie d'abord ton compte Comfy : le décor se crée avec tes crédits Comfy.",
       "low": "Ton solde Comfy est trop bas pour ce décor ({high} crédits au plus).",
       "cancel": "Annuler",
@@ -1624,8 +1624,8 @@
       "3d": "3D",
       "son": "Son"
     },
-    "cost": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
-    "estimate": "≈ {credits} crédits estimés",
+    "cost": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
+    "estimate": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
     "quickFallback": "S’il ne répond pas : ≈ {credits} crédits estimés.",
     "refusalBilled": "Un refus du fournisseur est quand même facturé.",
     "seedanceFaces": "Seedance refuse les vrais visages. Un portrait est écarté.",
@@ -2180,7 +2180,6 @@
     "confirmBody": "Environ {credits} crédits, estimé. Le prix final peut varier.",
     "confirmYes": "Confirmer",
     "confirmNo": "Annuler",
-    "costEst": "{credits, select, 1 {≈ 1 crédit estimé} other {≈ {credits} crédits estimés}}",
     "rowAll": "Tout voir",
     "rowLess": "Réduire",
     "slot": {
@@ -2680,7 +2679,7 @@
       "subscription": {
         "q": "Faut-il un abonnement Comfy ?",
         "k": "abonnement standard plan offre tarif tarifs prix mensuel api",
-        "a": "Les outils à crédits passent par Router et ne demandent pas d’abonnement. « Besoin d’un abonnement » est le groupe Cloud. ANIME et CINEMA choisissent leurs modèles ; tu ne choisis pas de moteur, et l’écran fermé n’a pas de bouton d’achat."
+        "a": "Les outils à crédits passent par Router et ne demandent pas d’abonnement. ANIME et CINEMA demandent un abonnement Comfy Cloud et choisissent leurs modèles ; tu ne choisis pas de moteur. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option. L’écran fermé n’a pas de bouton d’achat."
       },
       "credits": {
         "q": "Comment acheter des crédits ?",
@@ -2750,7 +2749,7 @@
       "which": {
         "q": "Quel outil choisir ?",
         "k": "quel outil outils choisir besoin bibliothèque famille conseil lequel recommander angle angles caméra multi-caméra lumière bruitage séparer transition clés",
-        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédits estimés. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Les flux Cloud sans Router sont sous « Besoin d’un abonnement »."
+        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédit estimé. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option."
       },
       "projects": {
         "q": "Où sont mes projets ?",
@@ -2816,19 +2815,18 @@
     "comfy": {
       "mode": "Mode de U*TTU",
       "free": "Sans compte · simulateur de coûts",
-      "paid": "{cost, select, 1 {Agent Uttu · ≈ 1 crédit estimé par message} other {Agent Uttu · ≈ {cost} crédits estimés par message}}",
       "paidNote": "Agent Comfy actif : chaque message passe par ton compte Comfy (GPT-5 Nano via Comfy Router). Le studio ne paie rien et ne garde pas ta clé. L’agent ne lance rien : c’est toi qui cliques, après le devis habituel.",
       "paidNoteSession": "Agent Comfy actif : chaque message passe par ta connexion Comfy (GPT-5 Nano via Comfy Router). Le studio ne paie rien et ne garde rien de ton compte sur ses serveurs : ta session Comfy reste dans ce navigateur. L’agent ne lance rien : c’est toi qui cliques, après le devis habituel.",
-      "invite": "{cost, select, 1 {Pour parler à Uttu, relie ton compte Comfy : chaque message coûte ≈ 1 crédit estimé au plus, payé par ton compte.} other {Pour parler à Uttu, relie ton compte Comfy : chaque message coûte ≈ {cost} crédits estimés au plus, payés par ton compte.}}",
+      "invite": "{n, plural, one {Pour parler à Uttu, relie ton compte Comfy : chaque message coûte ≈ {cost} crédit estimé au plus, payé par ton compte.} other {Pour parler à Uttu, relie ton compte Comfy : chaque message coûte ≈ {cost} crédits estimés au plus, payés par ton compte.}}",
       "inviteButton": "Relier mon compte Comfy",
       "gateTitle": "Avant ton premier message payant",
-      "gateBody": "{cost, select, 1 {Chaque message à l’agent Comfy est facturé sur ton compte Comfy : ≈ 1 crédit estimé au plus, souvent moins. L’agent ne lance aucun rendu : il te propose une action, tu cliques, et le devis habituel s’affiche avant toute dépense. Ton accord vaut pour cette session.} other {Chaque message à l’agent Comfy est facturé sur ton compte Comfy : ≈ {cost} crédits estimés au plus, souvent moins. L’agent ne lance aucun rendu : il te propose une action, tu cliques, et le devis habituel s’affiche avant toute dépense. Ton accord vaut pour cette session.}}",
+      "gateBody": "{n, plural, one {Chaque message à l’agent Comfy est facturé sur ton compte Comfy : ≈ {cost} crédit estimé au plus, souvent moins. L’agent ne lance aucun rendu : il te propose une action, tu cliques, et le devis habituel s’affiche avant toute dépense. Ton accord vaut pour cette session.} other {Chaque message à l’agent Comfy est facturé sur ton compte Comfy : ≈ {cost} crédits estimés au plus, souvent moins. L’agent ne lance aucun rendu : il te propose une action, tu cliques, et le devis habituel s’affiche avant toute dépense. Ton accord vaut pour cette session.}}",
       "accept": "J’accepte, envoyer",
       "decline": "Pas maintenant",
       "thinking": "U*TTU réfléchit sur ton compte Comfy…",
       "send": "Envoyer (payant)",
-      "spent": "{cost, select, 1 {≈ 1 crédit estimé pour ce message} other {≈ {cost} crédits estimés pour ce message}}",
-      "spentMax": "{cost, select, 1 {≈ 1 crédit estimé au plus pour ce message} other {≈ {cost} crédits estimés au plus pour ce message}}",
+      "spent": "{n, plural, one {≈ {cost} crédit estimé pour ce message} other {≈ {cost} crédits estimés pour ce message}}",
+      "spentMax": "{n, plural, one {≈ {cost} crédit estimé au plus pour ce message} other {≈ {cost} crédits estimés au plus pour ce message}}",
       "local": "Calculé par le studio, sans appel payant.",
       "nativeNote": "Mode poids ouverts : Uttu répond depuis le studio. Le moteur est Qwen3-VL 8B ; cette conversation n’appelle pas GPT-5 Nano et n’envoie aucun job. Aucun crédit n’est utilisé ici.",
       "nativeGuide": "Je réponds ici sans modèle hébergé. Qwen3-VL 8B est le moteur natif, encore candidat : je ne lance pas de lecture Cloud depuis ce panneau. Décris une action (personnage, décor, prise) et je la passe au plan de production. Rien n’a été envoyé.",
@@ -3442,7 +3440,7 @@
     "finishEdit": "Ouvrir le montage"
   },
   "universe": {
-    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Les flux Cloud sans chemin Router sont groupés à part.",
+    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option.",
     "closed": {
       "eyebrow": "Cinéma · Anime",
       "title": "Modèles GPU dédiés",

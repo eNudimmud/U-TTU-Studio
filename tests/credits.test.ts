@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CREDITS_PER_USD, centsToCredits, costClaim, formatCredits, measuredCost, runGate, type CostRecord } from "../src/lib/credits.ts";
+import { CREDITS_PER_USD, centsToCredits, costClaim, creditIsSingular, formatCredits, measuredCost, runGate, type CostRecord } from "../src/lib/credits.ts";
 
 const record = (patch: Partial<CostRecord>): CostRecord => ({ profile: "h3-4pas-5s-vertical", credits: 120, gpuSeconds: 300, at: "2026-10-03T10:00:00.000Z", ...patch });
 
@@ -48,5 +48,9 @@ describe("un seul payeur, des chiffres mesurés", () => {
     assert.equal(measuredCost(5000, 9000), null);
     assert.equal(measuredCost(null, 4800), null);
     assert.equal(measuredCost(5000, null), null);
+  });
+  it("writes credit in the singular where each language does: French below 2, the others for exactly 1", () => {
+    assert.deepEqual([0.5, 1, 1.5, 1.99, 2].map(n => creditIsSingular(n, "fr")), [true, true, true, true, false]);
+    for (const locale of ["en", "de", "es"]) assert.deepEqual([0.5, 1, 1.5, 2].map(n => creditIsSingular(n, locale)), [false, true, false, false], locale);
   });
 });

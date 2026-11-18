@@ -16,7 +16,7 @@ export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
   const copy = guideHome(locale);
   const lang = readLocaleValue(locale);
   const active = useActiveSection(copy.toc.map(item => item.id));
-  const toc = useRef<HTMLElement>(null);
+  const toc = useRef<HTMLDivElement>(null);
   // Keep the current tab in view inside the scrolling row.
   useEffect(() => {
     const row = toc.current;
@@ -33,8 +33,10 @@ export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
         <h1>{copy.title} <em>{copy.titleEm}</em></h1>
         <p className="g-lede">{copy.lede}</p>
       </div>
-      <nav className="g-toc" aria-label={copy.kicker} ref={toc}>
-        {copy.toc.map(item => <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined}>{item.label}</a>)}
+      <nav className="g-toc" aria-label={copy.kicker}>
+        <div className="g-toc-row" ref={toc}>
+          {copy.toc.map(item => <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined}>{item.label}</a>)}
+        </div>
       </nav>
       <section className="g-sec" id="start">
         <h2>{copy.startTitle}</h2>
@@ -87,7 +89,7 @@ export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
   </>;
 }
 
-/** The section whose top last crossed the sticky bars: drives the highlighted tab. */
+/** The section whose top last reached its anchor landing line: drives the highlighted tab. */
 function useActiveSection(ids: string[]): string {
   const [active, setActive] = useState(ids[0] ?? "");
   const key = ids.join(",");
@@ -95,9 +97,14 @@ function useActiveSection(ids: string[]): string {
     const list = key.split(",").filter(Boolean);
     const pick = () => {
       let current = list[0] ?? "";
+      // A section is current once its top reaches the line where an anchor jump puts it (the page's
+      // scroll padding plus the section's scroll margin), or the top third of the screen if that is lower.
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       for (const id of list) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 160) current = id;
+        if (!el) continue;
+        const landing = padding + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+        if (el.getBoundingClientRect().top <= Math.max(landing + 2, window.innerHeight / 3)) current = id;
       }
       // The last section is too short to reach the bars: at the bottom of the page it is the current one.
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = list[list.length - 1] ?? current;

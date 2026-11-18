@@ -122,7 +122,7 @@ export function EtEnsuite({ source, onPrise, initial = null, defaultOpen = false
           const quote = outil ? outilQuote(outil, { seconds: seconds ?? undefined }) : null;
           return <a key={id} className="u-suite-item" data-suite-item={id} href={assetPath(`${home}#outils/${page}`)} aria-current={initial === id ? "true" : undefined} onClick={() => rememberSource(source)}>
             <span className="u-suite-name">{t(`outils.t.${page}.title`)}</span>
-            {quote && <span className="u-suite-cost">{t("outils.cost", { credits: formatCredits(quote.credits) })}</span>}
+            {quote && <span className="u-suite-cost">{t("outils.cost", { n: Math.round(quote.credits), credits: formatCredits(quote.credits) })}</span>}
           </a>;
         })}
       </div>)}

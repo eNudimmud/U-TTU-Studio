@@ -884,10 +884,10 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     </Fold>}
     <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
-      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</span>}
+      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
-    {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { credits: formatEstimate(liveQuote) })}</p>}
+    {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { n: liveQuote, credits: formatEstimate(liveQuote) })}</p>}
     {fallbackLine && <p className="u-small" role="status" data-quick-fallback-live="">{say(fallbackLine)}</p>}
     {why && !busy && <p className="u-why" id={whyId} data-tool-why="">{why}</p>}
     {stage && !onBusy && <div id={busyId} data-tool-progress-host=""><ComfyProgress label={t(`barre.fil.stage.${stage.stage}`)} elapsedSec={outilElapsed} typicalSec={typicalFor(typicalKey)} note={t("finaliser.keepOpen")} marker="outil" /></div>}{stage && onBusy && <span id={busyId} className="u-sr-only" role="status">{t(`barre.fil.stage.${stage.stage}`)}</span>}
@@ -902,7 +902,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     {ask && quote && <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
-        <p data-tool-quote="">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}</p>
+        <p data-tool-quote="">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}</p>
         {REFUSAL_BILLED.has(outil.id) && <p data-refusal-billed="">{t("outils.refusalBilled")}</p>}
         {outil.id === "vid-seedance" && <p data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
         <p>{t("outils.confirmNote")}</p>

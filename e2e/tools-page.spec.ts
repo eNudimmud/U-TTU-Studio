@@ -34,7 +34,7 @@ test("a tile opens its category; the switch and « Tous les outils » move betwe
   await expect(page.locator(`[data-tools-page="${first}"] [data-task]`)).toHaveCount(count(first));
   for (const row of (await page.locator("[data-task]").all()).slice(0, 4)) {
     expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await expect(row).toContainText(/≈ .*crédits estimés|Abonnement Comfy|Sans crédits/);
+    await expect(row).toContainText(/≈ .*crédits? estimés?|Abonnement Comfy|Sans crédits/);
   }
   const other = CATEGORIES.find(id => id !== first && count(id) > 0)!;
   const nav = info.project.name === "mobile" ? "data-tools-switch" : "data-tools-side";

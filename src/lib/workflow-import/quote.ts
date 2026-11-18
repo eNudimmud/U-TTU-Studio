@@ -42,11 +42,11 @@ export function workflowQuote(manifest: WorkflowManifest, values: Record<string,
   return { credits, high: Math.max(credits, high), unit: price.unit };
 }
 
+/** « ≈ 22.65–37.7 credits estimated »: the words agree with the top of the range. */
 function rangeLabel(credits: number, high: number, locale: Locale): string {
-  const single = pricePhrase(credits, "run", locale);
   const low = formatEstimate(credits, locale);
   const top = formatEstimate(high, locale);
-  return single.replace(low, `${low}–${top}`);
+  return pricePhrase(high, "run", locale).replace(top, `${low}–${top}`);
 }
 
 function quantityChosen(manifest: WorkflowManifest, values: Record<string, unknown>): boolean {

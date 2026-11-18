@@ -24,3 +24,15 @@ test("the Guide explains how to read a sheet and links to the six categories", a
   await page.locator(".g-tabs a").nth(1).click();
   await expect(page).toHaveURL(/\/studio#outils\/tous$/);
 });
+
+test("the Guide contents highlight the section an anchor jump lands on", async ({ page }) => {
+  await page.goto("/guide");
+  for (const id of ["costs", "look", "faq", "sheet", "start"]) {
+    await page.locator(`.g-toc a[href="#${id}"]`).click();
+    await expect(page.locator('.g-toc a[aria-current="true"]')).toHaveAttribute("href", `#${id}`);
+  }
+  // The sticky bar itself is never masked: only its row of tabs fades, so the page never shows through it.
+  const bar = await page.locator(".g-toc").evaluate(el => { const s = getComputedStyle(el); return { mask: s.maskImage || s.webkitMaskImage, bg: s.backgroundColor }; });
+  expect(bar.mask).toBe("none");
+  expect(bar.bg).not.toMatch(/rgba\(.*, 0\)|transparent/);
+});

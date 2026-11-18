@@ -26,7 +26,7 @@ export function StepTools({ step }: { step: Step }) {
           const quote = outilQuote(tool, { seconds: 5, mesh: "objet" });
           return <button key={tool.id} type="button" className="u-outil-card" data-step-tool={tool.id} data-etat="pret" onClick={() => openStudioTool(tool.id)}>
             <span className="u-outil-name">{t(`outils.t.${tool.id}.title`)}</span>
-            {quote && <span className="u-outil-line" data-step-tool-quote="">{t("outils.estimate", { credits: formatEstimate(quote.credits) })}{tool.parTranche ? ` · ${t("outils.perBlock")}` : ""}</span>}
+            {quote && <span className="u-outil-line" data-step-tool-quote="">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}{tool.parTranche ? ` · ${t("outils.perBlock")}` : ""}</span>}
           </button>;
         })}
       </div>

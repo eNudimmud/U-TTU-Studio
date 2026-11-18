@@ -12,10 +12,12 @@ html:has(.g-top) { scroll-behavior: smooth; }
 .g-hero h1 { font: 400 clamp(42px, 6vw, 68px)/1.02 var(--font-title), Georgia, serif; margin: 14px 0 16px; letter-spacing: -.015em; }
 .g-hero h1 em { color: var(--accent); font-style: italic; }
 .g-lede { font-size: 18px; color: var(--fg-2); margin: 0; }
-.g-toc { position: sticky; top: 60px; z-index: 10; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 8px 0; margin: 24px 0 8px; background: var(--bg); border-bottom: 1px solid var(--line);
+/* The bar stays opaque; only the row of tabs inside it fades, so the page never shows through. */
+.g-toc { position: sticky; top: 60px; z-index: 10; padding: 8px 0; margin: 24px 0 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.g-toc-row { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
   /* The fade says the row scrolls when the tabs do not fit. */
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 32px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 32px), transparent 100%); padding-inline: 8px 32px; }
-.g-toc::-webkit-scrollbar { display: none; }
+.g-toc-row::-webkit-scrollbar { display: none; }
 .g-toc a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; color: var(--fg-2); text-decoration: none; }
 .g-toc a[aria-current="true"] { color: var(--fg); background: var(--surface-2); }
 .g-sec { padding: 56px 0 8px; scroll-margin-top: 120px; }
@@ -35,7 +37,7 @@ html:has(.g-top) { scroll-behavior: smooth; }
 .g-faq p { margin: 0 0 18px; color: var(--fg-2); }
 /* On a phone the fade was eating “Anime” and “Costs”. Wrap so every section name is readable. */
 @media (max-width: 720px) {
-  .g-toc { flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; padding-inline: 0; }
+  .g-toc-row { flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; padding-inline: 0; }
 }
 @media (max-width: 600px) {
   .g-top { height: 56px; padding-inline: 8px; }

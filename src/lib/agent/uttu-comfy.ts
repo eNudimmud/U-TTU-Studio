@@ -14,6 +14,7 @@
 import { searchFaq, type Knowledge, type UttuLocale, UTTU_LOCALES } from "./uttu.ts";
 import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
 import { routeAllowed } from "../cinema/workflow-policy.ts";
+import { creditIsSingular } from "../credits.ts";
 
 export const ROUTER_MODEL = "openai/gpt-5-nano";
 export const ROUTER_URL = `https://api.comfy.org/v2/models/${ROUTER_MODEL}`;
@@ -73,7 +74,7 @@ const fmt = (locale: UttuLocale, n: number) => new Intl.NumberFormat(locale === 
 export function quoteText(locale: UttuLocale, cost: readonly [number, number] | null, nature: string | null): string | null {
   if (!cost) return null;
   const [low, high] = cost;
-  const [word, estimated, measured] = high <= 1 ? CREDIT_WORD[locale].one : CREDIT_WORD[locale].many;
+  const [word, estimated, measured] = creditIsSingular(high, locale) ? CREDIT_WORD[locale].one : CREDIT_WORD[locale].many;
   const range = low === high ? fmt(locale, low) : `${fmt(locale, low)}–${fmt(locale, high)}`;
   return `≈ ${range} ${word} ${nature === "mesure" ? measured : estimated}`;
 }
