@@ -1,6 +1,7 @@
 import { semanticRequest, parseSemanticResponse } from './kernel/semantic.ts';
 import { emptyConversation, restoreConversation, type ProductionContext } from './kernel/production.ts';
 import { studioActionRegistry } from './registry.ts';
+import { DEFAULT_PREFS, filtreOutils } from '../studio-prefs.ts';
 
 /** BYOK, opt-in, one paid model request per explicit confirmation. No Comfy credentials. */
 export async function handleSemantic(request: Request, doFetch: typeof fetch = fetch): Promise<Response> {
@@ -17,7 +18,7 @@ export async function handleSemantic(request: Request, doFetch: typeof fetch = f
   let data: Record<string, unknown>;
   try { const bytes = new Uint8Array(size); let at = 0; for (const c of chunks) { bytes.set(c, at); at += c.length; } data = JSON.parse(new TextDecoder().decode(bytes)); } catch { return reply({ error: 'body' }, 400); }
   if (!data || typeof data.message !== 'string' || !data.message.trim() || data.message.length > 2000 || typeof data.project !== 'string' || !/^[a-z0-9-]+$/.test(data.project)) return reply({ error: 'input' }, 400);
-  const context: ProductionContext = { projectId: data.project, projectName: typeof data.name === 'string' ? data.name.slice(0, 100) : '', resources: [], selectedIds: [], evidence: {}, operations: studioActionRegistry() };
+  const context: ProductionContext = { projectId: data.project, projectName: typeof data.name === 'string' ? data.name.slice(0, 100) : '', resources: [], selectedIds: [], evidence: {}, operations: studioActionRegistry(filtreOutils(DEFAULT_PREFS)) };
   if (Array.isArray(data.resources)) for (const raw of data.resources.slice(0,20)) {
     if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !/^(cast|decor|take|asset):[a-zA-Z0-9-]{1,120}$/.test(raw.id) || typeof raw.name !== 'string' || !['image','video','audio','mesh'].includes(raw.kind)) continue;
     context.resources = [...context.resources, { id: raw.id, name: raw.name.slice(0,100), kind: raw.kind, role: 'asset', available: raw.available === true }];

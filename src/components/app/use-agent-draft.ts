@@ -19,7 +19,7 @@ export function useAgentDraft(accepts: (op: StudioAction) => boolean, apply: (dr
       busy.current = true;
       const { studio: s, accepts, apply } = latest.current;
       try {
-        const ops = studioActionRegistry(s.prefs);
+        const ops = studioActionRegistry(s.outilsFiltre);
         const snapshot = await s.readProjectFile(AGENT_DRAFT_FILE);
         const draft = parseAgentDraft(snapshot, productionContext(s, ops, []));
         if (gone || latest.current.studio.studio.project !== s.studio.project || !draft) return;

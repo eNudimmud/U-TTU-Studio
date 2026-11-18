@@ -22,7 +22,7 @@ export function parseAgentDraft(raw: string | undefined, context: ProductionCont
 export interface Preparation { state: "done" | "prepared"; results: string[]; href?: string; }
 /** No paid methods are invoked here. Studio-owned forms retain quoting, consent and execution. */
 export async function prepareStep(session: StudioSession, context: ProductionContext, plan: ProductionPlan, step: ProductionStep): Promise<Preparation> {
-  const registry = studioActionRegistry(session.prefs);
+  const registry = studioActionRegistry(session.outilsFiltre);
   const live = { ...context, operations: registry };
   const reason = stepBlock(step, plan, live);
   if (reason || session.studio.project !== context.projectId || !plan.steps.some(s => s.id === step.id && s.operationId === step.operationId)) throw new Error(reason ?? "project");
@@ -45,7 +45,7 @@ export async function prepareStep(session: StudioSession, context: ProductionCon
       await session.writeProjectFile(`Shots/${id}.md`, planMarkdown({ id, name: `Plan ${session.studio.shots.length + i + 1}`, ordre: session.studio.shots.length + i, etat: "vide", input, graph: "", pourquoi: "Brouillon préparé par l’assistant ; vérifier références, action et cadrage avant génération.", takeIds: [], imageCle: "", imageFin: "", finalVideo: "" }));
     }
     await session.refreshStudio();
-    return { state: "done", results: ids, href: `/studio?plan=${ids[0]}#prise` };
+    return { state: "done", results: ids, href: op.href };
   }
   if (op.adapter === "montage") {
     const takes = selected.filter(r => r.role === "take").flatMap(r => session.studio.takes.find(t => `take:${t.id}` === r.id) ?? []);

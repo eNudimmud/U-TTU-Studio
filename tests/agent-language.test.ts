@@ -4,10 +4,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { studioActionRegistry } from '../src/lib/agent/registry.ts';
 import { emptyConversation, type ProductionContext } from '../src/lib/agent/kernel/production.ts';
 import { AGENT_REPLY_KEYS, MEDIA_SEARCH, interpretAgentRequest, localizedTurn, replyKey, toKernelLanguage, type AgentLocale } from '../src/lib/agent/language.ts';
+import { asksAboutStudio } from '../src/lib/agent/uttu.ts';
 
 
 const catalogue = (locale: AgentLocale) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), 'utf8'));
 const lookup = (locale: AgentLocale) => { const m = catalogue(locale); return (key: string) => String(key.split('.').reduce<unknown>((n, p) => (n && typeof n === "object" ? (n as Record<string, unknown>)[p] : undefined), m) ?? key); };
+const lookupTree = (locale: AgentLocale) => (catalogue(locale) as { agent: { operations: Record<string, string>; descriptions: Record<string, string> } }).agent;
 const context = (locale: AgentLocale): ProductionContext => ({ projectId: 'p', projectName: 'P', resources: [], selectedIds: [], evidence: {}, operations: studioActionRegistry({}, lookup(locale)) });
 const turn = (locale: AgentLocale, text: string) => localizedTurn(emptyConversation('p'), text, context(locale), locale, lookup(locale), undefined, 1);
 const steps = (c: ReturnType<typeof turn>) => c.plan?.steps.map(s => s.operationId) ?? [];
@@ -62,7 +64,9 @@ test('every kernel reply has a catalogue text in the four languages, FR/EN ident
   for (const key of AGENT_REPLY_KEYS) for (const locale of ['fr', 'en', 'de', 'es'] as AgentLocale[]) {
     const text = lookup(locale)(`agent.reply.${key}`);
     assert.notEqual(text, `agent.reply.${key}`, `${locale} ${key}`);
-    if (locale === 'fr' || locale === 'en') assert.equal(replyKey(text), key, `${locale} ${key}`);
+    // The pinned kernel still asks « personnage, décor, prise, montage… »; the studio shows its own places instead.
+    if (key === 'which') assert.equal(replyKey(text), undefined, `${locale} ${key}`);
+    else if (locale === 'fr' || locale === 'en') assert.equal(replyKey(text), key, `${locale} ${key}`);
   }
 });
 
@@ -71,7 +75,12 @@ test('native operation descriptions are translated and contain no Hermes/Core', 
     assert.ok(op.description && !op.description.startsWith('agent.'), `${locale} ${op.id}`);
     assert.doesNotMatch(`${op.label} ${op.description}`, /Hermes|U\*TTU Core/);
   }
-  assert.equal(lookup('de')('agent.descriptions.cast'), 'Fotos, Referenzen, Identität und Figurenblatt');
+  assert.equal(lookup('de')('agent.descriptions.cast'), 'In Geschichte: ein Bereich pro Figur, mit Fotos und Referenzen');
+  // No retired step is named to the visitor: Story, Tools cards and the Library instead.
+  for (const locale of ['fr', 'en', 'de', 'es'] as AgentLocale[]) for (const key of [...Object.keys(lookupTree(locale).operations), ...Object.keys(lookupTree(locale).descriptions)]) {
+    const text = `${lookup(locale)(`agent.operations.${key}`)} ${lookup(locale)(`agent.descriptions.${key}`)} ${lookup(locale)('agent.reply.which')}`;
+    assert.doesNotMatch(text, /\b(CAST|Cast|PRISE|MONTAGE|Take|Toma|Mon studio|My studio|Mein Studio|Mi estudio)\b|in Edit|im Schnitt;|en Montaje/, `${locale} ${key}`);
+  }
 });
 
 test('media questions are recognised in the four languages', () => {
@@ -90,4 +99,15 @@ test('one agent: the inline assistant and the local guide are gone, « Et ensuit
   assert.match(suite, /toggleAssistant\(true\)/);
   const uttu = readFileSync(new URL('../src/components/app/uttu-free.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(uttu, /data-uttu-mode-pick|data-uttu-guide|data-uttu-simulator/);
+});
+
+test('a production request gets a plan; a where / which question goes to the guide first', () => {
+  for (const [locale, text] of [['fr', 'Prépare trois plans dans le laboratoire'], ['en', 'Prepare three shots in the lab'], ['de', 'Bereite drei Einstellungen im Labor vor'], ['es', 'Prepara tres planos en el laboratorio']] as [AgentLocale, string][]) {
+    assert.ok(interpretAgentRequest(text, context(locale), locale).includes('local:shots'), `${locale} ${text}`);
+    assert.equal(asksAboutStudio(locale, text), false, `${locale} ${text}`);
+  }
+  // Uttu's bubble checks the question first (uttu-free.tsx): these never become a plan.
+  for (const [locale, text] of [['fr', 'Où est le montage ?'], ['en', 'Where do I edit my film?'], ['de', 'Wo ist der Schnitt?'], ['es', '¿Dónde está el montaje?'], ['fr', 'Quels outils pour retoucher une vidéo ?']] as [AgentLocale, string][]) {
+    assert.ok(asksAboutStudio(locale, text), `${locale} ${text}`);
+  }
 });
