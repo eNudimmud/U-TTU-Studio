@@ -186,6 +186,12 @@ function lazyCinema(ports: ControllerPorts): LazyCinema {
   return Object.fromEntries(CINEMA_METHODS.map(name => [name, (...args: unknown[]) => get().then(controller => (controller[name] as (...a: unknown[]) => unknown)(...args))])) as LazyCinema;
 }
 
+/** Where an imported run stands, for the sheet's wait line (barre.fil.stage.*). */
+export type ImportedStage = "envoi" | "calcul";
+export interface ImportedRunInput { manifest: WorkflowManifest; graph: ApiGraph | null; values: Record<string, unknown>; files: Record<string, File[]>; confirmed: boolean; consent?: boolean; onStage?(stage: ImportedStage): void }
+/** A refusal carries Comfy's own first line in `detail` when there is one. */
+export type ImportedRunResult = { ok: true; url: string } | { ok: false; code: string; detail?: string };
+
 export interface StudioSession {
   catalog: MediaCatalog | null;
   syncMedia(more?: boolean): Promise<void>;
@@ -262,7 +268,7 @@ export interface StudioSession {
   runSuite(input: SuiteRun): Promise<FinaliseOutcome>;
   runOutil(input: OutilRun): Promise<FinaliseOutcome>;
   /** Imported workflow. Confirm is the caller's job. A missing key returns before any upload. */
-  runImported(input: { manifest: WorkflowManifest; graph: ApiGraph | null; values: Record<string, unknown>; files: Record<string, File[]>; confirmed: boolean; consent?: boolean }): Promise<{ ok: true; url: string } | { ok: false; code: string }>;
+  runImported(input: ImportedRunInput): Promise<ImportedRunResult>;
   renameCast(id: string, name: string): Promise<void>;
   renameDecor(id: string, name: string): Promise<void>;
   duplicateCast(id: string): Promise<void>;
@@ -2851,7 +2857,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     return clips.length;
   }, [demoOn, prepareMontageClip, reload, store]);
 
-  const runImported = useCallback(async (input: { manifest: WorkflowManifest; graph: ApiGraph | null; values: Record<string, unknown>; files: Record<string, File[]>; confirmed: boolean; consent?: boolean }): Promise<{ ok: true; url: string } | { ok: false; code: string }> => {
+  const runImported = useCallback(async (input: ImportedRunInput): Promise<ImportedRunResult> => {
     const manifest = input.manifest;
     if (input.confirmed !== true) return { ok: false, code: "confirm" };
     if (manifest.billing === "gpu") return { ok: false, code: "subscription" };
@@ -2867,6 +2873,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!fresh) return { ok: false, code: "balance" };
     if (!creationAllowed(true, fresh.credits, quote.high)) return { ok: false, code: "ceiling" };
     const names: Record<string, string[]> = {};
+    input.onStage?.("envoi");
     try {
       for (const [key, list] of Object.entries(input.files)) {
         names[key] = [];
@@ -2879,18 +2886,28 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } catch {
       return { ok: false, code: "upload" };
     }
-    const sent = await submitImported({
-      manifest,
-      values: input.values,
-      files: names,
-      confirmed: true,
-      consent: input.consent,
-      graph: input.graph,
-      client,
-      gpuQueue: gpuQueueEnabled(),
-      openWeightsMode: OPEN_WEIGHTS_MODE,
-    });
+    let sent: Awaited<ReturnType<typeof submitImported>>;
+    try {
+      sent = await submitImported({
+        manifest,
+        values: input.values,
+        files: names,
+        confirmed: true,
+        consent: input.consent,
+        graph: input.graph,
+        client,
+        gpuQueue: gpuQueueEnabled(),
+        openWeightsMode: OPEN_WEIGHTS_MODE,
+      });
+    } catch (error) {
+      // Comfy refused the graph (validation, auth): nothing ran, nothing was spent. A lost answer
+      // (network, timeout) may still have queued the job, so it gets the careful line. Say so either way.
+      const code = !(error instanceof RenderError) || error.code === "network" ? "error" : error.code === "auth" ? "auth" : "refused";
+      const detail = error instanceof RenderError ? error.detail[0] : undefined;
+      return detail ? { ok: false, code, detail } : { ok: false, code };
+    }
     if (!sent.ok) return sent;
+    input.onStage?.("calcul");
     const outputNode = Object.entries(input.graph).find(([, node]) => node.class_type.startsWith("Save"))?.[0];
     let result;
     try {

@@ -21,8 +21,9 @@ import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
 import { vignette } from "@/lib/outils/vignettes";
 import { CardThumb } from "./card-thumb";
+import { ComfyProgress, useComfyElapsed, typicalFor, type TypicalWaitKey } from "./comfy-progress";
 import { FamilyIcon } from "./studio-nav";
-import { useStudio } from "./studio-session";
+import { useStudio, type ImportedStage } from "./studio-session";
 
 const UI: Record<Locale, {
   groups: Record<PurposeGroup, string>;
@@ -67,6 +68,9 @@ const UI: Record<Locale, {
       empty: "Comfy returned an empty file.",
       follow: "The job was sent, and the file did not come back to this page.",
       upload: "The file did not upload. Nothing was submitted.",
+      refused: "Comfy refused this run. Nothing was spent.",
+      auth: "Comfy refused the sign-in. Sign in again; nothing was spent.",
+      error: "The run stopped on this page. Nothing was spent unless Comfy took the job.",
     },
   },
   fr: {
@@ -97,6 +101,9 @@ const UI: Record<Locale, {
       empty: "Comfy a renvoyé un fichier vide.",
       follow: "Le travail a été envoyé, et le fichier n'est pas revenu sur cette page.",
       upload: "Le fichier n'a pas été envoyé. Rien n'a été lancé.",
+      refused: "Comfy a refusé ce lancement. Rien n'a été dépensé.",
+      auth: "Comfy a refusé la connexion. Reconnecte-toi ; rien n'a été dépensé.",
+      error: "Le lancement s'est arrêté sur cette page. Rien n'est dépensé sauf si Comfy a pris la demande.",
     },
   },
   de: {
@@ -127,6 +134,9 @@ const UI: Record<Locale, {
       empty: "Comfy hat eine leere Datei zurückgegeben.",
       follow: "Der Auftrag wurde gesendet, und die Datei kam nicht auf diese Seite zurück.",
       upload: "Die Datei wurde nicht hochgeladen. Es wurde nichts gestartet.",
+      refused: "Comfy hat diesen Lauf abgelehnt. Es wurde nichts ausgegeben.",
+      auth: "Comfy hat die Anmeldung abgelehnt. Melde dich neu an; es wurde nichts ausgegeben.",
+      error: "Der Lauf hat auf dieser Seite angehalten. Ausgegeben wird nur, wenn Comfy den Auftrag angenommen hat.",
     },
   },
   es: {
@@ -157,6 +167,9 @@ const UI: Record<Locale, {
       empty: "Comfy devolvió un archivo vacío.",
       follow: "El trabajo se envió y el archivo no volvió a esta página.",
       upload: "El archivo no se subió. No se lanzó nada.",
+      refused: "Comfy rechazó este lanzamiento. No se gastó nada.",
+      auth: "Comfy rechazó la conexión. Vuelve a conectarte; no se gastó nada.",
+      error: "El lanzamiento se detuvo en esta página. Solo se gasta si Comfy aceptó el trabajo.",
     },
   },
 };
@@ -185,6 +198,8 @@ export function JobThumb({ id, group }: { id: string; group: PurposeGroup }) {
   if (vignette(id)) return <CardThumb id={id} fam={FAM[group]} />;
   return <span className="u-outil-thumb u-job-thumb" aria-hidden="true"><FamilyIcon fam={FAM[group]} /></span>;
 }
+
+const WAIT: Record<WorkflowManifest["output"], TypicalWaitKey> = { image: "image", video: "video", audio: "son", mesh: "mesh" };
 
 interface Choice {
   id: string;
@@ -478,6 +493,9 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
   const formRef = useRef<HTMLFormElement>(null);
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<ImportedStage | null>(null);
+  const elapsed = useComfyElapsed(stage !== null);
+  const statusRef = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, unknown>>({});
@@ -515,6 +533,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
     const read = readForm(form, model);
     setAsk(false);
     setBusy(true);
+    setStage("envoi");
     setNotice(null);
     try {
       const { WORKFLOW_GRAPHS } = await import("@/lib/workflow-import/graphs.gen");
@@ -525,17 +544,28 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
         files: read.files,
         confirmed: true,
         consent: read.consent,
+        onStage: setStage,
       });
       if (!result.ok) {
-        setNotice(copy.blocked[result.code] ?? result.code);
+        const line = copy.blocked[result.code] ?? result.code;
+        setNotice(result.detail ? `${line} (${result.detail})` : line);
         return;
       }
       setPreview(result.url);
       setNotice(copy.done);
+    } catch {
+      // A failure must never look like nothing happened (18.11: a refused run stayed silent).
+      setNotice(copy.blocked.error);
     } finally {
+      setStage(null);
       setBusy(false);
     }
   }
+
+  // The wait line and the outcome sit under Run, under the bottom bar on a phone: bring them into view.
+  useEffect(() => {
+    if (stage === "envoi" || notice) statusRef.current?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+  }, [stage, notice]);
 
   const panel = <section className="u-tool-panel" data-tool-panel={model.id} data-import-job={job.id} data-import-block={reason ?? "open"} aria-labelledby={titleId}>
     <header className="u-tool-head">
@@ -558,8 +588,11 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
       })} />)}
       {model.consent ? <label className="u-import-field u-import-check"><input name="consent" data-import-consent="" type="checkbox" /><span>{copy.consent}</span></label> : null}
     </form>
-    <button type="button" className="u-primary u-import-run" data-import-run="" disabled={reason !== null || busy} aria-describedby={whyId} onClick={press}>{copy.run}</button>
-    <p id={whyId} className="u-why" data-import-why="">{notice ?? (reason ? copy.blocked[reason] : null)}</p>
+    <button type="button" className="u-primary u-import-run" data-import-run="" disabled={reason !== null || busy} aria-busy={busy || undefined} aria-describedby={whyId} onClick={press}>{copy.run}</button>
+    <div ref={statusRef} data-import-status="">
+      {stage ? <ComfyProgress label={t(`barre.fil.stage.${stage}`)} elapsedSec={elapsed} typicalSec={typicalFor(WAIT[model.output])} note={t("finaliser.keepOpen")} marker="import" /> : null}
+      <p id={whyId} className="u-why" data-import-why="" role="status">{notice ?? (reason ? copy.blocked[reason] : null)}</p>
+    </div>
     {preview && model.output === "image" ? <img className="u-import-result" data-import-result="" src={preview} alt="" /> : null}
     {preview && model.output === "video" ? <video className="u-import-result" data-import-result="" src={preview} controls /> : null}
     {preview && model.output === "audio" ? <audio data-import-result="" src={preview} controls /> : null}
