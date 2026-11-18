@@ -199,11 +199,9 @@ describe("open-weights mode: MiniMax H3 licence", () => {
     }
   });
 
-  it("names it on the PRISE engine label, the second-engine gesture and the send note", () => {
+  it("names it on the engine label and keeps storyboard copy exact", () => {
     for (const locale of LOCALES) {
       assert.match(messages[locale].stage.engine.h3, /^MiniMax H3 · /, locale);
-      assert.match(messages[locale].gestes.prisePlanH3.phrase, /MiniMax H3/, locale);
-      assert.match(messages[locale].film2.envoyeLead, /MiniMax H3/, locale);
       const storyboard = JSON.parse(readFileSync(new URL(`../messages/storyboard/${locale}.json`, import.meta.url), "utf8"));
       assert.doesNotMatch(JSON.stringify(storyboard), /\((?!MiniMax )H3\)/, locale);
     }

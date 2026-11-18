@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("the top-bar link opens the library over the studio, Framing first, and stays hidden on Shoot", () => {
+test("the top-bar link opens the library over the studio, Framing first", () => {
   const row = read("src/components/app/shell-row.tsx");
   assert.match(row, /data-library-sheet=""/);
   assert.match(row, /data-library-sheet-full=""/);
@@ -13,5 +13,4 @@ test("the top-bar link opens the library over the studio, Framing first, and sta
   assert.match(panel, /useState<GlossaryCategory>\("framing"\)/);
   assert.match(panel, /LibraryCategoryTabs/);
   assert.match(read("src/lib/sections/prompt-filters.ts"), /"framing", "cinema", "anime"/);
-  assert.match(read("src/components/app/app.css"), /\.u-app\[data-studio="prise"\] \.u-library-link \{ display: none; \}/);
 });

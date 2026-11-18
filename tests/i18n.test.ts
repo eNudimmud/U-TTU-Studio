@@ -23,8 +23,6 @@ describe("langues du studio", () => {
     assert.equal(catalogs.en.nav.studio, "My studio");
     assert.equal(catalogs.de.nav.studio, "Mein Studio");
     assert.equal(catalogs.es.nav.studio, "Mi estudio");
-    assert.equal(catalogs.en.nav.finish, "Finish");
-    assert.equal(catalogs.fr.nav.finish, "FINALISER");
     assert.equal(catalogs.de.nav.character, "Besetzung");
     assert.equal(catalogs.de.nav.scene, "Kulisse");
     assert.equal(catalogs.de.nav.take, "Take");
@@ -38,11 +36,9 @@ describe("langues du studio", () => {
     assert.equal(catalogs.de._human, "native_open");
     assert.equal(catalogs.es._human, "native_open");
     assert.equal(catalogs.de.verb.relier, "Verbinden");
-    assert.equal(catalogs.de.verb.lancer, "Aufrufen");
     assert.equal(catalogs.de.verb.tourner, "Drehen");
     assert.equal(catalogs.de.verb.former, "Trainieren");
     assert.equal(catalogs.es.verb.relier, "Vincular");
-    assert.equal(catalogs.es.verb.lancer, "Lanzar");
     assert.equal(catalogs.es.verb.tourner, "Rodar");
     assert.equal(catalogs.es.verb.former, "Entrenar");
     assert.equal(catalogs.de.sheet.walletTitle, "Meine Credits");

@@ -38,9 +38,8 @@ describe("lexique français", () => {
     }
   });
 
-  it("keeps the six verbs distinct", () => {
+  it("keeps the verbs distinct", () => {
     assert.equal(fr.verb.relier, "Relier");
-    assert.equal(fr.verb.lancer, "Lancer");
     assert.equal(fr.verb.tourner, "Tourner");
     assert.equal(fr.verb.former, "Former");
     assert.equal(fr.verb.filmer, "Filmer");
@@ -73,7 +72,6 @@ describe("lexique français", () => {
     assert.equal(fr.nav.character, "CAST");
     assert.equal(fr.nav.scene, "DÉCOR");
     assert.equal(fr.nav.take, "PRISE");
-    assert.equal(fr.nav.finish, "FINALISER");
     assert.equal(fr.nav.chain, undefined);
     assert.equal(fr.nav.studio, "Mon studio");
   });

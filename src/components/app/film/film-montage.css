@@ -94,7 +94,7 @@
   .u-fm-head { grid-area: head; min-height: 44px; gap: 8px; }
   .u-fm-head .u-film-title { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .u-fm-body { display: contents; }
-  .u-fm-bin, .u-fm-props, .u-fm-hint, .u-fm > .u-step-tools { display: none; }
+  .u-fm-bin, .u-fm-props, .u-fm-hint { display: none; }
   .u-fm-centre { grid-area: prev; min-height: 0; overflow: hidden; }
   .u-fm-barre { grid-area: tools; align-self: center; }
   .u-fm-timeline { grid-area: time; min-height: 0; overflow: hidden; display: grid; grid-template-columns: 72px minmax(0, 1fr); }
