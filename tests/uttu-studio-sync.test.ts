@@ -4,7 +4,7 @@ import { knowledge } from "../scripts/agent-knowledge.mjs";
 import { OUTILS } from "../src/lib/outils/catalogue.ts";
 import { optionPrice, optionTool, tasksFor } from "../src/lib/outils/tasks.ts";
 import { DEFAULT_PREFS, filtreOutils } from "../src/lib/studio-prefs.ts";
-import { UTTU_LOCALES, type Knowledge } from "../src/lib/agent/uttu.ts";
+import { UTTU_LOCALES, asksAboutStudio, searchFaq, type Knowledge } from "../src/lib/agent/uttu.ts";
 import { GUIDE_FAQ, allowedTools, buildPack, routerBody } from "../src/lib/agent/uttu-comfy.ts";
 
 // Uttu knows the studio from the Tools page itself: the same cards, the same models in the same
@@ -76,3 +76,19 @@ test("sync: Uttu is the only guide, and no answer calls a render free", () => {
   }
 });
 
+
+test("sync: « where / which » questions go to the guide, even when they name a job", () => {
+  assert.ok(asksAboutStudio("fr", "Où est le montage ?"));
+  assert.ok(asksAboutStudio("fr", "Quels outils pour retoucher une vidéo ?"));
+  assert.ok(asksAboutStudio("en", "Where do I edit my film?"));
+  assert.ok(asksAboutStudio("de", "Wo ist der Schnitt?"));
+  assert.ok(asksAboutStudio("es", "¿Dónde está el montaje?"));
+  assert.equal(asksAboutStudio("fr", "Prépare trois prises de la scène du quai"), false);
+  assert.equal(asksAboutStudio("en", "Make a portrait of Uttu"), false);
+  const montage = searchFaq(k, "fr", "Où est le montage ?", 2);
+  assert.equal(montage[0].id, "montage");
+  assert.ok(montage.some(hit => hit.href === "/studio#outils/montage"), JSON.stringify(montage.map(h => h.href)));
+  const fix = searchFaq(k, "fr", "Quels outils pour retoucher une vidéo ?", 1)[0];
+  assert.equal(fix.kind, "category");
+  assert.equal(fix.href, "/studio#outils/fix-video");
+});

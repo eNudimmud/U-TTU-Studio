@@ -361,6 +361,16 @@ export function simulateText(k: Knowledge, locale: UttuLocale, text: string): Si
 /** The visitor asks about a price (« combien », "cost", « Kosten »…), not only names items. */
 export const asksCost = (text: string) => COST_WORDS.test(fold(text));
 
+/** « Où est… ? », « Quels outils… ? »: a question about the studio, answered by the guide, never
+ *  handed to the production plan even when it names a job (montage, retouche…). */
+const ASKS_WHERE: Record<UttuLocale, RegExp> = {
+  fr: /^(ou|quel|quels|quelle|quelles|comment|qu est ce|c est quoi|a quoi)\b/,
+  en: /^(where|which|what|how)\b/,
+  de: /^(wo|welche[rsmn]?|was|wie)\b/,
+  es: /^(donde|cual|cuales|que|como)\b/,
+};
+export const asksAboutStudio = (locale: UttuLocale, text: string) => ASKS_WHERE[locale].test(fold(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim());
+
 export function formatCr(locale: UttuLocale, value: number): string {
   return new Intl.NumberFormat(locale === "en" ? "en-GB" : locale, { maximumFractionDigits: 1 }).format(value);
 }

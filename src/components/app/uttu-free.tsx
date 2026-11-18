@@ -8,7 +8,7 @@ import { assetPath } from "@/lib/site";
 import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { routerChatAllowed } from "@/lib/agent/conversation-route";
 import { useI18n } from "@/components/i18n/provider";
-import { asksCost, formatCr, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
+import { asksAboutStudio, asksCost, formatCr, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
 import { HISTORY, MAX_MESSAGE, perMessageCeiling, type AgentAction, type AgentErrorCode, type ChatResult, type ProjectContext } from "@/lib/agent/uttu-comfy";
 import { bytesToBase64 } from "@/lib/router/media";
 import { DESCRIBE_MODEL, describeStillBody, readGeminiText } from "@/lib/router/nov15";
@@ -80,6 +80,11 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
     if (!knowledge) return { role: "assistant", text: t(failed ? "uttu.loadError" : "uttu.loading"), at };
     const sim = simulateText(knowledge, locale, value);
     if (sim) return { role: "assistant", text: t("uttu.sim.reply"), at, sim, local: true };
+    if (native && asksAboutStudio(locale, value)) {
+      // The answer, then the closest card or category to open (« Voir aussi »).
+      const hits = searchFaq(knowledge, locale, value, 2);
+      if (hits.length) return { role: "assistant", text: hits[0].text, at, hits, local: true };
+    }
     if (isAction(value)) return { role: "assistant", text: t("uttu.planHint"), at, acts: native ? ["plan"] : ["plan", "connect"], plan: value, local: native };
     if (native) {
       const hit = searchFaq(knowledge, locale, value, 1)[0];
