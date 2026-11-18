@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { basculerQui, trierPhotos, type ChoixOu, type ChoixQui, type GalerieImage } from "@/lib/film/choix";
 import { sha256Hex } from "@/lib/film/envois";
 import { REFS_MAX } from "@/lib/film/registre";
@@ -125,11 +125,11 @@ export function FilmChoix({ kind, cartes, media, choisis, credits, onDone, onClo
       {mode === null && <div className="u-film-options">
         <button type="button" className="u-film-option" data-film-nouveau="photos" onClick={() => setMode("photos")} disabled={pick.length >= max && qui} aria-describedby={pick.length >= max && qui ? "u-film-choix-max" : undefined}>
           <strong>{t(qui ? "film2.choix.depuisPhotos" : "film2.choix.depuisPhoto")}</strong>
-          <small>{t(qui ? "film2.choix.depuisPhotosSous" : "film2.choix.depuisPhotoSous", { prix: t("film2.credits", { n: formatCredits(credits.photos) }) })}</small>
+          <small>{t(qui ? "film2.choix.depuisPhotosSous" : "film2.choix.depuisPhotoSous", { prix: t("film2.credits", withCreditCounts({ n: formatCredits(credits.photos) }, "n")) })}</small>
         </button>
         <button type="button" className="u-film-option" data-film-nouveau="texte" onClick={() => setMode("texte")} disabled={pick.length >= max && qui} aria-describedby={pick.length >= max && qui ? "u-film-choix-max" : undefined}>
           <strong>{t("film2.choix.depuisDescription")}</strong>
-          <small>{t(qui ? "film2.choix.depuisDescriptionSous" : "film2.choix.depuisDescriptionLieuSous", { prix: t("film2.credits", { n: formatCredits(credits.texte) }) })}</small>
+          <small>{t(qui ? "film2.choix.depuisDescriptionSous" : "film2.choix.depuisDescriptionLieuSous", { prix: t("film2.credits", withCreditCounts({ n: formatCredits(credits.texte) }, "n")) })}</small>
         </button>
         {!qui && <button type="button" className="u-film-option" data-film-nouveau="3d" onClick={onBibliotheque}>
           <strong>{t("film2.choix.lieuReel")}</strong>

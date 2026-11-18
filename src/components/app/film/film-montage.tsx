@@ -8,7 +8,7 @@
 import { useLocale } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { addAudio, clipSpeed, commit, editDuration, emptyEdit, formatClock, historyOf, mediaTime, playSpan, redo, setVideoFade, setVideoSpeed, undo, videoAt, type Edit, type History, type VideoClip } from "@/lib/montage/edit";
 import { exportAllowed, exportEstimate } from "@/lib/montage/export-plan";
 import { exportExtension, exportMp4 } from "@/lib/montage/encode";
@@ -447,12 +447,12 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
         <p className="u-film-lead">{t("film2.montage.exporterLead", { d: formatClock(duration) })}</p>
         <label className="u-fm-net">
           <input type="checkbox" checked={net && !netWhy} disabled={Boolean(netWhy) || sortie.phase === "run"} onChange={event => setNet(event.target.checked)} data-fm-net="" aria-describedby="u-fm-net-sub" />
-          <span><strong>{t("film2.montage.net")}{quoteNet ? ` · ${t("film2.credits", { n: formatCredits(quoteNet.credits) })}` : ""}</strong>
+          <span><strong>{t("film2.montage.net")}{quoteNet ? ` · ${t("film2.credits", withCreditCounts({ n: formatCredits(quoteNet.credits) }, "n"))}` : ""}</strong>
             <small id="u-fm-net-sub">{netWhy || t("film2.montage.netSous")}</small></span>
         </label>
         {sortie.phase !== "idle" && <p className={sortie.phase === "fail" ? "u-film-error" : "u-film-state"} id="u-fm-sortie" role={sortie.phase === "fail" ? "alert" : "status"} data-fm-sortie={sortie.phase}>{sortie.texte}</p>}
         <button type="button" className="u-film-gold" data-fm-exporter-go="" {...warmIntent("montage")} onClick={exporter} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>
-          <span>{net && !netWhy ? t("film2.montage.exporterNet") : t("film2.montage.exporterLocal")}</span>{net && !netWhy && quoteNet && <span className="u-film-price">· {t("film2.credits", { n: formatCredits(quoteNet.credits) })}</span>}
+          <span>{net && !netWhy ? t("film2.montage.exporterNet") : t("film2.montage.exporterLocal")}</span>{net && !netWhy && quoteNet && <span className="u-film-price">· {t("film2.credits", withCreditCounts({ n: formatCredits(quoteNet.credits) }, "n"))}</span>}
         </button>
         <div className="u-film-sheet-row"><button type="button" className="u-secondary" onClick={() => setSheet(false)} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>{t("film2.fermer")}</button></div>
       </div>

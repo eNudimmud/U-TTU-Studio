@@ -10,6 +10,7 @@ import { creationAllowed, spendAllowed } from "@/lib/creation/quotes";
 import { assetPath } from "@/lib/site";
 import { casesVisibles, gesteOuvert, gesteParId, gesteVisible, mapReferences, type Geste, type Onglet, type RoleRef } from "@/lib/workflows/registre";
 import { protocole } from "@/lib/fiabilite";
+import { withCreditCounts } from "@/lib/credits";
 import { FiabiliteCard } from "./fiabilite-card";
 import { APRES_PAR_GESTE, EXEMPLE_PAR_GESTE } from "@/lib/workflows/tuiles";
 import { useI18n } from "@/components/i18n/provider";
@@ -127,7 +128,7 @@ function CreateConfirm({ title, amount, high, row, name, prompt, refs, onCancel,
     <p>{t("create.confirmBody")}</p>
     <FiabiliteCard
       states={states}
-      estimate={t("create.estimate", { amount, high })}
+      estimate={t("create.estimate", withCreditCounts({ amount, high }, "amount"))}
       estimateId="u-create-cost"
       sent={[
         { label: t("p0.fiab.sentWhat"), value: name || "—" },

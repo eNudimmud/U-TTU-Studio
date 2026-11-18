@@ -5,7 +5,7 @@
 
 import { useEffect, useRef } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { CAMERAS, DUREES, PAROLES, RENDUS, reglagesVersTake, type ReglagesFilm } from "@/lib/film/reglages";
 import type { TakeSettings } from "@/lib/render/take-graph";
 import { filmCameraTerm } from "@/lib/prise/framing-terms";
@@ -22,7 +22,7 @@ export function FilmReglages({ value, onChange, prix, onClose }: {
   useEffect(() => { requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>("h2")?.focus()); }, []);
   const set = (patch: Partial<ReglagesFilm>) => onChange({ ...value, ...patch });
   const cost = (patch: Partial<ReglagesFilm>) => prix(reglagesVersTake({ ...value, ...patch }));
-  const credits = (n: number | null) => n === null ? t("film2.reglages.sansPrix") : t("film2.credits", { n: formatCredits(n) });
+  const credits = (n: number | null) => n === null ? t("film2.reglages.sansPrix") : t("film2.credits", withCreditCounts({ n: formatCredits(n) }, "n"));
 
   const option = (group: string, key: string, on: boolean, label: string, sub: string, pick: () => void, disabled = false) =>
     <button key={key} type="button" className="u-film-opt" aria-pressed={on} data-film-reglage={`${group}-${key}`} onClick={pick} disabled={disabled} aria-describedby={`u-film-opt-${group}-${key}`}>

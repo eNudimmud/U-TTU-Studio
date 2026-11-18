@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { quoteForCast, quoteForDecor } from "@/lib/creation/quotes";
 import { appliquerChoix, CHOIX_VIDE, type Choix, type ChoixOu, type ChoixQui } from "@/lib/film/choix";
 import { comprendrePlan, etapesPlan } from "@/lib/film/comprendre";
@@ -261,7 +261,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
   const quiTexte = quiNoms.length > 1 ? t("film2.plusieurs", { a: quiNoms.slice(0, -1).join(", "), b: quiNoms.at(-1)! }) : quiNoms[0] ?? "";
   const castCard = (id: string | null) => id ? vault.cast.find(card => card.id === id) : undefined;
   const scene = plan.ou?.id ? vault.scenes.find(item => item.id === plan.ou!.id) : undefined;
-  const prix = t("film2.credits", { n: formatCredits(total) });
+  const prix = t("film2.credits", withCreditCounts({ n: formatCredits(total) }, "n"));
   const labelEtape = (index: number) => {
     const step = etapes[index];
     if (!step) return "";
@@ -310,7 +310,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
       {media[landed.video] ? <video src={media[landed.video]} controls playsInline muted loop preload="metadata" /> : null}
       <p role="status" data-film-fini="">{(() => { const n = registre.plans.find(item => item.id === launched)?.prises.findIndex(item => item.id === landed.id) ?? -1; return n > 0 ? t("film2.finiAutre", { n: String(n + 1) }) : t("film2.fini"); })()}</p>
       <div className="u-film-result-actions">
-        <button type="button" className="u-secondary" data-film-autre="" onClick={autrePrise} disabled={priseQuote === null} aria-describedby={priseQuote === null ? "u-film-autre-why" : undefined}><span>{t("film2.autrePrise")}</span>{priseQuote !== null && <span className="u-film-price">{t("film2.credits", { n: formatCredits(priseCredits) })}</span>}</button>
+        <button type="button" className="u-secondary" data-film-autre="" onClick={autrePrise} disabled={priseQuote === null} aria-describedby={priseQuote === null ? "u-film-autre-why" : undefined}><span>{t("film2.autrePrise")}</span>{priseQuote !== null && <span className="u-film-price">{t("film2.credits", withCreditCounts({ n: formatCredits(priseCredits) }, "n"))}</span>}</button>
         {priseQuote === null && <span id="u-film-autre-why" className="sr-only">{t("film2.reglages.sansPrixLong")}</span>}
         <button type="button" className="u-secondary" data-film-refaire-plan="" onClick={modifierRefaire}>{t("film2.modifierRefaire")}</button>
         <button type="button" className="u-secondary" data-film-suivant="" onClick={suivant}>{t("film2.planSuivant")}</button>
@@ -354,7 +354,7 @@ export function FilmPlans({ goCast, goDecor, onMontage }: { goCast(): void; goDe
           </li>)}
         </ol>
         <p className="u-film-total"><strong>{t("film2.total")}</strong><strong data-film-total="">{prix}</strong></p>
-        <p className="u-film-after" data-film-apres-lancer="">{balance ? t(autreDuPlan ? "film2.soldeApresAutre" : "film2.soldeApres", { n: formatCredits(Math.max(0, balance.credits - total)) }) : t(autreDuPlan ? "film2.soldeInconnuAutre" : "film2.soldeInconnu")}</p>
+        <p className="u-film-after" data-film-apres-lancer="">{balance ? t(autreDuPlan ? "film2.soldeApresAutre" : "film2.soldeApres", withCreditCounts({ n: formatCredits(Math.max(0, balance.credits - total)) }, "n")) : t(autreDuPlan ? "film2.soldeInconnuAutre" : "film2.soldeInconnu")}</p>
         <button ref={lancer} type="button" className="u-film-gold" data-film-lancer="" onClick={() => void go()}><span>{t("film2.lancer")}</span><span className="u-film-price">· {prix}</span></button>
         <div className="u-film-sheet-row">
           <button type="button" className="u-secondary" data-film-modifier="" onClick={() => { setAsking(false); field.current?.focus(); }}>{t("film2.modifier")}</button>

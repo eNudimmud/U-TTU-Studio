@@ -5,6 +5,7 @@
 // studio, never by the model. The model never launches anything: it proposes, the visitor clicks.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { assetPath } from "@/lib/site";
+import { withCreditCounts } from "@/lib/credits";
 import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { routerChatAllowed } from "@/lib/agent/conversation-route";
 import { useI18n } from "@/components/i18n/provider";
@@ -245,8 +246,8 @@ function SimView({ sim, locale }: { sim: SimResult; locale: UttuLocale }) {
   const { t } = useI18n();
   const f = (n: number) => formatCr(locale, n);
   return <div className="u-uttu-sim" data-uttu-result="">
-    <ul>{sim.lines.map(line => <li key={line.item.id}>{t("uttu.sim.line", { qty: line.qty, name: label(line.item), low: f(line.low), high: f(line.high) })}</li>)}</ul>
-    <p className="u-uttu-total" data-uttu-total="">{t("uttu.sim.total", { low: f(sim.low), high: f(sim.high) })}</p>
+    <ul>{sim.lines.map(line => <li key={line.item.id}>{t("uttu.sim.line", withCreditCounts({ qty: line.qty, name: label(line.item), low: f(line.low), high: f(line.high) }, "high"))}</li>)}</ul>
+    <p className="u-uttu-total" data-uttu-total="">{t("uttu.sim.total", withCreditCounts({ low: f(sim.low), high: f(sim.high) }, "high"))}</p>
     {sim.unknown.length > 0 && <p className="u-small">{t("uttu.sim.unknown", { list: sim.unknown.join(", ") })}</p>}
     {sim.tranche && <p className="u-small">{t("uttu.sim.perBlock")}</p>}
     <p className="u-small">{t("uttu.sim.note")}</p>
@@ -263,6 +264,6 @@ function ToolLink({ id, knowledge, locale }: { id: string; knowledge: Knowledge;
   if (!tool || (OPEN_WEIGHTS_MODE && tool.partenaire)) return null;
   return <p className="u-uttu-tool">
     <a className="u-uttu-go" data-uttu-tool={id} href={assetPath(toolHref(id))}>{t("uttu.comfy.openTool", { name })}</a>
-    {tool.cost && <span className="u-small" data-uttu-tool-cost=""> · {t("uttu.comfy.toolCost", { low: formatCr(locale, tool.cost[0]), high: formatCr(locale, tool.cost[1]) })}</span>}
+    {tool.cost && <span className="u-small" data-uttu-tool-cost=""> · {t("uttu.comfy.toolCost", withCreditCounts({ low: formatCr(locale, tool.cost[0]), high: formatCr(locale, tool.cost[1]) }, "high"))}</span>}
   </p>;
 }

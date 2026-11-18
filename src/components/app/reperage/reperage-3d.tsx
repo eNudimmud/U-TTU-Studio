@@ -17,7 +17,7 @@ import { useStudio } from "../studio-session";
 import { assetPath } from "@/lib/site";
 import { RueViewer, type RueHandle } from "../rue-viewer";
 import { creationAllowed } from "@/lib/creation/quotes";
-import { formatCredits, formatEstimate } from "@/lib/credits";
+import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DETAIL_MAX, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib/repere3d/capture";
@@ -782,7 +782,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         <div className="u-rv-head">
           <h1 className="u-rv-display is-sm" ref={heading} tabIndex={-1}>{t("rep3d.s4.title")}</h1>
           <p className="u-rv-place" data-rep3d-saved="">{t("rep3d.s4.saved")}</p>
-          <p className="u-rv-note" data-rep3d-cost="">{made.cost === null ? t("finaliser.costUnknown") : t("finaliser.cost", { credits: formatCredits(made.cost) })}</p>
+          <p className="u-rv-note" data-rep3d-cost="">{made.cost === null ? t("finaliser.costUnknown") : t("finaliser.cost", withCreditCounts({ credits: formatCredits(made.cost) }, "credits"))}</p>
         </div>
         <figure className="u-rv-result"><img src={made.url} alt={made.name} /></figure>
       </section>}
@@ -841,7 +841,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     </ul>, <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.cr.close")}</button>, { "data-rep3d-credits-card": "" })}
 
     {modal === "previs" && filmed && card("u-rv-previs", t("rep3d.previs.title"), <>
-      <p data-rep3d-previs-quote="">{t("rep3d.previs.line", { credits: filmed.credits, high: filmed.high })}</p>
+      <p data-rep3d-previs-quote="">{t("rep3d.previs.line", withCreditCounts({ credits: formatEstimate(filmed.credits), high: formatEstimate(filmed.high) }, "credits", "high"))}</p>
       <label className="u-rv-label" htmlFor="u-rv-previs">{t("rep3d.previs.prompt")}</label>
       <textarea id="u-rv-previs" rows={2} value={previsPrompt} maxLength={400} onChange={event => setPrevisPrompt(event.target.value)} />
       {previsNote && <p className="u-rv-note" role="alert">{previsNote}</p>}
@@ -853,7 +853,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     {modal === "ask" && quoted && card("u-rv-ask", t("rep3d.ask.title"), !connected
       ? <p data-rep3d-ask-why="connect">{t("rep3d.ask.connect")}</p>
       : !covered
-        ? <p data-rep3d-ask-why="low">{t("rep3d.ask.low", { high: quoted.high })}</p>
+        ? <p data-rep3d-ask-why="low">{t("rep3d.ask.low", withCreditCounts({ high: formatEstimate(quoted.high) }, "high"))}</p>
         : <p data-rep3d-quote="">{t("rep3d.ask.line", { credits: quoted.credits, high: quoted.high })}</p>,
     <>
       <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.ask.cancel")}</button>

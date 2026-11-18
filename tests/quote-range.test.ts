@@ -1,15 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createTranslator } from "use-intl/core";
 import { resolveTakeQuote, BILLED_MEASURE } from "../src/lib/render/billed-quote.ts";
 import { announcedFromQuote } from "../src/lib/render/landed-cost.ts";
 import { quoteWords } from "../src/lib/render/quote-words.ts";
 
 const fr = JSON.parse(readFileSync("messages/fr.json", "utf8"));
-const t = (key: string, values: Record<string, string | number> = {}) => {
-  const text = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], fr) as string;
-  return text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
-};
+// The real ICU translator: « crédit(s) » follows the figure's plural.
+const t = createTranslator({ locale: "fr", messages: fr }) as unknown as (key: string, values?: Record<string, string | number>) => string;
 const H3 = BILLED_MEASURE.profile;
 
 test("a billed quote reads as a range up to its billed upper bound", () => {

@@ -1,3 +1,5 @@
+import { withCreditCounts } from "../credits.ts";
+
 type PhraseFn = (key: string, values?: Record<string, string | number>) => string;
 
 const EXACT: Record<string, string> = {
@@ -248,19 +250,19 @@ const PATTERNS: Pattern[] = [
   },
   {
     re: /^Estimé : environ (\S+) à (\S+) crédits\. Estimation, pas une mesure : aucune prise réelle facturée pour ce réglage\.$/,
-    apply: (t, match) => t("runtime.estimateQuote", { amount: match[1], high: match[2] }),
+    apply: (t, match) => t("runtime.estimateQuote", withCreditCounts({ amount: match[1], high: match[2] }, "high")),
   },
   {
     re: /^Solde trop bas : (\S+) crédits\. Estimé : environ (\S+) à (\S+) crédits\. Estimation, pas une mesure : aucune prise réelle facturée pour ce réglage\.$/,
-    apply: (t, match) => t("runtime.estimateLow", { have: match[1], amount: match[2], high: match[3] }),
+    apply: (t, match) => t("runtime.estimateLow", withCreditCounts({ have: match[1], amount: match[2], high: match[3] }, "have", "high")),
   },
   {
     re: /^Solde illisible\. Rien ne part sans lire le compte qui paiera\. Estimé : environ (\S+) à (\S+) crédits\. Estimation, pas une mesure : aucune prise réelle facturée pour ce réglage\.$/,
-    apply: (t, match) => t("runtime.estimateUnread", { amount: match[1], high: match[2] }),
+    apply: (t, match) => t("runtime.estimateUnread", withCreditCounts({ amount: match[1], high: match[2] }, "high")),
   },
   {
     re: /^Solde vide sur ton compte de rendu\. Estimé : environ (\S+) à (\S+) crédits\. Estimation, pas une mesure : aucune prise réelle facturée pour ce réglage\.$/,
-    apply: (t, match) => t("runtime.estimateEmpty", { amount: match[1], high: match[2] }),
+    apply: (t, match) => t("runtime.estimateEmpty", withCreditCounts({ amount: match[1], high: match[2] }, "high")),
   },
   {
     re: /^la plus chère de tes (\d+) dernières prises à ce réglage$/,
@@ -272,43 +274,43 @@ const PATTERNS: Pattern[] = [
   },
   {
     re: /^Environ (\S+) crédits, estimé d’après une prise du (.+)\. Le prix final peut varier\.$/,
-    apply: (t, match) => t("runtime.billedQuote", { amount: match[1], date: match[2] }),
+    apply: (t, match) => t("runtime.billedQuote", withCreditCounts({ amount: match[1], date: match[2] }, "amount")),
   },
   {
     re: /^Solde trop bas : (\S+) crédits\. Environ (\S+) crédits, estimé d’après une prise du (.+)\. Le prix final peut varier\.$/,
-    apply: (t, match) => t("runtime.billedLow", { have: match[1], amount: match[2], date: match[3] }),
+    apply: (t, match) => t("runtime.billedLow", withCreditCounts({ have: match[1], amount: match[2], date: match[3] }, "have", "amount")),
   },
   {
     re: /^Solde illisible\. Rien ne part sans lire le compte qui paiera\. Environ (\S+) crédits, estimé d’après une prise du (.+)\. Le prix final peut varier\.$/,
-    apply: (t, match) => t("runtime.billedUnread", { amount: match[1], date: match[2] }),
+    apply: (t, match) => t("runtime.billedUnread", withCreditCounts({ amount: match[1], date: match[2] }, "amount")),
   },
   {
     re: /^Solde vide sur ton compte de rendu\. Environ (\S+) crédits, estimé d’après une prise du (.+)\. Le prix final peut varier\.$/,
-    apply: (t, match) => t("runtime.billedEmpty", { amount: match[1], date: match[2] }),
+    apply: (t, match) => t("runtime.billedEmpty", withCreditCounts({ amount: match[1], date: match[2] }, "amount")),
   },
   {
     re: /^environ (\S+) crédits$/,
-    apply: (t, match) => t("runtime.billedMark", { amount: match[1] }),
+    apply: (t, match) => t("runtime.billedMark", withCreditCounts({ amount: match[1] }, "amount")),
   },
   {
     re: /^Environ (.+) crédits, mesuré sur (.+)\.$/,
-    apply: (t, match) => t("runtime.aboutCredits", { amount: match[1], basis: phraseInner(t, match[2], 1) }),
+    apply: (t, match) => t("runtime.aboutCredits", withCreditCounts({ amount: match[1], basis: phraseInner(t, match[2], 1) }, "amount")),
   },
   {
     re: /^Solde trop bas : (.+) crédits\. Il en faut environ (.+), mesuré sur (.+)\.$/,
-    apply: (t, match) => t("runtime.balanceLow", { have: match[1], need: match[2], basis: phraseInner(t, match[3], 1) }),
+    apply: (t, match) => t("runtime.balanceLow", withCreditCounts({ have: match[1], need: match[2], basis: phraseInner(t, match[3], 1) }, "have")),
   },
   {
     re: /^Exemple · (.+) crédit par seconde de calcul, sur le compte de rendu\. Rien n’est débité ici\.$/,
-    apply: (t, match) => t("runtime.exampleRender", { rate: match[1] }),
+    apply: (t, match) => t("runtime.exampleRender", withCreditCounts({ rate: match[1] }, "rate")),
   },
   {
     re: /^Exemple pour (\d+) s : (.+) crédit par seconde de calcul, publié le (.+)\. 1 \$ = (\d+) crédits\. Le chiffre de cette prise se lit après Relier\. Rien n’est débité ici\.$/,
-    apply: (t, match) => t("runtime.exampleComfyTake", { seconds: match[1], rate: match[2], date: match[3], credits: match[4] }),
+    apply: (t, match) => t("runtime.exampleComfyTake", withCreditCounts({ seconds: match[1], rate: match[2], date: match[3], credits: match[4] }, "rate", "credits")),
   },
   {
     re: /^Exemple · (.+) crédit\/s$/,
-    apply: (t, match) => t("runtime.exampleRate", { rate: match[1] }),
+    apply: (t, match) => t("runtime.exampleRate", withCreditCounts({ rate: match[1] }, "rate")),
   },
   {
     re: /^Exemple · (.+)$/,

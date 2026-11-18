@@ -1,4 +1,4 @@
-import { formatCredits } from "../credits.ts";
+import { formatCredits, withCreditCounts } from "../credits.ts";
 import type { TakeQuote } from "./billed-quote.ts";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -6,11 +6,11 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 /** The estimate, in the user's language: a measured quote reads as a range up to its billed upper bound. */
 export function quoteWords(t: Translate, quote: TakeQuote): string {
   if (quote.source === "estimated") return t("p0.quote.estimated", { n: Math.round(quote.estimate.credits), low: formatCredits(quote.estimate.credits), high: formatCredits(quote.estimate.creditsHigh) });
-  if (quote.source === "billed") return t("p0.quote.measured", { credits: formatCredits(quote.measure.credits), high: formatCredits(quote.measure.creditsHigh) });
+  if (quote.source === "billed") return t("p0.quote.measured", withCreditCounts({ credits: formatCredits(quote.measure.credits), high: formatCredits(quote.measure.creditsHigh) }, "high"));
   // Measured quotes read as a range: the measured take, up to the billed upper bound (bug 9: one take cost 5,98 for ≈ 4).
   if (quote.source === "balance") return quote.high !== null
-    ? t("p0.quote.measuredBalanceRange", { credits: formatCredits(quote.credits), high: formatCredits(quote.high) })
-    : t("p0.quote.measuredBalance", { credits: formatCredits(quote.credits) });
+    ? t("p0.quote.measuredBalanceRange", withCreditCounts({ credits: formatCredits(quote.credits), high: formatCredits(quote.high) }, "high"))
+    : t("p0.quote.measuredBalance", withCreditCounts({ credits: formatCredits(quote.credits) }, "credits"));
   return t("p0.quote.none");
 }
 

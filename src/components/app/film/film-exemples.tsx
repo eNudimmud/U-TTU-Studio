@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { mediaApres, type Exemple } from "@/lib/film/exemples";
 import { assetPath } from "@/lib/site";
 
@@ -59,7 +59,7 @@ export function FilmExemples({ exemples, cout, busy, onRefaire }: { exemples: re
             <strong>{t(exemple.titre)}</strong>
             <small>
               {exemple.type === "video" ? t("film2.exemples.recetteVideo", { n: String(refs) }) : texte ? t("film2.exemples.recetteTexte") : t("film2.exemples.recettePhoto")}
-              {" · "}<span id={`u-film-ex-cout-${exemple.id}`} data-film-ex-cout="">{credits === null ? t("film2.exemples.sansPrix") : t("film2.credits", { n: formatCredits(credits) })}</span>
+              {" · "}<span id={`u-film-ex-cout-${exemple.id}`} data-film-ex-cout="">{credits === null ? t("film2.exemples.sansPrix") : t("film2.credits", withCreditCounts({ n: formatCredits(credits) }, "n"))}</span>
             </small>
             <button type="button" className="u-film-refaire" data-film-refaire={exemple.id} disabled={busy !== null || credits === null} tabIndex={shown ? 0 : -1} aria-describedby={`u-film-ex-cout-${exemple.id}`} aria-busy={busy === exemple.id || undefined} onClick={() => onRefaire(exemple)}>
               {busy === exemple.id ? t("film2.exemples.prepare") : t("film2.exemples.refaire")}
