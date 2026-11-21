@@ -7,9 +7,9 @@ import { estimateCredits } from "./estimate.ts";
 import { dataUriToBytes, firstMedia } from "./media.ts";
 import { lumaGenerationId } from "./new-tools.ts";
 import { ROUTER_INLINE_MAX } from "./run.ts";
+import { ROUTER_BALANCE_PATH } from "./paths.ts";
 
 export const ROUTER_ORIGIN = "https://api.comfy.org";
-export const ROUTER_BALANCE_PATH = "/api/router/customers/balance";
 export const ROUTER_BALANCE_URL = `${ROUTER_ORIGIN}/customers/balance`;
 export const ROUTER_UPLOAD_PATH = "/api/router/upload";
 const STORAGE_URL = `${ROUTER_ORIGIN}/customers/storage`;

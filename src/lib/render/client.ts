@@ -10,7 +10,7 @@ import { prepareUpload, type UploadNeed } from "./prepare-upload.ts";
 import { envoiKey, sha256Hex, type UploadMemo } from "../film/envois.ts";
 import { directContentType, readDirectState, sendDirect, type BlobUpload, type DirectState } from "../envoi-direct/client.ts";
 import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
-import { ROUTER_BALANCE_PATH } from "../router/relay.ts";
+import { ROUTER_BALANCE_PATH } from "../router/paths.ts";
 import { graphVerdict } from "../cinema/workflow-policy.ts";
 import { readErrorType, routerHttpFailure } from "../router/errors.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_REQUIRED_MESSAGE } from "./subscription-required.ts";
