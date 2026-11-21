@@ -10,7 +10,7 @@ import { assetNote, assetPaths, importNotes, looseAssets, type AssetRecord } fro
 import { importMediaItems, type ImportedItem } from "@/lib/creation/import-media";
 import { readFrontmatter, list, withFrontmatter } from "@/lib/coffre/markdown";
 import { castNote } from "@/lib/creation/fiche";
-import { runStem, type StemKind } from "@/lib/creation/stem";
+import type { StemKind } from "@/lib/creation/stem";
 import { SFX_DEFAULT_SECONDS, musicQuote, sfxQuote, voiceQuote } from "@/lib/montage/quotes";
 import { gesteOuvert, gesteParId, gesteVisible, NOEUD_SORTIE, templatePartenaire, type FiltreGestes, type RoleRef } from "@/lib/workflows/registre";
 import { captureFiles } from "@/lib/repere3d/capture";
@@ -20,8 +20,6 @@ import { readFraming, type Framing, type FramingCapture } from "@/lib/maquette/f
 import { cadreQuote } from "@/lib/creation/decor-cadre";
 import { KLEIN_REFS_MAX } from "@/lib/render/klein-limits";
 import { DEMO_CAST, DEMO_DECOR } from "@/lib/creation/demo";
-import { coffreZip } from "@/lib/coffre/export";
-import { mergeCoffreZip, vaultPathFromZip } from "@/lib/coffre/import";
 import { folderLinkSupported, linkedStore, mirrorAll, pickFolder, type DirectoryHandle } from "@/lib/coffre/link";
 import {
   emptySceneDraft, ensureActiveProject, extensionFor, loadStudio, removeScene, removeTake, sceneMarkdown, selectProject as chooseProject, createProject as makeProject, sequenceStem, shotStem, slugify, takeId, uniqueId,
@@ -41,7 +39,6 @@ import { applyLook } from "@/lib/router/look";
 import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterFile } from "@/lib/router/run";
 import { HTTPS_STILLS, HTTPS_VIDEOS, SECOND_STILLS, routerResultExtension, sniffRouterBytes } from "@/lib/router/nov15";
 import { scaleStillMinSide } from "@/lib/router/scale-still";
-import { joinContinuation } from "@/lib/router/continue";
 import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
 import { fitRouterFile } from "@/lib/router/fit";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
@@ -51,7 +48,6 @@ import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
 import { workflowQuote } from "@/lib/workflow-import/quote";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { WorkflowManifest } from "@/lib/workflow-import/schema";
-import { submitImported } from "@/lib/workflow-import/submit";
 import { grapheFinition } from "@/lib/look/finish-graph";
 import { noeudSortie } from "@/lib/render/sortie";
 import { isVideoGeste, VIDEO_GESTE_TEXT } from "@/lib/render/video-geste-meta";
@@ -1284,6 +1280,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const vault = projectVault(store(), slug);
       const id = `son-${crypto.randomUUID()}`;
       const receipt: PendingRender = { version: 1, kind: "son", project: slug, id, name: t(row.clef), prompt: text, at: new Date().toISOString(), account: await fingerprint(), refs: [], template: row.template, quote: quote.credits, balanceBefore: fresh?.credits ?? 0, jobId: null };
+      const { runStem } = await import("@/lib/creation/stem");
       const result = await runStem(recoverableClient(client, localStorage, receipt), {
         kind,
         text,
@@ -1640,6 +1637,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         if ("seedBlob" in done && done.seedBlob instanceof Blob) {
           try {
             if (!input.video) throw new Error("Le plan original manque. La prolongation reste enregistrée.");
+            const { joinContinuation } = await import("@/lib/router/continue");
             resultBlob = await joinContinuation(input.video, done.seedBlob, done.blob);
             const extension = resultBlob.type.includes("webm") ? "webm" : "mp4";
             resultPath = `Projets/${slug}/Assets/${id}-joined.${extension}`;
@@ -2354,6 +2352,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
 
   const exportCoffre = useCallback(async () => {
     await saves.current;
+    const { coffreZip } = await import("@/lib/coffre/export");
     const data = await coffreZip(store());
     const bytes = data.slice().buffer;
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
@@ -2367,12 +2366,14 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
   }, [store]);
 
   const importCoffre = useCallback(async (file: File) => {
+    const { mergeCoffreZip } = await import("@/lib/coffre/import");
     const report = await mergeCoffreZip(store(), new Uint8Array(await file.arrayBuffer()));
     await reload();
     setNotice(report.written === 0 ? t("runtime.zipEmpty") : t("create.imported", { count: report.written }));
   }, [reload, store, t]);
 
   const importFiles = useCallback(async (files: File[]) => {
+    const { vaultPathFromZip } = await import("@/lib/coffre/import");
     const vault = store();
     let written = 0;
     for (const file of files) {
@@ -2879,6 +2880,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     } catch {
       return { ok: false, code: "upload" };
     }
+    const { submitImported } = await import("@/lib/workflow-import/submit");
     const sent = await submitImported({
       manifest,
       values: input.values,
