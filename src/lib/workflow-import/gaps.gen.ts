@@ -76,4 +76,6 @@ export const GRAPH_GAPS: Record<string, readonly string[]> = {
   "seedance-prompt-video": [],
   "kling-contact-shots": [],
   "scail2-replacement": [],
+  "wan3-i2v": [],
+  "wan3-reference-video": [],
 };

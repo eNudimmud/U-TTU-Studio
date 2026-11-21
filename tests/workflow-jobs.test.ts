@@ -61,7 +61,10 @@ test("a shared card is one job, and each option has its own name", () => {
   assert.equal(workflowManifest("rodin-3d")?.inputs.some(input => input.kind === "number"), false);
 
   const shots = jobByWorkflow("kling4-i2v");
-  assert.deepEqual(shots?.models, ["kling4-i2v", "seedance-i2v"]);
+  assert.deepEqual(shots?.models, ["wan3-i2v", "kling4-i2v", "seedance-i2v"]);
+  assert.equal(defaultModel(shots!), "wan3-i2v");
+  assert.deepEqual(jobByWorkflow("wan3-reference-video")?.models, ["wan3-reference-video", "kling4-reference-video"]);
+  assert.equal(jobByWorkflow("wan3-reference-video")?.intent, "vid-omni");
   assert.equal(shots?.intent, "vid-wan");
   assert.match(workflowManifest("seedance-i2v")?.model ?? "", /1080p/);
 

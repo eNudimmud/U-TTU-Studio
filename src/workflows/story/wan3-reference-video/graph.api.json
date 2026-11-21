@@ -1,0 +1,61 @@
+{
+  "6": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "vortex_shoe.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "16": {
+    "class_type": "Wan3ReferenceToVideoApi",
+    "inputs": {
+      "model": "wan3.0-video",
+      "model.prompt": "The person from @Image1 stays in the place from @Image2. Keep both as they are. One continuous shot.",
+      "model.resolution": "720P",
+      "model.ratio": "adaptive",
+      "model.duration": "5",
+      "model.audio": true,
+      "model.prompt_extend": true,
+      "seed": 1341870941,
+      "watermark": false,
+      "model.reference_images.image1": [
+        "6",
+        0
+      ],
+      "model.reference_images.image2": [
+        "18",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Wan3ReferenceToVideoApi"
+    }
+  },
+  "17": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Wan3.0_r2v",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "16",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveVideo"
+    }
+  },
+  "18": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "psss_character.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  }
+}
