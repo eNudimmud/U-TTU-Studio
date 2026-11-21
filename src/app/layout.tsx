@@ -38,6 +38,8 @@ const display = localFont({
   ],
   variable: "--font-instrument",
   display: "swap",
+  // Not preloaded: a preload fetches both faces, and the first screens show the upright one only.
+  preload: false,
   fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
