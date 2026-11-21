@@ -3,7 +3,7 @@
 import { NextIntlClientProvider, useTranslations, type AbstractIntlMessages } from "next-intl";
 import { createContext, use, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { setCreditLocale } from "@/lib/credits";
-import { loadCatalog } from "@/lib/i18n/catalog";
+import { catalogHref, loadCatalog } from "@/lib/i18n/catalog";
 import { dateLocale, htmlLang, LOCALE_COOKIE, LOCALE_STORAGE, type Locale, readLocaleValue } from "@/lib/i18n/config";
 import { phrase } from "@/lib/i18n/phrase";
 
@@ -20,19 +20,26 @@ function persist(locale: Locale) {
   document.documentElement.lang = htmlLang(locale);
 }
 
+/** The preloaded static copy (app/i18n/[locale]); the bundled chunk if that fails. */
+function fetchCatalog(locale: Locale): Promise<AbstractIntlMessages> {
+  return fetch(catalogHref(locale))
+    .then(response => response.ok ? response.json() as Promise<AbstractIntlMessages> : Promise.reject(new Error(String(response.status))))
+    .catch(() => loadCatalog(locale));
+}
+
 /** One promise per language, so a second render (or a second request on the server) reuses it. */
 const catalogs = new Map<Locale, Promise<AbstractIntlMessages>>();
 function catalogFor(locale: Locale): Promise<AbstractIntlMessages> {
   let pending = catalogs.get(locale);
   if (!pending) {
-    pending = loadCatalog(locale);
+    pending = typeof window === "undefined" ? loadCatalog(locale) : fetchCatalog(locale);
     catalogs.set(locale, pending);
   }
   return pending;
 }
 
 // The catalogue is not a prop: a prop is copied into every page's HTML (about 140 KB on /studio).
-// The server renders with it; the browser loads it as its own cached script and hydrates when it lands.
+// The server renders with it; the browser fetches the preloaded static copy and hydrates when it lands.
 export function LocaleProvider({ initial, children }: { initial: Locale; children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(initial);
   setCreditLocale(locale);
