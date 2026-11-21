@@ -74,13 +74,12 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await requestLocale();
-  const messages = await loadCatalog(locale);
   // suppressHydrationWarning: /studio's boot script marks <html> before React hydrates (studio-boot.ts).
   // React's dev profiler calls performance.measure with a server-component name and can
   // throw a negative timestamp in Chrome. The guard only swallows that exception.
   const measureGuard = `try{var __m=performance.measure.bind(performance);performance.measure=function(){try{return __m.apply(performance,arguments)}catch(e){if(!e||String(e.message||"").indexOf("negative time stamp")<0)throw e}}}catch(e){}`;
   return <html lang={htmlLang(locale)} className={`${geist.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: measureGuard + HOP_CLEANUP_SCRIPT }} /></head>
-    <body><LocaleProvider initial={locale} messages={messages}><SkipLink />{children}</LocaleProvider></body>
+    <body><LocaleProvider initial={locale}><SkipLink />{children}</LocaleProvider></body>
   </html>;
 }

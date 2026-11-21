@@ -1,7 +1,7 @@
 "use client";
 
 import { NextIntlClientProvider, useTranslations, type AbstractIntlMessages } from "next-intl";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { setCreditLocale } from "@/lib/credits";
 import { loadCatalog } from "@/lib/i18n/catalog";
 import { dateLocale, htmlLang, LOCALE_COOKIE, LOCALE_STORAGE, type Locale, readLocaleValue } from "@/lib/i18n/config";
@@ -20,13 +20,26 @@ function persist(locale: Locale) {
   document.documentElement.lang = htmlLang(locale);
 }
 
-export function LocaleProvider({ initial, messages, children }: { initial: Locale; messages: AbstractIntlMessages; children: ReactNode }) {
+/** One promise per language, so a second render (or a second request on the server) reuses it. */
+const catalogs = new Map<Locale, Promise<AbstractIntlMessages>>();
+function catalogFor(locale: Locale): Promise<AbstractIntlMessages> {
+  let pending = catalogs.get(locale);
+  if (!pending) {
+    pending = loadCatalog(locale);
+    catalogs.set(locale, pending);
+  }
+  return pending;
+}
+
+// The catalogue is not a prop: a prop is copied into every page's HTML (about 140 KB on /studio).
+// The server renders with it; the browser loads it as its own cached script and hydrates when it lands.
+export function LocaleProvider({ initial, children }: { initial: Locale; children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(initial);
   setCreditLocale(locale);
-  const [catalog, setCatalog] = useState<AbstractIntlMessages>(messages);
+  const [catalog, setCatalog] = useState<AbstractIntlMessages>(use(catalogFor(initial)));
   const setLocale = useCallback((next: Locale) => {
     const locale = readLocaleValue(next);
-    void loadCatalog(locale).then(nextMessages => {
+    void catalogFor(locale).then(nextMessages => {
       setCatalog(nextMessages);
       setLocaleState(locale);
       persist(locale);
