@@ -25,7 +25,8 @@ import { TopBar } from "./top-bar";
 import { leaveClosedUniverse, retryClosedUniverse, useUniverse, useUniverseGate } from "./universe";
 import { UniverseClosed } from "./universe-closed";
 import { useCreateBarReserve } from "./create-bar-reserve";
-import { AssistantPanel, toggleAssistant } from "./assistant-panel";
+import { LazyAssistantPanel } from "./assistant-lazy";
+import { toggleAssistant } from "./assistant-toggle";
 import { LienAbonnement } from "./lien-abonnement";
 import { prefetchPanel } from "@/lib/render/template-warm";
 
@@ -227,7 +228,7 @@ function AppFrame({ initialTab, storyboardMessages }: { initialTab: Tab | null; 
     </main>
     {/* PRISE and MONTAGE show the notice inline (near the action / under the header); the floating toast stays for other tabs and over sheets. */}
     {notice && !gate.held && !((section === "prise" || section === "montage") && !studio.sheet) && <p className="u-toast" role="status" onClick={() => setNotice("")}>{say(notice)}<LienAbonnement message={notice} /></p>}
-    <AssistantPanel />
+    <LazyAssistantPanel />
     {/* The Story tab is a compact door now, not the board, so these sheets open here too. */}
     {sheet === "credits" && <CreditSheet />}
     {sheet === "connect" && <ConnectSheet />}

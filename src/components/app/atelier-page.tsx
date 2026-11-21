@@ -14,7 +14,7 @@ import "./app.css";
 import { StudioSplash } from "./splash";
 import { CREATION_TYPES, TopBar, type CreationType } from "./top-bar";
 import { MediaLibrary } from "./media-library";
-import { AssistantPanel } from "./assistant-panel";
+import { LazyAssistantPanel } from "./assistant-lazy";
 import { ReferenceLibrary } from './reference-library';
 import { LienAbonnement } from "./lien-abonnement";
 
@@ -170,7 +170,7 @@ function AtelierFrame() {
       </section>
     </main>
     {notice && <p className="u-toast" role="status">{say(notice)}<LienAbonnement message={notice} /></p>}
-    <AssistantPanel />
+    <LazyAssistantPanel />
     {referencesOpen && <ReferenceLibrary onClose={() => setReferencesOpen(false)} />}
     {sheet === "credits" && <CreditSheet />}
     {sheet === "connect" && <ConnectSheet />}

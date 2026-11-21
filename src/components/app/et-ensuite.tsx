@@ -13,7 +13,7 @@ import { assetPath } from "@/lib/site";
 import { videoSeconds } from "@/lib/suite/media";
 import { useStudio } from "./studio-session";
 import { useStudioHome } from "./studio-home-context";
-import { toggleAssistant } from "./assistant-panel";
+import { toggleAssistant } from "./assistant-toggle";
 import { safeHandoffUrl } from "@/lib/agent/source";
 
 export interface SuiteSource {

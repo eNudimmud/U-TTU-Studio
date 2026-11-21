@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AssistantPanel } from "@/components/app/assistant-panel";
+import { LazyAssistantPanel } from "@/components/app/assistant-lazy";
 import { ConnectSheet, CreditSheet } from "@/components/app/studio-frames";
 import { StudioProvider, useStudio } from "@/components/app/studio-session";
 import { useUniverse } from "../app/universe";
@@ -20,7 +20,7 @@ function HoldingFrame({ children }: { children: ReactNode }) {
   return <div className="u-app" data-studio="storyboard" data-universe={universe}>
     <TopBar place="storyboard" />
     {children}
-    <AssistantPanel />
+    <LazyAssistantPanel />
     {sheet === "credits" && <CreditSheet />}
     {sheet === "connect" && <ConnectSheet />}
   </div>;

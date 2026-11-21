@@ -14,22 +14,11 @@ import type { Edit } from '@/lib/montage/edit';
 import { useStudio } from './studio-session';
 import { MediaLibrary, MEDIA_SELECT_EVENT } from './media-library';
 import { UttuFree } from './uttu-free';
+import { toggleAssistant, useAssistantOpen } from './assistant-toggle';
 
-const KEY = 'u-ttu-assistant';
 /** « Plus d’options » of the panel: closed by default, remembered once opened. */
 const MORE_KEY = 'u-ttu-uttu-more';
 const FILE = '.uttu/agent-conversation.json';
-/** A click can land before the panel has subscribed. That one answer is kept until it does. */
-let missedOpen: boolean | null = null;
-let assistantListening = false;
-type AssistantWindow = Window & { __uAssistant?: boolean };
-export function toggleAssistant(force?: boolean) {
-  let next = force ?? true;
-  try { next = force ?? window.localStorage.getItem(KEY) !== '1'; window.localStorage.setItem(KEY, next ? '1' : '0'); } catch {}
-  if (!assistantListening) missedOpen = next;
-  (window as AssistantWindow).__uAssistant = next;
-  window.dispatchEvent(new CustomEvent(KEY, { detail: next }));
-}
 /** Closes the panel and gives the keyboard back to the U*TTU button that opened it. */
 function closeAssistant() {
   toggleAssistant(false);
@@ -86,21 +75,6 @@ function useAssistantRoom(open: boolean, panel: React.RefObject<HTMLElement | nu
     window.addEventListener('resize', later); window.addEventListener('scroll', later, { passive: true });
     return () => { cancelAnimationFrame(frame); grow.disconnect(); window.removeEventListener('resize', later); window.removeEventListener('scroll', later); };
   }, [open, panel]);
-}
-export function useAssistantOpen(): boolean {
-  const [open, setOpen] = useState(false);
-  useLayoutEffect(() => {
-    // Closed on every arrival. ?uttu=1 still opens it once. A previous visit does not leave it covering the work.
-    // Layout, not a passive effect: the face is clickable as soon as it is painted, and this has to be listening already.
-    assistantListening = true;
-    const early = missedOpen !== null ? missedOpen : (window as AssistantWindow).__uAssistant === true;
-    missedOpen = null;
-    if (early) setOpen(true);
-    const sync = (event: Event) => setOpen(Boolean((event as CustomEvent<boolean>).detail));
-    window.addEventListener(KEY, sync);
-    return () => { assistantListening = false; window.removeEventListener(KEY, sync); };
-  }, []);
-  return open;
 }
 export function AssistantPanel() {
   const { t } = useI18n();
