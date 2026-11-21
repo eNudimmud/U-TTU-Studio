@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { LocaleProvider, SkipLink } from "@/components/i18n/provider";
+import { preload } from "react-dom";
 import { catalogHref, loadCatalog } from "@/lib/i18n/catalog";
 import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
 import { htmlLang, type Locale } from "@/lib/i18n/config";
@@ -74,12 +75,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await requestLocale();
+  // The browser reads its catalogue from a static file (components/i18n/provider.tsx): fetch it with the HTML.
+  preload(catalogHref(locale), { as: "fetch", crossOrigin: "anonymous" });
   // suppressHydrationWarning: /studio's boot script marks <html> before React hydrates (studio-boot.ts).
   // React's dev profiler calls performance.measure with a server-component name and can
   // throw a negative timestamp in Chrome. The guard only swallows that exception.
   const measureGuard = `try{var __m=performance.measure.bind(performance);performance.measure=function(){try{return __m.apply(performance,arguments)}catch(e){if(!e||String(e.message||"").indexOf("negative time stamp")<0)throw e}}}catch(e){}`;
   return <html lang={htmlLang(locale)} className={`${geist.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
-    <head><script dangerouslySetInnerHTML={{ __html: measureGuard + HOP_CLEANUP_SCRIPT }} /><link rel="preload" href={catalogHref(locale)} as="fetch" crossOrigin="anonymous" /></head>
+    <head><script dangerouslySetInnerHTML={{ __html: measureGuard + HOP_CLEANUP_SCRIPT }} /></head>
     <body><LocaleProvider initial={locale}><SkipLink />{children}</LocaleProvider></body>
   </html>;
 }
