@@ -48,7 +48,8 @@ test("a shared card is one job, and each option has its own name", () => {
   assert.deepEqual(jobByWorkflow("patina-extract")?.title.en, "Extract a material");
 
   const picture = jobByWorkflow("flux3-regions");
-  assert.deepEqual(picture?.models, ["flux3-regions", "ideogram-edit"]);
+  assert.deepEqual(picture?.models, ["flux3-regions", "ideogram-edit", "kling4-image-edit", "ideogram46-precise-edit"]);
+  assert.equal(jobByWorkflow("ideogram46-image")?.intent, "img-ideogram");
   assert.equal(picture?.intent, "ret-modifier");
   assert.equal(workflowManifest("flux3-regions")?.model, "Flux 3 regions");
   assert.equal(workflowManifest("ideogram-edit")?.model, "Ideogram 4.5 precise");

@@ -78,4 +78,7 @@ export const GRAPH_GAPS: Record<string, readonly string[]> = {
   "scail2-replacement": [],
   "wan3-i2v": [],
   "wan3-reference-video": [],
+  "kling4-image-edit": [],
+  "ideogram46-precise-edit": [],
+  "ideogram46-image": [],
 };

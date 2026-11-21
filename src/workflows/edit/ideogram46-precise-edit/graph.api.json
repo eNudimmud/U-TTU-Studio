@@ -1,0 +1,117 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "carbon_fibre_controller.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "BuildJsonPromptIdeogram",
+    "inputs": {
+      "high_level_description": "Edit @Image1: change ONLY the two side grip panels of the controller. Replace their carbon-fibre weave\nwith anodised aluminium: a fine bead-blasted, satin metallic surface in deep graphite grey, uniform and\nmatte, with a very subtle micro-texture, softly diffused anisotropic highlight running along the length\nof each grip, and crisp machined bevels where the panels meet the body. The metal must read as one solid\nmachined part, not a wrap or a sticker: no carbon weave, no fabric, no brushed lines crossing the shape.\nKeep the lighting exactly as shot: the existing cool rim light from the upper right produces one soft\nelongated highlight ridge per grip, nothing new is lit. The glossy black centre body, the joysticks,\nbuttons, D-pad, centre touchpad, seams, screws, every reflection and the entire background stay\npixel-identical and untouched. No text, no logo, no scratches, no fingerprints.",
+      "background": "",
+      "style": "none",
+      "aesthetics": "",
+      "lighting": "",
+      "medium": "",
+      "color_palette": {
+        "__value__": []
+      },
+      "element": [
+        "4",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "BuildJsonPromptIdeogram"
+    }
+  },
+  "4": {
+    "class_type": "CreateBoundingBoxes",
+    "inputs": {
+      "width": 1536,
+      "height": 2720,
+      "editor_state": {
+        "__value__": []
+      },
+      "last_incoming": {
+        "__value__": []
+      },
+      "background": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CreateBoundingBoxes"
+    }
+  },
+  "5": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PreviewAny"
+    }
+  },
+  "7": {
+    "class_type": "SaveImageAdvanced",
+    "inputs": {
+      "filename_prefix": "api_ideogram_v4_6_precise_image_edit",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "format.channels": "auto",
+      "images": [
+        "20",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImageAdvanced"
+    }
+  },
+  "8": {
+    "class_type": "ImageCompare",
+    "inputs": {
+      "image_a": [
+        "2",
+        0
+      ],
+      "image_b": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageCompare"
+    }
+  },
+  "20": {
+    "class_type": "IdeogramPreciseEditApi",
+    "inputs": {
+      "model": "ideogram-4.6",
+      "model.prompt": [
+        "5",
+        0
+      ],
+      "model.quality": "medium",
+      "model.seed": 1496257313,
+      "model.context_window": "auto",
+      "model.images.image_1": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "IdeogramPreciseEditApi"
+    }
+  }
+}
