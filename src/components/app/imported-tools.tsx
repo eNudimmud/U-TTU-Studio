@@ -29,7 +29,6 @@ import { useStudio, type ImportedStage } from "./studio-session";
 const UI: Record<Locale, {
   groups: Record<PurposeGroup, string>;
   note: string;
-  subTitle: string;
   placeholder: string;
   models: string;
   drop: string;
@@ -44,7 +43,6 @@ const UI: Record<Locale, {
   en: {
     groups: { gaming: "Gaming", edit: "Edit", cinema: "Cinema", finish: "Finish", video: "Video", sound: "Sound", "3d": "3D", story: "Story" },
     note: "Pictures are placeholders, not results.",
-    subTitle: "Comfy subscription",
     placeholder: "Placeholder, not a result",
     models: "{n} models",
     drop: "Drop a file, or choose one",
@@ -79,7 +77,6 @@ const UI: Record<Locale, {
   fr: {
     groups: { gaming: "Jeu", edit: "Retouche", cinema: "Cinéma", finish: "Finition", video: "Vidéo", sound: "Son", "3d": "3D", story: "Récit" },
     note: "Les images sont des emplacements, pas des résultats.",
-    subTitle: "Abonnement Comfy",
     placeholder: "Emplacement, pas un résultat",
     models: "{n} modèles",
     drop: "Dépose un fichier, ou choisis-en un",
@@ -114,7 +111,6 @@ const UI: Record<Locale, {
   de: {
     groups: { gaming: "Spiel", edit: "Bearbeiten", cinema: "Kino", finish: "Abschluss", video: "Video", sound: "Ton", "3d": "3D", story: "Geschichte" },
     note: "Die Bilder sind Platzhalter, keine Ergebnisse.",
-    subTitle: "Comfy-Abo",
     placeholder: "Platzhalter, kein Ergebnis",
     models: "{n} Modelle",
     drop: "Datei ablegen oder auswählen",
@@ -149,7 +145,6 @@ const UI: Record<Locale, {
   es: {
     groups: { gaming: "Juego", edit: "Retoque", cinema: "Cine", finish: "Acabado", video: "Vídeo", sound: "Sonido", "3d": "3D", story: "Relato" },
     note: "Las imágenes son marcadores, no resultados.",
-    subTitle: "Suscripción Comfy",
     placeholder: "Marcador, no es un resultado",
     models: "{n} modelos",
     drop: "Suelta un archivo o elige uno",
@@ -601,7 +596,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
     <p className="u-small">{line}</p>
     {model.billing === "mixed" && model.localCpu.length > 0 ? <p className="u-import-cpu" data-import-cpu="">{model.localCpu.join(", ")} {copy.cpu}</p> : null}
     <ModelChoices job={job} current={model.id} locale={lang} values={amounts} filtre={outilsFiltre} catalogueIntent={embedded ? job.intent ?? null : null} onWorkflow={id => { setCurrent(id); setAsk(false); setNotice(null); setPreview(null); }} onCatalogue={onCatalogue} />
-    <p className="u-small"><span className="u-outil-model">{model.model}</span>{price ? <> · <span className="u-outil-cost u-cost-est" data-import-price="">{price}</span></> : null}{model.billing !== "gpu" ? <> · <RunsMark on="cloud" /></> : null}{model.billing === "gpu" ? <> · <span data-import-subscription-mark="">{copy.subTitle}</span></> : null}</p>
+    <p className="u-small"><span className="u-outil-model">{model.model}</span>{price ? <> · <span className="u-outil-cost u-cost-est" data-import-price="">{price}</span></> : null} · <span data-import-subscription-mark=""><RunsMark on="cloud" /></span></p>
     {model.price.source === "estimate_credits" && model.price.llmExtra ? <p data-import-llm="">{copy.llm}</p> : null}
     {model.warning === "seedance-faces" ? <p data-seedance-faces="">{t("outils.seedanceFaces")}</p> : null}
     <form key={model.id} ref={formRef} className="u-import-fields" onSubmit={event => event.preventDefault()} onInput={() => {
