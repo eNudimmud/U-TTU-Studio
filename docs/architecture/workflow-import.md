@@ -288,3 +288,8 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 
 - `e2e/atelier-capture.spec.ts` : capture d'une carte en desktop et mobile, seulement sur demande (`ATELIER_CARD=<carte> [ATELIER_SHOTS=dossier]`), ignorée sinon. La carte est ouverte, jamais lancée : aucun appel Comfy.
 - `src/lib/workflow-import/pr-summary.ts` et `scripts/import-pr-summary.ts <id> [--shots dossier] [--out pr.md]` : le résumé en français pour JD — ce que fait la carte, où elle apparaît, modèle, chemin (et jumeau Router), prix « ≈ X crédits estimés », licence, captures, reste à faire (rattachement, trous, lignes « à relire » du brouillon).
+
+### B9 — retraits et modèle par défaut
+
+- `src/lib/workflow-import/retirements.ts` : alertes pour la fiche du lundi — template importé retiré de l'index (retirer ou remplacer la carte), template importé modifié (reconvertir le graphe), modèle Router utilisé retiré de la liste, arrêt annoncé par un fournisseur pour un modèle utilisé (`KNOWN_SHUTDOWNS`, vérifié à la source : `openai/gpt-5-nano` le 11.12.2026). `upstream-validation.ts alertes <avant> <après>`.
+- Règle du modèle par défaut : la première option d'une carte est le défaut ; les options au même tarif (même unité) vont du moins cher au plus cher ; des unités différentes ne se comparent pas sans mesure. `orderIssues` liste les écarts ; un changement d'ordre change le défaut et passe par une PR et l'OK de JD. Écart actuel : « Retoucher une image » (Ideogram 4.6 précis, 18, après Kling 4, 20).
