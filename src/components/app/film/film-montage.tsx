@@ -21,8 +21,8 @@ import { useStudio } from "../studio-session";
 import { warmIntent } from "@/lib/render/template-warm";
 import { useAgentDraft } from "../use-agent-draft";
 import { appendAgentMedia, localMediaDuration, type TimedResource } from "@/lib/agent/montage";
+import "./film-shared.css";
 import "./film-montage.css";
-import { StepTools } from "../step-tools";
 import { openStudioTool } from "../studio-nav";
 import { rememberSource } from "../et-ensuite";
 import { outilEtat, outilParId } from "@/lib/outils/catalogue";
@@ -43,7 +43,8 @@ const GLYPHS: Record<Exclude<ActionId, "lecture">, ReactNode> = {
 
 type Sortie = { phase: "idle" } | { phase: "run"; texte: string } | { phase: "done"; texte: string } | { phase: "fail"; texte: string };
 
-export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled: boolean): void; onPlans?(): void; onFinish?(): void }) {
+/** The Montage tool (#outils/montage): a standalone editor, no step before or after it. */
+export function FilmMontage() {
   const { t, say } = useI18n();
   const locale = useLocale();
   const { ready, studio, media, connected, balance, prefs, loadMontages, saveMontage, writeProjectFile, saveExport, finaliseMontage, pendingClip, holdClip, outilsFiltre } = useStudio();
@@ -173,7 +174,6 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
     })().catch(() => { if (!cancelled) { heldOnce.current = ""; setError(t("safety.assetMissing")); } });
     return () => { cancelled = true; };
   }, [pendingClip, holdClip, loaded, studio.project, media, apply, t]);
-  useEffect(() => { onFilled?.(edit.video.length > 0); }, [edit.video.length, onFilled]);
   useEffect(() => {
     try { if (!localStorage.getItem(BULLE_KEY)) setBulle(true); } catch { /* private tab */ }
   }, []);
@@ -332,7 +332,6 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
   return <section className="u-fm" data-film-montage="" aria-labelledby="u-title">
     <header className="u-fm-head">
       <h1 id="u-title" tabIndex={-1} className="u-film-title"><span className="u-film-stage">{t("film2.montage.titre")}</span> <span data-fm-duree="">{edit.name && edit.name !== "Séquence" ? edit.name : t("film2.montage.monFilm")} · {formatClock(duration)}</span></h1>
-      {onFinish && <button type="button" className="u-link u-fm-next" data-fm-next="" onClick={onFinish}>{t("chrome.nextFinish")}</button>}
       <button type="button" className="u-film-gold u-fm-export" data-fm-exporter="" onClick={() => { setSheet(true); setSortie({ phase: "idle" }); }} disabled={Boolean(exportWhy)} aria-describedby={exportWhy ? "u-fm-export-why" : undefined}>{t("film2.montage.exporter")}</button>
       {exportWhy && <span id="u-fm-export-why" className="sr-only">{exportWhy}</span>}
     </header>
@@ -345,7 +344,6 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
             {item.poster && url(item.poster) ? <img src={url(item.poster)} alt="" /> : <span className="u-fm-bin-ph" aria-hidden="true" />}
             <span>{i + 1} · {item.sceneName || item.line.slice(0, 18)}</span>
           </button>)}
-          {onPlans && <button type="button" className="u-fm-bin-item u-fm-bin-plus" onClick={onPlans} aria-label={t("film2.montage.nouveauPlan")}><span aria-hidden="true">+</span><span>{t("film2.montage.nouveauPlanCourt")}</span></button>}
         </div>
         {!bin.length && <p className="u-film-note">{t("film2.montage.binVide")}</p>}
       </aside>
@@ -438,7 +436,6 @@ export function FilmMontage({ onFilled, onPlans, onFinish }: { onFilled?(filled:
       </div>
     </div>
 
-    <StepTools step="edit" />
     {error && <p className="u-film-error" role="alert" data-fm-error="">{error}</p>}
 
     {sheet && <div className="u-film-sheet-back" onClick={() => { if (sortie.phase !== "run") setSheet(false); }}>

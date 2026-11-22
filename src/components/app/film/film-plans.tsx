@@ -26,6 +26,7 @@ import { FilmChoix, type CarteChoix } from "./film-choix";
 import { StepTools } from "../step-tools";
 import { FilmExemples } from "./film-exemples";
 import { FilmReglages } from "./film-reglages";
+import "./film-shared.css";
 import "./film-plans.css";
 
 const DRAFT_KEY = "u-ttu-film2-plan";
