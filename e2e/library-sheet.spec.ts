@@ -70,13 +70,6 @@ test("from a tool page, the library opens over the tool and closes back to it", 
   await expect(page.locator("[data-tool-panel=ret-detourer]")).toBeVisible();
 });
 
-test("Shoot keeps its action budget: no library link there", async ({ page }) => {
-  test.skip(true, "PR B : l’écran PRISE est injoignable (#prise ouvre Plans dans Tools) ; il est supprimé en PR E.");
-  await page.goto("/studio#prise");
-  await expect(page.locator(".u-app")).toHaveAttribute("data-studio", "prise");
-  await expect(page.locator("[data-promptotheque]")).toBeHidden();
-});
-
 test("the sheet keeps Framing, Cinema and Anime, and Anime cards show from the Cinema universe", async ({ page }) => {
   await page.goto("/studio?u=cinema#outils/tous");
   await page.locator("[data-topbar] [data-promptotheque]").click();

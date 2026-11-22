@@ -1,22 +1,14 @@
 // The studio has two live places: Tools (#outils, #outils/<category or tool>) and the Montage tool
 // (#outils/montage). The old pipeline words (#personnage, #prise, ?step=montage…) are retired: the
 // studio rewrites them to Tools first (studio-retired.ts); read here, they fall back on Tools.
-// The Cast, Décor, PRISE and Finaliser screens stay in the code until they are deleted (PR E).
 
 import { STEP_TARGET, TOOLS_WORDS, retiredWord } from "./studio-retired.ts";
 
-export type Tab = "look" | "lora" | "scene" | "prise" | "montage" | "finaliser" | "sphere" | "fiches" | "outils";
+export type Tab = "montage" | "outils";
 
-/** Hash written when the studio moves to a place. Retired places write their Tools address. */
+/** Hash written when the studio moves to a place. */
 export const TAB_HASH: Record<Tab, string> = {
-  look: STEP_TARGET.cast,
-  lora: STEP_TARGET.cast,
-  scene: STEP_TARGET.set,
-  prise: STEP_TARGET.shoot,
   montage: STEP_TARGET.edit,
-  finaliser: STEP_TARGET.finish,
-  sphere: STEP_TARGET.cast,
-  fiches: STEP_TARGET.cast,
   outils: "outils",
 };
 

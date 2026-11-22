@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { stillGraph } from "../src/lib/creation/still.ts";
 import {
-  REGISTRE, TEMPLATES_OFFICIELS, casesVisibles, gesteOuvert, gestesOnglet, mapReferences,
+  REGISTRE, TEMPLATES_OFFICIELS, gesteOuvert, gestesOnglet, mapReferences,
 } from "../src/lib/workflows/registre.ts";
 
 const doc = readFileSync("docs/WORKFLOWS.md", "utf8");
@@ -75,10 +75,10 @@ describe("registre des gestes", () => {
     const wardrobe = REGISTRE.find(item => item.id === "cast-tenue");
     assert.ok(wardrobe);
     assert.equal(wardrobe.minRefs, 2);
-    assert.deepEqual(casesVisibles(wardrobe).map(item => item.role), ["visage", "tenue"]);
+    assert.deepEqual(wardrobe.slots.map(item => item.role), ["visage", "tenue"]);
     const bridge = REGISTRE.find(item => item.id === "prise-raccord");
     assert.ok(bridge);
-    assert.deepEqual(casesVisibles(bridge).map(item => item.role), ["debut", "fin"]);
+    assert.deepEqual(bridge.slots.map(item => item.role), ["debut", "fin"]);
   });
 
   it("keeps an unpriced gesture closed with a one-line reason", () => {
@@ -108,8 +108,7 @@ describe("registre des gestes", () => {
   it("draws one face box per image the graph accepts", () => {
     const row = REGISTRE.find(item => item.id === "cast-photos");
     assert.ok(row);
-    assert.deepEqual(casesVisibles(row).map(item => item.id), ["image_1", "image_2"]);
-    assert.deepEqual(casesVisibles(row).map(item => item.role), ["visage", "visage"]);
-    assert.equal(casesVisibles(row).length, row.slots.length);
+    assert.deepEqual(row.slots.map(item => item.slot), ["image_1", "image_2"]);
+    assert.deepEqual(row.slots.map(item => item.role), ["visage", "visage"]);
   });
 });

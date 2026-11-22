@@ -1,4 +1,4 @@
-/* Shared by the Montage tool and the PRISE screens: titles, chips, notes, the gold button, the export sheet. */
+/* The Montage tool: titles, chips, notes, the gold button, the export sheet. */
 .u-film-title { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #a1a1aa); outline: none; }
 .u-film-stage { color: var(--fg, #f4f4f5); font-weight: 700; }
 .u-film-eyebrow { margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #a1a1aa); }

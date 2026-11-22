@@ -4,14 +4,11 @@
 
 export type TemplateId = "still" | "run" | "video" | "suite" | "graphs" | "bubble" | "mesh";
 
-export type StudioPanel = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils" | "storyweave";
+export type StudioPanel = "prise" | "montage" | "outils" | "storyweave";
 
 const PANEL_TEMPLATES: Record<StudioPanel, readonly TemplateId[]> = {
-  lora: ["still"],
-  scene: ["still", "mesh"],
   prise: ["run", "video"],
   montage: ["suite", "run"],
-  finaliser: ["suite", "graphs"],
   outils: ["graphs", "bubble", "mesh"],
   storyweave: ["graphs", "bubble"],
 };

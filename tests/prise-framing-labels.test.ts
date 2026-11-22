@@ -2,9 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CADRAGES, CADRAGE_LABEL, CAMERAS, CAMERA_LABEL } from "../src/lib/prise/copy.ts";
-import { CADRAGE_FRAMING, cadrageLabel, storyboardCadrageLabel, cameraMoveLabel, filmCameraTerm, shortTerm } from "../src/lib/prise/framing-terms.ts";
+import { CADRAGE_FRAMING, cadrageLabel, storyboardCadrageLabel, cameraMoveLabel, shortTerm } from "../src/lib/prise/framing-terms.ts";
 import { FRAMING_CARDS } from "../src/lib/sections/framing.ts";
-import { CAMERAS as FILM_CAMERAS } from "../src/lib/film/reglages.ts";
 import { CADRAGES as SB_CADRAGES } from "../src/lib/storyboard/storyboard.ts";
 
 const LOCALES = ["en", "fr", "de", "es"] as const;
@@ -21,7 +20,6 @@ test("PRISE shot names are the Framing · shots card names, in all four language
   }
   for (const move of CAMERAS) for (const code of LOCALES) assert.ok(cameraMoveLabel(move, code).trim(), `${move} ${code}`);
   for (const move of CAMERAS) assert.equal(CAMERA_LABEL[move], cameraMoveLabel(move, "fr"));
-  for (const camera of FILM_CAMERAS) for (const code of LOCALES) assert.ok(filmCameraTerm(camera, code).trim());
 });
 
 test("the waist-up shot is no longer called « plan moyen », and the shot sizes sit on the right step", () => {
