@@ -2214,7 +2214,6 @@ button.u-section-door.u-universe-card[aria-pressed="true"] { outline: none; bord
 .u-model-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .u-runs { font-size: 11px; line-height: 1.35; color: var(--ok); }
 .u-runs[data-runs="cloud"] { color: var(--accent); }
-.u-sub-tag { display: inline-block; padding: 2px 7px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--radius-pill); font: 500 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .u-model-price { color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 700px) {
   /* The heading and the first tool row share the first screen. Search and the other rows follow. */
