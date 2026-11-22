@@ -57,7 +57,9 @@ test("un brief ambigu pose la question, et la réponse change le découpage et l
   assert.equal(train.cadrage, "serre");
   assert.match(train.action, /Pas de contrechamp/);
   assert.equal(train.son.ambiance.length > 0, true);
-  assert.match(train.promptManuel ?? "", /No reverse shot/);
+  assert.match(train.promptManuel ?? "", /The audience does not see who she recognizes\. No reverse shot\./);
+  assert.doesNotMatch(train.promptManuel ?? "", /frère|caché|gare|Stay on her|hidden until/);
+  assert.match(answered.book.decisions.find(item => item.constraint.kind === "reveal")?.content ?? "", /frère/);
   assert.equal(tousLesPlans(answered.board).some(item => item.id === "p-reverse"), false);
   assert.ok(station);
   assert.match(station.action, /première fois/);
@@ -205,7 +207,9 @@ test("une phrase ordinaire ne pose pas de question, et un choix reste modifiable
   const id = answered.book.decisions.find(item => item.constraint.kind === "sound")!.id;
   const edited = editDecision(answered.book, id, "Un silence, puis le frein du train.", NOW);
   const baked = rebakeBoard(answered.board, edited);
-  assert.match(hold(baked).promptManuel ?? "", /silence/);
+  assert.match(edited.decisions.find(item => item.id === id)?.content ?? "", /silence/);
+  assert.doesNotMatch(hold(baked).promptManuel ?? "", /silence|frein/);
+  assert.match(hold(baked).promptManuel ?? "", /No reverse shot/);
   const removed = removeDecision(edited, id, NOW);
   const cleared = rebakeBoard(baked, removed);
   assert.equal(removed.decisions.find(item => item.id === id)?.replacedBy, "removed");
@@ -232,6 +236,26 @@ test("une réponse rapide peut être complétée ensuite, sans reposer la questi
   const reveal = later.book.decisions.find(item => !item.replacedBy && item.constraint.kind === "reveal");
   assert.equal(reveal?.constraint.kind === "reveal" && reveal.constraint.who, "son frère");
   assert.match(later.board.sequences.flatMap(seq => seq.plans).map(plan => plan.action).join("\n"), /première fois/);
+});
+
+const FRENCH = /[éèêëàâäùûüôöîïçœ«»]|\b(?:elle|dans|le|la|les|pas|de|du|des|une|frère|frere|gare|annonce|contrechamp|reste|cadre|wagon|voit|pour|première|premiere|quelqu|caché|cache|jusqu)\b/i;
+
+test("aucun texte français ne fuit dans le prompt envoyé au modèle", () => {
+  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "frq" }));
+  if (asked.kind !== "ask") return;
+  const answered = consultDirection(input({ text: ANSWER, suffix: "fra", book: asked.book }));
+  assert.equal(answered.kind, "apply");
+  if (answered.kind !== "apply") return;
+  for (const plan of tousLesPlans(answered.board)) {
+    assert.doesNotMatch(plan.promptManuel ?? "", FRENCH, plan.id);
+  }
+  const train = hold(answered.board);
+  assert.equal(train.promptManuel, "Close-up. She stays in frame in the carriage. She recognizes someone and freezes. Static camera, it does not move. The audience does not see who she recognizes. No reverse shot. Sound: The next-stop announcement covers the start of her breathing.");
+  const station = tousLesPlans(answered.board).find(item => item.id === "p-reveal");
+  assert.match(station?.promptManuel ?? "", /At the station, the audience sees her brother for the first time/);
+  assert.doesNotMatch(station?.promptManuel ?? "", /hidden|caché|until the station/);
+  const trace = answered.book.decisions.find(item => !item.replacedBy && item.constraint.kind === "reveal");
+  assert.match(trace?.content ?? "", /Son frère reste caché jusqu’à la gare|frère/);
 });
 
 test("montrer le frère sans dire où contredit la décision au lieu de l’effacer", () => {
