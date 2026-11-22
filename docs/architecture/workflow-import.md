@@ -232,3 +232,14 @@ Forty-six more official templates use the same folder and the same confirm path.
 Purpose groups stay the ones above. Cast, Shoot and Story are `story`. Sound is `sound`. Gaming is `gaming`. Edit stays `edit`. Upscale, relight and HDR are `finish`. Pub & Marque (a subject with a product, an exploded view) is `cinema`, the picture group. The sofa swap is `edit`, because it changes a picture, and it stays closed: no evaluable price.
 
 Within a group, alternatives for one job are neighbours, cheapest first. The card shows the model name and `≈ X credits estimated`. Seedance 2.5 at 1080p, the seven-shot Kling sheet and Seedance extend stay, at the expensive end of their job.
+
+## Atelier d'import (conception validée par JD le 22.11.2026)
+
+Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conception ». Rien n'est importé sans la validation de JD (fiche du lundi), rien n'est dépensé sans son oui écrit sur un montant, rien ne fusionne sans son OK.
+
+### B1 — relevé du catalogue
+
+- `src/lib/workflow-import/upstream.ts` : fonctions pures (lecture de `templates/index.json`, des empreintes des fichiers de workflow, de la liste Router de `docs.comfy.org/llms.txt`, des versions ComfyUI ; comparaison de deux relevés ; note en français).
+- `scripts/upstream-snapshot.ts [sortie.json] [--no-schemas]` : écrit un relevé daté (par défaut `src/lib/workflow-import/upstream/snapshot.json`). Sources publiques seulement : aucun compte Comfy, aucun crédit.
+- `scripts/upstream-diff.ts <avant.json> <après.json> [--json]` : nouveaux, modifiés (`usage` exclu : il bouge chaque jour) et retirés, pour les templates et les modèles Router, plus les nouvelles versions ComfyUI.
+- Le relevé versionné sert de point de départ. La routine quotidienne compare un relevé frais à celui-ci et écrit la note dans le Vault ; elle ne modifie pas le dépôt.
