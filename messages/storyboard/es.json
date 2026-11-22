@@ -722,6 +722,17 @@
     "refSoundLine": "Desde este dispositivo",
     "refCastLine": "Desde la galería del estudio",
     "refDecorLine": "Desde la galería del estudio",
-    "mentionSeparate": "El reparto y el decorado quedan separados. @ nombra uno de ellos."
+    "mentionSeparate": "El reparto y el decorado quedan separados. @ nombra uno de ellos.",
+    "choiceTitle": "Decisiones",
+    "choiceConfirmed": "Decidido",
+    "choiceDelegated": "Dejado a Uttu",
+    "choiceProposed": "Sugerencia de Uttu",
+    "choiceEdit": "Editar",
+    "choiceSave": "Guardar",
+    "choiceRemove": "Quitar",
+    "choiceScopeShot": "Este plano",
+    "choiceScopeScene": "Esta escena",
+    "choiceScopeSequence": "Estas escenas",
+    "choiceScopeProject": "Toda la película"
   }
 }

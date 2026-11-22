@@ -13,6 +13,7 @@ import { filmLabel } from "@/lib/storyweave/film-gate";
 import { cuesOf, scenesOf, wordCount } from "@/lib/storyweave/script";
 import { shotRows, type SwEdit } from "@/lib/storyweave/timeline";
 import type { SwVersion } from "@/lib/storyweave/versions";
+import { decisionsForShot, sceneIdOf, type DirectionBook, type DirectionDecision } from "@/lib/storyweave/direction";
 import { zipStore } from "@/lib/storyweave/zip";
 import { useStudio } from "../app/studio-session";
 import { Icon, ICON } from "./icons";
@@ -53,7 +54,7 @@ async function saveZip(name: string, files: { name: string; url: string }[]): Pr
 
 export function Panel({
   sb, data, edit, view, shotId, element, versions, savedLabel, pictureOf, filesFor, shotPicture, shotVideo, missingPicture, locked, filming,
-  filmNote, filmArmed, toolBusy,   onView, onShot, onElement, onPublish, onRestore, onExport, onLock, onEngine, onFilm, onFinish, onKeep, onRewrite, onLine, onRunTool, onDraft, dock = null,
+  filmNote, filmArmed, toolBusy, book, onSaveChoice, onRemoveChoice, onView, onShot, onElement, onPublish, onRestore, onExport, onLock, onEngine, onFilm, onFinish, onKeep, onRewrite, onLine, onRunTool, onDraft, dock = null,
 }: {
   sb: Storyboard | null;
   data: Storyboards;
@@ -74,6 +75,9 @@ export function Panel({
   filmNote: string;
   filmArmed: boolean;
   toolBusy: boolean;
+  book: DirectionBook;
+  onSaveChoice: (id: string, content: string) => void;
+  onRemoveChoice: (id: string) => void;
   onView: (view: SwView) => void;
   onShot: (shotId: string) => void;
   onElement: (element: SwElement) => void;
@@ -206,6 +210,7 @@ export function Panel({
           <div className="sw-sl"><span>{String(item.index).padStart(2, "0")}</span><span>{formatClock(item.start)}–{formatClock(item.end)}</span><span>{[item.cadrage ? t(`storyboard.sheet.cadrage.${item.cadrage}`) : "", item.camera ? t(`storyboard.sheet.cam.${item.camera}`) : ""].filter(Boolean).join(" · ")}</span></div>
           <h3>{item.title || t("storyweave.untitled")}</h3>
           <p>{item.action}</p>
+          {sb && <Choices board={sb} book={book} shotId={item.shotId} onSave={onSaveChoice} onRemove={onRemoveChoice} />}
           {item.line && <div className={`sw-line${item.proposal ? " is-prop" : ""}`}>
             <div className="sw-who">{item.voice ? t("storyweave.narrator") : (item.who || t("storyweave.dialogue"))}</div>
             <textarea aria-label={item.title} defaultValue={item.line} onBlur={event => { if (event.target.value !== item.line) onLine(item.shotId, event.target.value); }} />
@@ -235,7 +240,7 @@ export function Panel({
         <div className="sw-quiet">{t("storyweave.waiting", { n: String(cues.filter(cue => !cue.recorded && (cue.group === "narration" || cue.group === "dialogue")).length) })}</div>
         <SoundDesk cues={cues} busy={toolBusy} onRun={onRunTool} />
       </>}
-      {view === "shot" && shot && scene && <ShotSheet plan={shot} scene={scene} data={data} locked={locked(shot.id)} missing={missingPicture(shot)} filming={filming} filmNote={filmNote} filmArmed={filmArmed} picture={shotPicture(shot)} video={shotVideo(shot)} toolBusy={toolBusy} onRunTool={onRunTool}
+      {view === "shot" && shot && scene && sb && <ShotSheet plan={shot} scene={scene} board={sb} book={book} onSaveChoice={onSaveChoice} onRemoveChoice={onRemoveChoice} data={data} locked={locked(shot.id)} missing={missingPicture(shot)} filming={filming} filmNote={filmNote} filmArmed={filmArmed} picture={shotPicture(shot)} video={shotVideo(shot)} toolBusy={toolBusy} onRunTool={onRunTool}
         engineOpen={menu === "engine"} onEngineOpen={() => setMenu(current => current === "engine" ? null : "engine")} onEngine={rendu => { setMenu(null); onEngine(shot.id, rendu); }}
         onBack={() => onView("overview")} onLock={on => onLock(shot.id, on)} onFilm={() => onFilm(shot.id)} onFinish={() => onFinish(shot.id)} onDownload={() => void download(shot.titre || "shot", shotFiles(shot, data, href))} />}
       {view === "element" && element && <>
@@ -247,6 +252,37 @@ export function Panel({
     </div>
     {dock}
   </aside>;
+}
+
+function Choices({ board, book, shotId, onSave, onRemove }: {
+  board: Storyboard;
+  book: DirectionBook;
+  shotId: string;
+  onSave: (id: string, content: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const { t } = useI18n();
+  const [edit, setEdit] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const rows = decisionsForShot(book, shotId, sceneIdOf(board, shotId));
+  if (!rows.length) return null;
+  const status = (row: DirectionDecision) => t(row.status === "confirmed" ? "storyweave.choiceConfirmed" : row.status === "delegated" ? "storyweave.choiceDelegated" : "storyweave.choiceProposed");
+  const scope = (row: DirectionDecision) => t(row.scope === "shot" ? "storyweave.choiceScopeShot" : row.scope === "scene" ? "storyweave.choiceScopeScene" : row.scope === "project" ? "storyweave.choiceScopeProject" : "storyweave.choiceScopeSequence");
+  return <section className="sw-choices" data-sw-choices="">
+    <div className="sw-lbl">{t("storyweave.choiceTitle")}</div>
+    {rows.map(row => <article key={row.id} className="sw-choice" data-sw-choice={row.id}>
+      <p><b>{status(row)}</b> · {scope(row)}</p>
+      {edit === row.id
+        ? <textarea aria-label={t("storyweave.choiceEdit")} value={draft} onChange={event => setDraft(event.target.value)} />
+        : <p>{row.content}</p>}
+      <div className="sw-acts">
+        {edit === row.id
+          ? <button type="button" className="sw-chip" data-sw-choice-save="" onClick={() => { onSave(row.id, draft); setEdit(null); }}>{t("storyweave.choiceSave")}</button>
+          : <button type="button" className="sw-chip" data-sw-choice-edit="" onClick={() => { setEdit(row.id); setDraft(row.content); }}>{t("storyweave.choiceEdit")}</button>}
+        <button type="button" className="sw-chip" data-sw-choice-remove="" onClick={() => onRemove(row.id)}>{t("storyweave.choiceRemove")}</button>
+      </div>
+    </article>)}
+  </section>;
 }
 
 function ScriptEmpty({ onBack, onWrite }: { onBack: () => void; onWrite: (text: string) => void }) {
@@ -319,9 +355,13 @@ function playUrl(url: string) {
   void audio.play().catch(() => undefined);
 }
 
-function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, filmArmed, picture, video, toolBusy, onRunTool, engineOpen, onEngineOpen, onEngine, onBack, onLock, onFilm, onFinish, onDownload }: {
+function ShotSheet({ plan, scene, board, book, onSaveChoice, onRemoveChoice, data, locked, missing, filming, filmNote, filmArmed, picture, video, toolBusy, onRunTool, engineOpen, onEngineOpen, onEngine, onBack, onLock, onFilm, onFinish, onDownload }: {
   plan: PlanSB;
   scene: ReturnType<typeof scenesOf>[number];
+  board: Storyboard;
+  book: DirectionBook;
+  onSaveChoice: (id: string, content: string) => void;
+  onRemoveChoice: (id: string) => void;
   data: Storyboards;
   locked: boolean;
   missing: boolean;
@@ -355,6 +395,8 @@ function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, film
     <div className="sw-back"><button type="button" className="sw-txt" onClick={onBack}><Icon d={ICON.back} />{t("storyweave.shots")}</button></div>
     <div className="sw-hero">{video ? <video src={video} poster={picture || undefined} controls playsInline preload="metadata" /> : picture ? <img src={picture} alt="" /> : <span className="sw-ph" />}{!filmed && !video && <span className="sw-badge">{t("storyweave.stillBadge")}</span>}</div>
     <h2 style={{ marginTop: 18 }}>{plan.titre || t("storyweave.untitled")}</h2>
+    {plan.action && <p className="sw-shot-action" data-sw-shot-action="">{plan.action}</p>}
+    {plan.son.ambiance && <p data-sw-shot-sound="">{plan.son.ambiance}</p>}
     <div className="sw-stats">{t("storyweave.shotMeta", { n: String(scene.index), range: `${formatClock(scene.start)}–${formatClock(scene.end)}`, seconds: String(scene.end - scene.start), framing: [scene.cadrage ? t(`storyboard.sheet.cadrage.${scene.cadrage}`) : "", scene.camera ? t(`storyboard.sheet.cam.${scene.camera}`) : ""].filter(Boolean).join(", ") })}</div>
     {filmed && !again && <button type="button" className="sw-txt" data-sw-again="" aria-describedby="sw-again-why" disabled={filming} onClick={() => setAgain(true)}>{t("storyweave.anotherTake")}</button>}
     {filmed && !again && <p id="sw-again-why" className="sw-fine">{filming ? t("storyweave.waitingRender") : t("storyweave.anotherTakeNote")}</p>}
@@ -368,6 +410,7 @@ function ShotSheet({ plan, scene, data, locked, missing, filming, filmNote, film
       {again && <p className="sw-fine">{t("storyweave.anotherTakeNote")}</p>}
       <p id="sw-film-why" className="sw-fine" data-sw-ref-missing={missing ? "" : undefined}>{filmNote || (filming ? t("storyweave.waitingRender") : missing ? t("storyboard.cinema.errors.REFERENCE_MISSING") : devis.total === null ? t("storyweave.beforeLaunch") : t("storyweave.filmFine"))}</p>
     </div>}
+    <Choices board={board} book={book} shotId={plan.id} onSave={onSaveChoice} onRemove={onRemoveChoice} />
     <ul className="sw-facts">
       <li><span className="sw-k">{t("storyweave.engine")}</span><span className="sw-v">{engine}</span><button type="button" className="sw-txt" aria-expanded={engineOpen} onClick={onEngineOpen}>{t("storyweave.change")}</button></li>
       {engineOpen && <li><button type="button" className="sw-txt" onClick={() => onEngine("rapide")}>{t("storyweave.engineLtx")}</button><button type="button" className="sw-txt" onClick={() => onEngine("fidele")}>{t("storyweave.engineH3")}</button></li>}

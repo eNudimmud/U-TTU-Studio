@@ -11,6 +11,7 @@ import type { VaultStore } from "../coffre/store.ts";
 import type { RenderClient } from "../render/client.ts";
 import { PENDING_RENDER_KEY, clearPending, readPending, type PendingRender } from "../render/recovery.ts";
 import { cheminJson, lireStoryboard, trouverPlan, type PlanSB, type Storyboard } from "../storyboard/storyboard.ts";
+import { directionPath, emptyDirectionBook, promptWithDirection, readDirectionBook } from "../storyweave/direction.ts";
 import { cinemaAccountScope } from "./account.ts";
 import { commitIntent, undoIntent, type Applied, type ApplyEnv } from "./commands.ts";
 import { buildIntentContext, shotRevisionOf, type CatalogueReference } from "./context.ts";
@@ -402,7 +403,9 @@ export function createCinemaController(ports: ControllerPorts) {
         approvedKeyframeAssetId = keyframe.assetId;
         pictures = [keyframe.assetId];
       }
-      const prompt = [plan.promptManuel?.trim() || plan.action.trim() || plan.titre.trim(), request.output === "keyframe" ? chain.slotLines : ""].filter(Boolean).join("\n");
+      const stored = readDirectionBook((await store.get(directionPath(scope.storyboardId)))?.text ?? null) ?? emptyDirectionBook();
+      const directed = promptWithDirection(storyboard, plan, stored, plan.promptManuel?.trim() || plan.action.trim() || plan.titre.trim());
+      const prompt = [directed, request.output === "keyframe" ? chain.slotLines : ""].filter(Boolean).join("\n");
       const seed = ports.seed();
       const graph = request.graphFor({ prompt, pictures, seed, plan });
       const workflowDigest = request.manifest.graphSha256;

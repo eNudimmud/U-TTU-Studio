@@ -19,6 +19,7 @@ import { devisStoryboard, plansATourner, reglagesDuPlan } from "@/lib/storyboard
 import { definirPersonnage, ecrireStoryboard, type Gabarits, type Question } from "@/lib/storyboard/ecrire";
 import { catalogue, contexteDuCatalogue } from "@/lib/storyboard/identites";
 import { fileVide, finDuPlan, suivantDeLaFile, versPlanFilm, type FileTournage } from "@/lib/storyboard/film";
+import { directionPath, emptyDirectionBook, readDirectionBook } from "@/lib/storyweave/direction";
 import {
   archiver, changerFormat, cheminMarkdown, dureeTotale, etatDuPlan, filtrer, majPlan,
   progression, retirerPlan, tousLesPlans, trouverPlan, type DureeCible, type Filtre, type Format, type PlanSB, type Storyboard,
@@ -156,8 +157,9 @@ export function StoryboardPage({ initialId, print, initialU11 = false, initialSw
     const found = trouverPlan(board, enCours);
     if (!found) { terminer(enCours, false); return; }
     lance.current = enCours;
-    const envoi = versPlanFilm(board, found.plan, known);
     void (async () => {
+      const book = readDirectionBook(await studio.readProjectFile(directionPath(board.id))) ?? emptyDirectionBook();
+      const envoi = versPlanFilm(board, found.plan, known, book);
       if (found.plan.planFilmId !== envoi.planId) await data.sauver(majPlan(board, found.plan.id, { planFilmId: envoi.planId }), { now: true });
       if (lance.current !== enCours) return;
       studio.resetRun();

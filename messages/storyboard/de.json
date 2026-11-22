@@ -722,6 +722,17 @@
     "refSoundLine": "Von diesem Gerät",
     "refCastLine": "Aus der Studiogalerie",
     "refDecorLine": "Aus der Studiogalerie",
-    "mentionSeparate": "Cast und Dekor bleiben getrennt. @ nennt eines davon."
+    "mentionSeparate": "Cast und Dekor bleiben getrennt. @ nennt eines davon.",
+    "choiceTitle": "Entscheidungen",
+    "choiceConfirmed": "Entschieden",
+    "choiceDelegated": "Uttu überlassen",
+    "choiceProposed": "Uttus Vorschlag",
+    "choiceEdit": "Ändern",
+    "choiceSave": "Sichern",
+    "choiceRemove": "Entfernen",
+    "choiceScopeShot": "Diese Einstellung",
+    "choiceScopeScene": "Diese Szene",
+    "choiceScopeSequence": "Diese Szenen",
+    "choiceScopeProject": "Der ganze Film"
   }
 }
