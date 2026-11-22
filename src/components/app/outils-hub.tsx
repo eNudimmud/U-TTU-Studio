@@ -750,7 +750,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     <div className="u-tool-step u-model-card" data-tool-step="modele">
       <span className="u-label">{t("outils.model")}</span>
       <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
-      {subscription ? <span className="u-sub-tag" data-tool-subscription="">{t("toolsPage.subscription")}</span> : outilsFiltre.creditsOnly ? <RunsMark on="credits" /> : null}
+      {subscription ? <span data-tool-subscription=""><RunsMark on="cloud" /></span> : outilsFiltre.creditsOnly ? <RunsMark on="credits" /> : null}
       {outil.attribution && <span className="u-small" data-model-attribution="">{t(`outils.attribution.${outil.id}`)}</span>}
       <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} onImported={onImported} />
     </div>
@@ -890,7 +890,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     </Fold>}
     <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
-      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}{subscription ? <span data-tool-go-subscription=""> · {t("toolsPage.subscription")}</span> : null}</span>}
+      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}{subscription ? <span data-tool-go-subscription=""> · {t("toolsPage.runsCloud")}</span> : null}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
     {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { n: liveQuote, credits: formatEstimate(liveQuote) })}</p>}
