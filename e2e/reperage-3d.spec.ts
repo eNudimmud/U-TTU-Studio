@@ -318,13 +318,13 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   expect(Object.values(comfy.graphs[0]).some(node => node.class_type === "StyleModelApply")).toBe(false);
   const encode = Object.values(comfy.graphs[0]).find(node => node.class_type === "CLIPTextEncode" && String(node.inputs.text ?? "").startsWith("Photorealistic"));
   const text = String(encode?.inputs.text ?? "");
-  expect(text).toContain("The place is real: Place d'essai, Lausanne, Suisse");
-  expect(text).toMatch(/about \d+ m above the ground|at a person's eye height/);
-  expect(text).toContain("never raise, lower or move the camera");
+  expect(text).toContain("Place d'essai, Lausanne, Suisse, as it really looks.");
+  expect(text).toMatch(/Seen from (about \d+ m above the ground|street level at eye height)/);
+  expect(text).not.toMatch(/camera|lens/);
   expect(text).not.toContain("image 2");
   expect(text).toContain("Fin d’après-midi d’automne, sous la neige.");
   expect(text).not.toContain("Natural daylight");
-  expect(text.split("\n").at(-1)).toMatch(/^Empty of people\. No text/);
+  expect(text.split("\n").at(-1)).toBe("A deserted place; walls and shopfronts are blank, without lettering.");
   expect(outside.filter(url => !/\/api\//.test(url))).toEqual([]);
 });
 
