@@ -168,7 +168,7 @@ export interface DecorInput {
   /** Credits of the open photos sent with the frame, kept in the décor's note. */
   credits?: string[];
   /** Called once the décor is filed in DÉCOR. */
-  onFiled?(filed: { id: string; name: string; cost: number | null; quote: number; image: Blob }): void;
+  onFiled?(filed: { id: string; name: string; cost: number | null; quote: number; image: Blob; path: string }): void;
 }
 
 /** The controller with every method answered asynchronously (its module is fetched on first use). */
@@ -1247,7 +1247,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       await reload();
       setPickedDecor(id);
       setNotice(t("create.filed"));
-      input.onFiled?.({ id, name, cost: result.costCredits, quote: quote.credits, image: result.image });
+      input.onFiled?.({ id, name, cost: result.costCredits, quote: quote.credits, image: result.image, path: sheet });
       return true;
     } catch (error) {
       if (error instanceof RenderError && error.code === "subscription") {

@@ -1390,7 +1390,8 @@
       "title": "Your set is ready",
       "saved": "It's saved in your sets.",
       "again": "Redo",
-      "go": "Use in a shot"
+      "go": "Use in a shot",
+      "size": "The set comes out at {w} × {h}. To deliver it above HD, enlarge it to 2K without redrawing anything:"
     },
     "example": {
       "tag": "Example",
