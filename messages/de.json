@@ -19,7 +19,6 @@
     "character": "Besetzung",
     "scene": "Kulisse",
     "take": "Take",
-    "sphere": "Sphäre",
     "sheets": "Karten",
     "studio": "Mein Studio",
     "connect": "Verbinden",
@@ -27,8 +26,7 @@
     "opening": "Mein Studio wird geöffnet…",
     "takeRunning": "Take läuft",
     "sceneRunning": "Szene läuft",
-    "renderCredits": "Credits des Render-Kontos",
-    "finish": "FINALISIEREN"
+    "renderCredits": "Credits des Render-Kontos"
   },
   "landing": {
     "home": "U*TTU Studio — Start",
@@ -47,23 +45,6 @@
     "sub2": "{n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, mit einer Kalkulation vor jedem.",
     "g1": "Eine Figur, dieselbe in jeder Einstellung.",
     "g1Alt": "Uttu, eine verhüllte spinnenartige Göttin der Schöpfung, auf einem nächtlichen Kai",
-    "flow": {
-      "cast": {
-        "name": "BESETZUNG"
-      },
-      "decor": {
-        "name": "KULISSE"
-      },
-      "prise": {
-        "name": "TAKE"
-      },
-      "montage": {
-        "name": "SCHNITT"
-      },
-      "finaliser": {
-        "name": "FINALISIEREN"
-      }
-    },
     "also": {
       "library": {
         "name": "{n} Werkzeuge, jedes mit Kalkulation"
@@ -102,14 +83,12 @@
   },
   "why": {
     "unchanged": "Nichts hat sich geändert.",
-    "needName": "Ein Name fehlt.",
     "needKey": "Der Schlüssel fehlt.",
     "planFresh": "Dieser Take steht schon am Anfang.",
     "hold": "Kalkulation oder Guthaben hält die Geste zurück."
   },
   "verb": {
     "relier": "Verbinden",
-    "lancer": "Aufrufen",
     "tourner": "Drehen",
     "former": "Trainieren",
     "filmer": "Filmen",
@@ -747,7 +726,6 @@
   },
   "stage": {
     "name": "Name",
-    "chooseDecor": "Kulisse wählen",
     "connectComfy": "Mein Comfy-Konto verbinden",
     "noQuote": "Für diese Einstellung gibt es keine Kalkulation. Nichts geht raus.",
     "creditsShort": "Credits",
@@ -757,41 +735,20 @@
     }
   },
   "create": {
-    "castLead": "Erschaffe die Figur, dann nutze sie wieder.",
-    "prompt": "Text",
-    "castPromptPh": "Eine Frau im dunklen Mantel, ruhiger Blick.",
-    "name": "Name",
-    "castButtonClosed": "Figur erstellen",
-    "decorButtonClosed": "Kulisse erstellen",
-    "confirmTitle": "Jetzt erstellen?",
-    "confirmBody": "Die Kalkulation ist da. Ohne diese Geste geht nichts raus.",
     "needLink": "Verbinde dein Render-Konto, um zu erstellen.",
     "needCeiling": "Das Guthaben deckt diese Schätzung nicht.",
     "filed": "Das Bild ist abgelegt.",
-    "running": "Das Bild wird erzeugt.",
     "failed": "Das Bild ist nicht fertig geworden. Nichts wurde abgelegt.",
     "gallery": "Galerie",
     "rename": "Umbenennen",
     "duplicate": "Duplizieren",
     "delete": "Löschen",
     "deleteYes": "Endgültig löschen",
-    "suggestions": "Vorschläge",
-    "suggestQuai": "Ein Kai bei Nacht",
-    "suggestPluie": "Eine Straße im Regen",
-    "suggestToit": "Ein Dach bei Sonnenaufgang",
-    "decorLead": "Erschaffe den Ort, dann nutze ihn wieder.",
     "copyProject": "Kopieren nach {name}",
     "copied": "In das andere Projekt kopiert.",
     "imported": "Hinzugefügt: {count}",
     "noPicture": "Für den Take fehlt ein Bild.",
-    "deleted": "„{name}“ entfernt",
-    "importName": {
-      "lead": "{name} ist in deinem CAST und für PRISE gewählt. Prüfe den Namen: er steht im Einstellungstext und im Schnitt.",
-      "saved": "Name behalten: {name}. Für PRISE gewählt.",
-      "label": "Name der Figur",
-      "save": "Diesen Namen behalten",
-      "next": "Weiter zu DÉCOR"
-    }
+    "deleted": "„{name}“ entfernt"
   },
   "montage": {
     "time": "{now} / {total}",
@@ -820,14 +777,7 @@
     "auto": "Was du in meinen Kreationen erstellst, wird hier von selbst abgelegt."
   },
   "gestes": {
-    "ask": "Was willst du tun?",
-    "more": "Weitere Werkzeuge",
-    "less": "Weniger Werkzeuge",
-    "startExample": "Mit diesem Beispiel starten",
-    "need": "Es braucht: {list}",
     "unwired": "Dieses Werkzeug ist noch nicht verfügbar. Es wird nichts gesendet.",
-    "needRefs": "Eine Referenz fehlt.",
-    "needOutfit": "Das Foto der Kleidung fehlt.",
     "raisons": {
       "castExpression": "Bald: der Preis ist noch nicht geprüft.",
       "castLight": "Bald: der Preis ist noch nicht geprüft.",
@@ -859,220 +809,161 @@
       "vfx": "Effekte"
     },
     "castPhotos": {
-      "title": "Aus Fotos",
-      "phrase": "Das Gesicht kommt von deinen Fotos."
+      "title": "Aus Fotos"
     },
     "castSheet": {
-      "title": "Ansichtstafel",
-      "phrase": "Vorne, Profil und Rücken, dieselbe Person."
+      "title": "Ansichtstafel"
     },
     "castText": {
-      "title": "Aus einem Text",
-      "phrase": "Eine erfundene Person, ohne Foto."
+      "title": "Aus einem Text"
     },
     "castWardrobe": {
-      "title": "Kleidung oder Haar",
-      "phrase": "Das Gesicht bleibt. Kleidung oder Haar wechselt."
+      "title": "Kleidung oder Haar"
     },
     "castAngle": {
-      "title": "Anderer Winkel",
-      "phrase": "Eine neue Pose oder ein anderer Winkel."
+      "title": "Anderer Winkel"
     },
     "castExpression": {
-      "title": "Ausdruck",
-      "phrase": "Das Gesicht wechselt den Ausdruck."
+      "title": "Ausdruck"
     },
     "castLight": {
-      "title": "Neu beleuchten",
-      "phrase": "Das Licht wechselt, das Gesicht bleibt."
+      "title": "Neu beleuchten"
     },
     "castUpscale": {
-      "title": "Vergrößern",
-      "phrase": "Mehr Detail, dasselbe Bild."
+      "title": "Vergrößern"
     },
     "castVolume": {
-      "title": "Volumen",
-      "phrase": "Eine Form, aus einem Foto."
+      "title": "Volumen"
     },
     "decorText": {
-      "title": "Aus einem Text",
-      "phrase": "Ein Ort, ohne Foto."
+      "title": "Aus einem Text"
     },
     "decorPhoto": {
-      "title": "Aus einem Foto",
-      "phrase": "Der Ort beginnt mit einem echten Foto."
+      "title": "Aus einem Foto"
     },
     "decorTime": {
-      "title": "Stunde und Wetter",
-      "phrase": "Gleicher Ort, andere Stunde, Wetter oder Jahreszeit."
+      "title": "Stunde und Wetter"
     },
     "decorAngles": {
-      "title": "Andere Winkel",
-      "phrase": "Derselbe Ort, von woanders gesehen."
+      "title": "Andere Winkel"
     },
     "decorWiden": {
-      "title": "Rahmen öffnen",
-      "phrase": "Der Rahmen öffnet sich um den Ort."
+      "title": "Rahmen öffnen"
     },
     "decorObject": {
-      "title": "Objekt",
-      "phrase": "Ein Objekt wegnehmen oder hinzufügen."
+      "title": "Objekt"
     },
     "decorVolume": {
-      "title": "Volumen des Orts",
-      "phrase": "Der Ort wird eine Form."
+      "title": "Volumen des Orts"
     },
     "prisePlan": {
-      "title": "Person im Set",
-      "phrase": "Person und Ort werden eine Einstellung."
+      "title": "Person im Set"
     },
     "priseStill": {
-      "title": "Bild zur Einstellung",
-      "phrase": "Ein Bild wird eine Einstellung."
+      "title": "Bild zur Einstellung"
     },
     "priseBridge": {
-      "title": "Anschluss",
-      "phrase": "Das erste Bild trifft das letzte."
+      "title": "Anschluss"
     },
     "priseExtend": {
-      "title": "Verlängern",
-      "phrase": "Die Einstellung geht weiter."
+      "title": "Verlängern"
     },
     "priseCamera": {
-      "title": "Kamera",
-      "phrase": "Die Kamera bewegt sich auf der Einstellung."
+      "title": "Kamera"
     },
     "priseMotion": {
-      "title": "Bewegung übertragen",
-      "phrase": "Die Bewegung eines Videos liegt auf einem Foto."
+      "title": "Bewegung übertragen"
     },
     "priseLips": {
-      "title": "Lippen",
-      "phrase": "Der Mund folgt einer Stimme."
+      "title": "Lippen"
     },
     "priseVidu": {
-      "title": "Andere Referenz-Einstellung",
-      "phrase": "Eine Einstellung aus mehreren Bildern."
+      "title": "Andere Referenz-Einstellung"
     },
     "montVoice": {
-      "title": "Stimme",
-      "phrase": "Eine Stimme aus einem Text."
+      "title": "Stimme"
     },
     "montSfx": {
-      "title": "Geräusch",
-      "phrase": "Ein Ton aus einem Text."
+      "title": "Geräusch"
     },
     "montMusic": {
-      "title": "Musik",
-      "phrase": "Musik aus einem Text."
+      "title": "Musik"
     },
     "montLips": {
-      "title": "Lippensynchron",
-      "phrase": "Der Mund folgt dem Ton."
+      "title": "Lippensynchron"
     },
     "montUpscale": {
-      "title": "Video vergrößern",
-      "phrase": "Mehr Detail auf der Einstellung."
+      "title": "Video vergrößern"
     },
     "montFrames": {
-      "title": "Weicher",
-      "phrase": "Mehr Bilder zwischen den Bildern."
+      "title": "Weicher"
     },
     "options": {
       "title": "Modelle"
     },
     "castRefs": {
-      "title": "Mehrere Referenzen",
-      "phrase": "Gesicht, Outfit und Stil, bis zu fünf Fotos."
+      "title": "Mehrere Referenzen"
     },
     "castTextNano": {
-      "title": "Text (vielseitiges Modell)",
-      "phrase": "Eine fiktive Person, mit dem anderen Modell."
+      "title": "Text (vielseitiges Modell)"
     },
     "castPhotosNano": {
-      "title": "Fotos (vielseitiges Modell)",
-      "phrase": "Das Gesicht deiner Fotos, mit dem anderen Modell."
+      "title": "Fotos (vielseitiges Modell)"
     },
     "decorTextNano": {
-      "title": "Ort (vielseitiges Modell)",
-      "phrase": "Ein Ort, mit dem anderen Modell."
+      "title": "Ort (vielseitiges Modell)"
     },
     "decorPhotoNano": {
-      "title": "Foto (vielseitiges Modell)",
-      "phrase": "Ein Ort aus einem Foto, mit dem anderen Modell."
+      "title": "Foto (vielseitiges Modell)"
     },
     "prisePlanH3": {
-      "title": "Einstellung, zweites Modell",
-      "phrase": "MiniMax H3, bis zu neun Referenzen, Preis schon gemessen."
+      "title": "Einstellung, zweites Modell"
     },
     "priseOutpaint": {
-      "title": "Einstellung erweitern",
-      "phrase": "Der Bildausschnitt öffnet sich seitlich."
+      "title": "Einstellung erweitern"
     },
     "priseRemove": {
-      "title": "Objekt entfernen",
-      "phrase": "Ein Objekt verschwindet aus dem Video."
+      "title": "Objekt entfernen"
     },
     "prisePrevis": {
-      "title": "Gesteuerte Kamera",
-      "phrase": "Die Skizze legt Kamera, Aktion und Rhythmus fest, dann wird die Einstellung gedreht."
+      "title": "Gesteuerte Kamera"
     },
     "priseVolumePerso": {
-      "title": "Figur in 3D",
-      "phrase": "Ein Porträt wird zu einer Figur als Volumen."
+      "title": "Figur in 3D"
     },
     "priseVolumeObjet": {
-      "title": "Objekt oder Kulisse in 3D",
-      "phrase": "Ein Foto wird zu einem Objekt oder einem Stück Dekor als Volumen."
+      "title": "Objekt oder Kulisse in 3D"
     },
     "suiteModifier": {
-      "title": "Ändern",
-      "phrase": "Ändere ein Detail mit einem Satz. Der Rest des Bildes bleibt."
+      "title": "Ändern"
     },
     "suiteFinaliserImage": {
-      "title": "Bild verbessern",
-      "phrase": "Schärfer und doppelt so groß. Das Bild wird restauriert, nie neu gemacht."
+      "title": "Bild verbessern"
     },
     "suiteDetourer": {
-      "title": "Freistellen",
-      "phrase": "Entfernt den Hintergrund. Ein transparentes Bild, bereit für ein Dekor."
+      "title": "Freistellen"
     },
     "suiteElargir": {
-      "title": "Erweitern",
-      "phrase": "Vergrößert den Bildausschnitt und erfindet, was darum liegt."
+      "title": "Erweitern"
     },
     "suiteAnimer": {
-      "title": "Animieren",
-      "phrase": "Das Bild wird zu einer 5-Sekunden-Einstellung, mit Ton."
+      "title": "Animieren"
     },
     "suiteFinaliserVideo": {
-      "title": "Video verbessern",
-      "phrase": "Restauriert die Aufnahme in 1080p, ohne die Bewegung zu ändern. Nichts wird neu gemacht."
+      "title": "Video verbessern"
     },
     "suiteFluidifier": {
-      "title": "Flüssiger",
-      "phrase": "Fügt Zwischenbilder ein: die Bewegung wird flüssiger."
+      "title": "Flüssiger"
     },
     "suiteProlonger": {
-      "title": "Fortsetzen",
-      "phrase": "5 Sekunden mehr, ab dem letzten Bild der Aufnahme."
+      "title": "Fortsetzen"
     },
     "suiteParler": {
-      "title": "Sprechen lassen",
-      "phrase": "Die Figur spricht die gewählte Stimme, lippensynchron (5 s)."
+      "title": "Sprechen lassen"
     }
   },
   "refs": {
-    "title": "Referenzen",
-    "lead": "Ein Foto, mehrere, oder ein Bild aus dem Studio.",
-    "drop": "Fotos ablegen",
-    "camera": "Kamera",
-    "gallery": "Aus der Galerie",
-    "remove": "Entfernen",
-    "role": "Rolle",
-    "empty": "Keine Referenz.",
     "emptySlot": "Leer",
-    "help": "Zieh ein Bild aus der Galerie, oder leg ein Foto ab.",
     "visage": "Gesicht",
     "tenue": "Kleidung",
     "style": "Stil",
@@ -1303,18 +1194,9 @@
     "refsMax": "Diese Engine akzeptiert höchstens {n} Referenzbilder. Verringere die Referenzen vor dem Erzeugen."
   },
   "p0": {
-    "importCast": "Figur importieren",
-    "importCastAria": "Figur importieren",
-    "importDecor": "Kulisse importieren",
-    "importDecorAria": "Kulisse importieren",
     "confirmGo": "Bestätigen und drehen",
     "yes": "ja",
     "no": "nein",
-    "engine": {
-      "open": "Studiomodell",
-      "partner": "externer Dienst",
-      "versatile": "vielseitiges Modell"
-    },
     "quote": {
       "estimated": "{n, plural, one {≈ {low} Credit geschätzt} other {≈ {low} Credits geschätzt}}",
       "measured": "≈ {credits} bis {high} {highCount, plural, one {Credit} other {Credits}} geschätzt",
@@ -1338,12 +1220,6 @@
       "sentTitle": "Was gesendet wird",
       "changeTitle": "Was sich ändern kann:",
       "changePrise": "die Engine kann Gesicht, Kleidung oder Kulisse von Take zu Take verändern und garantiert die Bewegung nicht. Behalte den besten: die anderen bleiben als Versionen, nichts wird überschrieben.",
-      "changeCast": "Gesicht und Kleidung können von deinen Fotos abweichen; die Figur wird erst nach dem Ergebnis hinzugefügt, nichts wird ersetzt.",
-      "changeDecor": "Licht und Details können von deinem Text abweichen; die Kulisse kommt zu den anderen hinzu, nichts wird ersetzt.",
-      "sentWhat": "Name",
-      "sentRefs": "Referenzen",
-      "refsNone": "kein Bild, nur Text",
-      "sentPrompt": "Dein Text",
       "sentEngine": "Stil",
       "sentCast": "Figuren",
       "sentDecor": "Kulisse",
@@ -1351,7 +1227,6 @@
       "sentCamera": "Kamera",
       "sentRaw": "Genau gesendeter Text",
       "castCount": "{count, plural, one {# Figur} other {# Figuren}}",
-      "whereAsset": "Ergebnis: in Meine Kreationen abgelegt und hier angeboten. Bei einem Fehler wird nichts ersetzt und die Meldung sagt warum.",
       "whereTake": "Abgelegt in {plan} · Take {n} von {total} (Mein Studio › Takes). Andere Versionen bleiben.",
       "whereTakeNext": "Der Take landet in TAKE auf seiner Einstellung, ohne einen behaltenen Take zu überschreiben. Schließt der Tab, findet „Rendering abholen“ ihn wieder.",
       "via": "Gerendert über Comfy Cloud",
@@ -1363,8 +1238,6 @@
     }
   },
   "rep3d": {
-    "entryTitle": "Ein echter Ort als Kulisse",
-    "entryLead": "Wähl einen Ort und eine 3D-Ansicht: Das Studio macht daraus deine Kulisse. Mit einem Text oder Fotos kannst du sie verfeinern.",
     "open": "Ort wählen",
     "cardCost": "3D-Ansicht auf der Karte",
     "stepPick": "Wo? Gib eine Adresse oder eine Stadt ein.",
@@ -1606,7 +1479,6 @@
   "outils": {
     "title": "Werkzeuge",
     "entry": "Was willst du machen?",
-    "entryLead": "{n} Comfy-Werkzeuge, nach Familie geordnet.",
     "fam": {
       "creer": "Erstellen",
       "retoucher": "Bearbeiten",
@@ -1621,8 +1493,6 @@
     "h3Frame": "Mit einem ersten Bild folgt der Clip diesem Bild. Das gewählte Seitenverhältnis wird nicht gesendet.",
     "fond": "Transparenter Hintergrund, für eine Figur oder ein Requisit",
     "confirmNote": "Ohne diese Geste geht nichts raus.",
-    "perBlock": "pro 5 s",
-    "count": "{n} Werkzeuge",
     "none": "Kein Werkzeug passt.",
     "back": "Alle Werkzeuge",
     "input": "Eingabe",
@@ -2854,9 +2724,6 @@
       },
       "inMontage": "Zum Schnitt hinzugefügt",
       "montageFailed": "Konnte nicht zum Schnitt hinzugefügt werden. Versuch es über Meine Kreationen."
-    },
-    "galerie": {
-      "labExample": "Beispiel · erwartetes Ergebnis"
     }
   },
   "shell": {
@@ -3088,26 +2955,6 @@
     "quoteFor": "Für {seconds} s in {tier}, {from} → {to}. Der Endpreis kann abweichen."
   },
   "film2": {
-    "title": "TAKE",
-    "planN": "Einstellung {n} · Was passiert?",
-    "phrase": "Was passiert?",
-    "phrasePh": "Uttu geht nachts im Regen über einen Kai. Die Kamera folgt.",
-    "qui": "Wer?",
-    "ou": "Wo?",
-    "quiVide": "Niemand · wählen",
-    "ouVide": "Ort aus deinem Satz",
-    "deTaDistribution": "aus deiner Besetzung",
-    "deTesLieux": "aus deinen Orten",
-    "nouveau": "neu · wird erstellt",
-    "compris": "Uttu hat verstanden",
-    "duree": "{s} s",
-    "paysage": "Querformat",
-    "portrait": "Hochformat",
-    "camera": "Kamera: {words}",
-    "video": "Video {s} s",
-    "explication": "Was fehlt, wird zuerst erstellt (Bild), dann wird die Einstellung gedreht (Video). Eine einzige Bestätigung.",
-    "explicationPrete": "Alles ist bereit: Die Einstellung wird gedreht (Video). Eine einzige Bestätigung.",
-    "tourner": "Einstellung drehen",
     "credits": "≈ {n} {nCount, plural, one {Credit} other {Credits}} geschätzt",
     "confirmTitle": "Diese Einstellung starten?",
     "confirmLead": "{n} Schritte, eine Bestätigung. Nichts wird vor „Starten“ gesendet.",
@@ -3115,122 +2962,17 @@
     "etapePersonnage": "Figur „{nom}“ erstellen",
     "etapeLieu": "Ort „{nom}“ erstellen",
     "etapePrise": "Einstellung drehen",
-    "depuisPhrase": "Bild · aus deinem Satz",
-    "etapePriseSous": "Video {s} s · {qui}",
     "total": "Gesamt",
     "soldeApres": "Guthaben danach: ≈ {n} {nCount, plural, one {Credit} other {Credits}} geschätzt. Die Einstellung kommt in Meine Werke und in den Schnitt.",
     "soldeInconnu": "Die Einstellung kommt in Meine Werke und in den Schnitt.",
     "lancer": "Starten",
     "modifier": "Ändern",
-    "envoye": "Was gesendet wird",
-    "envoyeLead": "Dein Satz geht unverändert an den Video-Renderdienst (MiniMax H3), mit den Bildern jeder Figur und des Ortes.",
-    "enCours": "Schritt {i} von {n}: {label}",
-    "fini": "Einstellung gedreht. Sie ist in Meine Werke und im Schnitt.",
-    "planSuivant": "Nächste Einstellung",
-    "voirMontage": "Schnitt ansehen",
     "erreur": "Die Einstellung ist nicht fertig geworden: {raison}",
-    "reessayer": "Erneut versuchen",
-    "phraseVide": "Schreib zuerst, was passiert.",
-    "plusieurs": "{a} und {b}",
     "fermer": "Schließen",
-    "choix": {
-      "quiTitre": "Wer spielt in dieser Einstellung?",
-      "ouTitre": "Wo spielt diese Einstellung?",
-      "quiLead": "Bis zu 3 Figuren. Sie bleiben für den ganzen Film in deiner Besetzung (CAST).",
-      "ouLead": "Ein Ort pro Einstellung. Er bleibt für den ganzen Film in deinen Orten (DÉCOR).",
-      "personne": "Behalten, was mein Satz sagt",
-      "lieuPhrase": "Den Ort aus meinem Satz behalten",
-      "utiliser": "{nom} verwenden",
-      "utiliserN": "Diese {n} Figuren verwenden",
-      "aucunPersonnage": "Noch keine Figur in deiner Besetzung. Erstelle unten die erste.",
-      "aucunLieu": "Noch kein Ort. Erstelle unten den ersten.",
-      "nouveauPersonnage": "Neue Figur",
-      "nouveauLieu": "Neuer Ort",
-      "depuisPhotos": "Aus 1 bis 3 Fotos",
-      "depuisPhoto": "Aus einem Foto",
-      "depuisPhotosSous": "Bild · das Studio behält das Gesicht · {prix}",
-      "depuisPhotoSous": "Bild · das Studio behält den Ort · {prix}",
-      "depuisDescription": "Aus einer Beschreibung",
-      "depuisDescriptionSous": "Bild · „eine Frau im roten Mantel …“ · {prix}",
-      "depuisDescriptionLieuSous": "Bild · „ein Bahnhof im Regen …“ · {prix}",
-      "lieuReel": "Echter Ort in 3D",
-      "lieuReelSous": "Eine echte Straße, in 3D gerahmt · öffnet sich in DÉCOR",
-      "max": "Höchstens 3 Figuren: Entferne eine, um eine andere hinzuzufügen.",
-      "nom": "Name",
-      "nomPh": "Die Kurierin",
-      "nomLieuPh": "Der Bahnhof",
-      "description": "Wie sieht es aus?",
-      "descriptionPh": "Eine Frau im roten Mantel, kurze Haare",
-      "descriptionLieuPh": "Ein leerer Bahnhof im Regen, Neonlicht",
-      "photos": "Fotos (1 bis 3)",
-      "choisirPhotos": "Fotos wählen",
-      "choisirPhoto": "Foto wählen",
-      "photo": "Foto",
-      "verification": "Fotos werden geprüft …",
-      "photosPretes": "{n} Foto(s) bereit",
-      "doublons": "{n} Duplikat(e) entfernt",
-      "dejaLa": "Schon in deiner Galerie: {nom}",
-      "lUtiliser": "Verwenden",
-      "retour": "Zurück",
-      "ajouter": "Zur Einstellung hinzufügen",
-      "toutCast": "Ganze Besetzung öffnen (CAST)",
-      "toutDecor": "Alle Orte öffnen (DÉCOR)",
-      "photoIllisible": "Dieses Foto konnte nicht gelesen werden. Versuche ein anderes Bild.",
-      "nomVide": "Gib ihm zuerst einen Namen.",
-      "photoVide": "Wähle mindestens ein Foto.",
-      "descriptionVide": "Beschreibe es in ein paar Worten."
-    },
-    "garde": "Schon erstellt und behalten: {faits}. „Erneut versuchen“ startet nur: {reste}.",
     "compte": {
       "titre": "Kontoeinstellungen",
       "partenaires": "Auch kostenpflichtige Partnerdienste nutzen",
       "partenairesSous": "Standardmäßig aus: Das Studio nutzt nur seine eigenen Modelle. An: Ein paar weitere Werkzeuge laufen über einen externen Dienst, immer mit ihrem Preis „≈ X Credits geschätzt“ vor dem Start."
-    },
-    "reglages": {
-      "titre": "Einstellungen der Einstellung",
-      "lead": "Alles ist schon gewählt. Ändere nur, was du willst.",
-      "changer": "Einstellungen ändern",
-      "duree": "Dauer",
-      "format": "Format",
-      "paysage": "Querformat · YouTube",
-      "paysageSous": "Breit, für Computer- oder Fernsehbildschirm",
-      "portrait": "Hochformat · Reels",
-      "portraitSous": "Hoch, für ein Handy",
-      "camera": "Kamera",
-      "cam": {
-        "phrase": "Wie in meinem Satz",
-        "phraseSous": "Das Studio folgt deinem Text",
-        "fixe": "Bewegt sich nicht",
-        "fixeSous": "Ruhig, wie auf einem Stativ",
-        "suit": "Folgt der Figur",
-        "suitSous": "Die Kamera geht mit",
-        "approche": "Kommt näher",
-        "approcheSous": "Langsam, zum Gesicht oder Objekt",
-        "autour": "Kreist herum",
-        "autourSous": "Eine langsame Runde um das Motiv"
-      },
-      "paroles": "Worte",
-      "par": {
-        "aucune": "Keine",
-        "aucuneSous": "Ohne Worte",
-        "replique": "Ein Satz",
-        "repliqueSous": "Die Figur sagt einen Satz",
-        "voixoff": "Off-Stimme",
-        "voixoffSous": "Eine Stimme erzählt über dem Bild",
-        "texteReplique": "Was die Figur sagt",
-        "texteVoix": "Was die Stimme sagt"
-      },
-      "rendu": "Ergebnis",
-      "renduLead": "Das Studio wählt die passende Methode für dich.",
-      "rapide": "Schnell",
-      "rapideSous": "Zum Ausprobieren: einfacheres Bild, später im Schnitt schärfbar",
-      "fidele": "Näher an meinen Vorlagen",
-      "fideleSous": "Gesichter und Orte bleiben besser erhalten",
-      "sansPrix": "noch kein Preis mit diesem Ergebnis",
-      "sansPrixLong": "Für diese Einstellung gibt es noch keinen Preis: wähle eine andere Dauer oder ein anderes Ergebnis.",
-      "ok": "Fertig",
-      "moteur": "Verwendetes Modell: {moteur}",
-      "ltxApercu": "LTX 2.5 (Vorschau)"
     },
     "montage": {
       "titre": "SCHNITT",
@@ -3300,37 +3042,6 @@
         "retablir": "Strg+Umschalt+Z",
         "supprimer": "Entf"
       }
-    },
-    "autrePrise": "Noch ein Take",
-    "modifierRefaire": "Ändern und neu drehen",
-    "finiAutre": "Take {n} dieser Einstellung. Er ist in Meine Werke und unter „Meine Einstellungen“ im Schnitt; der Schnitt behält den ersten.",
-    "soldeInconnuAutre": "Der Take kommt in Meine Werke und unter „Meine Einstellungen“; der Schnitt behält den ersten.",
-    "exemples": {
-      "titre": "Oder starte mit einem Beispiel",
-      "liste": "{n} Beispiele, wische, um sie zu sehen",
-      "resultat": "Echtes Ergebnis des Studios",
-      "reel": "echtes Ergebnis",
-      "video": "VIDEO {s} s",
-      "image": "BILD",
-      "recetteVideo": "{n} Referenzen → 1 Video",
-      "recetteTexte": "1 Satz → 1 Bild",
-      "recettePhoto": "1 Foto → 1 Bild",
-      "sansPrix": "Preis nicht verfügbar",
-      "refaire": "Dieses Beispiel nachmachen",
-      "prepare": "Wird vorbereitet…",
-      "note": "Füllt den Plan vor deinen Augen. Nichts wird vor « Starten » gesendet.",
-      "introuvable": "Das Beispiel konnte nicht geladen werden. Versuche es noch einmal, nichts wurde gesendet.",
-      "uttuQuai": {
-        "titre": "Uttu am Kai",
-        "phrase": "Uttu geht nachts den Kai entlang, die Kamera folgt ihr."
-      },
-      "lieuPhoto": {
-        "titre": "Ein Ort aus einem Foto"
-      },
-      "persoTexte": {
-        "titre": "Eine Figur aus einem Satz",
-        "texte": "Alter bretonischer Fischer, Anfang siebzig, marineblaue Schiebermütze aus Wolle, geölte marineblaue Cabanjacke über einem cremefarbenen Zopfstrickpullover, kurze weiße Stoppeln, abgetragene Lederstiefel. Character Turnaround: vorne, Dreiviertel, Profil, hinten. Weiches Studiolicht, mittelgrauer Hintergrund."
-      }
     }
   },
   "exampleItems": {
@@ -3388,21 +3099,11 @@
     "look": "ANIME Studio",
     "lookAnime": "Anime",
     "openGuide": "Guide öffnen",
-    "finishLead": "Schärfer und größer. Nichts wird neu erzeugt.",
-    "finishEmpty": "Behalte einen Take im Schnitt, dann finalisiere ihn hier.",
-    "finishEngineSeed": "SeedVR2",
-    "finishEngineAnime": "Real-ESRGAN anime",
-    "finishThis": "Diesen Take finalisieren",
-    "finishConfirm": "Finish bestätigen",
-    "finishKept": "Behaltener Take",
-    "finishMissing": "Die behaltene Datei ist in diesem Browser noch nicht da.",
-    "finishDone": "Der schärfere Take liegt in Mein Studio. Das Original bleibt.",
     "menuAria": "Menü: Geschichte, Werkzeuge, Bibliothek, Anleitung",
     "places": "Orte",
     "trackVoice": "Stimme",
     "trackMusic": "Musik",
-    "trackText": "Text",
-    "finishEdit": "Zum Schnitt"
+    "trackText": "Text"
   },
   "universe": {
     "exception": "Kino und Anime wählen ihre Modelle für dich. Sie brauchen ein Comfy-Cloud-Abo. Credits-Werkzeuge nicht. Auf jedem Blatt unter Werkzeuge sind Modelle, die ein Abo brauchen, die letzte Option.",

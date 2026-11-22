@@ -47,7 +47,6 @@ describe("two skins, one studio", () => {
     assert.match(css, /--radius-card: 14px/);
     assert.match(css, /--radius-nested: 10px/);
     assert.match(home, /button\.u-section-door\.u-universe-card\[aria-pressed="true"\] \{[^}]*border: 1px solid var\(--accent\)/);
-    assert.match(home, /\.u-chain\.u-steps \.u-step \{[^}]*min-height: 44px/);
   });
 
   it("keeps each skin on its own models", () => {

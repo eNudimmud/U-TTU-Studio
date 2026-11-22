@@ -20,7 +20,7 @@ describe("guide novice", () => {
       fiche: { lead: string };
     });
     for (const catalog of catalogs) {
-      for (const key of ["unchanged", "needName", "needKey", "planFresh", "hold"]) {
+      for (const key of ["unchanged", "needKey", "planFresh", "hold"]) {
         assert.equal(typeof catalog.why[key], "string", key);
         assert.ok(catalog.why[key].length > 8, catalog.why[key]);
       }
@@ -38,7 +38,6 @@ describe("guide novice", () => {
     assert.equal(catalogs[2].take.soft, "Es ist nicht zustande gekommen.");
     assert.equal(catalogs[3].take.soft, "No ha salido.");
     assert.equal(catalogs[0].why.needKey, "Il manque la cl\u00e9.");
-    assert.equal(catalogs[0].why.needName, "Il manque un nom.");
     assert.equal(catalogs[0].why.hold, "Le devis ou le solde ne laisse pas partir.");
   });
 
