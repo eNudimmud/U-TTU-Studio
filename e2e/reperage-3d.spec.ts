@@ -436,7 +436,10 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   const seedOf = (g: typeof graph) => Object.values(g).find(node => node.class_type === "KSampler")?.inputs.seed;
   expect(typeof seedOf(comfy.graphs[0])).toBe("number");
   expect(seedOf(comfy.graphs[1])).toBe(seedOf(comfy.graphs[0]));
-  expect(comfy.uploads.slice(4)).toEqual(["uttu-cadre-3d.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
+  // The same photos are already on the account: the second décor points at them and does not send the bytes again.
+  const loadsAgain = Object.entries(comfy.graphs[1]).filter(([, node]) => node.class_type === "LoadImage");
+  expect(loadsAgain.map(([, node]) => node.inputs.image)).toEqual(loads.map(([, node]) => node.inputs.image));
+  expect(comfy.uploads).toHaveLength(4);
 
   // « Utiliser dans un plan » closes the sheet with the new décor already chosen.
   await page.locator("[data-rep3d-to-prise]").click();
