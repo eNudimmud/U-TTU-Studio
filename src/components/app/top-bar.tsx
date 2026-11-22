@@ -107,7 +107,7 @@ export function TopBar({ place, view }: { place: Place; view?: StudioView }) {
         {place === "creer" && <a className="u-guide-link" data-studio-guide="" href={assetPath("/guide")} aria-label={t("chrome.openGuide")}><GuideIcon /><span className="u-guide-word">{t("chrome.guide")}</span></a>}
         <PromptLibraryLink />
         <button type="button" className="u-uttu u-uttu-face" data-top-uttu="" aria-expanded={assistantOpen} aria-controls="u-assistant" aria-label={t("uttu.openAria")} onClick={() => toggleAssistant(!assistantOpen)}>
-          <img src={assetPath("/images/uttu-portrait.webp")} alt="" width={36} height={36} /><span className="u-uttu-name">{t("chrome.uttu")}</span>
+          <img src={assetPath("/images/uttu-avatar-108.webp")} alt="" width={36} height={36} /><span className="u-uttu-name">{t("chrome.uttu")}</span>
         </button>
         <button type="button" className="u-top-icon u-burger" data-top-burger="" aria-expanded={drawer} aria-controls="u-drawer" aria-label={t("chrome.menuAria")} onClick={() => setDrawer(true)}><MenuIcon /></button>
       </div>
