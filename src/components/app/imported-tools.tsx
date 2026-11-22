@@ -251,7 +251,9 @@ function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unk
       };
     }),
   ];
-  return job.intent ? [...rows].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name)) : rows;
+  // Router models (credits alone) first, then Cloud workflows, then GPU ones; cheapest first in each.
+  const group = (row: Choice) => row.runs === "credits" ? 0 : row.runs === "cloud" ? 1 : 2;
+  return job.intent ? [...rows].sort((a, b) => group(a) - group(b) || a.credits - b.credits || a.name.localeCompare(b.name)) : rows;
 }
 
 function ModelChoices({ job, current, locale, values, catalogueIntent, filtre, onWorkflow, onCatalogue }: {

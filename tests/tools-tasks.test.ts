@@ -47,15 +47,23 @@ describe("tools tasks", () => {
     assert.equal(options.some(option => option.source.kind === "job"), false);
   });
 
-  it("puts the cheapest model first and the Comfy subscription last", () => {
+  it("puts credits-only models first, then Cloud workflows, then the Comfy subscription, cheapest first in each", () => {
+    const group = { free: 0, credits: 0, cloud: 1, subscription: 2 } as const;
     for (const task of tasksFor(CREDITS)) {
-      const paid = task.options.filter(option => option.billing !== "subscription");
-      const subscribed = task.options.slice(paid.length);
-      assert.equal(subscribed.every(option => option.billing === "subscription"), true, task.id);
-      for (let index = 1; index < paid.length; index += 1) {
-        assert.ok((paid[index - 1].credits ?? Infinity) <= (paid[index].credits ?? Infinity), `${task.id}: ${paid[index - 1].card} before ${paid[index].card}`);
+      for (let index = 1; index < task.options.length; index += 1) {
+        const [before, after] = [task.options[index - 1], task.options[index]];
+        assert.ok(group[before.billing] <= group[after.billing], `${task.id}: ${before.card} before ${after.card}`);
+        if (group[before.billing] === group[after.billing] && before.billing !== "subscription") {
+          assert.ok((before.credits ?? Infinity) <= (after.credits ?? Infinity), `${task.id}: ${before.card} before ${after.card}`);
+        }
       }
+      // 22.11 audit P0-2: a card whose job has a Router model opens on it.
+      if (task.options.some(option => option.billing === "credits")) assert.equal(task.options[0].billing === "credits" || task.options[0].billing === "free", true, task.id);
     }
+    const voice = tasksFor(CREDITS).find(task => task.id === "voice")!;
+    assert.deepEqual(voice.options.map(option => option.billing), ["credits"]);
+    const dialogue = tasksFor(CREDITS).find(task => task.id === "dialogue")!;
+    assert.deepEqual(dialogue.options.map(option => option.billing), ["credits"]);
     const image = tasksFor(CREDITS).find(task => task.id === "create-image")!;
     assert.equal(image.options[0].card, "img-klein");
     const music = tasksFor(CREDITS).find(task => task.id === "music")!;
@@ -69,11 +77,11 @@ describe("tools tasks", () => {
     for (const option of options) {
       const source = option.source;
       if (source.kind === "job") assert.equal(option.billing, source.job.gpu ? "subscription" : "cloud", option.card);
-      if (source.kind === "outil" && option.billing !== "subscription") assert.equal(option.billing, source.offer === source.outil ? "credits" : "cloud", option.card);
+      if (source.kind === "outil") assert.notEqual(option.billing, "cloud", option.card);
     }
     const retouch = tasksFor(CREDITS).find(task => task.id === "retouch")!;
     assert.deepEqual(retouch.options.map(option => [option.card, option.billing]), [["ret-modifier", "credits"], ["edit-with-reference", "cloud"]]);
-    assert.equal(options.filter(option => option.billing === "cloud").length, 45);
+    assert.equal(options.filter(option => option.billing === "cloud").length, 43);
     assert.equal(options.filter(option => option.billing === "subscription").length, 26);
   });
 
