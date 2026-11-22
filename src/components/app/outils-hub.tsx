@@ -330,10 +330,11 @@ function ModelMenu({ current, options, onPick, onImported }: { current: string; 
   const pool = outilsFiltre.creditsOnly ? routed : models;
   const ordered = [...recent.map(id => pool.find(item => item.id === id)).filter((item): item is Outil => Boolean(item)), ...pool.filter(item => !recent.includes(item.id))];
   if (outilsFiltre.creditsOnly) {
+    // Router models (credits alone) first, then Comfy Cloud workflows (subscription + credits), cheapest first in each.
     const rows = [
       ...ordered.map(item => ({ id: item.id, kind: "catalogue" as const, name: nomModele(t, item.id), price: modelPrice(item, options), credits: outilQuote(item, { seconds: 5, mesh: "objet" })?.credits ?? Number.POSITIVE_INFINITY })),
       ...extras.map(item => ({ id: item.id, kind: "workflow" as const, name: item.model, price: null as ReturnType<typeof modelPrice>, credits: workflowQuote(item)?.high ?? Number.POSITIVE_INFINITY, label: workflowPriceLabel(item, {}, locale) })),
-    ].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name));
+    ].sort((a, b) => Number(a.kind === "workflow") - Number(b.kind === "workflow") || a.credits - b.credits || a.name.localeCompare(b.name));
     return <div className="u-model-list" ref={root} data-model-menu="" role="radiogroup" aria-label={t("outils.model")}>
       {rows.map(item => <button key={item.id} type="button" role="radio" className="u-model-row" aria-checked={item.id === current} data-model={item.id} onClick={() => item.kind === "workflow" ? onImported?.(item.id) : onPick(item.id)}>
           <span className="u-model-copy"><span className="u-model-name">{item.name}</span><RunsMark on={item.kind === "workflow" ? "cloud" : "credits"} /></span>

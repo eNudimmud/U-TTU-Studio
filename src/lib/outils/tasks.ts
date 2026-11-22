@@ -1,11 +1,11 @@
-// The Tools page: one card per job, in six categories. A card's models are its options, cheapest
-// first, Comfy subscription last. An option is a catalogue intent (catalogue.ts), an imported job
+// The Tools page: one card per job, in six categories. A card's models are its options: credits alone
+// first, then Comfy Cloud workflows, then the Comfy subscription, cheapest first in each. An option is a catalogue intent (catalogue.ts), an imported job
 // (workflow-import/jobs.ts), the scouting tool or the on-device montage. Each one appears in exactly
 // one card, so the page never lists the same tool twice.
 
 import type { FiltreGestes } from "../workflows/registre.ts";
 import type { Copy, WorkflowManifest } from "../workflow-import/schema.ts";
-import { defaultModel, ownJobs, subscriptionJobs, workflowManifest, workflowsForIntent, type WorkflowJob } from "../workflow-import/jobs.ts";
+import { defaultModel, ownJobs, subscriptionJobs, workflowManifest, type WorkflowJob } from "../workflow-import/jobs.ts";
 import { workflowPriceLabel, workflowQuote } from "../workflow-import/quote.ts";
 import { outilsAbonnement } from "./access.ts";
 import { intentDe, outilsPublics, type Outil } from "./catalogue.ts";
@@ -192,7 +192,7 @@ export const TASKS: readonly Task[] = [
 
 /** What one option costs and what opens. */
 export type OptionSource =
-  | { kind: "outil"; outil: Outil; offer: Outil | WorkflowManifest }
+  | { kind: "outil"; outil: Outil }
   | { kind: "job"; job: WorkflowJob; manifest: WorkflowManifest | null }
   | { kind: "reperage" }
   | { kind: "montage" };
@@ -215,36 +215,20 @@ export interface ResolvedTask extends Omit<Task, "options"> {
   options: readonly ResolvedOption[];
 }
 
-/** The cheapest way to run a catalogue card: its own models, or a credits workflow joined to it. */
 /** The quote Tools shows for a catalogue card: five seconds of video (the avatar is priced by its text), an object mesh. */
 const toolsQuote = (outil: Outil) => outilQuote(outil, { seconds: outil.id === "vid-avatar" ? undefined : 5, mesh: "objet" });
 
-function cheapestOffer(outil: Outil, filtre: FiltreGestes): { offer: Outil | WorkflowManifest; credits: number | null } {
-  const quote = toolsQuote(outil);
-  let offer: Outil | WorkflowManifest = outil;
-  let credits = quote?.credits ?? null;
-  if (!filtre.creditsOnly) return { offer, credits };
-  for (const extra of workflowsForIntent(intentDe(outil.id))) {
-    const amount = workflowQuote(extra)?.credits;
-    if (amount !== undefined && (credits === null || amount < credits)) {
-      credits = amount;
-      offer = extra;
-    }
-  }
-  return { offer, credits };
-}
-
-function resolve(option: TaskOption, filtre: FiltreGestes, credit: Map<string, Outil>, sub: Map<string, Outil>, jobs: Map<string, WorkflowJob>, gpuJobs: Map<string, WorkflowJob>): ResolvedOption | null {
+// A catalogue card opens on its own Router model, credits alone, even when a Comfy Cloud workflow of the
+// same job quotes less: the workflow needs a Cloud subscription (22.11 audit P0-2). It stays one tap away
+// in the tool's model list, marked.
+function resolve(option: TaskOption, credit: Map<string, Outil>, sub: Map<string, Outil>, jobs: Map<string, WorkflowJob>, gpuJobs: Map<string, WorkflowJob>): ResolvedOption | null {
   const base = option.hint ? { card: option.card, hint: option.hint } : { card: option.card };
   if (option.card === REPERAGE_ID) return { ...base, billing: "free", credits: 0, source: { kind: "reperage" } };
   if (option.card === MONTAGE_CARD) return { ...base, billing: "free", credits: 0, source: { kind: "montage" } };
   const outil = credit.get(option.card);
-  if (outil) {
-    const { offer, credits } = cheapestOffer(outil, filtre);
-    return { ...base, billing: offer === outil ? "credits" : "cloud", credits, source: { kind: "outil", outil, offer } };
-  }
+  if (outil) return { ...base, billing: "credits", credits: toolsQuote(outil)?.credits ?? null, source: { kind: "outil", outil } };
   const subOutil = sub.get(option.card);
-  if (subOutil) return { ...base, billing: "subscription", credits: null, source: { kind: "outil", outil: subOutil, offer: subOutil } };
+  if (subOutil) return { ...base, billing: "subscription", credits: null, source: { kind: "outil", outil: subOutil } };
   const job = jobs.get(option.card);
   if (job) {
     const manifest = workflowManifest(defaultModel(job));
@@ -256,10 +240,10 @@ function resolve(option: TaskOption, filtre: FiltreGestes, credit: Map<string, O
   return null;
 }
 
-const rank = (option: ResolvedOption) =>
-  option.billing === "subscription" ? Number.MAX_VALUE : option.credits ?? Number.MAX_SAFE_INTEGER;
+/** Credits alone first, then Comfy Cloud workflows, then the Cloud subscription; free tools sit with credits. */
+const GROUP: Record<ResolvedOption["billing"], number> = { free: 0, credits: 0, cloud: 1, subscription: 2 };
 
-/** The cards this build can run, each with its ready options, cheapest first and subscription last. */
+/** The cards this build can run, each with its ready options: credits alone, then Cloud workflows, then subscription; cheapest first in each. */
 export function tasksFor(filtre: FiltreGestes = {}): ResolvedTask[] {
   const byHead = (items: readonly Outil[]) => new Map(items.map(item => [intentDe(item.id), item]));
   const credit = byHead(outilsPublics(filtre));
@@ -268,9 +252,9 @@ export function tasksFor(filtre: FiltreGestes = {}): ResolvedTask[] {
   const gpuJobs = new Map((filtre.openWeightsOnly ? [] : subscriptionJobs()).map(job => [job.id, job]));
   return TASKS.flatMap(task => {
     const options = task.options
-      .flatMap(option => resolve(option, filtre, credit, sub, jobs, gpuJobs) ?? [])
+      .flatMap(option => resolve(option, credit, sub, jobs, gpuJobs) ?? [])
       .map((option, index) => ({ option, index }))
-      .sort((a, b) => rank(a.option) - rank(b.option) || a.index - b.index)
+      .sort((a, b) => GROUP[a.option.billing] - GROUP[b.option.billing] || (a.option.credits ?? Number.MAX_SAFE_INTEGER) - (b.option.credits ?? Number.MAX_SAFE_INTEGER) || a.index - b.index)
       .map(item => item.option);
     return options.length > 0 ? [{ ...task, options }] : [];
   });
@@ -282,7 +266,6 @@ export function optionPrice(option: ResolvedOption, locale: string): string | nu
   const source = option.source;
   if (source.kind === "job") return source.manifest ? workflowPriceLabel(source.manifest, {}, locale) : null;
   if (source.kind !== "outil") return null;
-  if (source.offer !== source.outil && "model" in source.offer) return workflowPriceLabel(source.offer, {}, locale);
   const quote = toolsQuote(source.outil);
   return quote ? pricePhrase(quote.credits, "run", locale) : null;
 }
@@ -293,7 +276,7 @@ export function optionTool(option: ResolvedOption): string {
   if (source.kind === "reperage") return REPERAGE_ID;
   if (source.kind === "montage") return MONTAGE_CARD;
   if (source.kind === "job") return source.job.id;
-  return source.offer !== source.outil && "model" in source.offer ? source.offer.id : source.outil.id;
+  return source.outil.id;
 }
 
 /** The model name a sheet shows for an option. `text` reads a message key and is undefined when the key is missing. */
@@ -302,7 +285,6 @@ export function optionModel(option: ResolvedOption, lang: Locale, text: (key: st
   if (source.kind === "reperage") return text("toolsPage.inBrowser") ?? REPERAGE_ID;
   if (source.kind === "montage") return text("toolsPage.onDevice") ?? MONTAGE_CARD;
   if (source.kind === "job") return source.manifest?.model ?? source.job.title[lang];
-  const { outil, offer } = source;
-  if (offer !== outil && "model" in offer) return offer.model;
+  const { outil } = source;
   return text(`outils.modelName.${outil.id}`) ?? text(`outils.t.${outil.id}.title`) ?? outil.id;
 }
