@@ -243,3 +243,8 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 - `scripts/upstream-snapshot.ts [sortie.json] [--no-schemas]` : écrit un relevé daté (par défaut `src/lib/workflow-import/upstream/snapshot.json`). Sources publiques seulement : aucun compte Comfy, aucun crédit.
 - `scripts/upstream-diff.ts <avant.json> <après.json> [--json]` : nouveaux, modifiés (`usage` exclu : il bouge chaque jour) et retirés, pour les templates et les modèles Router, plus les nouvelles versions ComfyUI.
 - Le relevé versionné sert de point de départ. La routine quotidienne compare un relevé frais à celui-ci et écrit la note dans le Vault ; elle ne modifie pas le dépôt.
+
+### B2 — compte dérivé
+
+- Les tests lisent le nombre de workflows dans le dossier `src/workflows/` au lieu d'un « 81 » écrit en dur : un import ajoute un dossier, l'index suit, aucun nombre à modifier.
+- `scripts/convert-workflow-templates.ts --template <nom> --to src/workflows/<groupe>/<id>` convertit un template qui n'a pas encore de manifeste (`src/lib/workflow-import/convert-target.ts` refuse un template déjà importé, un id déjà pris, un dossier ou un groupe inconnu). Sans argument, le script garde son comportement : il rafraîchit les templates déjà importés.

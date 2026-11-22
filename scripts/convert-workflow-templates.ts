@@ -1,11 +1,18 @@
 // Fetch the official UI templates and write graph.api.json beside each manifest.
 // Source: https://github.com/Comfy-Org/workflow_templates (public templates/*.json).
 // This does not call Comfy Cloud or a local Comfy server.
+//
+//   node --experimental-strip-types --no-warnings scripts/convert-workflow-templates.ts
+//     every template that already has a manifest
+//   ... scripts/convert-workflow-templates.ts --template <name> --to src/workflows/<group>/<id>
+//     one new template, before its manifest exists (atelier d'import, B2)
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { uiToApi, type NodeCatalog } from "../src/lib/workflow-import/ui-to-api.ts";
+import { convertTarget } from "../src/lib/workflow-import/convert-target.ts";
+import { PURPOSE_GROUPS } from "../src/lib/workflow-import/schema.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -37,7 +44,17 @@ function manifests(): Row[] {
 const cache = join("/tmp/wf-ui");
 mkdirSync(cache, { recursive: true });
 
-for (const row of manifests()) {
+const rows = manifests();
+const target = convertTarget(process.argv.slice(2), {
+  templates: rows.map(row => row.template),
+  ids: rows.map(row => row.id),
+  groups: PURPOSE_GROUPS,
+});
+const work: Row[] = target.kind === "existing"
+  ? rows
+  : [{ id: target.id, template: target.template, group: target.group, file: join(root, target.folder, "manifest.ts") }];
+
+for (const row of work) {
   const cached = join(cache, `${row.template}.json`);
   let workflow: unknown;
   try {
@@ -46,6 +63,7 @@ for (const row of manifests()) {
     const response = await fetch(`${raw}${row.template}.json`);
     if (!response.ok) {
       console.log(`${row.id}\tFETCH ${response.status}`);
+      if (target.kind === "new") process.exitCode = 1;
       continue;
     }
     const text = await response.text();
@@ -53,6 +71,7 @@ for (const row of manifests()) {
     workflow = JSON.parse(text);
   }
   const converted = uiToApi(workflow, catalog);
+  mkdirSync(dirname(row.file), { recursive: true });
   const dest = join(dirname(row.file), "graph.api.json");
   writeFileSync(dest, `${JSON.stringify(converted.graph, null, 2)}\n`);
   const classes = new Set(Object.values(converted.graph).map(node => node.class_type));
