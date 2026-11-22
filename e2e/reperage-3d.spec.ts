@@ -286,6 +286,11 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   await find(page, "Place d'essai");
   await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
   await page.locator("[data-framing=sol]").click();
+  // The light of the shoot: a winter evening moves the 3D sun and reaches the décor's text.
+  await page.locator("[data-saison=hiver]").click();
+  await page.locator("[data-moment=soir]").click();
+  await expect(page.locator("[data-saison=hiver]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-moment=soir]")).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-rep3d-capture]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
   const create = page.locator("[data-rep3d-create]");
@@ -323,6 +328,7 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   expect(text).toContain("never raise, lower or move the camera");
   expect(text).not.toContain("image 2");
   expect(text).toContain("Fin d’après-midi d’automne, sous la neige.");
+  expect(text).toContain("Winter, in pale winter light and colours.");
   expect(text).not.toContain("Natural daylight");
   expect(text.split("\n").at(-1)).toMatch(/^Empty of people\. No text/);
   expect(outside.filter(url => !/\/api\//.test(url))).toEqual([]);

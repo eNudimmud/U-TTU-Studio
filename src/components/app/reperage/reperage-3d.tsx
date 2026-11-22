@@ -28,7 +28,7 @@ import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/cont
 import { createGeocoder, type GeocodeResult, type Lieu3d } from "@/lib/repere3d/geocode";
 import { attributionLine, type SourceId } from "@/lib/repere3d/sources";
 import { DEFAULT_SETTINGS, FRAMINGS, loadRadius, pixelRatioCap, type Framing } from "@/lib/repere3d/styles";
-import { sunPreset } from "@/lib/repere3d/sun";
+import { SAISONS, SUN_PRESETS, saisonDu, sunFor, type Saison, type SunPreset } from "@/lib/repere3d/sun";
 import { chargerZone } from "@/lib/repere/direct";
 import { coverageCredits } from "@/lib/repere/couverture";
 import { MAPILLARY_ATTRIBUTION, mapillaryToken } from "@/lib/repere/mapillary";
@@ -146,6 +146,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [chosen, setChosen] = useState<string[]>([]);
   // Thumbnails a server no longer gives (old KartaView files): the tile goes away instead of an empty frame.
   const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+  // The light of the shoot: a moment of the day and a season. They move the 3D sun (real shadows),
+  // go in the capture JSON and in the décor's text.
+  const [moment, setMoment] = useState<SunPreset>("midi");
+  const [saison, setSaison] = useState<Saison>(() => saisonDu(new Date(), 46.5));
   const [contexte, setContexte] = useState<Contexte | null>(null);
   const [panoCap, setPanoCap] = useState(0);
   const [panoNote, setPanoNote] = useState("");
@@ -308,7 +312,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     if (!e) { setPhase("nogl"); return; }
     // One base look only: Volumes (shaded masses), the colour frame InstantX locks to. Midday light.
     e.setLook("volumes");
-    e.setSun(sunPreset("midi", next.lat));
+    const season = saisonDu(new Date(), next.lat);
+    setMoment("midi");
+    setSaison(season);
+    e.setSun(sunFor("midi", season, next.lat));
     e.setLine(DEFAULT_SETTINGS.line);
     e.setTone(DEFAULT_SETTINGS.tone);
     const mobile = window.matchMedia("(max-width: 799px)").matches;
@@ -425,7 +432,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       const name = `${place.name} · ${t("rep3d.cadre")}`.slice(0, 40);
       let metaOut: CaptureMeta | null = null;
       const block = e.quartier(place.name);
-      const read = e.contexte(place);
+      const seen = e.contexte(place);
+      const read = seen ? { ...seen, saison } : null;
       const fov = e.champ();
       const saved = await onCapture({
         name,
@@ -439,8 +447,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           metaOut = buildCaptureMeta({
             place,
             camera: { lat: shot.view.lat, lon: shot.view.lon, heading: shot.view.heading, pitch: shot.view.pitch, fov: shot.fov, height: shot.view.height },
-            sun: sunPreset("midi", place.lat),
-            preset: "midi",
+            sun: sunFor(moment, saison, place.lat),
+            preset: moment,
+            saison,
             look: "volumes",
             near: shot.near,
             far: shot.far,
@@ -593,6 +602,12 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     }
   }
 
+  function pickLight(nextMoment: SunPreset, nextSaison: Saison) {
+    setMoment(nextMoment);
+    setSaison(nextSaison);
+    if (engine.current && place) engine.current.setSun(sunFor(nextMoment, nextSaison, place.lat));
+  }
+
   function back() {
     setModal(null);
     if (step === 3) setStep(2);
@@ -691,14 +706,22 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             <PresetIcon framing={item} /><span>{t(`rep3d.p.${item}`)}</span>
           </button>)}
         </div>
+        <div className="u-rv-light" data-rep3d-light="">
+          <div className="u-rv-chips" role="group" aria-label={t("rep3d.light.moment")}>
+            {SUN_PRESETS.map(item => <button key={item} type="button" data-moment={item} aria-pressed={moment === item} disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={() => pickLight(item, saison)}>{t(`rep3d.light.m.${item}`)}</button>)}
+          </div>
+          <div className="u-rv-chips" role="group" aria-label={t("rep3d.light.saison")}>
+            {SAISONS.map(item => <button key={item} type="button" data-saison={item} aria-pressed={saison === item} disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={() => pickLight(moment, item)}>{t(`rep3d.light.s.${item}`)}</button>)}
+          </div>
+        </div>
         {cam && <fieldset className="u-rv-numbers" data-rep3d-numbers="" aria-label={t("rep3d.cam.label")}>
           {(["lat", "lon", "heading", "tilt", "focal", "height"] as const).map(field => <label key={field}>{t(`rep3d.cam.${field}`)}
             <input data-cam={field} inputMode="decimal" value={draft[field] ?? String(cam[field])} onChange={event => editCam(field, event.target.value)} onBlur={() => setDraft(current => { const next = { ...current }; delete next[field]; return next; })} />
           </label>)}
         </fieldset>}
         <div className="u-rv-path" role="group" aria-label={t("rep3d.path.label")}>
-          <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} onClick={addKey}>{t("rep3d.path.add")}</button>
-          <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keys.length < 2} onClick={playPath}>{t("rep3d.path.play")}</button>
+          <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={addKey}>{t("rep3d.path.add")}</button>
+          <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keys.length < 2} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={playPath}>{t("rep3d.path.play")}</button>
           <button type="button" className="u-rv-secondary" data-rep3d-path-clear="" disabled={keys.length === 0} onClick={() => setKeys([])}>{t("rep3d.path.clear")}</button>
           {keys.length > 0 && <p className="u-rv-note" data-rep3d-key-count="">{t("rep3d.path.count", { n: keys.length })}</p>}
         </div>

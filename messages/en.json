@@ -1457,6 +1457,21 @@
       "cancel": "Cancel",
       "prompt": "What happens in the shot",
       "need": "Write one line about the shot."
+    },
+    "light": {
+      "moment": "Time of day",
+      "saison": "Season",
+      "m": {
+        "matin": "Morning",
+        "midi": "Midday",
+        "soir": "Evening"
+      },
+      "s": {
+        "printemps": "Spring",
+        "ete": "Summer",
+        "automne": "Autumn",
+        "hiver": "Winter"
+      }
     }
   },
   "suite": {

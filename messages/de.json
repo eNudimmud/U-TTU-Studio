@@ -1457,6 +1457,21 @@
       "cancel": "Abbrechen",
       "prompt": "Was in der Einstellung passiert",
       "need": "Schreib eine Zeile zur Einstellung."
+    },
+    "light": {
+      "moment": "Tageszeit",
+      "saison": "Jahreszeit",
+      "m": {
+        "matin": "Morgen",
+        "midi": "Mittag",
+        "soir": "Abend"
+      },
+      "s": {
+        "printemps": "Frühling",
+        "ete": "Sommer",
+        "automne": "Herbst",
+        "hiver": "Winter"
+      }
     }
   },
   "suite": {
