@@ -14,6 +14,7 @@ import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { TAB_HASH } from "@/lib/studio-route";
 import { useStudio } from "./studio-session";
 import { CardThumb } from "./card-thumb";
+import { RunsMark } from "./runs-mark";
 import { JobThumb } from "./imported-tools";
 import { openStudioTool } from "./studio-nav";
 import { ALL_TOOLS_ID } from "./studio-nav";
@@ -31,11 +32,12 @@ interface OptionView {
   hint: string | null;
   price: string | null;
   billing: ResolvedOption["billing"];
+  credits: number | null;
   open(): void;
 }
 
 function view(t: T, option: ResolvedOption, lang: Locale): OptionView {
-  const base = { key: option.card, hint: option.hint ? option.hint[lang] : null, billing: option.billing };
+  const base = { key: option.card, hint: option.hint ? option.hint[lang] : null, billing: option.billing, credits: option.credits };
   const model = optionModel(option, lang, key => (t.has(key) ? t(key) : undefined));
   const price = option.billing === "free" ? t("toolsPage.free") : option.billing === "subscription" ? t("toolsPage.subscription") : optionPrice(option, lang);
   const open = option.source.kind === "montage" ? openMontage : () => openStudioTool(optionTool(option));
@@ -66,14 +68,30 @@ function searchText(t: T, task: ResolvedTask, views: readonly OptionView[]): str
   ].join(" ");
 }
 
-/** The price line of a row: the cheapest paid model, then how many models the sheet offers. */
+/** What a paid option needs, in plain words: credits alone, or a Comfy Cloud subscription and credits. */
+function RunsOn({ billing }: { billing: OptionView["billing"] }) {
+  return billing === "credits" || billing === "cloud" ? <RunsMark on={billing} /> : null;
+}
+
+/** The price line of a row: the first paid model and what it needs, then how many models the sheet offers. */
 function PriceLine({ views }: { views: readonly OptionView[] }) {
   const { t } = useI18n();
   const first = views.find(item => item.billing !== "subscription");
   const count = views.length > 1 ? <span className="u-tp-models">{t("toolsPage.models", { n: views.length })}</span> : null;
   if (!first) return <><span className="u-tp-tag">{t("toolsPage.subscription")}</span>{count}</>;
   if (first.billing === "free") return <><span className="u-tp-tag" data-free="">{t("toolsPage.free")}</span>{count}</>;
-  return <>{first.price ? <span className="u-tp-price u-cost-est">{first.price}</span> : null}{count}</>;
+  return <>{first.price ? <span className="u-tp-price u-cost-est">{first.price}</span> : null}<RunsOn billing={first.billing} />{count}</>;
+}
+
+/** The option with the lowest estimate among the paid ones, or -1 when the sheet has a single model. */
+function cheapestIndex(views: readonly OptionView[]): number {
+  if (views.length < 2) return -1;
+  let best = -1;
+  views.forEach((item, index) => {
+    if (item.billing !== "credits" && item.billing !== "cloud") return;
+    if (best < 0 || (item.credits ?? Infinity) < (views[best].credits ?? Infinity)) best = index;
+  });
+  return best;
 }
 
 interface Row {
@@ -110,12 +128,12 @@ function TaskSheet({ row, onClose }: { row: Row; onClose(): void }) {
   const [pick, setPick] = useState(0);
   const { task, views } = row;
   const chosen = views[pick] ?? views[0];
-  const cheapest = views.length > 1 ? views.findIndex(item => item.billing === "credits") : -1;
+  const cheapest = cheapestIndex(views);
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
-  const note = chosen.billing === "subscription" ? t("toolsPage.subNote") : chosen.billing === "free" ? t("toolsPage.freeNote") : t("toolsPage.quote");
+  const note = chosen.billing === "subscription" ? t("toolsPage.subNote") : chosen.billing === "free" ? t("toolsPage.freeNote") : chosen.billing === "cloud" ? `${t("toolsPage.cloudNote")} ${t("toolsPage.quote")}` : t("toolsPage.quote");
   return <dialog ref={ref} className="u-tp-sheet" data-task-sheet={task.id} aria-labelledby="u-tp-sheet-title" onClose={onClose}
     onClick={event => { if (event.target === event.currentTarget) ref.current?.close(); }}>
     <div className="u-tp-panel">
@@ -140,6 +158,7 @@ function TaskSheet({ row, onClose }: { row: Row; onClose(): void }) {
               <span className="u-tp-option-name">{item.model}</span>
               {item.hint ? <span className="u-tp-hint">{item.hint}</span> : null}
               {item.price ? <span className="u-tp-price u-cost-est">{item.price}</span> : null}
+              <RunsOn billing={item.billing} />
               {index === cheapest ? <span className="u-tp-cheap">{t("toolsPage.cheapest")}</span> : null}
             </span>
           </button>)}

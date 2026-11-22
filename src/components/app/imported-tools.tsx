@@ -23,6 +23,7 @@ import { vignette } from "@/lib/outils/vignettes";
 import { CardThumb } from "./card-thumb";
 import { ComfyProgress, useComfyElapsed, typicalFor, type TypicalWaitKey } from "./comfy-progress";
 import { FamilyIcon } from "./studio-nav";
+import { RunsMark, type RunsOn } from "./runs-mark";
 import { useStudio, type ImportedStage } from "./studio-session";
 
 const UI: Record<Locale, {
@@ -215,6 +216,8 @@ interface Choice {
   name: string;
   price: string | null;
   credits: number;
+  /** Credits alone (Router), or a Comfy Cloud subscription and credits. Null for a GPU workflow. */
+  runs: RunsOn | null;
 }
 
 function workflowCredits(manifest: WorkflowManifest, values: Record<string, unknown>): number {
@@ -234,6 +237,7 @@ function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unk
       name: manifest.model,
       price: manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, values, locale),
       credits: manifest.billing === "gpu" ? Number.POSITIVE_INFINITY : workflowCredits(manifest, values),
+      runs: manifest.billing === "gpu" ? null : "cloud" as const,
     })),
     ...catalogue.map(outil => {
       const quote = outilQuote(outil, { seconds: 5, mesh: "objet" });
@@ -243,6 +247,7 @@ function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unk
         name: outil.id,
         price: quote ? pricePhrase(quote.credits, "run", locale) : null,
         credits: quote?.credits ?? Number.POSITIVE_INFINITY,
+        runs: "credits" as const,
       };
     }),
   ];
@@ -267,7 +272,7 @@ function ModelChoices({ job, current, locale, values, catalogueIntent, filtre, o
     <span className="u-label">{t("outils.model")}</span>
     <div className="u-model-list" role="radiogroup" aria-label={t("outils.model")} data-model-menu="">
       {rows.map(row => <button key={row.id} type="button" role="radio" className="u-model-row" aria-checked={row.id === current} data-model={row.id} onClick={() => row.kind === "catalogue" ? onCatalogue?.(row.id) : onWorkflow(row.id)}>
-        <span className="u-model-name">{row.kind === "catalogue" ? catalogueName(t, row.id) : row.name}</span>
+        <span className="u-model-copy"><span className="u-model-name">{row.kind === "catalogue" ? catalogueName(t, row.id) : row.name}</span>{row.runs ? <RunsMark on={row.runs} /> : null}</span>
         <span className="u-model-side">
           {row.price ? <span className="u-model-price">{row.price}</span> : null}
           {row.id === current ? <span className="u-model-check" aria-hidden="true">✓</span> : null}
@@ -295,6 +300,7 @@ function JobCard({ job, locale }: { job: WorkflowJob; locale: Locale }) {
       <span className="u-outil-meta">
         <span className="u-outil-model">{manifest?.model}</span>
         {price ? <span className="u-outil-cost u-cost-est">{price}</span> : null}
+        {price ? <RunsMark on="cloud" /> : null}
       </span>
     </span>
   </button>;
@@ -593,7 +599,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
     <p className="u-small">{line}</p>
     {model.billing === "mixed" && model.localCpu.length > 0 ? <p className="u-import-cpu" data-import-cpu="">{model.localCpu.join(", ")} {copy.cpu}</p> : null}
     <ModelChoices job={job} current={model.id} locale={lang} values={amounts} filtre={outilsFiltre} catalogueIntent={embedded ? job.intent ?? null : null} onWorkflow={id => { setCurrent(id); setAsk(false); setNotice(null); setPreview(null); }} onCatalogue={onCatalogue} />
-    <p className="u-small"><span className="u-outil-model">{model.model}</span>{price ? <> · <span className="u-outil-cost u-cost-est" data-import-price="">{price}</span></> : null}{model.billing === "gpu" ? <> · <span data-import-subscription-mark="">{copy.subTitle}</span></> : null}</p>
+    <p className="u-small"><span className="u-outil-model">{model.model}</span>{price ? <> · <span className="u-outil-cost u-cost-est" data-import-price="">{price}</span></> : null}{model.billing !== "gpu" ? <> · <RunsMark on="cloud" /></> : null}{model.billing === "gpu" ? <> · <span data-import-subscription-mark="">{copy.subTitle}</span></> : null}</p>
     {model.price.source === "estimate_credits" && model.price.llmExtra ? <p data-import-llm="">{copy.llm}</p> : null}
     {model.warning === "seedance-faces" ? <p data-seedance-faces="">{t("outils.seedanceFaces")}</p> : null}
     <form key={model.id} ref={formRef} className="u-import-fields" onSubmit={event => event.preventDefault()} onInput={() => {

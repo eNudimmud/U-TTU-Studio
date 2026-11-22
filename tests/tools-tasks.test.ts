@@ -59,7 +59,22 @@ describe("tools tasks", () => {
     const image = tasksFor(CREDITS).find(task => task.id === "create-image")!;
     assert.equal(image.options[0].card, "img-klein");
     const music = tasksFor(CREDITS).find(task => task.id === "music")!;
-    assert.deepEqual(music.options.map(option => option.billing), ["credits", "subscription", "subscription"]);
+    assert.deepEqual(music.options.map(option => option.billing), ["cloud", "subscription", "subscription"]);
+  });
+
+  // 22.11 audit P0-1: Comfy Cloud queues a workflow only for an account with an active Cloud
+  // subscription, partner nodes included. Only a Router option runs on credits alone.
+  it("marks a Router option as credits and every Comfy Cloud workflow as cloud", () => {
+    const options = tasksFor(CREDITS).flatMap(task => task.options);
+    for (const option of options) {
+      const source = option.source;
+      if (source.kind === "job") assert.equal(option.billing, source.job.gpu ? "subscription" : "cloud", option.card);
+      if (source.kind === "outil" && option.billing !== "subscription") assert.equal(option.billing, source.offer === source.outil ? "credits" : "cloud", option.card);
+    }
+    const retouch = tasksFor(CREDITS).find(task => task.id === "retouch")!;
+    assert.deepEqual(retouch.options.map(option => [option.card, option.billing]), [["ret-modifier", "credits"], ["edit-with-reference", "cloud"]]);
+    assert.equal(options.filter(option => option.billing === "cloud").length, 45);
+    assert.equal(options.filter(option => option.billing === "subscription").length, 26);
   });
 
   it("marks scouting and montage as free", () => {
