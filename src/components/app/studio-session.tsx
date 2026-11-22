@@ -144,7 +144,7 @@ const VIDEO = /\.(mp4|webm|mov)$/i;
 
 import { getComfyAuthHeaders, renderCredentialScope } from "@/lib/render/client";
 import { memoEnvois } from "@/lib/film/envois";
-import { randomSeed } from "@/lib/seed";
+import { randomSeed, seedOf } from "@/lib/seed";
 import { connectMessage } from "@/lib/render/connect";
 import { accountScope, discoverLocal, readCatalog, registerRender, updateCatalog, parseCatalog, type MediaAsset, type MediaCatalog } from "@/lib/media/catalog";
 import { createMediaClient } from "@/lib/media/cloud";
@@ -167,6 +167,8 @@ export interface DecorInput {
   cadre?: { photos: number; layout?: "structure-style" | "depth-control" | "frame-first" | "photo-lines" };
   /** Credits of the open photos sent with the frame, kept in the décor's note. */
   credits?: string[];
+  /** Fiche lieu: the seed of the place, so several shots of it share one look. Random when absent. */
+  seed?: number;
   /** Called once the décor is filed in DÉCOR. */
   onFiled?(filed: { id: string; name: string; cost: number | null; quote: number; image: Blob }): void;
 }
@@ -1226,7 +1228,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         loras: still.loras,
         prompt: sent,
         pictures: pictures.map((file, index) => ({ blob: file, name: pictureName(index) })),
-        seed: randomSeed(),
+        seed: input.seed !== undefined ? seedOf(input.seed) : randomSeed(),
         clientId: crypto.randomUUID(),
         balanceBefore: fresh?.credits ?? 0,
         cadreLayout: cadre ? layout : undefined,

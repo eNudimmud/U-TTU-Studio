@@ -422,6 +422,22 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   expect(text).toContain("Night");
   expect(text).toContain("Pavés mouillés.");
 
+  // Fiche lieu: the next décor of this place starts from the same seed, ambiance, wish and photos.
+  await page.locator("[data-rep3d-again]").click();
+  await expect(sheet).toHaveAttribute("data-rep3d-step", "3");
+  await expect(page.locator("[data-rep3d-fiche]")).toHaveAttribute("data-rep3d-fiche", "on");
+  await expect(page.locator("[data-rep3d-fiche] .u-rv-note")).toContainText("Fiche du lieu : ce lieu a déjà un décor (« Saint-François nuit »).");
+  await expect(page.locator("[data-rep3d-fiche-keep]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-rep3d-wish]")).toHaveValue("Pavés mouillés");
+  await create.click();
+  await page.locator("[data-rep3d-yes]").click();
+  await expect(sheet).toHaveAttribute("data-rep3d-step", "4", { timeout: 30_000 });
+  expect(comfy.graphs).toHaveLength(2);
+  const seedOf = (g: typeof graph) => Object.values(g).find(node => node.class_type === "KSampler")?.inputs.seed;
+  expect(typeof seedOf(comfy.graphs[0])).toBe("number");
+  expect(seedOf(comfy.graphs[1])).toBe(seedOf(comfy.graphs[0]));
+  expect(comfy.uploads.slice(4)).toEqual(["uttu-cadre-3d.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
+
   // « Utiliser dans un plan » closes the sheet with the new décor already chosen.
   await page.locator("[data-rep3d-to-prise]").click();
   await expect(sheet).toBeHidden();

@@ -1457,6 +1457,11 @@
       "cancel": "Annuler",
       "prompt": "Ce qui se passe dans le plan",
       "need": "Écris une ligne sur le plan."
+    },
+    "fiche": {
+      "found": "Fiche du lieu : ce lieu a déjà un décor (« {decor} »). Même graine, même ambiance, mêmes photos : les plans de ce lieu se ressembleront davantage.",
+      "on": "Garder les réglages du lieu",
+      "off": "Repartir de zéro (activer pour reprendre les réglages)"
     }
   },
   "suite": {

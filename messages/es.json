@@ -1457,6 +1457,11 @@
       "cancel": "Cancelar",
       "prompt": "Qué pasa en el plano",
       "need": "Escribe una línea sobre el plano."
+    },
+    "fiche": {
+      "found": "Ficha del lugar: este lugar ya tiene un decorado («{decor}»). Misma semilla, mismo ambiente, mismas fotos: los planos de este lugar se parecerán más.",
+      "on": "Mantener los ajustes del lugar",
+      "off": "Empezar de cero (activar para recuperar los ajustes)"
     }
   },
   "suite": {
