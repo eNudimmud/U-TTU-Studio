@@ -208,7 +208,8 @@ export async function submitImported(input: SubmitImportedInput): Promise<Submit
     const jobId = await input.client.submit(graph, input.clientId ?? "workflow-import");
     return { ok: true, jobId, ceiling: quote?.high ?? null };
   } catch (error) {
-    if (error instanceof RenderError && error.code === "subscription") return { ok: false, code: "subscription" };
+    // The 402 is about the Cloud queue, not about a GPU model: a partner graph gets its own line.
+    if (error instanceof RenderError && error.code === "subscription") return { ok: false, code: input.manifest.billing === "gpu" ? "subscription" : "cloud-queue" };
     throw error;
   }
 }

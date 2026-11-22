@@ -6,6 +6,7 @@ import {
   classifySubscriptionResponse,
   createSubscriptionCache,
   probeCloudSubscription,
+  probeCloudQueue,
   SUBSCRIPTION_TTL_MS,
   SUBSCRIPTION_WAIT_MS,
   bindUniverseAuth, runUniverseCheck, holdUniverse, cancelUniverseCheck, readUniverseGate,
@@ -192,4 +193,23 @@ test("the relay GETs the customer subscription status and refuses a prompt", asy
   } finally {
     console.info = original;
   }
+});
+
+test("imported workflows ask the Cloud queue first: Comfy's real answer for a credits-only account is closed", async () => {
+  const seen: string[] = [];
+  // The body Comfy returned on 22.11.2026 for an account with credits and an ended plan.
+  const fetchImpl: typeof fetch = async (input, init) => {
+    seen.push(`${init?.method} ${String(input)} ${new Headers(init?.headers).get("x-api-key")}`);
+    return new Response(JSON.stringify({ has_fund: true, is_active: false, is_edu: false }), { status: 200 });
+  };
+  assert.equal(await probeCloudQueue({ "x-api-key": "credits-only" }, fetchImpl), "closed");
+  assert.deepEqual(seen, [`GET ${CLOUD_SUBSCRIPTION_PATH} credits-only`]);
+  // Never cached: a plan started a second ago is seen on the next press.
+  const open: typeof fetch = async () => new Response(JSON.stringify({ is_active: true }), { status: 200 });
+  assert.equal(await probeCloudQueue({ "x-api-key": "credits-only" }, open), "subscribed");
+  // No link: closed without a request. A dead network: retry, never a yes.
+  let calls = 0;
+  assert.equal(await probeCloudQueue(null, async () => { calls += 1; return new Response("{}"); }), "closed");
+  assert.equal(calls, 0);
+  assert.equal(await probeCloudQueue({ authorization: "Bearer t" }, async () => { throw new Error("offline"); }), "retry");
 });

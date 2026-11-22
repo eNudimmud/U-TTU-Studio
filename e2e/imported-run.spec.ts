@@ -117,3 +117,41 @@ test("three phone photos go up under the relay limit, with a wait line until the
   expect(new Set(loads).size).toBe(3);
   await page.screenshot({ path: info.outputPath("done.png") });
 });
+
+// 22.11 P0: Comfy Cloud queues every imported graph and refuses that queue to an account without an
+// active Cloud plan (402 PAYMENT_REQUIRED, subscription_inactive), partner nodes included. Kling 4.0
+// Image showed ≈ 20 credits, took the confirm, then failed at 3 % with « abonnement GPU ».
+test("a credits-only account hears the Cloud queue is closed before any confirm, and nothing is sent", async ({ page }, info) => {
+  test.skip(process.env.NEXT_PUBLIC_OPEN_WEIGHTS_MODE !== "off", "Partner workflows are closed in the open-weights build.");
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await simulateComfy(page);
+  let checks = 0, prompts = 0, uploads = 0;
+  await page.route("**/api/router/customers/cloud-subscription-status", route => {
+    checks += 1;
+    return route.fulfill({ json: { has_fund: true, is_active: false, is_edu: false } });
+  });
+  page.on("request", request => {
+    if (/\/api\/prompt$/.test(request.url())) prompts += 1;
+    if (/\/api\/upload\/|\/blob|\/uploads?\//.test(request.url()) && request.method() !== "GET") uploads += 1;
+  });
+  await page.goto("/studio#outils/ret-modifier");
+  const model = page.locator('[data-model="kling4-image-edit"]');
+  await expect(model).toBeVisible();
+  await model.tap();
+  const panel = page.locator('[data-tool-panel="kling4-image-edit"]');
+  await expect(panel).toBeVisible();
+  await panel.locator('[data-import-input="picture"]').setInputFiles("public/exemples/outils/prise-uttu-quai-poster.jpg");
+  await panel.locator("textarea").fill("Même personne, coiffure années 50");
+  await panel.locator("[data-import-run]").tap();
+  const why = panel.locator("[data-import-why]");
+  await expect(why).toContainText("Ce flux passe par la file Comfy Cloud, fermée pour ce compte. Rien n'a été dépensé.");
+  await expect(why).not.toContainText("GPU");
+  await expect(page.locator("[data-tool-confirm]")).toHaveCount(0);
+  await expect(panel.locator("[data-import-run]")).toBeEnabled();
+  expect(checks).toBe(1);
+  expect(prompts).toBe(0);
+  expect(uploads).toBe(0);
+  await page.screenshot({ path: info.outputPath("cloud-queue-closed.png") });
+  expect(errors).toEqual([]);
+});

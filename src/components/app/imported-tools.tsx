@@ -57,6 +57,8 @@ const UI: Record<Locale, {
       unwired: "This official graph is missing a required input. Nothing is sent.",
       "custom-nodes": "This workflow needs custom nodes the studio does not run yet.",
       subscription: "This needs a Comfy GPU subscription.",
+      "cloud-queue": "This workflow runs on the Comfy Cloud queue, which is closed for this account. Nothing was spent.",
+      "cloud-check": "Comfy did not answer the account check. Nothing was sent; try again.",
       "no-quote": "No credit estimate is declared, so a paid run stays closed.",
       missing: "A required field is empty.",
       consent: "Confirm that you may use this voice.",
@@ -90,6 +92,8 @@ const UI: Record<Locale, {
       unwired: "Il manque une entrée requise à ce graphe officiel. Rien n'est envoyé.",
       "custom-nodes": "Ce flux demande des nœuds personnalisés que le studio ne lance pas encore.",
       subscription: "Ceci demande un abonnement GPU Comfy.",
+      "cloud-queue": "Ce flux passe par la file Comfy Cloud, fermée pour ce compte. Rien n'a été dépensé.",
+      "cloud-check": "Comfy n'a pas répondu à la vérification du compte. Rien n'a été envoyé ; réessaie.",
       "no-quote": "Aucune estimation de crédits n'est déclarée, donc un lancement payant reste fermé.",
       missing: "Un champ requis est vide.",
       consent: "Confirme que tu peux utiliser cette voix.",
@@ -123,6 +127,8 @@ const UI: Record<Locale, {
       unwired: "Diesem offiziellen Graph fehlt eine nötige Eingabe. Es wird nichts gesendet.",
       "custom-nodes": "Dieser Workflow braucht eigene Nodes, die das Studio noch nicht ausführt.",
       subscription: "Dafür braucht es ein Comfy-GPU-Abo.",
+      "cloud-queue": "Dieser Workflow läuft über die Comfy-Cloud-Warteschlange, die für dieses Konto geschlossen ist. Es wurde nichts ausgegeben.",
+      "cloud-check": "Comfy hat auf die Kontoprüfung nicht geantwortet. Es wurde nichts gesendet; versuch es noch einmal.",
       "no-quote": "Es ist keine Credit-Schätzung angegeben, deshalb bleibt ein bezahlter Lauf geschlossen.",
       missing: "Ein Pflichtfeld ist leer.",
       consent: "Bestätige, dass du diese Stimme verwenden darfst.",
@@ -156,6 +162,8 @@ const UI: Record<Locale, {
       unwired: "A este grafo oficial le falta una entrada obligatoria. No se envía nada.",
       "custom-nodes": "Este flujo necesita nodos propios que el estudio todavía no ejecuta.",
       subscription: "Esto necesita una suscripción GPU de Comfy.",
+      "cloud-queue": "Este flujo pasa por la cola de Comfy Cloud, cerrada para esta cuenta. No se ha gastado nada.",
+      "cloud-check": "Comfy no respondió a la comprobación de la cuenta. No se ha enviado nada; inténtalo de nuevo.",
       "no-quote": "No hay una estimación de créditos declarada, así que un lanzamiento de pago sigue cerrado.",
       missing: "Un campo obligatorio está vacío.",
       consent: "Confirma que puedes usar esta voz.",
@@ -480,7 +488,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
 }) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { runImported, outilsFiltre } = useStudio();
+  const { runImported, cloudQueue, outilsFiltre } = useStudio();
   const lang = readLocaleValue(locale);
   const copy = UI[lang];
   const [current, setCurrent] = useState(selected);
@@ -508,7 +516,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
   const quote = workflowQuote(model, draft);
   const ceiling = quote ? (workflowPriceLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
 
-  function press() {
+  async function press() {
     if (reason || busy) return;
     const form = formRef.current;
     if (!form) return;
@@ -523,6 +531,14 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
       return;
     }
     setNotice(null);
+    // Comfy Cloud queues every imported graph. Ask first, so a closed queue never reaches the confirm.
+    setBusy(true);
+    const queue = await cloudQueue().catch(() => "retry" as const);
+    setBusy(false);
+    if (queue !== "subscribed") {
+      setNotice(copy.blocked[queue === "closed" ? "cloud-queue" : "cloud-check"]);
+      return;
+    }
     setDraft(read.values);
     setAsk(true);
   }
