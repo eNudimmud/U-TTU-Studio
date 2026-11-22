@@ -2255,7 +2255,32 @@
     },
     "settings": "Obsidian vault",
     "search": "Search a creation",
-    "emptyCta": "Create something"
+    "emptyCta": "Create something",
+    "costs": {
+      "csv": "Project costs (CSV)",
+      "file": "costs",
+      "total": "real cost read: {credits} {creditsCount, plural, one {credit} other {credits}}",
+      "unread": "{count, plural, one {# with no cost read} other {# with no cost read}}",
+      "kind": {
+        "personnage": "Character",
+        "decor": "Place",
+        "plan": "Video",
+        "son": "Sound",
+        "importe": "File"
+      },
+      "h": {
+        "date": "Date",
+        "kind": "Type",
+        "name": "Name",
+        "tool": "Tool",
+        "model": "Model",
+        "quote": "Quote (estimated credits)",
+        "real": "Real cost (credits)",
+        "file": "File",
+        "total": "Total"
+      },
+      "count": "{count, plural, one {# creation} other {# creations}}"
+    }
   },
   "toolswitch": {
     "change": "Switch tool",

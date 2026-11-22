@@ -2255,7 +2255,32 @@
     },
     "settings": "Obsidian-Ordner",
     "search": "Eine Kreation suchen",
-    "emptyCta": "Etwas erstellen"
+    "emptyCta": "Etwas erstellen",
+    "costs": {
+      "csv": "Projektkosten (CSV)",
+      "file": "kosten",
+      "total": "gelesene echte Kosten: {credits} {creditsCount, plural, one {Credit} other {Credits}}",
+      "unread": "{count, plural, one {# ohne gelesene Kosten} other {# ohne gelesene Kosten}}",
+      "kind": {
+        "personnage": "Figur",
+        "decor": "Ort",
+        "plan": "Video",
+        "son": "Ton",
+        "importe": "Datei"
+      },
+      "h": {
+        "date": "Datum",
+        "kind": "Art",
+        "name": "Name",
+        "tool": "Werkzeug",
+        "model": "Modell",
+        "quote": "Kalkulation (geschätzte Credits)",
+        "real": "Echte Kosten (Credits)",
+        "file": "Datei",
+        "total": "Summe"
+      },
+      "count": "{count, plural, one {# Erstellung} other {# Erstellungen}}"
+    }
   },
   "toolswitch": {
     "change": "Werkzeug wechseln",
