@@ -56,7 +56,7 @@ export function ReperageTool({ onBack }: { onBack(): void }) {
     </section>
     <section className="u-scout-next" aria-label={t("nav.scene")}>
       <p className="u-small" data-reperage-kept={kept}>{kept > 0 ? t("rep3d.kept", { n: String(kept) }) : t("rep3d.keptNone")}</p>
-      <p className="u-small" data-reperage-decor="">{t("rep3d.toolQuote")} <span className="u-cost-est">{t("rep3d.quote", { n: Math.round(low.credits), credits: formatCredits(low.credits) })}</span></p>
+      <p className="u-small" data-reperage-decor="">{t("rep3d.toolQuote")} <span className="u-cost-est">{t("rep3d.quote", { n: Math.round(low.credits), credits: formatCredits(low.credits) })}</span> · <span data-runs="cloud">{t("toolsPage.runsCloud")}</span></p>
     </section>
     {open && <Sheet
       onClose={close}
