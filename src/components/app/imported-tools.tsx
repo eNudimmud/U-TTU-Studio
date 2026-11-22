@@ -56,8 +56,8 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "This official graph is missing a required input. Nothing is sent.",
       "custom-nodes": "This workflow needs custom nodes the studio does not run yet.",
-      subscription: "This needs a Comfy GPU subscription.",
-      "cloud-queue": "This workflow runs on the Comfy Cloud queue, which is closed for this account. Nothing was spent.",
+      subscription: "This model runs on Comfy Cloud GPUs: it needs an active Comfy Cloud subscription, not credits. Nothing was spent.",
+      "cloud-queue": "This model needs an active Comfy Cloud subscription on top of credits. This account has none, so nothing was spent.",
       "cloud-check": "Comfy did not answer the account check. Nothing was sent; try again.",
       "no-quote": "No credit estimate is declared, so a paid run stays closed.",
       missing: "A required field is empty.",
@@ -91,8 +91,8 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "Il manque une entrée requise à ce graphe officiel. Rien n'est envoyé.",
       "custom-nodes": "Ce flux demande des nœuds personnalisés que le studio ne lance pas encore.",
-      subscription: "Ceci demande un abonnement GPU Comfy.",
-      "cloud-queue": "Ce flux passe par la file Comfy Cloud, fermée pour ce compte. Rien n'a été dépensé.",
+      subscription: "Ce modèle tourne sur les GPU de Comfy Cloud : il demande un abonnement Comfy Cloud actif, pas des crédits. Rien n'a été dépensé.",
+      "cloud-queue": "Ce modèle demande un abonnement Comfy Cloud actif en plus des crédits. Ce compte n'en a pas, donc rien n'a été dépensé.",
       "cloud-check": "Comfy n'a pas répondu à la vérification du compte. Rien n'a été envoyé ; réessaie.",
       "no-quote": "Aucune estimation de crédits n'est déclarée, donc un lancement payant reste fermé.",
       missing: "Un champ requis est vide.",
@@ -126,8 +126,8 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "Diesem offiziellen Graph fehlt eine nötige Eingabe. Es wird nichts gesendet.",
       "custom-nodes": "Dieser Workflow braucht eigene Nodes, die das Studio noch nicht ausführt.",
-      subscription: "Dafür braucht es ein Comfy-GPU-Abo.",
-      "cloud-queue": "Dieser Workflow läuft über die Comfy-Cloud-Warteschlange, die für dieses Konto geschlossen ist. Es wurde nichts ausgegeben.",
+      subscription: "Dieses Modell läuft auf Comfy-Cloud-GPUs: Es braucht ein aktives Comfy-Cloud-Abo, keine Credits. Es wurde nichts ausgegeben.",
+      "cloud-queue": "Dieses Modell braucht zusätzlich zu den Credits ein aktives Comfy-Cloud-Abo. Dieses Konto hat keins, also wurde nichts ausgegeben.",
       "cloud-check": "Comfy hat auf die Kontoprüfung nicht geantwortet. Es wurde nichts gesendet; versuch es noch einmal.",
       "no-quote": "Es ist keine Credit-Schätzung angegeben, deshalb bleibt ein bezahlter Lauf geschlossen.",
       missing: "Ein Pflichtfeld ist leer.",
@@ -161,8 +161,8 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "A este grafo oficial le falta una entrada obligatoria. No se envía nada.",
       "custom-nodes": "Este flujo necesita nodos propios que el estudio todavía no ejecuta.",
-      subscription: "Esto necesita una suscripción GPU de Comfy.",
-      "cloud-queue": "Este flujo pasa por la cola de Comfy Cloud, cerrada para esta cuenta. No se ha gastado nada.",
+      subscription: "Este modelo funciona en las GPU de Comfy Cloud: necesita una suscripción activa a Comfy Cloud, no créditos. No se ha gastado nada.",
+      "cloud-queue": "Este modelo necesita una suscripción activa a Comfy Cloud además de los créditos. Esta cuenta no la tiene, así que no se ha gastado nada.",
       "cloud-check": "Comfy no respondió a la comprobación de la cuenta. No se ha enviado nada; inténtalo de nuevo.",
       "no-quote": "No hay una estimación de créditos declarada, así que un lanzamiento de pago sigue cerrado.",
       missing: "Un campo obligatorio está vacío.",

@@ -145,7 +145,7 @@ test("a credits-only account hears the Cloud queue is closed before any confirm,
   await panel.locator("textarea").fill("Même personne, coiffure années 50");
   await panel.locator("[data-import-run]").tap();
   const why = panel.locator("[data-import-why]");
-  await expect(why).toContainText("Ce flux passe par la file Comfy Cloud, fermée pour ce compte. Rien n'a été dépensé.");
+  await expect(why).toContainText("Ce modèle demande un abonnement Comfy Cloud actif en plus des crédits. Ce compte n'en a pas, donc rien n'a été dépensé.");
   await expect(why).not.toContainText("GPU");
   await expect(page.locator("[data-tool-confirm]")).toHaveCount(0);
   await expect(panel.locator("[data-import-run]")).toBeEnabled();
