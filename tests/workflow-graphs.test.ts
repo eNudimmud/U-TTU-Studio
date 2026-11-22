@@ -7,7 +7,7 @@ import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
 import { GRAPH_GAPS } from "../src/lib/workflow-import/gaps.gen.ts";
 import { blockReason } from "../src/lib/workflow-import/registry.ts";
 import type { WorkflowManifest } from "../src/lib/workflow-import/schema.ts";
-import { patchGraph, submitImported } from "../src/lib/workflow-import/submit.ts";
+import { freshSeeds, patchGraph, submitImported } from "../src/lib/workflow-import/submit.ts";
 import { inspect, type NodeCatalog } from "../src/lib/workflow-import/ui-to-api.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -179,9 +179,10 @@ test("Run posts the patched graph once for a runnable tool and never for a close
       });
       assert.equal(sent.ok, true, item.id);
       assert.equal(calls, 1, item.id);
-      const patched = patchGraph(stored(item), item, values, files);
+      // Seeds are a fresh draw per run: same graph once each seed is set to one value.
+      const patched = patchGraph(stored(item), item, values, files, () => 7);
       assert.ok(patched, item.id);
-      assert.deepEqual(seen, patched);
+      assert.deepEqual(seen && freshSeeds(structuredClone(seen), () => 7), patched);
       continue;
     }
     const refused = await submitImported({

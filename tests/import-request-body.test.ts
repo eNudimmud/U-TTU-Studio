@@ -97,11 +97,12 @@ test("outfit, seedance and kling requests keep each setting on its input", async
   assert.equal(still.inputs["model.height"], 2048);
   assert.equal(still.inputs["model.max_images"], 1);
   assert.equal(still.inputs["model.fail_on_partial"], false);
-  assert.equal(still.inputs.seed, 0);
+  // Seeds are a fresh draw per run (ComfyUI « randomize »); the two Seedream passes keep one shared seed.
+  assert.ok(Number.isInteger(still.inputs.seed) && Number(still.inputs.seed) >= 0 && Number(still.inputs.seed) <= 2147483647);
   assert.equal(still.inputs.watermark, false);
   assert.equal(still.inputs.thinking, true);
   assert.deepEqual(still.inputs["model.images.image_1"], ["28:275", 0]);
-  assert.equal(outfit["277"].inputs.seed, 0);
+  assert.equal(outfit["277"].inputs.seed, still.inputs.seed);
   assert.equal(outfit["277"].inputs["model.size_preset"], "(2K) 2048x2048 (1:1)");
 
   const shot = await posted("seedance-prompt-video", { change: "keep the lamp" }, { picture: "a.png", second: "b.png" });
@@ -109,13 +110,13 @@ test("outfit, seedance and kling requests keep each setting on its input", async
   assert.equal(video.inputs["model.ratio"], "9:16");
   assert.equal(video.inputs["model.resolution"], "720p");
   assert.equal(video.inputs["model.duration"], 15);
-  assert.equal(video.inputs.seed, 0);
+  assert.ok(Number.isInteger(video.inputs.seed));
   assert.equal(video.inputs.watermark, false);
 
   const film = await posted("script-to-shots", { images: 1 }, { picture: "hero.png" });
   const kling = film["148"];
   assert.equal(kling.inputs.generate_audio, true);
-  assert.equal(kling.inputs.seed, 205346978);
+  assert.ok(Number.isInteger(kling.inputs.seed));
   assert.equal(kling.inputs["storyboards.storyboard_1_duration"], 4);
   assert.equal(kling.inputs["storyboards.storyboard_2_duration"], 4);
   assert.equal(kling.inputs["storyboards.storyboard_3_duration"], 4);
