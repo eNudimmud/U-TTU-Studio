@@ -21,7 +21,7 @@ export interface KnowledgePlace { id: string; href: string }
 /** A Tools category, opened at #outils/<id>. */
 export interface KnowledgeCategory { id: string; href: string }
 /** One model of a job card, in the sheet's order (cheapest first, subscription last). */
-interface KnowledgeOption { tool: string; billing: "credits" | "subscription" | "free"; href: string }
+interface KnowledgeOption { tool: string; billing: "credits" | "cloud" | "subscription" | "free"; href: string }
 /** A job card of the Tools page. Its link opens its first (cheapest) model. */
 export interface KnowledgeTask { id: string; category: string; href: string; options: KnowledgeOption[] }
 export interface KnowledgeFaq { id: string; q: string; k: string; a: string }

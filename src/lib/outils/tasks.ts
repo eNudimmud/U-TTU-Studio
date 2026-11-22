@@ -200,7 +200,12 @@ export type OptionSource =
 export interface ResolvedOption {
   card: string;
   hint?: Copy;
-  billing: "credits" | "subscription" | "free";
+  /**
+   * What the option needs to run. credits: a Comfy Router call, credits alone. cloud: a Comfy Cloud
+   * workflow, billed in credits but queued only for an account with an active Comfy Cloud subscription
+   * (402 subscription_inactive otherwise, partner nodes included). subscription: Cloud GPU time, no credits.
+   */
+  billing: "credits" | "cloud" | "subscription" | "free";
   /** Sort figure: the cheapest estimate (a rate counts five seconds). Null when no estimate is known. */
   credits: number | null;
   source: OptionSource;
@@ -236,7 +241,7 @@ function resolve(option: TaskOption, filtre: FiltreGestes, credit: Map<string, O
   const outil = credit.get(option.card);
   if (outil) {
     const { offer, credits } = cheapestOffer(outil, filtre);
-    return { ...base, billing: "credits", credits, source: { kind: "outil", outil, offer } };
+    return { ...base, billing: offer === outil ? "credits" : "cloud", credits, source: { kind: "outil", outil, offer } };
   }
   const subOutil = sub.get(option.card);
   if (subOutil) return { ...base, billing: "subscription", credits: null, source: { kind: "outil", outil: subOutil, offer: subOutil } };
@@ -244,7 +249,7 @@ function resolve(option: TaskOption, filtre: FiltreGestes, credit: Map<string, O
   if (job) {
     const manifest = workflowManifest(defaultModel(job));
     const credits = manifest && manifest.billing !== "gpu" ? workflowQuote(manifest)?.credits ?? null : null;
-    return { ...base, billing: "credits", credits, source: { kind: "job", job, manifest } };
+    return { ...base, billing: "cloud", credits, source: { kind: "job", job, manifest } };
   }
   const gpuJob = gpuJobs.get(option.card);
   if (gpuJob) return { ...base, billing: "subscription", credits: null, source: { kind: "job", job: gpuJob, manifest: workflowManifest(defaultModel(gpuJob)) } };
@@ -271,9 +276,9 @@ export function tasksFor(filtre: FiltreGestes = {}): ResolvedTask[] {
   });
 }
 
-/** The price Tools writes for a credits option (« ≈ X credits estimated »). Null for free and subscription options, or with no quote. */
+/** The price Tools writes for a credits or Cloud option (« ≈ X credits estimated »). Null for free and subscription options, or with no quote. */
 export function optionPrice(option: ResolvedOption, locale: string): string | null {
-  if (option.billing !== "credits") return null;
+  if (option.billing !== "credits" && option.billing !== "cloud") return null;
   const source = option.source;
   if (source.kind === "job") return source.manifest ? workflowPriceLabel(source.manifest, {}, locale) : null;
   if (source.kind !== "outil") return null;

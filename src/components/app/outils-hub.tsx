@@ -12,6 +12,7 @@ import { useAgentDraft } from "./use-agent-draft";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { LienAbonnement } from "./lien-abonnement";
+import { RunsMark } from "./runs-mark";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
@@ -335,7 +336,7 @@ function ModelMenu({ current, options, onPick, onImported }: { current: string; 
     ].sort((a, b) => a.credits - b.credits || a.name.localeCompare(b.name));
     return <div className="u-model-list" ref={root} data-model-menu="" role="radiogroup" aria-label={t("outils.model")}>
       {rows.map(item => <button key={item.id} type="button" role="radio" className="u-model-row" aria-checked={item.id === current} data-model={item.id} onClick={() => item.kind === "workflow" ? onImported?.(item.id) : onPick(item.id)}>
-          <span className="u-model-name">{item.name}</span>
+          <span className="u-model-copy"><span className="u-model-name">{item.name}</span><RunsMark on={item.kind === "workflow" ? "cloud" : "credits"} /></span>
           <span className="u-model-side">
             {item.kind === "catalogue" && item.price ? <span className="u-model-price">{pricePhrase(item.price.credits, item.price.unit, locale)}</span> : null}
             {item.kind === "workflow" && item.label ? <span className="u-model-price">{item.label}</span> : null}
@@ -745,6 +746,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     <div className="u-tool-step u-model-card" data-tool-step="modele">
       <span className="u-label">{t("outils.model")}</span>
       <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
+      {outilsFiltre.creditsOnly && !estAbonnement(outil.id, outilsFiltre) ? <RunsMark on="credits" /> : null}
       {outil.attribution && <span className="u-small" data-model-attribution="">{t(`outils.attribution.${outil.id}`)}</span>}
       <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} onImported={onImported} />
     </div>
