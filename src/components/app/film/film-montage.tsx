@@ -447,6 +447,8 @@ export function FilmMontage() {
           <span><strong>{t("film2.montage.net")}{quoteNet ? ` · ${t("film2.credits", withCreditCounts({ n: formatCredits(quoteNet.credits) }, "n"))}` : ""}</strong>
             <small id="u-fm-net-sub">{netWhy || t("film2.montage.netSous")}</small></span>
         </label>
+        {/* The local MP4 carries the AI notice in its tags; the sharper file comes back from Comfy without them. */}
+        <p className="u-small" data-fm-ai-notice={net && !netWhy ? "none" : "tags"}>{t(net && !netWhy ? "film2.montage.aiNoticeNone" : "film2.montage.aiNotice")}</p>
         {sortie.phase !== "idle" && <p className={sortie.phase === "fail" ? "u-film-error" : "u-film-state"} id="u-fm-sortie" role={sortie.phase === "fail" ? "alert" : "status"} data-fm-sortie={sortie.phase}>{sortie.texte}</p>}
         <button type="button" className="u-film-gold" data-fm-exporter-go="" {...warmIntent("montage")} onClick={exporter} disabled={sortie.phase === "run"} aria-describedby={sortie.phase === "run" ? "u-fm-sortie" : undefined}>
           <span>{net && !netWhy ? t("film2.montage.exporterNet") : t("film2.montage.exporterLocal")}</span>{net && !netWhy && quoteNet && <span className="u-film-price">· {t("film2.credits", withCreditCounts({ n: formatCredits(quoteNet.credits) }, "n"))}</span>}

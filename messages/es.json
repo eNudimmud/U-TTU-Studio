@@ -3041,7 +3041,9 @@
         "annuler": "Ctrl+Z",
         "retablir": "Ctrl+Mayús+Z",
         "supprimer": "Supr"
-      }
+      },
+      "aiNotice": "El archivo indica en su información (metadatos) que contiene contenido generado por IA.",
+      "aiNoticeNone": "La película más nítida vuelve de Comfy sin la mención «contenido generado por IA» en su información: díselo a tu cliente."
     }
   },
   "exampleItems": {
