@@ -30,7 +30,9 @@ export type DirectionConstraint =
     revealShotId: string;
   }
   | { kind: "sound-scope"; shotId: string; place: string }
-  | { kind: "sound"; draft: string; shotId: string };
+  | { kind: "sound"; draft: string; shotId: string }
+  | { kind: "coverage"; on: "listener" | "speaker"; shotId: string }
+  | { kind: "preference"; topic: "listener" };
 
 export interface DirectionDecision {
   id: string;
@@ -53,7 +55,7 @@ export interface DirectionQuestion {
   id: string;
   text: string;
   choices: { id: string; label: string }[];
-  topic: "reveal";
+  topic: "reveal" | "coverage" | "preference";
   /** The words that raised the question. The answer is applied to this beat. */
   source: string;
   place: "train" | "other";
@@ -63,6 +65,8 @@ export interface DirectionBook {
   schema: 1;
   decisions: DirectionDecision[];
   pending: DirectionQuestion | null;
+  /** Preference topics the creator refused. A refusal is not a preference. */
+  declined: string[];
 }
 
 export interface DirectionBrief {
@@ -131,6 +135,19 @@ const COPY = {
     sister: "her sister",
     mother: "her mother",
     father: "her father",
+    coverageQuestion: "Do we stay on the person who listens, or on the person who speaks?",
+    listener: "On the person who listens",
+    speaker: "On the person who speaks",
+    listenAction: "We stay on the person who listens. We do not cut to the person who speaks.",
+    speakAction: "We stay on the person who speaks.",
+    preferenceAsk: "In the two previous dialogues, you preferred to stay on the person who listens. Do you want me to favour that choice for the dialogues in this film?",
+    preferenceYes: "Yes, for this film",
+    preferenceNo: "Not for the whole film",
+    preferenceKept: "I will favour this for the dialogues in this film. You can change it or remove it on the shot sheet.",
+    preferenceLocal: "I will keep it for these two dialogues only.",
+    preferenceEffect: "In the dialogues of this film, stay on the person who listens.",
+    recommendListen: "I would stay on the person who listens: we hear both, and we read what it does to them.",
+    listenTitle: "Who listens",
   },
   fr: {
     question: "Est-ce que le spectateur reconnaît cette personne en même temps qu’elle, ou est-ce qu’on découvre seulement sa réaction ?",
@@ -166,6 +183,19 @@ const COPY = {
     sister: "sa sœur",
     mother: "sa mère",
     father: "son père",
+    coverageQuestion: "On reste sur la personne qui écoute, ou sur la personne qui parle ?",
+    listener: "Sur celle qui écoute",
+    speaker: "Sur celle qui parle",
+    listenAction: "On reste sur la personne qui écoute. On ne coupe pas sur celle qui parle.",
+    speakAction: "On reste sur la personne qui parle.",
+    preferenceAsk: "Dans les deux dialogues précédents, tu as préféré rester sur la personne qui écoute. Tu veux que je privilégie ce choix pour les dialogues de ce film ?",
+    preferenceYes: "Oui, pour ce film",
+    preferenceNo: "Pas pour tout le film",
+    preferenceKept: "Je privilégie ce choix pour les dialogues de ce film. Tu peux le modifier ou le retirer sur la fiche.",
+    preferenceLocal: "Je le garde pour ces deux dialogues. Pas pour tout le film.",
+    preferenceEffect: "Dans les dialogues de ce film, rester sur la personne qui écoute.",
+    recommendListen: "Je resterais sur celle qui écoute : on entend les deux, et on lit ce que ça lui fait.",
+    listenTitle: "Celle qui écoute",
   },
   de: {
     question: "Erkennt der Zuschauer diese Person gleichzeitig mit ihr, oder sehen wir nur ihre Reaktion?",
@@ -201,6 +231,19 @@ const COPY = {
     sister: "ihre Schwester",
     mother: "ihre Mutter",
     father: "ihr Vater",
+    coverageQuestion: "Bleiben wir bei der Person, die zuhört, oder bei der Person, die spricht?",
+    listener: "Bei der Person, die zuhört",
+    speaker: "Bei der Person, die spricht",
+    listenAction: "Wir bleiben bei der Person, die zuhört. Wir schneiden nicht auf die Person, die spricht.",
+    speakAction: "Wir bleiben bei der Person, die spricht.",
+    preferenceAsk: "In den beiden letzten Dialogen bist du bei der Person geblieben, die zuhört. Soll ich das für die Dialoge dieses Films bevorzugen?",
+    preferenceYes: "Ja, für diesen Film",
+    preferenceNo: "Nicht für den ganzen Film",
+    preferenceKept: "Ich bevorzuge das für die Dialoge dieses Films. Du kannst es auf der Karte ändern oder entfernen.",
+    preferenceLocal: "Ich behalte es für diese beiden Dialoge. Nicht für den ganzen Film.",
+    preferenceEffect: "In den Dialogen dieses Films bei der Person bleiben, die zuhört.",
+    recommendListen: "Ich würde bei der Person bleiben, die zuhört: man hört beide, und man liest, was es mit ihr macht.",
+    listenTitle: "Wer zuhört",
   },
   es: {
     question: "¿El espectador reconoce a esta persona al mismo tiempo que ella, o solo vemos su reacción?",
@@ -236,6 +279,19 @@ const COPY = {
     sister: "su hermana",
     mother: "su madre",
     father: "su padre",
+    coverageQuestion: "¿Nos quedamos en la persona que escucha, o en la persona que habla?",
+    listener: "En quien escucha",
+    speaker: "En quien habla",
+    listenAction: "Nos quedamos en la persona que escucha. No cortamos a la persona que habla.",
+    speakAction: "Nos quedamos en la persona que habla.",
+    preferenceAsk: "En los dos diálogos anteriores preferiste quedarte en la persona que escucha. ¿Quieres que privilegie esa elección para los diálogos de esta película?",
+    preferenceYes: "Sí, para esta película",
+    preferenceNo: "No para toda la película",
+    preferenceKept: "Privilegio esta elección para los diálogos de esta película. Puedes cambiarla o quitarla en la ficha.",
+    preferenceLocal: "Lo dejo en estos dos diálogos. No para toda la película.",
+    preferenceEffect: "En los diálogos de esta película, quedarse en la persona que escucha.",
+    recommendListen: "Yo me quedaría en la persona que escucha: se oye a los dos, y se lee lo que le hace.",
+    listenTitle: "Quien escucha",
   },
 } as const;
 
@@ -262,9 +318,15 @@ const EXPLICIT = /\b(finalement|plutot|instead|rather|actually|en fait|doch|al f
 const TRAIN = /\b(train|wagon|voiture|carriage|compartment|zug|waggon|wagen|tren|vagon)\b/;
 const STATION = /\b(gare|station|bahnhof|estacion)\b/;
 const SKIP = /^(ok|oui|non|yes|no|merci|thanks|danke|gracias|bien|bon|d accord)$/;
+const DIALOGUE = /\b(dialogue|dialogues|se parlent|they talk|conversation|sie sprechen|hablan|conversacion)\b/;
+const LISTENER = /\b(qui ecoute|who listens|person who listens|zuhort|que escucha|quien escucha|celle qui ecoute|sur celle qui ecoute)\b/;
+const SPEAKER = /\b(qui parle|who speaks|person who speaks|die spricht|que habla|quien habla|celle qui parle|sur celle qui parle)\b/;
+const TAKE_REJECT = /\b(rejette\w*|reject(?:ing|ed)?(?: the| this)? take|bad face|mauvais visage|visage est mauvais|defaut de rendu|render defect|prise ratee)\b/;
+const PREFERENCE_YES = /\b(oui|yes|ja|si|pour ce film|for this film|fur diesen film|para esta pelicula)\b/;
+const PREFERENCE_NO = /\b(pas pour tout|not for the whole|nicht fur den ganzen|no para toda|non)\b/;
 
 export function emptyDirectionBook(): DirectionBook {
-  return { schema: 1, decisions: [], pending: null };
+  return { schema: 1, decisions: [], pending: null, declined: [] };
 }
 
 export function directionPath(boardId: string): string {
@@ -289,7 +351,7 @@ function asOrigin(value: unknown): DirectionOrigin | null {
 
 function readConstraint(value: unknown): DirectionConstraint | null {
   if (!value || typeof value !== "object") return null;
-  const row = value as Partial<DirectionConstraint> & { audience?: string; glimpse?: string };
+  const row = value as Partial<DirectionConstraint> & { audience?: string; glimpse?: string; on?: string; topic?: string };
   if (row.kind === "reveal" && (row.audience === "reaction-only" || row.audience === "with-her")) {
     return {
       kind: "reveal",
@@ -307,6 +369,10 @@ function readConstraint(value: unknown): DirectionConstraint | null {
   if (row.kind === "sound" && typeof row.draft === "string") {
     return { kind: "sound", draft: row.draft.slice(0, 160), shotId: typeof row.shotId === "string" ? row.shotId.slice(0, 60) : "" };
   }
+  if (row.kind === "coverage" && (row.on === "listener" || row.on === "speaker")) {
+    return { kind: "coverage", on: row.on, shotId: typeof row.shotId === "string" ? row.shotId.slice(0, 60) : "" };
+  }
+  if (row.kind === "preference" && row.topic === "listener") return { kind: "preference", topic: "listener" };
   return null;
 }
 
@@ -339,7 +405,10 @@ export function readDirectionBook(raw: string | null | undefined): DirectionBook
     });
   }
   let pending: DirectionQuestion | null = null;
-  if (row.pending && typeof row.pending === "object" && row.pending.topic === "reveal" && typeof row.pending.text === "string") {
+  const pendingTopic = row.pending && typeof row.pending === "object"
+    ? row.pending.topic === "reveal" || row.pending.topic === "coverage" || row.pending.topic === "preference" ? row.pending.topic : null
+    : null;
+  if (row.pending && typeof row.pending === "object" && pendingTopic && typeof row.pending.text === "string") {
     const choices = Array.isArray(row.pending.choices) ? row.pending.choices.flatMap(choice => {
       if (!choice || typeof choice !== "object" || typeof choice.id !== "string" || typeof choice.label !== "string") return [];
       return [{ id: choice.id.slice(0, 40), label: choice.label.slice(0, 80) }];
@@ -348,12 +417,13 @@ export function readDirectionBook(raw: string | null | undefined): DirectionBook
       id: String(row.pending.id ?? "q").slice(0, 40),
       text: row.pending.text.slice(0, 400),
       choices,
-      topic: "reveal",
+      topic: pendingTopic,
       source: typeof row.pending.source === "string" ? row.pending.source.slice(0, 4000) : "",
       place: row.pending.place === "train" ? "train" : "other",
     };
   }
-  return { schema: 1, decisions, pending };
+  const declined = Array.isArray(row.declined) ? row.declined.filter((item): item is string => typeof item === "string").slice(0, 8) : [];
+  return { schema: 1, decisions, pending, declined };
 }
 
 export function activeDecisions(book: DirectionBook): DirectionDecision[] {
@@ -480,7 +550,7 @@ function paint(board: Storyboard, book: DirectionBook): Storyboard {
     sequences: board.sequences.map(seq => ({
       ...seq,
       plans: seq.plans.map(plan => {
-        const covered = shotCovered(board, plan.id, book);
+        const covered = shotCovered(board, plan.id, book) || activeDecisions(book).some(decision => decision.constraint.kind === "coverage" && decision.constraint.shotId === plan.id);
         if (!covered) return plan;
         const sound = activeDecisions(book).find(decision => decision.constraint.kind === "sound" && decision.constraint.shotId === plan.id);
         const retired = book.decisions.some(decision => decision.replacedBy && decision.constraint.kind === "sound" && decision.constraint.shotId === plan.id && decision.constraint.draft === plan.son.ambiance);
@@ -713,11 +783,157 @@ export function cutSummary(board: Storyboard): string {
  * One turn. `pass` means this message is not an artistic ambiguity: the existing
  * Uttu path continues, including its quote when a render or a model call is needed.
  */
+const LISTEN_PROMPT = "Stay on the person who listens. Do not cut to the person who speaks.";
+
+function tidyId(prefix: string, suffix: string): string {
+  return `${prefix}${suffix}`.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40) || prefix;
+}
+
+function listenerPreference(book: DirectionBook): boolean {
+  return activeDecisions(book).some(decision => decision.constraint.kind === "preference" && decision.constraint.topic === "listener");
+}
+
+function listenerChoices(book: DirectionBook): number {
+  return activeDecisions(book).filter(decision => decision.origin === "creator" && decision.constraint.kind === "coverage" && decision.constraint.on === "listener").length;
+}
+
+function coverageOf(text: string): "listener" | "speaker" | null {
+  const folded = fold(text);
+  if (LISTENER.test(folded)) return "listener";
+  if (SPEAKER.test(folded)) return "speaker";
+  return null;
+}
+
+function coverageQuestion(locale: DirectionLocale, source: string, suffix: string): DirectionQuestion {
+  const copy = COPY[locale];
+  return {
+    id: tidyId("q", suffix),
+    text: copy.coverageQuestion,
+    choices: [{ id: "listener", label: copy.listener }, { id: "speaker", label: copy.speaker }],
+    topic: "coverage",
+    source,
+    place: "other",
+  };
+}
+
+function preferenceQuestion(locale: DirectionLocale, source: string, suffix: string): DirectionQuestion {
+  const copy = COPY[locale];
+  return {
+    id: tidyId("p", suffix),
+    text: copy.preferenceAsk,
+    choices: [{ id: "yes", label: copy.preferenceYes }, { id: "no", label: copy.preferenceNo }],
+    topic: "preference",
+    source,
+    place: "other",
+  };
+}
+
+function applyCoverage(input: DirectionInput, on: "listener" | "speaker", source: string, hesitate = false): DirectionOutcome {
+  const copy = COPY[input.locale];
+  const format = input.format ?? input.board?.format ?? "paysage";
+  const shotId = tidyId("p", input.suffix);
+  const sceneId = tidyId("s", input.suffix);
+  const action = on === "listener" ? copy.listenAction : copy.speakAction;
+  let board = ensureBoard(input.board, source, { now: input.now, suffix: input.suffix, format }, copy.listenTitle);
+  board = upsert(board, sceneId, copy.listenTitle, makeShot(shotId, format, copy.listenTitle, action, on === "listener" ? "serre" : "moyen"));
+  const origin: DirectionOrigin = hesitate ? "uttu" : "creator";
+  const row = decision({
+    id: tidyId("d", input.suffix),
+    content: action,
+    effect: action,
+    status: hesitate ? "delegated" : "confirmed",
+    origin,
+    scope: "scene",
+    sceneIds: [sceneId],
+    shotIds: [shotId],
+    constraint: { kind: "coverage", on, shotId },
+    now: input.now,
+  });
+  let book: DirectionBook = {
+    ...input.book,
+    pending: null,
+    declined: input.book.declined ?? [],
+    decisions: [...input.book.decisions, row],
+  };
+  const askFilm = on === "listener" && origin === "creator" && !listenerPreference(book) && !(book.declined ?? []).includes("listener") && listenerChoices(book) >= 2;
+  const pending = askFilm ? preferenceQuestion(input.locale, source, input.suffix) : null;
+  if (pending) book = { ...book, pending };
+  const next = paint({ ...board, musique: input.board?.musique ?? board.musique }, book);
+  const reply = [hesitate ? copy.recommendListen : "", action, pending?.text ?? ""].filter(Boolean).join(" ");
+  return { kind: "apply", book, board: next, reply: reply.replace(/\s+/g, " ").trim() };
+}
+
+function confirmPreference(input: DirectionInput): DirectionOutcome {
+  const copy = COPY[input.locale];
+  const row = decision({
+    id: tidyId("g", input.suffix),
+    content: copy.preferenceEffect,
+    effect: copy.preferenceEffect,
+    status: "confirmed",
+    origin: "creator",
+    scope: "project",
+    sceneIds: [],
+    shotIds: [],
+    constraint: { kind: "preference", topic: "listener" },
+    now: input.now,
+  });
+  const book: DirectionBook = {
+    ...input.book,
+    pending: null,
+    declined: input.book.declined ?? [],
+    decisions: [...input.book.decisions, row],
+  };
+  if (!input.board) return { kind: "contradict", book, reply: copy.preferenceKept };
+  return { kind: "apply", book, board: paint(input.board, book), reply: copy.preferenceKept };
+}
+
+function declinePreference(input: DirectionInput): DirectionOutcome {
+  const copy = COPY[input.locale];
+  const book: DirectionBook = {
+    ...input.book,
+    pending: null,
+    declined: [...new Set([...(input.book.declined ?? []), "listener"])],
+  };
+  if (!input.board) return { kind: "contradict", book, reply: copy.preferenceLocal };
+  return { kind: "apply", book, board: input.board, reply: copy.preferenceLocal };
+}
+
+function answerPreference(input: DirectionInput): DirectionOutcome | null {
+  const pending = input.book.pending;
+  if (!pending) return null;
+  const folded = fold(input.text);
+  const hit = pending.choices.find(choice => fold(choice.label) === folded || folded.includes(fold(choice.label)));
+  if (hit?.id === "no") return declinePreference(input);
+  if (hit?.id === "yes") return confirmPreference(input);
+  if (PREFERENCE_NO.test(folded) && !PREFERENCE_YES.test(folded)) return declinePreference(input);
+  if (PREFERENCE_YES.test(folded) && !PREFERENCE_NO.test(folded)) return confirmPreference(input);
+  return null;
+}
+
+/** Dialogue coverage and a film-wide preference. A rejected take never becomes taste. */
+function consultGaze(input: DirectionInput): DirectionOutcome | null {
+  const text = input.text.trim();
+  if (!DIALOGUE.test(fold(text))) return null;
+  const stated = coverageOf(text);
+  if (stated) return applyCoverage(input, stated, text);
+  if (listenerPreference(input.book)) return applyCoverage(input, "listener", text);
+  const question = coverageQuestion(input.locale, text, input.suffix);
+  return { kind: "ask", book: { ...input.book, pending: question, declined: input.book.declined ?? [] }, reply: question.text, question };
+}
+
 export function consultDirection(input: DirectionInput): DirectionOutcome {
   const text = input.text.trim();
   if (!text) return { kind: "pass" };
   const copy = COPY[input.locale];
   const pending = input.book.pending;
+  if (pending?.topic === "preference") return answerPreference(input) ?? { kind: "pass" };
+  if (pending?.topic === "coverage") {
+    const on = coverageOf(text);
+    if (on) return applyCoverage(input, on, pending.source || text);
+    if (HESITATE.test(fold(text))) return applyCoverage(input, "listener", pending.source || text, true);
+    return { kind: "pass" };
+  }
+  if (TAKE_REJECT.test(fold(text))) return { kind: "pass" };
   if (pending) {
     if (!answersPending(text, pending)) return { kind: "pass" };
     const reading = readText(text, pending.source, copy);
@@ -797,7 +1013,7 @@ export function consultDirection(input: DirectionInput): DirectionOutcome {
     return applyReading(input, reading, text, "creator");
   }
 
-  return { kind: "pass" };
+  return consultGaze(input) ?? { kind: "pass" };
 }
 
 function shotCovered(board: Storyboard, shotId: string, book: DirectionBook): boolean {
@@ -829,6 +1045,9 @@ function directionLines(board: Storyboard, shotId: string, book: DirectionBook):
       lines.push("The viewer recognizes this person at the same time as she does.");
     }
     if (constraint.kind === "sound" && constraint.shotId === shotId) lines.push(`Sound: ${constraint.draft}`);
+    if (constraint.kind === "coverage" && constraint.on === "listener" && constraint.shotId === shotId && activeDecisions(book).some(item => item.constraint.kind === "preference" && item.constraint.topic === "listener")) {
+      lines.push(LISTEN_PROMPT);
+    }
     if ((constraint.kind === "reveal" || constraint.kind === "sound") && decision.shotIds.includes(shotId) && decision.content && !lines.some(line => line.includes(decision.content))) {
       if (constraint.kind === "sound" && constraint.shotId === shotId) lines.push(decision.content);
       if (constraint.kind === "reveal" && (shotId === constraint.holdShotId || shotId === constraint.revealShotId)) lines.push(decision.content);
@@ -846,7 +1065,7 @@ export function promptWithDirection(board: Storyboard, plan: PlanSB, book: Direc
 }
 
 export function decisionsForShot(book: DirectionBook, shotId: string, sceneId: string | null): DirectionDecision[] {
-  return activeDecisions(book).filter(decision => decision.shotIds.includes(shotId) || (sceneId !== null && decision.sceneIds.includes(sceneId)));
+  return activeDecisions(book).filter(decision => decision.scope === "project" || decision.shotIds.includes(shotId) || (sceneId !== null && decision.sceneIds.includes(sceneId)));
 }
 
 export function editDecision(book: DirectionBook, id: string, content: string, now: string): DirectionBook {
