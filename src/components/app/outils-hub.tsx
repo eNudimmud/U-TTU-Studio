@@ -435,6 +435,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   const whyId = `${titleId}-why`;
   const askId = `${titleId}-ask`;
   const listed = outilEtat(outil, outilsFiltre);
+  // A subscription card on the credits home runs on Comfy Cloud GPUs: it never shows a credits price (22.11 audit P0-3).
+  const subscription = Boolean(outilsFiltre.creditsOnly) && estAbonnement(outil.id, outilsFiltre);
   const etat = listed.kind === "pret" || !estAbonnement(outil.id, outilsFiltre) ? listed : { kind: "pret" as const };
   const sending = useRef(false);
   useAgentDraft(op => op.toolId === outil.id, (draft, resources) => {
@@ -746,8 +748,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     {doubler && <p className="u-small" data-doublage-info="">{t("doublage.info")}</p>}
     <div className="u-tool-step u-model-card" data-tool-step="modele">
       <span className="u-label">{t("outils.model")}</span>
-      <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
-      {outilsFiltre.creditsOnly && !estAbonnement(outil.id, outilsFiltre) ? <RunsMark on="credits" /> : null}
+      <strong data-model-current="">{subscription ? nomModele(t, outil.id) : modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
+      {subscription ? <span className="u-sub-tag" data-tool-subscription="">{t("toolsPage.subscription")}</span> : outilsFiltre.creditsOnly ? <RunsMark on="credits" /> : null}
       {outil.attribution && <span className="u-small" data-model-attribution="">{t(`outils.attribution.${outil.id}`)}</span>}
       <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} onImported={onImported} />
     </div>
@@ -887,8 +889,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     </Fold>}
     <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
-      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}</span>}
-      {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
+      {subscription ? <span className="u-tool-go-cost" data-tool-go-subscription="">{t("toolsPage.subscription")}</span> : quote && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}</span>}
+      {!subscription && !quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
     {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { n: liveQuote, credits: formatEstimate(liveQuote) })}</p>}
     {fallbackLine && <p className="u-small" role="status" data-quick-fallback-live="">{say(fallbackLine)}</p>}
@@ -905,7 +907,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     {ask && quote && <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
-        <p data-tool-quote="">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}</p>
+        {subscription ? <p data-tool-quote="subscription">{t("toolsPage.subNote")}</p> : <p data-tool-quote="">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}</p>}
         {REFUSAL_BILLED.has(outil.id) && <p data-refusal-billed="">{t("outils.refusalBilled")}</p>}
         {outil.id === "vid-seedance" && <p data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
         <p>{t("outils.confirmNote")}</p>
