@@ -39,7 +39,7 @@ const en: AnimeGuideCopy = {
   kicker: "Guide · ANIME Studio",
   title: "Speak the",
   titleEm: "real words.",
-  lede: "These generations need a Comfy Cloud subscription: Krea 2 Turbo with a style LoRA for stills, Wan 2.2 with AniSora for acting, LTX-2.5 for wide shots and camera moves, and a Real-ESRGAN anime finish. Credits tools work with credits only. On each Tools sheet, models that need a subscription are the last option. ANIME Studio uses the terms anime production actually uses, in English, everywhere. Here is what each one means, and what to write for each tool — with a bad prompt next to the one that works.",
+  lede: "These generations need a Comfy Cloud subscription: Krea 2 Turbo with a style LoRA for stills, Wan 2.2 with AniSora for acting, LTX-2.5 for wide shots and camera moves, and a Real-ESRGAN anime finish. In Tools, models marked \u201cCredits only\u201d work with credits alone and come first on each sheet; models marked \u201cCloud subscription + credits\u201d also need a Comfy Cloud subscription. ANIME Studio uses the terms anime production actually uses, in English, everywhere. Here is what each one means, and what to write for each tool — with a bad prompt next to the one that works.",
   glossaryTitle: "The words you'll see",
   glossaryLede: "Shown as labels in the studio. Explained once, here.",
   glossary: [
@@ -112,7 +112,7 @@ const fr: AnimeGuideCopy = {
   ...en,
   title: "Parle les",
   titleEm: "vrais mots.",
-  lede: "Ces générations demandent un abonnement Comfy Cloud : Krea 2 Turbo avec un LoRA de style pour les images, Wan 2.2 avec AniSora pour le jeu, LTX-2.5 pour les plans larges et les mouvements de caméra, et une finition Real-ESRGAN anime. Les outils à crédits fonctionnent avec des crédits seulement. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option. ANIME Studio utilise les termes que la production anime utilise vraiment, en anglais, partout. Voici ce que chacun veut dire, et quoi écrire pour chaque outil — avec un mauvais prompt à côté de celui qui marche.",
+  lede: "Ces générations demandent un abonnement Comfy Cloud : Krea 2 Turbo avec un LoRA de style pour les images, Wan 2.2 avec AniSora pour le jeu, LTX-2.5 pour les plans larges et les mouvements de caméra, et une finition Real-ESRGAN anime. Dans Outils, les modèles « Crédits seuls » fonctionnent avec des crédits seulement et viennent en premier sur chaque fiche ; les modèles « Abonnement Cloud + crédits » demandent en plus un abonnement Comfy Cloud. ANIME Studio utilise les termes que la production anime utilise vraiment, en anglais, partout. Voici ce que chacun veut dire, et quoi écrire pour chaque outil — avec un mauvais prompt à côté de celui qui marche.",
   glossaryTitle: "Les mots que tu vas voir",
   glossaryLede: "Affichés comme libellés dans le studio. Expliqués une fois, ici.",
   glossary: [
@@ -185,7 +185,7 @@ const de: AnimeGuideCopy = {
   ...en,
   title: "Sprich die",
   titleEm: "echten Worte.",
-  lede: "Diese Generationen brauchen ein Comfy-Cloud-Abo: Krea 2 Turbo mit einem Stil-LoRA für Standbilder, Wan 2.2 mit AniSora für das Spiel, LTX-2.5 für weite Einstellungen und Kamerafahrten, und ein Real-ESRGAN-anime-Finish. Credits-Werkzeuge funktionieren nur mit Credits. Auf jedem Blatt unter Werkzeuge sind Modelle, die ein Abo brauchen, die letzte Option. ANIME Studio nutzt die Begriffe, die die Anime-Produktion wirklich benutzt, auf Englisch, überall. Hier steht, was jeder bedeutet, und was du für jedes Werkzeug schreibst — mit einem schlechten Prompt neben dem, der funktioniert.",
+  lede: "Diese Generationen brauchen ein Comfy-Cloud-Abo: Krea 2 Turbo mit einem Stil-LoRA für Standbilder, Wan 2.2 mit AniSora für das Spiel, LTX-2.5 für weite Einstellungen und Kamerafahrten, und ein Real-ESRGAN-anime-Finish. Unter Werkzeuge funktionieren Modelle mit „Nur Credits“ allein mit Credits und stehen auf jedem Blatt zuerst; Modelle mit „Cloud-Abo + Credits“ brauchen zusätzlich ein Comfy-Cloud-Abo. ANIME Studio nutzt die Begriffe, die die Anime-Produktion wirklich benutzt, auf Englisch, überall. Hier steht, was jeder bedeutet, und was du für jedes Werkzeug schreibst — mit einem schlechten Prompt neben dem, der funktioniert.",
   glossaryTitle: "Die Wörter, die du siehst",
   glossaryLede: "Als Labels im Studio gezeigt. Hier einmal erklärt.",
   glossary: [
@@ -258,7 +258,7 @@ const es: AnimeGuideCopy = {
   ...en,
   title: "Habla las",
   titleEm: "palabras reales.",
-  lede: "Estas generaciones necesitan una suscripción de Comfy Cloud: Krea 2 Turbo con un LoRA de estilo para las imágenes, Wan 2.2 con AniSora para la interpretación, LTX-2.5 para los planos abiertos y los movimientos de cámara, y un acabado Real-ESRGAN anime. Las herramientas de créditos funcionan solo con créditos. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción. ANIME Studio usa los términos que la producción de anime realmente usa, en inglés, en todas partes. Esto es lo que significa cada uno, y qué escribir para cada herramienta — con un mal prompt al lado del que funciona.",
+  lede: "Estas generaciones necesitan una suscripción de Comfy Cloud: Krea 2 Turbo con un LoRA de estilo para las imágenes, Wan 2.2 con AniSora para la interpretación, LTX-2.5 para los planos abiertos y los movimientos de cámara, y un acabado Real-ESRGAN anime. En Herramientas, los modelos «Solo créditos» funcionan solo con créditos y van primero en cada ficha; los modelos «Suscripción Cloud + créditos» necesitan además una suscripción de Comfy Cloud. ANIME Studio usa los términos que la producción de anime realmente usa, en inglés, en todas partes. Esto es lo que significa cada uno, y qué escribir para cada herramienta — con un mal prompt al lado del que funciona.",
   glossaryTitle: "Las palabras que verás",
   glossaryLede: "Se muestran como etiquetas en el estudio. Explicadas una vez, aquí.",
   glossary: [

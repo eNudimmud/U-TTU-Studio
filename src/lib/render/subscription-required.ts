@@ -18,7 +18,7 @@ export const SUBSCRIPTION_REQUIRED_MESSAGE =
 
 /** Anime and Cinema GPU workflows. One neutral line. No plan, no buy button, no standard-model fallback. */
 export const UNIVERSE_SUBSCRIPTION_MESSAGE =
-  "Cinéma et Anime utilisent des modèles GPU dédiés, réservés à un abonnement Comfy. Tous les autres outils du studio fonctionnent avec des crédits seulement.";
+  "Cinéma et Anime utilisent des modèles GPU dédiés, réservés à un abonnement Comfy. Dans Outils, les modèles « Crédits seuls » fonctionnent avec des crédits seulement.";
 
 /** 402 insufficient_credits: the balance is too low. A plan is not the cause. */
 export const INSUFFICIENT_CREDITS_MESSAGE =

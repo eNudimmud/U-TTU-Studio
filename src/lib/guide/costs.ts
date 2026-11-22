@@ -1,5 +1,5 @@
 // The Guide's price table, read from Tools: each row is a Tools card and the price its row shows
-// (its cheapest model on this build). Computed on the server, so the Guide does not load the catalogue.
+// (its first credits-only model on this build). Computed on the server, so the Guide does not load the catalogue.
 
 import type { Copy } from "../workflow-import/schema.ts";
 import { LOCALES, type Locale } from "../i18n/config.ts";
@@ -19,7 +19,7 @@ export function guideCosts(): GuideCost[] {
   const tasks = tasksFor(filtreOutils(DEFAULT_PREFS));
   return COST_TASKS.flatMap(id => {
     const task = tasks.find(item => item.id === id);
-    const first = task?.options.find(option => option.billing !== "subscription");
+    const first = task?.options.find(option => option.billing === "credits");
     if (!task || !first || !optionPrice(first, "en")) return [];
     const price = Object.fromEntries(LOCALES.map(lang => [lang, optionPrice(first, lang)!])) as Record<Locale, string>;
     return [{ id, title: task.title, price }];

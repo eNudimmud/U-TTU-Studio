@@ -203,7 +203,7 @@ export interface ResolvedOption {
   /**
    * What the option needs to run. credits: a Comfy Router call, credits alone. cloud: a Comfy Cloud
    * workflow, billed in credits but queued only for an account with an active Comfy Cloud subscription
-   * (402 subscription_inactive otherwise, partner nodes included). subscription: Cloud GPU time, no credits.
+   * (402 subscription_inactive otherwise, partner nodes included). subscription: Cloud GPU time, needs a Cloud plan and is billed in credits.
    */
   billing: "credits" | "cloud" | "subscription" | "free";
   /** Sort figure: the cheapest estimate (a rate counts five seconds). Null when no estimate is known. */

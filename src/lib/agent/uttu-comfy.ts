@@ -64,7 +64,7 @@ export const GUIDE_FAQ = ["tabs", "montage", "refs", "upload", "finaliser", "sta
 
 /**
  * The knowledge the model sees for one question: the top bar's places, the Tools page (categories,
- * job cards, their models cheapest first and subscription last, with the price each sheet writes),
+ * job cards, their models credits only first, then Cloud workflows, subscription last, with the price each sheet writes),
  * then the FAQ entries closest to the question and the guide entries, until the budget is spent.
  * All of it comes from knowledge.json, built from the studio's own sources.
  */
@@ -79,13 +79,14 @@ export function buildPack(k: Knowledge, locale: UttuLocale, question: string, bu
       const info = L.tasks[task.id];
       const models = task.options.map((option, index) => {
         const o = info.options[index];
-        return `  - ${option.tool}: ${o.model}${o.price ? ` [${o.price}]` : ""}${o.hint ? ` (${o.hint})` : ""}`;
+        const price = [o.price, option.billing === "cloud" ? "Cloud" : null].filter(Boolean).join(" · ");
+        return `  - ${option.tool}: ${o.model}${price ? ` [${price}]` : ""}${o.hint ? ` (${o.hint})` : ""}`;
       });
       return [`* ${info.title}: ${info.line}`, ...models].join("\n");
     });
     return [`## ${cat?.title ?? c.id}: ${cat?.line ?? ""}`, ...cards].join("\n");
   });
-  sections.push(`TOOLS PAGE (## category, * card, then its models cheapest first, subscription last: « - id: model [price] (hint) »)\n${page.join("\n")}`);
+  sections.push(`TOOLS PAGE (## category, * card, then its models: credits only first, then « Cloud », subscription last; cheapest first in each: « - id: model [price] (hint) ». « Cloud » is a Comfy Cloud workflow: billed in credits, and it also needs an active Comfy Cloud subscription)\n${page.join("\n")}`);
   const hits = searchFaq(k, locale, question, 6).filter(hit => hit.kind === "faq").map(hit => hit.id);
   const order = [...new Set([...hits, ...GUIDE_FAQ])];
   const faq = order.map(id => L.faq.find(f => f.id === id)).filter(Boolean).map(f => `Q: ${f!.q}\nA: ${f!.a}`);

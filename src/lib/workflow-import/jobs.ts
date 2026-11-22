@@ -13,7 +13,7 @@ export interface WorkflowJob {
   group: PurposeGroup;
   /** Existing studio card this job joins (one more model on that card). Absent means its own option in tasks.ts. */
   intent?: string;
-  /** Runs on the Comfy GPU subscription, not on credits. */
+  /** Runs on Comfy Cloud GPUs: needs an active Cloud plan; the GPU time is billed in credits. */
   gpu?: boolean;
   title: Copy;
   line: Copy;

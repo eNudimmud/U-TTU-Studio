@@ -1,6 +1,6 @@
 # Gestes du studio
 
-Les outils qu’un visiteur voit tournent sur Comfy Router et se paient avec ses crédits Comfy. Ils ne demandent pas d’abonnement Cloud. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés (Anime : Krea 2 Turbo et un LoRA de style, Wan 2.2 avec AniSora, Real-ESRGAN anime ; Cinéma : Klein, Qwen, LTX, MiniMax H3, SeedVR2) et demandent un abonnement Comfy Cloud. Sans abonnement, Cinéma et Anime ne s’ouvrent pas : un écran calme le dit, et les autres outils restent en crédits. Un 402 ne lance pas un autre modèle. Les outils absents de Router restent cachés.
+Les outils Router (« Crédits seuls ») se paient avec les crédits Comfy du visiteur et ne demandent pas d’abonnement Cloud. Les workflows Comfy Cloud importés (« Abonnement Cloud + crédits ») se paient aussi en crédits, mais la file Comfy Cloud (`POST /api/prompt`) demande un abonnement Comfy Cloud actif, nœuds partenaires compris. Les générations ANIME et CINEMA gardent des workflows GPU spécialisés (Anime : Krea 2 Turbo et un LoRA de style, Wan 2.2 avec AniSora, Real-ESRGAN anime ; Cinéma : Klein, Qwen, LTX, MiniMax H3, SeedVR2) et demandent un abonnement Comfy Cloud. Sans abonnement, Cinéma et Anime ne s’ouvrent pas : un écran calme le dit, et les modèles « Crédits seuls » d’Outils restent ouverts. Un 402 ne lance pas un autre modèle.
 
 ## Bulle de création — P0-0
 

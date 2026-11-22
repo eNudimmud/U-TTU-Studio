@@ -528,7 +528,7 @@
     "showKey": "Mostrar la clave",
     "hideKey": "Ocultar la clave",
     "noAccount": "¿Aún no tienes cuenta? Créala en Comfy Cloud",
-    "subscriptionNote": "El inicio de sesión usa tus créditos de Comfy. Estas herramientas no piden una suscripción Cloud.",
+    "subscriptionNote": "El inicio de sesión usa tus créditos de Comfy. Los modelos «Solo créditos» no piden una suscripción Cloud; los modelos «Suscripción Cloud + créditos», sí.",
     "pricingLink": "Ver los precios de Comfy Cloud",
     "keySubscription": "Comfy reconoce tu cuenta, pero no tiene una suscripción activa para la API. Elige un plan de pago y vuelve a intentarlo.",
     "keyCredits": "Comfy reconoce tu cuenta, pero ya no le quedan créditos. Recárgala en Comfy Cloud y vuelve a intentarlo.",
@@ -1128,7 +1128,7 @@
     "creditsLow": "Créditos insuficientes en tu cuenta de render.",
     "subscriptionInactive": "Tu suscripción de render está inactiva, o la cola está llena.",
     "comfySubscriptionOff": "Tu suscripción de Comfy Cloud está inactiva, aunque se muestren créditos. Comfy rechaza el render hasta que la reactives.",
-    "universeSubscription": "Cine y Anime usan modelos GPU dedicados, reservados a una suscripción de Comfy. El resto de herramientas del estudio funciona solo con créditos.",
+    "universeSubscription": "Cine y Anime usan modelos GPU dedicados, reservados a una suscripción de Comfy. En Herramientas, los modelos «Solo créditos» funcionan solo con créditos.",
     "reactivateSubscription": "Reactivar la suscripción",
     "pendingRunning": "Un render sigue en curso en la nube: {name}. Espera a que termine antes de lanzar otro. No se pierde nada ni se reenvía nada.",
     "pendingDone": "El render anterior ha terminado: {name}. Guárdalo primero con Recuperar el render (en Créditos), sin un nuevo envío.",
@@ -2478,13 +2478,13 @@
         "link": "Abrir Comfy Cloud"
       },
       "plan": {
-        "title": "Créditos, no una suscripción",
-        "body": "Entra con Comfy, o pega una clave. Las herramientas funcionan con tus créditos. Las generaciones ANIME y CINE usan modelos especializados y necesitan una suscripción de Comfy Cloud. El resto de herramientas funciona solo con créditos. El estudio no vende nada.",
+        "title": "Lo que pagan los créditos",
+        "body": "Entra con Comfy, o pega una clave. Los modelos «Solo créditos» funcionan solo con tus créditos. Los modelos «Suscripción Cloud + créditos» cobran créditos y necesitan además una suscripción activa a Comfy Cloud. ANIME y CINE necesitan una suscripción de Comfy Cloud. El estudio no vende nada.",
         "link": "Abrir la guía"
       },
       "credits": {
         "title": "Ten créditos en tu cuenta",
-        "body": "Tu cuenta de Comfy paga en créditos. Puedes añadir créditos en tu cuenta de Comfy (Settings → Plans & Credits). El estudio no vende nada, y las herramientas no piden una suscripción Cloud."
+        "body": "Tu cuenta de Comfy paga en créditos. Puedes añadir créditos en tu cuenta de Comfy (Settings → Plans & Credits). El estudio no vende nada. Los modelos «Solo créditos» no necesitan nada más."
       },
       "key": {
         "title": "Conecta tu cuenta de Comfy",
@@ -2515,7 +2515,7 @@
     },
     "tabs": {
       "story": "StoryWeave, el inicio del estudio: hablar con Uttu, un panel por personaje, lugar y escena, una línea de tiempo de cuatro pistas.",
-      "tools": "{categoryCount} categorías de tarjetas de tarea. Cada tarjeta lista sus modelos, del más barato al más caro, la suscripción de Comfy al final. Un resultado de {tools} no se envía a {story}.",
+      "tools": "{categoryCount} categorías de tarjetas de tarea. Cada tarjeta lista sus modelos, primero los de «Solo créditos», luego los que necesitan una suscripción de Comfy Cloud, del más barato al más caro en cada grupo. Un resultado de {tools} no se envía a {story}.",
       "library": "Tus creaciones y proyectos: vuelve a abrirlos o importa una copia.",
       "guide": "Cómo funciona el estudio, cuánto cuesta y las preguntas frecuentes."
     },
@@ -2528,12 +2528,12 @@
       "free": {
         "q": "¿Qué cuesta créditos?",
         "k": "gratis gratuito pagar pago dinero prueba",
-        "a": "Los renders de imagen, vídeo y sonido funcionan con tu cuenta de Comfy y se pagan en créditos Comfy. Esas herramientas no piden una suscripción Cloud. Uttu, el estimador, la visita del estudio y la exploración de un lugar en el mapa no lanzan ningún render. El estudio no cobra nada."
+        "a": "Los renders de imagen, vídeo y sonido funcionan con tu cuenta de Comfy y se pagan en créditos Comfy. Los modelos «Solo créditos» no piden una suscripción Cloud; los modelos «Suscripción Cloud + créditos», sí. Uttu, el estimador, la visita del estudio y la exploración de un lugar en el mapa no lanzan ningún render. El estudio no cobra nada."
       },
       "subscription": {
         "q": "¿Necesito una suscripción de Comfy?",
         "k": "suscripción standard plan tarifa precios precio mensual api",
-        "a": "Las herramientas de créditos van por Router y no necesitan suscripción. ANIME y CINE necesitan una suscripción de Comfy Cloud y eligen sus modelos; tú no eliges un motor. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción. La pantalla cerrada no tiene botón de compra."
+        "a": "No para los modelos «Solo créditos»: van por Comfy Router con tus créditos. Los modelos «Suscripción Cloud + créditos» son flujos de Comfy Cloud: cobran créditos y Comfy solo los lanza para una cuenta con una suscripción Cloud activa. ANIME y CINE necesitan una suscripción de Comfy Cloud y eligen sus modelos; tú no eliges un motor. La pantalla cerrada no tiene botón de compra."
       },
       "credits": {
         "q": "¿Cómo compro créditos?",
@@ -2573,7 +2573,7 @@
       "tabs": {
         "q": "¿Cómo está organizado el estudio?",
         "k": "lugares pestañas organización secciones menú relato herramientas biblioteca guía categorías",
-        "a": "Cuatro lugares en la barra superior: {places}. {tools} tiene {categoryCount} categorías ({categories}) y {taskCount} tarjetas de tarea; cada tarjeta lista sus modelos, del más barato al más caro, la suscripción al final. No hay cadena de pasos ni gran barra de escritura."
+        "a": "Cuatro lugares en la barra superior: {places}. {tools} tiene {categoryCount} categorías ({categories}) y {taskCount} tarjetas de tarea; cada tarjeta lista sus modelos, primero los de «Solo créditos», luego los que necesitan una suscripción de Comfy Cloud, del más barato al más caro en cada grupo. No hay cadena de pasos ni gran barra de escritura."
       },
       "montage": {
         "q": "¿Dónde está el montaje?",
@@ -2603,7 +2603,7 @@
       "which": {
         "q": "¿Qué herramienta elijo?",
         "k": "qué herramienta herramientas elegir necesito biblioteca familia consejo recomendar ángulo ángulos cámara multicámara luz efecto separar transición fotogramas",
-        "a": "Imagen rápida: GPT Image 2, ≈ 1,5 créditos estimados. Imagen foto: Seedream 5.5. ANIME y CINE necesitan una suscripción. Las herramientas de créditos, no. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción."
+        "a": "Imagen rápida: GPT Image 2, ≈ 1,5 créditos estimados. Imagen foto: Seedream 5.5. ANIME y CINE necesitan una suscripción. En cada ficha de Herramientas, los modelos «Solo créditos» van primero; los que necesitan una suscripción de Comfy Cloud, después."
       },
       "projects": {
         "q": "¿Dónde están mis proyectos?",
@@ -2628,7 +2628,7 @@
       "openWeights": {
         "q": "¿Qué son los modelos abiertos?",
         "k": "open weights abiertos socio propietario oculto opción ajustes",
-        "a": "En {tools}, cada tarjeta lista sus modelos, del más barato al más caro; los modelos que necesitan una suscripción de Comfy Cloud van al final. ANIME y CINE necesitan esa suscripción. No eliges un motor dentro."
+        "a": "En {tools}, cada tarjeta lista sus modelos: «Solo créditos» primero, luego los que necesitan una suscripción de Comfy Cloud. ANIME y CINE necesitan esa suscripción. No eliges un motor dentro."
       },
       "language": {
         "q": "¿Cómo cambio el idioma?",
@@ -3106,12 +3106,12 @@
     "trackText": "Texto"
   },
   "universe": {
-    "exception": "Cine y Anime eligen sus modelos por ti. Necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción.",
+    "exception": "Cine y Anime eligen sus modelos por ti. Necesitan una suscripción de Comfy Cloud. En cada ficha de Herramientas, los modelos «Solo créditos» van primero y no la necesitan.",
     "closed": {
       "eyebrow": "Cine · Anime",
       "title": "Modelos GPU dedicados",
       "lead": "Cine y Anime usan modelos GPU dedicados, reservados a una suscripción de Comfy.",
-      "tools": "El resto de herramientas del estudio funciona solo con créditos.",
+      "tools": "En Herramientas, los modelos «Solo créditos» funcionan solo con créditos. Los demás necesitan una suscripción de Comfy Cloud.",
       "back": "Volver a las herramientas",
       "checking": "Comprobando la suscripción",
       "retry": "Reintentar la comprobación",
@@ -3132,7 +3132,7 @@
   "clair": {
     "navProjects": "Proyectos",
     "creditsTitle": "Funciona con créditos",
-    "creditsLead": "Comfy Router y nodos partner. Solo créditos — sin suscripción.",
+    "creditsLead": "Comfy Router: solo créditos, sin suscripción. Los flujos de Comfy Cloud necesitan además una suscripción Cloud.",
     "closedWord": "Cerrado",
     "uniKicker": "Universos de suscripción",
     "allTools": "Todas las herramientas",

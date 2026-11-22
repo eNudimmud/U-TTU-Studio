@@ -528,7 +528,7 @@
     "showKey": "Show the key",
     "hideKey": "Hide the key",
     "noAccount": "No account yet? Create one on Comfy Cloud",
-    "subscriptionNote": "Sign-in uses your Comfy credits. These tools do not need a Cloud subscription.",
+    "subscriptionNote": "Sign-in uses your Comfy credits. Models marked “Credits only” need no Cloud subscription; models marked “Cloud subscription + credits” do.",
     "pricingLink": "See Comfy Cloud pricing",
     "keySubscription": "Comfy recognises your account, but it has no active subscription for the API. Pick a paid plan, then try again.",
     "keyCredits": "Comfy recognises your account, but it has no credits left. Top it up on Comfy Cloud, then try again.",
@@ -1128,7 +1128,7 @@
     "creditsLow": "Not enough credits on your Comfy account.",
     "subscriptionInactive": "Your render subscription is inactive, or the queue is full.",
     "comfySubscriptionOff": "Your Comfy Cloud subscription is inactive, even if credits still show. Comfy refuses the render until it is reactivated.",
-    "universeSubscription": "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription. Every other studio tool works with credits only.",
+    "universeSubscription": "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription. In Tools, models marked “Credits only” work with credits alone.",
     "reactivateSubscription": "Reactivate the subscription",
     "pendingRunning": "A render is still running in the cloud: {name}. Wait for it to finish before starting another. Nothing is lost, nothing is sent again.",
     "pendingDone": "The previous render is finished: {name}. Save it first with Recover render (in Credits), without a new send.",
@@ -2478,13 +2478,13 @@
         "link": "Open Comfy Cloud"
       },
       "plan": {
-        "title": "Credits, not a subscription",
-        "body": "Sign in with Comfy, or paste a key. The tools run on your credits. ANIME and CINEMA generations use specialised models and need a Comfy Cloud subscription. Every other tool works with credits only. The studio sells nothing.",
+        "title": "What credits pay for",
+        "body": "Sign in with Comfy, or paste a key. Models marked “Credits only” run on your credits alone. Models marked “Cloud subscription + credits” bill credits and also need an active Comfy Cloud subscription. ANIME and CINEMA need a Comfy Cloud subscription. The studio sells nothing.",
         "link": "Open the guide"
       },
       "credits": {
         "title": "Keep credits on your account",
-        "body": "Your Comfy account pays in credits. You can add credits on your Comfy account (Settings → Plans & Credits). The studio sells nothing, and the tools do not ask for a Cloud subscription."
+        "body": "Your Comfy account pays in credits. You can add credits on your Comfy account (Settings → Plans & Credits). The studio sells nothing. Models marked “Credits only” need nothing else."
       },
       "key": {
         "title": "Connect your Comfy account",
@@ -2515,7 +2515,7 @@
     },
     "tabs": {
       "story": "StoryWeave, the studio home: talk with Uttu, a panel per character, place and scene, a four-track timeline.",
-      "tools": "{categoryCount} categories of job cards. Each card lists its models, cheapest first, the Comfy subscription last. A Tools result is not sent to {story}.",
+      "tools": "{categoryCount} categories of job cards. Each card lists its models, credits only first, then those that need a Comfy Cloud subscription, cheapest first in each. A Tools result is not sent to {story}.",
       "library": "Your creations and projects: reopen one or import a backup.",
       "guide": "How the studio works, what it costs, and the FAQ."
     },
@@ -2528,12 +2528,12 @@
       "free": {
         "q": "What costs credits?",
         "k": "free pay paid money without paying trial",
-        "a": "Image, video and sound renders run on your Comfy account and are paid in Comfy credits. No Cloud subscription is required for those tools. Uttu, the estimator, touring the studio and scouting a place on the map launch no render. The studio charges nothing."
+        "a": "Image, video and sound renders run on your Comfy account and are paid in Comfy credits. Models marked “Credits only” need no Cloud subscription; models marked “Cloud subscription + credits” do. Uttu, the estimator, touring the studio and scouting a place on the map launch no render. The studio charges nothing."
       },
       "subscription": {
         "q": "Do I need a Comfy subscription?",
         "k": "subscription standard plan tier pricing price monthly api",
-        "a": "Credits tools use Router and need no subscription. ANIME and CINEMA need a Comfy Cloud subscription and select their models; you do not pick an engine. On each Tools sheet, models that need a subscription are the last option. The closed screen has no purchase button."
+        "a": "Not for models marked “Credits only”: they run on Comfy Router with your credits. Models marked “Cloud subscription + credits” are Comfy Cloud workflows: they bill credits, and Comfy runs them only for an account with an active Cloud subscription. ANIME and CINEMA need a Comfy Cloud subscription and select their models; you do not pick an engine. The closed screen has no purchase button."
       },
       "credits": {
         "q": "How do I buy credits?",
@@ -2573,7 +2573,7 @@
       "tabs": {
         "q": "How is the studio organised?",
         "k": "places tabs organisation sections menu story tools library guide categories",
-        "a": "Four places in the top bar: {places}. {tools} has {categoryCount} categories ({categories}) and {taskCount} job cards; each card lists its models, cheapest first, the subscription last. There is no pipeline of steps and no composer bar."
+        "a": "Four places in the top bar: {places}. {tools} has {categoryCount} categories ({categories}) and {taskCount} job cards; each card lists its models, credits only first, then those that need a Comfy Cloud subscription, cheapest first in each. There is no pipeline of steps and no composer bar."
       },
       "montage": {
         "q": "Where do I edit my film?",
@@ -2603,7 +2603,7 @@
       "which": {
         "q": "Which tool should I pick?",
         "k": "which tool tools pick choose need library family advice recommend angle angles camera multi-camera light relight sound split transition keyframes",
-        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5. ANIME and CINEMA need a subscription. Credits tools do not. On each Tools sheet, models that need a subscription are the last option."
+        "a": "Quick image: GPT Image 2, ≈ 1.5 credits estimated. Photo image: Seedream 5.5. ANIME and CINEMA need a subscription. On each Tools sheet, models marked “Credits only” come first; the ones that need a Comfy Cloud subscription come after."
       },
       "projects": {
         "q": "Where are my projects?",
@@ -2628,7 +2628,7 @@
       "openWeights": {
         "q": "What are open models?",
         "k": "open weights open partner proprietary hidden option settings",
-        "a": "In {tools}, each card lists its models, cheapest first; models that need a Comfy Cloud subscription come last. ANIME and CINEMA need that subscription. You do not pick an engine inside them."
+        "a": "In {tools}, each card lists its models: “Credits only” first, then the ones that need a Comfy Cloud subscription. ANIME and CINEMA need that subscription. You do not pick an engine inside them."
       },
       "language": {
         "q": "How do I change the language?",
@@ -3106,12 +3106,12 @@
     "trackText": "Text"
   },
   "universe": {
-    "exception": "Cinema and Anime select their models for you. They need a Comfy Cloud subscription. Credits tools do not. On each Tools sheet, models that need a subscription are the last option.",
+    "exception": "Cinema and Anime select their models for you. They need a Comfy Cloud subscription. On each Tools sheet, models marked “Credits only” come first and need none.",
     "closed": {
       "eyebrow": "Cinema · Anime",
       "title": "Dedicated GPU models",
       "lead": "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription.",
-      "tools": "Every other studio tool works with credits only.",
+      "tools": "In Tools, models marked “Credits only” work with credits alone. The others need a Comfy Cloud subscription.",
       "back": "Back to the tools",
       "checking": "Checking the subscription",
       "retry": "Try the check again",
@@ -3132,7 +3132,7 @@
   "clair": {
     "navProjects": "Projects",
     "creditsTitle": "Works with credits",
-    "creditsLead": "Comfy Router and partner nodes. Credits only — no subscription.",
+    "creditsLead": "Comfy Router: credits only, no subscription. Comfy Cloud workflows also need a Cloud subscription.",
     "closedWord": "Closed",
     "uniKicker": "Subscription universes",
     "allTools": "All tools",
