@@ -75,11 +75,11 @@ test('native operation descriptions are translated and contain no Hermes/Core', 
     assert.ok(op.description && !op.description.startsWith('agent.'), `${locale} ${op.id}`);
     assert.doesNotMatch(`${op.label} ${op.description}`, /Hermes|U\*TTU Core/);
   }
-  assert.equal(lookup('de')('agent.descriptions.cast'), 'In Geschichte: ein Bereich pro Figur, mit Fotos und Referenzen');
-  // No retired step is named to the visitor: Story, Tools cards and the Library instead.
+  assert.equal(lookup('de')('agent.descriptions.cast'), 'Werkzeuge › Ein Bild erstellen: Porträts und Referenzen für jede Figur');
+  // No retired step is named to the visitor, and Uttu sends nobody to Story: Tools cards and the Library.
   for (const locale of ['fr', 'en', 'de', 'es'] as AgentLocale[]) for (const key of [...Object.keys(lookupTree(locale).operations), ...Object.keys(lookupTree(locale).descriptions)]) {
-    const text = `${lookup(locale)(`agent.operations.${key}`)} ${lookup(locale)(`agent.descriptions.${key}`)} ${lookup(locale)('agent.reply.which')}`;
-    assert.doesNotMatch(text, /\b(CAST|Cast|PRISE|MONTAGE|Take|Toma|Mon studio|My studio|Mein Studio|Mi estudio)\b|in Edit|im Schnitt;|en Montaje/, `${locale} ${key}`);
+    const text = `${lookup(locale)(`agent.operations.${key}`)} ${lookup(locale)(`agent.descriptions.${key}`)} ${lookup(locale)('agent.reply.which')} ${lookup(locale)('agent.welcome')}`;
+    assert.doesNotMatch(text, /\b(CAST|Cast|PRISE|MONTAGE|Take|Toma|Mon studio|My studio|Mein Studio|Mi estudio)\b|in Edit|im Schnitt;|en Montaje|in Story|dans Récit|in Geschichte|en Relato/, `${locale} ${key}`);
   }
 });
 

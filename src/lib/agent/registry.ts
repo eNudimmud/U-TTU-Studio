@@ -1,7 +1,7 @@
 /**
- * Local adapters complement (never replace) the Tools page map. Each native step opens a live place
- * of the studio: Story (characters, locations, shots), a Tools card (the retired steps' table,
- * STEP_TARGET) or the Library. `area` is the pinned kernel's label; `place` is the studio's.
+ * Local adapters complement (never replace) the Tools page map. Uttu opens tools, never StoryWeave:
+ * each native step opens a Tools card (the retired steps' table, STEP_TARGET) or the Library.
+ * `area` is the pinned kernel's label; `place` is the studio's.
  */
 import { studioProductionMap } from "./studio-map.ts";
 import { outilParId } from "../outils/catalogue.ts";
@@ -21,16 +21,15 @@ export interface StudioAction extends Operation {
   evidenceKey: string;
 }
 
-const STORY = placeHref("story");
 const LIBRARY = placeHref("library");
 const tools = (target: string) => `/studio#${target}`;
 type Native = Omit<StudioAction, "label" | "description" | "inputKinds" | "requiresPrompt" | "status"> & Partial<Pick<StudioAction, "inputKinds" | "requiresPrompt" | "status" | "reason">>;
 const NATIVES: Native[] = [
-  { id: "local:cast", area: "projets", place: "story", href: STORY, adapter: "navigate", evidenceKey: "cast", outputKind: "image" },
-  { id: "local:lora", area: "projets", place: "story", adapter: "navigate", evidenceKey: "cast", status: "disabled", reason: "lora", inputKinds: ["image"], outputKind: "lora" },
-  { id: "local:decor", area: "projets", place: "story", href: STORY, adapter: "navigate", evidenceKey: "decor", outputKind: "image" },
+  { id: "local:cast", area: "outils", place: "tools", href: tools(STEP_TARGET.cast), adapter: "navigate", evidenceKey: "cast", outputKind: "image" },
+  { id: "local:lora", area: "outils", place: "tools", adapter: "navigate", evidenceKey: "cast", status: "disabled", reason: "lora", inputKinds: ["image"], outputKind: "lora" },
+  { id: "local:decor", area: "outils", place: "tools", href: tools(STEP_TARGET.set), adapter: "navigate", evidenceKey: "decor", outputKind: "image" },
   { id: "local:scout", area: "outils", place: "tools", href: tools(STEP_TARGET.set), adapter: "navigate", evidenceKey: "decor", outputKind: "image", requiresPrompt: true },
-  { id: "local:shots", area: "projets", place: "story", href: STORY, adapter: "shots", evidenceKey: "shots", outputKind: "plan", requiresPrompt: true },
+  { id: "local:shots", area: "outils", place: "tools", href: tools(STEP_TARGET.shoot), adapter: "shots", evidenceKey: "shots", outputKind: "plan", requiresPrompt: true },
   { id: "local:take", area: "outils", place: "tools", href: tools(STEP_TARGET.shoot), adapter: "navigate", evidenceKey: "takes", outputKind: "video", requiresPrompt: true },
   { id: "local:montage", area: "outils", place: "tools", href: tools(STEP_TARGET.edit), adapter: "montage", evidenceKey: "montage", outputKind: "timeline" },
   { id: "local:export", area: "outils", place: "tools", href: tools(STEP_TARGET.edit), adapter: "navigate", evidenceKey: "export", outputKind: "video" },
