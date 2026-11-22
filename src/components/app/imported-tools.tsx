@@ -56,7 +56,9 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "This official graph is missing a required input. Nothing is sent.",
       "custom-nodes": "This workflow needs custom nodes the studio does not run yet.",
-      subscription: "This needs a Comfy GPU subscription.",
+      subscription: "This model runs on Comfy Cloud GPUs: it needs an active Comfy Cloud subscription, and its GPU time is billed in credits. Nothing was spent.",
+      "cloud-queue": "This model needs an active Comfy Cloud subscription on top of credits. This account has none, so nothing was spent.",
+      "cloud-check": "Comfy did not answer the account check. Nothing was sent; try again.",
       "no-quote": "No credit estimate is declared, so a paid run stays closed.",
       missing: "A required field is empty.",
       consent: "Confirm that you may use this voice.",
@@ -89,7 +91,9 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "Il manque une entrée requise à ce graphe officiel. Rien n'est envoyé.",
       "custom-nodes": "Ce flux demande des nœuds personnalisés que le studio ne lance pas encore.",
-      subscription: "Ceci demande un abonnement GPU Comfy.",
+      subscription: "Ce modèle tourne sur les GPU de Comfy Cloud : il demande un abonnement Comfy Cloud actif, et son temps GPU se paie en crédits. Rien n'a été dépensé.",
+      "cloud-queue": "Ce modèle demande un abonnement Comfy Cloud actif en plus des crédits. Ce compte n'en a pas, donc rien n'a été dépensé.",
+      "cloud-check": "Comfy n'a pas répondu à la vérification du compte. Rien n'a été envoyé ; réessaie.",
       "no-quote": "Aucune estimation de crédits n'est déclarée, donc un lancement payant reste fermé.",
       missing: "Un champ requis est vide.",
       consent: "Confirme que tu peux utiliser cette voix.",
@@ -122,7 +126,9 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "Diesem offiziellen Graph fehlt eine nötige Eingabe. Es wird nichts gesendet.",
       "custom-nodes": "Dieser Workflow braucht eigene Nodes, die das Studio noch nicht ausführt.",
-      subscription: "Dafür braucht es ein Comfy-GPU-Abo.",
+      subscription: "Dieses Modell läuft auf Comfy-Cloud-GPUs: Es braucht ein aktives Comfy-Cloud-Abo, und seine GPU-Zeit wird in Credits abgerechnet. Es wurde nichts ausgegeben.",
+      "cloud-queue": "Dieses Modell braucht zusätzlich zu den Credits ein aktives Comfy-Cloud-Abo. Dieses Konto hat keins, also wurde nichts ausgegeben.",
+      "cloud-check": "Comfy hat auf die Kontoprüfung nicht geantwortet. Es wurde nichts gesendet; versuch es noch einmal.",
       "no-quote": "Es ist keine Credit-Schätzung angegeben, deshalb bleibt ein bezahlter Lauf geschlossen.",
       missing: "Ein Pflichtfeld ist leer.",
       consent: "Bestätige, dass du diese Stimme verwenden darfst.",
@@ -155,7 +161,9 @@ const UI: Record<Locale, {
     blocked: {
       unwired: "A este grafo oficial le falta una entrada obligatoria. No se envía nada.",
       "custom-nodes": "Este flujo necesita nodos propios que el estudio todavía no ejecuta.",
-      subscription: "Esto necesita una suscripción GPU de Comfy.",
+      subscription: "Este modelo funciona en las GPU de Comfy Cloud: necesita una suscripción activa a Comfy Cloud, y su tiempo de GPU se cobra en créditos. No se ha gastado nada.",
+      "cloud-queue": "Este modelo necesita una suscripción activa a Comfy Cloud además de los créditos. Esta cuenta no la tiene, así que no se ha gastado nada.",
+      "cloud-check": "Comfy no respondió a la comprobación de la cuenta. No se ha enviado nada; inténtalo de nuevo.",
       "no-quote": "No hay una estimación de créditos declarada, así que un lanzamiento de pago sigue cerrado.",
       missing: "Un campo obligatorio está vacío.",
       consent: "Confirma que puedes usar esta voz.",
@@ -480,7 +488,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
 }) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { runImported, outilsFiltre } = useStudio();
+  const { runImported, cloudQueue, connected, outilsFiltre } = useStudio();
   const lang = readLocaleValue(locale);
   const copy = UI[lang];
   const [current, setCurrent] = useState(selected);
@@ -508,7 +516,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
   const quote = workflowQuote(model, draft);
   const ceiling = quote ? (workflowPriceLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
 
-  function press() {
+  async function press() {
     if (reason || busy) return;
     const form = formRef.current;
     if (!form) return;
@@ -523,6 +531,17 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
       return;
     }
     setNotice(null);
+    // Comfy Cloud queues every imported graph. Ask first, so a closed queue never reaches the confirm.
+    // A visitor with no linked account is not asked: the run says "link a Comfy key first" instead.
+    if (connected) {
+      setBusy(true);
+      const queue = await cloudQueue().catch(() => "retry" as const);
+      setBusy(false);
+      if (queue !== "subscribed") {
+        setNotice(copy.blocked[queue === "closed" ? "cloud-queue" : "cloud-check"]);
+        return;
+      }
+    }
     setDraft(read.values);
     setAsk(true);
   }

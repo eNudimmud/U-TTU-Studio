@@ -211,7 +211,7 @@ test("a run posts only after confirm, a graph and an open credits build", async 
   assert.equal(calls, 1);
 });
 
-test("402 PAYMENT_REQUIRED is a subscription and is not tried again", async () => {
+test("402 PAYMENT_REQUIRED on a partner graph is the closed Cloud queue, not a GPU plan, and is not tried again", async () => {
   const turnaround = withSlots(byId("turnaround-sheet"), [{ key: "picture", node: "1", input: "image" }]);
   let calls = 0;
   const fetchImpl: typeof fetch = async () => {
@@ -230,7 +230,7 @@ test("402 PAYMENT_REQUIRED is a subscription and is not tried again", async () =
     client,
     openWeightsMode: false,
   });
-  assert.deepEqual(result, { ok: false, code: "subscription" });
+  assert.deepEqual(result, { ok: false, code: "cloud-queue" });
   assert.equal(calls, 1);
 });
 

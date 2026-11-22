@@ -10,6 +10,7 @@ export type ImportCode =
   | "unwired"
   | "custom-nodes"
   | "subscription"
+  | "cloud-queue"
   | "open-weights";
 
 function byRank(list: readonly WorkflowManifest[]): WorkflowManifest[] {

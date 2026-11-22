@@ -108,6 +108,17 @@ export async function probeCloudSubscription(input: ProbeInput): Promise<Subscri
   return result;
 }
 
+/**
+ * Every imported workflow is queued on Comfy Cloud (POST /api/prompt), the same queue as Cinema and Anime.
+ * Comfy refuses that queue without an active Cloud plan, partner nodes included: 402 PAYMENT_REQUIRED,
+ * reason subscription_inactive, even for a graph with no paid node (probe 22.11.2026). Asked before the
+ * confirm, so a credits-only account never sees a run that cannot start. Not cached: one free GET a press.
+ */
+export async function probeCloudQueue(headers: Record<string, string> | null, fetchImpl: typeof fetch, now = Date.now()): Promise<SubscriptionProbe> {
+  if (!headers) return "closed";
+  return probeCloudSubscription({ fetch: fetchImpl, now, cache: createSubscriptionCache(null, 0), headers });
+}
+
 export type GateSnap = { held: "closed" | "retry" | null; slow: boolean };
 
 const EMPTY_GATE: GateSnap = { held: null, slow: false };

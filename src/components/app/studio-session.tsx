@@ -94,7 +94,7 @@ import { confirmerLook, lireLookProjet } from "@/lib/look/persist";
 import { animeLookPromptSuffix } from "@/lib/look/prompt-suffix";
 import { lookAnime, type ProjectLook } from "@/lib/look/model";
 import { creationQuoteUniverse, specialisedImageGraph, specialisedStill } from "@/lib/look/universe-plan";
-import { holdUniverse } from "@/lib/render/cloud-subscription";
+import { holdUniverse, probeCloudQueue, type SubscriptionProbe } from "@/lib/render/cloud-subscription";
 import { UNIVERSE_SUBSCRIPTION_MESSAGE } from "@/lib/render/subscription-required";
 import { referenceBoard } from "@/lib/creation/reference-board";
 import { bubbleGeste, bubbleImageEngine, bubbleQuote, bubbleTool, type BubbleMode, type BubbleSettings } from "@/lib/creation/bubble-plan";
@@ -269,6 +269,8 @@ export interface StudioSession {
   runOutil(input: OutilRun): Promise<FinaliseOutcome>;
   /** Imported workflow. Confirm is the caller's job. A missing key returns before any upload. */
   runImported(input: ImportedRunInput): Promise<ImportedRunResult>;
+  /** Whether Comfy Cloud will queue a workflow for the linked account. A free read, no prompt. */
+  cloudQueue(): Promise<SubscriptionProbe>;
   renameCast(id: string, name: string): Promise<void>;
   renameDecor(id: string, name: string): Promise<void>;
   duplicateCast(id: string): Promise<void>;
@@ -2857,6 +2859,10 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     return clips.length;
   }, [demoOn, prepareMontageClip, reload, store]);
 
+  const cloudQueue = useCallback(async (): Promise<SubscriptionProbe> => probeCloudQueue(await getComfyAuthHeaders(
+    link.mode === "key" ? { kind: "key", key: link.key } : link.mode === "session" ? { kind: "session", token: () => tokens.token() } : null,
+  ), (input, init) => fetch(input, init)), [link, tokens]);
+
   const runImported = useCallback(async (input: ImportedRunInput): Promise<ImportedRunResult> => {
     const manifest = input.manifest;
     if (input.confirmed !== true) return { ok: false, code: "confirm" };
@@ -2869,6 +2875,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     if (!verdict.allowed) return { ok: false, code: "open-weights" };
     const quote = workflowQuote(manifest, input.values);
     if (!quote) return { ok: false, code: "no-quote" };
+    const queue = await cloudQueue();
+    if (queue !== "subscribed") return { ok: false, code: queue === "closed" ? "cloud-queue" : "cloud-check" };
     const fresh = await refreshBalance();
     if (!fresh) return { ok: false, code: "balance" };
     if (!creationAllowed(true, fresh.credits, quote.high)) return { ok: false, code: "ceiling" };
@@ -2935,7 +2943,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     await writeText(vault, notePath, assetNote({ id, kind, name: manifest.title.en, at, prompt: String(prompt), geste: manifest.id, template: manifest.template, refs: [], devis: quote.credits, cout: result.costCredits, media: mediaPath, note: notePath, preview: null, loose: false }));
     await reload();
     return { ok: true, url: URL.createObjectURL(result.video) };
-  }, [client, refreshBalance, reload, store]);
+  }, [client, cloudQueue, refreshBalance, reload, store]);
 
   // Mêmes en-têtes que les rendus : clé → x-api-key, connexion Comfy → Bearer (Router accepte les deux).
   const agentAuth = (): Promise<Record<string, string> | null> => getComfyAuthHeaders(
@@ -2948,7 +2956,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
     pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
-    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runImported, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
+    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runImported, cloudQueue, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
     pickCast, pickDecor, poseTake, loadMontages, saveMontage, exportCoffre, importCoffre, importFiles, importAssets, refreshStudio,
     pendingRef, holdRef: setPendingRef, pendingClip, holdClip: setPendingClip, copyDecorTo,
     linkFolder, allowLinkedFolder, selectProject, createProject, outgoing,
