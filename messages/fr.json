@@ -528,7 +528,7 @@
     "showKey": "Afficher la clé",
     "hideKey": "Masquer la clé",
     "noAccount": "Pas encore de compte ? Crée-le sur Comfy Cloud",
-    "subscriptionNote": "La connexion utilise tes crédits Comfy. Ces outils ne demandent pas d’abonnement Cloud.",
+    "subscriptionNote": "La connexion utilise tes crédits Comfy. Les modèles « Crédits seuls » ne demandent pas d’abonnement Cloud ; les modèles « Abonnement Cloud + crédits », si.",
     "pricingLink": "Voir les tarifs Comfy Cloud",
     "keySubscription": "Comfy reconnaît ton compte, mais il n’a pas d’abonnement actif pour l’API. Choisis un abonnement payant, puis réessaie.",
     "keyCredits": "Comfy reconnaît ton compte, mais il n’a plus de crédits. Recharge-le sur Comfy Cloud, puis réessaie.",
@@ -1128,7 +1128,7 @@
     "creditsLow": "Crédits insuffisants sur ton compte de rendu.",
     "subscriptionInactive": "Ton abonnement de rendu est inactif, ou la file est pleine.",
     "comfySubscriptionOff": "Ton abonnement Comfy Cloud est inactif, même si des crédits s’affichent. Comfy refuse le rendu tant qu’il n’est pas réactivé.",
-    "universeSubscription": "Cinéma et Anime utilisent des modèles GPU dédiés, réservés à un abonnement Comfy. Tous les autres outils du studio fonctionnent avec des crédits seulement.",
+    "universeSubscription": "Cinéma et Anime utilisent des modèles GPU dédiés, réservés à un abonnement Comfy. Dans Outils, les modèles « Crédits seuls » fonctionnent avec des crédits seulement.",
     "reactivateSubscription": "Réactiver l’abonnement",
     "pendingRunning": "Un rendu est encore en cours dans le cloud : {name}. Attends qu’il finisse avant d’en lancer un autre. Rien n’est perdu, rien n’est renvoyé.",
     "pendingDone": "Le rendu précédent est terminé : {name}. Range-le d’abord avec Récupérer le rendu (dans Crédits), sans nouvel envoi.",
@@ -2478,13 +2478,13 @@
         "link": "Ouvrir Comfy Cloud"
       },
       "plan": {
-        "title": "Des crédits, pas un abonnement",
-        "body": "Connecte-toi avec Comfy, ou colle une clé. Les outils tournent avec tes crédits. Les générations ANIME et CINÉMA utilisent des modèles spécialisés et demandent un abonnement Comfy Cloud. Tous les autres outils fonctionnent avec des crédits seulement. Le studio ne vend rien.",
+        "title": "Ce que paient les crédits",
+        "body": "Connecte-toi avec Comfy, ou colle une clé. Les modèles « Crédits seuls » tournent avec tes crédits, sans rien d’autre. Les modèles « Abonnement Cloud + crédits » facturent des crédits et demandent en plus un abonnement Comfy Cloud actif. ANIME et CINÉMA demandent un abonnement Comfy Cloud. Le studio ne vend rien.",
         "link": "Ouvrir le guide"
       },
       "credits": {
         "title": "Garde des crédits sur ton compte",
-        "body": "Ton compte Comfy paie en crédits. Tu peux en ajouter sur ton compte Comfy (Settings → Plans & Credits). Le studio ne vend rien, et les outils ne demandent pas d’abonnement Cloud."
+        "body": "Ton compte Comfy paie en crédits. Tu peux en ajouter sur ton compte Comfy (Settings → Plans & Credits). Le studio ne vend rien. Les modèles « Crédits seuls » ne demandent rien d’autre."
       },
       "key": {
         "title": "Relie ton compte Comfy",
@@ -2515,7 +2515,7 @@
     },
     "tabs": {
       "story": "StoryWeave, l’accueil du studio : parler avec Uttu, un panneau par personnage, lieu et scène, une timeline à quatre pistes.",
-      "tools": "{categoryCount} catégories de cartes métier. Chaque carte liste ses modèles, du moins cher au plus cher, l’abonnement Comfy en dernier. Un résultat d’{tools} n’est pas envoyé dans {story}.",
+      "tools": "{categoryCount} catégories de cartes métier. Chaque carte liste ses modèles, d’abord ceux à crédits seuls, puis ceux qui demandent un abonnement Comfy Cloud, du moins cher au plus cher dans chaque groupe. Un résultat d’{tools} n’est pas envoyé dans {story}.",
       "library": "Tes créations et tes projets : rouvre-les ou importe une sauvegarde.",
       "guide": "Comment marche le studio, ce qu’il coûte, et la FAQ."
     },
@@ -2528,12 +2528,12 @@
       "free": {
         "q": "Qu’est-ce qui coûte des crédits ?",
         "k": "gratuit gratuite payer payant argent sans payer essai",
-        "a": "Les rendus d’image, de vidéo et de son tournent sur ton compte Comfy et se paient en crédits Comfy. Ces outils ne demandent pas d’abonnement Cloud. Uttu, l’estimateur, la visite du studio et le repérage d’un lieu sur la carte ne lancent aucun rendu. Le studio n’encaisse rien."
+        "a": "Les rendus d’image, de vidéo et de son tournent sur ton compte Comfy et se paient en crédits Comfy. Les modèles « Crédits seuls » ne demandent pas d’abonnement Cloud ; les modèles « Abonnement Cloud + crédits », si. Uttu, l’estimateur, la visite du studio et le repérage d’un lieu sur la carte ne lancent aucun rendu. Le studio n’encaisse rien."
       },
       "subscription": {
         "q": "Faut-il un abonnement Comfy ?",
         "k": "abonnement standard plan offre tarif tarifs prix mensuel api",
-        "a": "Les outils à crédits passent par Router et ne demandent pas d’abonnement. ANIME et CINEMA demandent un abonnement Comfy Cloud et choisissent leurs modèles ; tu ne choisis pas de moteur. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option. L’écran fermé n’a pas de bouton d’achat."
+        "a": "Pas pour les modèles « Crédits seuls » : ils passent par Comfy Router avec tes crédits. Les modèles « Abonnement Cloud + crédits » sont des workflows Comfy Cloud : ils facturent des crédits, et Comfy ne les lance que pour un compte avec un abonnement Cloud actif. ANIME et CINEMA demandent un abonnement Comfy Cloud et choisissent leurs modèles ; tu ne choisis pas de moteur. L’écran fermé n’a pas de bouton d’achat."
       },
       "credits": {
         "q": "Comment acheter des crédits ?",
@@ -2573,7 +2573,7 @@
       "tabs": {
         "q": "Comment est organisé le studio ?",
         "k": "lieux onglets organisation sections menu récit outils bibliothèque guide catégories",
-        "a": "Quatre lieux dans la barre du haut : {places}. {tools} a {categoryCount} catégories ({categories}) et {taskCount} cartes métier ; chaque carte liste ses modèles, du moins cher au plus cher, l’abonnement en dernier. Il n’y a pas de chaîne d’étapes ni de grande barre de saisie."
+        "a": "Quatre lieux dans la barre du haut : {places}. {tools} a {categoryCount} catégories ({categories}) et {taskCount} cartes métier ; chaque carte liste ses modèles, d’abord ceux à crédits seuls, puis ceux qui demandent un abonnement Comfy Cloud, du moins cher au plus cher dans chaque groupe. Il n’y a pas de chaîne d’étapes ni de grande barre de saisie."
       },
       "montage": {
         "q": "Où est le montage ?",
@@ -2603,7 +2603,7 @@
       "which": {
         "q": "Quel outil choisir ?",
         "k": "quel outil outils choisir besoin bibliothèque famille conseil lequel recommander angle angles caméra multi-caméra lumière bruitage séparer transition clés",
-        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédit estimé. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Les outils à crédits, non. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option."
+        "a": "Image rapide : GPT Image 2, ≈ 1,5 crédit estimé. Image photo : Seedream 5.5. ANIME et CINEMA demandent un abonnement. Sur chaque fiche d’Outils, les modèles « Crédits seuls » viennent en premier ; ceux qui demandent un abonnement Comfy Cloud viennent après."
       },
       "projects": {
         "q": "Où sont mes projets ?",
@@ -2628,7 +2628,7 @@
       "openWeights": {
         "q": "Que sont les modèles ouverts ?",
         "k": "open weights ouverts partenaire propriétaire masqué option réglages",
-        "a": "Dans {tools}, chaque carte liste ses modèles, du moins cher au plus cher ; les modèles qui demandent un abonnement Comfy Cloud viennent en dernier. ANIME et CINEMA demandent cet abonnement. Tu ne choisis pas de moteur dedans."
+        "a": "Dans {tools}, chaque carte liste ses modèles : « Crédits seuls » d’abord, puis ceux qui demandent un abonnement Comfy Cloud. ANIME et CINEMA demandent cet abonnement. Tu ne choisis pas de moteur dedans."
       },
       "language": {
         "q": "Comment changer de langue ?",
@@ -3106,12 +3106,12 @@
     "trackText": "Texte"
   },
   "universe": {
-    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Les outils à crédits, non. Sur chaque fiche d’Outils, les modèles qui demandent un abonnement sont la dernière option.",
+    "exception": "Cinéma et Anime choisissent leurs modèles pour toi. Ils demandent un abonnement Comfy Cloud. Sur chaque fiche d’Outils, les modèles « Crédits seuls » viennent en premier et n’en demandent pas.",
     "closed": {
       "eyebrow": "Cinéma · Anime",
       "title": "Modèles GPU dédiés",
       "lead": "Cinéma et Anime utilisent des modèles GPU dédiés, réservés à un abonnement Comfy.",
-      "tools": "Tous les autres outils du studio fonctionnent avec des crédits seulement.",
+      "tools": "Dans Outils, les modèles « Crédits seuls » fonctionnent avec des crédits seulement. Les autres demandent un abonnement Comfy Cloud.",
       "back": "Retour aux outils",
       "checking": "Vérification de l’abonnement",
       "retry": "Réessayer la vérification",
@@ -3132,7 +3132,7 @@
   "clair": {
     "navProjects": "Projets",
     "creditsTitle": "Marche avec des crédits",
-    "creditsLead": "Comfy Router et nœuds partenaires. Des crédits seulement — pas d’abonnement.",
+    "creditsLead": "Comfy Router : des crédits seulement, pas d’abonnement. Les workflows Comfy Cloud demandent en plus un abonnement Cloud.",
     "closedWord": "Fermé",
     "uniKicker": "Univers sur abonnement",
     "allTools": "Tous les outils",

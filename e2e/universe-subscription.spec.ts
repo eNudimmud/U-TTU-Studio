@@ -12,10 +12,10 @@ const LEAD = {
 } as const;
 
 const TOOLS = {
-  en: "Every other studio tool works with credits only.",
-  fr: "Tous les autres outils du studio fonctionnent avec des crédits seulement.",
-  de: "Alle anderen Studio-Werkzeuge funktionieren nur mit Credits.",
-  es: "El resto de herramientas del estudio funciona solo con créditos.",
+  en: "In Tools, models marked “Credits only” work with credits alone. The others need a Comfy Cloud subscription.",
+  fr: "Dans Outils, les modèles « Crédits seuls » fonctionnent avec des crédits seulement. Les autres demandent un abonnement Comfy Cloud.",
+  de: "Unter Werkzeuge funktionieren Modelle mit „Nur Credits“ allein mit Credits. Die anderen brauchen ein Comfy-Cloud-Abo.",
+  es: "En Herramientas, los modelos «Solo créditos» funcionan solo con créditos. Los demás necesitan una suscripción de Comfy Cloud.",
 } as const;
 
 function watchPrompts(page: Page) {

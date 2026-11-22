@@ -27,6 +27,8 @@ test("sync: every model of every Tools card travels to the model, under its card
         assert.ok(line.startsWith(`  - ${optionTool(option)}: `), `${locale} ${task.id} option ${index}`);
         const price = option.billing === "credits" ? optionPrice(option, locale) : null;
         if (price) assert.ok(line.includes(`[${price}]`), `${locale} ${task.id} ${line}`);
+        // A Comfy Cloud workflow also needs a Cloud subscription: Uttu reads it on the line.
+        if (option.billing === "cloud") assert.match(line, / · Cloud\]/, `${locale} ${task.id} ${line}`);
       });
     }
   }

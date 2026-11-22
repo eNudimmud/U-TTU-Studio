@@ -42,7 +42,7 @@ test("anime acting uses AniSora and a travelling line stays on LTX", () => {
 test("a universe refusal names the dedicated models and does not offer a credits fallback", () => {
   assert.match(UNIVERSE_SUBSCRIPTION_MESSAGE, /modèles GPU dédiés/);
   assert.equal(/modèle standard|acheter/i.test(UNIVERSE_SUBSCRIPTION_MESSAGE), false);
-  const english = phrase(key => key === "runtimeSafe.universeSubscription" ? "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription. Every other studio tool works with credits only." : key, UNIVERSE_SUBSCRIPTION_MESSAGE);
+  const english = phrase(key => key === "runtimeSafe.universeSubscription" ? "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription. In Tools, models marked “Credits only” work with credits alone." : key, UNIVERSE_SUBSCRIPTION_MESSAGE);
   assert.match(english, /dedicated GPU models/);
   assert.equal(/standard model/i.test(english), false);
 });

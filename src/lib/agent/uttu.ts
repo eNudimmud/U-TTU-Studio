@@ -3,7 +3,7 @@
  * Everything here reads `public/agent/knowledge.json`, built at every release by
  * `scripts/agent-knowledge.mjs` from the studio's own sources: the four places of the top bar
  * (studio-route.ts), the Tools page (tasks.ts and categories.ts: categories, job cards and their
- * models, cheapest first, subscription last), the tool catalogue for prices, and the messages.
+ * models, credits only first, then Cloud workflows, subscription last), the tool catalogue for prices, and the messages.
  * Costs come from the registry table only; nothing is invented.
  */
 
@@ -20,7 +20,7 @@ export interface KnowledgeTool {
 export interface KnowledgePlace { id: string; href: string }
 /** A Tools category, opened at #outils/<id>. */
 export interface KnowledgeCategory { id: string; href: string }
-/** One model of a job card, in the sheet's order (cheapest first, subscription last). */
+/** One model of a job card, in the sheet's order (credits only first, then Cloud workflows, subscription last). */
 interface KnowledgeOption { tool: string; billing: "credits" | "cloud" | "subscription" | "free"; href: string }
 /** A job card of the Tools page. Its link opens its first (cheapest) model. */
 export interface KnowledgeTask { id: string; category: string; href: string; options: KnowledgeOption[] }

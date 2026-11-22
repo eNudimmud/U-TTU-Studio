@@ -41,7 +41,7 @@ describe("guide", () => {
     assert.deepEqual(costs.map(row => row.id), ["create-image", "video-from-words", "voice", "enlarge-image", "enlarge-video"]);
     const tasks = tasksFor(filtreOutils(DEFAULT_PREFS));
     for (const row of costs) {
-      const first = tasks.find(task => task.id === row.id)!.options.find(option => option.billing !== "subscription")!;
+      const first = tasks.find(task => task.id === row.id)!.options.find(option => option.billing === "credits")!;
       for (const lang of LOCALES) {
         assert.equal(row.price[lang], optionPrice(first, lang), `${row.id} ${lang}`);
         assert.match(row.price[lang], /^≈ .*(estimated|estimés?|geschätzt|estimados?)/, `${row.id} ${lang}`);

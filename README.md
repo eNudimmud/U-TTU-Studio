@@ -25,14 +25,14 @@ Two doors, the same five steps. Cinema uses models tuned for live action. Anime 
 | Anime | `/studio/anime/cast` |
 | Guide | `/guide`, `/guide/cinema`, `/guide/anime` |
 
-The default catalogue is **44 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). Tools that are not on Comfy Router stay hidden. Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that catalogue count. The landing page count is `NOMBRE_OUTILS`: the Tools cards of the build (one card per job, 60 on a credits build).
+The default catalogue is **44 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). The Tools cards also list imported Comfy Cloud workflows (`src/lib/workflow-import/`). Those are billed in credits, but Comfy queues them (`POST /api/prompt`) only for an account with an active Comfy Cloud subscription: without one, Comfy answers 402 `subscription_inactive`, partner nodes included. Each model says which kind it is: « Credits only » (Router) or « Cloud subscription + credits » (Cloud workflow); a card opens on its credits-only model when it has one, and a Cloud workflow checks the account (`GET /customers/cloud-subscription-status`) before anything is sent. Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that catalogue count. The landing page count is `NOMBRE_OUTILS`: the Tools cards of the build (one card per job, 60 on a credits build).
 
 Cast, Set, Shoot and Finish in the **ANIME** and **CINEMA** sections keep specialised GPU workflows and need a Comfy Cloud subscription:
 
 - Anime: Krea 2 Turbo plus a style LoRA, Wan 2.2 with AniSora, Real-ESRGAN anime.
 - Cinema: Klein and Qwen stills, LTX or MiniMax H3 takes, SeedVR2 finish.
 
-A visitor who is not signed in, or whose Comfy account has no active subscription, does not enter Cinema or Anime. The studio shows one calm screen: these universes use dedicated GPU models reserved for a Comfy subscription, and every other tool works with credits only. There is no standard-model fallback and no purchase button. A 402 from Comfy stays a server-side safety net and does not start another job.
+A visitor who is not signed in, or whose Comfy account has no active subscription, does not enter Cinema or Anime. The studio shows one calm screen: these universes use dedicated GPU models reserved for a Comfy subscription, and models marked « Credits only » in Tools work with credits alone. There is no standard-model fallback and no purchase button. A 402 from Comfy stays a server-side safety net and does not start another job.
 
 Everywhere else, Edit is a timeline in the browser (voice, music, MP4 export, no render). Finish upscales what you kept; it does not regenerate the shot.
 
@@ -48,13 +48,14 @@ Everywhere else, Edit is a timeline in the browser (voice, music, MP4 export, no
 
 There is no second render host and no key on the server. A visitor signs in with their Comfy account (the session goes out as `Authorization: Bearer`) or pastes a `comfyui-` key as fallback (`X-API-Key`). Both stay in the browser. `scripts/run-local.mjs` can point at a local ComfyUI. The same-origin relay (`src/lib/comfy-proxy.ts` for Cloud graphs, `src/lib/router/relay.ts` for Router) stores nothing.
 
-- Router tools (`src/lib/router/catalog.ts`) are the ones a visitor sees. They are paid with that visitor’s Comfy credits. They do not need a Comfy Cloud subscription.
+- Router tools (`src/lib/router/catalog.ts`) are paid with that visitor’s Comfy credits. They do not need a Comfy Cloud subscription.
+- Imported workflows run on the Comfy Cloud queue. They are paid in credits too, but that queue needs an active Comfy Cloud subscription. Tools marks them « Cloud subscription + credits ».
 - One gesture is one exported graph in [`workflows/`](workflows). `workflows/index.json` stays equal to the registry (`tests/workflows-export.test.ts`). Universe generations still send those graphs.
 - A paid button shows « ≈ X credits estimated » and waits for confirmation. The studio does not cancel a Comfy job it has started.
 - `NEXT_PUBLIC_GPU_QUEUE=on` is for a build that shows the open-weight GPU tools again. The production catalogue leaves it unset.
 - Regenerate the exports with `node --experimental-strip-types scripts/export-workflows.mjs`. Detail: [docs/WORKFLOWS.md](docs/WORKFLOWS.md), [docs/COMFY-STACK.md](docs/COMFY-STACK.md).
 
-Uttu, the studio agent, suggests a tool or a plan and launches nothing. Its knowledge pack (`public/agent/knowledge.json`) is generated at build time by `scripts/agent-knowledge.mjs` from the catalogue, the Router quotes and the guide. She names the credits tools and the Anime/Cinema subscription exception. With a linked Comfy account, a message is quoted before the first send and paid by that account.
+Uttu, the studio agent, suggests a tool or a plan and launches nothing. Its knowledge pack (`public/agent/knowledge.json`) is generated at build time by `scripts/agent-knowledge.mjs` from the catalogue, the Router quotes and the guide. She says which models run on credits alone and which also need a Comfy Cloud subscription. With a linked Comfy account, a message is quoted before the first send and paid by that account.
 
 Projects stay on the device (export and import a ZIP; on a computer, Chrome or Edge can link an Obsidian folder).
 
