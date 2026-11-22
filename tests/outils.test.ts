@@ -23,15 +23,15 @@ function links(graph: Record<string, { inputs: Record<string, unknown> }>): stri
 
 describe("hub Outils", () => {
   it("lists 69 template cards, every one in a family", () => {
-    assert.equal(OUTILS.length, 97);
-    assert.equal(new Set(OUTILS.map(item => item.id)).size, 97);
-    assert.equal(new Set(OUTILS.map(item => item.num)).size, 89);
+    assert.equal(OUTILS.length, 98);
+    assert.equal(new Set(OUTILS.map(item => item.id)).size, 98);
+    assert.equal(new Set(OUTILS.map(item => item.num)).size, 90);
     for (const item of OUTILS) assert.ok(FAMILLES.includes(item.famille), item.id);
     for (const famille of FAMILLES) assert.ok(OUTILS.some(item => dansFamille(item, famille)), famille);
   });
 
   it("wires 62 cards and says « bientôt » with a reason for the other 7", () => {
-    assert.equal(wired.length, 88);
+    assert.equal(wired.length, 89);
     assert.equal(soon.length, 7);
     for (const item of soon) assert.ok(item.bientot, item.id);
     for (const item of wired) {
@@ -109,7 +109,7 @@ describe("hub Outils", () => {
 
   it("publishes one card per intent and hides the seven unwired tools", () => {
     const cards = outilsPublics();
-    assert.equal(cards.length, 67);
+    assert.equal(cards.length, 68);
     const ids = cards.map(item => item.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(cards.length < OUTILS.length);

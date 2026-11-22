@@ -244,3 +244,5 @@ Neuf étapes, cachées tant que le projet n'a pas ce look (`option: anime25d`). 
 Le routage jeu / caméra lit le cadrage et le mouvement, jamais un nom. Résolution : `src/lib/look/resolve.ts`. Finition : `src/lib/look/graphs.ts`.
 
 Gestes du 15 novembre 2026, payés au routeur : outil-ret-effacer-masque, outil-ret-ajouter, outil-ret-remplacer-objet, outil-ret-recolorier, outil-ret-restaurer, outil-cast-essayage, outil-dec-croquis, outil-dec-style, outil-dec-transfert, outil-mont-titre, outil-vid-effacer-video, outil-vid-fond-video, outil-vid-vert, outil-vid-fond-remplacer, outil-vid-omni, outil-3d-point.
+
+Geste du 22 novembre 2026, payé au routeur (crédits seuls) : outil-prod-seedream (« Photo produit », Seedream 5.5 édition `byteplus/seedream-5-5-261028`, la photo de départ puis le produit, ≈ 10,85 crédits estimés d'après la liste Router publiée : 6,03 + 2 × 2,41 ; non mesuré). Son template de registre `api_bytedance_seedream_5_0_pro_t2i` ne sert qu'à l'export : le studio envoie toujours Router, même file GPU active.

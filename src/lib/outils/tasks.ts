@@ -68,6 +68,7 @@ export const TASKS: readonly Task[] = [
     o("outfit", copy("Person and outfit", "Personne et tenue", "Person und Outfit", "Persona y atuendo")),
   ] },
   { id: "product", category: "make-image", title: copy("Product shot", "Photo produit", "Produktfoto", "Foto de producto"), line: copy("Swap a product, put it in a hand", "Remplacer un produit, le mettre en main", "Ein Produkt tauschen, in eine Hand legen", "Cambiar un producto, ponerlo en una mano"), options: [
+    o("prod-seedream", copy("Your photo + your product", "Ta photo + ton produit", "Dein Foto + dein Produkt", "Tu foto + tu producto")),
     o("product-swap", copy("Swap the product", "Remplacer le produit", "Produkt tauschen", "Cambiar el producto")),
     o("product-in-hand", copy("Held in a hand", "Tenu en main", "In der Hand", "En la mano")),
   ] },

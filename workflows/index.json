@@ -1472,6 +1472,18 @@
       "api_file": "workflows/outils/outil-ret-restaurer.api.json"
     },
     {
+      "id": "outil-prod-seedream",
+      "onglet": "outils",
+      "template": "api_bytedance_seedream_5_0_pro_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "ByteDanceSeedreamNodeV3"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-prod-seedream.json",
+      "api_file": "workflows/outils/outil-prod-seedream.api.json"
+    },
+    {
       "id": "outil-cast-essayage",
       "onglet": "outils",
       "template": "api_minimax_h3_max_r2v",

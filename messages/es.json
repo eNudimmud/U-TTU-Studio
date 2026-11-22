@@ -1943,6 +1943,10 @@
       "3d-point": {
         "title": "De imagen a 3D",
         "line": "Construye una pequeña maqueta con textura a partir de una imagen."
+      },
+      "prod-seedream": {
+        "title": "Foto de producto",
+        "line": "Pone tu producto en tu foto, solo con créditos."
       }
     },
     "modelName": {
@@ -2015,7 +2019,8 @@
       "vid-vert": "Bria",
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
-      "3d-point": "Stability"
+      "3d-point": "Stability",
+      "prod-seedream": "Seedream 5.5"
     },
     "model": "Modelo",
     "modelChange": "Cambiar de modelo",
@@ -2051,7 +2056,9 @@
       "person": "Persona",
       "garment": "Prenda",
       "photo": "Imagen a restilizar",
-      "style": "Estilo a copiar"
+      "style": "Estilo a copiar",
+      "scene": "Foto de partida",
+      "produit": "Producto"
     },
     "costWait": "leyendo la duración…",
     "camera": {
@@ -2177,6 +2184,9 @@
       "last": "Último fotograma",
       "hint": "Opcional. El clip va del primer fotograma al último, unos 4 segundos.",
       "needFirst": "Añade un primer fotograma junto al último."
+    },
+    "produit": {
+      "hint": "Una foto de partida y luego una foto del producto (plana o recortada). Una frase corta puede decir dónde va."
     }
   },
   "top": {

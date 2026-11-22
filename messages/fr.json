@@ -1943,6 +1943,10 @@
       "3d-point": {
         "title": "Image vers 3D",
         "line": "Construit une petite maquette texturée à partir d’une image."
+      },
+      "prod-seedream": {
+        "title": "Photo produit",
+        "line": "Met ton produit dans ta photo, crédits seuls."
       }
     },
     "modelName": {
@@ -2015,7 +2019,8 @@
       "vid-vert": "Bria",
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
-      "3d-point": "Stability"
+      "3d-point": "Stability",
+      "prod-seedream": "Seedream 5.5"
     },
     "model": "Modèle",
     "modelChange": "Changer de modèle",
@@ -2051,7 +2056,9 @@
       "person": "Personne",
       "garment": "Vêtement",
       "photo": "Image à restyler",
-      "style": "Style à reprendre"
+      "style": "Style à reprendre",
+      "scene": "Photo de départ",
+      "produit": "Produit"
     },
     "costWait": "durée en cours de lecture…",
     "camera": {
@@ -2177,6 +2184,9 @@
       "last": "Dernier cadre",
       "hint": "Facultatif. Le plan va du premier cadre au dernier, environ 4 secondes.",
       "needFirst": "Ajoute un premier cadre avec le dernier."
+    },
+    "produit": {
+      "hint": "Une photo de départ, puis une photo du produit (à plat ou détouré). Une courte phrase peut dire où le placer."
     }
   },
   "top": {
