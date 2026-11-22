@@ -48,7 +48,8 @@ test("a shared card is one job, and each option has its own name", () => {
   assert.deepEqual(jobByWorkflow("patina-extract")?.title.en, "Extract a material");
 
   const picture = jobByWorkflow("flux3-regions");
-  assert.deepEqual(picture?.models, ["flux3-regions", "ideogram-edit"]);
+  assert.deepEqual(picture?.models, ["flux3-regions", "ideogram-edit", "kling4-image-edit", "ideogram46-precise-edit"]);
+  assert.equal(jobByWorkflow("ideogram46-image")?.intent, "img-ideogram");
   assert.equal(picture?.intent, "ret-modifier");
   assert.equal(workflowManifest("flux3-regions")?.model, "Flux 3 regions");
   assert.equal(workflowManifest("ideogram-edit")?.model, "Ideogram 4.5 precise");
@@ -61,7 +62,10 @@ test("a shared card is one job, and each option has its own name", () => {
   assert.equal(workflowManifest("rodin-3d")?.inputs.some(input => input.kind === "number"), false);
 
   const shots = jobByWorkflow("kling4-i2v");
-  assert.deepEqual(shots?.models, ["kling4-i2v", "seedance-i2v"]);
+  assert.deepEqual(shots?.models, ["wan3-i2v", "kling4-i2v", "seedance-i2v"]);
+  assert.equal(defaultModel(shots!), "wan3-i2v");
+  assert.deepEqual(jobByWorkflow("wan3-reference-video")?.models, ["wan3-reference-video", "kling4-reference-video"]);
+  assert.equal(jobByWorkflow("wan3-reference-video")?.intent, "vid-omni");
   assert.equal(shots?.intent, "vid-wan");
   assert.match(workflowManifest("seedance-i2v")?.model ?? "", /1080p/);
 

@@ -36,14 +36,14 @@ import { parseFichier } from "@/lib/repere/fichier";
 import { creditRue, distanceMeters, photoLicenseUrl, photoSourceUrl, reusablePhoto, type PhotoRue } from "@/lib/repere/panoramax";
 import type { CaptureResult, LoadState, Reperage3D as Engine, RoofState, ViewInfo } from "./engine";
 
-export interface CaptureSaved {
+interface CaptureSaved {
   sceneId: string;
   name: string;
   color: Blob;
   credit: string;
 }
 
-export interface StreetPhotoFile {
+interface StreetPhotoFile {
   id: string;
   author: string;
   credit: string;
@@ -61,7 +61,7 @@ interface Props {
   onDecor(): void;
 }
 
-export interface CaptureInput {
+interface CaptureInput {
   name: string;
   note: string;
   color: Blob;

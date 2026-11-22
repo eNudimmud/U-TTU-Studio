@@ -4,7 +4,6 @@ const base = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke
 
 export const Plus = ({ className }: GlyphProps) => <svg {...base} className={className}><path d="M12 5v14M5 12h14" /></svg>;
 export const Close = ({ className }: GlyphProps) => <svg {...base} className={className}><path d="M6 6l12 12M18 6L6 18" /></svg>;
-export const Arrow = ({ className }: GlyphProps) => <svg {...base} className={className}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 export const Share = ({ className }: GlyphProps) => <svg {...base} className={className}><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>;
 export const Save = ({ className }: GlyphProps) => <svg {...base} className={className}><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></svg>;
 export const Trash = ({ className }: GlyphProps) => <svg {...base} className={className}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>;

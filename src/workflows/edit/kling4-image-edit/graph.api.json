@@ -1,0 +1,45 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "portrait_makeup-graphic_00001_.png [output]"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "2": {
+    "class_type": "Kling4ImageNode",
+    "inputs": {
+      "prompt": "Keep the same person exactly: same face, facial features, eye shape, skin tone and centred frontal framing, same plain white backdrop and same head-and-shoulders crop. Restyle into a voluminous fluffy look: huge bouncy brushed-out curls with volume at the crown, soft diffused makeup with a nude lip, and an oversized cream mohair sweater with a chunky knit collar.",
+      "resolution": "2K",
+      "aspect_ratio": "auto",
+      "series_amount": "disabled",
+      "seed": 42,
+      "reference_images.image_1": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Kling4ImageNode"
+    }
+  },
+  "3": {
+    "class_type": "SaveImageAdvanced",
+    "inputs": {
+      "filename_prefix": "Kling4.0_image_edit",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "format.channels": "auto",
+      "images": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImageAdvanced"
+    }
+  }
+}

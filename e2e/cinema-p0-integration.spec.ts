@@ -116,21 +116,6 @@ test('P0: board → selected shot → plain request on that shot only → undo �
   expect(posts, 'no paid POST, no cancel').toEqual([]);
 });
 
-test('P0: the legacy ?film2=0 link and the studio open on one plan composer, with no paid POST', async ({ page }, info) => {
-  test.skip(true, 'PR B : l’écran PRISE est injoignable (#prise ouvre Plans dans Tools) ; il est supprimé en PR E.');
-  test.skip(info.project.name !== 'desktop', 'sizes are set here');
-  await simulateComfy(page);
-  const posts = watchPosts(page);
-  for (const [width, height] of SIZES) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/studio/legacy?film2=0#prise');
-    const field = page.locator('[data-film-phrase]');
-    await expect(field).toHaveCount(1, { timeout: 30_000 });
-    await expect(field).toBeVisible();
-  }
-  expect(posts).toEqual([]);
-});
-
 // CE5 · native agent: hidden outside JD's qualification flag; with it, an unread request is prepared and
 // quoted in the confirmation surface (« ≈ X »), nothing is sent before « Start », and « Start » sends one
 // request only. Comfy simulated: the one POST is answered by the mock, 0 real credits.

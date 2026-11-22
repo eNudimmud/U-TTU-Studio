@@ -35,7 +35,7 @@ describe("studio 2027 chrome", () => {
   });
 
   it("every credit line with a figure follows the same plural rule (no hand-written « 1 » case)", () => {
-    const keys = ["create.castButton", "create.decorButton", "p0.quote.estimated", "rep3d.quote", "rep3d.ask.line", "outils.cost", "uttu.comfy.invite", "uttu.comfy.gateBody", "uttu.comfy.spent", "uttu.comfy.spentMax"];
+    const keys = ["p0.quote.estimated", "rep3d.quote", "rep3d.ask.line", "outils.cost", "uttu.comfy.invite", "uttu.comfy.gateBody", "uttu.comfy.spent", "uttu.comfy.spentMax"];
     const one = { en: /\b1([.,]5)? credit\b/, fr: /\b1([.,]5)? crédit\b/, de: /\b1([.,]5)? Credit\b/, es: /\b1([.,]5)? crédito\b/ } as const;
     for (const locale of LOCALES) {
       const t = createTranslator({ locale, messages: catalogs[locale] as never }) as unknown as (key: string, values: Record<string, number | string>) => string;
@@ -49,7 +49,7 @@ describe("studio 2027 chrome", () => {
       }
     }
     const fr = createTranslator({ locale: "fr", messages: catalogs.fr as never }) as unknown as (key: string, values: Record<string, number>) => string;
-    assert.equal(fr("create.castButton", { amount: 1.5 }), "Créer le personnage · ≈ 1,5 crédit estimé");
+    assert.equal(fr("p0.quote.estimated", { n: 1.5, low: 1.5 }), "≈ 1.5 crédit estimé");
     assert.equal(fr("rep3d.ask.line", { credits: 1, high: 2.5 }), "≈ 1 crédit estimé, 2,5 crédits au plus. Environ 20 secondes.");
   });
 

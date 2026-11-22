@@ -19,7 +19,6 @@
     "character": "Reparto",
     "scene": "Decorado",
     "take": "Toma",
-    "sphere": "Esfera",
     "sheets": "Fichas",
     "studio": "Mi estudio",
     "connect": "Vincular",
@@ -27,8 +26,7 @@
     "opening": "Abriendo mi estudio…",
     "takeRunning": "toma en curso",
     "sceneRunning": "escena en curso",
-    "renderCredits": "Créditos de la cuenta de render",
-    "finish": "FINALIZAR"
+    "renderCredits": "Créditos de la cuenta de render"
   },
   "landing": {
     "home": "U*TTU Studio — Inicio",
@@ -47,23 +45,6 @@
     "sub2": "{n} herramientas en tu cuenta de Comfy, pagadas con tus créditos, con un presupuesto antes de cada una.",
     "g1": "Un personaje, el mismo en cada plano.",
     "g1Alt": "Uttu, diosa arácnida de la creación, encapuchada, en un muelle de noche",
-    "flow": {
-      "cast": {
-        "name": "REPARTO"
-      },
-      "decor": {
-        "name": "DECORADO"
-      },
-      "prise": {
-        "name": "TOMA"
-      },
-      "montage": {
-        "name": "MONTAJE"
-      },
-      "finaliser": {
-        "name": "FINALIZAR"
-      }
-    },
     "also": {
       "library": {
         "name": "{n} herramientas, cada una con su presupuesto"
@@ -102,14 +83,12 @@
   },
   "why": {
     "unchanged": "Nada ha cambiado.",
-    "needName": "No está un nombre.",
     "needKey": "No está la clave.",
     "planFresh": "Esta toma ya está al inicio.",
     "hold": "El presupuesto o el saldo frena el gesto."
   },
   "verb": {
     "relier": "Vincular",
-    "lancer": "Lanzar",
     "tourner": "Rodar",
     "former": "Entrenar",
     "filmer": "Filmar",
@@ -747,7 +726,6 @@
   },
   "stage": {
     "name": "Nombre",
-    "chooseDecor": "Elige un decorado",
     "connectComfy": "Conectar mi cuenta Comfy",
     "noQuote": "Este ajuste no tiene presupuesto. No sale nada.",
     "creditsShort": "Créditos",
@@ -757,44 +735,20 @@
     }
   },
   "create": {
-    "castLead": "Crea tu personaje, luego reutilízalo.",
-    "prompt": "Texto",
-    "castPromptPh": "Una mujer con abrigo oscuro, mirada calma.",
-    "name": "Nombre",
-    "castButton": "{amount, plural, one {Crear el personaje · ≈ # crédito estimado} other {Crear el personaje · ≈ # créditos estimados}}",
-    "decorButton": "{amount, plural, one {Crear el decorado · ≈ # crédito estimado} other {Crear el decorado · ≈ # créditos estimados}}",
-    "castButtonClosed": "Crear el personaje",
-    "decorButtonClosed": "Crear el decorado",
-    "confirmTitle": "¿Crear ahora?",
-    "confirmBody": "El presupuesto está aquí. Nada sale sin este gesto.",
-    "estimate": "Unos {amount} {amountCount, plural, one {crédito} other {créditos}}, estimado. El precio final puede variar.",
     "needLink": "Conecta tu cuenta de render para crear.",
     "needCeiling": "El saldo no cubre esta estimación.",
     "filed": "El render está guardado.",
-    "running": "El render está en curso.",
     "failed": "El render no terminó. No se guardó nada.",
     "gallery": "Galería",
     "rename": "Renombrar",
     "duplicate": "Duplicar",
     "delete": "Suprimir",
     "deleteYes": "Suprimir del todo",
-    "suggestions": "Sugerencias",
-    "suggestQuai": "Un muelle de noche",
-    "suggestPluie": "Una calle bajo la lluvia",
-    "suggestToit": "Un tejado al amanecer",
-    "decorLead": "Crea el lugar, luego reutilízalo.",
     "copyProject": "Copiar a {name}",
     "copied": "Copiado en el otro proyecto.",
     "imported": "Añadido: {count}",
     "noPicture": "No hay una imagen para la toma.",
-    "deleted": "« {name} » eliminado",
-    "importName": {
-      "lead": "{name} está en tu CAST y elegido para PRISE. Revisa su nombre: va en el texto del plano y en el montaje.",
-      "saved": "Nombre guardado: {name}. Elegido para PRISE.",
-      "label": "Nombre del personaje",
-      "save": "Guardar este nombre",
-      "next": "Continuar a DÉCOR"
-    }
+    "deleted": "« {name} » eliminado"
   },
   "montage": {
     "time": "{now} / {total}",
@@ -823,14 +777,7 @@
     "auto": "Lo que creas en el estudio se guarda aquí solo."
   },
   "gestes": {
-    "ask": "¿Qué quieres hacer?",
-    "more": "Más herramientas",
-    "less": "Menos herramientas",
-    "startExample": "Empezar con este ejemplo",
-    "need": "Se necesita: {list}",
     "unwired": "Esta herramienta aún no está disponible. No se envía nada.",
-    "needRefs": "No hay referencia.",
-    "needOutfit": "La foto de la ropa no está.",
     "raisons": {
       "castExpression": "Pronto: el precio aún no está comprobado.",
       "castLight": "Pronto: el precio aún no está comprobado.",
@@ -862,220 +809,161 @@
       "vfx": "Efectos"
     },
     "castPhotos": {
-      "title": "Desde fotos",
-      "phrase": "El rostro sale de tus fotos."
+      "title": "Desde fotos"
     },
     "castSheet": {
-      "title": "Lámina de vistas",
-      "phrase": "Frente, perfil y espalda, la misma persona."
+      "title": "Lámina de vistas"
     },
     "castText": {
-      "title": "Desde un texto",
-      "phrase": "Una persona inventada, sin foto."
+      "title": "Desde un texto"
     },
     "castWardrobe": {
-      "title": "Ropa o pelo",
-      "phrase": "El rostro se queda. Cambia la ropa o el pelo."
+      "title": "Ropa o pelo"
     },
     "castAngle": {
-      "title": "Otro ángulo",
-      "phrase": "Una pose nueva u otro ángulo."
+      "title": "Otro ángulo"
     },
     "castExpression": {
-      "title": "Expresión",
-      "phrase": "El rostro cambia de expresión."
+      "title": "Expresión"
     },
     "castLight": {
-      "title": "Reiluminar",
-      "phrase": "Cambia la luz, el rostro se queda."
+      "title": "Reiluminar"
     },
     "castUpscale": {
-      "title": "Ampliar",
-      "phrase": "Más detalle, la misma imagen."
+      "title": "Ampliar"
     },
     "castVolume": {
-      "title": "Volumen",
-      "phrase": "Una forma, a partir de una foto."
+      "title": "Volumen"
     },
     "decorText": {
-      "title": "Desde un texto",
-      "phrase": "Un lugar, sin foto."
+      "title": "Desde un texto"
     },
     "decorPhoto": {
-      "title": "Desde una foto",
-      "phrase": "El lugar parte de una foto real."
+      "title": "Desde una foto"
     },
     "decorTime": {
-      "title": "Hora y clima",
-      "phrase": "El mismo lugar, otra hora, clima o estación."
+      "title": "Hora y clima"
     },
     "decorAngles": {
-      "title": "Otros ángulos",
-      "phrase": "El mismo lugar, visto desde otro lado."
+      "title": "Otros ángulos"
     },
     "decorWiden": {
-      "title": "Abrir el encuadre",
-      "phrase": "El encuadre se abre alrededor del lugar."
+      "title": "Abrir el encuadre"
     },
     "decorObject": {
-      "title": "Objeto",
-      "phrase": "Quitar o añadir un objeto."
+      "title": "Objeto"
     },
     "decorVolume": {
-      "title": "Volumen del lugar",
-      "phrase": "El lugar se vuelve una forma."
+      "title": "Volumen del lugar"
     },
     "prisePlan": {
-      "title": "Persona en el decorado",
-      "phrase": "La persona y el lugar se vuelven un plano."
+      "title": "Persona en el decorado"
     },
     "priseStill": {
-      "title": "Imagen a plano",
-      "phrase": "Una imagen se vuelve un plano."
+      "title": "Imagen a plano"
     },
     "priseBridge": {
-      "title": "Raccord",
-      "phrase": "La primera imagen encuentra la última."
+      "title": "Raccord"
     },
     "priseExtend": {
-      "title": "Prolongar",
-      "phrase": "El plano sigue."
+      "title": "Prolongar"
     },
     "priseCamera": {
-      "title": "Cámara",
-      "phrase": "La cámara se mueve en el plano."
+      "title": "Cámara"
     },
     "priseMotion": {
-      "title": "Transferir movimiento",
-      "phrase": "El movimiento de un vídeo pasa a una foto."
+      "title": "Transferir movimiento"
     },
     "priseLips": {
-      "title": "Labios",
-      "phrase": "La boca sigue una voz."
+      "title": "Labios"
     },
     "priseVidu": {
-      "title": "Otro plano, referencias",
-      "phrase": "Un plano desde varias imágenes."
+      "title": "Otro plano, referencias"
     },
     "montVoice": {
-      "title": "Voz",
-      "phrase": "Una voz a partir de un texto."
+      "title": "Voz"
     },
     "montSfx": {
-      "title": "Efecto de sonido",
-      "phrase": "Un sonido a partir de un texto."
+      "title": "Efecto de sonido"
     },
     "montMusic": {
-      "title": "Música",
-      "phrase": "Una música a partir de un texto."
+      "title": "Música"
     },
     "montLips": {
-      "title": "Sincro labial",
-      "phrase": "La boca sigue el sonido."
+      "title": "Sincro labial"
     },
     "montUpscale": {
-      "title": "Ampliar el vídeo",
-      "phrase": "Más detalle en el plano."
+      "title": "Ampliar el vídeo"
     },
     "montFrames": {
-      "title": "Suavizar",
-      "phrase": "Más imágenes entre las imágenes."
+      "title": "Suavizar"
     },
     "options": {
       "title": "Modelos"
     },
     "castRefs": {
-      "title": "Varias referencias",
-      "phrase": "Cara, ropa y estilo, hasta cinco fotos."
+      "title": "Varias referencias"
     },
     "castTextNano": {
-      "title": "Texto (modelo versátil)",
-      "phrase": "Una persona ficticia, con el otro motor."
+      "title": "Texto (modelo versátil)"
     },
     "castPhotosNano": {
-      "title": "Fotos (modelo versátil)",
-      "phrase": "La cara de tus fotos, con el otro motor."
+      "title": "Fotos (modelo versátil)"
     },
     "decorTextNano": {
-      "title": "Lugar (modelo versátil)",
-      "phrase": "Un lugar, con el otro motor."
+      "title": "Lugar (modelo versátil)"
     },
     "decorPhotoNano": {
-      "title": "Foto (modelo versátil)",
-      "phrase": "Un lugar de una foto, con el otro motor."
+      "title": "Foto (modelo versátil)"
     },
     "prisePlanH3": {
-      "title": "Plano, segundo motor",
-      "phrase": "MiniMax H3, hasta nueve referencias, precio ya medido."
+      "title": "Plano, segundo motor"
     },
     "priseOutpaint": {
-      "title": "Ampliar el plano",
-      "phrase": "El encuadre se abre por los lados."
+      "title": "Ampliar el plano"
     },
     "priseRemove": {
-      "title": "Borrar un objeto",
-      "phrase": "Un objeto desaparece del vídeo."
+      "title": "Borrar un objeto"
     },
     "prisePrevis": {
-      "title": "Cámara dirigida",
-      "phrase": "La maqueta fija la cámara, la acción y el ritmo, y luego se rueda el plano."
+      "title": "Cámara dirigida"
     },
     "priseVolumePerso": {
-      "title": "Personaje en 3D",
-      "phrase": "Un retrato se convierte en un personaje en volumen."
+      "title": "Personaje en 3D"
     },
     "priseVolumeObjet": {
-      "title": "Objeto o decorado en 3D",
-      "phrase": "Una foto se convierte en un objeto o un trozo de decorado en volumen."
+      "title": "Objeto o decorado en 3D"
     },
     "suiteModifier": {
-      "title": "Modificar",
-      "phrase": "Cambia un detalle con una frase. El resto de la imagen se queda."
+      "title": "Modificar"
     },
     "suiteFinaliserImage": {
-      "title": "Mejorar la imagen",
-      "phrase": "Más nítida y el doble de grande. La imagen se restaura, nunca se rehace."
+      "title": "Mejorar la imagen"
     },
     "suiteDetourer": {
-      "title": "Recortar",
-      "phrase": "Quita el fondo. Una imagen transparente, lista para un decorado."
+      "title": "Recortar"
     },
     "suiteElargir": {
-      "title": "Ampliar",
-      "phrase": "Amplía el encuadre e inventa lo que hay alrededor."
+      "title": "Ampliar"
     },
     "suiteAnimer": {
-      "title": "Animar",
-      "phrase": "La imagen se convierte en un plano de 5 segundos, con sonido."
+      "title": "Animar"
     },
     "suiteFinaliserVideo": {
-      "title": "Mejorar el vídeo",
-      "phrase": "Restaura la toma en 1080p, sin cambiar el movimiento. Nada se rehace."
+      "title": "Mejorar el vídeo"
     },
     "suiteFluidifier": {
-      "title": "Suavizar",
-      "phrase": "Añade fotogramas intermedios: el movimiento se vuelve más fluido."
+      "title": "Suavizar"
     },
     "suiteProlonger": {
-      "title": "Prolongar",
-      "phrase": "5 segundos más, desde el último fotograma de la toma."
+      "title": "Prolongar"
     },
     "suiteParler": {
-      "title": "Hacer hablar",
-      "phrase": "El personaje dice la voz elegida, labios sincronizados (5 s)."
+      "title": "Hacer hablar"
     }
   },
   "refs": {
-    "title": "Referencias",
-    "lead": "Una foto, varias, o una imagen del estudio.",
-    "drop": "Soltar fotos",
-    "camera": "Cámara",
-    "gallery": "Desde la galería",
-    "remove": "Quitar",
-    "role": "Rol",
-    "empty": "Ninguna referencia.",
     "emptySlot": "Vacío",
-    "help": "Arrastra una imagen de la galería, o suelta una foto.",
     "visage": "Rostro",
     "tenue": "Ropa",
     "style": "Estilo",
@@ -1306,18 +1194,9 @@
     "refsMax": "Este motor acepta como máximo {n} imágenes de referencia. Reduce las referencias antes de generar."
   },
   "p0": {
-    "importCast": "Importar un personaje",
-    "importCastAria": "Importar un personaje",
-    "importDecor": "Importar un decorado",
-    "importDecorAria": "Importar un decorado",
     "confirmGo": "Confirmar y rodar",
     "yes": "sí",
     "no": "no",
-    "engine": {
-      "open": "modelo del estudio",
-      "partner": "servicio externo",
-      "versatile": "modelo versátil"
-    },
     "quote": {
       "estimated": "{n, plural, one {≈ {low} crédito estimado} other {≈ {low} créditos estimados}}",
       "measured": "≈ {credits} a {high} {highCount, plural, one {crédito estimado} other {créditos estimados}}",
@@ -1341,13 +1220,6 @@
       "sentTitle": "Lo que se envía",
       "changeTitle": "Lo que puede cambiar:",
       "changePrise": "el motor puede cambiar la cara, la ropa o el decorado de una toma a otra y no garantiza el movimiento. Quédate con la mejor: las demás quedan como versiones, nada se sobrescribe.",
-      "changeCast": "la cara y la ropa pueden alejarse de tus fotos; el personaje se añade solo tras el resultado, nada se reemplaza.",
-      "changeDecor": "la luz y los detalles pueden alejarse de tu texto; el decorado se añade junto a los demás, nada se reemplaza.",
-      "sentWhat": "Nombre",
-      "sentRefs": "Referencias",
-      "refsCount": "{count, plural, one {# imagen} other {# imágenes}}",
-      "refsNone": "ninguna imagen, solo texto",
-      "sentPrompt": "Tu texto",
       "sentEngine": "Estilo",
       "sentCast": "Personajes",
       "sentDecor": "Decorado",
@@ -1355,7 +1227,6 @@
       "sentCamera": "Cámara",
       "sentRaw": "Texto exacto enviado",
       "castCount": "{count, plural, one {# personaje} other {# personajes}}",
-      "whereAsset": "Resultado: guardado en Mis creaciones y propuesto aquí. Si falla, nada se reemplaza y el mensaje dice por qué.",
       "whereTake": "Guardada en {plan} · toma {n} de {total} (Mi estudio › Tomas). Las demás versiones se quedan.",
       "whereTakeNext": "La toma llega a TOMA, en su plano, sin sobrescribir una toma guardada. Si se cierra la pestaña, «Recuperar el render» la encuentra.",
       "via": "Renderizado en Comfy Cloud",
@@ -1367,8 +1238,6 @@
     }
   },
   "rep3d": {
-    "entryTitle": "Un lugar real como decorado",
-    "entryLead": "Elige un lugar y una vista 3D: el estudio lo convierte en tu decorado. Puedes afinarlo con un texto o fotos.",
     "open": "Elegir un lugar",
     "cardCost": "Vista 3D en el mapa",
     "stepPick": "¿Dónde? Escribe una dirección o una ciudad.",
@@ -1610,7 +1479,6 @@
   "outils": {
     "title": "Herramientas",
     "entry": "¿Qué quieres crear?",
-    "entryLead": "{n} herramientas Comfy, por familia.",
     "fam": {
       "creer": "Crear",
       "retoucher": "Retocar",
@@ -1625,8 +1493,6 @@
     "h3Frame": "Con un primer fotograma, el plano sigue esa imagen. La proporción elegida no se envía.",
     "fond": "Fondo transparente, para un personaje o un accesorio",
     "confirmNote": "Nada sale sin este gesto.",
-    "perBlock": "por 5 s",
-    "count": "{n} herramientas",
     "none": "Ninguna herramienta coincide.",
     "back": "Todas las herramientas",
     "input": "Entrada",
@@ -2421,7 +2287,7 @@
     "createProject": "Crear el proyecto",
     "conversation": "Conversación del proyecto",
     "you": "Tú",
-    "welcome": "Describe lo que quieres producir. Preparo personajes, lugares y planos en Relato, una tarjeta de Herramientas, el montaje y las copias de seguridad en la Biblioteca, con los recursos de este proyecto.",
+    "welcome": "Describe lo que quieres producir. Abro la tarjeta de Herramientas adecuada para personajes, lugares y planos, preparo el montaje y guardo las copias de seguridad en la Biblioteca, con los recursos de este proyecto.",
     "placeholder": "Prepara tres planos con este personaje…",
     "send": "Preparar mi plan",
     "references": "Referencias seleccionadas",
@@ -2481,16 +2347,16 @@
     "reply": {
       "preserved": "Tu plan se conserva. Revisa el siguiente paso abajo.",
       "complete": "El plan está terminado. ¿Qué quieres preparar ahora?",
-      "which": "¿Qué parte quieres preparar: un personaje, un lugar o planos en Relato, una tarjeta de Herramientas (imagen, vídeo, sonido o 3D), el montaje o la exportación? Tu plan actual se conserva.",
+      "which": "¿Qué parte quieres preparar: un personaje, un lugar, planos, una tarjeta de Herramientas (imagen, vídeo, sonido o 3D), el montaje o la exportación? Tu plan actual se conserva.",
       "describe": "Describe el sujeto, la acción o el ambiente que quieres mantener en este plan.",
       "plan": "Estos son los pasos propuestos. Preparar un paso no autoriza ninguna generación de pago. Revisa cada resultado antes de continuar."
     },
     "descriptions": {
-      "cast": "En Relato: un panel por personaje, con fotos y referencias",
-      "lora": "El entrenamiento exportable aún no está conectado. Usa las referencias de tus personajes en Relato.",
-      "decor": "En Relato: un panel por lugar, con referencias fotográficas",
+      "cast": "Herramientas › Crear una imagen: retratos y referencias para cada personaje",
+      "lora": "El entrenamiento exportable aún no está conectado. Usa las referencias de tus personajes en Herramientas › Crear una imagen.",
+      "decor": "Herramientas › 3D y decorados: una imagen y referencias para cada lugar",
       "scout": "Herramientas › 3D y decorados: mapa, vistas de calle Panoramax/Mapillary según cobertura, importación de fotos y captura 3D",
-      "shots": "Borradores de planos vinculados a los personajes y lugares elegidos",
+      "shots": "Borradores de planos vinculados a los personajes y lugares elegidos, luego Herramientas › Crear un vídeo",
       "take": "Herramientas › Crear un vídeo: elige el modelo; el presupuesto aparece antes de confirmar",
       "montage": "Herramientas › Montar una película: línea de tiempo, transiciones y pistas de sonido, en este dispositivo",
       "export": "Exportación MP4 local desde Montar una película; la compatibilidad del navegador se comprueba al exportar",
@@ -2858,9 +2724,6 @@
       },
       "inMontage": "Añadido al montaje",
       "montageFailed": "No se pudo añadir al montaje. Inténtalo desde Mis creaciones."
-    },
-    "galerie": {
-      "labExample": "Ejemplo · resultado esperado"
     }
   },
   "shell": {
@@ -3092,26 +2955,6 @@
     "quoteFor": "Para {seconds} s en {tier}, {from} → {to}. El precio final puede variar."
   },
   "film2": {
-    "title": "TOMA",
-    "planN": "Plano {n} · ¿Qué pasa?",
-    "phrase": "¿Qué pasa?",
-    "phrasePh": "Uttu camina por un muelle de noche, bajo la lluvia. La cámara la sigue.",
-    "qui": "¿Quién?",
-    "ou": "¿Dónde?",
-    "quiVide": "Nadie · elegir",
-    "ouVide": "Lugar sacado de tu frase",
-    "deTaDistribution": "de tu reparto",
-    "deTesLieux": "de tus lugares",
-    "nouveau": "nuevo · se creará",
-    "compris": "Uttu ha entendido",
-    "duree": "{s} s",
-    "paysage": "Horizontal",
-    "portrait": "Vertical",
-    "camera": "Cámara: {words}",
-    "video": "Vídeo {s} s",
-    "explication": "Lo que falta se crea primero (imagen) y luego se rueda el plano (vídeo). Una sola confirmación.",
-    "explicationPrete": "Todo está listo: se rueda el plano (vídeo). Una sola confirmación.",
-    "tourner": "Rodar el plano",
     "credits": "≈ {n} {nCount, plural, one {crédito estimado} other {créditos estimados}}",
     "confirmTitle": "¿Lanzar este plano?",
     "confirmLead": "{n} pasos, una sola confirmación. Nada sale antes de «Lanzar».",
@@ -3119,122 +2962,17 @@
     "etapePersonnage": "Crear el personaje «{nom}»",
     "etapeLieu": "Crear el lugar «{nom}»",
     "etapePrise": "Rodar el plano",
-    "depuisPhrase": "Imagen · desde tu frase",
-    "etapePriseSous": "Vídeo {s} s · {qui}",
     "total": "Total",
     "soldeApres": "Saldo después: ≈ {n} {nCount, plural, one {crédito estimado} other {créditos estimados}}. El plano se guardará en Mis creaciones y se añadirá al montaje.",
     "soldeInconnu": "El plano se guardará en Mis creaciones y se añadirá al montaje.",
     "lancer": "Lanzar",
     "modifier": "Modificar",
-    "envoye": "Lo que se enviará",
-    "envoyeLead": "Tu frase se envía tal cual al servicio de render de vídeo (MiniMax H3), con las imágenes de cada personaje y del lugar.",
-    "enCours": "Paso {i} de {n}: {label}",
-    "fini": "Plano rodado. Está en Mis creaciones y en el montaje.",
-    "planSuivant": "Siguiente plano",
-    "voirMontage": "Ver el montaje",
     "erreur": "El plano no ha terminado: {raison}",
-    "reessayer": "Reintentar",
-    "phraseVide": "Escribe primero lo que pasa.",
-    "plusieurs": "{a} y {b}",
     "fermer": "Cerrar",
-    "choix": {
-      "quiTitre": "¿Quién sale en este plano?",
-      "ouTitre": "¿Dónde pasa este plano?",
-      "quiLead": "Hasta 3 personajes. Se quedan en tu reparto (CAST) para toda la película.",
-      "ouLead": "Un lugar por plano. Se queda en tus lugares (DÉCOR) para toda la película.",
-      "personne": "Quedarme con lo que dice mi frase",
-      "lieuPhrase": "Quedarme con el lugar de mi frase",
-      "utiliser": "Usar {nom}",
-      "utiliserN": "Usar estos {n} personajes",
-      "aucunPersonnage": "Aún no hay personajes en tu reparto. Crea el primero abajo.",
-      "aucunLieu": "Aún no hay lugares. Crea el primero abajo.",
-      "nouveauPersonnage": "Nuevo personaje",
-      "nouveauLieu": "Nuevo lugar",
-      "depuisPhotos": "Desde 1 a 3 fotos",
-      "depuisPhoto": "Desde una foto",
-      "depuisPhotosSous": "Imagen · el estudio conserva la cara · {prix}",
-      "depuisPhotoSous": "Imagen · el estudio conserva el lugar · {prix}",
-      "depuisDescription": "Desde una descripción",
-      "depuisDescriptionSous": "Imagen · «una mujer con abrigo rojo…» · {prix}",
-      "depuisDescriptionLieuSous": "Imagen · «una estación bajo la lluvia…» · {prix}",
-      "lieuReel": "Lugar real en 3D",
-      "lieuReelSous": "Una calle real, encuadrada en 3D · se abre en DÉCOR",
-      "max": "3 personajes como máximo: quita uno para añadir otro.",
-      "nom": "Nombre",
-      "nomPh": "La mensajera",
-      "nomLieuPh": "La estación",
-      "description": "¿Cómo es?",
-      "descriptionPh": "Una mujer con abrigo rojo, pelo corto",
-      "descriptionLieuPh": "Una estación vacía bajo la lluvia, neones",
-      "photos": "Fotos (1 a 3)",
-      "choisirPhotos": "Elegir fotos",
-      "choisirPhoto": "Elegir una foto",
-      "photo": "Foto",
-      "verification": "Comprobando las fotos…",
-      "photosPretes": "{n} foto(s) lista(s)",
-      "doublons": "{n} duplicada(s) quitada(s)",
-      "dejaLa": "Ya está en tu galería: {nom}",
-      "lUtiliser": "Usarlo",
-      "retour": "Volver",
-      "ajouter": "Añadir al plano",
-      "toutCast": "Abrir todo el reparto (CAST)",
-      "toutDecor": "Abrir todos los lugares (DÉCOR)",
-      "photoIllisible": "No se ha podido leer esta foto. Prueba con otra imagen.",
-      "nomVide": "Ponle primero un nombre.",
-      "photoVide": "Elige al menos una foto.",
-      "descriptionVide": "Descríbelo en pocas palabras."
-    },
-    "garde": "Ya hecho y guardado: {faits}. «Reintentar» solo relanza: {reste}.",
     "compte": {
       "titre": "Ajustes de la cuenta",
       "partenaires": "Usar también servicios asociados de pago",
       "partenairesSous": "Desactivado por defecto: el estudio solo usa sus propios modelos. Activado: algunas herramientas más pasan por un servicio externo, siempre con su precio «≈ X créditos estimados» antes de lanzar."
-    },
-    "reglages": {
-      "titre": "Ajustes del plano",
-      "lead": "Todo ya está elegido. Cambia solo lo que quieras.",
-      "changer": "Cambiar los ajustes del plano",
-      "duree": "Duración",
-      "format": "Formato",
-      "paysage": "Horizontal · YouTube",
-      "paysageSous": "Ancho, para pantalla de ordenador o tele",
-      "portrait": "Vertical · Reels",
-      "portraitSous": "En vertical, para el móvil",
-      "camera": "Cámara",
-      "cam": {
-        "phrase": "Como en mi frase",
-        "phraseSous": "El estudio sigue lo que escribiste",
-        "fixe": "No se mueve",
-        "fixeSous": "Quieta, como en un trípode",
-        "suit": "Sigue al personaje",
-        "suitSous": "La cámara va con él",
-        "approche": "Se acerca",
-        "approcheSous": "Despacio, hacia la cara o el objeto",
-        "autour": "Gira alrededor",
-        "autourSous": "Una vuelta lenta alrededor"
-      },
-      "paroles": "Palabras",
-      "par": {
-        "aucune": "Ninguna",
-        "aucuneSous": "Plano sin palabras",
-        "replique": "Una frase",
-        "repliqueSous": "El personaje dice una frase",
-        "voixoff": "Voz en off",
-        "voixoffSous": "Una voz narra sobre la imagen",
-        "texteReplique": "Lo que dice",
-        "texteVoix": "Lo que dice la voz"
-      },
-      "rendu": "Resultado",
-      "renduLead": "El estudio elige el método adecuado por ti.",
-      "rapide": "Rápido",
-      "rapideSous": "Para probar: imagen más sencilla, se puede afinar luego en el montaje",
-      "fidele": "Más fiel a mis referencias",
-      "fideleSous": "Caras y lugares mejor conservados",
-      "sansPrix": "aún sin precio con este resultado",
-      "sansPrixLong": "Este plano aún no tiene precio: elige otra duración u otro resultado en los ajustes.",
-      "ok": "Listo",
-      "moteur": "Motor usado: {moteur}",
-      "ltxApercu": "LTX 2.5 (vista previa)"
     },
     "montage": {
       "titre": "MONTAJE",
@@ -3242,8 +2980,6 @@
       "exporter": "Exportar",
       "mesPlans": "Mis planos · toca para añadir al final",
       "ajouterFin": "Añadir el plano {n} al final: {nom}",
-      "nouveauPlan": "Rodar un plano nuevo",
-      "nouveauPlanCourt": "Plano nuevo",
       "binVide": "Tus planos rodados aparecen aquí.",
       "chargement": "Cargando el plano…",
       "vide": "Tu película está vacía: rueda un plano o toca uno de «Mis planos».",
@@ -3306,38 +3042,6 @@
         "retablir": "Ctrl+Mayús+Z",
         "supprimer": "Supr"
       }
-    },
-    "autrePrise": "Otra toma",
-    "modifierRefaire": "Cambiar y volver a rodar",
-    "finiAutre": "Toma {n} de este plano. Está en Mis creaciones y en «Mis planos» del montaje; el montaje conserva la primera.",
-    "soldeApresAutre": "Saldo después: ≈ {n} {nCount, plural, one {crédito estimado} other {créditos estimados}}. La toma se guardará en Mis creaciones y en «Mis planos»; el montaje conserva la primera.",
-    "soldeInconnuAutre": "La toma se guardará en Mis creaciones y en «Mis planos»; el montaje conserva la primera.",
-    "exemples": {
-      "titre": "O empieza con un ejemplo",
-      "liste": "{n} ejemplos, desliza para verlos",
-      "resultat": "Resultado real del estudio",
-      "reel": "resultado real",
-      "video": "VÍDEO {s} s",
-      "image": "IMAGEN",
-      "recetteVideo": "{n} referencias → 1 vídeo",
-      "recetteTexte": "1 frase → 1 imagen",
-      "recettePhoto": "1 foto → 1 imagen",
-      "sansPrix": "precio no disponible",
-      "refaire": "Rehacer este ejemplo",
-      "prepare": "Preparando…",
-      "note": "Rellena el plano ante tus ojos. Nada se envía antes de « Lanzar ».",
-      "introuvable": "No se pudo cargar el ejemplo. Inténtalo de nuevo, no se ha enviado nada.",
-      "uttuQuai": {
-        "titre": "Uttu en el muelle",
-        "phrase": "Uttu camina por el muelle de noche, la cámara la sigue."
-      },
-      "lieuPhoto": {
-        "titre": "Un lugar a partir de una foto"
-      },
-      "persoTexte": {
-        "titre": "Un personaje a partir de una frase",
-        "texte": "Viejo pescador bretón, de unos setenta años, gorra plana de lana azul marino, chaquetón marino encerado sobre un jersey de ochos color crema, barba blanca corta, botas de cuero gastadas. Character turnaround: frente, tres cuartos, perfil, espalda. Luz de estudio suave, fondo gris medio."
-      }
     }
   },
   "exampleItems": {
@@ -3395,23 +3099,11 @@
     "look": "ANIME Studio",
     "lookAnime": "Anime",
     "openGuide": "Abrir la guía",
-    "nextFinish": "Siguiente: Finalizar — afinar las tomas guardadas",
-    "finishLead": "Más nítido y más grande. Nada se regenera.",
-    "finishEmpty": "Guarda una toma en Montaje y luego termínala aquí.",
-    "finishEngineSeed": "SeedVR2",
-    "finishEngineAnime": "Real-ESRGAN anime",
-    "finishThis": "Finalizar esta toma",
-    "finishConfirm": "Confirmar el acabado",
-    "finishKept": "Toma guardada",
-    "finishMissing": "El archivo guardado aún no está en este navegador.",
-    "finishDone": "La toma más nítida está en Mi estudio. La original se queda.",
-    "finishQuote": "≈ {n}–{high} {highCount, plural, one {crédito estimado} other {créditos estimados}}",
     "menuAria": "Menú: Relato, Herramientas, Biblioteca, Guía",
     "places": "Lugares",
     "trackVoice": "Voz",
     "trackMusic": "Música",
-    "trackText": "Texto",
-    "finishEdit": "Abrir el montaje"
+    "trackText": "Texto"
   },
   "universe": {
     "exception": "Cine y Anime eligen sus modelos por ti. Necesitan una suscripción de Comfy Cloud. Las herramientas de créditos, no. En cada ficha de Herramientas, los modelos que necesitan una suscripción son la última opción.",

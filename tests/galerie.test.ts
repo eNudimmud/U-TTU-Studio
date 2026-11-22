@@ -149,10 +149,9 @@ describe("galerie CAST et DÉCOR", () => {
     assert.ok(decor.indexOf("spendAllowed") < decor.indexOf("runStill"));
     assert.ok(decor.indexOf("runStill") < decor.indexOf("writeScene"));
     assert.doesNotMatch(cast + decor, /fetch\(|submit_workflow|run_template|partner_generate|estimate_credits/);
-    assert.match(read("src/components/app/stage-screens.tsx"), /create\.needLink/);
   });
 
-  it("sends a gallery card into PRISE and keeps a 44px target", () => {
+  it("picks a gallery card for a shot and keeps a 44px target", () => {
     const coursiere = DEMO_CAST.find(card => card.preview?.endsWith("/cast-coursiere.webp"));
     assert.equal(coursiere?.name, "La coursière");
     // No personal lore in the examples: the house cast only (DA, PR #118).
@@ -162,10 +161,6 @@ describe("galerie CAST et DÉCOR", () => {
     assert.equal(picked.where?.name, "Le quai, la nuit");
     assert.equal(picked.ready, true);
     assert.equal(prisePick({ castId: "absent", decorId: "demo-quai", cast: DEMO_CAST, decor: DEMO_DECOR }).ready, false);
-    const stage = read("src/components/app/stage-screens.tsx");
-    assert.match(stage, /EXEMPLES_DECOR/);
-    assert.match(stage, /EXEMPLES_CAST/);
-    assert.doesNotMatch(stage, /images\/decors\/\$\{preset/);
     const css = read("src/components/app/app.css");
     assert.match(css, /\.u-modes button, \.u-suggest button, \.u-card-actions button, \.u-gallery button, \.u-filter button \{ min-height: 44px; \}/);
     assert.match(css, /\.u-assets \.u-filter \{[^}]*flex-wrap: wrap/);
@@ -190,13 +185,6 @@ describe("galerie CAST et DÉCOR", () => {
       assert.equal(existsSync(item.file.replace(/^\//, "public/")), true, item.file);
       if (item.kind === "decor") assert.equal(item.aspect, "16:9");
     }
-    const stage = read("src/components/app/stage-screens.tsx");
-    const cast = stage.slice(stage.indexOf("export function CastStage"), stage.indexOf("export function DecorStage"));
-    const board = stage.slice(stage.indexOf("export function DecorStage"));
-    assert.match(cast, /EXEMPLES_CAST/);
-    assert.doesNotMatch(cast, /EXEMPLES_DECOR/);
-    assert.match(board, /EXEMPLES_DECOR/);
-    assert.doesNotMatch(board, /EXEMPLES_CAST/);
     assert.match(read("src/components/app/app.css"), /aspect-ratio: 16 \/ 9/);
     assert.equal(existsSync("public/exemples/port.jpg"), false);
     assert.equal(existsSync("public/exemples/decor-quai-nuit.jpg"), false);

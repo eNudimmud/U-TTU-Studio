@@ -15,7 +15,7 @@ function session() {
  return {s,files,requests:()=>requests};
 }
 test('registry covers every Studio area, keeps LoRA disabled and exposes no Core operation',()=>{
- const ops=studioActionRegistry();for(const place of ['story','tools','library'])assert.ok(ops.some(op=>op.place===place),place);
+ const ops=studioActionRegistry();for(const place of ['tools','library'])assert.ok(ops.some(op=>op.place===place),place);assert.equal(ops.some(op=>op.place==='story'),false);
  assert.equal(ops.some(op=>['cast','decor','prise','montage'].includes(op.area)),false);
  assert.equal(ops.find(op=>op.id==='local:lora')!.status,'disabled');assert.equal(ops.find(op=>op.id==='local:core'),undefined);
  assert.ok(ops.filter(op=>op.id.startsWith('tool:')&&op.status==='ready').every(op=>op.href&&op.toolId));

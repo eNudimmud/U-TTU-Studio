@@ -675,17 +675,6 @@ export function gesteOuvert(geste: Geste): boolean {
   return geste.still !== null && geste.credits !== null && geste.high !== null && geste.nature !== "non-mesure";
 }
 
-export interface CaseRef {
-  id: string;
-  role: RoleRef;
-  media: "image" | "video" | "audio";
-}
-
-/** One box per file the graph actually receives. */
-export function casesVisibles(row: Geste): CaseRef[] {
-  return row.slots.map(slot => ({ id: slot.slot, role: slot.role, media: slot.media ?? "image" }));
-}
-
 export interface RefInput {
   id: string;
   role: RoleRef;

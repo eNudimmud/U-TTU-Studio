@@ -45,11 +45,7 @@ describe("English by default", () => {
     assert.deepEqual(hits, []);
   });
 
-  it("section names are CAST · SET · SHOOT · EDIT in English", () => {
-    assert.deepEqual(
-      [en.accueil.flow.cast.name, en.accueil.flow.decor.name, en.accueil.flow.prise.name, en.accueil.flow.montage.name, en.accueil.flow.finaliser.name],
-      ["CAST", "SET", "SHOOT", "EDIT", "FINISH"],
-    );
+  it("the prompt kind names stay in English", () => {
     assert.equal(en.nav.take, "Shoot");
   });
 

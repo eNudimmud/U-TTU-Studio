@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { shellAlias } from "../src/lib/studio-alias.ts";
 
 test("cinema and anime routes land on Tools, never on a pipeline step, and keep the project", () => {
@@ -26,13 +26,11 @@ test("prompts open the library, a qualified tool opens #outils, and the link con
   assert.equal(shellAlias("cinema", "shoot", { u: "anime", step: "montage", project: "atelier" }), "/studio?project=atelier&u=cinema#outils/make-video");
 });
 
-test("the shell still holds the film stages until PR E, and the old section pages only redirect", () => {
+test("the shell holds Tools and the Montage tool only, and the old section pages only redirect", () => {
   const app = readFileSync("src/components/app/studio-app.tsx", "utf8");
-  assert.match(app, /FilmPlans/);
   assert.match(app, /FilmMontage/);
-  assert.match(app, /FilmFinish/);
-  assert.match(app, /CastStage/);
-  assert.match(app, /DecorStage/);
+  for (const gone of ["FilmPlans", "FilmFinish", "CastStage", "DecorStage"]) assert.doesNotMatch(app, new RegExp(gone));
+  for (const gone of ["stage-screens", "film/film-plans", "film/film-finish", "step-tools", "geste-picker"]) assert.equal(existsSync(`src/components/app/${gone}.tsx`), false, gone);
   assert.doesNotMatch(readFileSync("src/components/app/top-bar.tsx", "utf8"), /data-top-film/);
   assert.doesNotMatch(readFileSync("src/components/app/studio-nav.tsx", "utf8"), /id: "film"/);
   assert.match(readFileSync("src/app/studio/[section]/[step]/page.tsx", "utf8"), /shellAlias/);

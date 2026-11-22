@@ -38,13 +38,7 @@ test("the home catalogue stays on open weights when the build flag is off", asyn
   assert.ok(NOMBRE_OUTILS_TOUS > NOMBRE_OUTILS_CREDITS);
 });
 
-test("the step list reads its names and prices from the catalogues", () => {
-  const source = readFileSync(new URL("../src/components/app/step-tools.tsx", import.meta.url), "utf8");
-  assert.match(source, /sectionTools\(step\)/);
-  assert.match(source, /gestes\.more/);
-  assert.match(source, /outilQuote\(/);
-  assert.match(source, /outils\.estimate/);
-  assert.doesNotMatch(source, /AAA|triple A/i);
+test("every tool an old step address can name has its catalogue name", () => {
   const en = JSON.parse(readFileSync(new URL("../messages/en.json", import.meta.url), "utf8"));
   for (const step of STEPS) {
     for (const { tool } of sectionTools(step, true)) assert.equal(typeof en.outils.t[tool.id].title, "string", tool.id);

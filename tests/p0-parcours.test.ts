@@ -89,9 +89,8 @@ describe("P0 · carte de fiabilité en sept étapes", () => {
     assert.equal(failed.archiver, "attente");
     assert.equal(etapeCourante(protocole({ prepared: true, checked: true, quoted: true, landed: true, archived: true })), null);
   });
-  it("is used by every paid confirmation (take, CAST, DÉCOR)", () => {
+  it("is used by the paid confirmation", () => {
     assert.match(read("src/components/app/studio-frames.tsx"), /<FiabiliteCard/);
-    assert.match(read("src/components/app/stage-screens.tsx"), /<FiabiliteCard/);
   });
 });
 
@@ -103,16 +102,9 @@ describe("P0 · liens, jargon et gestes fermés", () => {
     assert.equal(retiredHref("#plan", ""), "#outils/make-video");
     assert.equal(tabFromLocation("#decor", ""), "outils");
   });
-  it("hides closed gestures", () => {
-    const picker = read("src/components/app/geste-picker.tsx");
-    assert.match(picker, /gesteVisible\(item, prefs\) && gesteOuvert\(item\)/);
-    assert.doesNotMatch(picker, /gestes\.soon/);
+  it("keeps closed gestures counted", () => {
     // 29.10.2026: the 8 angles (cast-angle, decor-angles) opened as hub tools.
     assert.ok(REGISTRE.filter(item => !gesteOuvert(item)).length >= 14);
-  });
-  it("keeps visible labels out of the code", () => {
-    const stage = read("src/components/app/stage-screens.tsx");
-    assert.doesNotMatch(stage, />Importer un (personnage|décor) · gratuit</);
   });
 });
 

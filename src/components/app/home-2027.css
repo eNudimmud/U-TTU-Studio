@@ -10,25 +10,13 @@
 @media (min-width: 800px) {
   .u-app[data-studio="outils"]:has(.u-home-bleed) { --u-chain-h: 56px; }
 }
-.u-app[data-studio="outils"] .u-top,
-.u-app[data-studio="outils"] .u-chain.u-steps,
-.u-app[data-studio="outils"]:has(.u-home-bleed) .u-chain.u-steps {
+.u-app[data-studio="outils"] .u-top {
   border: 0;
   border-radius: 0;
   box-shadow: none;
   outline: none;
   background: color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter: blur(22px);
-}
-.u-app[data-studio="outils"] .u-chain.u-steps .u-step-div {
-  width: 0;
-  margin: 0;
-  background: transparent;
-}
-.u-app[data-studio="outils"] .u-chain.u-steps .u-proj-toggle {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
 }
 /* Section headings clear the sticky header and the step row. */
 html:has(.u-app[data-studio="outils"]),
@@ -115,28 +103,6 @@ html:has(.u-app[data-studio="outils"]),
 }
 .u-home-2027 .u-barre-title em { font-style: italic; color: var(--accent); }
 .u-home-2027 .u-home-lead { max-width: 36em; }
-.u-home-2027 .u-path {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 28px;
-  margin-top: 10px;
-  max-width: 680px;
-}
-.u-home-2027 .u-path-step {
-  min-height: 44px;
-  min-width: 44px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.u-home-2027 .u-path-step b { font-weight: 560; letter-spacing: -0.02em; font-size: 15px; }
-.u-home-2027 .u-path-step span { color: var(--fg-3, var(--fg-2)); font-size: 13px; font-weight: 400; }
 .u-home-2027 .u-see-all {
   min-height: 44px;
   min-width: 44px;
@@ -438,7 +404,6 @@ html:has(.u-app[data-studio="outils"]),
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .u-app[data-studio="outils"] .u-top { border-bottom: 0; background: transparent; }
-  .u-home-2027 .u-path { margin-top: 0; }
 }
 @media (max-width: 767px) {
   .u-app[data-studio="outils"] .u-main,

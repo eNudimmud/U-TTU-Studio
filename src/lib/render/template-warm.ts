@@ -4,14 +4,11 @@
 
 export type TemplateId = "still" | "run" | "video" | "suite" | "graphs" | "bubble" | "mesh";
 
-export type StudioPanel = "lora" | "scene" | "prise" | "montage" | "finaliser" | "outils" | "storyweave";
+export type StudioPanel = "prise" | "montage" | "outils" | "storyweave";
 
 const PANEL_TEMPLATES: Record<StudioPanel, readonly TemplateId[]> = {
-  lora: ["still"],
-  scene: ["still", "mesh"],
   prise: ["run", "video"],
   montage: ["suite", "run"],
-  finaliser: ["suite", "graphs"],
   outils: ["graphs", "bubble", "mesh"],
   storyweave: ["graphs", "bubble"],
 };
@@ -84,6 +81,15 @@ function warmIds(ids: readonly TemplateId[]) {
 /** Start the panel's chunks now. Used when a Generate control is about to be used. */
 export function prefetchPanelNow(panel: StudioPanel) {
   warmIds(PANEL_TEMPLATES[panel]);
+}
+
+/**
+ * Comfy graphs (outils/base, the top-10 templates…) warm only where something can be generated: a
+ * tool sheet or a stage. The Story home and the Tools lists stay light; Generate still warms on
+ * hover and focus (warmIntent).
+ */
+export function panelGenerates(panel: StudioPanel, tool: string | null, isTool: (id: string) => boolean): boolean {
+  return panel !== "outils" || Boolean(tool && isTool(tool));
 }
 
 /** After the panel paints, warm its chunks on idle so the download is not on the click. */

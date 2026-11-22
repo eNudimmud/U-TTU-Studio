@@ -4,10 +4,10 @@
 import { resolveIntention, type KnownName, type Resolved } from "../intention/resolve.ts";
 import { fold } from "../intention/words.ts";
 
-export interface QuiCompris { id: string | null; nom: string; nouveau: boolean; /** Chosen in the Qui sheet: how the new character is made. */ source?: "texte" | "photos"; description?: string }
-export interface OuCompris { id: string | null; nom: string; nouveau: boolean; source?: "texte" | "photo"; description?: string }
+interface QuiCompris { id: string | null; nom: string; nouveau: boolean; /** Chosen in the Qui sheet: how the new character is made. */ source?: "texte" | "photos"; description?: string }
+interface OuCompris { id: string | null; nom: string; nouveau: boolean; source?: "texte" | "photo"; description?: string }
 
-export interface PlanCompris {
+interface PlanCompris {
   phrase: string;
   qui: QuiCompris[];
   ou: OuCompris | null;
@@ -80,17 +80,4 @@ export function comprendrePlan(phrase: string, context: { cast: readonly KnownNa
   const decorDeLaPhrase = text.length > 0 && !ou && qui.length === 0;
   if (decorDeLaPhrase) ou = { id: null, nom: text.split(/\s+/).slice(0, 4).join(" "), nouveau: true };
   return { phrase: text, qui, ou, decorDeLaPhrase, read };
-}
-
-export type EtapeType = "personnage" | "lieu" | "prise";
-export interface Etape { type: EtapeType; nom: string; credits: number }
-
-/** The steps of one quote, in order: missing characters, missing place, then the take. */
-export function etapesPlan(plan: PlanCompris, cost: { personnage: number; lieu: number; prise: number; personnagePhotos?: number; lieuPhoto?: number }): { etapes: Etape[]; total: number } {
-  const etapes: Etape[] = [
-    ...plan.qui.filter(item => item.nouveau).map(item => ({ type: "personnage" as const, nom: item.nom, credits: item.source === "photos" ? cost.personnagePhotos ?? cost.personnage : cost.personnage })),
-    ...(plan.ou?.nouveau ? [{ type: "lieu" as const, nom: plan.ou.nom, credits: plan.ou.source === "photo" ? cost.lieuPhoto ?? cost.lieu : cost.lieu }] : []),
-    { type: "prise", nom: plan.phrase, credits: cost.prise },
-  ];
-  return { etapes, total: Math.round(etapes.reduce((sum, item) => sum + item.credits, 0) * 10) / 10 };
 }
