@@ -32,10 +32,10 @@ export interface LandingCopy {
 
 const en: LandingCopy = {
   readGuide: "Read the Guide",
-  heroLead: "Use the tools one at a time, or tell the whole story in StoryWeave. Cinema and Anime share one studio. Only the models change: live action or animation.",
-  looksEyebrow: "Cinema and Anime",
-  looksTitle: "Two looks, one studio.",
-  looksLead: "Cinema and Anime sit side by side in the studio. Choosing one starts no render.",
+  heroLead: "Open a tool, or tell the whole story in StoryWeave. Cinema and Anime need a Comfy Cloud subscription.",
+  looksEyebrow: "Subscription universes",
+  looksTitle: "Cinema and Anime, with a Cloud subscription.",
+  looksLead: "They stay in the studio, behind a subscription check. Choosing one starts no render.",
   libraryEyebrow: "Prompt library",
   libraryTitle: "A style, not a new scene.",
   libraryBody: "Style treatments for a material, a mood or a reference. Copy one into a tool. Nothing is sent to render.",
@@ -64,10 +64,10 @@ function tr(base: LandingCopy, patch: Partial<LandingCopy>): LandingCopy {
 
 const fr = tr(en, {
   readGuide: "Lire le guide",
-  heroLead: "Utilise les outils un par un, ou raconte toute l’histoire dans StoryWeave. Le cinéma et l’anime partagent un studio. Seuls les modèles changent : prise de vues réelles ou animation.",
-  looksEyebrow: "Cinéma et Anime",
-  looksTitle: "Deux regards, un studio.",
-  looksLead: "Le cinéma et l’anime restent côte à côte dans le studio. Choisir l’un ne lance aucun rendu.",
+  heroLead: "Ouvre un outil, ou raconte toute l’histoire dans StoryWeave. Le cinéma et l’anime demandent un abonnement Comfy Cloud.",
+  looksEyebrow: "Univers d’abonnement",
+  looksTitle: "Cinéma et Anime, avec un abonnement Cloud.",
+  looksLead: "Ils restent dans le studio, derrière une vérification d’abonnement. Choisir l’un ne lance aucun rendu.",
   libraryEyebrow: "Promptothèque",
   libraryTitle: "Un style, pas une nouvelle scène.",
   libraryBody: "Des traitements de style pour une matière, une humeur ou une référence. Copie-en un dans un outil. Rien n’est envoyé au rendu.",
@@ -89,10 +89,10 @@ const fr = tr(en, {
 
 const de = tr(en, {
   readGuide: "Guide lesen",
-  heroLead: "Nutze die Werkzeuge einzeln, oder erzähl die ganze Geschichte in StoryWeave. Kino und Anime teilen ein Studio. Nur die Modelle ändern sich: Realfilm oder Animation.",
-  looksEyebrow: "Kino und Anime",
-  looksTitle: "Zwei Blicke, ein Studio.",
-  looksLead: "Kino und Anime stehen im Studio nebeneinander. Die Wahl startet kein Rendering.",
+  heroLead: "Öffne ein Werkzeug, oder erzähl die ganze Geschichte in StoryWeave. Kino und Anime brauchen ein Comfy-Cloud-Abo.",
+  looksEyebrow: "Abo-Universen",
+  looksTitle: "Kino und Anime, mit einem Cloud-Abo.",
+  looksLead: "Sie bleiben im Studio, hinter einer Abo-Prüfung. Die Wahl startet kein Rendering.",
   libraryEyebrow: "Promptothek",
   libraryTitle: "Ein Stil, keine neue Szene.",
   libraryBody: "Stilbehandlungen für ein Material, eine Stimmung oder eine Referenz. Kopiere eine in ein Werkzeug. Nichts geht in den Render.",
@@ -114,10 +114,10 @@ const de = tr(en, {
 
 const es = tr(en, {
   readGuide: "Leer la guía",
-  heroLead: "Usa las herramientas una a una, o cuenta toda la historia en StoryWeave. Cine y anime comparten un estudio. Solo cambian los modelos: imagen real o animación.",
-  looksEyebrow: "Cine y Anime",
-  looksTitle: "Dos miradas, un estudio.",
-  looksLead: "Cine y anime quedan juntos en el estudio. Elegir uno no lanza ningún render.",
+  heroLead: "Abre una herramienta, o cuenta toda la historia en StoryWeave. Cine y anime necesitan una suscripción de Comfy Cloud.",
+  looksEyebrow: "Universos de suscripción",
+  looksTitle: "Cine y anime, con una suscripción Cloud.",
+  looksLead: "Siguen en el estudio, tras una comprobación de suscripción. Elegir uno no lanza ningún render.",
   libraryEyebrow: "Promptoteca",
   libraryTitle: "Un estilo, no una escena nueva.",
   libraryBody: "Tratamientos de estilo para una materia, un ánimo o una referencia. Copia uno en una herramienta. Nada se envía a renderizar.",

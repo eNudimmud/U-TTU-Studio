@@ -7,7 +7,7 @@
   "skip": "Skip to content",
   "meta": {
     "title": "U*TTU Studio — Open-source AI film studio on ComfyUI",
-    "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. {n} tools on your Comfy account, paid with your credits, a quote before every one.",
+    "description": "{n} tools on your Comfy account, paid with your credits, a quote before every one. Cinema and Anime need a Comfy Cloud subscription.",
     "studioTitle": "The studio — U*TTU Studio",
     "studioDescription": "Story first, then credits tools. Cinema and Anime stay on their own. A quote before anything is sent.",
     "libraryTitle": "Library — U*TTU Studio",
@@ -40,8 +40,8 @@
   },
   "accueil": {
     "kicker": "Open source · MIT · on ComfyUI",
-    "h1": "One <em>studio</em> for Cinema and Anime.",
-    "sub": "Cinema and Anime share Cast, Set, Shoot, Edit and Finish. Only the models change: live action or animation.",
+    "h1": "One <em>studio</em> for the picture you need.",
+    "sub": "Open a tool, or tell the story in StoryWeave. Cinema and Anime need a Comfy Cloud subscription.",
     "sub2": "{n} tools on your Comfy account, paid with your credits, with a quote before every one.",
     "g1": "One character, the same in every shot.",
     "g1Alt": "Uttu, a hooded arachnid goddess of creation on a night quay",
@@ -3122,11 +3122,11 @@
     "label": "Subscription universes",
     "cinema": {
       "name": "CINEMA",
-      "line": "Live-action models are selected for you: Klein, Qwen, LTX, MiniMax H3, SeedVR2."
+      "line": "Live action. Needs a Comfy Cloud subscription. The models are chosen for you."
     },
     "anime": {
       "name": "ANIME",
-      "line": "Animation models are selected for you: Krea 2 Turbo with a style LoRA, Wan 2.2 with AniSora, LTX-2.5, Real-ESRGAN anime."
+      "line": "Animation. Needs a Comfy Cloud subscription. The models are chosen for you."
     }
   },
   "clair": {
@@ -3136,7 +3136,7 @@
     "closedWord": "Closed",
     "uniKicker": "Subscription universes",
     "allTools": "All tools",
-    "universesTitle": "Two rooms of their own.",
+    "universesTitle": "Cinema and Anime need a subscription.",
     "universesLead": "Two subscription universes. Each one selects its own models. You do not pick an engine.",
     "pictureTitle": "A picture on its own",
     "pictureLead": "Quick credits tools, when the work is one still or one clip. A film is built in Story.",
