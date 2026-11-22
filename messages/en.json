@@ -3161,7 +3161,7 @@
     "cheapest": "Cheapest",
     "open": "Open the tool · {model}",
     "quote": "You see the exact quote before anything is spent.",
-    "subNote": "Runs on your Comfy Cloud subscription, no credits.",
+    "subNote": "Runs on Comfy Cloud GPUs: it needs an active Comfy Cloud subscription, and the GPU time is billed in credits.",
     "runsCredits": "Credits only",
     "runsCloud": "Cloud subscription + credits",
     "cloudNote": "Needs an active Comfy Cloud subscription, then bills credits. Without one, nothing is sent.",
