@@ -11,6 +11,7 @@
  * Two later approvals stay separate: his written yes on an amount before any paid measure, and
  * his OK on the pull request before a merge.
  */
+import { ROUTER_LICENCE, routerTwins, templateLicence } from "./licence.ts";
 import { type UpstreamDiff } from "./upstream.ts";
 
 export type CandidateKind = "template" | "router";
@@ -30,6 +31,8 @@ export interface Candidate {
   estimate: number | null;
   licence: string;
   why: string;
+  /** Router model that is probably the same model, with a credits-only path (B5); to check by hand. */
+  twin?: string;
   /** Workflow file sha for a template, schema hash for a Router model: a set-aside candidate whose sha moves comes back. */
   sha: string | null;
 }
@@ -85,17 +88,18 @@ export function sheetCandidates(candidates: readonly Candidate[], register: Regi
 }
 
 /** Seed candidates from a B1 diff: what the record knows. Job, licence and why stay « à compléter » until the triage fills them. */
-export function candidatesFromDiff(diff: UpstreamDiff): Candidate[] {
+export function candidatesFromDiff(diff: UpstreamDiff, routerIds: readonly string[] = []): Candidate[] {
   const templates: Candidate[] = diff.templates.added.map(item => ({
     kind: "template", name: item.name, title: item.title, job: PENDING_TEXT,
     model: item.models.join(", ") || PENDING_TEXT,
     // Partner nodes and open weights both run on Comfy Cloud workflows: a subscription plus credits.
-    path: "Abonnement Cloud + crédits", estimate: null, licence: item.openSource === true ? "poids ouverts : licence à lire" : PENDING_TEXT,
+    path: "Abonnement Cloud + crédits", estimate: null, licence: templateLicence(item) ?? PENDING_TEXT,
     why: PENDING_TEXT, sha: item.fileSha,
+    ...(routerTwins(item.name, routerIds)[0] ? { twin: routerTwins(item.name, routerIds)[0] } : {}),
   }));
   const router: Candidate[] = diff.router.added.map(item => ({
     kind: "router", name: item.id, title: item.id, job: PENDING_TEXT, model: item.id,
-    path: "Crédits seuls", estimate: null, licence: "Router (conditions Comfy)", why: PENDING_TEXT, sha: item.schemaSha,
+    path: "Crédits seuls", estimate: null, licence: ROUTER_LICENCE, why: PENDING_TEXT, sha: item.schemaSha,
   }));
   return [...templates, ...router];
 }
@@ -151,6 +155,7 @@ export function ficheMarkdown(date: string, candidates: readonly Candidate[], re
       `- Chemin : ${candidate.path}`,
       `- Prix : ${priceLine(candidate.estimate)}`,
       `- Licence : ${candidate.licence}`,
+      ...(candidate.twin ? [`- Jumeau Router : \`${candidate.twin}\` (même modèle probable en crédits seuls, à vérifier)`] : []),
       `- Pourquoi utile : ${candidate.why}`,
       ...(before ? [`- Déjà vu : ${before.decision} le ${before.date}${before.decision === "écarté" ? " (le template a changé depuis)" : ""}`] : []),
       `<!-- sha:${candidate.sha ?? ""} -->`,

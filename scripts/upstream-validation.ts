@@ -35,8 +35,10 @@ function usage(): never {
 }
 
 if (command === "candidats" && files.length === 2) {
-  const diff = diffSnapshots(read(files[0]) as UpstreamSnapshot, read(files[1]) as UpstreamSnapshot);
-  emit(`${JSON.stringify(candidatesFromDiff(diff), null, 2)}\n`);
+  const after = read(files[1]) as UpstreamSnapshot;
+  const diff = diffSnapshots(read(files[0]) as UpstreamSnapshot, after);
+  // B5: the Router list of the newer record finds credits-only twins of new partner templates.
+  emit(`${JSON.stringify(candidatesFromDiff(diff, after.router.map(item => item.id)), null, 2)}\n`);
 } else if (command === "fiche" && files.length === 1) {
   emit(ficheMarkdown(date, read(files[0]) as Candidate[], register()));
 } else if (command === "appliquer" && files.length === 1) {
