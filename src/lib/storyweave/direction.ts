@@ -7,7 +7,7 @@
 // Nothing here calls a model or spends credits. A render still waits for its own quote.
 
 import { fold } from "../intention/words.ts";
-import { promptCalcule, promptDuPlan } from "../storyboard/prompt.ts";
+import { CADRAGE_EN, promptCalcule, promptDuPlan, RACCORD_EN } from "../storyboard/prompt.ts";
 import {
   nouvelId, planVide, storyboardVide, tousLesPlans, type Format, type PlanSB, type Storyboard,
 } from "../storyboard/storyboard.ts";
@@ -822,27 +822,80 @@ function directionLines(board: Storyboard, shotId: string, book: DirectionBook):
       } else if (before && shotId === constraint.holdShotId && constraint.glimpse === "back") {
         lines.push("His face stays hidden. No reverse shot.");
       } else if (before) {
-        lines.push("The audience does not see who she recognizes. No reverse shot. Stay on her.");
+        lines.push("The audience does not see who she recognizes. No reverse shot.");
       }
     }
     if (constraint.kind === "reveal" && constraint.audience === "with-her" && (shotId === constraint.holdShotId || shotId === "p-reverse")) {
       lines.push("The viewer recognizes this person at the same time as she does.");
     }
-    if (constraint.kind === "sound" && constraint.shotId === shotId) lines.push(`Sound: ${constraint.draft}`);
-    if ((constraint.kind === "reveal" || constraint.kind === "sound") && decision.shotIds.includes(shotId) && decision.content && !lines.some(line => line.includes(decision.content))) {
-      if (constraint.kind === "sound" && constraint.shotId === shotId) lines.push(decision.content);
-      if (constraint.kind === "reveal" && (shotId === constraint.holdShotId || shotId === constraint.revealShotId)) lines.push(decision.content);
+    if (constraint.kind === "sound" && constraint.shotId === shotId) {
+      const line = englishSound(constraint.draft);
+      if (line) lines.push(line);
     }
   }
   return [...new Set(lines)];
 }
 
-/** The prompt a future shot must obey. Decisions already written into the base are not repeated. */
+function looksFrench(text: string): boolean {
+  return /[éèêëàâäùûüôöîïçœ«»]/.test(text) || /\b(?:elle|dans|le|la|les|pas|de|du|des|une|frere|gare|annonce|contrechamp|reste|cadre|wagon|voit|pour|premiere|quelqu|cache|jusqu)\b/.test(fold(text));
+}
+
+function englishWho(who: string): string {
+  const folded = fold(who);
+  if (/\b(frere|brother|bruder|hermano)\b/.test(folded)) return "her brother";
+  if (/\b(soeur|sister|schwester|hermana)\b/.test(folded)) return "her sister";
+  if (/\b(mere|mother|mutter|madre)\b/.test(folded)) return "her mother";
+  if (/\b(pere|father|vater|padre)\b/.test(folded)) return "her father";
+  return "them";
+}
+
+/** The picture in this shot, in English. The decision text itself stays in the creator's language. */
+function englishVisual(plan: PlanSB, book: DirectionBook): string {
+  for (const decision of activeDecisions(book)) {
+    const constraint = decision.constraint;
+    if (constraint.kind !== "reveal") continue;
+    const who = englishWho(constraint.who);
+    if (plan.id === constraint.holdShotId) {
+      if (constraint.glimpse === "reflection") return `She stays in frame. ${cap(who === "them" ? "the person she recognizes" : who)} appears in the window reflection.`;
+      if (constraint.glimpse === "back") return "She stays in frame. We may see his back. His face stays hidden.";
+      if (constraint.audience === "with-her") return "She recognizes someone and freezes.";
+      return "She stays in frame in the carriage. She recognizes someone and freezes.";
+    }
+    if (constraint.revealShotId && plan.id === constraint.revealShotId) {
+      if (constraint.glimpse === "reflection") return `At the station she meets ${who} face to face. The reflection already showed them.`;
+      return `At the station, the audience sees ${who} for the first time.`;
+    }
+    if (plan.id === "p-reverse" && constraint.audience === "with-her") return "We see the person she recognizes, at the same time as she does.";
+  }
+  return "";
+}
+
+function englishSound(draft: string): string {
+  const known = (Object.keys(COPY) as DirectionLocale[]).some(locale => COPY[locale].soundDraft === draft);
+  if (known) return `Sound: ${COPY.en.soundDraft}`;
+  const clean = draft.trim();
+  if (!clean || looksFrench(clean)) return "";
+  return `Sound: ${clean}`;
+}
+
+const CAMERA_EN = {
+  fixe: "Static camera, it does not move.",
+  suit: "The camera follows the character.",
+  approche: "The camera slowly moves closer to the subject.",
+  autour: "The camera slowly circles around the subject.",
+} as const;
+
+/** The prompt a future shot must obey. It names only what this shot shows, in English. */
 export function promptWithDirection(board: Storyboard, plan: PlanSB, book: DirectionBook | null | undefined, base?: string): string {
-  const text = (base ?? promptDuPlan(plan)).trim();
-  if (!book) return text.slice(0, 600);
-  const extra = directionLines(board, plan.id, book).filter(line => !text.toLowerCase().includes(line.toLowerCase().slice(0, 48)));
-  return [text, ...extra].filter(Boolean).join(" ").replace(/\s+/g, " ").trim().slice(0, 600);
+  const plain = (base ?? promptDuPlan(plan)).trim();
+  if (!book) return plain.slice(0, 600);
+  const extra = directionLines(board, plan.id, book);
+  const visual = englishVisual(plan, book);
+  if (!extra.length && !visual) return plain.slice(0, 600);
+  const framing = plan.cadrage ? CADRAGE_EN[plan.cadrage] : "";
+  const camera = plan.camera ? CAMERA_EN[plan.camera] : "";
+  const raccord = plan.raccord ? RACCORD_EN : "";
+  return [framing, visual, camera, raccord, ...extra].filter(Boolean).join(" ").replace(/\s+/g, " ").trim().slice(0, 600);
 }
 
 export function decisionsForShot(book: DirectionBook, shotId: string, sceneId: string | null): DirectionDecision[] {
