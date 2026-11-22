@@ -15,7 +15,7 @@ import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
 import { defaultModel, jobById, jobByWorkflow, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
-import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
+import { workflowChosenLabel, workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
 import { chosenFile, exclusiveFiles, fileRequired } from "@/lib/workflow-import/choice";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
@@ -230,7 +230,7 @@ function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unk
       id: manifest.id,
       kind: "workflow" as const,
       name: manifest.model,
-      price: manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, values, locale),
+      price: manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, {}, locale),
       credits: manifest.billing === "gpu" ? Number.POSITIVE_INFINITY : workflowCredits(manifest, values),
       runs: manifest.billing === "gpu" ? null : "cloud" as const,
     })),
@@ -513,11 +513,11 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
   if (!manifest) return null;
   const model = manifest;
   const reason = sheetReason(model);
-  const price = model.billing === "gpu" ? null : workflowPriceLabel(model, amounts, lang);
+  const price = model.billing === "gpu" ? null : workflowChosenLabel(model, amounts, lang);
   const title = job.intent ? t(`outils.t.${job.intent}.title`) : say(job.title, lang);
   const line = job.intent ? t(`outils.t.${job.intent}.line`) : say(job.line, lang);
   const quote = workflowQuote(model, draft);
-  const ceiling = quote ? (workflowPriceLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
+  const ceiling = quote ? (workflowChosenLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
 
   async function press() {
     if (reason || busy) return;
