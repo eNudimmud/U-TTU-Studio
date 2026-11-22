@@ -1398,7 +1398,9 @@
       "a": "Vue 3D",
       "b": "Photo de rue",
       "c": "Ton décor",
-      "note": "Illustration d'exemple, faite hors Comfy. Ce n'est pas un rendu Comfy."
+      "note": "Illustration d'exemple, faite hors Comfy. Ce n'est pas un rendu Comfy.",
+      "cIllu": "Illustration",
+      "noteReal": "Fait avec cet outil le {date} ({modele}), coût réel : {credits} {creditsCount, plural, one {crédit} other {crédits}}."
     },
     "pano": {
       "title": "Tourne la vue, puis garde le cadre",

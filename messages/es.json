@@ -1398,7 +1398,9 @@
       "a": "Vista 3D",
       "b": "Foto de calle",
       "c": "Tu decorado",
-      "note": "Ilustración de ejemplo, hecha fuera de Comfy. No es un render de Comfy."
+      "note": "Ilustración de ejemplo, hecha fuera de Comfy. No es un render de Comfy.",
+      "cIllu": "Ilustración",
+      "noteReal": "Hecho con esta herramienta el {date} ({modele}), coste real: {credits} {creditsCount, plural, one {crédito} other {créditos}}."
     },
     "pano": {
       "title": "Gira la vista y guarda el encuadre",
