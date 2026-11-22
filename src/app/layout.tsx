@@ -7,6 +7,7 @@ import { NOMBRE_OUTILS } from "@/lib/outils/nombre";
 import { htmlLang, type Locale } from "@/lib/i18n/config";
 import { requestLocale } from "@/lib/i18n/server";
 import { assetPath, siteOrigin, socialImage } from "@/lib/site";
+import { HOP_CLEANUP_SCRIPT } from "@/lib/studio-origin";
 
 /* Latin only: the four studio languages sit in that range. The variable files stay on disk; the page does not preload them ahead of the hero. */
 const geist = localFont({
@@ -79,7 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // throw a negative timestamp in Chrome. The guard only swallows that exception.
   const measureGuard = `try{var __m=performance.measure.bind(performance);performance.measure=function(){try{return __m.apply(performance,arguments)}catch(e){if(!e||String(e.message||"").indexOf("negative time stamp")<0)throw e}}}catch(e){}`;
   return <html lang={htmlLang(locale)} className={`${geist.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
-    <head><script dangerouslySetInnerHTML={{ __html: measureGuard }} /></head>
+    <head><script dangerouslySetInnerHTML={{ __html: measureGuard + HOP_CLEANUP_SCRIPT }} /></head>
     <body><LocaleProvider initial={locale} messages={messages}><SkipLink />{children}</LocaleProvider></body>
   </html>;
 }

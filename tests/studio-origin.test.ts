@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { authorizedUrl, gateDecision, hostnameOf, isLoginAuthorizedHost, studioHref, studioOriginConfig, HOP_PARAM, LANG_PARAM } from "../src/lib/studio-origin.ts";
 import { isDocumentRequest, studioOriginGate } from "../src/lib/studio-origin-gate.ts";
+import { HOP_CLEANUP_SCRIPT } from "../src/lib/studio-origin.ts";
+
+/** Hops, loops and passes: the cases that answer with a Response (or nothing). */
+const gate = (...args: Parameters<typeof studioOriginGate>) => studioOriginGate(...args) as Response | null;
 import { loopCopy } from "../src/lib/studio-origin-page.ts";
 
 const config = studioOriginConfig({});
@@ -76,11 +80,11 @@ test("proxy: a clicked return with the hop cookie redirects once, a silent bounc
   headers.set("sec-fetch-site", "cross-site");
   headers.set("sec-fetch-user", "?1");
   headers.set("cookie", "u-ttu-hop=%2Fstudio; u-ttu-locale=fr");
-  const back = studioOriginGate(new Request("https://www.uttu-studio.app/studio", { headers }), { basePath: "", config });
+  const back = gate(new Request("https://www.uttu-studio.app/studio", { headers }), { basePath: "", config });
   assert.equal(back?.status, 307);
   assert.match(back?.headers.get("location") ?? "", /^https:\/\/u-ttu-studio\.vercel\.app\/studio\?uttu_hop=1&uttu_lang=fr$/);
   headers.delete("sec-fetch-user");
-  const bounce = studioOriginGate(new Request("https://www.uttu-studio.app/studio?uttu_hop=1", { headers }), { basePath: "", config });
+  const bounce = gate(new Request("https://www.uttu-studio.app/studio?uttu_hop=1", { headers }), { basePath: "", config });
   assert.equal(bounce?.status, 508);
 });
 
@@ -120,25 +124,35 @@ test("gate: on the authorized origin the markers are dropped and the language ke
 });
 
 test("proxy responses: 307 with marker cookie, landing sets language, loop page is 508 with two 44px actions", async () => {
-  const hop = studioOriginGate(req("https://uttu-studio.app/studio#prise", { dest: "document", cookie: "u-ttu-locale=de" }), { basePath: "", config });
+  const hop = gate(req("https://uttu-studio.app/studio#prise", { dest: "document", cookie: "u-ttu-locale=de" }), { basePath: "", config });
   assert.equal(hop?.status, 307);
   assert.equal(hop?.headers.get("location"), "https://u-ttu-studio.vercel.app/studio?uttu_hop=1&uttu_lang=de");
   assert.match(hop?.headers.get("set-cookie") ?? "", /u-ttu-hop=%2Fstudio; Path=\/; Max-Age=20/);
 
-  const land = studioOriginGate(req("https://u-ttu-studio.vercel.app/studio?uttu_hop=1&uttu_lang=de"), { basePath: "", config });
-  assert.equal(land?.status, 307);
-  assert.equal(land?.headers.get("location"), "https://u-ttu-studio.vercel.app/studio");
-  assert.match(land?.headers.get("set-cookie") ?? "", /u-ttu-locale=de/);
+  // Landing renders in place (no second redirect), already in the carried language.
+  const land = studioOriginGate(req("https://u-ttu-studio.vercel.app/studio?uttu_hop=1&uttu_lang=de", { cookie: "u-ttu-locale=fr; other=1" }), { basePath: "", config });
+  assert.ok(land && !(land instanceof Response) && land.kind === "land");
+  if (land && !(land instanceof Response)) {
+    assert.equal(land.headers.get("cookie"), "other=1; u-ttu-locale=de");
+    assert.match(land.setCookie ?? "", /^u-ttu-locale=de; Path=\/; Max-Age=31536000/);
+  }
+  const bare = studioOriginGate(req("https://u-ttu-studio.vercel.app/studio?uttu_hop=1"), { basePath: "", config });
+  assert.ok(bare && !(bare instanceof Response) && bare.setCookie === null);
+  // Comfy's proxied login page keeps its one clean redirect.
+  const login = gate(req("https://u-ttu-studio.vercel.app/cloud/login?uttu_hop=1&uttu_lang=de", { dest: "document" }), { basePath: "", config });
+  assert.equal(login?.status, 307);
+  assert.equal(login?.headers.get("location"), "https://u-ttu-studio.vercel.app/cloud/login");
+  assert.match(login?.headers.get("set-cookie") ?? "", /u-ttu-locale=de/);
 
-  const loop = studioOriginGate(req("https://uttu-studio.app/studio?uttu_hop=1", { dest: "document", cookie: "u-ttu-locale=es" }), { basePath: "", config });
+  const loop = gate(req("https://uttu-studio.app/studio?uttu_hop=1", { dest: "document", cookie: "u-ttu-locale=es" }), { basePath: "", config });
   assert.equal(loop?.status, 508);
   const html = await loop!.text();
   assert.ok(html.includes(loopCopy("es").title));
   assert.ok(html.includes('data-loop-retry="" href="https://u-ttu-studio.vercel.app/studio?uttu_hop=1&amp;uttu_lang=es"'));
   assert.match(html, /min-height:44px/);
 
-  assert.equal(studioOriginGate(req("https://uttu-studio.app/"), { basePath: "", config }), null);
-  assert.equal(studioOriginGate(req("http://127.0.0.1:3000/studio"), { basePath: "", config }), null);
+  assert.equal(gate(req("https://uttu-studio.app/"), { basePath: "", config }), null);
+  assert.equal(gate(req("http://127.0.0.1:3000/studio"), { basePath: "", config }), null);
 });
 
 test("loop copy exists in FR, EN, DE, ES", () => {
@@ -153,7 +167,7 @@ test("login pages on the public domain redirect without browser headers too (cur
   const paths = ["/cloud", "/cloud/login", "/cloud/signup", "/oauth/callback?code=x", "/login", "/user-select", "/mon-studio", "/studio"];
   for (const path of paths) {
     for (const accept of [undefined, "*/*", "text/html,application/xhtml+xml,*/*;q=0.8"]) {
-      const response = studioOriginGate(req(`https://uttu-studio.app${path}`, { accept }), { basePath: "", config });
+      const response = gate(req(`https://uttu-studio.app${path}`, { accept }), { basePath: "", config });
       assert.equal(response?.status, 307, `${path} accept=${accept}`);
       const location = new URL(response!.headers.get("location")!);
       assert.equal(location.origin, "https://u-ttu-studio.vercel.app");
@@ -162,10 +176,10 @@ test("login pages on the public domain redirect without browser headers too (cur
   }
   // A fetch, a frame or an explicit non-page request stays on the proxy.
   for (const init of [{ dest: "empty" }, { dest: "iframe" }, { accept: "application/json" }, { xhr: true, accept: "*/*" }]) {
-    assert.equal(studioOriginGate(req("https://uttu-studio.app/cloud/login", init), { basePath: "", config }), null, JSON.stringify(init));
+    assert.equal(gate(req("https://uttu-studio.app/cloud/login", init), { basePath: "", config }), null, JSON.stringify(init));
   }
-  assert.equal(studioOriginGate(req("https://uttu-studio.app/"), { basePath: "", config }), null);
-  assert.equal(studioOriginGate(req("https://uttu-studio.app/api/x", { accept: "*/*" }), { basePath: "", config }), null);
+  assert.equal(gate(req("https://uttu-studio.app/"), { basePath: "", config }), null);
+  assert.equal(gate(req("https://uttu-studio.app/api/x", { accept: "*/*" }), { basePath: "", config }), null);
 });
 
 test("document detection", () => {
@@ -175,4 +189,16 @@ test("document detection", () => {
   assert.equal(isDocumentRequest(h({})), true);
   assert.equal(isDocumentRequest(h({ accept: "*/*" })), true);
   assert.equal(isDocumentRequest(h({ accept: "image/webp" })), false);
+});
+
+test("hop cleanup: the markers leave the address bar, the rest of the URL stays", () => {
+  const calls: string[] = [];
+  const run = (href: string) => {
+    calls.length = 0;
+    new Function("location", "history", HOP_CLEANUP_SCRIPT)({ href }, { state: null, replaceState: (_s: unknown, _t: string, url: string) => calls.push(url) });
+    return calls[0] ?? null;
+  };
+  assert.equal(run("https://u-ttu-studio.vercel.app/studio?uttu=1&uttu_hop=1&uttu_lang=de#outils/montage"), "/studio?uttu=1#outils/montage");
+  assert.equal(run("https://u-ttu-studio.vercel.app/studio?uttu_hop=1"), "/studio");
+  assert.equal(run("https://u-ttu-studio.vercel.app/studio?demo=1"), null);
 });
