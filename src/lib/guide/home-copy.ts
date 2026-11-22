@@ -36,8 +36,8 @@ const en: GuideHome = {
   toc: [
     { id: "start", label: "Start" },
     { id: "costs", label: "Costs" },
-    { id: "sheet", label: "Read a sheet" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Read a sheet" },
     { id: "cgi", label: "Cinema" },
     { id: "look", label: "Anime" },
   ],
@@ -86,8 +86,8 @@ const fr: GuideHome = {
   toc: [
     { id: "start", label: "Commencer" },
     { id: "costs", label: "Coûts" },
-    { id: "sheet", label: "Lire une fiche" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Lire une fiche" },
     { id: "cgi", label: "Cinéma" },
     { id: "look", label: "Anime" },
   ],
@@ -134,8 +134,8 @@ const de: GuideHome = {
   toc: [
     { id: "start", label: "Start" },
     { id: "costs", label: "Kosten" },
-    { id: "sheet", label: "Ein Blatt lesen" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Ein Blatt lesen" },
     { id: "cgi", label: "Kino" },
     { id: "look", label: "Anime" },
   ],
@@ -182,8 +182,8 @@ const es: GuideHome = {
   toc: [
     { id: "start", label: "Empezar" },
     { id: "costs", label: "Costes" },
-    { id: "sheet", label: "Leer una ficha" },
     { id: "faq", label: "FAQ" },
+    { id: "sheet", label: "Leer una ficha" },
     { id: "cgi", label: "Cine" },
     { id: "look", label: "Anime" },
   ],

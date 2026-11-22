@@ -94,7 +94,7 @@ function useActiveSection(ids: string[]): string {
   const [active, setActive] = useState(ids[0] ?? "");
   const key = ids.join(",");
   useEffect(() => {
-    const list = key.split(",").filter(Boolean);
+    const list = key.split(",").filter(Boolean).sort((a, b) => (document.getElementById(a)?.offsetTop ?? 0) - (document.getElementById(b)?.offsetTop ?? 0));
     const pick = () => {
       let current = list[0] ?? "";
       // A section is current once its top reaches the line where an anchor jump puts it (the page's
