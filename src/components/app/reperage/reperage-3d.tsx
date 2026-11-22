@@ -24,6 +24,7 @@ import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
 import { numbersFrom, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
 import { previsQuote, previsReady } from "@/lib/repere3d/previs";
+import { disparityPng } from "@/lib/repere3d/depth";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
 import { createGeocoder, type GeocodeResult, type Lieu3d } from "@/lib/repere3d/geocode";
 import { attributionLine, type SourceId } from "@/lib/repere3d/sources";
@@ -131,7 +132,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [hintSeen, setHintSeen] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [captureFail, setCaptureFail] = useState("");
-  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; lines: Blob; json: string; url: string; block: number } | null>(null);
+  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; near: number; far: number; lines: Blob; json: string; url: string; block: number } | null>(null);
   const [keys, setKeys] = useState<CameraKey[]>([]);
   const [draft, setDraft] = useState<Partial<Record<CamField, string>>>({});
   const [blocked, setBlocked] = useState<ClearanceReason>("clear");
@@ -452,7 +453,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       });
       const meta = metaOut as CaptureMeta | null;
       if (!saved || !meta) { setCaptureFail(t("rep3d.captureFail")); return; }
-      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, depth: shot.depth, lines: shot.lines, json: JSON.stringify(meta, null, 2), url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0 });
+      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, depth: shot.depth, near: shot.near, far: shot.far, lines: shot.lines, json: JSON.stringify(meta, null, 2), url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0 });
       setContexte(read);
       // A new frame is a new question: photos picked for another view do not carry over.
       setChosen([]);
@@ -568,7 +569,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       const frame = new File([captured.frame], "cadre-3d.png", { type: captured.frame.type || "image/png" });
       const lines = new File([captured.lines], "cadre-3d-lines.png", { type: captured.lines.type || "image/png" });
       const photos = blobs.map((blob, index) => new File([blob], `photo-${index + 1}.${blob.type.includes("png") ? "png" : "jpg"}`, { type: blob.type || "image/jpeg" }));
-      const packed = cadreImages({ frame, lines, photos });
+      // The exact depth of the view (no Lotus guess); the colour frame only if the browser cannot re-encode it.
+      const disparity = await disparityPng(captured.depth, captured.near, captured.far);
+      const depth = disparity ? new File([disparity], "cadre-3d-depth.png", { type: "image/png" }) : null;
+      const packed = cadreImages({ frame, depth, lines, photos });
       let filed: { id: string; name: string; image: Blob } | null = null;
       const ok = await createDecor({
         name: decorName.trim() || (place?.name ?? "").slice(0, 40),
