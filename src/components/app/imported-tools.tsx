@@ -494,7 +494,7 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
 }) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { runImported, cloudQueue, outilsFiltre } = useStudio();
+  const { runImported, cloudQueue, connected, outilsFiltre } = useStudio();
   const lang = readLocaleValue(locale);
   const copy = UI[lang];
   const [current, setCurrent] = useState(selected);
@@ -538,12 +538,15 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
     }
     setNotice(null);
     // Comfy Cloud queues every imported graph. Ask first, so a closed queue never reaches the confirm.
-    setBusy(true);
-    const queue = await cloudQueue().catch(() => "retry" as const);
-    setBusy(false);
-    if (queue !== "subscribed") {
-      setNotice(copy.blocked[queue === "closed" ? "cloud-queue" : "cloud-check"]);
-      return;
+    // A visitor with no linked account is not asked: the run says "link a Comfy key first" instead.
+    if (connected) {
+      setBusy(true);
+      const queue = await cloudQueue().catch(() => "retry" as const);
+      setBusy(false);
+      if (queue !== "subscribed") {
+        setNotice(copy.blocked[queue === "closed" ? "cloud-queue" : "cloud-check"]);
+        return;
+      }
     }
     setDraft(read.values);
     setAsk(true);
