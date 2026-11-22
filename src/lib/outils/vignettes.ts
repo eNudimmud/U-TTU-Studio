@@ -49,7 +49,7 @@ const ANIMEES = new Set([
 const MEME_VIGNETTE: Record<string, string> = {
   "ret-eclairer-ouvert": "ret-eclairer", "ret-lumiere-image": "ret-eclairer",
   "vid-fasth3": "vid-h3-refs", "vid-pika": "vid-h3-refs", "vid-doubler": "vid-levres",
-  "img-luma": "img-klein", "prod-seedream": "product-swap",
+  "img-luma": "img-klein", "prod-seedream": "product-swap", "color-seedream": "color-line-art", "sheet-seedream": "contact-references", "thumb-seedream": "thumbnail",
   "son-voix": "son-voix-ouverte", "son-musique": "son-musique-ouverte", "son-bruitage": "son-bruitage-ouvert",
 };
 const nom = (id: string) => MEME_VIGNETTE[id] ?? id;

@@ -1947,6 +1947,18 @@
       "prod-seedream": {
         "title": "Photo produit",
         "line": "Met ton produit dans ta photo, crédits seuls."
+      },
+      "color-seedream": {
+        "title": "Colorier un dessin",
+        "line": "Met ton dessin en couleur, chaque trait gardé, crédits seuls."
+      },
+      "sheet-seedream": {
+        "title": "Planche personnage",
+        "line": "Face, trois-quarts, profil et dos depuis une image, crédits seuls."
+      },
+      "thumb-seedream": {
+        "title": "Miniature vidéo",
+        "line": "Une miniature large depuis une image, avec ton titre, crédits seuls."
       }
     },
     "modelName": {
@@ -2020,7 +2032,10 @@
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
       "3d-point": "Stability",
-      "prod-seedream": "Seedream 5.5"
+      "prod-seedream": "Seedream 5.5",
+      "color-seedream": "Seedream 5.5",
+      "sheet-seedream": "Seedream 5.5",
+      "thumb-seedream": "Seedream 5.5"
     },
     "model": "Modèle",
     "modelChange": "Changer de modèle",
@@ -2187,6 +2202,9 @@
     },
     "produit": {
       "hint": "Une photo de départ, puis une photo du produit (à plat ou détouré). Une courte phrase peut dire où le placer."
+    },
+    "miniature": {
+      "hint": "Le titre à écrire sur la miniature (facultatif, 60 signes au plus)."
     }
   },
   "top": {

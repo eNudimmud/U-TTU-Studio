@@ -111,6 +111,9 @@ Music and effect in the table already have a written line, so nothing else is mi
 | ret-remplacer-objet | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 12.07 | 12.07 | — | runOutil |
 | ret-recolorier | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 10.55 | 10.55 | — | runOutil |
 | ret-restaurer | retoucher | — | masque (openWeights) | api_hunyuan3d_image_to_model | image | estimated | 12.07 | 12.07 | — | runOutil |
+| color-seedream | retoucher | — | masque (openWeights) | api_bytedance_seedream_5_0_pro_t2i | image | estimated | 8.44 | 12.97 | — | runOutil |
+| sheet-seedream | retoucher | — | masque (openWeights) | api_bytedance_seedream_5_0_pro_t2i | image | estimated | 8.44 | 12.97 | — | runOutil |
+| thumb-seedream | retoucher | — | masque (openWeights) | api_bytedance_seedream_5_0_pro_t2i | image | estimated | 8.44 | 12.97 | — | runOutil |
 | prod-seedream | retoucher | — | masque (openWeights) | api_bytedance_seedream_5_0_pro_t2i | image, image2 | estimated | 10.85 | 16.67 | — | runOutil |
 | cast-essayage | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | image, image2 | estimated | 12.07 | 12.07 | — | runOutil |
 | dec-croquis | retoucher | — | masque (openWeights) | api_minimax_h3_max_r2v | text, image | estimated | 10.55 | 10.55 | — | runOutil |
