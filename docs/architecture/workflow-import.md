@@ -293,3 +293,9 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 
 - `src/lib/workflow-import/retirements.ts` : alertes pour la fiche du lundi — template importé retiré de l'index (retirer ou remplacer la carte), template importé modifié (reconvertir le graphe), modèle Router utilisé retiré de la liste, arrêt annoncé par un fournisseur pour un modèle utilisé (`KNOWN_SHUTDOWNS`, vérifié à la source : `openai/gpt-5-nano` le 11.12.2026). `upstream-validation.ts alertes <avant> <après>`.
 - Règle du modèle par défaut : la première option d'une carte est le défaut ; les options au même tarif (même unité) vont du moins cher au plus cher ; des unités différentes ne se comparent pas sans mesure. `orderIssues` liste les écarts ; un changement d'ordre change le défaut et passe par une PR et l'OK de JD. Écart actuel : « Retoucher une image » (Ideogram 4.6 précis, 18, après Kling 4, 20).
+
+### B10 — modèles Router
+
+- Même chaîne pour un nouveau modèle Router (crédits seuls, sans abonnement Cloud) : il arrive sur la fiche (B7, `router:<id>`), et `scripts/router-draft.ts <owner/model>` refuse tant qu'il n'est pas coché.
+- Coché : lit le schéma public (`docs.comfy.org/router-schemas/<id>.json`, gratuit) et écrit un brouillon en français — champs obligatoires, champs média, outils existants aux mêmes médias (cartes possibles), esquisse de `CreditRoute` à finir à la main. Le prix reste « à estimer » ; rien n'est branché dans l'app.
+- `src/lib/workflow-import/router-draft.ts` : la lecture du schéma (`$ref` suivis) et le brouillon ; `creditRoutes()` dans `src/lib/router/catalog.ts` expose la liste des outils crédits.
