@@ -436,10 +436,13 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   const seedOf = (g: typeof graph) => Object.values(g).find(node => node.class_type === "KSampler")?.inputs.seed;
   expect(typeof seedOf(comfy.graphs[0])).toBe("number");
   expect(seedOf(comfy.graphs[1])).toBe(seedOf(comfy.graphs[0]));
-  // The same photos are already on the account: the second décor points at them and does not send the bytes again.
+  // The imported file is not kept on the fiche. The next décor keeps the open street and 360° photos, the night and the wish.
   const loadsAgain = Object.entries(comfy.graphs[1]).filter(([, node]) => node.class_type === "LoadImage");
-  expect(loadsAgain.map(([, node]) => node.inputs.image)).toEqual(loads.map(([, node]) => node.inputs.image));
-  expect(comfy.uploads).toHaveLength(4);
+  expect(loadsAgain.length).toBe(loads.length - 1);
+  const again = Object.values(comfy.graphs[1]).find(node => node.class_type === "CLIPTextEncode" && String(node.inputs.text ?? "").startsWith("Photorealistic"));
+  const againText = String(again?.inputs.text ?? "");
+  expect(againText).toContain("Night");
+  expect(againText).toContain("Pavés mouillés.");
 
   // « Utiliser dans un plan » closes the sheet with the new décor already chosen.
   await page.locator("[data-rep3d-to-prise]").click();
