@@ -76,6 +76,8 @@ import storyboardToVideo from "../../workflows/story/storyboard-to-video/graph.a
 import seedancePromptVideo from "../../workflows/story/seedance-prompt-video/graph.api.json";
 import klingContactShots from "../../workflows/story/kling-contact-shots/graph.api.json";
 import scail2Replacement from "../../workflows/story/scail2-replacement/graph.api.json";
+import wan3I2v from "../../workflows/story/wan3-i2v/graph.api.json";
+import wan3ReferenceVideo from "../../workflows/story/wan3-reference-video/graph.api.json";
 
 export const WORKFLOW_GRAPHS: Record<string, ApiGraph> = {
   "game-art-sprite": gameArtSprite as ApiGraph,
@@ -154,4 +156,6 @@ export const WORKFLOW_GRAPHS: Record<string, ApiGraph> = {
   "seedance-prompt-video": seedancePromptVideo as ApiGraph,
   "kling-contact-shots": klingContactShots as ApiGraph,
   "scail2-replacement": scail2Replacement as ApiGraph,
+  "wan3-i2v": wan3I2v as ApiGraph,
+  "wan3-reference-video": wan3ReferenceVideo as ApiGraph,
 };
