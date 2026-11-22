@@ -138,8 +138,15 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   // « Fais glisser pour tourner » is true: one plain drag turns the view.
   const canvas = page.locator(".u-rep3d-canvas");
   const angle = async (name: "heading" | "pitch") => Number(await sheet.getAttribute(`data-rep3d-${name}`));
+  // Les rangées moment et saison allongent l'écran. Après ©, le centre géométrique
+  // de la vue passe sous l'en-tête : on glisse un point qui est vraiment sur l'image.
+  await canvas.evaluate(el => el.scrollIntoView({ block: "center", inline: "center" }));
   const box = await canvas.boundingBox();
-  const cx = box!.x + box!.width / 2, cy = box!.y + box!.height / 2;
+  const header = await page.locator(".u-rv-top").boundingBox();
+  const viewH = page.viewportSize()!.height;
+  const top = Math.max(box!.y, (header ? header.y + header.height : 0) + 12);
+  const bottom = Math.min(box!.y + box!.height, viewH - 12);
+  const cx = box!.x + box!.width / 2, cy = top + Math.max(0, bottom - top) / 2;
   const start = await angle("heading");
   await page.mouse.move(cx, cy);
   await page.mouse.down();
