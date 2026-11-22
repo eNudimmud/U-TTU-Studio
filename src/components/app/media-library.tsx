@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { searchMedia, type MediaAsset } from '@/lib/media/catalog';
 import { useI18n } from '@/components/i18n/provider';
 import { useStudio } from './studio-session';
-import { toggleAssistant } from './assistant-panel';
+import { toggleAssistant } from './assistant-toggle';
 
 export const MEDIA_SELECT_EVENT = 'u-ttu-agent-select';
 export function MediaLibrary({ compact = false, initialQuery = '', proposedSequence = '', selectedPaths = [] }: { compact?: boolean; initialQuery?: string; proposedSequence?: string; selectedPaths?: string[] }) {

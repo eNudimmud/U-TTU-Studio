@@ -11,7 +11,7 @@ import { Close } from "./glyphs";
 import { useStudio } from "./studio-session";
 import { warmIntent } from "@/lib/render/template-warm";
 import { RecoveryPanel } from "./recovery-panel";
-import { toggleAssistant } from "./assistant-panel";
+import { toggleAssistant } from "./assistant-toggle";
 import { isSessionStorageKey } from "@/lib/render/session";
 import { COMFY_KEYS_URL, COMFY_LOGIN_PATH, COMFY_PRICING_URL, COMFY_SIGNUP_URL, SESSION_POLL_MS, clipboardKey, findComfyKey, needsPricing } from "@/lib/render/connect";
 

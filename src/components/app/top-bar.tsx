@@ -16,7 +16,7 @@ import { clearTasks, listTasks, subscribeTasks, type Task } from "@/lib/tasks";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { Brand } from "@/components/brand";
 import { useStudio } from "./studio-session";
-import { toggleAssistant, useAssistantOpen } from "./assistant-panel";
+import { toggleAssistant, useAssistantOpen } from "./assistant-toggle";
 import { StudioProjectRail, StudioTabs, useTopHeight } from "./studio-nav";
 import { useStudioHome } from "./studio-home-context";
 import { PromptLibraryLink, ShellRow } from "./shell-row";
