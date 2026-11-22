@@ -155,3 +155,30 @@ test("a credits-only account hears the Cloud queue is closed before any confirm,
   await page.screenshot({ path: info.outputPath("cloud-queue-closed.png") });
   expect(errors).toEqual([]);
 });
+
+// A visitor with no linked Comfy account is not told « this account has no subscription »: the
+// account check is skipped, and the run asks for a Comfy key, as before.
+test("a visitor with no linked account is not told about a subscription, only to link a key", async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_OPEN_WEIGHTS_MODE !== "off", "Partner workflows are closed in the open-weights build.");
+  let checks = 0, prompts = 0;
+  await page.route("**/api/router/customers/cloud-subscription-status", route => {
+    checks += 1;
+    return route.fulfill({ json: { is_active: false } });
+  });
+  page.on("request", request => { if (/\/api\/prompt$/.test(request.url())) prompts += 1; });
+  await page.goto("/studio#outils/ret-modifier");
+  const model = page.locator('[data-model="kling4-image-edit"]');
+  await expect(model).toBeVisible();
+  await model.tap();
+  const panel = page.locator('[data-tool-panel="kling4-image-edit"]');
+  await panel.locator('[data-import-input="picture"]').setInputFiles("public/exemples/outils/prise-uttu-quai-poster.jpg");
+  await panel.locator("textarea").fill("Même personne, coiffure années 50");
+  await panel.locator("[data-import-run]").tap();
+  const confirm = page.locator("[data-tool-confirm]");
+  if (await confirm.count()) await confirm.tap();
+  const why = panel.locator("[data-import-why]");
+  await expect(why).toContainText("Relie d'abord une clé Comfy");
+  await expect(why).not.toContainText("Ce compte n'en a pas");
+  expect(checks).toBe(0);
+  expect(prompts).toBe(0);
+});
