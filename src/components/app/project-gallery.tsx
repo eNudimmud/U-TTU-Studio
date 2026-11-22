@@ -12,7 +12,7 @@ import { AssetGallery, type LibraryType } from "./asset-gallery";
 import { useStudio } from "./studio-session";
 import { UndoToast } from "./tool-shell";
 import { ALL_TOOLS_ID } from "./studio-nav";
-import { formatCredits, withCreditCounts } from "@/lib/credits";
+import { formatEstimate, withCreditCounts } from "@/lib/credits";
 import { outilParGeste } from "@/lib/outils/catalogue";
 import { costFileName, costTotals, projectCostCsv } from "@/lib/creation/project-costs";
 
@@ -131,7 +131,7 @@ export function ProjectGallery({ onUseRef, defaultFilter = "tout", type, dense, 
   return <>
     {type && totals.count > 0 && <div className="u-costs" data-project-costs="">
       <p className="u-small" data-costs-total="">
-        {t("creations.costs.count", { count: totals.count })} · {t("creations.costs.total", withCreditCounts({ credits: formatCredits(totals.real) }, "credits"))}
+        {t("creations.costs.count", { count: totals.count })} · {t("creations.costs.total", withCreditCounts({ credits: formatEstimate(totals.real) }, "credits"))}
         {totals.unread > 0 && <> · <span data-costs-unread={totals.unread}>{t("creations.costs.unread", { count: totals.unread })}</span></>}
       </p>
       <button type="button" className="u-secondary" data-costs-csv="" onClick={downloadCosts}>{t("creations.costs.csv")}</button>
