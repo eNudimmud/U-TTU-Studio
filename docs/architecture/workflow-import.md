@@ -21,7 +21,7 @@ type Output = "image" | "video" | "audio" | "mesh";
 type Control =
   | { kind: "text" | "textarea"; key: string; required: boolean; label: Copy }
   | { kind: "file"; key: string; media: "image" | "video" | "audio" | "mesh"; required: boolean; label: Copy; max?: number }
-  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy }[] }
+  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy; credits?: number; high?: number }[]; defaultValue?: string }
   | { kind: "number"; key: string; required: boolean; label: Copy; min: number; max: number; step?: number; defaultValue: number }
   | { kind: "toggle"; key: string; label: Copy };
 
@@ -84,7 +84,7 @@ interface WorkflowManifest {
 
 `id` matches `/^[a-z0-9]+(?:-[a-z0-9]+)*$/`. `template` is the Comfy id, which may contain underscores. Two manifests cannot share an `id` or a `template`. A template already in `TEMPLATES_OFFICIELS` or `OUTILS` is a duplicate and is rejected.
 
-Controls stay simple: text, a file, a select, a number, a toggle. No node names on the sheet.
+Controls stay simple: text, a file, a select, a number, a toggle. No node names on the sheet. A select may give every option its own `credits` and `high` (the same declared estimate, not a live call). The price line and the confirm dialog follow the open choice. `defaultValue` is that choice; without it, the control opens on the first option.
 
 ## Folder
 

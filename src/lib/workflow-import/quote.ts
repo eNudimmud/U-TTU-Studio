@@ -4,7 +4,7 @@ import { formatEstimate } from "../credits.ts";
 import type { Locale } from "../i18n/config.ts";
 import { readLocaleValue } from "../i18n/config.ts";
 import { pricePhrase, type ModelPriceUnit } from "../outils/model-label.ts";
-import type { WorkflowManifest } from "./schema.ts";
+import { selectDefault, type WorkflowManifest } from "./schema.ts";
 
 export interface WorkflowQuote {
   credits: number;
@@ -29,6 +29,19 @@ function quantity(manifest: WorkflowManifest, values: Record<string, unknown>): 
   return 1;
 }
 
+/** A select option can carry its own estimate. The open choice is the declared default. */
+function optionRate(manifest: WorkflowManifest, values: Record<string, unknown>): { credits: number; high: number } | null {
+  for (const input of manifest.inputs) {
+    if (input.kind !== "select") continue;
+    const raw = values[input.key];
+    const chosen = typeof raw === "string" && raw ? raw : selectDefault(input);
+    const option = input.options.find(item => item.value === chosen);
+    if (!option || option.credits === undefined) continue;
+    return { credits: option.credits, high: option.high ?? option.credits };
+  }
+  return null;
+}
+
 /** The figure a confirm dialog may authorize. Null when the inventory has no estimate. */
 export function workflowQuote(manifest: WorkflowManifest, values: Record<string, unknown> = {}): WorkflowQuote | null {
   const price = manifest.price;
@@ -36,8 +49,9 @@ export function workflowQuote(manifest: WorkflowManifest, values: Record<string,
   const count = quantity(manifest, values);
   const blocks = price.unit === "frames" ? Math.max(1, Math.ceil(count / (price.per ?? 1))) : price.unit === "run" ? 1 : count;
   const plus = price.plus ?? 0;
-  const credits = Math.round((price.credits * blocks + plus) * 100) / 100;
-  const rateHigh = price.high ?? price.credits;
+  const rate = optionRate(manifest, values);
+  const credits = Math.round(((rate?.credits ?? price.credits) * blocks + plus) * 100) / 100;
+  const rateHigh = rate?.high ?? price.high ?? price.credits;
   const high = Math.round((rateHigh * (price.unit === "run" ? 1 : blocks) + plus) * 100) / 100;
   return { credits, high: Math.max(credits, high), unit: price.unit };
 }
@@ -72,7 +86,7 @@ export function workflowPriceLabel(manifest: WorkflowManifest, values: Record<st
   const lang = readLocaleValue(locale);
   const quote = workflowQuote(manifest, values);
   if (!quote) return null;
-  if (price.high !== undefined && price.high > price.credits) return rangeLabel(quote.credits, quote.high, lang);
+  if (quote.high > quote.credits) return rangeLabel(quote.credits, quote.high, lang);
   if ((price.plus ?? 0) > 0) return pricePhrase(quote.credits, "run", lang);
   if (!quantityChosen(manifest, values) && (price.unit === "second" || price.unit === "image")) {
     const unit: ModelPriceUnit = price.unit;
