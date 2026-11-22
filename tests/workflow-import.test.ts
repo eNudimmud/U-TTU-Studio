@@ -27,17 +27,17 @@ function withSlots(manifest: WorkflowManifest, slots: NonNullable<WorkflowManife
 
 const partnerGraph: ApiGraph = { "1": { class_type: "GeminiImage2Node", inputs: { image: "" } } };
 
-test("the folder, the index and the placement table are the same seventy-eight workflows", () => {
+test("the folder, the index and the placement table are the same eighty-one workflows", () => {
   const folders: string[] = [];
   const workflowRoot = join(root, "src/workflows");
   for (const group of readdirSync(workflowRoot)) {
     for (const id of readdirSync(join(workflowRoot, group))) folders.push(id);
   }
-  assert.equal(folders.length, 78);
+  assert.equal(folders.length, 81);
   assert.deepEqual([...folders].sort(), WORKFLOWS.map(item => item.id).sort());
-  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: 78 }, (_, index) => index + 1));
-  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, 78);
-  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, 78);
+  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: 81 }, (_, index) => index + 1));
+  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, 81);
+  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, 81);
 
   const known = new Set<string>([...TEMPLATES_OFFICIELS, ...OUTILS.map(item => item.template)]);
   for (const item of WORKFLOWS) {
@@ -57,15 +57,15 @@ test("the folder, the index and the placement table are the same seventy-eight w
   }
 
   assert.equal(WORKFLOWS.every(item => item.placement.surface === "quick"), true);
-  assert.equal(creditsWorkflows(WORKFLOWS).length, 77);
+  assert.equal(creditsWorkflows(WORKFLOWS).length, 80);
   assert.deepEqual(subscriptionWorkflows(WORKFLOWS).map(item => item.id), ["scail2-replacement"]);
   assert.equal(creditsWorkflows(WORKFLOWS).some(item => item.billing === "gpu" || item.id === "scail2-replacement"), false);
   for (const tab of STORY_TABS) assert.equal(actionsForTab(tab, WORKFLOWS).length, 0);
   assert.equal(workflowsInGroup("story", WORKFLOWS).length, 33);
   assert.equal(workflowsInGroup("sound", WORKFLOWS).length, 13);
   assert.equal(workflowsInGroup("gaming", WORKFLOWS).length, 16);
-  assert.equal(workflowsInGroup("edit", WORKFLOWS).length, 5);
-  assert.equal(workflowsInGroup("cinema", WORKFLOWS).length, 4);
+  assert.equal(workflowsInGroup("edit", WORKFLOWS).length, 7);
+  assert.equal(workflowsInGroup("cinema", WORKFLOWS).length, 5);
   assert.equal(workflowsInGroup("finish", WORKFLOWS).length, 6);
   const story = workflowsInGroup("story", WORKFLOWS).map(item => item.id);
   assert.ok(story.indexOf("kling4-i2v") < story.indexOf("seedance-i2v"), "picture-to-shot order");

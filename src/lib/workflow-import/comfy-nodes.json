@@ -13132,6 +13132,44 @@
       ],
       "pack": "api"
     },
+    "Kling4ImageNode": {
+      "inputs": [
+        {
+          "kind": "autogrow",
+          "name": "reference_images",
+          "optional": true
+        },
+        {
+          "default": "",
+          "kind": "widget",
+          "name": "prompt",
+          "optional": false
+        },
+        {
+          "kind": "widget",
+          "name": "resolution",
+          "optional": false
+        },
+        {
+          "kind": "widget",
+          "name": "aspect_ratio",
+          "optional": false
+        },
+        {
+          "kind": "widget",
+          "name": "series_amount",
+          "optional": false
+        },
+        {
+          "controlAfter": true,
+          "default": 42,
+          "kind": "widget",
+          "name": "seed",
+          "optional": false
+        }
+      ],
+      "pack": "api"
+    },
     "Kling4ImageToVideoNode": {
       "inputs": [
         {

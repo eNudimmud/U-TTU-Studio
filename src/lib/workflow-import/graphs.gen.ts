@@ -78,6 +78,9 @@ import klingContactShots from "../../workflows/story/kling-contact-shots/graph.a
 import scail2Replacement from "../../workflows/story/scail2-replacement/graph.api.json";
 import wan3I2v from "../../workflows/story/wan3-i2v/graph.api.json";
 import wan3ReferenceVideo from "../../workflows/story/wan3-reference-video/graph.api.json";
+import kling4ImageEdit from "../../workflows/edit/kling4-image-edit/graph.api.json";
+import ideogram46PreciseEdit from "../../workflows/edit/ideogram46-precise-edit/graph.api.json";
+import ideogram46Image from "../../workflows/cinema/ideogram46-image/graph.api.json";
 
 export const WORKFLOW_GRAPHS: Record<string, ApiGraph> = {
   "game-art-sprite": gameArtSprite as ApiGraph,
@@ -158,4 +161,7 @@ export const WORKFLOW_GRAPHS: Record<string, ApiGraph> = {
   "scail2-replacement": scail2Replacement as ApiGraph,
   "wan3-i2v": wan3I2v as ApiGraph,
   "wan3-reference-video": wan3ReferenceVideo as ApiGraph,
+  "kling4-image-edit": kling4ImageEdit as ApiGraph,
+  "ideogram46-precise-edit": ideogram46PreciseEdit as ApiGraph,
+  "ideogram46-image": ideogram46Image as ApiGraph,
 };

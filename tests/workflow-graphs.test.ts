@@ -15,6 +15,9 @@ const catalog = JSON.parse(readFileSync(join(root, "src/lib/workflow-import/comf
 
 /** Priced, no custom nodes, graph complete, every required file and text placed. */
 const RUNNABLE = [
+  "kling4-image-edit",
+  "ideogram46-precise-edit",
+  "ideogram46-image",
   "wan3-i2v",
   "wan3-reference-video",
   "h3-max-recast",
@@ -119,7 +122,7 @@ function filled(manifest: WorkflowManifest): { values: Record<string, unknown>; 
 }
 
 test("each converted graph is core or comfy_api_nodes, or the gap is recorded", () => {
-  assert.equal(Object.keys(GRAPH_GAPS).length, 78);
+  assert.equal(Object.keys(GRAPH_GAPS).length, 81);
   for (const item of WORKFLOWS) {
     const graph = stored(item);
     const check = inspect(graph, catalog);
@@ -137,7 +140,7 @@ test("each converted graph is core or comfy_api_nodes, or the gap is recorded", 
 });
 
 test("Run posts the patched graph once for a runnable tool and never for a closed one", async () => {
-  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, 78);
+  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, 81);
   for (const item of WORKFLOWS) {
     const { values, files } = filled(item);
     let calls = 0;
