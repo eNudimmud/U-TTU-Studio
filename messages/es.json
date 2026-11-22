@@ -3161,7 +3161,7 @@
     "cheapest": "El más barato",
     "open": "Abrir la herramienta · {model}",
     "quote": "Ves el presupuesto exacto antes de gastar nada.",
-    "subNote": "Funciona con tu suscripción a Comfy Cloud, sin créditos.",
+    "subNote": "Funciona en las GPU de Comfy Cloud: necesita una suscripción activa a Comfy Cloud, y el tiempo de GPU se cobra en créditos.",
     "runsCredits": "Solo créditos",
     "runsCloud": "Suscripción Cloud + créditos",
     "cloudNote": "Necesita una suscripción activa a Comfy Cloud y luego cobra créditos. Sin ella, no se envía nada.",

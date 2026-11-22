@@ -3161,7 +3161,7 @@
     "cheapest": "Le moins cher",
     "open": "Ouvrir l’outil · {model}",
     "quote": "Tu vois le devis exact avant toute dépense.",
-    "subNote": "Tourne sur ton abonnement Comfy Cloud, sans crédits.",
+    "subNote": "Tourne sur les GPU de Comfy Cloud : demande un abonnement Comfy Cloud actif, et le temps GPU se paie en crédits.",
     "runsCredits": "Crédits seuls",
     "runsCloud": "Abonnement Cloud + crédits",
     "cloudNote": "Demande un abonnement Comfy Cloud actif, puis facture des crédits. Sans abonnement, rien n’est envoyé.",

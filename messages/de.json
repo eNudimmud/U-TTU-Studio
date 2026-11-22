@@ -3161,7 +3161,7 @@
     "cheapest": "Am günstigsten",
     "open": "Werkzeug öffnen · {model}",
     "quote": "Du siehst die genaue Kalkulation, bevor etwas ausgegeben wird.",
-    "subNote": "Läuft über dein Comfy-Cloud-Abo, ohne Credits.",
+    "subNote": "Läuft auf Comfy-Cloud-GPUs: braucht ein aktives Comfy-Cloud-Abo, und die GPU-Zeit wird in Credits abgerechnet.",
     "runsCredits": "Nur Credits",
     "runsCloud": "Cloud-Abo + Credits",
     "cloudNote": "Braucht ein aktives Comfy-Cloud-Abo und rechnet dann Credits ab. Ohne Abo wird nichts gesendet.",
