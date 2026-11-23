@@ -6,7 +6,7 @@ import type { ApiGraph } from "../src/lib/render/take-graph.ts";
 import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
 import { GRAPH_GAPS } from "../src/lib/workflow-import/gaps.gen.ts";
 import { blockReason } from "../src/lib/workflow-import/registry.ts";
-import type { WorkflowManifest } from "../src/lib/workflow-import/schema.ts";
+import { selectDefault, type WorkflowManifest } from "../src/lib/workflow-import/schema.ts";
 import { freshSeeds, patchGraph, submitImported } from "../src/lib/workflow-import/submit.ts";
 import { inspect, type NodeCatalog } from "../src/lib/workflow-import/ui-to-api.ts";
 
@@ -115,7 +115,7 @@ function filled(manifest: WorkflowManifest): { values: Record<string, unknown>; 
       continue;
     }
     if (input.kind === "number") values[input.key] = input.defaultValue;
-    else if (input.kind === "select") values[input.key] = input.options[0]?.value;
+    else if (input.kind === "select") values[input.key] = selectDefault(input);
     else if ((input.kind === "text" || input.kind === "textarea") && input.required) values[input.key] = "keep the lamp";
   }
   return { values, files };
