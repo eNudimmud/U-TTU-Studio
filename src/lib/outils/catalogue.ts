@@ -55,7 +55,7 @@ export interface Outil {
   prix?: number;
   /** Both pictures are required and named: the subject, then the picture whose light it takes
    *  (« lumiere »), or the character, then the place (« lieu »). */
-  paire?: "lumiere" | "lieu" | "tenue" | "style";
+  paire?: "lumiere" | "lieu" | "tenue" | "style" | "produit";
   /** Licence line under the model name (outils.attribution.<id>), e.g. « MiniMax H3 » for Pika. */
   attribution?: boolean;
   /** Weights Comfy may not have: once a refusal names one, the model leaves the menu (pika-h3-flex.ts). */
@@ -153,6 +153,7 @@ export const OUTILS: readonly Outil[] = [
   { id: "ret-recolorier", num: 84, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["cast"], geste: "outil-ret-recolorier", moteur: G },
   { id: "ret-restaurer", num: 85, famille: "retoucher", sous: "image", template: "api_hunyuan3d_image_to_model", entrees: ["image"], texte: "aucun", sortie: "image", onglets: ["cast"], geste: "outil-ret-restaurer", moteur: G },
   { id: "cast-essayage", num: 86, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image", "image2"], texte: "facultatif", sortie: "image", onglets: ["cast"], geste: "outil-cast-essayage", moteur: G, paire: "tenue" },
+  { id: "prod-seedream", num: 97, famille: "retoucher", sous: "image", template: "api_bytedance_seedream_5_0_pro_t2i", entrees: ["image", "image2"], texte: "facultatif", sortie: "image", onglets: ["cast", "decor"], geste: "outil-prod-seedream", moteur: G, paire: "produit" },
   { id: "dec-croquis", num: 87, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["decor", "cast"], geste: "outil-dec-croquis", moteur: G },
   { id: "dec-style", num: 88, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image"], texte: "requis", sortie: "image", onglets: ["decor"], geste: "outil-dec-style", moteur: G },
   { id: "dec-transfert", num: 89, famille: "retoucher", sous: "image", template: "api_minimax_h3_max_r2v", entrees: ["image", "image2"], texte: "facultatif", sortie: "image", onglets: ["decor"], geste: "outil-dec-transfert", moteur: G, paire: "style" },

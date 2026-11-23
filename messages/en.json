@@ -1940,6 +1940,10 @@
       "3d-point": {
         "title": "Image to 3D",
         "line": "Builds a small textured model from a still."
+      },
+      "prod-seedream": {
+        "title": "Product shot",
+        "line": "Puts your product into your photo, credits only."
       }
     },
     "modelName": {
@@ -2012,7 +2016,8 @@
       "vid-vert": "Bria",
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
-      "3d-point": "Stability"
+      "3d-point": "Stability",
+      "prod-seedream": "Seedream 5.5"
     },
     "model": "Model",
     "modelChange": "Change model",
@@ -2048,7 +2053,9 @@
       "person": "Person",
       "garment": "Garment",
       "photo": "Picture to restyle",
-      "style": "Style to copy"
+      "style": "Style to copy",
+      "scene": "Starting photo",
+      "produit": "Product"
     },
     "costWait": "reading duration…",
     "camera": {
@@ -2174,6 +2181,9 @@
       "last": "Last frame",
       "hint": "Optional. The clip runs from the first frame to the last, about 4 seconds.",
       "needFirst": "Add a first frame with the last frame."
+    },
+    "produit": {
+      "hint": "A starting photo, then a photo of the product (flat or cut out). A short sentence can say where it goes."
     }
   },
   "top": {

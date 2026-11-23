@@ -1940,6 +1940,10 @@
       "3d-point": {
         "title": "Bild zu 3D",
         "line": "Baut ein kleines texturiertes Modell aus einem Standbild."
+      },
+      "prod-seedream": {
+        "title": "Produktfoto",
+        "line": "Setzt dein Produkt in dein Foto, nur mit Credits."
       }
     },
     "modelName": {
@@ -2012,7 +2016,8 @@
       "vid-vert": "Bria",
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
-      "3d-point": "Stability"
+      "3d-point": "Stability",
+      "prod-seedream": "Seedream 5.5"
     },
     "model": "Modell",
     "modelChange": "Modell wechseln",
@@ -2048,7 +2053,9 @@
       "person": "Person",
       "garment": "Kleidungsstück",
       "photo": "Bild zum Umstylen",
-      "style": "Stil zum Übernehmen"
+      "style": "Stil zum Übernehmen",
+      "scene": "Ausgangsfoto",
+      "produit": "Produkt"
     },
     "costWait": "Dauer wird gelesen…",
     "camera": {
@@ -2174,6 +2181,9 @@
       "last": "Letztes Bild",
       "hint": "Optional. Der Clip läuft vom ersten zum letzten Bild, etwa 4 Sekunden.",
       "needFirst": "Füge ein erstes Bild zum letzten hinzu."
+    },
+    "produit": {
+      "hint": "Ein Ausgangsfoto, dann ein Foto des Produkts (flach oder freigestellt). Ein kurzer Satz kann sagen, wohin es kommt."
     }
   },
   "top": {
