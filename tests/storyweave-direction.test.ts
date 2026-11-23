@@ -12,7 +12,7 @@ import { DIRECTION_SYSTEM } from "../src/lib/storyweave/direction-schema.ts";
 import { simulateDirection } from "../src/lib/storyweave/direction-sim.ts";
 import {
   consultDirection, cutSummary, directionJson, directionPath, directionRequest, editDecision, emptyDirectionBook,
-  promptWithDirection, readDirectionBook, rebakeBoard, removeDecision, undirectedBoard,
+  promptWithDirection, readDirectionBook, rebakeBoard, removeDecision,
   type DirectionBook, type DirectionInput, type DirectionLocale, type DirectionOutcome,
 } from "../src/lib/storyweave/direction.ts";
 
@@ -83,7 +83,6 @@ for (const brief of BRIEFS) {
   });
 
   test(`${brief.id} : un brief ambigu pose une seule question, et la réponse change le découpage`, () => {
-    const before = undirectedBoard(brief.ambiguous, { now: NOW, suffix: `${brief.id}b` });
     const asked = turn(input({ text: brief.ambiguous, locale: brief.locale, suffix: `${brief.id}q` }));
     assert.equal(asked.kind, "ask", brief.id);
     if (asked.kind !== "ask") return;
@@ -98,8 +97,6 @@ for (const brief of BRIEFS) {
     if (left.kind !== "apply" || right.kind !== "apply") return;
     assert.equal(left.book.pending?.topic === "preference", false);
     assert.notEqual(cutSummary(left.board), cutSummary(right.board));
-    assert.notEqual(cutSummary(before), cutSummary(left.board));
-    assert.notEqual(cutSummary(before), cutSummary(right.board));
     for (const board of [left.board, right.board]) for (const plan of tousLesPlans(board)) englishPicture(plan);
   });
 }

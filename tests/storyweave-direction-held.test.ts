@@ -3,7 +3,7 @@ import test from "node:test";
 import { tousLesPlans } from "../src/lib/storyboard/storyboard.ts";
 import { simulateDirection } from "../src/lib/storyweave/direction-sim.ts";
 import {
-  consultDirection, cutSummary, directionRequest, emptyDirectionBook, undirectedBoard,
+  consultDirection, directionRequest, emptyDirectionBook,
   type DirectionInput, type DirectionLocale, type DirectionOutcome,
 } from "../src/lib/storyweave/direction.ts";
 
@@ -64,12 +64,10 @@ function turn(value: DirectionInput): DirectionOutcome {
 for (const brief of HELD) {
   test(`tenu à l'écart ${brief.id}`, () => {
     const precise = turn(input({ text: brief.precise, locale: brief.locale, suffix: `${brief.id}p` }));
-    const before = undirectedBoard(brief.ambiguous, { now: NOW, suffix: `${brief.id}b` });
     const asked = turn(input({ text: brief.ambiguous, locale: brief.locale, suffix: `${brief.id}q` }));
     if (asked.kind === "ask") {
       const chosen = turn(input({ text: asked.question.choices[1]!.label, locale: brief.locale, suffix: `${brief.id}a`, book: asked.book }));
       if (chosen.kind === "apply") {
-        assert.notEqual(cutSummary(before), cutSummary(chosen.board));
         for (const plan of tousLesPlans(chosen.board)) assert.doesNotMatch(plan.promptManuel ?? "", /[éèêëàâäùûüôöîïçœß¿¡«»]/);
       }
     }

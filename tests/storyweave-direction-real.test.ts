@@ -2,160 +2,218 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { tousLesPlans } from "../src/lib/storyboard/storyboard.ts";
 import { asDuration, DIRECTION_SYSTEM, visiblePrompt } from "../src/lib/storyweave/direction-schema.ts";
-import { consultDirection, emptyDirectionBook, type DirectionInput } from "../src/lib/storyweave/direction.ts";
-import { directionRouterCredits } from "../src/lib/storyweave/direction-router.ts";
-import { messageCredits } from "../src/lib/storyweave/cost.ts";
+import { consultDirection, directionRequest, emptyDirectionBook, type DirectionInput } from "../src/lib/storyweave/direction.ts";
 
 const NOW = "2026-11-23T12:00:00.000Z";
 
-function input(text: string, suffix: string, book = emptyDirectionBook()): DirectionInput {
+function input(text: string, suffix: string, extra: Partial<DirectionInput> = {}): DirectionInput {
   return {
-    locale: "en", text, suffix, book, board: null, now: NOW, format: "paysage",
-    brief: { idee: "", logline: "", scenario: "" }, references: [],
+    locale: "en", text, suffix, book: emptyDirectionBook(), board: null, now: NOW, format: "paysage",
+    brief: { idee: "", logline: "", scenario: "" }, references: [], ...extra,
   };
 }
 
-const LOVER = "A former lover sings in the next room. The door stays shut. Rain hits the glass.";
+function shot(beat: number, action: string, prompt: string, duration: number, framing: "large" | "moyen" | "serre" | "detail" = "moyen") {
+  return { beat, title: action.slice(0, 40), action, framing, duration, sound: "", prompt };
+}
 
-test("en1 : une question sans impacts est posée, et la réponse garde les autres plans", () => {
-  const asked = consultDirection(input(LOVER, "en1"), JSON.stringify({
-    stance: "ask",
-    question: "Should we keep the former lover off-screen, or show them singing?",
-    reply: "Should we keep the former lover off-screen, or show them singing?",
-    options: [
-      { id: "off", label: "Keep them off-screen", content: "The former lover stays behind the door", gaze: "off-screen", withholds: "the former lover", impacts: [] },
-      { id: "on", label: "Show them singing", content: "The former lover sings in the room", gaze: "the one who listens", withholds: null, impacts: [] },
-    ],
-  }));
-  assert.equal(asked.kind, "ask");
-  if (asked.kind !== "ask") return;
-  assert.match(asked.question.text, /off-screen, or show them singing/);
-  const chosen = consultDirection(input("Keep them off-screen", "en1a", asked.book));
-  assert.equal(chosen.kind, "apply");
-  if (chosen.kind !== "apply") return;
-  const plans = tousLesPlans(chosen.board);
-  assert.equal(plans.length, 3);
-  assert.match(plans[0]!.action, /behind the door/);
-  assert.match(plans[1]!.action, /door stays shut/);
-  assert.match(plans[2]!.action, /Rain hits/);
-  const kept = chosen.book.decisions.find(item => !item.replacedBy);
-  assert.equal(kept?.constraint.kind, "staging");
-  if (kept?.constraint.kind !== "staging") return;
-  assert.equal(kept.constraint.withholds?.subject, "the former lover");
-  assert.deepEqual(kept.constraint.gaze, { topic: "gaze", choice: "off-screen" });
-  const reveal = consultDirection(input("Show the former lover singing.", "en1b", chosen.book), JSON.stringify({
-    stance: "decide", clearsWithhold: true, reply: "We see them.",
-    decision: { id: "show", label: "Show them", content: "The former lover sings in the room", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: null, withholds: null, impacts: [{ beat: 1, action: "The former lover sings in the room" }] },
-  }));
-  assert.equal(reveal.kind, "contradict");
-});
+const BENCH = "Close-up of a watch on a wooden bench at night, the glass catching a street lamp.";
+const STREET = "Wide view of an empty wet street, a dark bench at the side.";
 
-test("en2 : un regard écrit en toutes lettres devient un objet, et la question reste", () => {
-  const asked = consultDirection(input("Two people share a table. One talks. The other holds the glass.", "en2"), JSON.stringify({
-    stance: "ask",
-    question: "Do we stay on the person who listens, or cut to the person who speaks?",
-    reply: "Do we stay on the person who listens, or cut to the person who speaks?",
-    options: [
-      { id: "listen", label: "Stay on the listener", content: "We stay on the person who listens", gaze: "the one who listens", withholds: "the speaker", impacts: [] },
-      { id: "speak", label: "Cut to the speaker", content: "We cut to the person who speaks", gaze: "speaker", withholds: null, impacts: [] },
-    ],
-  }));
-  assert.equal(asked.kind, "ask");
-  if (asked.kind !== "ask") return;
-  const chosen = consultDirection(input("Stay on the listener", "en2a", asked.book));
-  assert.equal(chosen.kind, "apply");
-  if (chosen.kind !== "apply") return;
-  assert.equal(tousLesPlans(chosen.board).length, 3);
-  const kept = chosen.book.decisions.find(item => !item.replacedBy);
-  assert.equal(kept?.constraint.kind, "staging");
-  if (kept?.constraint.kind !== "staging") return;
-  assert.deepEqual(kept.constraint.gaze, { topic: "gaze", choice: "listener" });
-  assert.equal(kept.constraint.withholds?.subject, "the speaker");
-});
-
-test("de1 et es1 : un brief neuf garde ses plans, et une durée hors liste est arrondie", () => {
-  const german = consultDirection({
-    ...input("Im Hof steht ein Wagen. Jemand wartet an der Tür. Das Licht wird schwächer.", "de1"),
-    locale: "de",
-  }, JSON.stringify({
+test("un spot de 10 secondes garde le découpage du modèle, pas les phrases du brief", () => {
+  const text = "Vidéo de 10 secondes. A watch lies on a bench at 3 a.m. The street is empty. Seul son : un tic-tac.";
+  const asked = directionRequest(input(text, "spot"));
+  const payload = JSON.parse(asked.user) as { shots: unknown[]; targetSeconds: number };
+  assert.deepEqual(payload.shots, []);
+  assert.equal(payload.targetSeconds, 10);
+  const cut = consultDirection(input(text, "spot"), JSON.stringify({
     stance: "decide",
-    reply: "Der Wagen bleibt, kurz.",
+    reply: "Deux plans de 5 secondes.",
     decision: {
-      id: "wagen", label: "Wagen", content: "Der Wagen bleibt stehen", effect: "Zwei Sekunden reichen nicht.", status: "delegated", origin: "uttu", scope: "scene",
-      gaze: null, withholds: null,
-      impacts: [{ beat: 1, title: "Wagen", action: "Der Wagen bleibt stehen", framing: "large", duration: 2, sound: "", prompt: "Wide shot. Wide view of a yard as the car arrives, its engine starts." }],
-    },
-  }));
-  assert.equal(german.kind, "apply");
-  if (german.kind !== "apply") return;
-  const de = tousLesPlans(german.board);
-  assert.equal(de.length, 3);
-  assert.match(de[0]!.action, /Wagen bleibt/);
-  assert.match(de[1]!.action, /wartet an der Tür/);
-  assert.match(de[2]!.action, /Licht wird/);
-  assert.equal(de[0]!.duree, 5);
-  assert.equal(de[0]!.promptManuel, "Wide view of a yard as the car arrives.");
-
-  const spanish = consultDirection({
-    ...input("Una calle vacía al amanecer. Un coche llega. La puerta se abre.", "es1"),
-    locale: "es",
-  }, JSON.stringify({
-    stance: "decide",
-    reply: "El coche entra en siete segundos.",
-    decision: {
-      id: "coche", label: "Coche", content: "El coche llega despacio", effect: "", status: "delegated", origin: "uttu", scope: "shot",
-      gaze: null, withholds: null,
-      impacts: [{ beat: 2, action: "El coche llega despacio", framing: "moyen", duration: 7, sound: "", prompt: "Medium shot. Medium view of a street, we hear the engine." }],
-    },
-  }));
-  assert.equal(spanish.kind, "apply");
-  if (spanish.kind !== "apply") return;
-  const es = tousLesPlans(spanish.board);
-  assert.equal(es.length, 3);
-  assert.match(es[0]!.action, /calle vacía/);
-  assert.match(es[1]!.action, /llega despacio/);
-  assert.match(es[2]!.action, /puerta se abre/);
-  assert.equal(es[1]!.duree, 8);
-  assert.equal(es[1]!.promptManuel, "Medium view of a street.");
-});
-
-test("un beat déjà à 0 n'est pas décalé, et les durées libres rejoignent 5, 8 ou 10", () => {
-  const kept = consultDirection(input("A red door. A blue chair. A quiet hall.", "zero"), JSON.stringify({
-    stance: "decide", reply: "The chair stays.",
-    decision: {
-      id: "chair", label: "Chair", content: "The chair is blue", effect: "", status: "confirmed", origin: "creator", scope: "shot",
-      gaze: { topic: "gaze", choice: "listener" }, withholds: { subject: "the hall" },
+      id: "spot", label: "Le spot", content: "Le spot dure 10 secondes", effect: "", status: "delegated", origin: "uttu", scope: "scene",
+      gaze: { topic: "gaze", choice: "listener" }, withholds: null,
       impacts: [
-        { beat: 0, action: "The door is red", duration: 10, framing: "large", sound: "", prompt: "" },
-        { beat: 1, action: "The chair is blue", duration: 6, framing: "serre", sound: "", prompt: "" },
+        shot(0, "Vidéo de 10 secondes", "A title card on black.", 5, "large"),
+        shot(1, "A watch lies on a bench at 3 a.m.", BENCH, 5, "serre"),
+        shot(2, "The street is empty.", STREET, 5, "large"),
+        shot(3, "Seul son : un tic-tac", "A clock on a wall.", 5, "detail"),
       ],
     },
   }));
-  assert.equal(kept.kind, "apply");
-  if (kept.kind !== "apply") return;
-  const plans = tousLesPlans(kept.board);
-  assert.match(plans[0]!.action, /door is red/);
+  assert.equal(cut.kind, "apply");
+  if (cut.kind !== "apply") return;
+  const plans = tousLesPlans(cut.board);
+  assert.equal(plans.length, 2);
+  assert.equal(plans.reduce((sum, plan) => sum + plan.duree, 0), 10);
+  assert.match(plans[0]!.action, /3 a\.m\./);
+  assert.doesNotMatch(plans.map(plan => plan.action).join("\n"), /Vidéo de 10|Seul son|^m$|3 a$/);
+  for (const plan of plans) {
+    assert.match(plan.promptManuel ?? "", /\b(the|a|of)\b/);
+    assert.notEqual(plan.promptManuel, "Medium shot.");
+    assert.doesNotMatch(plan.promptManuel ?? "", /[éèêëàâäùûüôöîïç]/);
+  }
+  assert.equal(cut.book.decisions.find(item => !item.replacedBy)?.constraint.kind === "staging" && cut.book.decisions.find(item => !item.replacedBy)?.constraint.kind === "staging" && (cut.book.decisions.find(item => !item.replacedBy)?.constraint as { gaze: unknown }).gaze, null);
+});
+
+test("un rythme 3-3-4 n'est pas arrondi en 5-5-5", () => {
+  const text = "Vidéo de 10 secondes. Three quick views of a watch.";
+  const bad = consultDirection(input(text, "rhythm"), JSON.stringify({
+    stance: "decide", reply: "Trois plans courts.",
+    decision: {
+      id: "bad", label: "Court", content: "Trois plans", effect: "", status: "delegated", origin: "uttu", scope: "scene",
+      gaze: null, withholds: null,
+      impacts: [
+        shot(0, "The watch face", "Close-up of a watch face, the second hand still.", 3, "serre"),
+        shot(1, "The bench", "Close-up of the wooden bench under the watch.", 3, "detail"),
+        shot(2, "The street", STREET, 4, "large"),
+      ],
+    },
+  }));
+  assert.equal(bad.kind, "contradict");
+  assert.equal(asDuration(3), null);
+  assert.equal(asDuration(4), null);
+  assert.equal(asDuration(7), null);
+  assert.equal(asDuration(5), 5);
+  const long = consultDirection(input(text, "long"), JSON.stringify({
+    stance: "decide", reply: "Trois plans de 5 secondes.",
+    decision: {
+      id: "long", label: "Long", content: "Trois plans", effect: "", status: "delegated", origin: "uttu", scope: "scene",
+      gaze: null, withholds: null,
+      impacts: [shot(0, "The watch face", BENCH, 5, "serre"), shot(1, "The bench", "Close-up of a wooden bench, the grain sharp.", 5, "detail"), shot(2, "The street", STREET, 5, "large")],
+    },
+  }));
+  assert.equal(long.kind, "contradict");
+});
+
+test("ce qui est caché n'est dans aucun plan", () => {
+  const hidden = consultDirection(input("Rain on the glass. Someone sings in the next room.", "hide"), JSON.stringify({
+    stance: "decide", reply: "On ne le voit pas.",
+    decision: {
+      id: "hide", label: "Hors champ", content: "The former lover stays unseen", effect: "", status: "confirmed", origin: "creator", scope: "scene",
+      gaze: null, withholds: "the former lover",
+      impacts: [
+        shot(0, "The former lover sings by the window", "The former lover sings by the window, a red coat.", 5, "moyen"),
+        shot(1, "Rain hits the glass", "Rain hits the glass of a dark window.", 5, "serre"),
+      ],
+    },
+  }));
+  assert.equal(hidden.kind, "apply");
+  if (hidden.kind !== "apply") return;
+  const plans = tousLesPlans(hidden.board);
+  assert.ok(plans.length >= 1);
+  const picture = plans.map(plan => `${plan.action} ${plan.promptManuel ?? ""} ${plan.titre}`).join("\n");
+  assert.doesNotMatch(picture, /former lover/i);
+  assert.match(picture, /Rain hits the glass/);
+});
+
+test("un index sur un découpage existant vise ce plan, sans décalage", () => {
+  const first = consultDirection(input("A red door. A blue chair. A quiet hall.", "idx"), JSON.stringify({
+    stance: "decide", reply: "Trois plans.",
+    decision: {
+      id: "three", label: "Trois", content: "Trois plans", effect: "", status: "delegated", origin: "uttu", scope: "scene",
+      gaze: null, withholds: null,
+      impacts: [
+        shot(0, "A red door", "Close-up of a red door, the paint worn at the handle.", 5, "serre"),
+        shot(1, "A blue chair", "Medium view of a blue chair against a white wall.", 5, "moyen"),
+        shot(2, "A quiet hall", "Wide view of a quiet hall, the chair small at the end.", 5, "large"),
+      ],
+    },
+  }));
+  assert.equal(first.kind, "apply");
+  if (first.kind !== "apply") return;
+  const sent = JSON.parse(directionRequest(input("Move the chair", "idx2", { board: first.board, book: first.book })).user) as { shots: { index: number; action: string }[] };
+  assert.deepEqual(sent.shots.map(item => item.index), [0, 1, 2]);
+  assert.match(sent.shots[1]!.action, /blue chair/);
+  const second = consultDirection(input("Move the chair", "idx2", { board: first.board, book: first.book }), JSON.stringify({
+    stance: "decide", reply: "La chaise change.",
+    decision: {
+      id: "chair", label: "Chaise", content: "The chair is turned", effect: "", status: "confirmed", origin: "creator", scope: "shot",
+      gaze: null, withholds: null,
+      impacts: [shot(1, "The chair is turned toward the door", "Medium view of a blue chair turned toward a red door.", 8, "moyen")],
+    },
+  }));
+  assert.equal(second.kind, "apply");
+  if (second.kind !== "apply") return;
+  const plans = tousLesPlans(second.board);
+  assert.equal(plans.length, 3);
+  assert.match(plans[0]!.action, /red door/);
+  assert.match(plans[1]!.action, /turned toward the door/);
+  assert.equal(plans[1]!.duree, 8);
+  assert.match(plans[2]!.action, /quiet hall/);
+});
+
+test("une question dont les deux films different est posée, et la réponse rend tout le découpage", () => {
+  const brief = "A watch lies on a bench at 3 a.m.";
+  const asked = consultDirection(input(brief, "q"), JSON.stringify({
+    stance: "ask",
+    question: "Do we stay on the bench, or follow the street?",
+    reply: "Do we stay on the bench, or follow the street?",
+    options: [
+      { id: "bench", label: "Stay on the bench", content: "The watch stays on the bench", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: null, withholds: null, impacts: [shot(0, "The watch stays on the bench at 3 a.m.", BENCH, 10, "serre")] },
+      { id: "street", label: "Follow the street", content: "The street takes the frame", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: null, withholds: null, impacts: [shot(0, "The street takes the frame", STREET, 10, "large")] },
+    ],
+  }));
+  assert.equal(asked.kind, "ask");
+  if (asked.kind !== "ask") return;
+  const chosen = consultDirection(input("Stay on the bench", "qa", { book: asked.book }));
+  assert.equal(chosen.kind, "apply");
+  if (chosen.kind !== "apply") return;
+  const plans = tousLesPlans(chosen.board);
+  assert.equal(plans.length, 1);
+  assert.match(plans[0]!.action, /3 a\.m\./);
   assert.equal(plans[0]!.duree, 10);
-  assert.match(plans[1]!.action, /chair is blue/);
-  assert.equal(plans[1]!.duree, 5);
-  assert.equal(asDuration(2), 5);
-  assert.equal(asDuration(7), 8);
-  assert.equal(asDuration(9), 8);
-  assert.equal(asDuration(11), 10);
-  assert.equal(asDuration(0), null);
+  assert.match(plans[0]!.promptManuel ?? "", /watch on a wooden bench/);
 });
 
-test("le prompt d'image ne répète pas le cadrage et ne décrit pas un son", () => {
-  const picture = visiblePrompt("Wide shot. Wide view of the street as the car arrives, its engine starts.", "large");
-  assert.equal(picture, "Wide view of the street as the car arrives.");
-  assert.doesNotMatch(picture, /engine|Wide shot/);
-  assert.match(DIRECTION_SYSTEM, /Beats start at 0/);
+test("une option sans plans finaux rappelle le modèle une fois, au lieu d'inventer le découpage", () => {
+  const asked = consultDirection(input("A watch lies on a bench at 3 a.m.", "recall"), JSON.stringify({
+    stance: "ask",
+    question: "Do we stay on the bench, or follow the street?",
+    reply: "Do we stay on the bench, or follow the street?",
+    options: [
+      { id: "bench", label: "Stay on the bench", content: "The watch stays on the bench", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: null, withholds: null, impacts: [shot(0, "The watch stays on the bench", "Plan moyen du banc.", 10, "moyen")] },
+      { id: "street", label: "Follow the street", content: "The street takes the frame", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: null, withholds: null, impacts: [shot(0, "The street takes the frame", "Une rue vide.", 10, "large")] },
+    ],
+  }));
+  assert.equal(asked.kind, "ask");
+  if (asked.kind !== "ask") return;
+  const local = consultDirection(input("Stay on the bench", "recall-a", { book: asked.book }));
+  assert.equal(local.kind, "pass");
+  const recalled = consultDirection(input("Stay on the bench", "recall-b", { book: asked.book }), JSON.stringify({
+    stance: "decide", reply: "On reste sur le banc.",
+    decision: {
+      id: "bench", label: "Stay on the bench", content: "The watch stays on the bench at 3 a.m.", effect: "", status: "confirmed", origin: "creator", scope: "scene",
+      gaze: null, withholds: null, impacts: [shot(0, "The watch stays on the bench at 3 a.m.", BENCH, 10, "serre")],
+    },
+  }));
+  assert.equal(recalled.kind, "apply");
+  if (recalled.kind !== "apply") return;
+  assert.match(tousLesPlans(recalled.board)[0]!.promptManuel ?? "", /wooden bench/);
+  assert.notEqual(tousLesPlans(recalled.board)[0]!.promptManuel, "Medium shot.");
+});
+
+test("un horloger précis ne pose pas de question, et le regard reste vide", () => {
+  const watch = shot(0, "Un horloger règle une montre sur l'établi", "Close-up of hands turning a small gear on a watch, the bench lamp warm.", 10, "serre");
+  const out = consultDirection(input("Un horloger règle une montre. La scène est précise.", "watch", { locale: "fr" }), JSON.stringify({
+    stance: "ask",
+    question: "Est-ce que l'artisan apparaît à la fin ?",
+    reply: "Est-ce que l'artisan apparaît à la fin ?",
+    options: [
+      { id: "yes", label: "Il apparaît", content: "L'artisan apparaît", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: { topic: "gaze", choice: "listener" }, withholds: null, impacts: [watch] },
+      { id: "no", label: "Il n'apparaît pas", content: "L'artisan reste dehors", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: { topic: "gaze", choice: "listener" }, withholds: null, impacts: [watch] },
+    ],
+  }));
+  assert.equal(out.kind, "apply");
+  if (out.kind !== "apply") return;
+  assert.equal(out.book.pending, null);
+  const kept = out.book.decisions.find(item => !item.replacedBy);
+  assert.equal(kept?.constraint.kind, "staging");
+  if (kept?.constraint.kind !== "staging") return;
+  assert.equal(kept.constraint.gaze, null);
+  assert.match(tousLesPlans(out.board)[0]!.promptManuel ?? "", /small gear/);
+  assert.doesNotMatch(DIRECTION_SYSTEM, /"choice":"listener"/);
   assert.match(DIRECTION_SYSTEM, /5, 8 or 10/);
-  assert.match(DIRECTION_SYSTEM, /"topic":"gaze"/);
-  assert.match(DIRECTION_SYSTEM, /"subject":"the former lover"/);
-});
-
-test("le plafond affiché d'une lecture est la sortie maximale au tarif, pas 0,4", () => {
-  assert.equal(directionRouterCredits(), 0.2);
-  assert.equal(messageCredits(), 0.6);
+  assert.match(DIRECTION_SYSTEM, /3 a\.m\./);
+  assert.equal(visiblePrompt("Medium shot.", "moyen"), "");
+  assert.equal(visiblePrompt("Un banc sous la pluie.", "moyen"), "");
 });

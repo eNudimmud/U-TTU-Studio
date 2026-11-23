@@ -4,7 +4,7 @@
 // This module keeps the decision book, applies that reading to the cut,
 // and refuses to spend a credit. A render still waits for its own quote.
 
-import { fold } from "../intention/words.ts";
+import { containsPhrase, fold, padded } from "../intention/words.ts";
 import { promptDuPlan } from "../storyboard/prompt.ts";
 import {
   nouvelId, planVide, storyboardVide, tousLesPlans, type Cadrage, type Format, type PlanSB, type Storyboard,
@@ -132,6 +132,20 @@ const PREFERENCE = {
     filmed: (title: string) => `La toma ya guardada de « ${title} » se queda. Puede pedir otra revisión.`,
     contradict: (subject: string) => `Decidiste que ${subject} sigue fuera de campo. Mostrarlo ahora rompería esa decisión. Dime qué plano debe cambiar.`,
   },
+} as const;
+
+const RHYTHM = {
+  en: "Those lengths are not 5, 8 or 10, or they do not add up to the spot. I am not rounding them.",
+  fr: "Ces durées ne sont pas 5, 8 ou 10, ou elles ne font pas la longueur du spot. Je ne les arrondis pas.",
+  de: "Diese Längen sind nicht 5, 8 oder 10, oder sie ergeben nicht die Länge des Spots. Ich runde sie nicht.",
+  es: "Esas duraciones no son 5, 8 o 10, o no suman la duración del spot. No las redondeo.",
+} as const;
+
+const PICTURE = {
+  en: "A shot has no English picture of what is visible. I am not keeping a framing label in its place.",
+  fr: "Un plan n'a pas de prompt anglais de ce qui est visible. Je ne garde pas une étiquette de cadrage à la place.",
+  de: "Einer Einstellung fehlt das englische Bild dessen, was sichtbar ist. Ich setze keine Kadrierungszeile an diese Stelle.",
+  es: "A un plano le falta el prompt en inglés de lo que se ve. No dejo una etiqueta de encuadre en su lugar.",
 } as const;
 
 const YES = /\b(oui|yes|ja|si|para esta|for this film|pour ce film|fur diesen film)\b/;
@@ -298,8 +312,52 @@ export function directionRequest(input: DirectionInput) {
     brief: input.brief,
     decisions,
     pending: input.book.pending ? { text: input.book.pending.text, choices: input.book.pending.choices } : null,
-    shots: shotList(input.board).map(plan => ({ action: plan.action, framing: plan.cadrage, sound: plan.son.ambiance })),
+    shots: shotList(input.board).map((plan, index) => ({
+      index,
+      action: plan.action,
+      framing: plan.cadrage,
+      duration: plan.duree,
+      sound: plan.son.ambiance,
+      prompt: plan.promptManuel ?? "",
+    })),
+    targetSeconds: targetSecondsOf([input.text, input.brief.idee, input.brief.logline, input.brief.scenario].join("\n")),
   });
+}
+
+function targetSecondsOf(text: string): number | null {
+  const named = fold(text).match(/\b(\d{1,3})\s*(?:secondes?|seconds?)\b/);
+  if (!named?.[1]) return null;
+  const seconds = Number(named[1]);
+  return seconds > 0 && seconds <= 600 ? seconds : null;
+}
+
+function isMeta(action: string): boolean {
+  const line = action.trim();
+  if (!line) return false;
+  if (/^(seul son|only sound|nur ton|solo sonido)\s*:/i.test(line)) return true;
+  if (/^(vidéo|video)\s+de\s+\d+\s*secondes?\.?$/i.test(line)) return true;
+  if (/^(a\s+)?\d+\s*-?\s*seconds?\s+(video|spot|film)\.?$/i.test(line)) return true;
+  return false;
+}
+
+function dialoguePair(text: string): boolean {
+  const folded = fold(text);
+  const speaks = /\b(parle|parlent|parler|speak|speaks|speaking|speaker|spricht|sprechen|habla|hablan|dialogue|dialog|dispute|argument|streit)\b/.test(folded);
+  const listens = /\b(ecoute|ecoutent|ecouter|listen|listens|listening|listener|zuhor|zuhort|escucha|escuchan)\b/.test(folded);
+  return speaks && listens;
+}
+
+function mentions(text: string, subject: string): boolean {
+  return subject.trim().length > 2 && containsPhrase(padded(text), subject);
+}
+
+function splitSentences(text: string): string[] {
+  const masked = text.replace(/\b(\d{1,2})\s*([ap])\.m\./gi, "$1 $2\u0000m\u0000");
+  return masked.split(/(?<=[.!?…])\s+/).map(part => part.replace(/\u0000m\u0000/g, ".m.").trim()).filter(Boolean);
+}
+
+function withoutSubject(text: string, subject: string): string {
+  return splitSentences(text).filter(part => !mentions(part, subject)).join(" ").trim();
 }
 
 function matches(text: string, choice: { id: string; label: string }): boolean {
@@ -437,35 +495,102 @@ function preferenceQuestion(input: DirectionInput, label: string, topic: string,
   };
 }
 
-/** A reply that never uses beat 0 is counted from 1. The first shot is then beat 0. */
-function shiftOneBased(impacts: ShotImpact[]): ShotImpact[] {
-  const indexed = impacts.filter(item => item.beat >= 0);
-  if (!indexed.length || indexed.some(item => item.beat === 0)) return impacts;
-  return impacts.map(item => item.beat >= 1 ? { ...item, beat: item.beat - 1 } : item);
+function pictureImpacts(impacts: ShotImpact[]): ShotImpact[] {
+  return impacts.filter(impact => !isMeta(impact.action));
+}
+
+function usableCut(option: DirectionOption): boolean {
+  const shots = pictureImpacts(option.impacts);
+  if (!shots.length || shots.some(impact => impact.rejectedDuration)) return false;
+  return shots.every(impact => impact.action.trim() && visiblePrompt(impact.prompt, impact.framing));
+}
+
+function filmKey(option: DirectionOption): string {
+  return pictureImpacts(option.impacts).map(impact => [impact.action, impact.framing ?? "", impact.duration ?? "", impact.prompt].join("~")).join("\n");
+}
+
+function differentFilms(left: DirectionOption, right: DirectionOption): boolean {
+  const a = filmKey(left);
+  const b = filmKey(right);
+  return a !== "" && b !== "" && a !== b;
+}
+
+function rhythmProblem(impacts: ShotImpact[], target: number | null, soundOnly: boolean): "illegal" | "sum" | null {
+  if (soundOnly) return null;
+  const shots = pictureImpacts(impacts);
+  if (shots.some(impact => impact.rejectedDuration)) return "illegal";
+  if (target && shots.length && shots.every(impact => impact.duration) && shots.reduce((sum, impact) => sum + (impact.duration ?? 0), 0) !== target) return "sum";
+  return null;
+}
+
+function emptyBoard(input: DirectionInput, title: string, format: Format): Storyboard {
+  const sb = storyboardVide({ id: nouvelId(title || "story", input.suffix), titre: title || "Storyboard", idee: input.text.slice(0, 600), format, now: input.now });
+  return { ...sb, scenario: (input.brief.scenario || input.text).slice(0, 8000), logline: title.slice(0, 240), sequences: [{ id: "s1", titre: title.slice(0, 80), resume: title.slice(0, 240), plans: [] }] };
+}
+
+function concealBoard(board: Storyboard, subject: string): { board: Storyboard; leaked: boolean } {
+  let leaked = false;
+  const sequences = board.sequences.map(seq => ({
+    ...seq,
+    plans: seq.plans.flatMap(plan => {
+      const action = withoutSubject(plan.action, subject);
+      const prompt = withoutSubject(plan.promptManuel ?? "", subject);
+      const title = withoutSubject(plan.titre, subject);
+      if (mentions(action, subject) || mentions(prompt, subject) || mentions(title, subject)) leaked = true;
+      if (!action.trim() && !prompt.trim()) return [];
+      return [{ ...plan, titre: title || action.slice(0, 80), action, promptManuel: prompt || null }];
+    }),
+  }));
+  return { board: { ...board, sequences }, leaked };
 }
 
 function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: boolean): DirectionOutcome {
   const format = input.format ?? input.board?.format ?? "paysage";
   const source = (input.book.pending?.topic === "staging" ? input.book.pending.source : "") || input.text.trim() || input.brief.scenario || input.brief.idee;
-  let board = input.board ?? undirectedBoard(source, { now: input.now, suffix: input.suffix, format });
-  const sceneTitle = (board.sequences[0]?.titre || option.label || "Scene").slice(0, 80);
-  let impacts = shiftOneBased(option.impacts);
-  if (!impacts.length && !soundOnly) {
-    impacts = [{ beat: 0, title: option.label.slice(0, 80), action: option.content.slice(0, 240), framing: null, duration: null, sound: "", prompt: "" }];
+  const corpus = [source, input.brief.idee, input.brief.logline, input.brief.scenario, ...option.impacts.map(impact => impact.action)].join("\n");
+  const target = targetSecondsOf(corpus);
+  if (rhythmProblem(option.impacts, target, soundOnly)) return { kind: "contradict", book: input.book, reply: RHYTHM[input.locale] };
+  const shots = pictureImpacts(option.impacts);
+  if (!soundOnly && (shots.length === 0 || shots.some(impact => !impact.action.trim() || !visiblePrompt(impact.prompt, impact.framing)))) {
+    return { kind: "contradict", book: input.book, reply: PICTURE[input.locale] };
   }
+  const fresh = !input.board;
+  const sceneTitle = (option.impacts.find(impact => impact.action && !isMeta(impact.action))?.action || option.label || "Scene").slice(0, 80);
+  let board = input.board ?? emptyBoard(input, sceneTitle, format);
+  const ordered = fresh ? [...shots].sort((a, b) => a.beat - b.beat) : shots;
   const prompts: Record<string, string> = {};
   const sounds: Record<string, string> = {};
   const shotIds: string[] = [];
-  for (const impact of impacts) {
+  for (const impact of ordered) {
     const prompt = visiblePrompt(impact.prompt, impact.framing);
+    if (!soundOnly && !prompt) continue;
+    const existingCount = tousLesPlans(board).length;
+    if (!fresh && impact.beat >= existingCount) continue;
     const id = tidy("p", `${input.suffix}${shotIds.length}`);
-    const shot = makeShot(id, format, impact.title || (soundOnly ? "" : option.label), impact.action, impact.framing, impact.sound, impact.duration);
+    const shot = makeShot(id, format, impact.title || (soundOnly ? "" : impact.action.slice(0, 80)), impact.action, impact.framing, impact.sound, impact.duration);
     shot.promptManuel = prompt || null;
-    const written = writeShot(board, impact.beat, shot, sceneTitle, impact.duration);
+    const written = writeShot(board, fresh ? -1 : impact.beat, shot, sceneTitle, impact.duration);
     board = written.board;
     shotIds.push(written.id);
     if (prompt) prompts[written.id] = prompt;
     if (impact.sound) sounds[written.id] = impact.sound;
+  }
+  if (!shotIds.length && !soundOnly) return { kind: "contradict", book: input.book, reply: PICTURE[input.locale] };
+  const subject = soundOnly ? "" : option.withholds?.subject ?? "";
+  if (subject) {
+    const cleaned = concealBoard(board, subject);
+    const left = tousLesPlans(cleaned.board);
+    if (cleaned.leaked || left.length === 0) return { kind: "contradict", book: input.book, reply: PREFERENCE[input.locale].contradict(subject) };
+    board = cleaned.board;
+    const still = new Set(left.map(plan => plan.id));
+    for (let index = shotIds.length - 1; index >= 0; index -= 1) {
+      const shotId = shotIds[index];
+      if (!shotId || still.has(shotId)) continue;
+      shotIds.splice(index, 1);
+      delete prompts[shotId];
+      delete sounds[shotId];
+    }
+    for (const plan of left) if (shotIds.includes(plan.id) && plan.promptManuel) prompts[plan.id] = plan.promptManuel;
   }
   if (!shotIds.length && soundOnly) {
     const first = tousLesPlans(board)[0];
@@ -499,11 +624,11 @@ function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: 
       ...book,
       decisions: [...book.decisions, decisionRow({
         id, content: option.content, effect: option.effect, status: option.status, origin: option.origin, scope: option.scope,
-        sceneIds, shotIds, constraint: { kind: "staging", prompts, sounds, withholds: option.withholds, gaze: option.gaze }, now: input.now,
+        sceneIds, shotIds, constraint: { kind: "staging", prompts, sounds, withholds: option.withholds, gaze: dialoguePair(corpus) ? option.gaze : null }, now: input.now,
       })],
     };
   }
-  const gaze = !soundOnly && option.origin === "creator" && option.status === "confirmed" ? option.gaze : null;
+  const gaze = !soundOnly && option.origin === "creator" && option.status === "confirmed" && dialoguePair(corpus) ? option.gaze : null;
   let pending: DirectionQuestion | null = null;
   if (gaze && !projectPreference(book, gaze.topic) && !book.declined.includes(gaze.topic) && gazeCount(book, gaze.topic, gaze.choice) >= 2) {
     const prompt = Object.values(prompts)[0] ?? "";
@@ -563,7 +688,7 @@ export function settleLocal(input: DirectionInput): DirectionOutcome | null {
     return null;
   }
   const option = pending.options.find(item => pending.choices.some(choice => choice.id === item.id) && (matches(input.text, item) || pending.choices.some(choice => choice.id === item.id && matches(input.text, choice))));
-  if (!option) return null;
+  if (!option || !usableCut(option)) return null;
   return applyOption(input, option, false);
 }
 
@@ -584,7 +709,13 @@ function applyReading(input: DirectionInput, reading: DirectionReading): Directi
   }
   if (reading.stance === "ask") {
     const options = reading.options.slice(0, 2);
-    if (!reading.question || options.length < 2) return reading.decision ? applyOption(input, reading.decision, reading.soundOnly) : { kind: "pass" };
+    const left = options[0];
+    const right = options[1];
+    if (!reading.question || !left || !right || !differentFilms(left, right)) {
+      if (reading.decision) return applyOption(input, reading.decision, reading.soundOnly);
+      if (left && right && usableCut(left)) return applyOption(input, left, false);
+      return { kind: "pass" };
+    }
     const question: DirectionQuestion = {
       id: tidy("q", input.suffix),
       text: reading.question,
@@ -614,21 +745,6 @@ export function consultDirection(input: DirectionInput, modelText?: string | nul
   const reading = parseDirectionReading(modelText);
   if (!reading) return { kind: "pass" };
   return applyReading(input, reading);
-}
-
-/** The cut a brief would get if Uttu never asked. Used to show what the answer changes. */
-export function undirectedBoard(text: string, options: { now: string; suffix: string; format?: Format }): Storyboard {
-  const format = options.format ?? "paysage";
-  const sentences = text.split(/(?<=[.!?…])\s+/).map(part => part.trim()).filter(Boolean).slice(0, 6);
-  const beats = sentences.length ? sentences : [text.trim()];
-  const title = (beats[0] || "Storyboard").slice(0, 80);
-  const sb = storyboardVide({ id: nouvelId(title, options.suffix), titre: title, idee: text.slice(0, 600), format, dureeCible: 15, now: options.now });
-  const plans = beats.map((beat, index) => {
-    const shot = makeShot(`p${index + 1}`, format, beat.slice(0, 48), beat, "moyen");
-    shot.promptManuel = visiblePrompt(beat, "moyen") || null;
-    return shot;
-  });
-  return { ...sb, logline: beats[0]?.slice(0, 240) ?? "", scenario: text.slice(0, 8000), sequences: [{ id: "s1", titre: title, resume: beats[0]?.slice(0, 240) ?? "", plans }] };
 }
 
 export function cutSummary(board: Storyboard): string {
