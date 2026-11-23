@@ -2285,3 +2285,5 @@ button.u-import-run:disabled { opacity: 0.55; cursor: not-allowed; }
   button.u-import-card { flex-basis: 100%; max-width: none; min-height: 44px; }
 }
 .u-costs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; }
+.u-rv-fiche { display: grid; gap: 8px; margin: 0 0 12px; }
+.u-rv-light { display: grid; gap: 8px; justify-self: center; width: min(100%, 640px); }

@@ -9,7 +9,7 @@ test("open-weights conversation uses Qwen3-VL and never the hosted router", () =
 });
 
 test("with open-weights off, the panel's Comfy conversation is the router", () => {
-  assert.equal(conversationEngine(false), "router-gpt5-nano");
+  assert.equal(conversationEngine(false), "router-chat");
   assert.equal(routerChatAllowed(false), true);
 });
 
