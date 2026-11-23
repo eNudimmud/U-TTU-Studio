@@ -19,12 +19,12 @@ export const ROUTER_MODEL = "openai/gpt-6-luna";
 export const ROUTER_URL = `https://api.comfy.org/v2/models/${ROUTER_MODEL}`;
 
 /**
- * Rate card for GPT-6 Luna, credits per million tokens: OpenAI standard list price read on 22 Nov 2026
- * (developers.openai.com/api/docs/models/gpt-6-luna: input $0.10, cached input $0.01, output $0.50)
- * times 211 credits per USD. Router bills OpenAI models at list price; the GPT-5 Nano card it replaces
- * ($0.05 / $0.005 / $0.40 → 10.55 / 1.055 / 84.4) followed the same rule. OpenAI shuts GPT-5 Nano down on 11 Dec 2026.
+ * Rate card for GPT-6 Luna, credits per million tokens: OpenAI standard list price read on 23 Nov 2026
+ * (developers.openai.com/api/docs/models/gpt-6-luna: input $0.10, cached input $0.01,
+ * cache writes $0.125 for 30 minutes and 2.5× input for 12 hours, output $0.50)
+ * times 211 credits per USD. A cache write is not plain input. Router bills OpenAI models at list price.
  */
-export const ROUTER_RATES = { input: 21.1, cachedInput: 2.11, output: 105.5 } as const;
+export const ROUTER_RATES = { input: 21.1, cachedInput: 2.11, cacheWrite: 26.375, cacheWriteLong: 52.75, output: 105.5 } as const;
 
 export const MAX_MESSAGE = 500;
 /** Project context sent with a message: names only, cut to this many characters in all. */
@@ -257,11 +257,42 @@ export function readRouterOutput(data: unknown, tools: readonly string[]): { rep
   return { reply: reply || text.slice(0, 1200), action: { kind, tool: kind === "open_tool" ? tool : null, request: kind === "plan" ? request : null } };
 }
 
+function usageNumber(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/**
+ * What one Router response actually costs. `input_tokens` includes cache reads and
+ * cache writes. Reads are the cheap cached rate. Writes are 1.25× (30 minutes) or
+ * 2.5× (12 hours), not the plain input rate and not zero.
+ */
 export function usageCredits(data: unknown): number | null {
-  const u = (data as { usage?: { input_tokens?: unknown; output_tokens?: unknown; input_tokens_details?: { cached_tokens?: unknown } } })?.usage;
+  const u = (data as { usage?: { input_tokens?: unknown; output_tokens?: unknown; input_tokens_details?: { cached_tokens?: unknown; cache_write_tokens?: unknown; cache_write_tokens_details?: { ttl_30m_tokens?: unknown; ttl_12h_tokens?: unknown } }; prompt_tokens_details?: { cached_tokens?: unknown; cache_write_tokens?: unknown } } })?.usage;
   if (!u || typeof u.input_tokens !== "number" || typeof u.output_tokens !== "number") return null;
-  const cached = typeof u.input_tokens_details?.cached_tokens === "number" ? u.input_tokens_details.cached_tokens : 0;
-  return round2(creditsFor(u.input_tokens, u.output_tokens, cached));
+  const details = u.input_tokens_details ?? u.prompt_tokens_details;
+  const cached = usageNumber(details?.cached_tokens);
+  const writes = usageNumber(details && "cache_write_tokens" in details ? details.cache_write_tokens : 0);
+  const split = u.input_tokens_details?.cache_write_tokens_details;
+  const write30 = usageNumber(split?.ttl_30m_tokens);
+  const write12 = usageNumber(split?.ttl_12h_tokens);
+  const statedWrites = write30 + write12 > 0 ? write30 + write12 : writes;
+  const ordinary = Math.max(0, u.input_tokens - cached - statedWrites);
+  const credits = (
+    ordinary * ROUTER_RATES.input
+    + cached * ROUTER_RATES.cachedInput
+    + (write30 || (write12 ? 0 : writes)) * ROUTER_RATES.cacheWrite
+    + write12 * ROUTER_RATES.cacheWriteLong
+    + u.output_tokens * ROUTER_RATES.output
+  ) / 1_000_000;
+  return round2(credits);
+}
+
+/** The figure Comfy billed for this response, when the header carries it. */
+export function billedHeaderCredits(headers: Headers): number | null {
+  const raw = headers.get("x-comfy-credits-used");
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? round2(n) : null;
 }
 
 /** Only these two headers carry the visitor's credential. Anything else is not forwarded. */
@@ -342,7 +373,7 @@ export async function handleUttuChat(request: Request, deps: Deps): Promise<Resp
     return fail(reason === "content_filter" ? "refused" : "failed", 502);
   }
   if (status === "incomplete" && (data as { incomplete_details?: { reason?: string } })?.incomplete_details?.reason === "content_filter") return fail("refused", 502);
-  const measured = usageCredits(data);
+  const measured = billedHeaderCredits(response.headers) ?? usageCredits(data);
   const result: ChatResult = { ...read, credits: measured ?? ceiling, measured: measured !== null };
   return Response.json(result, { headers: NO_STORE });
 }

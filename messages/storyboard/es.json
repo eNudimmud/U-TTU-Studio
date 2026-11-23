@@ -521,6 +521,7 @@
     "applied": "Hecho. No se filmó nada.",
     "wroteLocal": "El tablero está escrito en este aparato. No se envió nada.",
     "agentFailed": "Uttu no pudo leer eso. No se gastó nada.",
+    "directionUnread": "Uttu no pudo leer la puesta en escena. No se gastó nada.",
     "notNow": "Ahora no",
     "proposalCast": "Añadir al reparto",
     "proposalPlace": "Añadir como lugar",

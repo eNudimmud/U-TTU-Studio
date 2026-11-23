@@ -102,7 +102,7 @@ test("router body: Responses API, strict schema restricted to registry tools, no
 
 test("cost: studio math from the Router rate card, ceiling shown before the first message", () => {
   // GPT-6 Luna at OpenAI list price ($0.10 / $0.01 / $0.50 per million tokens) × 211 credits per USD.
-  assert.deepEqual(ROUTER_RATES, { input: 21.1, cachedInput: 2.11, output: 105.5 });
+  assert.deepEqual(ROUTER_RATES, { input: 21.1, cachedInput: 2.11, cacheWrite: 26.375, cacheWriteLong: 52.75, output: 105.5 });
   assert.ok(Math.abs(creditsFor(1_000_000, 0) - 21.1) < 1e-9);
   assert.ok(Math.abs(creditsFor(0, 1_000_000) - 105.5) < 1e-9);
   assert.ok(Math.abs(creditsFor(4000, 2000) - (0.0844 + 0.211)) < 1e-9);
@@ -117,6 +117,13 @@ test("cost: studio math from the Router rate card, ceiling shown before the firs
   assert.equal(ceiling, 0.4);
   assert.ok(perMessageCeiling(null) >= 0.2 && perMessageCeiling(null) <= 0.4);
   assert.equal(usageCredits(routerReply({}, { input_tokens: 2400, output_tokens: 350 })), Math.round(creditsFor(2400, 350) * 100) / 100);
+  const rounded = (n: number) => Math.round(n * 100) / 100;
+  const cachedRead = usageCredits({ usage: { input_tokens: 5000, output_tokens: 400, input_tokens_details: { cached_tokens: 4000 } } });
+  assert.equal(cachedRead, rounded((1000 * 21.1 + 4000 * 2.11 + 400 * 105.5) / 1_000_000));
+  const cacheWrite = usageCredits({ usage: { input_tokens: 6000, output_tokens: 400, input_tokens_details: { cached_tokens: 0, cache_write_tokens: 4000, cache_write_tokens_details: { ttl_12h_tokens: 4000 } } } });
+  const plain = rounded((6000 * 21.1 + 400 * 105.5) / 1_000_000);
+  assert.ok(cacheWrite !== null && cacheWrite > plain, "a cache write is billed above plain input");
+  assert.equal(cacheWrite, rounded((2000 * 21.1 + 4000 * 52.75 + 400 * 105.5) / 1_000_000));
   assert.equal(usageCredits({}), null);
 });
 

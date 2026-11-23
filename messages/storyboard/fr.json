@@ -521,6 +521,7 @@
     "applied": "C'est fait. Rien n'a été filmé.",
     "wroteLocal": "Le tableau est écrit sur cet appareil. Rien n'a été envoyé.",
     "agentFailed": "Uttu n'a pas pu lire ça. Rien n'a été dépensé.",
+    "directionUnread": "Uttu n'a pas pu lire la mise en scène. Rien n'a été dépensé.",
     "notNow": "Pas maintenant",
     "proposalCast": "Ajouter à la distribution",
     "proposalPlace": "Ajouter comme lieu",
