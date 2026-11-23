@@ -283,3 +283,8 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 - Garde-fou : si une classe utilisée par un graphe importé perd une entrée (enfants des listes dynamiques compris), l'ancienne liste est gardée et le script sort en erreur ; `--force` écrit quand même.
 - `vendor-comfy-nodes.py` suit maintenant les fonctions qui construisent les entrées pas à pas (`inputs = [...]`, `if flag: inputs.append(...)`, `extend`, `*(… if flag else [])`, une fonction qui en appelle une autre, un drapeau transmis par son nom, une boucle `range()`), avec les valeurs par défaut des drapeaux. Test : `tests/vendor-comfy-nodes.test.ts`.
 - 22.11.2026 : premier essai vers v0.46.0 refusé par le garde-fou (Seedream V2, Seedance 2 Reference et Kling Omni Pro perdaient toutes leurs entrées d'options ; avec cette liste, la conversion d'un template Seedream mettait la taille dans `seed`). Après correction du lecteur : `comfy-nodes.json` passe de 258f880 (15.11) à v0.46.0 (a277b5b, 18.11), 1043 classes (+5), 47 classes avec des entrées en plus (souvent des options que l'ancien lecteur ne voyait pas), aucune perdue, aucun trou nouveau ni réparé.
+
+### B8 — captures et résumé de PR
+
+- `e2e/atelier-capture.spec.ts` : capture d'une carte en desktop et mobile, seulement sur demande (`ATELIER_CARD=<carte> [ATELIER_SHOTS=dossier]`), ignorée sinon. La carte est ouverte, jamais lancée : aucun appel Comfy.
+- `src/lib/workflow-import/pr-summary.ts` et `scripts/import-pr-summary.ts <id> [--shots dossier] [--out pr.md]` : le résumé en français pour JD — ce que fait la carte, où elle apparaît, modèle, chemin (et jumeau Router), prix « ≈ X crédits estimés », licence, captures, reste à faire (rattachement, trous, lignes « à relire » du brouillon).
