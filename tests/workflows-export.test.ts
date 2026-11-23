@@ -31,7 +31,8 @@ describe("workflows exportés", () => {
     assert.ok(Array.isArray(read(entry.template_file).nodes));
     assert.deepEqual(read(entry.api_file!), JSON.parse(JSON.stringify(decor3dExportGraph())), "run scripts/export-workflows.mjs");
     const text = JSON.stringify(decor3dExportGraph());
-    for (const name of ["uttu-cadre-3d.png", "uttu-lieu-1.jpg", "uttu-lieu-3.jpg", "InstructPixToPixConditioning", "StyleModelApply"]) assert.ok(text.includes(name), name);
+    for (const name of ["uttu-cadre-depth.png", "uttu-lieu-1.jpg", "uttu-lieu-3.jpg", "InstructPixToPixConditioning", "StyleModelApply"]) assert.ok(text.includes(name), name);
+    assert.ok(!/lotus/i.test(text), "the exact depth is sent: no Lotus guess");
   });
 
   it("keeps each wired API graph equal to what the studio sends", () => {

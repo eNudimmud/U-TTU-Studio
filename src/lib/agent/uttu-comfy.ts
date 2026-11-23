@@ -15,11 +15,16 @@ import { searchFaq, type Knowledge, type UttuLocale, UTTU_LOCALES } from "./uttu
 import { OPEN_WEIGHTS_MODE } from "../open-weights.ts";
 import { routeAllowed } from "../cinema/workflow-policy.ts";
 
-export const ROUTER_MODEL = "openai/gpt-5-nano";
+export const ROUTER_MODEL = "openai/gpt-6-luna";
 export const ROUTER_URL = `https://api.comfy.org/v2/models/${ROUTER_MODEL}`;
 
-/** Comfy Router rate card for GPT-5 Nano, credits per million tokens (211 credits = 1 USD, rates of 1 Oct 2026). */
-export const NANO_RATES = { input: 10.55, cachedInput: 1.055, output: 84.4 } as const;
+/**
+ * Rate card for GPT-6 Luna, credits per million tokens: OpenAI standard list price read on 22 Nov 2026
+ * (developers.openai.com/api/docs/models/gpt-6-luna: input $0.10, cached input $0.01, output $0.50)
+ * times 211 credits per USD. Router bills OpenAI models at list price; the GPT-5 Nano card it replaces
+ * ($0.05 / $0.005 / $0.40 → 10.55 / 1.055 / 84.4) followed the same rule. OpenAI shuts GPT-5 Nano down on 11 Dec 2026.
+ */
+export const ROUTER_RATES = { input: 21.1, cachedInput: 2.11, output: 105.5 } as const;
 
 export const MAX_MESSAGE = 500;
 /** Project context sent with a message: names only, cut to this many characters in all. */
@@ -31,7 +36,7 @@ export interface ProjectContext { name: string; items: { role: ProjectRole; name
 export const HISTORY = 8;
 /** Output ceiling, hidden reasoning tokens included. A short JSON answer needs ~300; the rest is headroom. */
 export const MAX_OUTPUT_TOKENS = 1600;
-/** Character budget for the knowledge pack sent with each message. 16000: the guide FAQ still travels after the Router cards, and the chat ceiling stays 0.3. */
+/** Character budget for the knowledge pack sent with each message. 16000: the guide FAQ still travels after the Router cards, and the chat ceiling stays 0.4. */
 export const PACK_BUDGET = 16000;
 /** Conservative token count for French/German prose: one token per three characters. */
 export const CHARS_PER_TOKEN = 3;
@@ -186,7 +191,7 @@ export const ceil1 = (n: number) => Math.ceil(n * 10 - 1e-9) / 10;
 
 export function creditsFor(inputTokens: number, outputTokens: number, cachedTokens = 0): number {
   const fresh = Math.max(0, inputTokens - cachedTokens);
-  return (fresh * NANO_RATES.input + cachedTokens * NANO_RATES.cachedInput + outputTokens * NANO_RATES.output) / 1_000_000;
+  return (fresh * ROUTER_RATES.input + cachedTokens * ROUTER_RATES.cachedInput + outputTokens * ROUTER_RATES.output) / 1_000_000;
 }
 
 /** Ceiling for one request body: every character counted as input, the full output allowance spent. */
@@ -273,7 +278,7 @@ interface Deps {
   knowledge(): Promise<Knowledge>;
   uuid(): string;
   timeoutMs?: number;
-  /** Contest mode (default: the build's flag): the hosted GPT-5 Nano route is closed, nothing is sent (CE0). */
+  /** Contest mode (default: the build's flag): the hosted Router chat route is closed, nothing is sent (CE0). */
   openWeightsMode?: boolean;
 }
 

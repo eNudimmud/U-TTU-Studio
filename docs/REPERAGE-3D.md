@@ -107,6 +107,10 @@ ouvre le devis de `prise-previs` (« ≈ X credits estimated ») et n'appelle Co
 Le lieu apparaît dans la galerie DÉCOR et dans PRISE. L'image couleur est le cadre structurel du
 geste « décor depuis un cadre » (InstantX + Lotus, ≈ 5 crédits) ; l'outil affiche le devis estimé et **ne lance rien** avant confirmation.
 
+## Fiche lieu
+
+Chaque décor créé depuis un cadrage écrit la fiche du lieu dans le projet (`Lieux/fiches.json`) : graine, ambiance, souhait, photos de rue libres (clés `rue-…` / `pano-…`, jamais les fichiers importés) et nom du décor. Une nouvelle capture à moins de 120 m reprend ces réglages (bouton « Garder les réglages du lieu », actif par défaut) pour que les plans d'un même lieu se ressemblent davantage. Les photos ne reviennent que si elles sont encore proposées autour du nouveau cadrage. La graine ne garantit pas un décor identique : la profondeur change avec l'angle. Code : `src/lib/repere3d/fiche.ts`.
+
 ## Attribution
 
 La ligne courte reste visible sur la vue et dans chaque capture ; le détail (y compris la liste complète
