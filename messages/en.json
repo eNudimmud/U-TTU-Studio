@@ -1396,7 +1396,9 @@
       "a": "3D view",
       "b": "Street photo",
       "c": "Your set",
-      "note": "Example illustration, made outside Comfy. It is not a Comfy render."
+      "note": "Example illustration, made outside Comfy. It is not a Comfy render.",
+      "cIllu": "Illustration",
+      "noteReal": "Made with this tool on {date} ({modele}), real cost: {credits} {creditsCount, plural, one {credit} other {credits}}."
     },
     "pano": {
       "title": "Turn the view, then keep the frame",

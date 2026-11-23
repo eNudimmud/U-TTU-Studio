@@ -1396,7 +1396,9 @@
       "a": "3D-Ansicht",
       "b": "Straßenfoto",
       "c": "Deine Kulisse",
-      "note": "Beispielbild, außerhalb von Comfy erstellt. Kein Comfy-Rendering."
+      "note": "Beispielbild, außerhalb von Comfy erstellt. Kein Comfy-Rendering.",
+      "cIllu": "Illustration",
+      "noteReal": "Mit diesem Tool erstellt am {date} ({modele}), echte Kosten: {credits} {creditsCount, plural, one {Credit} other {Credits}}."
     },
     "pano": {
       "title": "Dreh die Ansicht und behalte den Ausschnitt",
