@@ -2519,7 +2519,7 @@
     "openAria": "U*TTU, deinen Studio-Guide, öffnen oder schließen",
     "welcome": "Ich bin Uttu, der Agent des Studios. Sag mir, was du drehen willst: Ich antworte, schlage dir das Werkzeug oder den Plan vor, und du siehst den Kostenvoranschlag vor jedem Rendern. Jede Nachricht zahlt dein Comfy-Konto.",
     "ask": "Deine Frage an Uttu",
-    "placeholder": "z. B. Was kosten 3 Porträts + 2 LTX-Takes?",
+    "placeholder": "z. B. Was kosten 3 schnelle Bilder + 2 Stimmen?",
     "send": "Senden",
     "you": "Du",
     "me": "Uttu",
@@ -2529,12 +2529,13 @@
     "suggest": "Ideen für Fragen",
     "suggestions": {
       "start": "Wie fange ich an?",
-      "cost": "Was kosten 3 Porträts + 2 LTX-Takes?",
+      "cost": "Was kosten 3 schnelle Bilder + 2 Stimmen?",
       "free": "Was kostet Credits?",
       "cancel": "Kann ich einen Render abbrechen?"
     },
     "notFound": "Darauf weiß ich keine Antwort, und ich sage dir das lieber, als etwas zu erfinden. Versuch andere Wörter oder öffne Werkzeuge: Jede Karte zeigt ihre Kalkulation.",
     "planHint": "Das klingt nach einer Aktion für dein Projekt. Ich gebe sie an den Produktionsplan unten weiter: Prüf sie und tipp dann auf „Meinen Plan vorbereiten“.",
+    "toolHint": "Das ist ein Werkzeug. Öffne es unten. Der Preis steht da, bevor etwas ausgegeben wird.",
     "planButton": "Zum Produktionsplan",
     "seeAlso": "Siehe auch:",
     "open": "Öffnen",

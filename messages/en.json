@@ -2519,7 +2519,7 @@
     "openAria": "Open or close U*TTU, your studio guide",
     "welcome": "I’m Uttu, the studio’s agent. Tell me what you want to shoot: I answer, suggest the tool or the plan, and you see the quote before any render. Each message is paid by your Comfy account.",
     "ask": "Your question for Uttu",
-    "placeholder": "e.g. How much for 3 portraits + 2 LTX takes?",
+    "placeholder": "e.g. How much for 3 quick images + 2 voices?",
     "send": "Send",
     "you": "You",
     "me": "Uttu",
@@ -2529,12 +2529,13 @@
     "suggest": "Question ideas",
     "suggestions": {
       "start": "How do I start?",
-      "cost": "How much for 3 portraits + 2 LTX takes?",
+      "cost": "How much for 3 quick images + 2 voices?",
       "free": "What costs credits?",
       "cancel": "Can I cancel a render?"
     },
     "notFound": "I can’t answer that, and I’d rather say so than make something up. Try other words, or open Tools: every card shows its quote.",
     "planHint": "That sounds like an action to prepare in your project. I’m passing it to the production plan below: check it, then tap “Prepare my plan”.",
+    "toolHint": "That is a tool. Open it below. The quote is shown before anything is spent.",
     "planButton": "Go to the production plan",
     "seeAlso": "See also:",
     "open": "Open",

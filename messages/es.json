@@ -2519,7 +2519,7 @@
     "openAria": "Abrir o cerrar U*TTU, tu guía del estudio",
     "welcome": "Soy Uttu, el agente del estudio. Dime qué quieres rodar: te respondo, te propongo la herramienta o el plan y ves el presupuesto antes de cualquier render. Cada mensaje lo paga tu cuenta Comfy.",
     "ask": "Tu pregunta para Uttu",
-    "placeholder": "p. ej. ¿Cuánto cuestan 3 retratos + 2 tomas LTX?",
+    "placeholder": "p. ej. ¿Cuánto cuestan 3 imágenes rápidas + 2 voces?",
     "send": "Enviar",
     "you": "Tú",
     "me": "Uttu",
@@ -2529,12 +2529,13 @@
     "suggest": "Ideas de preguntas",
     "suggestions": {
       "start": "¿Cómo empiezo?",
-      "cost": "¿Cuánto cuestan 3 retratos + 2 tomas LTX?",
+      "cost": "¿Cuánto cuestan 3 imágenes rápidas + 2 voces?",
       "free": "¿Qué cuesta créditos?",
       "cancel": "¿Puedo cancelar un render?"
     },
     "notFound": "No sé responder a eso, y prefiero decírtelo antes que inventar. Prueba con otras palabras o abre Herramientas: cada tarjeta muestra su presupuesto.",
     "planHint": "Eso parece una acción para preparar en tu proyecto. La paso al plan de producción de abajo: revísala y luego toca «Preparar mi plan».",
+    "toolHint": "Es una herramienta. Ábrela abajo. El presupuesto aparece antes de gastar.",
     "planButton": "Ir al plan de producción",
     "seeAlso": "Ver también:",
     "open": "Abrir",
