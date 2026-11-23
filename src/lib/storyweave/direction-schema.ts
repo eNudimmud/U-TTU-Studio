@@ -32,7 +32,7 @@ export interface DirectionOption {
   origin: DirectionOrigin;
   scope: DirectionScope;
   gaze: { topic: string; choice: string } | null;
-  withholds: { subject: string } | null;
+  withholds: { subject: string; until: number | null } | null;
   impacts: ShotImpact[];
 }
 
@@ -70,19 +70,20 @@ export const DIRECTION_SYSTEM = [
   "A line that only names the film's length, or a line that only names a sound, is not a shot.",
   "Never cut a sentence on an abbreviation. \"3 a.m.\" stays inside the shot it belongs to.",
   "Set targetSeconds to the length the brief asks for, in seconds. Read it in any language, including 15 s, 15\" and 0:15. Null when the brief names none.",
-  "A shot's duration is only 5, 8 or 10 seconds, because those are the only lengths a take can render. Their sum should equal targetSeconds. If three shots cannot add up to it, still return every shot and targetSeconds.",
+  "A shot's duration is only 5, 8 or 10 seconds, and the durations add up to targetSeconds.",
+  "If that many shots cannot add up, return fewer shots. Keep the shot of the brand, the logo, the label or the product. Say that once, in the director's language. Do not also say that you are keeping every shot.",
   "Each option of a question includes the final shots of that film, each with an action, a framing, a duration, a sound, and an English prompt.",
   "The English prompt is a full sentence of what the viewer sees. It is never only \"Medium shot.\" and it is never in another language.",
   "Do not repeat the shot scale, and do not describe sound: no engine, no music, no \"we hear\".",
   "Never name the camera, the lens, a reverse shot, or any sentence that explains the device.",
-  "What withholds names is absent from every shot: not in the action, not in the prompt.",
+  "What withholds names stays unseen until its beat. until null means the whole film. A shot before that beat must not show it, in any words.",
   "If the two options show almost the same pictures, do not ask. Decide, and say so.",
   "gaze is null, unless one person speaks and another listens. choice is one short word, never a sentence.",
-  "withholds is an object or null. Example: {\"subject\":\"what stays unseen\"}.",
+  "withholds is null, or {\"subject\":\"what stays unseen\",\"until\":null}. until is the first beat where it may appear.",
   "If a kept decision withholds something and the new text would show it without naming which shot changes, stance is contradict and you do not rewrite.",
   "A rejected take is not a taste. Stance is pass.",
   "Schema: {\"stance\":\"pass|ask|decide|contradict\",\"ambiguity\":\"\",\"question\":\"\",\"options\":[option],\"decision\":option|null,\"contradiction\":\"\",\"reply\":\"\",\"soundOnly\":false,\"clearsWithhold\":false,\"targetSeconds\":null}.",
-  "option: {\"id\":\"\",\"label\":\"\",\"content\":\"\",\"effect\":\"\",\"status\":\"confirmed|delegated|proposed\",\"origin\":\"creator|uttu|script\",\"scope\":\"shot|scene|sequence|project\",\"gaze\":null,\"withholds\":{\"subject\":\"what stays unseen\"},\"impacts\":[{\"beat\":0,\"title\":\"\",\"action\":\"\",\"framing\":\"large|moyen|serre|detail|null\",\"duration\":5,\"sound\":\"\",\"prompt\":\"\"}]}.",
+  "option: {\"id\":\"\",\"label\":\"\",\"content\":\"\",\"effect\":\"\",\"status\":\"confirmed|delegated|proposed\",\"origin\":\"creator|uttu|script\",\"scope\":\"shot|scene|sequence|project\",\"gaze\":null,\"withholds\":{\"subject\":\"what stays unseen\",\"until\":null},\"impacts\":[{\"beat\":0,\"title\":\"\",\"action\":\"\",\"framing\":\"large|moyen|serre|detail|null\",\"duration\":5,\"sound\":\"\",\"prompt\":\"\"}]}.",
   "Ask: one question and two options, each with the final shots. Decide: decision set, options empty, impacts are the complete cut. Pass or contradict: no impacts.",
 ].join("\n");
 
@@ -135,14 +136,20 @@ function asGaze(value: unknown): { topic: string; choice: string } | null {
   return { topic: topic === "listener" || topic === "speaker" ? "gaze" : topic, choice };
 }
 
-function asWithholds(value: unknown): { subject: string } | null {
+function asUntil(value: unknown): number | null {
+  if (value == null || value === "film") return null;
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  return Number.isInteger(n) && n >= 0 && n < 12 ? n : null;
+}
+
+function asWithholds(value: unknown): { subject: string; until: number | null } | null {
   if (typeof value === "string") {
     const subject = value.trim().slice(0, 120);
-    return subject ? { subject } : null;
+    return subject ? { subject, until: null } : null;
   }
   if (!value || typeof value !== "object") return null;
   const subject = clip((value as { subject?: unknown }).subject, 120);
-  return subject ? { subject } : null;
+  return subject ? { subject, until: asUntil((value as { until?: unknown }).until) } : null;
 }
 
 function asImpact(value: unknown): ShotImpact | null {
@@ -230,9 +237,21 @@ function stripSound(sentence: string): string {
 function bareFraming(sentence: string): boolean {
   return sentence.replace(/[.!?]/g, "").trim().split(/\s+/).length <= 3 && FRAMING_OPEN.test(sentence);
 }
-const NOT_ENGLISH = /[éèêëàâäùûüôöîïçœß¿¡«»]/;
-const OTHER_LANGUAGE = /\b(elle|elles|dans|une|pas|avec|cette|pour|sont|und|der|die|das|nicht|eine|auch|los|las|una|que|por|con|para|esta)\b/;
-const ENGLISH = /\b(the|a|of|in|on|with|her|his|their|face|shot|frame|room|light|hands|eyes)\b/;
+const NOT_ENGLISH = /[éèêëàâäáíóúùûüôöîïçñœäß¿¡«»]/;
+const FOREIGN_WORD = new Set(["le", "la", "les", "un", "une", "des", "du", "de", "au", "aux", "et", "dans", "sur", "sous", "avec", "pour", "par", "pas", "que", "qui", "cette", "ces", "elle", "elles", "est", "sont", "der", "die", "das", "den", "dem", "des", "ein", "eine", "und", "nicht", "im", "mit", "auf", "auch", "ist", "sind", "von", "zu", "el", "los", "las", "una", "unos", "unas", "por", "con", "para", "esta", "este", "del", "al"]);
+const ENGLISH_WORD = new Set(["the", "a", "an", "of", "in", "on", "at", "to", "with", "through", "from", "beneath", "under", "over", "and", "or", "her", "his", "their", "its", "is", "are", "for", "by", "into", "onto", "across"]);
+
+/** French, German or Spanish function words outnumber the English ones. A prompt with none of either stays. */
+function otherLanguage(text: string): boolean {
+  const words = fold(text).split(/\s+/).filter(word => word.length > 1);
+  let foreign = 0;
+  let english = 0;
+  for (const word of words) {
+    if (FOREIGN_WORD.has(word)) foreign += 1;
+    else if (ENGLISH_WORD.has(word)) english += 1;
+  }
+  return foreign > 0 && foreign > english;
+}
 
 /** English sentences that describe the picture. One framing, no sound, no explanation. */
 export function visiblePrompt(text: string, framing: Cadrage | null): string {
@@ -242,12 +261,11 @@ export function visiblePrompt(text: string, framing: Cadrage | null): string {
     if (/^sound\s*:/i.test(sentence)) return false;
     const next = sentences[index + 1];
     if (bareFraming(sentence) && next && FRAMING_OPEN.test(next)) return false;
-    const words = fold(sentence);
-    if (OTHER_LANGUAGE.test(words) && !ENGLISH.test(words)) return false;
+    if (otherLanguage(sentence)) return false;
     return true;
   });
   const body = kept.join(" ").replace(/\s+/g, " ").trim();
-  if (!body || bareFraming(body) || !ENGLISH.test(fold(body))) return "";
+  if (!body || bareFraming(body) || otherLanguage(body)) return "";
   const frame = framing ? CADRAGE_EN[framing] : "";
   const already = FRAMING_OPEN.test(body) || (frame && body.toLowerCase().startsWith(frame.replace(/\.$/, "").toLowerCase()));
   const framed = (already ? body : [frame, body].filter(Boolean).join(" ")).replace(/\s+/g, " ").trim();

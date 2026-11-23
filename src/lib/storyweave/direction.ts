@@ -4,7 +4,7 @@
 // This module keeps the decision book, applies that reading to the cut,
 // and refuses to spend a credit. A render still waits for its own quote.
 
-import { containsPhrase, fold, padded } from "../intention/words.ts";
+import { STOP, containsPhrase, fold, padded } from "../intention/words.ts";
 import { promptDuPlan } from "../storyboard/prompt.ts";
 import {
   nouvelId, planVide, storyboardVide, tousLesPlans, type Cadrage, type Format, type PlanSB, type Storyboard,
@@ -23,7 +23,7 @@ export type DirectionConstraint =
     kind: "staging";
     prompts: Record<string, string>;
     sounds: Record<string, string>;
-    withholds: { subject: string } | null;
+    withholds: { subject: string; until: number | null } | null;
     gaze: { topic: string; choice: string } | null;
   }
   | { kind: "sound"; draft: string; shotId: string }
@@ -143,12 +143,29 @@ const CLOSE = {
   es: "Las dos opciones muestran casi las mismas imágenes. Decido yo.",
 } as const;
 
-function fitSentence(locale: DirectionLocale, target: number | null, durations: number[]): string {
-  const list = durations.join(" + ");
-  if (locale === "fr") return target ? `Ces plans ne tiennent pas en ${target} secondes. Je garde ${list} secondes.` : `Ces durées ne sont pas 5, 8 ou 10 secondes. Je garde ${list} secondes.`;
-  if (locale === "de") return target ? `Diese Einstellungen passen nicht in ${target} Sekunden. Ich behalte ${list} Sekunden.` : `Diese Längen sind nicht 5, 8 oder 10 Sekunden. Ich behalte ${list} Sekunden.`;
-  if (locale === "es") return target ? `Esos planos no caben en ${target} segundos. Dejo ${list} segundos.` : `Esas duraciones no son 5, 8 o 10 segundos. Dejo ${list} segundos.`;
-  return target ? `Those shots do not fit in ${target} seconds. I keep ${list} seconds.` : `Those lengths are not 5, 8 or 10 seconds. I keep ${list} seconds.`;
+function fitSentence(locale: DirectionLocale, target: number | null, durations: number[], before: number, brand: boolean): string {
+  const kept = durations.length;
+  const seconds = durations[0] ?? 5;
+  const uniform = durations.every(item => item === seconds);
+  const length = uniform ? `${kept} × ${seconds}` : durations.join(", ");
+  if (locale === "fr") {
+    if (target && brand) return `${before} plans ne tiennent pas en ${target} secondes, je garde ${length} secondes, dont le plan de la marque.`;
+    if (target) return `${before} plans ne tiennent pas en ${target} secondes, je garde ${length} secondes.`;
+    return `Ces durées ne sont pas 5, 8 ou 10 secondes, je garde ${length} secondes.`;
+  }
+  if (locale === "de") {
+    if (target && brand) return `${before} Einstellungen passen nicht in ${target} Sekunden, ich behalte ${length} Sekunden, darunter die der Marke.`;
+    if (target) return `${before} Einstellungen passen nicht in ${target} Sekunden, ich behalte ${length} Sekunden.`;
+    return `Diese Längen sind nicht 5, 8 oder 10 Sekunden, ich behalte ${length} Sekunden.`;
+  }
+  if (locale === "es") {
+    if (target && brand) return `${before} planos no caben en ${target} segundos, dejo ${length} segundos, con el plano de la marca.`;
+    if (target) return `${before} planos no caben en ${target} segundos, dejo ${length} segundos.`;
+    return `Esas duraciones no son 5, 8 o 10 segundos, dejo ${length} segundos.`;
+  }
+  if (target && brand) return `${before} shots do not fit in ${target} seconds, so I keep ${length} seconds, including the brand shot.`;
+  if (target) return `${before} shots do not fit in ${target} seconds, so I keep ${length} seconds.`;
+  return `Those lengths are not 5, 8 or 10 seconds, so I keep ${length} seconds.`;
 }
 
 const PICTURE = {
@@ -202,10 +219,13 @@ function asGaze(value: unknown): { topic: string; choice: string } | null {
   return { topic: row.topic.slice(0, 40), choice: row.choice.slice(0, 40) };
 }
 
-function asWithholds(value: unknown): { subject: string } | null {
+function asWithholds(value: unknown): { subject: string; until: number | null } | null {
   if (!value || typeof value !== "object") return null;
   const subject = (value as { subject?: unknown }).subject;
-  return typeof subject === "string" && subject.trim() ? { subject: subject.trim().slice(0, 120) } : null;
+  if (typeof subject !== "string" || !subject.trim()) return null;
+  const until = (value as { until?: unknown }).until;
+  const beat = typeof until === "number" && Number.isInteger(until) && until >= 0 && until < 12 ? until : null;
+  return { subject: subject.trim().slice(0, 120), until: beat };
 }
 
 function readConstraint(value: unknown): DirectionConstraint | null {
@@ -224,7 +244,7 @@ function readConstraint(value: unknown): DirectionConstraint | null {
   // Books written by the earlier example still open. They become a staging note, without its picture lines.
   if (row.kind === "reveal") {
     const who = typeof row.who === "string" ? row.who.slice(0, 80) : "";
-    return { kind: "staging", prompts: {}, sounds: {}, withholds: row.audience === "reaction-only" ? { subject: who || "what stays unseen" } : null, gaze: null };
+    return { kind: "staging", prompts: {}, sounds: {}, withholds: row.audience === "reaction-only" ? { subject: who || "what stays unseen", until: null } : null, gaze: null };
   }
   if (row.kind === "coverage" && (row.on === "listener" || row.on === "speaker")) {
     return { kind: "staging", prompts: {}, sounds: {}, withholds: null, gaze: { topic: "gaze", choice: row.on } };
@@ -600,19 +620,32 @@ function bestDurations(count: number, target: number): (5 | 8 | 10)[] {
   return exact ?? under ?? [nearestAllowed(target)];
 }
 
+function isBrand(shot: ShotImpact): boolean {
+  return /\b(logo\w*|label|etiquette|etiqueta|marque|marke|brand\w*|packshot|pack shot)\b/.test(fold(`${shot.title} ${shot.action} ${shot.prompt}`));
+}
+
+function takeShots(shots: ShotImpact[], count: number): ShotImpact[] {
+  if (count >= shots.length) return shots;
+  const branded = shots.filter(isBrand);
+  const plain = shots.filter(shot => !isBrand(shot));
+  const picked = new Set([...branded, ...plain].slice(0, count));
+  return shots.filter(shot => picked.has(shot));
+}
+
 function fitCut(shots: ShotImpact[], target: number | null, locale: DirectionLocale): { shots: ShotImpact[]; note: string } {
   if (!shots.length) return { shots, note: "" };
   if (!target) {
     if (!shots.some(shot => shot.rejectedDuration)) return { shots, note: "" };
     const next = shots.map(shot => shot.rejectedDuration ? { ...shot, duration: nearestAllowed(shot.rejectedDuration), rejectedDuration: null } : shot);
-    return { shots: next, note: fitSentence(locale, null, next.map(shot => shot.duration ?? 5)) };
+    return { shots: next, note: fitSentence(locale, null, next.map(shot => shot.duration ?? 5), shots.length, next.some(isBrand)) };
   }
   const legal = shots.every(shot => shot.duration && !shot.rejectedDuration);
   const sum = shots.reduce((total, shot) => total + (shot.duration ?? 0), 0);
   if (legal && sum === target) return { shots, note: "" };
   const durations = bestDurations(shots.length, target);
-  const next = shots.slice(0, durations.length).map((shot, index) => ({ ...shot, duration: durations[index] ?? 5, rejectedDuration: null }));
-  return { shots: next, note: fitSentence(locale, target, durations) };
+  const picked = takeShots(shots, durations.length);
+  const next = picked.map((shot, index) => ({ ...shot, duration: durations[index] ?? 5, rejectedDuration: null }));
+  return { shots: next, note: fitSentence(locale, target, durations, shots.length, next.some(isBrand)) };
 }
 
 function emptyBoard(input: DirectionInput, title: string, format: Format): Storyboard {
@@ -620,15 +653,35 @@ function emptyBoard(input: DirectionInput, title: string, format: Format): Story
   return { ...sb, scenario: (input.brief.scenario || input.text).slice(0, 8000), logline: title.slice(0, 240), sequences: [{ id: "s1", titre: title.slice(0, 80), resume: title.slice(0, 240), plans: [] }] };
 }
 
-function concealBoard(board: Storyboard, subject: string): { board: Storyboard; leaked: boolean } {
+function contentWords(text: string): string[] {
+  return fold(text).split(/\s+/).filter(word => word.length > 3 && !STOP.has(word));
+}
+
+/** The same thing in other words still counts. "madre" is "la madre". */
+function showsSubject(text: string, subject: string): boolean {
+  const words = contentWords(subject);
+  if (!words.length) return mentions(text, subject);
+  const hay = padded(text);
+  return words.some(word => hay.includes(` ${word} `));
+}
+
+function withoutShown(text: string, subject: string): string {
+  return splitSentences(text).filter(part => !showsSubject(part, subject)).join(" ").trim();
+}
+
+function concealBoard(board: Storyboard, withhold: { subject: string; until: number | null }): { board: Storyboard; leaked: boolean } {
   let leaked = false;
+  let beat = 0;
   const sequences = board.sequences.map(seq => ({
     ...seq,
     plans: seq.plans.flatMap(plan => {
-      const action = withoutSubject(plan.action, subject);
-      const prompt = withoutSubject(plan.promptManuel ?? "", subject);
-      const title = withoutSubject(plan.titre, subject);
-      if (mentions(action, subject) || mentions(prompt, subject) || mentions(title, subject)) leaked = true;
+      const index = beat;
+      beat += 1;
+      if (withhold.until !== null && index >= withhold.until) return [plan];
+      const action = withoutShown(plan.action, withhold.subject);
+      const prompt = withoutShown(plan.promptManuel ?? "", withhold.subject);
+      const title = withoutShown(plan.titre, withhold.subject);
+      if (showsSubject(action, withhold.subject) || showsSubject(prompt, withhold.subject) || showsSubject(title, withhold.subject)) leaked = true;
       if (!action.trim() && !prompt.trim()) return [];
       return [{ ...plan, titre: title || action.slice(0, 80), action, promptManuel: prompt || null }];
     }),
@@ -668,11 +721,11 @@ function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: 
     if (impact.sound) sounds[written.id] = impact.sound;
   }
   if (!shotIds.length && !soundOnly) return { kind: "contradict", book: input.book, reply: PICTURE[input.locale] };
-  const subject = soundOnly ? "" : option.withholds?.subject ?? "";
-  if (subject) {
-    const cleaned = concealBoard(board, subject);
+  const withhold = soundOnly ? null : option.withholds;
+  if (withhold?.subject) {
+    const cleaned = concealBoard(board, withhold);
     const left = tousLesPlans(cleaned.board);
-    if (cleaned.leaked || left.length === 0) return { kind: "contradict", book: input.book, reply: PREFERENCE[input.locale].contradict(subject) };
+    if (cleaned.leaked || left.length === 0) return { kind: "contradict", book: input.book, reply: PREFERENCE[input.locale].contradict(withhold.subject) };
     board = cleaned.board;
     const still = new Set(left.map(plan => plan.id));
     for (let index = shotIds.length - 1; index >= 0; index -= 1) {
@@ -729,7 +782,9 @@ function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: 
   if (pending) book = { ...book, pending };
   board = paint(board, book);
   const filmed = filmedNote(board, input);
-  const reply = [fitted.note, option.effect && option.effect !== option.content ? option.effect : "", pending?.text ?? "", filmed].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  const reply = fitted.note
+    ? fitted.note
+    : [option.effect && option.effect !== option.content ? option.effect : "", pending?.text ?? "", filmed].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   return { kind: "apply", book, board, reply: reply || option.content, ...(fitted.note ? { aside: fitted.note } : {}) };
 }
 
@@ -827,7 +882,8 @@ function applyReading(input: DirectionInput, reading: DirectionReading): Directi
   if (!reading.decision) return { kind: "pass" };
   const applied = applyOption(input, reading.decision, reading.soundOnly, reading.targetSeconds);
   if (applied.kind !== "apply") return applied;
-  const reply = [applied.aside, reading.reply, applied.book.pending?.text ?? "", filmedNote(applied.board, input)].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  if (applied.aside) return applied;
+  const reply = [reading.reply, applied.book.pending?.text ?? "", filmedNote(applied.board, input)].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   return { ...applied, reply: reply || applied.reply };
 }
 

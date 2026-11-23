@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { knowledge } from "../scripts/agent-knowledge.mjs";
-import { ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, ROUTER_URL, routerBody } from "../src/lib/agent/uttu-comfy.ts";
+import { ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, ROUTER_URL, routerBody, usageCredits } from "../src/lib/agent/uttu-comfy.ts";
 import type { Knowledge } from "../src/lib/agent/uttu.ts";
 import { createCinemaController, type ControllerPorts } from "../src/lib/cinema/controller.ts";
 import { noLock } from "../src/lib/cinema/journal.ts";
@@ -201,6 +201,40 @@ test("un 422 invalid_input n'est pas facturé et n'est pas un pass silencieux", 
   const body = directionRouterBody(DIRECTION_SYSTEM, "{}");
   assert.equal("model" in body, false);
   assert.equal(body.max_output_tokens, MAX_OUTPUT_TOKENS);
+});
+
+test("le coût enregistré compte le cache, et l'en-tête facturé gagne", async () => {
+  const usage = {
+    input_tokens: 6000,
+    output_tokens: 400,
+    input_tokens_details: { cached_tokens: 1000, cache_write_tokens: 3000, cache_write_tokens_details: { ttl_12h_tokens: 3000 } },
+  };
+  const fromUsage = await completeDirectionOnRouter(
+    { system: DIRECTION_SYSTEM, user: "{\"locale\":\"es\",\"text\":\"aceite\"}" },
+    {
+      fetch: async () => new Response(JSON.stringify({ output: [{ type: "message", content: [{ type: "output_text", text: "{\"stance\":\"pass\",\"reply\":\"ok\"}" }] }], usage }), { status: 200 }),
+      credential: { "X-API-Key": KEY },
+      uuid: () => "idem-usage",
+      timeoutMs: 200,
+    },
+  );
+  assert.equal(fromUsage.credits, usageCredits({ usage }));
+  assert.ok((fromUsage.credits ?? 0) > usageCredits({ usage: { input_tokens: 6000, output_tokens: 400 } })!);
+  const billed = await completeDirectionOnRouter(
+    { system: DIRECTION_SYSTEM, user: "{\"locale\":\"es\",\"text\":\"aceite\"}" },
+    {
+      fetch: async () => new Response(okBody("{\"stance\":\"pass\",\"reply\":\"ok\"}", { input_tokens: 200, output_tokens: 10 }), {
+        status: 200,
+        headers: { "x-comfy-credits-used": "0.21" },
+      }),
+      credential: { "X-API-Key": KEY },
+      uuid: () => "idem-billed",
+      timeoutMs: 200,
+    },
+  );
+  assert.equal(billed.credits, 0.21);
+  assert.equal(billed.measured, true);
+  assert.notEqual(billed.credits, usageCredits({ usage: { input_tokens: 200, output_tokens: 10 } }));
 });
 
 test("un JSON invalide est facturé et reste dans le journal", async () => {

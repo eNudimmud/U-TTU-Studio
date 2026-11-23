@@ -277,7 +277,7 @@ function option(locale: DirectionLocale, dim: Dim, side: 0 | 1, text: string, or
   const framing = FRAMING[dim][side];
   const prompt = englishPicture(PROMPT[dim][side], text);
   const gaze = dim === "gaze" ? { topic: GAZE_TOPIC, choice: id } : null;
-  const withholds = dim === "knowledge" && side === 1 ? { subject: labels[1] } : dim === "offscreen" && side === 1 ? { subject: labels[1] } : null;
+  const withholds = dim === "knowledge" && side === 1 ? { subject: labels[1], until: null } : dim === "offscreen" && side === 1 ? { subject: labels[1], until: null } : null;
   const impact: ShotImpact = { beat, title: labels[side].slice(0, 80), action, framing, duration: DURATION[dim][side], sound: "", prompt };
   return {
     id, label: labels[side], content: action, effect: labels[side], status, origin, scope: "scene",

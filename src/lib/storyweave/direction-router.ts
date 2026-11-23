@@ -3,7 +3,7 @@
 // timeout. Comfy Cloud stays the fallback for an account that needs a subscription.
 
 import {
-  ATTEMPT_TIMEOUT_MS, CHARS_PER_TOKEN, MAX_OUTPUT_TOKENS, ROUTER_RATES, ROUTER_URL, ceil1, creditsFor, credentialHeaders, mapRouterError, retryable, usageCredits,
+  ATTEMPT_TIMEOUT_MS, CHARS_PER_TOKEN, MAX_OUTPUT_TOKENS, ROUTER_URL, billedHeaderCredits, ceil1, creditsFor, credentialHeaders, mapRouterError, retryable, usageCredits,
   type AgentErrorCode,
 } from "../agent/uttu-comfy.ts";
 import { isSubscriptionRequiredType } from "../render/subscription-required.ts";
@@ -144,7 +144,7 @@ export async function completeDirectionOnRouter(
   try { data = await response.json(); } catch {
     return outcome({ ok: false, text: null, code: "failed", billed: true, credits: ceiling, measured: false, cloudFallback: false }, idempotency);
   }
-  const measured = usageCredits(data);
+  const measured = billedHeaderCredits(response.headers) ?? usageCredits(data);
   const text = routerText(data);
   if (!text) {
     return outcome({

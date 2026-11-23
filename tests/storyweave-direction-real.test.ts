@@ -76,7 +76,8 @@ test("un spot de 10 secondes en trois plans devient deux plans de 5, sans refus"
   const plans = tousLesPlans(bad.board);
   assert.deepEqual(plans.map(plan => plan.duree), [5, 5]);
   assert.match(bad.reply, /10 seconds/);
-  assert.match(bad.reply, /5 \+ 5/);
+  assert.match(bad.reply, /2 × 5/);
+  assert.doesNotMatch(bad.reply, /Trois plans courts/);
   assert.equal(asDuration(3), null);
   assert.equal(asDuration(4), null);
   assert.equal(asDuration(7), null);
@@ -231,6 +232,10 @@ test("un horloger précis ne pose pas de question, et le regard reste vide", () 
   assert.match(DIRECTION_SYSTEM, /3 a\.m\./);
   assert.equal(visiblePrompt("Medium shot.", "moyen"), "");
   assert.equal(visiblePrompt("Un banc sous la pluie.", "moyen"), "");
+  assert.equal(visiblePrompt("Plan moyen du banc.", "moyen"), "");
+  assert.equal(visiblePrompt("Une rue vide.", "large"), "");
+  assert.match(visiblePrompt("Olive trees emerge through low fog at dawn.", "large"), /Olive trees emerge through low fog at dawn/);
+  assert.match(visiblePrompt("Olive trees at dawn beneath low mist.", null), /Olive trees at dawn beneath low mist/);
 });
 
 test("la durée du brief se lit en quatre langues, et le chiffre du brief gagne", () => {
@@ -344,4 +349,57 @@ test("une réponse sans plans finaux appelle le modèle une seconde fois", async
   const call = turn.indexOf("completeDirection(directionRequest(input))");
   const second = turn.indexOf("consultDirection(input, read?.text");
   assert.ok(first >= 0 && call > first && second > call);
+});
+
+test("un spot trop court garde le plan de la marque, et ne dit qu'une chose", () => {
+  const oil = consultDirection(input("Un anuncio de 10 segundos. Aceite de oliva.", "brand", { locale: "es" }), JSON.stringify({
+    stance: "decide",
+    reply: "Mantengo los tres planos. No es posible en 10 segundos.",
+    targetSeconds: 10,
+    decision: {
+      id: "brand", label: "Aceite", content: "Tres planos", effect: "Mantengo los tres planos", status: "delegated", origin: "uttu", scope: "scene",
+      gaze: null, withholds: null,
+      impacts: [
+        shot(0, "El olivar", "Olive trees emerge through low fog at dawn.", 5, "large"),
+        shot(1, "El chorro", "Olive trees at dawn beneath low mist.", 5, "detail"),
+        shot(2, "El logo en la etiqueta", "Close-up of the brand logo on the bottle label.", 10, "serre"),
+      ],
+    },
+  }));
+  assert.equal(oil.kind, "apply");
+  if (oil.kind !== "apply") return;
+  const plans = tousLesPlans(oil.board);
+  assert.deepEqual(plans.map(plan => plan.duree), [5, 5]);
+  assert.match(plans.map(plan => plan.action).join("\n"), /etiqueta/);
+  assert.doesNotMatch(plans.map(plan => plan.action).join("\n"), /chorro/);
+  assert.match(oil.reply, /marca/);
+  assert.match(oil.reply, /10 segundos/);
+  assert.doesNotMatch(oil.reply, /Mantengo los tres|No es posible/);
+  assert.equal(oil.reply.split(/[.!?]/).filter(part => part.trim()).length, 1);
+});
+
+test("ce qui est caché l'est jusqu'au plan dit, même si les mots changent", () => {
+  const hidden = (until: number | null) => consultDirection(input("La casa al anochecer.", until === null ? "film" : "reveal", { locale: "es" }), JSON.stringify({
+    stance: "decide", reply: "La madre no se ve.",
+    decision: {
+      id: "madre", label: "Madre", content: "La madre queda fuera", effect: "", status: "confirmed", origin: "creator", scope: "scene",
+      gaze: null, withholds: { subject: "la madre", until },
+      impacts: [
+        shot(0, "La cocina a oscuras", "A dark kitchen, one chair pulled out.", 5, "large"),
+        shot(1, "La mesa puesta", "A set table, two glasses, no one sitting.", 5, "moyen"),
+        shot(2, "Madre observando desde la puerta", "Close-up of madre observando desde la puerta, one hand on the frame.", 5, "serre"),
+      ],
+    },
+  }));
+  const whole = hidden(null);
+  assert.equal(whole.kind, "apply");
+  if (whole.kind !== "apply") return;
+  assert.equal(tousLesPlans(whole.board).length, 2);
+  assert.doesNotMatch(tousLesPlans(whole.board).map(plan => `${plan.action} ${plan.promptManuel ?? ""}`).join("\n"), /madre/i);
+  const shown = hidden(2);
+  assert.equal(shown.kind, "apply");
+  if (shown.kind !== "apply") return;
+  const plans = tousLesPlans(shown.board);
+  assert.match(plans[plans.length - 1]!.action, /Madre observando desde la puerta/);
+  assert.doesNotMatch(plans.slice(0, -1).map(plan => plan.action).join("\n"), /madre/i);
 });
