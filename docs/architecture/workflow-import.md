@@ -248,3 +248,11 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 
 - Les tests lisent le nombre de workflows dans le dossier `src/workflows/` au lieu d'un « 81 » écrit en dur : un import ajoute un dossier, l'index suit, aucun nombre à modifier.
 - `scripts/convert-workflow-templates.ts --template <nom> --to src/workflows/<groupe>/<id>` convertit un template qui n'a pas encore de manifeste (`src/lib/workflow-import/convert-target.ts` refuse un template déjà importé, un id déjà pris, un dossier ou un groupe inconnu). Sans argument, le script garde son comportement : il rafraîchit les templates déjà importés.
+
+### B7 — fiche de validation, registre daté, verrou
+
+- `src/lib/workflow-import/validation.ts` : fonctions pures. La fiche du lundi liste chaque candidat avec son métier (carte visée), son modèle, son chemin (« Crédits seuls » ou « Abonnement Cloud + crédits »), son prix (« ≈ X crédits estimés », estimation gratuite), sa licence et pourquoi il est utile, puis deux cases : « Importer » et « Écarter ». Aucune case cochée = en attente, le candidat revient la semaine suivante. Les deux cases cochées = fiche refusée.
+- Une fiche ne part pas tant qu'un champ est « à compléter » : le tri remplit métier, licence et raison avant.
+- `src/lib/workflow-import/upstream/registre.json` : registre versionné, en ajout seul. Chaque ligne garde la décision (coché / en attente / écarté), la date où elle a été enregistrée, la fiche d'origine et l'empreinte du template. Une fiche déjà enregistrée est refusée. Un candidat écarté ne revient que si son template change ; un candidat coché ne revient pas.
+- Verrou : `assertValidated` refuse tout candidat dont la dernière décision n'est pas « coché » (« … n'est pas coché par JD … : rien n'est importé. »). `convert-workflow-templates.ts --template` l'appelle avant tout téléchargement ou écriture. Rafraîchir les templates déjà importés n'en a pas besoin.
+- `scripts/upstream-validation.ts` : `candidats <avant> <après> [--out]` (candidats bruts depuis deux relevés B1), `fiche <candidats.json> [--date] [--out]`, `appliquer <fiche.md> [--date]` (écrit le registre), `statut <template:nom | router:id>`. Rien n'y télécharge, n'importe ni ne dépense.

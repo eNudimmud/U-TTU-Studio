@@ -2,8 +2,10 @@
  * Atelier d'import, B2: what `scripts/convert-workflow-templates.ts` converts.
  * - no argument: every template that already has a manifest (unchanged behaviour);
  * - `--template <name> --to src/workflows/<group>/<id>`: one template that has no manifest yet,
- *   written as `graph.api.json` in that folder, so the manifest draft can follow.
+ *   written as `graph.api.json` in that folder, so the manifest draft can follow. B7: only when
+ *   JD ticked it on a validation sheet (`assertValidated`), checked before any fetch or write.
  */
+import { assertValidated, type Register } from "./validation.ts";
 
 export type ConvertTarget =
   | { kind: "existing" }
@@ -12,7 +14,7 @@ export type ConvertTarget =
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-export function convertTarget(argv: readonly string[], known: { templates: readonly string[]; ids: readonly string[]; groups: readonly string[] }): ConvertTarget {
+export function convertTarget(argv: readonly string[], known: { templates: readonly string[]; ids: readonly string[]; groups: readonly string[]; register: Register }): ConvertTarget {
   if (!argv.length) return { kind: "existing" };
   const value = (flag: string) => {
     const at = argv.indexOf(flag);
@@ -30,5 +32,6 @@ export function convertTarget(argv: readonly string[], known: { templates: reado
   const [, group, id] = match;
   if (!known.groups.includes(group)) throw new Error(`unknown group ${group} (${known.groups.join(", ")})`);
   if (known.ids.includes(id)) throw new Error(`workflow id ${id} is already used`);
+  assertValidated(known.register, { kind: "template", name: template });
   return { kind: "new", template, folder: `src/workflows/${group}/${id}`, group, id };
 }

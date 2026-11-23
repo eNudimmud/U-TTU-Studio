@@ -5,7 +5,7 @@
 //   node --experimental-strip-types --no-warnings scripts/convert-workflow-templates.ts
 //     every template that already has a manifest
 //   ... scripts/convert-workflow-templates.ts --template <name> --to src/workflows/<group>/<id>
-//     one new template, before its manifest exists (atelier d'import, B2)
+//     one new template, before its manifest exists (atelier d'import, B2), only if JD ticked it (B7)
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { uiToApi, type NodeCatalog } from "../src/lib/workflow-import/ui-to-api.ts";
 import { convertTarget } from "../src/lib/workflow-import/convert-target.ts";
 import { PURPOSE_GROUPS } from "../src/lib/workflow-import/schema.ts";
+import { readRegister } from "../src/lib/workflow-import/validation.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -49,6 +50,8 @@ const target = convertTarget(process.argv.slice(2), {
   templates: rows.map(row => row.template),
   ids: rows.map(row => row.id),
   groups: PURPOSE_GROUPS,
+  // B7: a new template converts only when JD ticked it on a validation sheet.
+  register: readRegister(JSON.parse(readFileSync(join(root, "src/lib/workflow-import/upstream/registre.json"), "utf8"))),
 });
 const work: Row[] = target.kind === "existing"
   ? rows
