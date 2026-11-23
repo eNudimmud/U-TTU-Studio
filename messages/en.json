@@ -3114,7 +3114,9 @@
         "annuler": "Ctrl+Z",
         "retablir": "Ctrl+Shift+Z",
         "supprimer": "Del"
-      }
+      },
+      "aiNotice": "The file states in its information (metadata) that it contains AI-generated content.",
+      "aiNoticeNone": "The sharper film comes back from Comfy without the “AI-generated content” notice in its information: tell your client."
     }
   },
   "exampleItems": {

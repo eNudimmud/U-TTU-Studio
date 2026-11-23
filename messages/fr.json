@@ -3114,7 +3114,9 @@
         "annuler": "Ctrl+Z",
         "retablir": "Ctrl+Maj+Z",
         "supprimer": "Suppr"
-      }
+      },
+      "aiNotice": "Le fichier indique dans ses informations (métadonnées) qu'il contient du contenu généré par IA.",
+      "aiNoticeNone": "Le film rendu plus net revient de Comfy sans la mention « contenu généré par IA » dans ses informations : indique-le à ton client."
     }
   },
   "exampleItems": {

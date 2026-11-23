@@ -3114,7 +3114,9 @@
         "annuler": "Strg+Z",
         "retablir": "Strg+Umschalt+Z",
         "supprimer": "Entf"
-      }
+      },
+      "aiNotice": "Die Datei vermerkt in ihren Informationen (Metadaten), dass sie KI-generierte Inhalte enthält.",
+      "aiNoticeNone": "Der schärfere Film kommt von Comfy ohne den Vermerk „KI-generierte Inhalte“ in seinen Informationen zurück: Sag es deinem Kunden."
     }
   },
   "exampleItems": {
