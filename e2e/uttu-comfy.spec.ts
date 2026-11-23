@@ -145,7 +145,7 @@ test("Agent natif relié par la session Comfy : la note ne promet aucun envoi", 
   await showPlan(page);
   const note = panel.locator("[data-uttu-paid-note]");
   await expect(note).toContainText("Qwen3-VL 8B");
-  await expect(note).not.toContainText("GPT-5 Nano via");
+  await expect(note).not.toContainText("GPT-6 Luna via");
   await panel.locator("[data-uttu-input]").fill("Bonjour");
   await panel.locator("[data-uttu-send]").click();
   await expect(lastReply(panel)).toContainText("sans appel payant");
