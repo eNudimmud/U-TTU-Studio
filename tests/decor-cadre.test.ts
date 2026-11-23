@@ -29,12 +29,10 @@ describe("décor depuis un cadre 3D", () => {
   it("prompt describes a real photograph and never instructs about images", () => {
     const one = cadrePrompt({ photos: 1, ambiance: "photos" });
     assert.match(one, /^Photorealistic photograph/);
-    assert.match(one, /16:9/);
-    assert.match(one, /Empty of people/);
-    assert.match(one, /No text/);
-    assert.match(one, /no clay/);
-    assert.match(one, /checkerboard façades/);
+    assert.match(one, /A deserted place; walls and shopfronts are blank, without lettering\./);
     assert.match(one, /windows, doors, cornices/);
+    // Only what is seen (smart-prompting): no device, no format, no list of things to avoid.
+    assert.doesNotMatch(one, /camera|lens|16:9|3D render|clay|low-poly|checkerboard|\bNo\b|\bno\b/);
     assert.match(one, /reference photos/);
     // Nothing the model could copy as text or read as a layout order.
     assert.doesNotMatch(one, /image \d|ref_image|structural guide|Do NOT|STYLE ONLY/);

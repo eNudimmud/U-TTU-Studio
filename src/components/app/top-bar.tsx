@@ -12,6 +12,7 @@ import { studioTarget } from "@/lib/coffre/target";
 import { STEP_TARGET } from "@/lib/studio-retired";
 import { placeHref } from "@/lib/studio-route";
 import { cherche, familleVitrine, outilsPublics } from "@/lib/outils/catalogue";
+import { cardHeading } from "@/lib/outils/tasks";
 import { clearTasks, listTasks, subscribeTasks, type Task } from "@/lib/tasks";
 import { LanguageSwitcher, useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { Brand } from "@/components/brand";
@@ -258,6 +259,7 @@ function LangMenu() {
 /** Ctrl K: tools and my creations in one list. */
 function SearchPalette({ onClose }: { onClose(): void }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const home = useStudioHome();
   const { outilsFiltre, cast, decor, studio, loose, demo } = useStudio();
   const [query, setQuery] = useState("");
@@ -273,7 +275,11 @@ function SearchPalette({ onClose }: { onClose(): void }) {
     { id: "look", href: "/anime", label: t("chrome.look"), line: t("chrome.lookAnime") },
     { id: "guide", href: "/guide", label: t("chrome.guide"), line: t("chrome.openGuide") },
   ].filter(item => !needle || cherche(`${item.label} ${item.line}`, needle));
-  const tools = outilsPublics(outilsFiltre).filter(item => !needle || cherche(`${t(`outils.t.${item.id}.title`)} ${t(`outils.t.${item.id}.line`)} ${t(`outils.fam.${familleVitrine(item)}`)}`, needle)).slice(0, needle ? 8 : 6);
+  const tools = outilsPublics(outilsFiltre).filter(item => {
+    const card = cardHeading(item.id, locale);
+    const hay = `${card?.title ?? ""} ${card?.line ?? ""} ${t(`outils.t.${item.id}.title`)} ${t(`outils.t.${item.id}.line`)} ${t(`outils.fam.${familleVitrine(item)}`)}`;
+    return !needle || cherche(hay, needle);
+  }).slice(0, needle ? 8 : 6);
   const mine = [
     ...cast.map(card => ({ id: `c-${card.id}`, name: card.name, kind: t("creations.type.personnages"), href: studioTarget("personnage", card.id, studio.project, demo) })),
     ...decor.map(card => ({ id: `d-${card.id}`, name: card.name, kind: t("creations.type.lieux"), href: studioTarget("lieu", card.id, studio.project, demo) })),
@@ -290,7 +296,12 @@ function SearchPalette({ onClose }: { onClose(): void }) {
         </ul>
         <h2>{t("top.paletteTools")}</h2>
         {tools.length === 0 ? <p className="u-small">{t("outils.none")}</p> : <ul role="list">
-          {tools.map(item => <li key={item.id}><a href={assetPath(`${home}#outils/${item.id}`)} onClick={onClose} data-palette-outil={item.id}><strong>{t(`outils.t.${item.id}.title`)}</strong><span>{t(`outils.t.${item.id}.line`)}</span></a></li>)}
+          {tools.map(item => {
+            const card = cardHeading(item.id, locale);
+            const name = card?.title ?? t(`outils.t.${item.id}.title`);
+            const line = card?.line ?? t(`outils.t.${item.id}.line`);
+            return <li key={item.id}><a href={assetPath(`${home}#outils/${item.id}`)} onClick={onClose} data-palette-outil={item.id}><strong>{name}</strong><span>{line}</span></a></li>;
+          })}
         </ul>}
         <h2>{t("top.creations")}</h2>
         {mine.length === 0 ? <p className="u-small">{needle ? t("top.paletteNone") : t("top.paletteEmpty")}</p> : <ul role="list">

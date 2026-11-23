@@ -172,7 +172,7 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
 
   const perMessage = t("uttu.perMessage", { n: Number(ceiling.toFixed(1)) });
   const asked = log.some(turn => turn.role === "user");
-  return <section className="u-uttu-free" data-uttu="" data-uttu-engine={native ? "native-qwen3vl" : "router-gpt5-nano"} aria-labelledby="u-uttu-log-title">
+  return <section className="u-uttu-free" data-uttu="" data-uttu-engine={native ? "native-qwen3vl" : "router-chat"} aria-labelledby="u-uttu-log-title">
     <h3 id="u-uttu-log-title" className="sr-only">{t("uttu.log")}</h3>
     <a className="u-link" data-open-guide="" href={assetPath("/guide")}>{t("chrome.openGuide")}</a>
     <div className="u-uttu-log" data-uttu-log="" role="log" aria-live="polite" aria-label={t("uttu.log")} ref={logRef}>
