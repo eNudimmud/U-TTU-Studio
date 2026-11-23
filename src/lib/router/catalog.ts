@@ -516,6 +516,11 @@ export function routeForRun(id: string, gpu: boolean): CreditRoute | null {
   return null;
 }
 
+/** Every credits-only route, for the import workshop (B10) to find tools of the same media. */
+export function creditRoutes(): readonly CreditRoute[] {
+  return ROUTES;
+}
+
 export function creditModels(): readonly string[] {
   return [...new Set(ROUTES.map(route => route.model))];
 }
