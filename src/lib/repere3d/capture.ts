@@ -2,7 +2,9 @@
 // The JSON is the camera, the sun, the style and the credits. Pure, testable.
 
 import { attributionFull, attributionLine, type SourceId } from "./sources.ts";
-import type { Sun, SunPreset } from "./sun.ts";
+import { heureSolaire, type Saison, type Sun, type SunPreset } from "./sun.ts";
+
+const SAISON_FR: Record<Saison, string> = { printemps: "printemps", ete: "été", automne: "automne", hiver: "hiver" };
 import type { Look } from "./styles.ts";
 
 export const CAPTURE_W = 1536;
@@ -28,7 +30,7 @@ export interface CaptureMeta {
   kind: "reperage-3d";
   place: { name: string; lat: number; lon: number };
   camera: CaptureCamera;
-  sun: Sun & { preset: SunPreset | "manuel" };
+  sun: Sun & { preset: SunPreset | "manuel"; heure?: string; saison?: Saison };
   look: Look;
   size: { width: number; height: number };
   depth: { near: number; far: number; encoding: "linéaire, proche = blanc" };
@@ -44,6 +46,8 @@ export interface CaptureInput {
   camera: Omit<CaptureCamera, "focal">;
   sun: Sun;
   preset: SunPreset | "manuel";
+  /** The season chosen for the shoot. Absent on older captures. */
+  saison?: Saison;
   look: Look;
   near: number;
   far: number;
@@ -88,7 +92,11 @@ export function buildCaptureMeta(input: CaptureInput): CaptureMeta {
       height: round(Math.max(0, input.camera.height), 1),
       focal: focalFor(fov),
     },
-    sun: { azimuth: wrap(input.sun.azimuth), altitude: round(input.sun.altitude, 1), preset: input.preset },
+    sun: {
+      azimuth: wrap(input.sun.azimuth), altitude: round(input.sun.altitude, 1), preset: input.preset,
+      ...(input.preset !== "manuel" ? { heure: `${heureSolaire(input.preset)} (heure solaire)` } : {}),
+      ...(input.saison ? { saison: input.saison } : {}),
+    },
     look: input.look,
     size: { width: input.width ?? CAPTURE_W, height: input.height ?? CAPTURE_H },
     depth: { near: round(input.near, 1), far: round(input.far, 1), encoding: "linéaire, proche = blanc" },
@@ -130,5 +138,5 @@ export function captureBundle(paths: readonly string[]): CaptureBundle {
 /** One readable line for the vault card. Plain words, no tile URL. */
 export function captureNote(meta: CaptureMeta): string {
   const c = meta.camera;
-  return `${meta.place.name} (${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}). Repérage 3D, cap ${Math.round(c.heading)}°, inclinaison ${Math.round(c.pitch)}°, focale ${c.focal} mm, caméra à ${Math.round(c.height)} m. Soleil ${Math.round(meta.sun.azimuth)}° / ${Math.round(meta.sun.altitude)}°. ${meta.credit}.`;
+  return `${meta.place.name} (${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}). Repérage 3D, cap ${Math.round(c.heading)}°, inclinaison ${Math.round(c.pitch)}°, focale ${c.focal} mm, caméra à ${Math.round(c.height)} m. Soleil ${Math.round(meta.sun.azimuth)}° / ${Math.round(meta.sun.altitude)}°${meta.sun.saison || meta.sun.heure ? ` (${[meta.sun.saison ? SAISON_FR[meta.sun.saison] : "", meta.sun.heure ?? ""].filter(Boolean).join(", ")})` : ""}. ${meta.credit}.`;
 }

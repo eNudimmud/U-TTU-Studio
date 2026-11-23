@@ -11,6 +11,7 @@ import { GRAPH_GAPS } from "./gaps.gen.ts";
 import { workflowQuote } from "./quote.ts";
 import { chosenFile, fileRequired } from "./choice.ts";
 import { blockReason, type ImportCode } from "./registry.ts";
+import { randomSeed } from "../seed.ts";
 import type { WorkflowManifest } from "./schema.ts";
 
 export type ExecutionPlan =
@@ -89,16 +90,42 @@ function audioAttached(manifest: WorkflowManifest, files: Record<string, string 
   return manifest.inputs.some(input => input.kind === "file" && input.media === "audio" && filenames(files[input.key]).length > 0);
 }
 
+/**
+ * Nodes whose seed is a setting, not a dice roll (ComfyUI shows no « control after generate » for it):
+ * their template value is kept. Checked against comfy-nodes.json by tests/workflow-seeds.test.ts.
+ */
+export const KEPT_SEED_NODES: ReadonlySet<string> = new Set(["HeyGenVoiceCloneNode", "ElevenLabsSpeechToSpeech"]);
+
+/**
+ * A run is a new draw, as in ComfyUI (« randomize » after each run): every literal seed of the template
+ * gets a fresh value, so running again gives a new result instead of the same one paid twice.
+ * Nodes that shared one seed in the template still share one after.
+ */
+export function freshSeeds(graph: ApiGraph, random: () => number = randomSeed): ApiGraph {
+  const drawn = new Map<number, number>();
+  for (const node of Object.values(graph)) {
+    if (!node?.inputs || KEPT_SEED_NODES.has(node.class_type)) continue;
+    for (const [key, value] of Object.entries(node.inputs)) {
+      if (!/seed$/i.test(key) || typeof value !== "number" || !Number.isFinite(value)) continue;
+      if (!drawn.has(value)) drawn.set(value, random());
+      node.inputs[key] = drawn.get(value)!;
+    }
+  }
+  return graph;
+}
+
 /** Copy the graph and write the visitor's files and text into the declared slots. */
 export function patchGraph(
   graph: ApiGraph,
   manifest: WorkflowManifest,
   values: Record<string, unknown>,
   files: Record<string, string | string[]>,
+  random: () => number = randomSeed,
 ): ApiGraph | null {
   const slots = manifest.slots ?? [];
   if (slots.length === 0) return null;
-  const next = structuredClone(graph);
+  // Fresh seeds first: a seed the visitor typed into a declared slot still wins below.
+  const next = freshSeeds(structuredClone(graph), random);
   const byKey = new Map<string, typeof slots>();
   for (const slot of slots) {
     const list = byKey.get(slot.key) ?? [];

@@ -47,7 +47,7 @@ async function errorTypeOf(response: Response): Promise<string> {
   return readErrorType(response);
 }
 
-const IMAGE_TOOLS = new Set(["ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "3d-point", "vid-omni", "vid-fond-remplacer"]);
+const IMAGE_TOOLS = new Set(["prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream", "ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "3d-point", "vid-omni", "vid-fond-remplacer"]);
 const HTTPS_IMAGE = HTTPS_STILLS;
 const SECOND_IMAGE = SECOND_STILLS;
 const VIDEO_HTTPS = HTTPS_VIDEOS;
@@ -114,13 +114,14 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
   }
   let refImage: string | undefined;
   let image2: string | undefined;
+  let image2Mime: string | undefined;
   if (route.tool === "dec-fond" && source.images && source.images.length > 1) {
     try { refImage = (await encodeFile(source.images[1], "image", ROUTER_INLINE_MAX)).base64; }
     catch { throw new RenderError("invalid", FILE_TOO_LARGE); }
   }
-  if (route.tool === "cast-essayage") {
+  if (route.tool === "cast-essayage" || route.tool === "prod-seedream") {
     if (!source.images?.[1]) throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
-    try { image2 = (await encodeFile(source.images[1], "image", ROUTER_INLINE_MAX)).base64; }
+    try { const encoded = await encodeFile(source.images[1], "image", ROUTER_INLINE_MAX); image2 = encoded.base64; image2Mime = encoded.mime; }
     catch { throw new RenderError("invalid", FILE_TOO_LARGE); }
   }
   if (SECOND_IMAGE.has(route.tool) && route.tool !== "cast-essayage" && !source.image2Url?.startsWith("https://")) {
@@ -154,7 +155,7 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     prompt: source.prompt,
     aspect: source.aspect === "vertical" ? "vertical" : "horizontal",
     ratio: source.ratio,
-    image, imageUrl, image2, image2Url, mime, video, videoUrl, audioUrl, sound, mask, maskUrl, refImage,
+    image, imageUrl, image2, image2Mime, image2Url, mime, video, videoUrl, audioUrl, sound, mask, maskUrl, refImage,
     lastImage, lastMime, selectPrompt: source.selectPrompt, fidelity: source.fidelity, changeStrength: source.changeStrength, background: source.background,
     lightType: source.lightType, lightDirection: source.lightDirection, controlStrength: source.controlStrength,
     generationId: source.generationId,

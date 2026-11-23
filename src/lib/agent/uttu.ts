@@ -8,6 +8,8 @@
  */
 
 import type { Copy } from "../workflow-import/schema.ts";
+import { studioToolBindings } from "../storyweave/studio-tools.ts";
+import { toolForRequest } from "../storyweave/tool-intent.ts";
 
 export const UTTU_LOCALES = ["fr", "en", "de", "es"] as const;
 export type UttuLocale = (typeof UTTU_LOCALES)[number];
@@ -281,6 +283,28 @@ const COST_WORDS = /\b(combien|cout\w*|prix|credit\w*|cr|estim\w*|devis|budget|h
 const ACTION = /^\s*(prepare\w*|cree\w*|creer|fais|faire|genere\w*|lance\w*|tourne\w*|monte\w*|assemble\w*|make|create|generate|build|render|run|bereite\w*|erstell\w*|mach\w*|generier\w*|prepara\w*|crea\w*|haz|genera\w*|monta\w*)\b/;
 const SPLIT = /\s*(?:\+|,|;|\n|&|\bet\b|\bpuis\b|\bplus\b|\band\b|\bthen\b|\bund\b|\bdann\b|\by\b|\bmas\b|\bluego\b)\s*/;
 
+/** « 5 s », « 10 secondes », "5 seconds": a length, never a count of renders. */
+const DURATION = /(?:^|[^\p{L}\p{N}])(\d{1,3})\s*(?:seconds|secondes|sekunden|segundos|second|seconde|sekunde|segundo|secs|sec|sek|seg|s)\b/gu;
+const BLOCK_SECONDS = 5;
+const PICTURE = /\b(photo|photos|picture|pictures|image|images|foto|fotos|bild|bilder|imagen|imagenes)\b/;
+const MOTION = /\b(animate|animation|animer|animier\w*|anima|anime[rz]?)\b/;
+
+function stripDuration(segment: string): { rest: string; seconds: number | null } {
+  let seconds: number | null = null;
+  const rest = segment.replace(DURATION, (full, raw: string) => {
+    const n = Number(raw);
+    if (n > 0 && n <= 180 && seconds === null) seconds = n;
+    return full.startsWith(raw) ? " " : full[0] + " ";
+  });
+  return { rest, seconds };
+}
+
+/** A photo that should move is image-to-video, even when the sentence also says « vidéo ». */
+function preferPictureMotion(segment: string, item: SimItem | null, table: { item: SimItem; tokens: string[] }[]): SimItem | null {
+  if (!PICTURE.test(segment) || !MOTION.test(segment)) return item;
+  return table.find(entry => entry.item.id === "vid-wan")?.item ?? item;
+}
+
 /** A quantity the visitor wrote: digits or a number word. « un », « a », « eine » are articles, not counts. */
 function quantity(segment: string, locale: UttuLocale): { n: number; explicit: boolean } | null {
   const digits = /(?:^|[^\p{L}\p{N}.,])(?:x\s*)?(\d{1,3})(?:\s*(?:x|×))?(?![\p{N}])/u.exec(segment);
@@ -336,8 +360,10 @@ export function simulate(picks: readonly { item: SimItem; qty: number }[], unkno
 }
 
 /**
- * Reads « 3 portraits + 2 prises LTX ». Returns null when the text is not a cost question:
+ * Reads « 3 images rapides + 2 voix ». Returns null when the text is not a cost question:
  * no priced item named, or items named without a quantity or a cost word.
+ * A length (« 5 s », « 10 secondes ») is not a count. On a tool priced per block it becomes
+ * blocks of 5 s. « Animer ma photo en vidéo » is image-to-video, not text-to-video.
  */
 export function simulateText(k: Knowledge, locale: UttuLocale, text: string): SimResult | null {
   const items = simItems(k, locale);
@@ -349,13 +375,50 @@ export function simulateText(k: Knowledge, locale: UttuLocale, text: string): Si
   let counted = false;
   for (const raw of fold(text).replace(/[?!.:]/g, " ").split(SPLIT)) {
     const segment = raw.trim(); if (!segment) continue;
-    const qty = quantity(segment, locale);
-    const item = matchSegment(segment, table);
-    if (item) { picks.push({ item, qty: qty?.n ?? 1 }); if (qty?.explicit) counted = true; }
-    else if (qty?.explicit && /\d/.test(segment)) unknown.push(segment.replace(COST_WORDS, "").trim());
+    const { rest, seconds } = stripDuration(segment);
+    const qty = quantity(rest, locale);
+    const item = preferPictureMotion(segment, matchSegment(segment, table), table);
+    if (item) {
+      const blocks = item.tranche && seconds ? Math.max(1, Math.ceil(seconds / BLOCK_SECONDS)) : 1;
+      picks.push({ item, qty: Math.min(99, (qty?.n ?? 1) * blocks) });
+      if (qty?.explicit) counted = true;
+    } else if (qty?.explicit && /\d/.test(rest)) unknown.push(rest.replace(COST_WORDS, "").trim());
   }
   if (!picks.length || (!asksCost && !counted)) return null;
   return simulate(picks, unknown.filter(Boolean));
+}
+
+let toolBindings: ReturnType<typeof studioToolBindings> | null = null;
+
+/** The tool a plain request names (« enlève le fond »), or null. Nothing is launched. */
+export function toolAsked(text: string): string | null {
+  toolBindings ??= studioToolBindings({ openWeightsOnly: false });
+  return toolForRequest(text, toolBindings, false)?.toolId ?? null;
+}
+
+export type LocalReply =
+  | { kind: "sim"; sim: SimResult }
+  | { kind: "faq"; hits: FaqHit[] }
+  | { kind: "tool"; tool: string }
+  | { kind: "plan" };
+
+/**
+ * What the studio can answer without a paid message: a quote, a guide answer, or a tool to open.
+ * A question about the studio stays a question. Anything else is left to the caller.
+ */
+export function localReply(k: Knowledge, locale: UttuLocale, text: string, action: boolean): LocalReply | null {
+  const sim = simulateText(k, locale, text);
+  if (sim) return { kind: "sim", sim };
+  if (asksAboutStudio(locale, text)) {
+    const hits = searchFaq(k, locale, text, 2);
+    if (hits.length) return { kind: "faq", hits };
+  }
+  const tool = toolAsked(text);
+  if (tool) return { kind: "tool", tool };
+  const hits = searchFaq(k, locale, text, 2);
+  if (hits[0]?.kind === "faq") return { kind: "faq", hits };
+  if (action) return { kind: "plan" };
+  return null;
 }
 
 /** The visitor asks about a price (« combien », "cost", « Kosten »…), not only names items. */

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { outilsAbonnement } from "../src/lib/outils/access.ts";
 import { intentDe, outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { CATEGORIES, CATEGORY, CATEGORY_OF_SECTION, isCategory } from "../src/lib/outils/categories.ts";
-import { MONTAGE_CARD, TASKS, tasksFor } from "../src/lib/outils/tasks.ts";
+import { MONTAGE_CARD, TASKS, cardHeading, tasksFor } from "../src/lib/outils/tasks.ts";
 import { REPERAGE_ID } from "../src/lib/outils/vignettes.ts";
 import { ownJobs, subscriptionJobs } from "../src/lib/workflow-import/jobs.ts";
 import { LOCALES } from "../src/lib/i18n/config.ts";
@@ -19,6 +19,25 @@ function everyCard(filtre: typeof CREDITS | typeof OPEN): string[] {
 }
 
 describe("tools tasks", () => {
+  it("uses one name per card, the same name the tool opens with", () => {
+    for (const lang of LOCALES) {
+      const seen = new Map<string, string>();
+      for (const task of TASKS) {
+        const title = task.title[lang];
+        assert.equal(seen.has(title), false, `${lang}: ${title} on ${seen.get(title)} and ${task.id}`);
+        seen.set(title, task.id);
+        for (const option of task.options) {
+          const heading = cardHeading(option.card, lang);
+          assert.equal(heading?.title, title, option.card);
+          assert.equal(heading?.line, task.line[lang], option.card);
+        }
+      }
+    }
+    assert.equal(cardHeading("img-seedream", "fr")?.title, "Créer une image");
+    assert.equal(cardHeading("thumbnail", "fr")?.title, "Miniature vidéo");
+    assert.notEqual(cardHeading("vid-recadrer", "fr")?.title, cardHeading("ret-elargir", "fr")?.title);
+  });
+
   it("has six categories and sixty task cards with unique ids", () => {
     assert.deepEqual([...CATEGORIES], ["make-image", "fix-image", "make-video", "fix-video", "sound", "3d"]);
     assert.equal(TASKS.length, 60);

@@ -62,6 +62,8 @@ export interface RouterFiles {
   sound?: string;
   /** Second still, raw base64 (garment, or unused when an https URL is required). */
   image2?: string;
+  /** Mime of `image2`, for a data URI. */
+  image2Mime?: string;
   /** https URL of a second still: style source, or the other reference. */
   image2Url?: string;
   /** Veo last frame, raw base64. */
@@ -94,6 +96,48 @@ export interface CreditRoute {
 
 const ratio = (aspect: RouterFiles["aspect"]) => (aspect === "vertical" ? "9:16" : "16:9");
 const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/** The product goes into the scene: Seedream 5.5 edit with both pictures (the schema takes up to 10). */
+export const PRODUCT_INSTRUCTION = "Place the product from the second image into the first image, in place of the product shown there or where it fits naturally. Keep the framing, the light, the background and everything else of the first image. The product keeps its exact shape, colours, label and proportions.";
+
+export function productBody(input: RouterFiles): Record<string, unknown> {
+  const scene = imageData(input);
+  const product = input.image2 ? `data:${input.image2Mime ?? "image/jpeg"};base64,${input.image2}` : "";
+  const wish = input.prompt.replace(/\s+/g, " ").trim().slice(0, 400);
+  return {
+    prompt: wish ? `${PRODUCT_INSTRUCTION} ${wish}` : PRODUCT_INSTRUCTION,
+    image: [scene ?? "", product],
+    size: "1.5K",
+    response_format: "b64_json",
+    output_format: "png",
+    watermark: false,
+  };
+}
+
+/**
+ * Credits-only options for image cards that only had a Cloud workflow: Seedream 5.5 edit on one
+ * picture, led by a fixed instruction that describes the result. The visitor's words come after it.
+ */
+export const SEEDREAM_JOBS = {
+  "color-seedream": "Colour this drawing into a finished illustration. Keep every line, shape and the composition exactly; fill the areas with clean, full colour and soft shading.",
+  "sheet-seedream": "A character sheet of the person in the image, on a plain light background: the same face, hair, body and clothes, shown full body from the front, three-quarter, profile and back, side by side, evenly lit.",
+  "thumb-seedream": "A wide video thumbnail made from this image: the main subject large and sharp, strong contrast, rich colour, a clean uncluttered background.",
+} as const;
+export type SeedreamJob = keyof typeof SEEDREAM_JOBS;
+
+export function seedreamJobBody(job: SeedreamJob, input: RouterFiles): Record<string, unknown> {
+  const wish = input.prompt.replace(/\s+/g, " ").replace(/"/g, "'").trim().slice(0, job === "thumb-seedream" ? 60 : 400);
+  // The thumbnail's words are its title, written on the picture; elsewhere they refine the result.
+  const extra = !wish ? "" : job === "thumb-seedream" ? ` The title "${wish}" in large, bold, readable letters.` : ` ${wish}`;
+  return {
+    prompt: `${SEEDREAM_JOBS[job]}${extra}`,
+    image: imageData(input) ?? "",
+    size: "1.5K",
+    response_format: "b64_json",
+    output_format: "png",
+    watermark: false,
+  };
+}
 
 /** Published Router list: Sync 3 is $0.19019/s → 40.1301 credits/s. A 5 s clip is 200.65; 278 was a longer clip at this same rate. */
 export const SYNC3_PER_SECOND = 40.1301;
@@ -215,6 +259,30 @@ const ROUTES: readonly CreditRoute[] = [
       output_format: "png",
       watermark: false,
     }),
+  },
+  {
+    tool: "prod-seedream", geste: "outil-prod-seedream", model: "byteplus/seedream-5-5-261028", delivery: "queue",
+    // 1.5K (6.03) plus two input images (2 × 2.41): seedreamEditCredits(2). The scene first, the product second.
+    credits: 10.85, high: 16.67,
+    build: productBody,
+  },
+  {
+    tool: "color-seedream", geste: "outil-color-seedream", model: "byteplus/seedream-5-5-261028", delivery: "queue",
+    // 1.5K (6.03) plus one input image (2.41), as « Modifier une image ».
+    credits: 8.44, high: 12.97,
+    build: (input) => seedreamJobBody("color-seedream", input),
+  },
+  {
+    tool: "sheet-seedream", geste: "outil-sheet-seedream", model: "byteplus/seedream-5-5-261028", delivery: "queue",
+    // 1.5K (6.03) plus one input image (2.41), as « Modifier une image ».
+    credits: 8.44, high: 12.97,
+    build: (input) => seedreamJobBody("sheet-seedream", input),
+  },
+  {
+    tool: "thumb-seedream", geste: "outil-thumb-seedream", model: "byteplus/seedream-5-5-261028", delivery: "queue",
+    // 1.5K (6.03) plus one input image (2.41), as « Modifier une image ».
+    credits: 8.44, high: 12.97,
+    build: (input) => seedreamJobBody("thumb-seedream", input),
   },
   {
     tool: "ret-elargir", geste: "suite-elargir", model: "bria/image-edit-expand", delivery: "queue",
@@ -507,13 +575,18 @@ export function creditRoute(id: string): CreditRoute | null {
 }
 
 /** The LTX outpaint graph stays portrait. Lip sync (Kling, and Sync 3 as the quality option) runs on Router even when the GPU queue is on. */
-const ROUTER_EVEN_ON_GPU = new Set(["vid-recadrer", "vid-levres", "vid-levres-sync", "prise-elargir", "outil-vid-levres", "outil-vid-levres-sync"]);
+const ROUTER_EVEN_ON_GPU = new Set(["prod-seedream", "outil-prod-seedream", "color-seedream", "outil-color-seedream", "sheet-seedream", "outil-sheet-seedream", "thumb-seedream", "outil-thumb-seedream", "vid-recadrer", "vid-levres", "vid-levres-sync", "prise-elargir", "outil-vid-levres", "outil-vid-levres-sync"]);
 
 export function routeForRun(id: string, gpu: boolean): CreditRoute | null {
   const route = creditRoute(id);
   if (!route) return null;
   if (!gpu || ROUTER_EVEN_ON_GPU.has(id) || ROUTER_EVEN_ON_GPU.has(route.tool) || ROUTER_EVEN_ON_GPU.has(route.geste)) return route;
   return null;
+}
+
+/** Every credits-only route, for the import workshop (B10) to find tools of the same media. */
+export function creditRoutes(): readonly CreditRoute[] {
+  return ROUTES;
 }
 
 export function creditModels(): readonly string[] {
@@ -539,6 +612,8 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
   if (route.tool === "vid-avatar") return avatarQuote(options.seconds);
   const chars = (options.prompt ?? "").trim().length;
   if (route.tool === "ret-modifier") return seedreamEditCredits(options.images ?? 1);
+  if (route.tool === "prod-seedream") return seedreamEditCredits(2);
+  if (route.tool in SEEDREAM_JOBS) return seedreamEditCredits(1);
   if (!chars && (route.model === "heygen/starfish" || route.model === "elevenlabs/eleven_sfx_v2")) {
     return { credits: route.credits, high: route.high };
   }
