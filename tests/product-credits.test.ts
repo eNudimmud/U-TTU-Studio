@@ -28,3 +28,22 @@ test("the body follows the published schema: image is an array of data URIs, pro
   assert.deepEqual({ size: body.size, response_format: body.response_format, output_format: body.output_format, watermark: body.watermark }, { size: "1.5K", response_format: "b64_json", output_format: "png", watermark: false });
   assert.equal(productBody({ prompt: "", aspect: "horizontal", image: "A", image2: "B" }).prompt, PRODUCT_INSTRUCTION);
 });
+
+test("three more image cards get a credits-only Seedream option, first in their card", async () => {
+  const { SEEDREAM_JOBS, seedreamJobBody } = await import("../src/lib/router/catalog.ts");
+  const cards: Record<string, string> = { color: "color-seedream", sheet: "sheet-seedream", thumb: "thumb-seedream" };
+  for (const [task, tool] of Object.entries(cards)) {
+    assert.equal(TASKS.find(item => item.id === task)?.options[0]?.card, tool, task);
+    assert.equal(routeForRun(tool, true)?.model, "byteplus/seedream-5-5-261028", tool);
+    assert.deepEqual(creditQuote(tool), seedreamEditCredits(1), tool);
+    assert.ok(vignette(tool), tool);
+  }
+  const color = seedreamJobBody("color-seedream", { prompt: "pastel", aspect: "horizontal", image: "AAAA", mime: "image/png" });
+  assert.equal(color.image, "data:image/png;base64,AAAA");
+  assert.equal(color.prompt, `${SEEDREAM_JOBS["color-seedream"]} pastel`);
+  // The thumbnail's words are its title, quoted, never more than 60 characters.
+  const thumb = seedreamJobBody("thumb-seedream", { prompt: 'Le "quai" à minuit ' + "x".repeat(80), aspect: "horizontal", image: "A" });
+  assert.match(String(thumb.prompt), /The title "Le 'quai' à minuit x+" in large, bold, readable letters\.$/);
+  assert.ok(!String(thumb.prompt).includes("x".repeat(61)));
+  assert.equal(seedreamJobBody("sheet-seedream", { prompt: "", aspect: "horizontal", image: "A" }).prompt, SEEDREAM_JOBS["sheet-seedream"]);
+});

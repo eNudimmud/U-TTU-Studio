@@ -47,7 +47,7 @@ async function errorTypeOf(response: Response): Promise<string> {
   return readErrorType(response);
 }
 
-const IMAGE_TOOLS = new Set(["prod-seedream", "ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "3d-point", "vid-omni", "vid-fond-remplacer"]);
+const IMAGE_TOOLS = new Set(["prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream", "ret-modifier", "ret-elargir", "ret-detourer", "ret-finaliser", "dec-saison", "vid-kling", "vid-seedance", "vid-wan", "vid-h3max", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "3d-point", "vid-omni", "vid-fond-remplacer"]);
 const HTTPS_IMAGE = HTTPS_STILLS;
 const SECOND_IMAGE = SECOND_STILLS;
 const VIDEO_HTTPS = HTTPS_VIDEOS;

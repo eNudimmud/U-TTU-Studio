@@ -1944,6 +1944,18 @@
       "prod-seedream": {
         "title": "Product shot",
         "line": "Puts your product into your photo, credits only."
+      },
+      "color-seedream": {
+        "title": "Color a drawing",
+        "line": "Colours your drawing, every line kept, credits only."
+      },
+      "sheet-seedream": {
+        "title": "Character sheet",
+        "line": "Front, three-quarter, profile and back from one picture, credits only."
+      },
+      "thumb-seedream": {
+        "title": "Video thumbnail",
+        "line": "A wide thumbnail from a picture, with your title, credits only."
       }
     },
     "modelName": {
@@ -2017,7 +2029,10 @@
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
       "3d-point": "Stability",
-      "prod-seedream": "Seedream 5.5"
+      "prod-seedream": "Seedream 5.5",
+      "color-seedream": "Seedream 5.5",
+      "sheet-seedream": "Seedream 5.5",
+      "thumb-seedream": "Seedream 5.5"
     },
     "model": "Model",
     "modelChange": "Change model",
@@ -2184,6 +2199,9 @@
     },
     "produit": {
       "hint": "A starting photo, then a photo of the product (flat or cut out). A short sentence can say where it goes."
+    },
+    "miniature": {
+      "hint": "The title to write on the thumbnail (optional, 60 characters at most)."
     }
   },
   "top": {

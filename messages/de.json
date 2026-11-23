@@ -1944,6 +1944,18 @@
       "prod-seedream": {
         "title": "Produktfoto",
         "line": "Setzt dein Produkt in dein Foto, nur mit Credits."
+      },
+      "color-seedream": {
+        "title": "Eine Zeichnung kolorieren",
+        "line": "Koloriert deine Zeichnung, jede Linie bleibt, nur mit Credits."
+      },
+      "sheet-seedream": {
+        "title": "Figurenblatt",
+        "line": "Vorne, Dreiviertel, Profil und Rücken aus einem Bild, nur mit Credits."
+      },
+      "thumb-seedream": {
+        "title": "Video-Vorschaubild",
+        "line": "Ein breites Vorschaubild aus einem Bild, mit deinem Titel, nur mit Credits."
       }
     },
     "modelName": {
@@ -2017,7 +2029,10 @@
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
       "3d-point": "Stability",
-      "prod-seedream": "Seedream 5.5"
+      "prod-seedream": "Seedream 5.5",
+      "color-seedream": "Seedream 5.5",
+      "sheet-seedream": "Seedream 5.5",
+      "thumb-seedream": "Seedream 5.5"
     },
     "model": "Modell",
     "modelChange": "Modell wechseln",
@@ -2184,6 +2199,9 @@
     },
     "produit": {
       "hint": "Ein Ausgangsfoto, dann ein Foto des Produkts (flach oder freigestellt). Ein kurzer Satz kann sagen, wohin es kommt."
+    },
+    "miniature": {
+      "hint": "Der Titel auf dem Vorschaubild (optional, höchstens 60 Zeichen)."
     }
   },
   "top": {

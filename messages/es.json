@@ -1944,6 +1944,18 @@
       "prod-seedream": {
         "title": "Foto de producto",
         "line": "Pone tu producto en tu foto, solo con créditos."
+      },
+      "color-seedream": {
+        "title": "Colorear un dibujo",
+        "line": "Colorea tu dibujo, conservando cada trazo, solo con créditos."
+      },
+      "sheet-seedream": {
+        "title": "Hoja de personaje",
+        "line": "Frente, tres cuartos, perfil y espalda desde una imagen, solo con créditos."
+      },
+      "thumb-seedream": {
+        "title": "Miniatura de vídeo",
+        "line": "Una miniatura ancha desde una imagen, con tu título, solo con créditos."
       }
     },
     "modelName": {
@@ -2017,7 +2029,10 @@
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
       "3d-point": "Stability",
-      "prod-seedream": "Seedream 5.5"
+      "prod-seedream": "Seedream 5.5",
+      "color-seedream": "Seedream 5.5",
+      "sheet-seedream": "Seedream 5.5",
+      "thumb-seedream": "Seedream 5.5"
     },
     "model": "Modelo",
     "modelChange": "Cambiar de modelo",
@@ -2184,6 +2199,9 @@
     },
     "produit": {
       "hint": "Una foto de partida y luego una foto del producto (plana o recortada). Una frase corta puede decir dónde va."
+    },
+    "miniature": {
+      "hint": "El título que se escribe en la miniatura (opcional, 60 caracteres como máximo)."
     }
   },
   "top": {

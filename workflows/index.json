@@ -1484,6 +1484,42 @@
       "api_file": "workflows/outils/outil-prod-seedream.api.json"
     },
     {
+      "id": "outil-color-seedream",
+      "onglet": "outils",
+      "template": "api_bytedance_seedream_5_0_pro_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "ByteDanceSeedreamNodeV3"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-color-seedream.json",
+      "api_file": "workflows/outils/outil-color-seedream.api.json"
+    },
+    {
+      "id": "outil-sheet-seedream",
+      "onglet": "outils",
+      "template": "api_bytedance_seedream_5_0_pro_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "ByteDanceSeedreamNodeV3"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-sheet-seedream.json",
+      "api_file": "workflows/outils/outil-sheet-seedream.api.json"
+    },
+    {
+      "id": "outil-thumb-seedream",
+      "onglet": "outils",
+      "template": "api_bytedance_seedream_5_0_pro_t2i",
+      "partner": true,
+      "partnerNodes": [
+        "ByteDanceSeedreamNodeV3"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-thumb-seedream.json",
+      "api_file": "workflows/outils/outil-thumb-seedream.api.json"
+    },
+    {
       "id": "outil-cast-essayage",
       "onglet": "outils",
       "template": "api_minimax_h3_max_r2v",
