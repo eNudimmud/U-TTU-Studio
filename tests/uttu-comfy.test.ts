@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { knowledge } from "../scripts/agent-knowledge.mjs";
 import type { Knowledge } from "../src/lib/agent/uttu.ts";
 import {
-  ROUTER_URL, NANO_RATES, MAX_MESSAGE, HISTORY, MAX_OUTPUT_TOKENS, PACK_BUDGET,
+  ROUTER_URL, ROUTER_MODEL, ROUTER_RATES, MAX_MESSAGE, HISTORY, MAX_OUTPUT_TOKENS, PACK_BUDGET,
   allowedTools, buildPack, buildInstructions, cleanHistory, routerBody, creditsFor, estimateBody, perMessageCeiling,
   mapRouterError, retryable, readRouterOutput, usageCredits, credentialHeaders, handleUttuChat,
   cleanProject, PROJECT_MAX, PROJECT_ITEMS,
@@ -96,24 +96,26 @@ test("router body: Responses API, strict schema restricted to registry tools, no
   assert.equal(body.reasoning.effort, "low");
   assert.ok(!("stream" in body));
   assert.ok(!("model" in body));
-  assert.equal(ROUTER_URL, "https://api.comfy.org/v2/models/openai/gpt-5-nano");
+  assert.equal(ROUTER_MODEL, "openai/gpt-6-luna");
+  assert.equal(ROUTER_URL, "https://api.comfy.org/v2/models/openai/gpt-6-luna");
 });
 
 test("cost: studio math from the Router rate card, ceiling shown before the first message", () => {
-  assert.deepEqual(NANO_RATES, { input: 10.55, cachedInput: 1.055, output: 84.4 });
-  assert.ok(Math.abs(creditsFor(1_000_000, 0) - 10.55) < 1e-9);
-  assert.ok(Math.abs(creditsFor(0, 1_000_000) - 84.4) < 1e-9);
-  assert.ok(Math.abs(creditsFor(4000, 2000) - (0.0422 + 0.1688)) < 1e-9);
-  assert.ok(Math.abs(creditsFor(1000, 0, 1000) - 0.001055) < 1e-12);
+  // GPT-6 Luna at OpenAI list price ($0.10 / $0.01 / $0.50 per million tokens) × 211 credits per USD.
+  assert.deepEqual(ROUTER_RATES, { input: 21.1, cachedInput: 2.11, output: 105.5 });
+  assert.ok(Math.abs(creditsFor(1_000_000, 0) - 21.1) < 1e-9);
+  assert.ok(Math.abs(creditsFor(0, 1_000_000) - 105.5) < 1e-9);
+  assert.ok(Math.abs(creditsFor(4000, 2000) - (0.0844 + 0.211)) < 1e-9);
+  assert.ok(Math.abs(creditsFor(1000, 0, 1000) - 0.00211) < 1e-12);
   const body = routerBody(k, "fr", "Comment je commence ?", []);
   const e = estimateBody(body);
   assert.equal(e.inputTokens, Math.ceil(JSON.stringify(body).length / 3));
   assert.equal(e.outputTokens, MAX_OUTPUT_TOKENS);
-  // The Tools page (60 cards and their models) travels with every message: ≈ 0.2, under the 0.3 ceiling.
-  assert.ok(e.credits > 0.1 && e.credits < 0.25, String(e.credits));
+  // The Tools page (60 cards and their models) travels with every message: ≈ 0.3, under the 0.4 ceiling.
+  assert.ok(e.credits > 0.2 && e.credits < 0.35, String(e.credits));
   const ceiling = perMessageCeiling(k);
-  assert.equal(ceiling, 0.3);
-  assert.ok(perMessageCeiling(null) >= 0.1 && perMessageCeiling(null) <= 0.3);
+  assert.equal(ceiling, 0.4);
+  assert.ok(perMessageCeiling(null) >= 0.2 && perMessageCeiling(null) <= 0.4);
   assert.equal(usageCredits(routerReply({}, { input_tokens: 2400, output_tokens: 350 })), Math.round(creditsFor(2400, 350) * 100) / 100);
   assert.equal(usageCredits({}), null);
 });
@@ -266,7 +268,7 @@ test("project context: names only, bounded, marked as data, sent to Router insid
   assert.ok(many.length <= PROJECT_MAX);
   assert.ok(many.split("\n").length <= PROJECT_ITEMS + 1);
   // The ceiling counts the largest project block; it stays the announced figure.
-  assert.equal(perMessageCeiling(k), 0.3);
+  assert.equal(perMessageCeiling(k), 0.4);
   const { calls, deps: d } = deps([ok({ reply: "Ton décor est prêt, passe à la PRISE.", action: "none", tool: "", request: "" })]);
   const res = await handleUttuChat(req({ message: "On en est où ?", history: [], locale: "fr", project: { name: "Le quai", items: [{ role: "cast", name: "Uttu" }, { role: "decor", name: "Quai" }] } }), d);
   assert.equal(res.status, 200);
