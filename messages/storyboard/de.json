@@ -521,6 +521,7 @@
     "applied": "Erledigt. Nichts wurde gedreht.",
     "wroteLocal": "Die Tafel steht auf diesem Gerät. Nichts wurde gesendet.",
     "agentFailed": "Uttu konnte das nicht lesen. Nichts wurde ausgegeben.",
+    "talk": "Hallo. Beschreibe eine Einstellung, eine Änderung oder den Film in einem Satz. Ich bereite den Kostenvoranschlag vor, und nichts wird ohne dein OK gesendet.",
     "notNow": "Nicht jetzt",
     "proposalCast": "Zur Besetzung",
     "proposalPlace": "Als Ort hinzufügen",
