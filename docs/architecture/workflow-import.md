@@ -263,3 +263,9 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 - Ce qu'il faut relire est listé en tête du fichier : traductions, prix, nœuds custom ou inconnus, rattachement `jobs.ts` (B4), classement RUNNABLE / CLOSED dans les tests.
 - `convert-workflow-templates.ts --template … --to …` écrit le brouillon juste après le graphe, seulement pour un template coché (verrou B7).
 - Contrôle sur les 81 graphes déjà importés : même facturation et mêmes slots de fichiers que les manifestes écrits à la main ; sortie identique sauf une planche (vidéo + images).
+
+### B4 — rattachement et doublons
+
+- `src/lib/workflow-import/attach.ts` : la « forme » d'une carte (ce qu'elle demande et ce qu'elle rend, ex. `image+text→image`). Doublon probable : même template, ou même modèle et même forme qu'une option existante. Carte proposée : une carte de `jobs.ts` qui a déjà une option de même forme et le même chemin (GPU ou crédits), classée par groupe et mots communs ; sinon « nouvelle carte » ; si seule la forme correspond, « à trancher ».
+- `convert-workflow-templates.ts --template` écrit la proposition en tête du brouillon. `jobs.ts` reste modifié à la main.
+- Contrôle sur `jobs.ts` (chaque option retirée de sa carte puis replacée) : la bonne carte est proposée 25 fois sur 29, en premier 23 fois sur 29.

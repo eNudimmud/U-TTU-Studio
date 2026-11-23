@@ -17,6 +17,9 @@ import { readRegister } from "../src/lib/workflow-import/validation.ts";
 import { draftManifest, manifestSource, type ApiGraph } from "../src/lib/workflow-import/draft.ts";
 import type { TemplateRecord, UpstreamSnapshot } from "../src/lib/workflow-import/upstream.ts";
 import { existsSync } from "node:fs";
+import { suggestAttachment } from "../src/lib/workflow-import/attach.ts";
+import { WORKFLOW_JOBS } from "../src/lib/workflow-import/jobs.ts";
+import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -86,6 +89,8 @@ for (const row of work) {
     const record: TemplateRecord = snapshot.templates.find(item => item.name === row.template)
       ?? { name: row.template, title: row.template, category: "", date: null, models: [], tags: [], openSource: null, requiresCustomNodes: [], inputs: [], usage: null, minComfyUIVersion: null, fileSha: null };
     const draft = draftManifest({ template: record, graph: converted.graph as ApiGraph, catalog, group: target.group as never, id: row.id, rank: rows.length + 1 });
+    // B4: which card it joins, or a duplicate to set aside.
+    draft.review.unshift(`rattachement proposé : ${suggestAttachment(draft.manifest, WORKFLOW_JOBS, WORKFLOWS).verdict}`);
     writeFileSync(row.file, manifestSource(draft));
     console.log(`${row.id}	brouillon de manifeste écrit, à relire :
 ${draft.review.map(line => `  - ${line}`).join("\n")}`);
