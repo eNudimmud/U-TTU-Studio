@@ -1,6 +1,7 @@
 // Storyboard (/storyboard and the bubble's « Make a storyboard ») is open to everyone since SB11 (JD's yes).
 // `?storyboard=0` stays one version as an escape hatch: it switches it off for this browser (cookie, so the
-// server answers a clean 404), and `?storyboard=1` switches it back on.
+// server answers a clean 404), and `?storyboard=1` switches it back on. The proxy writes that cookie on the
+// response (src/proxy.ts). A client effect still does it on the studio and the old board.
 
 export const STORYBOARD_COOKIE = "u-ttu-storyboard";
 const UN_AN = 60 * 60 * 24 * 365;

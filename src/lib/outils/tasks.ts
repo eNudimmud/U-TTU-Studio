@@ -13,7 +13,7 @@ import { pricePhrase } from "./model-label.ts";
 import { outilQuote } from "./quote.ts";
 import { REPERAGE_ID } from "./vignettes.ts";
 import type { CategoryId } from "./categories.ts";
-import type { Locale } from "../i18n/config.ts";
+import { readLocaleValue, type Locale } from "../i18n/config.ts";
 
 /** The on-device montage bench (no credits). It opens the Montage screen, not a #outils/<id> panel. */
 export const MONTAGE_CARD = "montage";
@@ -56,6 +56,7 @@ export const TASKS: readonly Task[] = [
   { id: "refs", category: "make-image", title: copy("Image from references", "Image à partir de références", "Bild aus Referenzen", "Imagen a partir de referencias"), line: copy("Combine two pictures", "Combiner deux images", "Zwei Bilder kombinieren", "Combinar dos imágenes"), options: [o("img-refs")] },
   { id: "pano", category: "make-image", title: copy("360° panorama", "Panorama 360°", "360°-Panorama", "Panorama 360°"), line: copy("A full-circle place", "Un lieu à 360°", "Ein Ort rundherum", "Un lugar en 360°"), options: [o("img-360")] },
   { id: "sheet", category: "make-image", title: copy("Character sheet", "Planche personnage", "Figurenblatt", "Hoja de personaje"), line: copy("One character, many poses", "Un personnage, plusieurs poses", "Eine Figur, viele Posen", "Un personaje, muchas poses"), keywords: "contact", options: [
+    o("sheet-seedream", copy("From one picture", "À partir d'une image", "Aus einem Bild", "A partir de una imagen")),
     o("contact-sheet", FROM_WORDS),
     o("contact-references", copy("From your references", "À partir de tes références", "Aus deinen Referenzen", "A partir de tus referencias")),
   ] },
@@ -68,11 +69,12 @@ export const TASKS: readonly Task[] = [
     o("outfit", copy("Person and outfit", "Personne et tenue", "Person und Outfit", "Persona y atuendo")),
   ] },
   { id: "product", category: "make-image", title: copy("Product shot", "Photo produit", "Produktfoto", "Foto de producto"), line: copy("Swap a product, put it in a hand", "Remplacer un produit, le mettre en main", "Ein Produkt tauschen, in eine Hand legen", "Cambiar un producto, ponerlo en una mano"), options: [
+    o("prod-seedream", copy("Your photo + your product", "Ta photo + ton produit", "Dein Foto + dein Produkt", "Tu foto + tu producto")),
     o("product-swap", copy("Swap the product", "Remplacer le produit", "Produkt tauschen", "Cambiar el producto")),
     o("product-in-hand", copy("Held in a hand", "Tenu en main", "In der Hand", "En la mano")),
   ] },
-  { id: "thumb", category: "make-image", title: copy("Video thumbnail", "Miniature vidéo", "Video-Vorschaubild", "Miniatura de vídeo"), line: copy("A cover that gets clicked", "Une miniature qui donne envie", "Ein Bild, das zum Klicken einlädt", "Una portada que invita a hacer clic"), options: [o("thumbnail")] },
-  { id: "color", category: "make-image", title: copy("Color a drawing", "Colorier un dessin", "Eine Zeichnung kolorieren", "Colorear un dibujo"), line: copy("Line art to full color", "Du trait à la couleur", "Von der Linie zur Farbe", "Del trazo al color"), options: [o("color-line-art")] },
+  { id: "thumb", category: "make-image", title: copy("Video thumbnail", "Miniature vidéo", "Video-Vorschaubild", "Miniatura de vídeo"), line: copy("A cover that gets clicked", "Une miniature qui donne envie", "Ein Bild, das zum Klicken einlädt", "Una portada que invita a hacer clic"), options: [o("thumb-seedream", copy("From a picture, with a title", "Depuis une image, avec un titre", "Aus einem Bild, mit Titel", "Desde una imagen, con título")), o("thumbnail")] },
+  { id: "color", category: "make-image", title: copy("Color a drawing", "Colorier un dessin", "Eine Zeichnung kolorieren", "Colorear un dibujo"), line: copy("Line art to full color", "Du trait à la couleur", "Von der Linie zur Farbe", "Del trazo al color"), options: [o("color-seedream", copy("Keeps every line", "Garde chaque trait", "Behält jede Linie", "Conserva cada trazo")), o("color-line-art")] },
   { id: "game", category: "make-image", title: copy("Game art", "Art de jeu vidéo", "Spielgrafik", "Arte de juego"), line: copy("Sprites, icons, key art", "Sprites, icônes, visuels", "Sprites, Icons, Key Art", "Sprites, iconos, arte clave"), options: [o("game-art")] },
   // Fix an image
   { id: "remove-bg", category: "fix-image", title: copy("Remove background", "Détourer", "Hintergrund entfernen", "Quitar el fondo"), line: copy("Keep only the subject", "Garder seulement le sujet", "Nur das Motiv behalten", "Quedarse solo con el sujeto"), keywords: "cut out transparent", options: [o("ret-detourer")] },
@@ -142,7 +144,7 @@ export const TASKS: readonly Task[] = [
     o("restage-clip", copy("Restage the shot", "Remettre en scène", "Neu inszenieren", "Reescenificar")),
   ] },
   { id: "extend-shot", category: "fix-video", title: copy("Make a shot longer", "Prolonger un plan", "Eine Einstellung verlängern", "Alargar un plano"), line: copy("A few more seconds", "Quelques secondes de plus", "Ein paar Sekunden mehr", "Unos segundos más"), options: [o("vid-continuer"), o("vid-prolonger")] },
-  { id: "widen-shot", category: "fix-video", title: copy("Widen the frame", "Élargir le cadre", "Den Rahmen erweitern", "Ampliar el encuadre"), line: copy("Vertical to wide, or the reverse", "Vertical vers large, ou l'inverse", "Hochformat zu Breitbild, oder umgekehrt", "De vertical a panorámico, o al revés"), options: [o("vid-recadrer")] },
+  { id: "widen-shot", category: "fix-video", title: copy("Reframe a shot", "Recadrer un plan", "Eine Einstellung neu rahmen", "Reencuadrar un plano"), line: copy("Vertical to wide, or the reverse", "Vertical vers large, ou l'inverse", "Hochformat zu Breitbild, oder umgekehrt", "De vertical a panorámico, o al revés"), options: [o("vid-recadrer")] },
   { id: "video-background", category: "fix-video", title: copy("Video background", "Fond de la vidéo", "Videohintergrund", "Fondo del vídeo"), line: copy("Remove, green screen, replace", "Retirer, fond vert, remplacer", "Entfernen, Greenscreen, ersetzen", "Quitar, pantalla verde, cambiar"), keywords: "green screen", options: [
     o("vid-fond-video", copy("Remove", "Retirer", "Entfernen", "Quitar")),
     o("vid-vert", copy("Green screen", "Fond vert", "Greenscreen", "Pantalla verde")),
@@ -189,6 +191,21 @@ export const TASKS: readonly Task[] = [
   { id: "scout", category: "3d", title: copy("Scout a location", "Repérer un lieu", "Einen Drehort erkunden", "Localizar un lugar"), line: copy("Walk a real place in 3D", "Parcourir un vrai lieu en 3D", "Einen echten Ort in 3D begehen", "Recorrer un lugar real en 3D"), keywords: "scouting place", options: [o(REPERAGE_ID)] },
 ];
 
+const BY_CARD = new Map<string, Task>();
+for (const task of TASKS) for (const option of task.options) BY_CARD.set(option.card, task);
+
+/** The card a tool belongs to. A model variant resolves to its intent, which is the card. */
+export function taskOfCard(id: string): Task | undefined {
+  return BY_CARD.get(id) ?? BY_CARD.get(intentDe(id));
+}
+
+/** The name and the line the card shows, in the visitor's language. Null when the id is not on a card. */
+export function cardHeading(id: string, locale: string): { title: string; line: string } | null {
+  const task = taskOfCard(id);
+  if (!task) return null;
+  const lang = readLocaleValue(locale);
+  return { title: task.title[lang], line: task.line[lang] };
+}
 
 /** What one option costs and what opens. */
 export type OptionSource =

@@ -7,11 +7,14 @@ import { isStudioAppPath } from "@/lib/studio-home";
 import { studioTarget } from "@/lib/coffre/target";
 import { STEP_TARGET } from "@/lib/studio-retired";
 import { cleanCardName } from "@/lib/creation/gallery";
-import { useI18n } from "@/components/i18n/provider";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { AssetGallery, type LibraryType } from "./asset-gallery";
 import { useStudio } from "./studio-session";
 import { UndoToast } from "./tool-shell";
 import { ALL_TOOLS_ID } from "./studio-nav";
+import { formatEstimate, withCreditCounts } from "@/lib/credits";
+import { outilParGeste } from "@/lib/outils/catalogue";
+import { costFileName, costTotals, projectCostCsv } from "@/lib/creation/project-costs";
 
 function takeLabel(line: string, id: string, at: string): string {
   const cleaned = cleanCardName(line);
@@ -33,6 +36,7 @@ export function ProjectGallery({ onUseRef, defaultFilter = "tout", type, dense, 
   defaultFilter?: "tout" | "personnage" | "decor" | "plan" | "son" | "importe";
 }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const session = useStudio();
   const { cast, decor, media, studio, loose, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo, copyDecorTo, importAssets, refreshStudio, holdRef, holdClip } = session;
   const [pending, setPending] = useState<AssetRecord | null>(null);
@@ -105,9 +109,33 @@ export function ProjectGallery({ onUseRef, defaultFilter = "tout", type, dense, 
     window.location.hash = `outils/${ALL_TOOLS_ID}`;
   }
 
+  // « Coûts du projet » : what each creation was quoted and really cost, for the client's invoice.
+  const totals = costTotals(assets);
+  function downloadCosts() {
+    const csv = projectCostCsv(assets, {
+      kind: kind => t(`creations.costs.kind.${kind}`),
+      tool: geste => { const outil = outilParGeste(geste); return outil ? t(`outils.t.${outil.id}.title`) : ""; },
+      header: [t("creations.costs.h.date"), t("creations.costs.h.kind"), t("creations.costs.h.name"), t("creations.costs.h.tool"), t("creations.costs.h.model"), t("creations.costs.h.quote"), t("creations.costs.h.real"), t("creations.costs.h.file")],
+      total: t("creations.costs.h.total"),
+    }, locale === "en" ? "." : ",");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = costFileName(studio.projectName || studio.project || "", new Date(), t("creations.costs.file"));
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   const thumb = pending ? (pending.preview ? assetPath(pending.preview) : (pending.media && media[pending.media]) || "") : "";
 
   return <>
+    {type && totals.count > 0 && <div className="u-costs" data-project-costs="">
+      <p className="u-small" data-costs-total="">
+        {t("creations.costs.count", { count: totals.count })} · {t("creations.costs.total", withCreditCounts({ credits: formatEstimate(totals.real) }, "credits"))}
+        {totals.unread > 0 && <> · <span data-costs-unread={totals.unread}>{t("creations.costs.unread", { count: totals.unread })}</span></>}
+      </p>
+      <button type="button" className="u-secondary" data-costs-csv="" onClick={downloadCosts}>{t("creations.costs.csv")}</button>
+    </div>}
     <AssetGallery
       assets={assets}
       media={media}
