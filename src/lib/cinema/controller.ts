@@ -14,6 +14,13 @@ import { cheminJson, lireStoryboard, trouverPlan, type PlanSB, type Storyboard }
 import { directionPath, emptyDirectionBook, promptWithDirection, readDirectionBook, DIRECTION_SYSTEM } from "../storyweave/direction.ts";
 import { completeDirectionJob } from "../storyweave/direction-model.ts";
 import { directionRouterCredits, rememberDirectionRead, type DirectionRouterOutcome } from "../storyweave/direction-router.ts";
+
+/** What one artistic reading did. `invalid` with `billed: false` is a Router 422: nothing was spent. */
+export interface DirectionCompletion {
+  text: string | null;
+  code: string;
+  billed: boolean;
+}
 import { cinemaAccountScope } from "./account.ts";
 import { commitIntent, undoIntent, type Applied, type ApplyEnv } from "./commands.ts";
 import { buildIntentContext, shotRevisionOf, type CatalogueReference } from "./context.ts";
@@ -606,11 +613,12 @@ export function createCinemaController(ports: ControllerPorts) {
    * Cloud Qwen only when Router says the account needs a subscription.
    * A billed read is written to the spend ledger, including one abandoned mid-wait.
    */
-  async function completeDirection(request: { user: string }): Promise<string | null> {
+  async function completeDirection(request: { user: string }): Promise<DirectionCompletion | null> {
     if (!ports.paidLocks) return null;
     const note = (input: { attemptId: string; jobId?: string | null; credits: number | null; measured: boolean; uncertain: boolean }) => {
       try { rememberDirectionRead(ports.storage, { ...input, now: ports.now() }); } catch { /* the answer still returns; the trace is best-effort only when storage is already broken */ }
     };
+    const done = (text: string | null, code: string, billed: boolean): DirectionCompletion => ({ text, code, billed });
     try {
       return await withPaidSession(
         { locks: ports.paidLocks, storage: ports.storage, sessionId: ports.sessionId, now: () => ports.now().getTime() },
@@ -622,7 +630,7 @@ export function createCinemaController(ports: ControllerPorts) {
               outcome = await ports.directionRouter({ system: DIRECTION_SYSTEM, user: request.user });
             } catch {
               note({ attemptId: ports.uuid(), credits: null, measured: false, uncertain: true });
-              return null;
+              return done(null, "network", true);
             }
             if (outcome.billed) note({
               attemptId: outcome.idempotency || ports.uuid(),
@@ -630,23 +638,23 @@ export function createCinemaController(ports: ControllerPorts) {
               measured: outcome.measured,
               uncertain: outcome.code === "timeout" || outcome.code === "network",
             });
-            if (outcome.ok && outcome.text) return outcome.text;
+            if (outcome.ok && outcome.text) return done(outcome.text, "ok", outcome.billed);
             cloud = outcome.cloudFallback;
+            if (!cloud) return done(null, outcome.code, outcome.billed);
           }
-          if (!cloud) return null;
           const client = ports.client();
-          if (!client) return null;
+          if (!client) return done(null, "failed", false);
           const job = await completeDirectionJob(client, { system: DIRECTION_SYSTEM, user: request.user, seed: ports.seed(), jobId: ports.uuid() }, ports.openWeightsMode);
           if (job.abandoned) {
             note({ attemptId: job.jobId || ports.uuid(), jobId: job.jobId, credits: null, measured: false, uncertain: true });
-            return null;
+            return done(null, "timeout", true);
           }
           if (job.jobId) note({ attemptId: job.jobId, jobId: job.jobId, credits: job.text ? directionRouterCredits() : null, measured: false, uncertain: false });
-          return job.text;
+          return done(job.text, job.text ? "ok" : "failed", Boolean(job.jobId));
         },
       );
     } catch {
-      return null;
+      return done(null, "failed", false);
     }
   }
 

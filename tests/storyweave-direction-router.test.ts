@@ -2,14 +2,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ATTEMPT_TIMEOUT_MS, ROUTER_MODEL, ROUTER_URL } from "../src/lib/agent/uttu-comfy.ts";
+import { knowledge } from "../scripts/agent-knowledge.mjs";
+import { ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, ROUTER_URL, routerBody } from "../src/lib/agent/uttu-comfy.ts";
+import type { Knowledge } from "../src/lib/agent/uttu.ts";
 import { createCinemaController, type ControllerPorts } from "../src/lib/cinema/controller.ts";
 import { noLock } from "../src/lib/cinema/journal.ts";
 import { readLedger, submissionBusy } from "../src/lib/cinema/spend-ledger.ts";
 import type { StorageLike } from "../src/lib/cinema/types.ts";
 import { completeDirectionJob } from "../src/lib/storyweave/direction-model.ts";
 import { DIRECTION_SYSTEM } from "../src/lib/storyweave/direction-schema.ts";
-import { completeDirectionOnRouter, handleDirectionRead, type DirectionRouterOutcome } from "../src/lib/storyweave/direction-router.ts";
+import { directionRouterBody, completeDirectionOnRouter, handleDirectionRead, type DirectionRouterOutcome } from "../src/lib/storyweave/direction-router.ts";
+import { directionRefusal } from "../src/lib/storyweave/direction-read.ts";
 
 const NOW = "2026-11-23T08:00:00.000Z";
 const KEY = "a".repeat(20);
@@ -79,8 +82,14 @@ test("completeDirectionOnRouter attend le délai des conversations et garde une 
     {
       fetch: async (url, init) => {
         posted = String(url);
-        assert.equal(JSON.parse(String(init?.body)).model, ROUTER_MODEL);
-        assert.equal(JSON.parse(String(init?.body)).instructions, DIRECTION_SYSTEM);
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        const chat = routerBody(knowledge("abcdef0123456789") as Knowledge, "en", "hi", []);
+        assert.equal("model" in body, false);
+        assert.deepEqual(Object.keys(body), Object.keys(chat));
+        assert.equal(body.instructions, DIRECTION_SYSTEM);
+        assert.equal((body.reasoning as { effort: string }).effort, chat.reasoning.effort);
+        assert.equal(body.max_output_tokens, chat.max_output_tokens);
+        assert.equal(body.store, chat.store);
         await new Promise(resolve => setTimeout(resolve, 2_900));
         return new Response(okBody("{\"stance\":\"ask\",\"reply\":\"Who do we watch?\"}"), { status: 200 });
       },
@@ -123,7 +132,8 @@ test("un refus 402 abonnement ouvre Cloud, un refus crédits non", async () => {
     posts,
     directionRouter: async () => subscription,
   })).completeDirection({ user: "{\"locale\":\"fr\",\"text\":\"hello\"}" });
-  assert.equal(cloud, "{\"stance\":\"pass\",\"reply\":\"\"}");
+  assert.equal(cloud?.text, "{\"stance\":\"pass\",\"reply\":\"\"}");
+  assert.equal(cloud?.code, "ok");
   assert.equal(posts.n, 1);
   assert.equal(readLedger(storage).reservations.length, 1);
   assert.equal(readLedger(storage).reservations[0]?.state, "settled");
@@ -134,9 +144,63 @@ test("un refus 402 abonnement ouvre Cloud, un refus crédits non", async () => {
     posts: refusedPosts,
     directionRouter: async () => credits,
   })).completeDirection({ user: "{}" });
-  assert.equal(none, null);
+  assert.equal(none?.text, null);
+  assert.equal(none?.code, "credits");
+  assert.equal(none?.billed, false);
   assert.equal(refusedPosts.n, 0);
   assert.equal(readLedger(refused).reservations.length, 0);
+});
+
+test("un 422 invalid_input n'est pas facturé et n'est pas un pass silencieux", async () => {
+  const outcome = await completeDirectionOnRouter(
+    { system: DIRECTION_SYSTEM, user: "{\"locale\":\"fr\",\"text\":\"hello\"}" },
+    {
+      fetch: async () => new Response(JSON.stringify({ error: "The request body's model names a different model than the path." }), {
+        status: 422,
+        headers: { "x-comfy-error-type": "invalid_input" },
+      }),
+      credential: { "X-API-Key": KEY },
+      uuid: () => "idem-422",
+      timeoutMs: 200,
+    },
+  );
+  assert.equal(outcome.code, "invalid");
+  assert.equal(outcome.billed, false);
+  assert.equal(outcome.credits, null);
+  assert.equal(outcome.cloudFallback, false);
+  assert.equal(outcome.text, null);
+  const storage = memory();
+  const posts = { n: 0 };
+  const read = await createCinemaController(ports(storage, {
+    posts,
+    directionRouter: async () => outcome,
+  })).completeDirection({ user: "{}" });
+  assert.equal(read?.code, "invalid");
+  assert.equal(read?.billed, false);
+  assert.equal(read?.text, null);
+  assert.equal(posts.n, 0);
+  assert.equal(readLedger(storage).reservations.length, 0);
+  assert.equal(directionRefusal(read), "[storyweave] direction invalid");
+  assert.equal(directionRefusal({ text: "pas du json", code: "invalid", billed: true }), null);
+  assert.equal(directionRefusal({ text: null, code: "credits", billed: false }), null);
+  const turn = readFileSync(new URL("../src/components/storyweave/use-turn.ts", import.meta.url), "utf8");
+  assert.match(turn, /console\.error\(refusal\)/);
+  assert.match(turn, /directionRefusal\(read\)/);
+  assert.match(turn, /storyweave\.directionUnread/);
+  const copy = {
+    fr: /n'a pas pu lire la mise en scène/,
+    en: /could not read the staging/,
+    de: /die Inszenierung nicht lesen/,
+    es: /la puesta en escena/,
+  } as const;
+  for (const [lang, pattern] of Object.entries(copy)) {
+    const messages = JSON.parse(readFileSync(new URL(`../messages/storyboard/${lang}.json`, import.meta.url), "utf8")) as { storyweave: { directionUnread: string } };
+    assert.match(messages.storyweave.directionUnread, pattern, lang);
+    assert.match(messages.storyweave.directionUnread, /dépensé|spent|ausgegeben|gastó/, lang);
+  }
+  const body = directionRouterBody(DIRECTION_SYSTEM, "{}");
+  assert.equal("model" in body, false);
+  assert.equal(body.max_output_tokens, MAX_OUTPUT_TOKENS);
 });
 
 test("un JSON invalide est facturé et reste dans le journal", async () => {
@@ -161,7 +225,9 @@ test("un JSON invalide est facturé et reste dans le journal", async () => {
     posts,
     directionRouter: async () => outcome,
   })).completeDirection({ user: "{}" });
-  assert.equal(text, null);
+  assert.equal(text?.text, null);
+  assert.equal(text?.code, "invalid");
+  assert.equal(text?.billed, true);
   assert.equal(posts.n, 0);
   const line = readLedger(storage).reservations[0];
   assert.equal(line?.state, "settled");
@@ -196,7 +262,8 @@ test("une lecture abandonnée laisse une trace et n'appelle pas Cloud", async ()
       timeoutMs: 40,
     }),
   })).completeDirection({ user: "{\"locale\":\"fr\",\"text\":\"hello\"}" });
-  assert.equal(text, null);
+  assert.equal(text?.text, null);
+  assert.equal(text?.billed, true);
   assert.equal(calls, 2);
   assert.equal(posts.n, 0);
   const line = readLedger(storage).reservations[0];
@@ -227,7 +294,8 @@ test("un Router qui jette laisse une trace et n'appelle pas Cloud", async () => 
     posts,
     directionRouter: async () => { throw new Error("socket"); },
   })).completeDirection({ user: "{}" });
-  assert.equal(text, null);
+  assert.equal(text?.text, null);
+  assert.equal(text?.billed, true);
   assert.equal(posts.n, 0);
   assert.equal(readLedger(storage).reservations[0]?.state, "uncertain");
 });

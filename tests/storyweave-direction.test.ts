@@ -258,7 +258,8 @@ test("le graphe d'intention porte le schéma générique et inscrit la lecture s
     projectAvailable: async () => true, openWeightsMode: true, purpose: "qualification",
   };
   const text = await createCinemaController(ports).completeDirection({ user: "{\"locale\":\"en\",\"text\":\"hello\"}" });
-  assert.equal(text, "{\"stance\":\"pass\"}");
+  assert.equal(text?.text, "{\"stance\":\"pass\"}");
+  assert.equal(text?.code, "ok");
   assert.equal(posts, 1);
   assert.equal(balances, 0);
   const noted = readLedger(storage).reservations;

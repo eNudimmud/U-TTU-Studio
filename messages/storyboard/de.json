@@ -521,6 +521,7 @@
     "applied": "Erledigt. Nichts wurde gedreht.",
     "wroteLocal": "Die Tafel steht auf diesem Gerät. Nichts wurde gesendet.",
     "agentFailed": "Uttu konnte das nicht lesen. Nichts wurde ausgegeben.",
+    "directionUnread": "Uttu konnte die Inszenierung nicht lesen. Nichts wurde ausgegeben.",
     "notNow": "Nicht jetzt",
     "proposalCast": "Zur Besetzung",
     "proposalPlace": "Als Ort hinzufügen",

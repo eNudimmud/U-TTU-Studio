@@ -24,7 +24,7 @@ import { tousLesPlans, type Storyboard } from "@/lib/storyboard/storyboard";
 import { useStudio } from "../app/studio-session";
 import type { Storyboards } from "../storyboard/use-storyboards";
 import { agentCost, type ShownCost } from "@/lib/storyweave/cost";
-import { runDirectionRead } from "@/lib/storyweave/direction-read";
+import { directionRefusal, runDirectionRead } from "@/lib/storyweave/direction-read";
 import { consultDirection, directionRequest, type DirectionBook, type DirectionLocale } from "@/lib/storyweave/direction";
 import { readsDirection } from "@/lib/storyweave/talk";
 
@@ -176,9 +176,15 @@ export function useStoryweaveTurn(
       if (await settle(consultDirection(input))) return;
       if (online) {
         tick("read");
-        const modelText = await runDirectionRead(texte, true, () => studio.cinema.completeDirection(directionRequest(input)));
+        const read = await runDirectionRead(texte, true, () => studio.cinema.completeDirection(directionRequest(input)));
         if (cancel.current) return;
-        if (await settle(consultDirection(input, modelText))) return;
+        const refusal = directionRefusal(read);
+        if (refusal) {
+          console.error(refusal);
+          finish(t("storyweave.directionUnread"));
+          return;
+        }
+        if (await settle(consultDirection(input, read?.text ?? null))) return;
       }
     }
     if (options?.tools?.()) { setPhase(null); return; }

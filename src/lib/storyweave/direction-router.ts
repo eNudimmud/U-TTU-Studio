@@ -4,7 +4,7 @@
 // DIRECTION_SYSTEM and the reading schema are unchanged.
 
 import {
-  ATTEMPT_TIMEOUT_MS, ROUTER_MODEL, ROUTER_URL, ceil1, credentialHeaders, estimateBody, mapRouterError, retryable, usageCredits,
+  ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, ROUTER_URL, ceil1, credentialHeaders, estimateBody, mapRouterError, retryable, usageCredits,
   type AgentErrorCode,
 } from "../agent/uttu-comfy.ts";
 import { isSubscriptionRequiredType } from "../render/subscription-required.ts";
@@ -35,10 +35,12 @@ export interface DirectionRouterDeps {
   timeoutMs?: number;
 }
 
-/** The Responses body for one reading. The story stays in `user`. The instructions stay the system prompt. */
+/**
+ * The Responses body for one reading. Same fields as a conversation (`routerBody`):
+ * the model stays in the URL. Naming it again is a 422 `invalid_input`.
+ */
 export function directionRouterBody(system: string, user: string) {
   return {
-    model: ROUTER_MODEL,
     instructions: system,
     input: [{ role: "user" as const, content: user }],
     text: {
@@ -58,7 +60,7 @@ export function directionRouterBody(system: string, user: string) {
       },
     },
     reasoning: { effort: "low" as const },
-    max_output_tokens: 1600,
+    max_output_tokens: MAX_OUTPUT_TOKENS,
     store: false,
   };
 }

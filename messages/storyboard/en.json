@@ -521,6 +521,7 @@
     "applied": "Done. Nothing was filmed.",
     "wroteLocal": "The board is written on this device. Nothing was sent.",
     "agentFailed": "Uttu could not read that. Nothing was spent.",
+    "directionUnread": "Uttu could not read the staging. Nothing was spent.",
     "notNow": "Not now",
     "proposalCast": "Add to cast",
     "proposalPlace": "Add as a place",
