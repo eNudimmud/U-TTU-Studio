@@ -7,6 +7,7 @@ import type { KnownName } from "../intention/resolve.ts";
 import type { TakeSettings } from "../render/take-graph.ts";
 import { reglagesDuPlan } from "./devis.ts";
 import { promptDuPlan } from "./prompt.ts";
+import { promptWithDirection, type DirectionBook } from "../storyweave/direction.ts";
 import type { PlanSB, Storyboard } from "./storyboard.ts";
 
 export interface EnvoiPlan {
@@ -39,7 +40,7 @@ function carte(nom: string, cards: readonly KnownName[]): KnownName | undefined 
   return cards.find(card => card.name.trim().toLowerCase() === key);
 }
 
-export function versPlanFilm(sb: Storyboard, plan: PlanSB, cards: { cast: readonly KnownName[]; decor: readonly KnownName[] }): EnvoiPlan {
+export function versPlanFilm(sb: Storyboard, plan: PlanSB, cards: { cast: readonly KnownName[]; decor: readonly KnownName[] }, book?: DirectionBook | null): EnvoiPlan {
   const castIds: string[] = [];
   const nouveaux: { nom: string }[] = [];
   for (const ref of plan.refs.filter(item => item.role === "qui")) {
@@ -52,7 +53,7 @@ export function versPlanFilm(sb: Storyboard, plan: PlanSB, cards: { cast: readon
   return {
     planId: plan.planFilmId ?? planFilmId(sb, plan),
     phrase: plan.action.trim() || plan.titre,
-    ligne: promptDuPlan(plan),
+    ligne: promptWithDirection(sb, plan, book, promptDuPlan(plan)),
     castIds: [...new Set(castIds)],
     decorId,
     nouveaux,

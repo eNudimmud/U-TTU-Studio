@@ -24,6 +24,7 @@ import { tousLesPlans, type Storyboard } from "@/lib/storyboard/storyboard";
 import { useStudio } from "../app/studio-session";
 import type { Storyboards } from "../storyboard/use-storyboards";
 import { agentCost, type ShownCost } from "@/lib/storyweave/cost";
+import { consultDirection, type DirectionBook } from "@/lib/storyweave/direction";
 
 export type ThinkStep = "read" | "library" | "writing" | "fitting" | "quote";
 
@@ -40,6 +41,7 @@ export function useStoryweaveTurn(
   selectedShotId: string | null,
   onReply: (text: string, proposals: NameProposal[]) => void,
   onFold: (seconds: number) => void,
+  direction: { book: () => DirectionBook; onBook: (book: DirectionBook) => void; filmed: () => ReadonlySet<string> },
 ) {
   const studio = useStudio();
   const { t } = useI18n();
@@ -125,8 +127,30 @@ export function useStoryweaveTurn(
     cancel.current = false;
     sent.current = false;
     started.current = Date.now();
-    tick("read");
     const current = boardRef.current;
+    const lang = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
+    const directed = consultDirection({
+      text: texte,
+      locale: lang,
+      brief: { idee: current?.idee ?? "", logline: current?.logline ?? "", scenario: current?.scenario ?? "" },
+      references: [
+        ...known.cast.map(item => ({ id: item.id, name: item.name, kind: "cast" as const })),
+        ...known.decor.map(item => ({ id: item.id, name: item.name, kind: "place" as const })),
+      ],
+      book: direction.book(),
+      board: current,
+      now: new Date().toISOString(),
+      suffix: nouvelId(),
+      format: current?.format ?? "paysage",
+      filmedShotIds: direction.filmed(),
+    });
+    if (directed.kind !== "pass") {
+      direction.onBook(directed.book);
+      if (directed.kind === "apply") await saveLocal(directed.board, directed.reply);
+      else finish(directed.reply);
+      return;
+    }
+    tick("read");
     const online = studio.connected && !!studio.studio.project;
     if (!online) {
       if (!current) {

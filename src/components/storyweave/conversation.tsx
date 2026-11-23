@@ -83,7 +83,7 @@ function stepState(current: TurnPhase["step"], step: (typeof STEPS)[number]): "d
 }
 
 export function Conversation({
-  items, phase, elapsed, counts, quote, proposals, onAcceptName, onConfirm, onDismiss, onStop, onSend, onOpen, seed = "", waiting = null, toolBusy = false,
+  items, phase, elapsed, counts, quote, proposals, question = null, onChoice, onAcceptName, onConfirm, onDismiss, onStop, onSend, onOpen, seed = "", waiting = null, toolBusy = false,
 }: {
   items: ChatItem[];
   phase: TurnPhase | null;
@@ -91,6 +91,9 @@ export function Conversation({
   counts: { shots: number; library: number };
   quote: ShownCost | null;
   proposals: NameProposal[];
+  /** Two clear answers. Free typing stays in the bar. Absent when Uttu is not waiting. */
+  question?: { choices: { id: string; label: string }[] } | null;
+  onChoice?: (label: string) => void;
   onAcceptName: (proposal: NameProposal) => void;
   onConfirm: () => void;
   onDismiss: () => void;
@@ -138,6 +141,9 @@ export function Conversation({
             <button type="button" className="sw-txt" onClick={item.onLater}>{t("storyweave.notNow")}</button>
           </div>;
         })}
+        {question && question.choices.length > 0 && !phase && <div className="sw-acts" data-sw-question="">
+          {question.choices.map(choice => <button key={choice.id} type="button" className="sw-chip" data-sw-quick={choice.id} onClick={() => onChoice?.(choice.label)}>{choice.label}</button>)}
+        </div>}
         {proposals.map(proposal => <div key={`${proposal.role}:${proposal.name}`} className="sw-log">
           {proposal.name}
           <button type="button" className="sw-txt" onClick={() => onAcceptName(proposal)}>{proposal.role === "qui" ? t("storyweave.proposalCast") : t("storyweave.proposalPlace")}</button>

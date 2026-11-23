@@ -4,7 +4,7 @@
 import { ligneDuPlan } from "../film/reglages.ts";
 import type { Cadrage, PlanSB } from "./storyboard.ts";
 
-const CADRAGE_EN: Record<Cadrage, string> = {
+export const CADRAGE_EN: Record<Cadrage, string> = {
   large: "Wide shot.",
   moyen: "Medium shot.",
   serre: "Close-up.",
