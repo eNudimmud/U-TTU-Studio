@@ -54,6 +54,8 @@ export interface DirectionQuestion {
   gazeTopic?: string;
   gazeChoice?: string;
   prompt?: string;
+  /** Length named by the brief, kept so the answer uses the same total. */
+  targetSeconds?: number | null;
 }
 
 export interface DirectionBook {
@@ -92,7 +94,7 @@ export interface DirectionInput {
 export type DirectionOutcome =
   | { kind: "pass" }
   | { kind: "ask"; book: DirectionBook; reply: string; question: DirectionQuestion }
-  | { kind: "apply"; book: DirectionBook; board: Storyboard; reply: string }
+  | { kind: "apply"; book: DirectionBook; board: Storyboard; reply: string; aside?: string }
   | { kind: "contradict"; book: DirectionBook; reply: string };
 
 const PREFERENCE = {
@@ -134,12 +136,20 @@ const PREFERENCE = {
   },
 } as const;
 
-const RHYTHM = {
-  en: "Those lengths are not 5, 8 or 10, or they do not add up to the spot. I am not rounding them.",
-  fr: "Ces durées ne sont pas 5, 8 ou 10, ou elles ne font pas la longueur du spot. Je ne les arrondis pas.",
-  de: "Diese Längen sind nicht 5, 8 oder 10, oder sie ergeben nicht die Länge des Spots. Ich runde sie nicht.",
-  es: "Esas duraciones no son 5, 8 o 10, o no suman la duración del spot. No las redondeo.",
+const CLOSE = {
+  en: "The two options show almost the same pictures. I decide.",
+  fr: "Les deux options montrent presque les mêmes images. Je décide.",
+  de: "Die beiden Möglichkeiten zeigen fast dieselben Bilder. Ich entscheide.",
+  es: "Las dos opciones muestran casi las mismas imágenes. Decido yo.",
 } as const;
+
+function fitSentence(locale: DirectionLocale, target: number | null, durations: number[]): string {
+  const list = durations.join(" + ");
+  if (locale === "fr") return target ? `Ces plans ne tiennent pas en ${target} secondes. Je garde ${list} secondes.` : `Ces durées ne sont pas 5, 8 ou 10 secondes. Je garde ${list} secondes.`;
+  if (locale === "de") return target ? `Diese Einstellungen passen nicht in ${target} Sekunden. Ich behalte ${list} Sekunden.` : `Diese Längen sind nicht 5, 8 oder 10 Sekunden. Ich behalte ${list} Sekunden.`;
+  if (locale === "es") return target ? `Esos planos no caben en ${target} segundos. Dejo ${list} segundos.` : `Esas duraciones no son 5, 8 o 10 segundos. Dejo ${list} segundos.`;
+  return target ? `Those shots do not fit in ${target} seconds. I keep ${list} seconds.` : `Those lengths are not 5, 8 or 10 seconds. I keep ${list} seconds.`;
+}
 
 const PICTURE = {
   en: "A shot has no English picture of what is visible. I am not keeping a framing label in its place.",
@@ -277,6 +287,7 @@ export function readDirectionBook(raw: string | null | undefined): DirectionBook
         ...(typeof row.pending.gazeTopic === "string" ? { gazeTopic: row.pending.gazeTopic.slice(0, 40) } : {}),
         ...(typeof row.pending.gazeChoice === "string" ? { gazeChoice: row.pending.gazeChoice.slice(0, 40) } : {}),
         ...(typeof row.pending.prompt === "string" ? { prompt: row.pending.prompt.slice(0, 600) } : {}),
+        ...(statedSeconds(row.pending.targetSeconds) ? { targetSeconds: statedSeconds(row.pending.targetSeconds) } : {}),
       };
     }
   }
@@ -324,11 +335,32 @@ export function directionRequest(input: DirectionInput) {
   });
 }
 
+function statedSeconds(value: unknown): number | null {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  return Number.isInteger(n) && n > 0 && n <= 600 ? n : null;
+}
+
+/** The length the brief names, in French, English, German or Spanish, or as 15 s, 15" or 0:15. */
 function targetSecondsOf(text: string): number | null {
-  const named = fold(text).match(/\b(\d{1,3})\s*(?:secondes?|seconds?)\b/);
-  if (!named?.[1]) return null;
-  const seconds = Number(named[1]);
-  return seconds > 0 && seconds <= 600 ? seconds : null;
+  const named = fold(text).match(/\b(\d{1,3})\s*(?:secondes?|seconds?|sekunden?|segundos?)\b/);
+  if (named?.[1]) return statedSeconds(Number(named[1]));
+  const quoted = text.match(/\b(\d{1,3})\s*["″”]/);
+  if (quoted?.[1]) return statedSeconds(Number(quoted[1]));
+  const clock = /\b(\d{1,2}):(\d{2})\b/g;
+  let mark: RegExpExecArray | null;
+  while ((mark = clock.exec(text))) {
+    const after = text.slice(mark.index + mark[0].length, mark.index + mark[0].length + 8);
+    if (/^\s*[ap]\.?\s*m\.?/i.test(after)) continue;
+    const seconds = Number(mark[1]) * 60 + Number(mark[2]);
+    if (Number(mark[2]) < 60) return statedSeconds(seconds);
+  }
+  const short = fold(text).match(/\b(\d{1,3})\s*s\b/);
+  return short?.[1] ? statedSeconds(Number(short[1])) : null;
+}
+
+/** The brief's own number wins when the model names a different one. */
+function verifiedTarget(text: string, stated: number | null): number | null {
+  return targetSecondsOf(text) ?? (stated && stated > 0 && stated <= 600 ? stated : null);
 }
 
 function isMeta(action: string): boolean {
@@ -515,12 +547,72 @@ function differentFilms(left: DirectionOption, right: DirectionOption): boolean 
   return a !== "" && b !== "" && a !== b;
 }
 
-function rhythmProblem(impacts: ShotImpact[], target: number | null, soundOnly: boolean): "illegal" | "sum" | null {
-  if (soundOnly) return null;
-  const shots = pictureImpacts(impacts);
-  if (shots.some(impact => impact.rejectedDuration)) return "illegal";
-  if (target && shots.length && shots.every(impact => impact.duration) && shots.reduce((sum, impact) => sum + (impact.duration ?? 0), 0) !== target) return "sum";
-  return null;
+function pictureTokens(text: string): Set<string> {
+  return new Set(fold(text).split(/\s+/).filter(word => word.length > 2));
+}
+
+/** Same framing, same length, and almost the same picture. A question would ask the same film twice. */
+function closeFilms(left: DirectionOption, right: DirectionOption): boolean {
+  const a = pictureImpacts(left.impacts);
+  const b = pictureImpacts(right.impacts);
+  if (!a.length || a.length !== b.length) return false;
+  return a.every((shot, index) => {
+    const other = b[index];
+    if (!other || (shot.framing ?? "") !== (other.framing ?? "") || (shot.duration ?? 0) !== (other.duration ?? 0)) return false;
+    const leftWords = pictureTokens(`${shot.action} ${shot.prompt}`);
+    const rightWords = pictureTokens(`${other.action} ${other.prompt}`);
+    if (!leftWords.size || !rightWords.size) return false;
+    let shared = 0;
+    for (const word of leftWords) if (rightWords.has(word)) shared += 1;
+    return shared / Math.min(leftWords.size, rightWords.size) >= 0.8;
+  });
+}
+
+const ALLOWED_SECONDS = [5, 8, 10] as const;
+
+function nearestAllowed(seconds: number): 5 | 8 | 10 {
+  let best: 5 | 8 | 10 = 5;
+  let gap = Infinity;
+  for (const allowed of ALLOWED_SECONDS) {
+    const next = Math.abs(allowed - seconds);
+    if (next < gap) { gap = next; best = allowed; }
+  }
+  return best;
+}
+
+/** The longest cut of 5, 8 and 10 that adds up to the spot, or the closest one that does not run past it. */
+function bestDurations(count: number, target: number): (5 | 8 | 10)[] {
+  const cap = Math.min(Math.max(count, 1), 6);
+  let exact: (5 | 8 | 10)[] | null = null;
+  let under: (5 | 8 | 10)[] | null = null;
+  let underSum = -1;
+  const walk = (acc: (5 | 8 | 10)[]) => {
+    const sum = acc.reduce((total, item) => total + item, 0);
+    if (acc.length && sum === target && (!exact || acc.length > exact.length)) exact = [...acc];
+    if (acc.length && sum <= target && (sum > underSum || (sum === underSum && under && acc.length > under.length))) {
+      under = [...acc];
+      underSum = sum;
+    }
+    if (acc.length >= cap || sum >= target) return;
+    for (const allowed of ALLOWED_SECONDS) walk([...acc, allowed]);
+  };
+  walk([]);
+  return exact ?? under ?? [nearestAllowed(target)];
+}
+
+function fitCut(shots: ShotImpact[], target: number | null, locale: DirectionLocale): { shots: ShotImpact[]; note: string } {
+  if (!shots.length) return { shots, note: "" };
+  if (!target) {
+    if (!shots.some(shot => shot.rejectedDuration)) return { shots, note: "" };
+    const next = shots.map(shot => shot.rejectedDuration ? { ...shot, duration: nearestAllowed(shot.rejectedDuration), rejectedDuration: null } : shot);
+    return { shots: next, note: fitSentence(locale, null, next.map(shot => shot.duration ?? 5)) };
+  }
+  const legal = shots.every(shot => shot.duration && !shot.rejectedDuration);
+  const sum = shots.reduce((total, shot) => total + (shot.duration ?? 0), 0);
+  if (legal && sum === target) return { shots, note: "" };
+  const durations = bestDurations(shots.length, target);
+  const next = shots.slice(0, durations.length).map((shot, index) => ({ ...shot, duration: durations[index] ?? 5, rejectedDuration: null }));
+  return { shots: next, note: fitSentence(locale, target, durations) };
 }
 
 function emptyBoard(input: DirectionInput, title: string, format: Format): Storyboard {
@@ -544,13 +636,13 @@ function concealBoard(board: Storyboard, subject: string): { board: Storyboard; 
   return { board: { ...board, sequences }, leaked };
 }
 
-function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: boolean): DirectionOutcome {
+function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: boolean, stated: number | null = null): DirectionOutcome {
   const format = input.format ?? input.board?.format ?? "paysage";
   const source = (input.book.pending?.topic === "staging" ? input.book.pending.source : "") || input.text.trim() || input.brief.scenario || input.brief.idee;
-  const corpus = [source, input.brief.idee, input.brief.logline, input.brief.scenario, ...option.impacts.map(impact => impact.action)].join("\n");
-  const target = targetSecondsOf(corpus);
-  if (rhythmProblem(option.impacts, target, soundOnly)) return { kind: "contradict", book: input.book, reply: RHYTHM[input.locale] };
-  const shots = pictureImpacts(option.impacts);
+  const corpus = [source, input.text, input.brief.idee, input.brief.logline, input.brief.scenario, ...option.impacts.map(impact => impact.action)].join("\n");
+  const target = verifiedTarget(corpus, stated ?? input.book.pending?.targetSeconds ?? null);
+  const fitted = soundOnly ? { shots: pictureImpacts(option.impacts), note: "" } : fitCut(pictureImpacts(option.impacts), target, input.locale);
+  const shots = fitted.shots;
   if (!soundOnly && (shots.length === 0 || shots.some(impact => !impact.action.trim() || !visiblePrompt(impact.prompt, impact.framing)))) {
     return { kind: "contradict", book: input.book, reply: PICTURE[input.locale] };
   }
@@ -637,8 +729,8 @@ function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: 
   if (pending) book = { ...book, pending };
   board = paint(board, book);
   const filmed = filmedNote(board, input);
-  const reply = [option.effect && option.effect !== option.content ? option.effect : "", pending?.text ?? "", filmed].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
-  return { kind: "apply", book, board, reply: reply || option.content };
+  const reply = [fitted.note, option.effect && option.effect !== option.content ? option.effect : "", pending?.text ?? "", filmed].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  return { kind: "apply", book, board, reply: reply || option.content, ...(fitted.note ? { aside: fitted.note } : {}) };
 }
 
 function decisionRow(partial: Omit<DirectionDecision, "createdAt" | "updatedAt"> & { now: string }): DirectionDecision {
@@ -689,7 +781,7 @@ export function settleLocal(input: DirectionInput): DirectionOutcome | null {
   }
   const option = pending.options.find(item => pending.choices.some(choice => choice.id === item.id) && (matches(input.text, item) || pending.choices.some(choice => choice.id === item.id && matches(input.text, choice))));
   if (!option || !usableCut(option)) return null;
-  return applyOption(input, option, false);
+  return applyOption(input, option, false, pending.targetSeconds ?? null);
 }
 
 function guard(input: DirectionInput, reading: DirectionReading): DirectionOutcome | null {
@@ -711,10 +803,15 @@ function applyReading(input: DirectionInput, reading: DirectionReading): Directi
     const options = reading.options.slice(0, 2);
     const left = options[0];
     const right = options[1];
-    if (!reading.question || !left || !right || !differentFilms(left, right)) {
-      if (reading.decision) return applyOption(input, reading.decision, reading.soundOnly);
-      if (left && right && usableCut(left)) return applyOption(input, left, false);
-      return { kind: "pass" };
+    const almost = Boolean(left && right && differentFilms(left, right) && closeFilms(left, right));
+    if (!reading.question || !left || !right || !differentFilms(left, right) || almost) {
+      const chosen = reading.decision ?? (left && usableCut(left) ? left : null);
+      if (!chosen) return { kind: "pass" };
+      const applied = applyOption(input, chosen, reading.soundOnly, reading.targetSeconds);
+      if (applied.kind === "apply" && almost) {
+        return { ...applied, reply: [CLOSE[input.locale], applied.reply].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() };
+      }
+      return applied;
     }
     const question: DirectionQuestion = {
       id: tidy("q", input.suffix),
@@ -723,13 +820,14 @@ function applyReading(input: DirectionInput, reading: DirectionReading): Directi
       topic: "staging",
       source: input.text,
       options,
+      ...(reading.targetSeconds ? { targetSeconds: reading.targetSeconds } : {}),
     };
     return { kind: "ask", book: { ...input.book, pending: question }, reply: reading.reply || reading.question, question };
   }
   if (!reading.decision) return { kind: "pass" };
-  const applied = applyOption(input, reading.decision, reading.soundOnly);
+  const applied = applyOption(input, reading.decision, reading.soundOnly, reading.targetSeconds);
   if (applied.kind !== "apply") return applied;
-  const reply = [reading.reply, applied.book.pending?.text ?? "", filmedNote(applied.board, input)].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  const reply = [applied.aside, reading.reply, applied.book.pending?.text ?? "", filmedNote(applied.board, input)].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   return { ...applied, reply: reply || applied.reply };
 }
 

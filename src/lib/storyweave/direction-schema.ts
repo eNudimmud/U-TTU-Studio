@@ -50,6 +50,8 @@ export interface DirectionReading {
   soundOnly: boolean;
   /** This answer would show something a kept decision still withholds. */
   clearsWithhold: boolean;
+  /** Length the brief asks for, in seconds. Null when it names none. */
+  targetSeconds: number | null;
 }
 
 export const DIRECTION_SYSTEM = [
@@ -67,17 +69,19 @@ export const DIRECTION_SYSTEM = [
   "When shots lists plans, each shot's index is its beat. Use those indexes. Do not renumber them, and do not count from 1.",
   "A line that only names the film's length, or a line that only names a sound, is not a shot.",
   "Never cut a sentence on an abbreviation. \"3 a.m.\" stays inside the shot it belongs to.",
-  "A shot's duration is only 5, 8 or 10 seconds. When targetSeconds is set, the shots' durations add up to that number. Do not propose any other length.",
+  "Set targetSeconds to the length the brief asks for, in seconds. Read it in any language, including 15 s, 15\" and 0:15. Null when the brief names none.",
+  "A shot's duration is only 5, 8 or 10 seconds, because those are the only lengths a take can render. Their sum should equal targetSeconds. If three shots cannot add up to it, still return every shot and targetSeconds.",
   "Each option of a question includes the final shots of that film, each with an action, a framing, a duration, a sound, and an English prompt.",
   "The English prompt is a full sentence of what the viewer sees. It is never only \"Medium shot.\" and it is never in another language.",
   "Do not repeat the shot scale, and do not describe sound: no engine, no music, no \"we hear\".",
   "Never name the camera, the lens, a reverse shot, or any sentence that explains the device.",
   "What withholds names is absent from every shot: not in the action, not in the prompt.",
-  "gaze is null, unless one person speaks and another listens. Then it may be an object {\"topic\":\"gaze\",\"choice\":\"\"}.",
+  "If the two options show almost the same pictures, do not ask. Decide, and say so.",
+  "gaze is null, unless one person speaks and another listens. choice is one short word, never a sentence.",
   "withholds is an object or null. Example: {\"subject\":\"what stays unseen\"}.",
   "If a kept decision withholds something and the new text would show it without naming which shot changes, stance is contradict and you do not rewrite.",
   "A rejected take is not a taste. Stance is pass.",
-  "Schema: {\"stance\":\"pass|ask|decide|contradict\",\"ambiguity\":\"\",\"question\":\"\",\"options\":[option],\"decision\":option|null,\"contradiction\":\"\",\"reply\":\"\",\"soundOnly\":false,\"clearsWithhold\":false}.",
+  "Schema: {\"stance\":\"pass|ask|decide|contradict\",\"ambiguity\":\"\",\"question\":\"\",\"options\":[option],\"decision\":option|null,\"contradiction\":\"\",\"reply\":\"\",\"soundOnly\":false,\"clearsWithhold\":false,\"targetSeconds\":null}.",
   "option: {\"id\":\"\",\"label\":\"\",\"content\":\"\",\"effect\":\"\",\"status\":\"confirmed|delegated|proposed\",\"origin\":\"creator|uttu|script\",\"scope\":\"shot|scene|sequence|project\",\"gaze\":null,\"withholds\":{\"subject\":\"what stays unseen\"},\"impacts\":[{\"beat\":0,\"title\":\"\",\"action\":\"\",\"framing\":\"large|moyen|serre|detail|null\",\"duration\":5,\"sound\":\"\",\"prompt\":\"\"}]}.",
   "Ask: one question and two options, each with the final shots. Decide: decision set, options empty, impacts are the complete cut. Pass or contradict: no impacts.",
 ].join("\n");
@@ -107,24 +111,28 @@ function rejectedDuration(value: unknown): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-function gazeFromText(text: string): { topic: string; choice: string } | null {
-  const raw = text.trim();
-  if (!raw) return null;
-  const parts = raw.split(/\s*[:/|]\s*/).filter(Boolean);
-  if (parts.length >= 2 && parts[0] && parts[1]) return { topic: parts[0].slice(0, 40), choice: parts[1].slice(0, 40) };
-  const folded = fold(raw);
-  if (/\b(listen|ecoute|escuch|zuhor)/.test(folded)) return { topic: "gaze", choice: "listener" };
-  if (/\b(speak|parle|habl|spricht)/.test(folded)) return { topic: "gaze", choice: "speaker" };
-  return { topic: "gaze", choice: raw.slice(0, 40) };
+/** A short stable token. A sentence is not stored. Listener and speaker stay the two known choices. */
+function gazeToken(value: string): string | null {
+  const folded = fold(value);
+  if (!folded) return null;
+  if (/\b(listen|ecoute|escuch|zuhor)/.test(folded)) return "listener";
+  if (/\b(speak|parle|habl|spricht)/.test(folded)) return "speaker";
+  const words = folded.split(/\s+/).filter(word => word.length > 2);
+  if (!words.length || words.length > 2) return null;
+  return words.join("-").slice(0, 24);
 }
 
 function asGaze(value: unknown): { topic: string; choice: string } | null {
-  if (typeof value === "string") return gazeFromText(value);
+  if (typeof value === "string") {
+    const choice = gazeToken(value);
+    return choice ? { topic: "gaze", choice } : null;
+  }
   if (!value || typeof value !== "object") return null;
   const row = value as { topic?: unknown; choice?: unknown };
-  const topic = clip(row.topic, 40);
-  const choice = clip(row.choice, 40);
-  return topic && choice ? { topic, choice } : null;
+  const choice = gazeToken(clip(row.choice, 80));
+  if (!choice) return null;
+  const topic = gazeToken(clip(row.topic, 40)) ?? "gaze";
+  return { topic: topic === "listener" || topic === "speaker" ? "gaze" : topic, choice };
 }
 
 function asWithholds(value: unknown): { subject: string } | null {
@@ -197,7 +205,13 @@ export function parseDirectionReading(raw: string | null | undefined): Direction
     reply: clip(row.reply, 600),
     soundOnly: row.soundOnly === true,
     clearsWithhold: row.clearsWithhold === true,
+    targetSeconds: statedSeconds(row.targetSeconds),
   };
+}
+
+function statedSeconds(value: unknown): number | null {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  return Number.isInteger(n) && n > 0 && n <= 600 ? n : null;
 }
 
 const APPARATUS = /\b(audience|viewer|zuschauer|espectador|spectateur|reverse shot|contrechamp|gegeneinstellung|contraplano|hidden|cache|verborgen|oculto|camera|lens|appareil|off-?screen|hors champ|does not see|do not see|do not show|don't show|first time the)\b/i;
@@ -258,18 +272,80 @@ export function directionRequest(input: {
   /** The length the brief asks for, in seconds. Null when it names none. */
   targetSeconds: number | null;
 }): DirectionRequest {
-  const user = JSON.stringify({
+  return { system: DIRECTION_SYSTEM, user: clipDirectionUser(JSON.stringify({
     locale: input.locale,
-    text: input.text.slice(0, 2000),
-    brief: {
-      idee: input.brief.idee.slice(0, 600),
-      logline: input.brief.logline.slice(0, 400),
-      scenario: input.brief.scenario.slice(0, 2000),
-    },
-    decisions: input.decisions.slice(0, 12),
+    text: input.text,
+    brief: input.brief,
+    decisions: input.decisions,
     pending: input.pending,
-    shots: input.shots.slice(0, 8),
+    shots: input.shots,
     targetSeconds: input.targetSeconds,
+  })) };
+}
+
+/** What one reading may send. The credit ceiling is the cost of a body filled to these limits. */
+const PAYLOAD = { text: 1200, idee: 400, logline: 240, scenario: 1200, decisions: 8, note: 160, shots: 6, action: 180, prompt: 280, sound: 80, pending: 200, label: 80 };
+
+function clipStr(value: unknown, max: number): string {
+  return typeof value === "string" ? value.slice(0, max) : "";
+}
+
+/** Keeps the JSON a reading posts inside the size the displayed credit ceiling pays for. */
+export function clipDirectionUser(user: string): string {
+  let data: Record<string, unknown>;
+  try { data = JSON.parse(user) as Record<string, unknown>; } catch { return user.slice(0, PAYLOAD.text); }
+  const brief = data.brief && typeof data.brief === "object" ? data.brief as Record<string, unknown> : {};
+  const decisions = Array.isArray(data.decisions) ? data.decisions.slice(0, PAYLOAD.decisions).map(item => {
+    const row = item && typeof item === "object" ? item as Record<string, unknown> : {};
+    const gaze = row.gaze && typeof row.gaze === "object" ? row.gaze as Record<string, unknown> : null;
+    const withholds = row.withholds && typeof row.withholds === "object" ? row.withholds as Record<string, unknown> : null;
+    return {
+      content: clipStr(row.content, PAYLOAD.note),
+      effect: clipStr(row.effect, PAYLOAD.note),
+      status: clipStr(row.status, 20),
+      origin: clipStr(row.origin, 20),
+      scope: clipStr(row.scope, 20),
+      gaze: gaze ? { topic: clipStr(gaze.topic, 24), choice: clipStr(gaze.choice, 24) } : null,
+      withholds: withholds ? { subject: clipStr(withholds.subject, 80) } : null,
+    };
+  }) : [];
+  const shots = Array.isArray(data.shots) ? data.shots.slice(0, PAYLOAD.shots).map(item => {
+    const row = item && typeof item === "object" ? item as Record<string, unknown> : {};
+    return {
+      index: typeof row.index === "number" ? row.index : 0,
+      action: clipStr(row.action, PAYLOAD.action),
+      framing: clipStr(row.framing, 16),
+      duration: typeof row.duration === "number" ? row.duration : null,
+      sound: clipStr(row.sound, PAYLOAD.sound),
+      prompt: clipStr(row.prompt, PAYLOAD.prompt),
+    };
+  }) : [];
+  const pending = data.pending && typeof data.pending === "object" ? data.pending as Record<string, unknown> : null;
+  const choices = pending && Array.isArray(pending.choices) ? pending.choices.slice(0, 2).map(choice => {
+    const row = choice && typeof choice === "object" ? choice as Record<string, unknown> : {};
+    return { id: clipStr(row.id, 40), label: clipStr(row.label, PAYLOAD.label) };
+  }) : [];
+  return JSON.stringify({
+    locale: clipStr(data.locale, 8),
+    text: clipStr(data.text, PAYLOAD.text),
+    brief: { idee: clipStr(brief.idee, PAYLOAD.idee), logline: clipStr(brief.logline, PAYLOAD.logline), scenario: clipStr(brief.scenario, PAYLOAD.scenario) },
+    decisions,
+    pending: pending ? { text: clipStr(pending.text, PAYLOAD.pending), choices } : null,
+    shots,
+    targetSeconds: typeof data.targetSeconds === "number" ? data.targetSeconds : null,
   });
-  return { system: DIRECTION_SYSTEM, user };
+}
+
+/** A user message filled to the clip. Its Router body is the reading's credit ceiling. */
+export function maxDirectionUser(): string {
+  const fill = (n: number) => "x".repeat(n * 2);
+  return clipDirectionUser(JSON.stringify({
+    locale: "fr",
+    text: fill(PAYLOAD.text),
+    brief: { idee: fill(PAYLOAD.idee), logline: fill(PAYLOAD.logline), scenario: fill(PAYLOAD.scenario) },
+    decisions: Array.from({ length: PAYLOAD.decisions * 2 }, () => ({ content: fill(PAYLOAD.note), effect: fill(PAYLOAD.note), status: "confirmed", origin: "uttu", scope: "scene", gaze: { topic: "gaze", choice: "listener" }, withholds: { subject: fill(80) } })),
+    pending: { text: fill(PAYLOAD.pending), choices: [{ id: "a", label: fill(PAYLOAD.label) }, { id: "b", label: fill(PAYLOAD.label) }] },
+    shots: Array.from({ length: PAYLOAD.shots * 2 }, (_, index) => ({ index, action: fill(PAYLOAD.action), framing: "moyen", duration: 5, sound: fill(PAYLOAD.sound), prompt: fill(PAYLOAD.prompt) })),
+    targetSeconds: 600,
+  }));
 }

@@ -3,13 +3,13 @@
 // timeout. Comfy Cloud stays the fallback for an account that needs a subscription.
 
 import {
-  ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, ROUTER_RATES, ROUTER_URL, ceil1, credentialHeaders, estimateBody, mapRouterError, retryable, usageCredits,
+  ATTEMPT_TIMEOUT_MS, CHARS_PER_TOKEN, MAX_OUTPUT_TOKENS, ROUTER_RATES, ROUTER_URL, ceil1, creditsFor, credentialHeaders, mapRouterError, retryable, usageCredits,
   type AgentErrorCode,
 } from "../agent/uttu-comfy.ts";
 import { isSubscriptionRequiredType } from "../render/subscription-required.ts";
 import { readLedger, writeLedger, type Reservation } from "../cinema/spend-ledger.ts";
 import type { StorageLike } from "../cinema/types.ts";
-import { DIRECTION_SYSTEM } from "./direction-schema.ts";
+import { DIRECTION_SYSTEM, clipDirectionUser, maxDirectionUser } from "./direction-schema.ts";
 
 export { DIRECTION_SYSTEM };
 
@@ -40,8 +40,8 @@ export interface DirectionRouterDeps {
  */
 export function directionRouterBody(system: string, user: string) {
   return {
-    instructions: system,
-    input: [{ role: "user" as const, content: user }],
+    instructions: system.slice(0, DIRECTION_SYSTEM.length),
+    input: [{ role: "user" as const, content: clipDirectionUser(user) }],
     text: {
       format: {
         type: "json_schema" as const,
@@ -65,11 +65,14 @@ export function directionRouterBody(system: string, user: string) {
 }
 
 /**
- * Honest high ceiling for one reading: the full output allowance at the Router
- * output rate. Real reads land between 0.05 and 0.10. This is what the screen adds.
+ * Honest high ceiling for one reading: the largest body we send (system, brief,
+ * shots, decisions, all clipped) at the Router input rate, plus the full output
+ * allowance. Real reads land around 0.16. This is what the screen adds.
  */
 export function directionRouterCredits(): number {
-  return ceil1((MAX_OUTPUT_TOKENS * ROUTER_RATES.output) / 1_000_000);
+  const body = directionRouterBody(DIRECTION_SYSTEM, maxDirectionUser());
+  const inputTokens = Math.ceil(JSON.stringify(body).length / CHARS_PER_TOKEN);
+  return ceil1(creditsFor(inputTokens, MAX_OUTPUT_TOKENS));
 }
 
 function routerText(data: unknown): string {
@@ -99,7 +102,7 @@ export async function completeDirectionOnRouter(
   const idempotency = deps.uuid();
   const timeoutMs = deps.timeoutMs ?? ATTEMPT_TIMEOUT_MS;
   const body = directionRouterBody(input.system, input.user);
-  const ceiling = ceil1(estimateBody(body).credits);
+  const ceiling = ceil1(creditsFor(Math.ceil(JSON.stringify(body).length / CHARS_PER_TOKEN), MAX_OUTPUT_TOKENS));
   const init = (): RequestInit => ({
     method: "POST",
     headers: { ...deps.credential, "content-type": "application/json", "idempotency-key": idempotency },

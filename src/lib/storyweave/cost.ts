@@ -5,8 +5,8 @@ import { ceil1, perMessageCeiling } from "../agent/uttu-comfy.ts";
 import { directionRouterCredits } from "./direction-router.ts";
 
 /**
- * One artistic text read on Router (GPT-6 Luna). The full output allowance
- * at the output rate: a high limit above the 0.05–0.10 a real read costs.
+ * One artistic text read on Router (GPT-6 Luna). Input of the largest clipped
+ * body at the input rate, plus the full output allowance. Real reads reach 0.16.
  */
 export function directionReadCredits(): number {
   return directionRouterCredits();

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { tousLesPlans } from "../src/lib/storyboard/storyboard.ts";
 import { asDuration, DIRECTION_SYSTEM, visiblePrompt } from "../src/lib/storyweave/direction-schema.ts";
 import { consultDirection, directionRequest, emptyDirectionBook, type DirectionInput } from "../src/lib/storyweave/direction.ts";
+import { runDirectionRead } from "../src/lib/storyweave/direction-read.ts";
 
 const NOW = "2026-11-23T12:00:00.000Z";
 
@@ -55,7 +57,7 @@ test("un spot de 10 secondes garde le découpage du modèle, pas les phrases du 
   assert.equal(cut.book.decisions.find(item => !item.replacedBy)?.constraint.kind === "staging" && cut.book.decisions.find(item => !item.replacedBy)?.constraint.kind === "staging" && (cut.book.decisions.find(item => !item.replacedBy)?.constraint as { gaze: unknown }).gaze, null);
 });
 
-test("un rythme 3-3-4 n'est pas arrondi en 5-5-5", () => {
+test("un spot de 10 secondes en trois plans devient deux plans de 5, sans refus", () => {
   const text = "Vidéo de 10 secondes. Three quick views of a watch.";
   const bad = consultDirection(input(text, "rhythm"), JSON.stringify({
     stance: "decide", reply: "Trois plans courts.",
@@ -69,20 +71,33 @@ test("un rythme 3-3-4 n'est pas arrondi en 5-5-5", () => {
       ],
     },
   }));
-  assert.equal(bad.kind, "contradict");
+  assert.equal(bad.kind, "apply");
+  if (bad.kind !== "apply") return;
+  const plans = tousLesPlans(bad.board);
+  assert.deepEqual(plans.map(plan => plan.duree), [5, 5]);
+  assert.match(bad.reply, /10 seconds/);
+  assert.match(bad.reply, /5 \+ 5/);
   assert.equal(asDuration(3), null);
   assert.equal(asDuration(4), null);
   assert.equal(asDuration(7), null);
   assert.equal(asDuration(5), 5);
-  const long = consultDirection(input(text, "long"), JSON.stringify({
-    stance: "decide", reply: "Trois plans de 5 secondes.",
+  const oil = consultDirection(input("Un anuncio de 10 segundos. Aceite de oliva sobre la mesa.", "oil", { locale: "es" }), JSON.stringify({
+    stance: "decide", reply: "Tres planos.", targetSeconds: 15,
     decision: {
-      id: "long", label: "Long", content: "Trois plans", effect: "", status: "delegated", origin: "uttu", scope: "scene",
+      id: "oil", label: "Aceite", content: "Tres planos", effect: "", status: "delegated", origin: "uttu", scope: "scene",
       gaze: null, withholds: null,
-      impacts: [shot(0, "The watch face", BENCH, 5, "serre"), shot(1, "The bench", "Close-up of a wooden bench, the grain sharp.", 5, "detail"), shot(2, "The street", STREET, 5, "large")],
+      impacts: [
+        shot(0, "La botella", "Close-up of a green glass bottle of olive oil, the neck catching the light.", 5, "serre"),
+        shot(1, "El chorro", "Close-up of a thin stream of olive oil falling into a white bowl.", 8, "detail"),
+        shot(2, "La mesa", "Wide view of a wooden table, the bottle and the bowl at one end.", 10, "large"),
+      ],
     },
   }));
-  assert.equal(long.kind, "contradict");
+  assert.equal(oil.kind, "apply");
+  if (oil.kind !== "apply") return;
+  assert.deepEqual(tousLesPlans(oil.board).map(plan => plan.duree), [5, 5]);
+  assert.match(oil.reply, /10 segundos/);
+  assert.doesNotMatch(oil.reply, /15/);
 });
 
 test("ce qui est caché n'est dans aucun plan", () => {
@@ -216,4 +231,117 @@ test("un horloger précis ne pose pas de question, et le regard reste vide", () 
   assert.match(DIRECTION_SYSTEM, /3 a\.m\./);
   assert.equal(visiblePrompt("Medium shot.", "moyen"), "");
   assert.equal(visiblePrompt("Un banc sous la pluie.", "moyen"), "");
+});
+
+test("la durée du brief se lit en quatre langues, et le chiffre du brief gagne", () => {
+  const seconds = (text: string) => JSON.parse(directionRequest(input(text, "len")).user).targetSeconds as number | null;
+  assert.equal(seconds("Ein Spot von 15 Sekunden."), 15);
+  assert.equal(seconds("Un anuncio de 10 segundos."), 10);
+  assert.equal(seconds("A spot of 15 s."), 15);
+  assert.equal(seconds('Un film de 15".'), 15);
+  assert.equal(seconds("The spot runs 0:15."), 15);
+  assert.equal(seconds("A watch lies on a bench at 3 a.m."), null);
+  assert.equal(seconds("At 3:00 a.m. the clock stops."), null);
+  const stated = consultDirection(input("A green bottle on a wooden table.", "stated"), JSON.stringify({
+    stance: "decide", reply: "Ten seconds.", targetSeconds: 10,
+    decision: {
+      id: "stated", label: "Bottle", content: "One bottle", effect: "", status: "delegated", origin: "uttu", scope: "scene",
+      gaze: null, withholds: null,
+      impacts: [
+        shot(0, "The bottle", "Close-up of a green glass bottle, the neck catching the light.", 5, "serre"),
+        shot(1, "The table", "Wide view of a wooden table, the bottle small at the far end.", 5, "large"),
+        shot(2, "The bowl", "Close-up of an empty white bowl beside the bottle.", 5, "detail"),
+      ],
+    },
+  }));
+  assert.equal(stated.kind, "apply");
+  if (stated.kind !== "apply") return;
+  assert.equal(tousLesPlans(stated.board).reduce((sum, plan) => sum + plan.duree, 0), 10);
+  assert.match(stated.reply, /10 seconds/);
+});
+
+test("deux options presque identiques ne sont pas posées", () => {
+  const picture = "Close-up of a woman leaving through a wooden door.";
+  const almost = "Close-up of a woman leaving through a wooden door, seen from the room.";
+  const option = (id: string, label: string, prompt: string) => ({
+    id, label, content: label, effect: "", status: "confirmed", origin: "creator", scope: "scene",
+    gaze: null, withholds: null, impacts: [shot(0, "She leaves through the door", prompt, 5, "serre")],
+  });
+  const asked = consultDirection(input("Ella sale por la puerta.", "es1", { locale: "es" }), JSON.stringify({
+    stance: "ask",
+    question: "¿Lél la ve salir, o solo la ve el espectador?",
+    reply: "¿Lél la ve salir, o solo la ve el espectador?",
+    options: [option("seen", "Alguien la ve", picture), option("alone", "Solo el espectador", almost)],
+  }));
+  assert.equal(asked.kind, "apply");
+  if (asked.kind !== "apply") return;
+  assert.equal(asked.book.pending, null);
+  assert.match(asked.reply, /Decido/);
+  assert.match(tousLesPlans(asked.board)[0]!.promptManuel ?? "", /wooden door/);
+});
+
+test("le regard est un mot court, pas une phrase", () => {
+  const picture = shot(0, "L'un parle, l'autre écoute", "Close-up of a man speaking, another man listening across a small table.", 5, "serre");
+  const kept = consultDirection(input("L'un parle, l'autre écoute.", "gaze", { locale: "fr" }), JSON.stringify({
+    stance: "decide", reply: "On reste sur celui qui écoute.",
+    decision: {
+      id: "gaze", label: "Écoute", content: "On reste sur celui qui écoute", effect: "", status: "confirmed", origin: "creator", scope: "scene",
+      gaze: "the one who listens, and we stay on that face", withholds: null, impacts: [picture],
+    },
+  }));
+  assert.equal(kept.kind, "apply");
+  if (kept.kind !== "apply") return;
+  const decision = kept.book.decisions.find(item => !item.replacedBy);
+  assert.equal(decision?.constraint.kind, "staging");
+  if (decision?.constraint.kind !== "staging") return;
+  assert.deepEqual(decision.constraint.gaze, { topic: "gaze", choice: "listener" });
+  const dropped = consultDirection(input("L'un parle, l'autre écoute.", "gaze2", { locale: "fr" }), JSON.stringify({
+    stance: "decide", reply: "On reste sur le visage.",
+    decision: {
+      id: "raw", label: "Visage", content: "On reste sur le visage", effect: "", status: "confirmed", origin: "creator", scope: "scene",
+      gaze: "we stay on her face the whole time", withholds: null, impacts: [picture],
+    },
+  }));
+  assert.equal(dropped.kind, "apply");
+  if (dropped.kind !== "apply") return;
+  const raw = dropped.book.decisions.find(item => !item.replacedBy);
+  assert.equal(raw?.constraint.kind, "staging");
+  if (raw?.constraint.kind !== "staging") return;
+  assert.equal(raw.constraint.gaze, null);
+  assert.doesNotMatch(JSON.stringify(dropped.book), /whole time/);
+});
+
+test("une réponse sans plans finaux appelle le modèle une seconde fois", async () => {
+  const asked = consultDirection(input("A watch lies on a bench at 3 a.m.", "again"), JSON.stringify({
+    stance: "ask",
+    question: "Do we stay on the bench, or follow the street?",
+    options: [
+      { id: "bench", label: "Stay on the bench", content: "The watch stays on the bench", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: null, withholds: null, impacts: [shot(0, "The watch stays on the bench", "Plan moyen du banc.", 10, "moyen")] },
+      { id: "street", label: "Follow the street", content: "The street takes the frame", effect: "", status: "confirmed", origin: "creator", scope: "scene", gaze: null, withholds: null, impacts: [shot(0, "The street takes the frame", "Une rue vide.", 10, "large")] },
+    ],
+  }));
+  assert.equal(asked.kind, "ask");
+  if (asked.kind !== "ask") return;
+  const local = consultDirection(input("Stay on the bench", "again-a", { book: asked.book }));
+  assert.equal(local.kind, "pass");
+  let calls = 0;
+  const read = await runDirectionRead("Stay on the bench", true, async () => {
+    calls += 1;
+    return JSON.stringify({
+      stance: "decide", reply: "On reste sur le banc.",
+      decision: {
+        id: "bench", label: "Stay on the bench", content: "The watch stays on the bench at 3 a.m.", effect: "", status: "confirmed", origin: "creator", scope: "scene",
+        gaze: null, withholds: null, impacts: [shot(0, "The watch stays on the bench at 3 a.m.", BENCH, 10, "serre")],
+      },
+    });
+  });
+  assert.equal(calls, 1);
+  assert.equal(typeof read, "string");
+  const applied = consultDirection(input("Stay on the bench", "again-b", { book: asked.book }), read);
+  assert.equal(applied.kind, "apply");
+  const turn = readFileSync("src/components/storyweave/use-turn.ts", "utf8");
+  const first = turn.indexOf("consultDirection(input)");
+  const call = turn.indexOf("completeDirection(directionRequest(input))");
+  const second = turn.indexOf("consultDirection(input, read?.text");
+  assert.ok(first >= 0 && call > first && second > call);
 });

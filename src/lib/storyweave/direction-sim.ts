@@ -296,6 +296,7 @@ function reading(partial: Partial<DirectionReading> & Pick<DirectionReading, "st
     soundOnly: false,
     clearsWithhold: false,
     ...partial,
+    targetSeconds: partial.targetSeconds ?? null,
   };
 }
 
