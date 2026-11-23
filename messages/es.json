@@ -3248,5 +3248,12 @@
     "categories": "Categorías",
     "inBrowser": "En el navegador",
     "onDevice": "En este dispositivo"
+  },
+  "blockout": {
+    "title": "Renderizar el blockout",
+    "line": "Un plano fotorrealista que sigue tu recorrido de cámara.",
+    "needVideo": "Falta el vídeo guía. No se ha enviado nada.",
+    "needLooks": "Cuatro imágenes de look como máximo.",
+    "confirm": "Esto envía el vídeo guía."
   }
 }

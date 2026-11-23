@@ -52,7 +52,7 @@ const HTTPS_IMAGE = HTTPS_STILLS;
 const SECOND_IMAGE = SECOND_STILLS;
 const VIDEO_HTTPS = HTTPS_VIDEOS;
 
-export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; image2Url?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; maskUrl?: string; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string; selectPrompt?: string; fidelity?: number; changeStrength?: number; background?: string; lastImage?: Blob | null }): Promise<RouterFiles> {
+export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; image2Url?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; maskUrl?: string; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string; selectPrompt?: string; fidelity?: number; changeStrength?: number; background?: string; lastImage?: Blob | null; lookUrls?: string[]; resolution?: string }): Promise<RouterFiles> {
   const needsImage = IMAGE_TOOLS.has(route.tool);
   // A continuation sends a generation id or a last frame; the original stays local.
   const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync" || VIDEO_HTTPS.has(route.tool);
@@ -147,6 +147,14 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
       throw new RenderError("invalid", FILE_TOO_LARGE);
     }
   }
+  let lookUrls: string[] | undefined;
+  if (route.tool === "vid-blockout") {
+    const urls = source.lookUrls ?? [];
+    if (urls.length > 4) throw new RenderError("invalid", "look-refs");
+    if (urls.some(url => !url.startsWith("https://"))) throw new RenderError("invalid", "https-image");
+    if ((source.images?.length ?? 0) > 0) throw new RenderError("invalid", "https-image");
+    lookUrls = urls;
+  }
   if (route.tool === "vid-veo" && lastImage && !image) throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
   if (route.tool === "vid-continuer" && !source.generationId && !image) {
     throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
@@ -162,6 +170,8 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     seconds: source.seconds,
     transparent: source.transparent,
     sourceHeight: source.sourceHeight,
+    lookUrls,
+    resolution: source.resolution,
   };
 }
 

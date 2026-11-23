@@ -3248,5 +3248,12 @@
     "categories": "Kategorien",
     "inBrowser": "Im Browser",
     "onDevice": "Auf diesem Gerät"
+  },
+  "blockout": {
+    "title": "Blockout ausgeben",
+    "line": "Eine fotoreale Einstellung, die deiner Kamerafahrt folgt.",
+    "needVideo": "Das Guide-Video fehlt. Nichts wurde gesendet.",
+    "needLooks": "Höchstens vier Look-Bilder.",
+    "confirm": "Das sendet den Guide."
   }
 }

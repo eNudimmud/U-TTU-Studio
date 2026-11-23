@@ -45,7 +45,7 @@ export const HTTPS_STILLS = new Set(["dec-structure", "ret-recolorier", "dec-cro
 /** A second still is required, as base64 (try-on) or as an https URL (style transfer, Omni). */
 export const SECOND_STILLS = new Set(["cast-essayage", "dec-transfert", "vid-omni"]);
 /** Clips that must already be a public https URL. */
-export const HTTPS_VIDEOS = new Set(["vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer"]);
+export const HTTPS_VIDEOS = new Set(["vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-blockout"]);
 
 export function eraseMaskBody(input: RouterFiles): Record<string, unknown> {
   return { image: input.image ?? "", mask: input.mask ?? "" };

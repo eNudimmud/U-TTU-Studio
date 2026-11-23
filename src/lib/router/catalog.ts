@@ -17,6 +17,7 @@ import {
   AVATAR_MIN_CREDITS, BRIA_EDIT_CREDITS, FILL_CREDITS, STRUCTURE_CREDITS,
   avatarBody, avatarQuote, eraseBody, extendBody, extendQuote, fillBody, relightBody, replaceBackgroundBody, structureBody,
 } from "./new-tools.ts";
+import { BLOCKOUT_MODEL, blockoutBody, blockoutQuote } from "./blockout.ts";
 import {
   BRIA_OBJECT_CREDITS, DESCRIBE_CREDITS, DESCRIBE_HIGH, DESCRIBE_MODEL, ERASE_MASK_CREDITS, OMNI_CREDITS,
   SPA3D_CREDITS, STABILITY_CONTROL_CREDITS, STYLE_TRANSFER_CREDITS, VECTOR_CREDITS, VIDEO_BG_PER_SECOND, VIDEO_ERASE_PER_SECOND,
@@ -79,6 +80,10 @@ export interface RouterFiles {
   background?: string;
   /** Mask video, https URL. */
   maskUrl?: string;
+  /** Blockout look references, https URLs, at most four. */
+  lookUrls?: string[];
+  /** Blockout output size: 480p, 720p or 1080p. */
+  resolution?: string;
 }
 
 export interface CreditRoute {
@@ -555,6 +560,13 @@ const ROUTES: readonly CreditRoute[] = [
     build: spa3dBody,
   },
   {
+    // Not a visitor card. The blockout sheet comes later. Same Seedance model as vid-seedance.
+    tool: "vid-blockout", geste: "vid-blockout", model: BLOCKOUT_MODEL, delivery: "queue",
+    credits: blockoutQuote({ seconds: 5, resolution: "720p" })!.credits,
+    high: blockoutQuote({ seconds: 5, resolution: "720p" })!.high,
+    build: blockoutBody,
+  },
+  {
     // Not a visitor card. Uttu describes a still with this model. The relay allow-list reads creditModels().
     tool: "uttu-decrire", geste: "uttu-decrire", model: DESCRIBE_MODEL, delivery: "sync",
     credits: DESCRIBE_CREDITS, high: DESCRIBE_HIGH,
@@ -605,9 +617,13 @@ export function seedreamEditCredits(images = 1): { credits: number; high: number
   return { credits, high: round2(credits * 12.97 / 8.44) };
 }
 
-export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean } = {}): { credits: number; high: number } | null {
+export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean; resolution?: string } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
+  if (route.tool === "vid-blockout") {
+    const quoted = blockoutQuote({ seconds: options.seconds, resolution: options.resolution });
+    return quoted ? { credits: quoted.credits, high: quoted.high } : null;
+  }
   if (route.tool === "vid-continuer") return extendQuote(options.luma === true);
   if (route.tool === "vid-avatar") return avatarQuote(options.seconds);
   const chars = (options.prompt ?? "").trim().length;

@@ -3248,5 +3248,12 @@
     "categories": "Catégories",
     "inBrowser": "Dans le navigateur",
     "onDevice": "Sur cet appareil"
+  },
+  "blockout": {
+    "title": "Rendre le blockout",
+    "line": "Un plan photoréel qui suit ton trajet de caméra.",
+    "needVideo": "Il manque la vidéo guide. Rien n’a été envoyé.",
+    "needLooks": "Quatre images de look, pas plus.",
+    "confirm": "Ça envoie le guide."
   }
 }

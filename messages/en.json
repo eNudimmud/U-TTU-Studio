@@ -3248,5 +3248,12 @@
     "categories": "Categories",
     "inBrowser": "In the browser",
     "onDevice": "On this device"
+  },
+  "blockout": {
+    "title": "Render the blockout",
+    "line": "A photoreal shot that follows your camera path.",
+    "needVideo": "The guide video is missing. Nothing was sent.",
+    "needLooks": "Four look pictures is the most.",
+    "confirm": "This sends the guide."
   }
 }

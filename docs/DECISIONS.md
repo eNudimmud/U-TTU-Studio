@@ -819,3 +819,8 @@ La première livraison vendait le « Look-Lock Pack » (CHF 800–2 500) et une 
 - **Décision :** noms de sections en anglais : CAST · SET · SHOOT · EDIT, puis FINISH. L'outil de retouche s'appelle Retouch pour ne pas se confondre avec EDIT.
 - **Fait :** les images de partage (`public/og.jpg`, `public/og/{accueil,studio,creations}.jpg`) sont régénérées en anglais, 1200×630, adresse `?v=4`.
 - **Hypothèse (suite) :** les ancres d'URL (`#personnage`, `#prise`, `#outils`…), le format des fiches du coffre Obsidian et le format des nombres de crédits (fr-CH) restent tels quels. Les changer casserait des liens et des coffres existants.
+
+## 2026-11-23 · Blockout 3D → rendu : Seedance pour cet outil
+
+- **Décision JD :** la décision du 2026-10-16 « pas de Seedance » (caméra maîtrisée, prévis open source) est levée pour le rendu du blockout 3D seulement. Le guide gratuit (volumes colorés, MP4 H.264) part vers Seedance 2.5 (`byteplus/dreamina-seedance-2-5-260628`), tâche `reference`, sans audio. Le devis est le tarif mesuré ce soir : jetons de la vidéo de sortie plus la vidéo d'entrée, 9,15 USD par million de jetons, 211 crédits = 1 USD. 5 s en 720p, avec 5 s de guide en entrée, font 216 900 jetons, soit 418,76 crédits par la formule (le test payé a facturé 418,85, ≈ 420). Rien n'est envoyé sans confirmation.
+- **Pas fait :** pas de carte dans les outils, pas d'interface. Les autres boutons ne deviennent pas Seedance. Aucun champ `model_provider`. Comfy seulement.
