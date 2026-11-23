@@ -1,24 +1,37 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { proxyComfy } from "@/lib/comfy-proxy";
 import { relayRouter } from "@/lib/router/relay";
+import { cookieDemande } from "@/lib/storyboard/drapeau";
 import { studioOriginGate } from "@/lib/studio-origin-gate";
 
 // Every route is public. The proxy serves Comfy media on this host, and sends the studio pages
 // to the login-authorized origin when this host cannot log in to Comfy (src/lib/studio-origin.ts).
 export async function proxy(request: NextRequest) {
   const gate = studioOriginGate(request);
-  if (gate instanceof Response) return gate;
+  if (gate instanceof Response) return rememberStoryboard(request, gate);
   if (gate) {
     // Landed from a hop: render here (one redirect in total, not two), with the carried language.
     const response = NextResponse.next({ request: { headers: gate.headers } });
     response.headers.set("cache-control", "no-store");
     if (gate.setCookie) response.headers.append("set-cookie", gate.setCookie);
-    return response;
+    return rememberStoryboard(request, response);
   }
-  if (request.nextUrl.pathname.startsWith("/api/router")) return relayRouter(request);
+  if (request.nextUrl.pathname.startsWith("/api/router")) return rememberStoryboard(request, await relayRouter(request));
   // Comfy media is same-site only when the frame is this host.
   const comfy = await proxyComfy(request);
-  return comfy ?? NextResponse.next();
+  return rememberStoryboard(request, comfy ?? NextResponse.next());
+}
+
+/**
+ * `?storyboard=0` closes /storyboard for this browser and `?storyboard=1` opens it again.
+ * The choice has to be on the response: StoryWeave (what /storyboard mounts) never runs the
+ * client writer, so the off cookie used to survive `?storyboard=1` and the next plain
+ * /storyboard answered 404.
+ */
+function rememberStoryboard(request: NextRequest, response: Response): Response {
+  const line = cookieDemande(request.nextUrl.search);
+  if (line) response.headers.append("set-cookie", line);
+  return response;
 }
 
 export const config = {
