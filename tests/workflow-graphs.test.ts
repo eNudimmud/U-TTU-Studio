@@ -6,8 +6,8 @@ import type { ApiGraph } from "../src/lib/render/take-graph.ts";
 import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
 import { GRAPH_GAPS } from "../src/lib/workflow-import/gaps.gen.ts";
 import { blockReason } from "../src/lib/workflow-import/registry.ts";
-import type { WorkflowManifest } from "../src/lib/workflow-import/schema.ts";
-import { patchGraph, submitImported } from "../src/lib/workflow-import/submit.ts";
+import { selectDefault, type WorkflowManifest } from "../src/lib/workflow-import/schema.ts";
+import { freshSeeds, patchGraph, submitImported } from "../src/lib/workflow-import/submit.ts";
 import { inspect, type NodeCatalog } from "../src/lib/workflow-import/ui-to-api.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -115,14 +115,14 @@ function filled(manifest: WorkflowManifest): { values: Record<string, unknown>; 
       continue;
     }
     if (input.kind === "number") values[input.key] = input.defaultValue;
-    else if (input.kind === "select") values[input.key] = input.options[0]?.value;
+    else if (input.kind === "select") values[input.key] = selectDefault(input);
     else if ((input.kind === "text" || input.kind === "textarea") && input.required) values[input.key] = "keep the lamp";
   }
   return { values, files };
 }
 
 test("each converted graph is core or comfy_api_nodes, or the gap is recorded", () => {
-  assert.equal(Object.keys(GRAPH_GAPS).length, 81);
+  assert.equal(Object.keys(GRAPH_GAPS).length, WORKFLOWS.length);
   for (const item of WORKFLOWS) {
     const graph = stored(item);
     const check = inspect(graph, catalog);
@@ -140,7 +140,7 @@ test("each converted graph is core or comfy_api_nodes, or the gap is recorded", 
 });
 
 test("Run posts the patched graph once for a runnable tool and never for a closed one", async () => {
-  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, 81);
+  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, WORKFLOWS.length);
   for (const item of WORKFLOWS) {
     const { values, files } = filled(item);
     let calls = 0;
@@ -179,9 +179,10 @@ test("Run posts the patched graph once for a runnable tool and never for a close
       });
       assert.equal(sent.ok, true, item.id);
       assert.equal(calls, 1, item.id);
-      const patched = patchGraph(stored(item), item, values, files);
+      // Seeds are a fresh draw per run: same graph once each seed is set to one value.
+      const patched = patchGraph(stored(item), item, values, files, () => 7);
       assert.ok(patched, item.id);
-      assert.deepEqual(seen, patched);
+      assert.deepEqual(seen && freshSeeds(structuredClone(seen), () => 7), patched);
       continue;
     }
     const refused = await submitImported({

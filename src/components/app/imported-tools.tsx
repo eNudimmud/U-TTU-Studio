@@ -17,6 +17,7 @@ import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
 import { defaultModel, jobById, jobByWorkflow, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
 import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
+import { selectDefault } from "@/lib/workflow-import/schema";
 import { chosenFile, exclusiveFiles, fileRequired } from "@/lib/workflow-import/choice";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
@@ -316,7 +317,7 @@ function defaultsOf(manifest: WorkflowManifest): Record<string, unknown> {
   const values: Record<string, unknown> = {};
   for (const input of manifest.inputs) {
     if (input.kind === "number") values[input.key] = input.defaultValue;
-    if (input.kind === "select") values[input.key] = input.options[0]?.value ?? "";
+    if (input.kind === "select") values[input.key] = selectDefault(input);
   }
   return values;
 }
@@ -471,7 +472,7 @@ function Field({ control, locale, busy, whyId, guide }: {
   if (control.kind === "select") {
     if (guide && control.key === guide.key) return <GuidePick control={control} locale={locale} value={guide.value} busy={busy} whyId={whyId} onPick={guide.onPick} />;
     return <label className="u-field u-tool-step" htmlFor={id}><span className="u-label">{label}</span>
-      <select id={id} name={control.key} data-import-input={control.key} defaultValue={control.options[0]?.value}>
+      <select id={id} name={control.key} data-import-input={control.key} defaultValue={selectDefault(control)}>
         {control.options.map(option => <option key={option.value} value={option.value}>{say(option.label, locale)}</option>)}
       </select>
     </label>;
