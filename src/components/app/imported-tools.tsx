@@ -8,6 +8,7 @@ import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { readLocaleValue, type Locale } from "@/lib/i18n/config";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { modelesIntent, type Famille } from "@/lib/outils/catalogue";
+import { cardHeading } from "@/lib/outils/tasks";
 import type { FiltreGestes } from "@/lib/workflows/registre";
 import { pricePhrase } from "@/lib/outils/model-label";
 import { outilQuote } from "@/lib/outils/quote";
@@ -515,8 +516,9 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
   const model = manifest;
   const reason = sheetReason(model);
   const price = model.billing === "gpu" ? null : workflowPriceLabel(model, amounts, lang);
-  const title = job.intent ? t(`outils.t.${job.intent}.title`) : say(job.title, lang);
-  const line = job.intent ? t(`outils.t.${job.intent}.line`) : say(job.line, lang);
+  const card = cardHeading(job.intent ?? job.id, lang);
+  const title = card?.title ?? (job.intent ? t(`outils.t.${job.intent}.title`) : say(job.title, lang));
+  const line = card?.line ?? (job.intent ? t(`outils.t.${job.intent}.line`) : say(job.line, lang));
   const quote = workflowQuote(model, draft);
   const ceiling = quote ? (workflowPriceLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
 
