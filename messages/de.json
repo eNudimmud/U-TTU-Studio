@@ -1456,6 +1456,11 @@
       "prompt": "Was in der Einstellung passiert",
       "need": "Schreib eine Zeile zur Einstellung."
     },
+    "fiche": {
+      "found": "Ortsblatt: Dieser Ort hat schon eine Kulisse („{decor}“). Gleicher Seed, gleiche Stimmung, gleiche Fotos: Die Aufnahmen dieses Orts sehen sich ähnlicher.",
+      "on": "Einstellungen des Orts behalten",
+      "off": "Neu anfangen (einschalten, um die Einstellungen zu übernehmen)"
+    },
     "light": {
       "moment": "Tageszeit",
       "saison": "Jahreszeit",

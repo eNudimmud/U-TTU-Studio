@@ -1456,6 +1456,11 @@
       "prompt": "What happens in the shot",
       "need": "Write one line about the shot."
     },
+    "fiche": {
+      "found": "Place sheet: this place already has a set (“{decor}”). Same seed, same mood, same photos: the shots of this place will look more alike.",
+      "on": "Keep the place's settings",
+      "off": "Starting fresh (turn on to reuse the settings)"
+    },
     "light": {
       "moment": "Time of day",
       "saison": "Season",

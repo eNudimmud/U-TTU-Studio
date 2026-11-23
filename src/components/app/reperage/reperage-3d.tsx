@@ -37,6 +37,8 @@ import { coverageCredits } from "@/lib/repere/couverture";
 import { MAPILLARY_ATTRIBUTION, mapillaryToken } from "@/lib/repere/mapillary";
 import { parseFichier } from "@/lib/repere/fichier";
 import { creditRue, distanceMeters, photoLicenseUrl, photoSourceUrl, reusablePhoto, type PhotoRue } from "@/lib/repere/panoramax";
+import { randomSeed } from "@/lib/seed";
+import { ecrireFiche, ficheProche, FICHES_FILE, lireFiches, type FicheLieu } from "@/lib/repere3d/fiche";
 import { EtEnsuite } from "../et-ensuite";
 import { outilsPublics } from "@/lib/outils/catalogue";
 import { DECOR_3D_HEIGHT, DECOR_3D_WIDTH } from "@/lib/render/decor-3d";
@@ -116,7 +118,7 @@ const FOVS: Record<Framing, number> = { large: 45, moyen: 45, sol: 62 };
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, cloudQueue, outilsFiltre } = useStudio();
+  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, readProjectFile, writeProjectFile, cloudQueue, outilsFiltre } = useStudio();
   const enlargeable = outilsPublics(outilsFiltre).some(item => item.id === "ret-finaliser");
   // « Créer le décor » (FLUX.1 [dev]) and « Filmer ce mouvement » (LTX-2.3) run on Comfy Cloud GPUs:
   // Comfy queues them only for an active Cloud subscription. Asked before the confirm (one free GET),
@@ -175,6 +177,11 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [makeNote, setMakeNote] = useState("");
   const [busy, setBusy] = useState(false);
   const loadSeq = useRef(0);
+  // Fiche lieu: the settings of the last décor made at this place, offered again so the plans match.
+  const [fiche, setFiche] = useState<FicheLieu | null>(null);
+  const [keepFiche, setKeepFiche] = useState(true);
+  const ficheText = useRef("");
+  const fichePhotos = useRef("");
   const rueSeq = useRef(0);
 
   // Escape: the open card first, then the sheet.
@@ -318,6 +325,13 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     rueSeq.current += 1;
     setRue({ state: "idle", photos: [], pano: null, mapillary: false });
     setDecorName(next.name.slice(0, 40));
+    setFiche(null);
+    setKeepFiche(true);
+    ficheText.current = "";
+    fichePhotos.current = "";
+    void readProjectFile(FICHES_FILE).then(text => {
+      if (seq === loadSeq.current) setFiche(ficheProche(lireFiches(text), next.lat, next.lon));
+    }).catch(() => { /* no fiche: every décor starts fresh */ });
     const e = await ensureEngine();
     if (seq !== loadSeq.current) return;
     if (!e) { setPhase("nogl"); return; }
@@ -530,6 +544,22 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     })),
   ];
   const picked = chosen.map(key => pool.find(item => item.key === key)).filter((item): item is PoolItem => Boolean(item));
+  // Each new frame of a place with a fiche starts from its ambiance, wish and photos (when they are still around).
+  const frameId = step === 3 && captured ? captured.sceneId : "";
+  const rueSettled = rue.state !== "idle" && rue.state !== "load";
+  useEffect(() => {
+    if (!frameId || !fiche || !keepFiche) return;
+    if (ficheText.current !== frameId) {
+      ficheText.current = frameId;
+      setAmbiance(fiche.ambiance);
+      setWish(fiche.wish);
+    }
+    if (rueSettled && fichePhotos.current !== frameId) {
+      fichePhotos.current = frameId;
+      const there = fiche.photos.filter(key => pool.some(item => item.key === key));
+      if (there.length > 0) setChosen(there);
+    }
+  }, [frameId, fiche, keepFiche, rueSettled, pool]);
 
   function toggle(key: string) {
     setPickNote("");
@@ -593,6 +623,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       const depth = disparity ? new File([disparity], "cadre-3d-depth.png", { type: "image/png" }) : null;
       const packed = cadreImages({ frame, depth, lines, photos });
       let filed: { id: string; name: string; image: Blob; path: string } | null = null;
+      const seed = keepFiche && fiche ? fiche.seed : randomSeed();
       const ok = await createDecor({
         name: decorName.trim() || (place?.name ?? "").slice(0, 40),
         prompt: cadrePrompt({ photos: packed.photos, ambiance, detail: wish, contexte: contexte ? lignesContexte(contexte) : [], layout: packed.layout }),
@@ -603,17 +634,38 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         geste: "decor-photo",
         cadre: { photos: packed.photos, layout: packed.layout },
         credits: [...new Set(picked.filter(item => item.photo).map(item => `${rueCredit(item.photo!)} (${item.photo!.sourceUrl || photoSourceUrl(item.photo!)})`))],
+        seed,
         onFiled: value => { filed = value; },
       });
       const done = filed as { id: string; name: string; image: Blob; path: string; cost: number | null; quote: number } | null;
       if (!ok || !done) { setMakeNote(t("rep3d.make.fail")); return; }
       setMade({ id: done.id, name: done.name, url: URL.createObjectURL(done.image), path: done.path, cost: done.cost, quote: done.quote });
+      if (place) void keepFicheLieu({
+        name: place.name.slice(0, 80), lat: place.lat, lon: place.lon, seed, ambiance, wish,
+        photos: picked.map(item => item.key).filter(key => /^(rue|pano)-/.test(key)),
+        decor: done.name, updated: new Date().toISOString(),
+      });
       setStep(4);
     } catch {
       setMakeNote(t("rep3d.make.fail"));
     } finally {
       setBusy(false);
     }
+  }
+
+  async function keepFicheLieu(next: FicheLieu) {
+    try {
+      await writeProjectFile(FICHES_FILE, ecrireFiche(lireFiches(await readProjectFile(FICHES_FILE)), next));
+      setFiche(next);
+      setKeepFiche(true);
+    } catch { /* the décor is filed; only the fiche is missing */ }
+  }
+
+  function toggleFiche() {
+    const on = !keepFiche;
+    setKeepFiche(on);
+    // Back on: the fiche's settings come back for this frame.
+    if (on) { ficheText.current = ""; fichePhotos.current = ""; }
   }
 
   function pickLight(nextMoment: SunPreset, nextSaison: Saison) {
@@ -774,6 +826,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             <section className="u-rv-refine" aria-labelledby="u-rv-refine-h" data-rep3d-refine="">
               <h2 className="u-rv-refine-h" id="u-rv-refine-h">{t("rep3d.s3.refineTitle")} <span className="u-rv-opt-tag">{t("rep3d.s3.optional")}</span></h2>
               <p className="u-rv-refine-lead">{t("rep3d.s3.refineLead")}</p>
+              {fiche && <div className="u-rv-fiche" data-rep3d-fiche={keepFiche ? "on" : "off"}>
+                <p className="u-rv-note">{t("rep3d.fiche.found", { decor: fiche.decor || fiche.name })}</p>
+                <button type="button" className="u-rv-secondary" aria-pressed={keepFiche} data-rep3d-fiche-keep="" onClick={toggleFiche}>{t(keepFiche ? "rep3d.fiche.on" : "rep3d.fiche.off")}</button>
+              </div>}
               <div className="u-rv-refine-card" data-rep3d-wish-card="">
                 <label className="u-rv-refine-label" htmlFor="u-rv-wish"><span aria-hidden="true">✎</span>{t("rep3d.s3.wish")}</label>
                 <textarea id="u-rv-wish" rows={2} value={wish} maxLength={CADRE_DETAIL_MAX} placeholder={t("rep3d.s3.wishHint")} data-rep3d-wish="" onChange={event => setWish(event.target.value)} />
