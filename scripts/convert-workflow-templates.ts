@@ -14,6 +14,9 @@ import { uiToApi, type NodeCatalog } from "../src/lib/workflow-import/ui-to-api.
 import { convertTarget } from "../src/lib/workflow-import/convert-target.ts";
 import { PURPOSE_GROUPS } from "../src/lib/workflow-import/schema.ts";
 import { readRegister } from "../src/lib/workflow-import/validation.ts";
+import { draftManifest, manifestSource, type ApiGraph } from "../src/lib/workflow-import/draft.ts";
+import type { TemplateRecord, UpstreamSnapshot } from "../src/lib/workflow-import/upstream.ts";
+import { existsSync } from "node:fs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -77,6 +80,17 @@ for (const row of work) {
   mkdirSync(dirname(row.file), { recursive: true });
   const dest = join(dirname(row.file), "graph.api.json");
   writeFileSync(dest, `${JSON.stringify(converted.graph, null, 2)}\n`);
+  if (target.kind === "new" && !existsSync(row.file)) {
+    // B3: the manifest draft, from the graph and the B1 record of the template; to read before any PR.
+    const snapshot = JSON.parse(readFileSync(join(root, "src/lib/workflow-import/upstream/snapshot.json"), "utf8")) as UpstreamSnapshot;
+    const record: TemplateRecord = snapshot.templates.find(item => item.name === row.template)
+      ?? { name: row.template, title: row.template, category: "", date: null, models: [], tags: [], openSource: null, requiresCustomNodes: [], inputs: [], usage: null, minComfyUIVersion: null, fileSha: null };
+    const draft = draftManifest({ template: record, graph: converted.graph as ApiGraph, catalog, group: target.group as never, id: row.id, rank: rows.length + 1 });
+    writeFileSync(row.file, manifestSource(draft));
+    console.log(`${row.id}	brouillon de manifeste écrit, à relire :
+${draft.review.map(line => `  - ${line}`).join("\n")}`);
+    console.log("ensuite : node scripts/index-workflows.mjs && node --experimental-strip-types --no-warnings scripts/write-workflow-gaps.ts");
+  }
   const classes = new Set(Object.values(converted.graph).map(node => node.class_type));
   console.log([
     row.id,

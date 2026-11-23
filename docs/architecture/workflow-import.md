@@ -256,3 +256,10 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 - `src/lib/workflow-import/upstream/registre.json` : registre versionné, en ajout seul. Chaque ligne garde la décision (coché / en attente / écarté), la date où elle a été enregistrée, la fiche d'origine et l'empreinte du template. Une fiche déjà enregistrée est refusée. Un candidat écarté ne revient que si son template change ; un candidat coché ne revient pas.
 - Verrou : `assertValidated` refuse tout candidat dont la dernière décision n'est pas « coché » (« … n'est pas coché par JD … : rien n'est importé. »). `convert-workflow-templates.ts --template` l'appelle avant tout téléchargement ou écriture. Rafraîchir les templates déjà importés n'en a pas besoin.
 - `scripts/upstream-validation.ts` : `candidats <avant> <après> [--out]` (candidats bruts depuis deux relevés B1), `fiche <candidats.json> [--date] [--out]`, `appliquer <fiche.md> [--date]` (écrit le registre), `statut <template:nom | router:id>`. Rien n'y télécharge, n'importe ni ne dépense.
+
+### B3 — brouillon de manifeste
+
+- `src/lib/workflow-import/draft.ts` : à partir du graphe converti et du relevé B1 du template, écrit un manifeste qui passe `defineWorkflow` : nœuds partenaires (classes `api` de `comfy-nodes.json`), facturation (`partner`, sinon `gpu`), sortie (nœud Save / Preview), contrôles et slots depuis `LoadImage` (picture), `LoadVideo` (clip), `LoadAudio` (sound), `Load3D` (model), et le texte du prompt (« Ce qui change » après un fichier, « Ce qu'on voit » sinon), rang suivant, vignette placeholder, prix `unavailable` ou estimation gratuite.
+- Ce qu'il faut relire est listé en tête du fichier : traductions, prix, nœuds custom ou inconnus, rattachement `jobs.ts` (B4), classement RUNNABLE / CLOSED dans les tests.
+- `convert-workflow-templates.ts --template … --to …` écrit le brouillon juste après le graphe, seulement pour un template coché (verrou B7).
+- Contrôle sur les 81 graphes déjà importés : même facturation et mêmes slots de fichiers que les manifestes écrits à la main ; sortie identique sauf une planche (vidéo + images).
