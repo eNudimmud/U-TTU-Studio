@@ -7,7 +7,7 @@
   "skip": "Zum Inhalt",
   "meta": {
     "title": "U*TTU Studio — Open-Source-KI-Filmstudio auf ComfyUI",
-    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, eine Kalkulation vor jedem.",
+    "description": "{n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, eine Kalkulation vor jedem. Kino und Anime brauchen ein Comfy-Cloud-Abo.",
     "studioTitle": "Das Studio — U*TTU Studio",
     "studioDescription": "Zuerst die Geschichte, dann die Credits-Werkzeuge. Kino und Anime bleiben für sich. Eine Kalkulation, bevor etwas gesendet wird.",
     "libraryTitle": "Bibliothek — U*TTU Studio",
@@ -40,8 +40,8 @@
   },
   "accueil": {
     "kicker": "Open Source · MIT · auf ComfyUI",
-    "h1": "Dein <em>Studio</em> für Kino und Anime.",
-    "sub": "Kino und Anime teilen Besetzung, Kulisse, Take, Schnitt und Finalisieren. Nur die Modelle ändern sich: Realfilm oder Animation.",
+    "h1": "Dein <em>Studio</em> für das Bild, das du brauchst.",
+    "sub": "Öffne ein Werkzeug, oder erzähl die Geschichte in StoryWeave. Kino und Anime brauchen ein Comfy-Cloud-Abo.",
     "sub2": "{n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, mit einer Kalkulation vor jedem.",
     "g1": "Eine Figur, dieselbe in jeder Einstellung.",
     "g1Alt": "Uttu, eine verhüllte spinnenartige Göttin der Schöpfung, auf einem nächtlichen Kai",
@@ -3198,11 +3198,11 @@
     "label": "Abo-Universen",
     "cinema": {
       "name": "Kino",
-      "line": "Die Realfilm-Modelle werden für dich gewählt: Klein, Qwen, LTX, MiniMax H3, SeedVR2."
+      "line": "Realfilm. Braucht ein Comfy-Cloud-Abo. Die Modelle werden für dich gewählt."
     },
     "anime": {
       "name": "Anime",
-      "line": "Die Animationsmodelle werden für dich gewählt: Krea 2 Turbo mit einem Stil-LoRA, Wan 2.2 mit AniSora, LTX-2.5, Real-ESRGAN anime."
+      "line": "Animation. Braucht ein Comfy-Cloud-Abo. Die Modelle werden für dich gewählt."
     }
   },
   "clair": {
@@ -3212,7 +3212,7 @@
     "closedWord": "Geschlossen",
     "uniKicker": "Abo-Universen",
     "allTools": "Alle Werkzeuge",
-    "universesTitle": "Zwei eigene Räume.",
+    "universesTitle": "Kino und Anime brauchen ein Abo.",
     "universesLead": "Zwei Abo-Universen. Jedes wählt seine Modelle selbst. Du suchst dir keins aus.",
     "pictureTitle": "Ein Bild für sich",
     "pictureLead": "Schnelle Credits-Werkzeuge, wenn die Arbeit ein Bild oder eine Einstellung ist. Ein Film entsteht in Geschichte.",

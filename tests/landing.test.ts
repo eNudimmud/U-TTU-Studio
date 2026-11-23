@@ -64,7 +64,9 @@ describe("accueil", () => {
       // The old five-step pipeline left the studio: tools, or StoryWeave.
       assert.doesNotMatch(copy.heroLead, /five steps|cinq étapes|fünf Schritte|cinco pasos|Cast|CAST|PRISE/, lang);
       assert.match(copy.heroLead, /StoryWeave/, lang);
-      assert.match(copy.heroLead, /live action|prise de vues réelles|Realfilm|imagen real|animation|Animation|animación/i, lang);
+      assert.match(copy.heroLead, /subscription|abonnement|Abo|suscripci/i, lang);
+      assert.match(copy.looksLead, /subscription|abonnement|Abo|suscripci/i, lang);
+      assert.doesNotMatch(accueil.h1, /Cinema and Anime|cinéma et l’anime|Kino und Anime|cine y anime/i, lang);
       assert.match(copy.looksLead, /studio|estudio|Studio/, lang);
       assert.match(landing.readGuide, /Guide|guide|guía/i, lang);
       assert.doesNotMatch(landing.readGuide, /gratuit|free|kostenlos|gratis|0 cr/i, lang);

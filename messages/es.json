@@ -7,7 +7,7 @@
   "skip": "Ir al contenido",
   "meta": {
     "title": "U*TTU Studio — Estudio de cine IA de código abierto en ComfyUI",
-    "description": "Cine y anime comparten cinco pasos: Reparto, Decorado, Toma, Montaje, Finalizar. {n} herramientas en tu cuenta de Comfy, pagadas con tus créditos, un presupuesto antes de cada una.",
+    "description": "{n} herramientas en tu cuenta de Comfy, pagadas con tus créditos, un presupuesto antes de cada una. Cine y anime necesitan una suscripción de Comfy Cloud.",
     "studioTitle": "El estudio — U*TTU Studio",
     "studioDescription": "Primero la historia, luego las herramientas de créditos. Cine y Anime quedan aparte. Un presupuesto antes de enviar nada.",
     "libraryTitle": "Biblioteca — U*TTU Studio",
@@ -40,8 +40,8 @@
   },
   "accueil": {
     "kicker": "Código abierto · MIT · en ComfyUI",
-    "h1": "Tu <em>estudio</em> para cine y anime.",
-    "sub": "Cine y anime comparten Reparto, Decorado, Toma, Montaje y Finalizar. Solo cambian los modelos: imagen real o animación.",
+    "h1": "Tu <em>estudio</em> para la imagen que necesitas.",
+    "sub": "Abre una herramienta, o cuenta la historia en StoryWeave. Cine y anime necesitan una suscripción de Comfy Cloud.",
     "sub2": "{n} herramientas en tu cuenta de Comfy, pagadas con tus créditos, con un presupuesto antes de cada una.",
     "g1": "Un personaje, el mismo en cada plano.",
     "g1Alt": "Uttu, diosa arácnida de la creación, encapuchada, en un muelle de noche",
@@ -3198,11 +3198,11 @@
     "label": "Universos de suscripción",
     "cinema": {
       "name": "Cine",
-      "line": "Los modelos de imagen real se eligen por ti: Klein, Qwen, LTX, MiniMax H3, SeedVR2."
+      "line": "Imagen real. Necesita una suscripción de Comfy Cloud. Los modelos se eligen por ti."
     },
     "anime": {
       "name": "Anime",
-      "line": "Los modelos de animación se eligen por ti: Krea 2 Turbo con un LoRA de estilo, Wan 2.2 con AniSora, LTX-2.5, Real-ESRGAN anime."
+      "line": "Animación. Necesita una suscripción de Comfy Cloud. Los modelos se eligen por ti."
     }
   },
   "clair": {
@@ -3212,7 +3212,7 @@
     "closedWord": "Cerrado",
     "uniKicker": "Universos de suscripción",
     "allTools": "Todas las herramientas",
-    "universesTitle": "Dos salas propias.",
+    "universesTitle": "Cine y anime necesitan una suscripción.",
     "universesLead": "Dos universos de suscripción. Cada uno elige sus modelos. Tú no eliges un motor.",
     "pictureTitle": "Una imagen, por su cuenta",
     "pictureLead": "Herramientas de créditos, cuando el trabajo es una imagen o un plano. Una película se construye en Relato.",
