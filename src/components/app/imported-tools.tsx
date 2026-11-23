@@ -8,6 +8,7 @@ import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { readLocaleValue, type Locale } from "@/lib/i18n/config";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { modelesIntent, type Famille } from "@/lib/outils/catalogue";
+import { cardHeading } from "@/lib/outils/tasks";
 import type { FiltreGestes } from "@/lib/workflows/registre";
 import { pricePhrase } from "@/lib/outils/model-label";
 import { outilQuote } from "@/lib/outils/quote";
@@ -15,7 +16,8 @@ import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { assetPath } from "@/lib/site";
 import { GRAPH_GAPS } from "@/lib/workflow-import/gaps.gen";
 import { defaultModel, jobById, jobByWorkflow, workflowManifest, type WorkflowJob } from "@/lib/workflow-import/jobs";
-import { workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
+import { workflowChosenLabel, workflowPriceLabel, workflowQuote } from "@/lib/workflow-import/quote";
+import { selectDefault } from "@/lib/workflow-import/schema";
 import { chosenFile, exclusiveFiles, fileRequired } from "@/lib/workflow-import/choice";
 import { blockReason } from "@/lib/workflow-import/registry";
 import type { Copy, PurposeGroup, WorkflowManifest } from "@/lib/workflow-import/schema";
@@ -230,7 +232,7 @@ function choicesFor(job: WorkflowJob, locale: Locale, values: Record<string, unk
       id: manifest.id,
       kind: "workflow" as const,
       name: manifest.model,
-      price: manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, values, locale),
+      price: manifest.billing === "gpu" ? null : workflowPriceLabel(manifest, {}, locale),
       credits: manifest.billing === "gpu" ? Number.POSITIVE_INFINITY : workflowCredits(manifest, values),
       runs: manifest.billing === "gpu" ? null : "cloud" as const,
     })),
@@ -315,7 +317,7 @@ function defaultsOf(manifest: WorkflowManifest): Record<string, unknown> {
   const values: Record<string, unknown> = {};
   for (const input of manifest.inputs) {
     if (input.kind === "number") values[input.key] = input.defaultValue;
-    if (input.kind === "select") values[input.key] = input.options[0]?.value ?? "";
+    if (input.kind === "select") values[input.key] = selectDefault(input);
   }
   return values;
 }
@@ -470,7 +472,7 @@ function Field({ control, locale, busy, whyId, guide }: {
   if (control.kind === "select") {
     if (guide && control.key === guide.key) return <GuidePick control={control} locale={locale} value={guide.value} busy={busy} whyId={whyId} onPick={guide.onPick} />;
     return <label className="u-field u-tool-step" htmlFor={id}><span className="u-label">{label}</span>
-      <select id={id} name={control.key} data-import-input={control.key} defaultValue={control.options[0]?.value}>
+      <select id={id} name={control.key} data-import-input={control.key} defaultValue={selectDefault(control)}>
         {control.options.map(option => <option key={option.value} value={option.value}>{say(option.label, locale)}</option>)}
       </select>
     </label>;
@@ -513,11 +515,12 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
   if (!manifest) return null;
   const model = manifest;
   const reason = sheetReason(model);
-  const price = model.billing === "gpu" ? null : workflowPriceLabel(model, amounts, lang);
-  const title = job.intent ? t(`outils.t.${job.intent}.title`) : say(job.title, lang);
-  const line = job.intent ? t(`outils.t.${job.intent}.line`) : say(job.line, lang);
+  const price = model.billing === "gpu" ? null : workflowChosenLabel(model, amounts, lang);
+  const card = cardHeading(job.intent ?? job.id, lang);
+  const title = card?.title ?? (job.intent ? t(`outils.t.${job.intent}.title`) : say(job.title, lang));
+  const line = card?.line ?? (job.intent ? t(`outils.t.${job.intent}.line`) : say(job.line, lang));
   const quote = workflowQuote(model, draft);
-  const ceiling = quote ? (workflowPriceLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
+  const ceiling = quote ? (workflowChosenLabel(model, draft, lang) ?? pricePhrase(quote.high, "run", lang)) : null;
 
   async function press() {
     if (reason || busy) return;

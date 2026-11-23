@@ -54,9 +54,8 @@ describe("décor direct · ce que montre la vue", () => {
     assert.deepEqual(tagsContexte(c), [{ kind: "ville", text: "New York" }, { kind: "zone", text: "Central Park" }, { kind: "silhouette", key: "tours" }]);
     const lines = lignesContexte(c).join("\n");
     assert.match(lines, /New York City Center, New York, United States/);
-    assert.match(lines, /street level, at a person's eye height/);
-    assert.match(lines, /never raise, lower or move the camera/);
-    assert.match(lines, /looking north/);
+    assert.match(lines, /Seen from street level at eye height, facing north, a (wide|natural|tight, compressed) view/);
+    assert.doesNotMatch(lines, /camera|lens|mm\b|never|do not|No lake/i);
     assert.match(lines, /Central Park \(park\) ahead/);
     assert.match(lines, /skyscrapers up to about 240 m/);
     assert.match(lines, /Sunlight from the south/);
@@ -71,7 +70,7 @@ describe("décor direct · ce que montre la vue", () => {
 
   it("says the camera height when the view is not at street level", () => {
     const c = lireContexte({ place: { name: "Lausanne" }, camera: { x: 0, z: 0, heading: 90, pitch: -30, fov: 45, height: 120 }, areas: [], buildings: [] });
-    assert.match(lignesContexte(c).join(" "), /about 120 m above the ground, looking east, \d+ mm lens, tilted 30° down/);
+    assert.match(lignesContexte(c).join(" "), /Seen from about 120 m above the ground, facing east, a (wide|natural|tight, compressed) view, looking 30° down\./);
     assert.equal(c.silhouette, "aucun");
   });
 });
