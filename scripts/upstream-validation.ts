@@ -7,6 +7,8 @@
 //   ... upstream-validation.ts appliquer <fiche.md> [--date AAAA-MM-JJ]
 //     read JD's ticks and append them, dated, to src/lib/workflow-import/upstream/registre.json
 //   ... upstream-validation.ts statut <template:nom | router:id>
+//   ... upstream-validation.ts alertes <avant.json> <après.json> [--out alertes.md]
+//     B9: imported templates removed or changed, Router models in use removed, published shutdowns
 //
 // Nothing here fetches, imports or spends. The import scripts refuse any candidate not ticked.
 
@@ -30,7 +32,7 @@ const register = () => readRegister(read(registerFile));
 const emit = (text: string) => { const out = option("--out"); if (out) writeFileSync(out, text); else process.stdout.write(text); };
 
 function usage(): never {
-  console.error("usage: upstream-validation.ts candidats <avant> <après> | fiche <candidats.json> | appliquer <fiche.md> | statut <clé>");
+  console.error("usage: upstream-validation.ts candidats <avant> <après> | fiche <candidats.json> | appliquer <fiche.md> | statut <clé> | alertes <avant> <après>");
   process.exit(2);
 }
 
@@ -50,6 +52,13 @@ if (command === "candidats" && files.length === 2) {
 } else if (command === "statut" && files.length === 1) {
   const entry = latestDecisions(register()).get(files[0]);
   console.log(entry ? `${files[0]} : ${entry.decision} le ${entry.date} (fiche ${entry.fiche})` : `${files[0]} : absent du registre`);
+} else if (command === "alertes" && files.length === 2) {
+  const { WORKFLOWS } = await import("../src/lib/workflow-import/catalog.gen.ts");
+  const { creditModels } = await import("../src/lib/router/catalog.ts");
+  const { ROUTER_MODEL } = await import("../src/lib/agent/uttu-comfy.ts");
+  const { alertsMarkdown, retirementAlerts } = await import("../src/lib/workflow-import/retirements.ts");
+  const diff = diffSnapshots(read(files[0]) as UpstreamSnapshot, read(files[1]) as UpstreamSnapshot);
+  emit(alertsMarkdown(retirementAlerts(diff, WORKFLOWS, [...creditModels(), ROUTER_MODEL], date)));
 } else {
   usage();
 }
