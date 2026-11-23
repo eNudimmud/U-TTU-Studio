@@ -2303,7 +2303,32 @@
     },
     "settings": "Dossier Obsidian",
     "search": "Chercher une création",
-    "emptyCta": "Créer quelque chose"
+    "emptyCta": "Créer quelque chose",
+    "costs": {
+      "csv": "Coûts du projet (CSV)",
+      "file": "couts",
+      "total": "coût réel lu : {credits} {creditsCount, plural, one {crédit} other {crédits}}",
+      "unread": "{count, plural, one {# sans coût lu} other {# sans coût lu}}",
+      "kind": {
+        "personnage": "Personnage",
+        "decor": "Lieu",
+        "plan": "Vidéo",
+        "son": "Son",
+        "importe": "Fichier"
+      },
+      "h": {
+        "date": "Date",
+        "kind": "Type",
+        "name": "Nom",
+        "tool": "Outil",
+        "model": "Modèle",
+        "quote": "Devis (crédits estimés)",
+        "real": "Coût réel (crédits)",
+        "file": "Fichier",
+        "total": "Total"
+      },
+      "count": "{count, plural, one {# création} other {# créations}}"
+    }
   },
   "toolswitch": {
     "change": "Changer d'outil",
