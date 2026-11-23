@@ -17,6 +17,7 @@ import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { familleVitrine, intentDe, modelesIntent, outilEtat, outilParId, outilsPublics, type Entree, type Outil, type Sortie } from "@/lib/outils/catalogue";
+import { cardHeading } from "@/lib/outils/tasks";
 import { categoryOf } from "@/lib/outils/categories";
 import { estAbonnement } from "@/lib/outils/access";
 import { creditRoute } from "@/lib/router/catalog";
@@ -83,16 +84,16 @@ function backToTools(id: string | null) {
   else window.location.replace(assetPath(`${STUDIO_PUBLIC}${id ? `#outils/${id}` : "#outils"}`));
 }
 
-function titreCarte(t: (key: string) => string, id: string) {
-  return t(`outils.t.${id}.title`);
+function titreCarte(t: (key: string) => string, id: string, locale: string) {
+  return cardHeading(id, locale)?.title ?? t(`outils.t.${id}.title`);
 }
 
-function ligneCarte(t: (key: string) => string, id: string) {
-  return t(`outils.t.${id}.line`);
+function ligneCarte(t: (key: string) => string, id: string, locale: string) {
+  return cardHeading(id, locale)?.line ?? t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-recadrer", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-omni", "3d-point"]);
-const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "img-qwen", "img-nano", "son-voix"]);
+const NAMED_MODELS = new Set(["prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream", "img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-recadrer", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-omni", "3d-point"]);
+const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
   return NAMED_MODELS.has(id) ? t(`outils.modelName.${id}`) : t(`outils.t.${id}.title`);
@@ -140,6 +141,7 @@ function openingModel(outil: Outil, filtre: FiltreGestes, start: string | null):
 
 function OutilWork({ outil, head, startImported = null }: { outil: Outil; head: string; startImported?: string | null }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const { connected, setSheet, outilsFiltre } = useStudio();
   const opened = openingModel(outil, outilsFiltre, startImported);
   const [importedId, setImportedId] = useState<string | null>(opened.importedId);
@@ -208,10 +210,10 @@ function OutilWork({ outil, head, startImported = null }: { outil: Outil; head: 
     {onShell ? <ToolShell
       stage={stage}
       bar={<ToolPanel key={pickedCatalogue.id} outil={pickedCatalogue} onImported={setImportedId} onResult={run => { setLast(run); if (run) setView(compare ? "compare" : "result"); }} onPreview={setPreview} onBusy={setBusy} />}
-      examples={last ? <ToolResult run={last} label={titreCarte(t, outil.id)} /> : null}
+      examples={last ? <ToolResult run={last} label={titreCarte(t, head, locale)} /> : null}
     /> : <div className="u-outils-split" data-has-result={last ? "" : undefined}>
       <ToolPanel key={pickedCatalogue.id} outil={pickedCatalogue} onImported={setImportedId} onResult={setLast} onPreview={setPreview} />
-      {last && <ToolResult run={last} label={titreCarte(t, outil.id)} />}
+      {last && <ToolResult run={last} label={titreCarte(t, head, locale)} />}
     </div>}
   </div>;
 }
@@ -527,6 +529,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     : outil.paire === "lieu" ? (entree === "image" ? "personnage" : entree === "image2" ? "lieu" : entree)
     : outil.paire === "tenue" ? (entree === "image" ? "person" : entree === "image2" ? "garment" : entree)
     : outil.paire === "style" ? (entree === "image" ? "photo" : entree === "image2" ? "style" : entree)
+    : outil.paire === "produit" ? (entree === "image" ? "scene" : entree === "image2" ? "produit" : entree)
     : entree;
   // Doubler une prise shows its languages in the open, never folded: they are the whole point.
   const reglages = (outil.reglages ?? []).filter(item => item !== "doublage" && (item !== "mesh" || MESH_CHOIX.length > 1));
@@ -592,6 +595,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   const point3d = outil.id === "3d-point";
   const veo = outil.id === "vid-veo";
   const essayage = outil.id === "cast-essayage";
+  const produit = outil.id === "prod-seedream";
+  const miniature = outil.id === "thumb-seedream";
   const imageCount = (["image", "image2"] as const).filter(slot => inputs[slot]).length;
   const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount, luma: extend ? Boolean(lumaId) : undefined };
   const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount, extend, lumaId]);
@@ -603,7 +608,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   const missingText = outil.texte === "requis" && !text.trim();
   const needConsent = Boolean(outil.consentement && (inputs.audio || inputs.audio2) && !consent);
   const lowBalance = Boolean(quote && balance && balance.credits < quote.high);
-  const action = genjutsu ? t("genjutsu.action") : doubler ? t("doublage.action") : outil.entrees.length === 0 || outil.famille === "3d" ? t(`outils.do.${outil.sortie}`) : titreCarte(t, outil.id);
+  const action = genjutsu ? t("genjutsu.action") : doubler ? t("doublage.action") : outil.entrees.length === 0 || outil.famille === "3d" ? t(`outils.do.${outil.sortie}`) : titreCarte(t, outil.id, locale);
   const lock = { disabled: busy, "aria-describedby": busy ? busyId : undefined };
 
   function set(entree: Entree, next: Picked | null) {
@@ -738,10 +743,10 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
 
   return <section className="u-tool-panel" data-tool-panel={intentDe(outil.id)} data-tool-model={outil.id} aria-labelledby={titleId}>
     <header className="u-tool-head">
-      <h1 id={titleId} tabIndex={-1}>{titreCarte(t, outil.id)}</h1>
+      <h1 id={titleId} tabIndex={-1}>{titreCarte(t, outil.id, locale)}</h1>
       <ToolSwitch current={outil.id} />
     </header>
-    <p className="u-small">{ligneCarte(t, outil.id)}</p>
+    <p className="u-small">{ligneCarte(t, outil.id, locale)}</p>
     {REFUSAL_BILLED.has(outil.id) && <p className="u-small" data-refusal-billed="">{t("outils.refusalBilled")}</p>}
     {outil.id === "vid-seedance" && <p className="u-small" data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
     {outil.id === "vid-h3max" && <p className="u-small" data-h3-frame="">{t("outils.h3Frame")}</p>}
@@ -786,6 +791,8 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     {(fill || maskErase) && inputs.image?.url && <MaskPainter url={inputs.image.url} onMask={value => { setMask(value); reset(); }} />}
     {maskErase && <p className="u-small" data-mask-erase-hint="">{t("outils.maskErase.hint")}</p>}
     {essayage && <p className="u-small" data-tryon-hint="">{t("outils.tryon.hint")}</p>}
+    {produit && <p className="u-small" data-product-hint="">{t("outils.produit.hint")}</p>}
+    {miniature && <p className="u-small" data-thumb-hint="">{t("outils.miniature.hint")}</p>}
     {sketch && <p className="u-small" data-sketch-hint="">{t("outils.sketch.hint")}</p>}
     {inStyle && <p className="u-small" data-style-hint="">{t("outils.style.hint")}</p>}
     {transfer && <fieldset className="u-tool-step" data-tool-step="transfer">
@@ -1000,6 +1007,7 @@ function useRecents(current: string): string[] {
 /** The tool card's switch: recent tools and « Voir tous les outils », without leaving the panel. */
 function ToolSwitch({ current }: { current: string }) {
   const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
   const { outilsFiltre } = useStudio();
   const recents = useRecents(current);
   const here = outilParId(current);
@@ -1021,13 +1029,13 @@ function ToolSwitch({ current }: { current: string }) {
       {recents.length > 0 && <>
         <p className="u-label">{t("toolswitch.recent")}</p>
         <ul role="list" className="u-dd-list">
-          {recents.map(id => <li key={id}><button type="button" data-recent-outil={id} onClick={() => { setOpen(false); openTool(id); }}>{titreCarte(t, id)}</button></li>)}
+          {recents.map(id => <li key={id}><button type="button" data-recent-outil={id} onClick={() => { setOpen(false); openTool(id); }}>{titreCarte(t, id, locale)}</button></li>)}
         </ul>
       </>}
       {family.length > 0 && <>
         <p className="u-label">{t("toolswitch.family")}</p>
         <ul role="list" className="u-dd-list">
-          {family.map(item => <li key={item.id}><button type="button" data-family-outil={item.id} onClick={() => { setOpen(false); openTool(item.id); }}>{titreCarte(t, item.id)}</button></li>)}
+          {family.map(item => <li key={item.id}><button type="button" data-family-outil={item.id} onClick={() => { setOpen(false); openTool(item.id); }}>{titreCarte(t, item.id, locale)}</button></li>)}
         </ul>
       </>}
       <button type="button" className="u-secondary" data-switch-all="" onClick={() => { setOpen(false); openTool(ALL_TOOLS_ID); }}>{t("outils.seeAll")}</button>

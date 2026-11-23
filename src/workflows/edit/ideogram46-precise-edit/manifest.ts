@@ -54,13 +54,70 @@ export const manifest = defineWorkflow({
         "de": "Was sich ändert",
         "es": "Qué cambia"
       }
+    },
+    {
+      "kind": "select",
+      "key": "quality",
+      "required": true,
+      "defaultValue": "medium",
+      "label": {
+        "en": "Quality",
+        "fr": "Qualité",
+        "de": "Qualität",
+        "es": "Calidad"
+      },
+      "options": [
+        {
+          "value": "very_low",
+          "credits": 2.41,
+          "label": {
+            "en": "Fast",
+            "fr": "Rapide",
+            "de": "Schnell",
+            "es": "Rápida"
+          }
+        },
+        {
+          "value": "low",
+          "credits": 9.05,
+          "high": 18.1,
+          "label": {
+            "en": "Light",
+            "fr": "Légère",
+            "de": "Leicht",
+            "es": "Ligera"
+          }
+        },
+        {
+          "value": "medium",
+          "credits": 18.1,
+          "high": 60.35,
+          "label": {
+            "en": "Standard",
+            "fr": "Standard",
+            "de": "Standard",
+            "es": "Estándar"
+          }
+        },
+        {
+          "value": "high",
+          "credits": 66.38,
+          "high": 181.04,
+          "label": {
+            "en": "Fine",
+            "fr": "Fine",
+            "de": "Fein",
+            "es": "Fina"
+          }
+        }
+      ]
     }
   ],
   "price": {
     "source": "estimate_credits",
     "unit": "run",
-    "credits": 18,
-    "high": 60
+    "credits": 18.1,
+    "high": 60.35
   },
   "slots": [
     {
@@ -72,6 +129,11 @@ export const manifest = defineWorkflow({
       "key": "change",
       "node": "3",
       "input": "high_level_description"
+    },
+    {
+      "key": "quality",
+      "node": "20",
+      "input": "model.quality"
     }
   ]
 });
