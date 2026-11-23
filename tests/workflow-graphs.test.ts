@@ -122,7 +122,7 @@ function filled(manifest: WorkflowManifest): { values: Record<string, unknown>; 
 }
 
 test("each converted graph is core or comfy_api_nodes, or the gap is recorded", () => {
-  assert.equal(Object.keys(GRAPH_GAPS).length, 81);
+  assert.equal(Object.keys(GRAPH_GAPS).length, WORKFLOWS.length);
   for (const item of WORKFLOWS) {
     const graph = stored(item);
     const check = inspect(graph, catalog);
@@ -140,7 +140,7 @@ test("each converted graph is core or comfy_api_nodes, or the gap is recorded", 
 });
 
 test("Run posts the patched graph once for a runnable tool and never for a closed one", async () => {
-  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, 81);
+  assert.equal(RUNNABLE.length + Object.keys(CLOSED).length, WORKFLOWS.length);
   for (const item of WORKFLOWS) {
     const { values, files } = filled(item);
     let calls = 0;

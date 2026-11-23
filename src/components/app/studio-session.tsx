@@ -164,7 +164,7 @@ export interface DecorInput {
   confirmed: boolean;
   geste?: string;
   /** Décor from a kept 3D frame. `photos` = street photo count. `layout: photo-lines` = [style photo, edges, …photos]. */
-  cadre?: { photos: number; layout?: "structure-style" | "depth-control" | "frame-first" | "photo-lines" };
+  cadre?: { photos: number; layout?: "structure-style" | "depth-style" | "depth-control" | "frame-first" | "photo-lines" };
   /** Credits of the open photos sent with the frame, kept in the décor's note. */
   credits?: string[];
   /** Called once the décor is filed in DÉCOR. */
@@ -1218,6 +1218,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
           if (index === 1) return "uttu-cadre-lines.png";
           return `uttu-lieu-${index}.jpg`;
         }
+        if (layout === "depth-style") return index === 0 ? "uttu-cadre-depth.png" : `uttu-lieu-${index}.jpg`;
         return index === 0 ? "uttu-cadre-3d.png" : `uttu-lieu-${index}.jpg`;
       };
       const result = await (await readyTemplate<StillApi>("still")).runStill(recoverableClient(client, localStorage, receipt), {

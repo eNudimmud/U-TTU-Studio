@@ -1264,8 +1264,7 @@
     "eq": {
       "view": "Vue 3D",
       "photos": "Photos du lieu",
-      "decor": "Ton décor",
-      "note": "Illustration d'exemple, faite hors Comfy"
+      "note": "Ta vue 3D et les photos du lieu guident le décor créé."
     },
     "searchLabel": "Une adresse, une place, une ville",
     "searchWhy": "Écris au moins deux lettres.",
@@ -1350,10 +1349,6 @@
       "aube": "Aube",
       "jour": "Lumière du jour"
     },
-    "strict": {
-      "label": "Cadre strict",
-      "soon": "bientôt"
-    },
     "quote": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
     "refs": {
       "alt": "Photo {n} : {name}"
@@ -1380,7 +1375,9 @@
       "connect": "Relie d'abord ton compte Comfy : le décor se crée avec tes crédits Comfy.",
       "low": "Ton solde Comfy est trop bas pour ce décor ({high} {highCount, plural, one {crédit} other {crédits}} au plus).",
       "cancel": "Annuler",
-      "yes": "Oui, créer"
+      "yes": "Oui, créer",
+      "cloud": "Créer ce décor demande un abonnement Comfy Cloud actif en plus des crédits (il tourne sur les GPU Comfy Cloud). Ce compte n'en a pas : rien n'a été envoyé ni dépensé.",
+      "cloudCheck": "Comfy n'a pas répondu à la vérification du compte. Rien n'a été envoyé ; réessaie."
     },
     "making": "Comfy crée ton décor…",
     "make": {
@@ -1458,6 +1455,21 @@
       "cancel": "Annuler",
       "prompt": "Ce qui se passe dans le plan",
       "need": "Écris une ligne sur le plan."
+    },
+    "light": {
+      "moment": "Moment de la journée",
+      "saison": "Saison",
+      "m": {
+        "matin": "Matin",
+        "midi": "Midi",
+        "soir": "Soir"
+      },
+      "s": {
+        "printemps": "Printemps",
+        "ete": "Été",
+        "automne": "Automne",
+        "hiver": "Hiver"
+      }
     }
   },
   "suite": {
@@ -1944,6 +1956,22 @@
       "3d-point": {
         "title": "Image vers 3D",
         "line": "Construit une petite maquette texturée à partir d’une image."
+      },
+      "prod-seedream": {
+        "title": "Photo produit",
+        "line": "Met ton produit dans ta photo, crédits seuls."
+      },
+      "color-seedream": {
+        "title": "Colorier un dessin",
+        "line": "Met ton dessin en couleur, chaque trait gardé, crédits seuls."
+      },
+      "sheet-seedream": {
+        "title": "Planche personnage",
+        "line": "Face, trois-quarts, profil et dos depuis une image, crédits seuls."
+      },
+      "thumb-seedream": {
+        "title": "Miniature vidéo",
+        "line": "Une miniature large depuis une image, avec ton titre, crédits seuls."
       }
     },
     "modelName": {
@@ -1966,7 +1994,7 @@
       "son-voix-ouverte": "À partir d'un extrait",
       "son-voix": "HeyGen",
       "son-musique-ouverte": "Musique simple",
-      "son-musique": "Pika",
+      "son-musique": "Sonilo",
       "son-bruitage-ouvert": "Bruitage simple",
       "son-bruitage": "ElevenLabs",
       "vid-genjutsu": "Higgsfield Genjutsu",
@@ -2016,7 +2044,11 @@
       "vid-vert": "Bria",
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
-      "3d-point": "Stability"
+      "3d-point": "Stability",
+      "prod-seedream": "Seedream 5.5",
+      "color-seedream": "Seedream 5.5",
+      "sheet-seedream": "Seedream 5.5",
+      "thumb-seedream": "Seedream 5.5"
     },
     "model": "Modèle",
     "modelChange": "Changer de modèle",
@@ -2052,7 +2084,9 @@
       "person": "Personne",
       "garment": "Vêtement",
       "photo": "Image à restyler",
-      "style": "Style à reprendre"
+      "style": "Style à reprendre",
+      "scene": "Photo de départ",
+      "produit": "Produit"
     },
     "costWait": "durée en cours de lecture…",
     "camera": {
@@ -2178,6 +2212,12 @@
       "last": "Dernier cadre",
       "hint": "Facultatif. Le plan va du premier cadre au dernier, environ 4 secondes.",
       "needFirst": "Ajoute un premier cadre avec le dernier."
+    },
+    "produit": {
+      "hint": "Une photo de départ, puis une photo du produit (à plat ou détouré). Une courte phrase peut dire où le placer."
+    },
+    "miniature": {
+      "hint": "Le titre à écrire sur la miniature (facultatif, 60 signes au plus)."
     }
   },
   "top": {
@@ -2660,8 +2700,8 @@
     "comfy": {
       "mode": "Mode de U*TTU",
       "free": "Sans compte · simulateur de coûts",
-      "paidNote": "Agent Comfy actif : chaque message passe par ton compte Comfy (GPT-5 Nano via Comfy Router). Le studio ne paie rien et ne garde pas ta clé. L’agent ne lance rien : c’est toi qui cliques, après le devis habituel.",
-      "paidNoteSession": "Agent Comfy actif : chaque message passe par ta connexion Comfy (GPT-5 Nano via Comfy Router). Le studio ne paie rien et ne garde rien de ton compte sur ses serveurs : ta session Comfy reste dans ce navigateur. L’agent ne lance rien : c’est toi qui cliques, après le devis habituel.",
+      "paidNote": "Agent Comfy actif : chaque message passe par ton compte Comfy (GPT-6 Luna via Comfy Router). Le studio ne paie rien et ne garde pas ta clé. L’agent ne lance rien : c’est toi qui cliques, après le devis habituel.",
+      "paidNoteSession": "Agent Comfy actif : chaque message passe par ta connexion Comfy (GPT-6 Luna via Comfy Router). Le studio ne paie rien et ne garde rien de ton compte sur ses serveurs : ta session Comfy reste dans ce navigateur. L’agent ne lance rien : c’est toi qui cliques, après le devis habituel.",
       "invite": "{n, plural, one {Pour parler à Uttu, relie ton compte Comfy : chaque message coûte ≈ {cost} crédit estimé au plus, payé par ton compte.} other {Pour parler à Uttu, relie ton compte Comfy : chaque message coûte ≈ {cost} crédits estimés au plus, payés par ton compte.}}",
       "inviteButton": "Relier mon compte Comfy",
       "gateTitle": "Avant ton premier message payant",
@@ -2673,7 +2713,7 @@
       "spent": "{n, plural, one {≈ {cost} crédit estimé pour ce message} other {≈ {cost} crédits estimés pour ce message}}",
       "spentMax": "{n, plural, one {≈ {cost} crédit estimé au plus pour ce message} other {≈ {cost} crédits estimés au plus pour ce message}}",
       "local": "Calculé par le studio, sans appel payant.",
-      "nativeNote": "Mode poids ouverts : Uttu répond depuis le studio. Le moteur est Qwen3-VL 8B ; cette conversation n’appelle pas GPT-5 Nano et n’envoie aucun job. Aucun crédit n’est utilisé ici.",
+      "nativeNote": "Mode poids ouverts : Uttu répond depuis le studio. Le moteur est Qwen3-VL 8B ; cette conversation n’appelle pas GPT-6 Luna et n’envoie aucun job. Aucun crédit n’est utilisé ici.",
       "nativeGuide": "Je réponds ici sans modèle hébergé. Qwen3-VL 8B est le moteur natif, encore candidat : je ne lance pas de lecture Cloud depuis ce panneau. Décris une action (personnage, décor, prise) et je la passe au plan de production. Rien n’a été envoyé.",
       "openTool": "Ouvrir l’outil {name}",
       "toolCost": "≈ {low}–{high} {highCount, plural, one {crédit estimé} other {crédits estimés}} par lancement",

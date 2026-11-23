@@ -14,6 +14,8 @@ import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { BrandMark, BrandName } from "@/components/brand";
 import { PoweredBy } from "@/components/powered-by";
 import { useStudio } from "../studio-session";
+import { RunsMark } from "../runs-mark";
+import type { SubscriptionProbe } from "@/lib/render/cloud-subscription";
 import { assetPath } from "@/lib/site";
 import { RueViewer, type RueHandle } from "../rue-viewer";
 import { creationAllowed } from "@/lib/creation/quotes";
@@ -24,11 +26,12 @@ import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
 import { numbersFrom, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
 import { previsQuote, previsReady } from "@/lib/repere3d/previs";
+import { disparityPng } from "@/lib/repere3d/depth";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
 import { createGeocoder, type GeocodeResult, type Lieu3d } from "@/lib/repere3d/geocode";
 import { attributionLine, type SourceId } from "@/lib/repere3d/sources";
 import { DEFAULT_SETTINGS, FRAMINGS, loadRadius, pixelRatioCap, type Framing } from "@/lib/repere3d/styles";
-import { sunPreset } from "@/lib/repere3d/sun";
+import { SAISONS, SUN_PRESETS, saisonDu, sunFor, type Saison, type SunPreset } from "@/lib/repere3d/sun";
 import { chargerZone } from "@/lib/repere/direct";
 import { coverageCredits } from "@/lib/repere/couverture";
 import { MAPILLARY_ATTRIBUTION, mapillaryToken } from "@/lib/repere/mapillary";
@@ -113,8 +116,12 @@ const FOVS: Record<Framing, number> = { large: 45, moyen: 45, sol: 62 };
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, outilsFiltre } = useStudio();
+  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, cloudQueue, outilsFiltre } = useStudio();
   const enlargeable = outilsPublics(outilsFiltre).some(item => item.id === "ret-finaliser");
+  // « Créer le décor » (FLUX.1 [dev]) and « Filmer ce mouvement » (LTX-2.3) run on Comfy Cloud GPUs:
+  // Comfy queues them only for an active Cloud subscription. Asked before the confirm (one free GET),
+  // so an account without one is told before anything is sent, not after a 402.
+  const [queue, setQueue] = useState<SubscriptionProbe | "checking" | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -135,7 +142,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [hintSeen, setHintSeen] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [captureFail, setCaptureFail] = useState("");
-  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; lines: Blob; json: string; url: string; block: number } | null>(null);
+  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; near: number; far: number; lines: Blob; json: string; url: string; block: number } | null>(null);
   const [keys, setKeys] = useState<CameraKey[]>([]);
   const [draft, setDraft] = useState<Partial<Record<CamField, string>>>({});
   const [blocked, setBlocked] = useState<ClearanceReason>("clear");
@@ -150,6 +157,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [chosen, setChosen] = useState<string[]>([]);
   // Thumbnails a server no longer gives (old KartaView files): the tile goes away instead of an empty frame.
   const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+  // The light of the shoot: a moment of the day and a season. They move the 3D sun (real shadows),
+  // go in the capture JSON and in the décor's text.
+  const [moment, setMoment] = useState<SunPreset>("midi");
+  const [saison, setSaison] = useState<Saison>(() => saisonDu(new Date(), 46.5));
   const [contexte, setContexte] = useState<Contexte | null>(null);
   const [panoCap, setPanoCap] = useState(0);
   const [panoNote, setPanoNote] = useState("");
@@ -312,7 +323,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     if (!e) { setPhase("nogl"); return; }
     // One base look only: Volumes (shaded masses), the colour frame InstantX locks to. Midday light.
     e.setLook("volumes");
-    e.setSun(sunPreset("midi", next.lat));
+    const season = saisonDu(new Date(), next.lat);
+    setMoment("midi");
+    setSaison(season);
+    e.setSun(sunFor("midi", season, next.lat));
     e.setLine(DEFAULT_SETTINGS.line);
     e.setTone(DEFAULT_SETTINGS.tone);
     const mobile = window.matchMedia("(max-width: 799px)").matches;
@@ -429,7 +443,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       const name = `${place.name} · ${t("rep3d.cadre")}`.slice(0, 40);
       let metaOut: CaptureMeta | null = null;
       const block = e.quartier(place.name);
-      const read = e.contexte(place);
+      const seen = e.contexte(place);
+      const read = seen ? { ...seen, saison } : null;
       const fov = e.champ();
       const saved = await onCapture({
         name,
@@ -443,8 +458,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           metaOut = buildCaptureMeta({
             place,
             camera: { lat: shot.view.lat, lon: shot.view.lon, heading: shot.view.heading, pitch: shot.view.pitch, fov: shot.fov, height: shot.view.height },
-            sun: sunPreset("midi", place.lat),
-            preset: "midi",
+            sun: sunFor(moment, saison, place.lat),
+            preset: moment,
+            saison,
             look: "volumes",
             near: shot.near,
             far: shot.far,
@@ -456,7 +472,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       });
       const meta = metaOut as CaptureMeta | null;
       if (!saved || !meta) { setCaptureFail(t("rep3d.captureFail")); return; }
-      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, depth: shot.depth, lines: shot.lines, json: JSON.stringify(meta, null, 2), url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0 });
+      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, depth: shot.depth, near: shot.near, far: shot.far, lines: shot.lines, json: JSON.stringify(meta, null, 2), url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0 });
       setContexte(read);
       // A new frame is a new question: photos picked for another view do not carry over.
       setChosen([]);
@@ -572,7 +588,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       const frame = new File([captured.frame], "cadre-3d.png", { type: captured.frame.type || "image/png" });
       const lines = new File([captured.lines], "cadre-3d-lines.png", { type: captured.lines.type || "image/png" });
       const photos = blobs.map((blob, index) => new File([blob], `photo-${index + 1}.${blob.type.includes("png") ? "png" : "jpg"}`, { type: blob.type || "image/jpeg" }));
-      const packed = cadreImages({ frame, lines, photos });
+      // The exact depth of the view (no Lotus guess); the colour frame only if the browser cannot re-encode it.
+      const disparity = await disparityPng(captured.depth, captured.near, captured.far);
+      const depth = disparity ? new File([disparity], "cadre-3d-depth.png", { type: "image/png" }) : null;
+      const packed = cadreImages({ frame, depth, lines, photos });
       let filed: { id: string; name: string; image: Blob; path: string } | null = null;
       const ok = await createDecor({
         name: decorName.trim() || (place?.name ?? "").slice(0, 40),
@@ -596,6 +615,24 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       setBusy(false);
     }
   }
+
+  function pickLight(nextMoment: SunPreset, nextSaison: Saison) {
+    setMoment(nextMoment);
+    setSaison(nextSaison);
+    if (engine.current && place) engine.current.setSun(sunFor(nextMoment, nextSaison, place.lat));
+  }
+
+  async function openPaid(next: "ask" | "previs") {
+    if (connected && !demo) {
+      setQueue("checking");
+      const answer = await cloudQueue().catch(() => "retry" as const);
+      setQueue(answer);
+    } else setQueue(null);
+    setModal(next);
+  }
+
+  const queueClosed = connected && !demo && (queue === "closed" || queue === "retry");
+  const queueLine = queue === "closed" ? <p data-rep3d-ask-why="cloud">{t("rep3d.ask.cloud")}</p> : queue === "retry" ? <p data-rep3d-ask-why="cloud-check">{t("rep3d.ask.cloudCheck")}</p> : null;
 
   function back() {
     setModal(null);
@@ -648,8 +685,6 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <div className="u-rv-eq-tile"><img src={assetPath("/exemples/reperage/sf-vue3d.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.view")}</span></div>
           <b className="u-rv-eq-op" aria-hidden="true">+</b>
           <div className="u-rv-eq-tile"><img src={assetPath("/exemples/reperage/sf-rue.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.photos")}</span></div>
-          <b className="u-rv-eq-op" aria-hidden="true">=</b>
-          <div className="u-rv-eq-tile is-out"><img src={assetPath("/exemples/apres-cadre-vue3d.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.decor")}</span></div>
           <figcaption className="u-rv-eg" data-rep3d-example-note="">{t("rep3d.eq.note")}</figcaption>
         </figure>
         <form className="u-rv-where" role="search" onSubmit={event => { event.preventDefault(); void search(); }}>
@@ -695,14 +730,22 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             <PresetIcon framing={item} /><span>{t(`rep3d.p.${item}`)}</span>
           </button>)}
         </div>
+        <div className="u-rv-light" data-rep3d-light="">
+          <div className="u-rv-chips" role="group" aria-label={t("rep3d.light.moment")}>
+            {SUN_PRESETS.map(item => <button key={item} type="button" data-moment={item} aria-pressed={moment === item} disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={() => pickLight(item, saison)}>{t(`rep3d.light.m.${item}`)}</button>)}
+          </div>
+          <div className="u-rv-chips" role="group" aria-label={t("rep3d.light.saison")}>
+            {SAISONS.map(item => <button key={item} type="button" data-saison={item} aria-pressed={saison === item} disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={() => pickLight(moment, item)}>{t(`rep3d.light.s.${item}`)}</button>)}
+          </div>
+        </div>
         {cam && <fieldset className="u-rv-numbers" data-rep3d-numbers="" aria-label={t("rep3d.cam.label")}>
           {(["lat", "lon", "heading", "tilt", "focal", "height"] as const).map(field => <label key={field}>{t(`rep3d.cam.${field}`)}
             <input data-cam={field} inputMode="decimal" value={draft[field] ?? String(cam[field])} onChange={event => editCam(field, event.target.value)} onBlur={() => setDraft(current => { const next = { ...current }; delete next[field]; return next; })} />
           </label>)}
         </fieldset>}
         <div className="u-rv-path" role="group" aria-label={t("rep3d.path.label")}>
-          <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} onClick={addKey}>{t("rep3d.path.add")}</button>
-          <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keys.length < 2} onClick={playPath}>{t("rep3d.path.play")}</button>
+          <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={addKey}>{t("rep3d.path.add")}</button>
+          <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keys.length < 2} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={playPath}>{t("rep3d.path.play")}</button>
           <button type="button" className="u-rv-secondary" data-rep3d-path-clear="" disabled={keys.length === 0} onClick={() => setKeys([])}>{t("rep3d.path.clear")}</button>
           {keys.length > 0 && <p className="u-rv-note" data-rep3d-key-count="">{t("rep3d.path.count", { n: keys.length })}</p>}
         </div>
@@ -724,6 +767,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           {guideUrl && <figure className="u-rv-guide" data-rep3d-guide=""><video src={guideUrl} controls playsInline /></figure>}
           <div className="u-rv-mix-photos" data-rep3d-refs={picked.length}>
             <p className="u-rv-mix-line" data-rep3d-direct="">{t("rep3d.s3.lead")}</p>
+            <p className="u-rv-mix-line" data-rep3d-runs=""><RunsMark on="cloud" /></p>
             {tags.length > 0 && <ul className="u-rv-tags" aria-label={t("rep3d.s3.tags")} data-rep3d-tags={tags.length}>
               {tags.map(tag => <li key={`${tag.kind}-${"text" in tag ? tag.text : tag.key}`} data-tag={tag.kind}>{"text" in tag ? tag.text : t(`rep3d.tag.${tag.key}`)}</li>)}
             </ul>}
@@ -771,10 +815,6 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
                 </div>
                 <label className="u-rv-label" htmlFor="u-rv-name">{t("rep3d.s3.name")}</label>
                 <input id="u-rv-name" value={decorName} maxLength={40} autoComplete="off" data-rep3d-name="" onChange={event => setDecorName(event.target.value)} />
-                <div className="u-rv-chips">
-                  <button type="button" disabled data-strict="strict" aria-describedby="u-rv-strict">{t("rep3d.strict.label")}</button>
-                  <span className="u-rv-note" id="u-rv-strict">{t("rep3d.strict.soon")}</span>
-                </div>
               </div>
             </details>
           </div>
@@ -799,8 +839,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
 
     {step !== 1 && <footer className="u-rv-foot">
       {step === 2 && <button type="button" className="u-rv-primary" data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
-      {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" onClick={() => { setPrevisNote(""); setModal("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
-      {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} disabled={!quoted || making} onClick={() => setModal("ask")}>
+      {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" disabled={queue === "checking"} onClick={() => { setPrevisNote(""); void openPaid("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
+      {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} disabled={!quoted || making || queue === "checking"} onClick={() => void openPaid("ask")}>
         {t("rep3d.s3.go")}{quoted ? ` · ${t("rep3d.quote", { n: quoted.credits, credits: formatEstimate(quoted.credits, locale) })}` : ""}
       </button>}
       {step === 4 && <>
@@ -854,13 +894,16 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       <label className="u-rv-label" htmlFor="u-rv-previs">{t("rep3d.previs.prompt")}</label>
       <textarea id="u-rv-previs" rows={2} value={previsPrompt} maxLength={400} onChange={event => setPrevisPrompt(event.target.value)} />
       {previsNote && <p className="u-rv-note" role="alert">{previsNote}</p>}
+      {queueClosed && queueLine}
     </>, <>
       <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.previs.cancel")}</button>
-      <button type="button" className="u-rv-primary" data-rep3d-previs-yes="" onClick={() => void film()}>{t("rep3d.previs.yes")}</button>
+      {!queueClosed && <button type="button" className="u-rv-primary" data-rep3d-previs-yes="" onClick={() => void film()}>{t("rep3d.previs.yes")}</button>}
     </>, { "data-rep3d-previs-ask": "" })}
 
     {modal === "ask" && quoted && card("u-rv-ask", t("rep3d.ask.title"), !connected
       ? <p data-rep3d-ask-why="connect">{t("rep3d.ask.connect")}</p>
+      : queueClosed
+        ? queueLine
       : !covered
         ? <p data-rep3d-ask-why="low">{t("rep3d.ask.low", withCreditCounts({ high: formatEstimate(quoted.high) }, "high"))}</p>
         : <p data-rep3d-quote="">{t("rep3d.ask.line", { credits: quoted.credits, high: quoted.high })}</p>,
@@ -868,7 +911,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.ask.cancel")}</button>
       {!connected
         ? <button type="button" className="u-rv-primary" data-connect-link="" onClick={() => { onClose(); setSheet("connect"); }}>{t("outils.link")}</button>
-        : covered && <button type="button" className="u-rv-primary" data-rep3d-yes="" onClick={() => void make()}>{t("rep3d.ask.yes")}</button>}
+        : covered && !queueClosed && <button type="button" className="u-rv-primary" data-rep3d-yes="" onClick={() => void make()}>{t("rep3d.ask.yes")}</button>}
     </>, { "data-rep3d-ask": "" })}
 
     {making && captured && <div className="u-rv-making" data-rep3d-making="">
