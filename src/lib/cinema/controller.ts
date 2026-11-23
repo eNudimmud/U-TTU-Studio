@@ -11,7 +11,8 @@ import type { VaultStore } from "../coffre/store.ts";
 import type { RenderClient } from "../render/client.ts";
 import { PENDING_RENDER_KEY, clearPending, readPending, type PendingRender } from "../render/recovery.ts";
 import { cheminJson, lireStoryboard, trouverPlan, type PlanSB, type Storyboard } from "../storyboard/storyboard.ts";
-import { directionPath, emptyDirectionBook, promptWithDirection, readDirectionBook } from "../storyweave/direction.ts";
+import { directionPath, emptyDirectionBook, promptWithDirection, readDirectionBook, DIRECTION_SYSTEM } from "../storyweave/direction.ts";
+import { completeDirectionJob } from "../storyweave/direction-model.ts";
 import { cinemaAccountScope } from "./account.ts";
 import { commitIntent, undoIntent, type Applied, type ApplyEnv } from "./commands.ts";
 import { buildIntentContext, shotRevisionOf, type CatalogueReference } from "./context.ts";
@@ -594,7 +595,26 @@ export function createCinemaController(ports: ControllerPorts) {
     }
   }
 
-  return { prepareIntent, submitIntent, resumeIntent, collectIntent, bindIntent, declareIntentAbsent, abandonIntent, resolveConflictedIntent, applyLocal, undo, approveKeyframe, prepareShot, submitShot, resumeResults };
+  /**
+   * One artistic reading through the same text graph as the intention job.
+   * No quote, no ledger reservation, no picture. Null when the post cannot run:
+   * the conversation then continues on the existing path.
+   */
+  async function completeDirection(request: { user: string }): Promise<string | null> {
+    if (!ports.paidLocks) return null;
+    const client = ports.client();
+    if (!client) return null;
+    try {
+      return await withPaidSession(
+        { locks: ports.paidLocks, storage: ports.storage, sessionId: ports.sessionId, now: () => ports.now().getTime() },
+        () => completeDirectionJob(client, { system: DIRECTION_SYSTEM, user: request.user, seed: ports.seed(), jobId: ports.uuid() }, ports.openWeightsMode),
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  return { prepareIntent, submitIntent, resumeIntent, collectIntent, bindIntent, declareIntentAbsent, abandonIntent, resolveConflictedIntent, applyLocal, undo, approveKeyframe, prepareShot, submitShot, resumeResults, completeDirection };
 }
 
 export type CinemaController = ReturnType<typeof createCinemaController>;

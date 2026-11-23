@@ -28,7 +28,7 @@ import { audioSeconds } from "@/lib/suite/media";
 import { filtreOutils } from "@/lib/studio-prefs";
 import { archiveOperation, finishOperation, lockFields, parseLocks, patchOperation, reorderOperation } from "@/lib/storyweave/journal";
 import { chatJson, chatPath, parseChat, publishVersion, readChat, parseVersions, versionsJson, versionsPath, type SwChatLine, type SwVersion } from "@/lib/storyweave/versions";
-import { consultDirection, directionJson, directionPath, editDecision, emptyDirectionBook, readDirectionBook, rebakeBoard, removeDecision, type DirectionBook } from "@/lib/storyweave/direction";
+import { directionJson, directionPath, editDecision, emptyDirectionBook, readDirectionBook, rebakeBoard, removeDecision, type DirectionBook } from "@/lib/storyweave/direction";
 import { useStudio } from "../app/studio-session";
 import { UniverseSwitch, UniverseSync, useUniverse } from "../app/universe";
 import { confirmText, toolReason, type ToolRequest } from "./sound-desk";
@@ -101,25 +101,6 @@ export function StoryWeave({
   editRef.current = edit;
 
   const filmed = useMemo(() => new Set((sb ? tousLesPlans(sb) : []).filter(plan => data.priseDuPlan(plan)).map(plan => plan.id)), [sb, data]);
-
-  const directionClaims = (text: string) => {
-    const lang = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
-    return consultDirection({
-      text,
-      locale: lang,
-      brief: { idee: sb?.idee ?? "", logline: sb?.logline ?? "", scenario: sb?.scenario ?? "" },
-      references: [
-        ...known.cast.map(item => ({ id: item.id, name: item.name, kind: "cast" as const })),
-        ...known.decor.map(item => ({ id: item.id, name: item.name, kind: "place" as const })),
-      ],
-      book: bookRef.current,
-      board: sb,
-      now: new Date().toISOString(),
-      suffix: "look",
-      format: sb?.format ?? "paysage",
-      filmedShotIds: filmed,
-    }).kind !== "pass";
-  };
 
   const say = (item: ChatItem) => setItems(list => [...list, item].slice(-40));
 
@@ -670,8 +651,7 @@ export function StoryWeave({
             }
             if (refs.length) say({ id: mid(), kind: "log", text: t("storyweave.attached", { name: refs.map(path => path.split("/").pop()).join(", ") }) });
             say({ id: mid(), kind: "you", text, refs });
-            if (!directionClaims(text) && proposeTool(text, files)) return;
-            void turn.send(text);
+            void turn.send(text, { tools: () => proposeTool(text, files) });
           })();
         }}
       />
@@ -704,7 +684,7 @@ export function StoryWeave({
         onLine={onLine} onRunTool={request => void onRunTool(request)}
         onDraft={text => {
           say({ id: mid(), kind: "you", text });
-          if (directionClaims(text) || !proposeTool(text, [])) void turn.send(text);
+          void turn.send(text, { tools: () => proposeTool(text, []) });
           setPanel(false);
         }}
         dock={view === "script" ? null : <Timeline sb={sb} edit={edit} filmed={filmed} locked={new Set(Object.keys(locks))} soundOf={soundOf} frameOf={id => {

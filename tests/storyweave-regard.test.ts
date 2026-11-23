@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lireStoryboard, storyboardVide, tousLesPlans, type Storyboard } from "../src/lib/storyboard/storyboard.ts";
+import { tousLesPlans, type Storyboard } from "../src/lib/storyboard/storyboard.ts";
+import { simulateDirection } from "../src/lib/storyweave/direction-sim.ts";
 import {
-  consultDirection, directionJson, editDecision, emptyDirectionBook, readDirectionBook, rebakeBoard, removeDecision,
-  type DirectionBook, type DirectionInput,
+  consultDirection, directionJson, directionRequest, emptyDirectionBook, readDirectionBook, removeDecision, rebakeBoard,
+  type DirectionBook, type DirectionInput, type DirectionOutcome,
 } from "../src/lib/storyweave/direction.ts";
 
-const NOW = "2026-11-22T12:00:00.000Z";
-const FIRST = "Ils se parlent dans le wagon.";
+const NOW = "2026-11-23T08:00:00.000Z";
+const FIRST = "Une dispute à voix basse au restaurant. L'un parle, l'autre encaisse.";
 const SECOND = "Au café, le dialogue reprend.";
-const LISTEN = "Sur celle qui écoute";
+const THIRD = "Le soir, un autre dialogue, au comptoir.";
+const LISTEN = "Sur la personne qui écoute";
 
 function input(patch: Partial<DirectionInput> & Pick<DirectionInput, "text" | "suffix">): DirectionInput {
   return {
@@ -24,54 +26,60 @@ function input(patch: Partial<DirectionInput> & Pick<DirectionInput, "text" | "s
   };
 }
 
-function listen(text: string, suffix: string, book: DirectionBook, board: Storyboard | null) {
-  const asked = consultDirection(input({ text, suffix: `${suffix}q`, book, board }));
-  assert.equal(asked.kind, "ask");
-  if (asked.kind !== "ask") throw new Error("question");
-  return consultDirection(input({ text: LISTEN, suffix, book: asked.book, board }));
+function turn(value: DirectionInput): DirectionOutcome {
+  const local = consultDirection(value);
+  if (local.kind !== "pass") return local;
+  return consultDirection(value, simulateDirection(directionRequest(value).user));
 }
 
-test("deux dialogues sur l’écoute proposent une préférence, et seule la confirmation la garde", () => {
+function listen(text: string, suffix: string, book: DirectionBook, board: Storyboard | null) {
+  const asked = turn(input({ text, suffix: `${suffix}q`, book, board }));
+  assert.equal(asked.kind, "ask", text);
+  if (asked.kind !== "ask") throw new Error("question");
+  assert.match(asked.question.text, /personne qui parle/);
+  return turn(input({ text: LISTEN, suffix, book: asked.book, board }));
+}
+
+test("deux choix d'écoute proposent une préférence, et seul un oui la garde pour le film", () => {
   const first = listen(FIRST, "a", emptyDirectionBook(), null);
   assert.equal(first.kind, "apply");
   if (first.kind !== "apply") return;
   assert.equal(first.book.pending, null);
   assert.equal(first.book.decisions.some(item => item.scope === "project"), false);
   assert.match(tousLesPlans(first.board)[0]!.action, /écoute/);
-  assert.doesNotMatch(tousLesPlans(first.board)[0]!.promptManuel ?? "", /person who listens/);
+  assert.match(tousLesPlans(first.board)[0]!.promptManuel ?? "", /person listening/);
 
   const second = listen(SECOND, "b", first.book, first.board);
   assert.equal(second.kind, "apply");
   if (second.kind !== "apply") return;
-  assert.match(second.reply, /deux dialogues précédents/);
+  assert.match(second.reply, /deux choix précédents/);
   assert.equal(second.book.pending?.topic, "preference");
   assert.equal(second.book.decisions.some(item => !item.replacedBy && item.constraint.kind === "preference"), false);
 
-  const yes = consultDirection(input({ text: "Oui, pour ce film", suffix: "yes", book: second.book, board: second.board }));
+  const yes = turn(input({ text: "Oui, pour ce film", suffix: "yes", book: second.book, board: second.board }));
   assert.equal(yes.kind, "apply");
   if (yes.kind !== "apply") return;
-  const preference = yes.book.decisions.find(item => item.constraint.kind === "preference" && !item.replacedBy);
+  const preference = yes.book.decisions.find(item => !item.replacedBy && item.constraint.kind === "preference");
   assert.equal(preference?.status, "confirmed");
   assert.equal(preference?.origin, "creator");
   assert.equal(preference?.scope, "project");
-  assert.match(tousLesPlans(yes.board)[0]!.promptManuel ?? "", /Stay on the person who listens/);
+  assert.match(yes.reply, /pour ce film/);
+  assert.match(tousLesPlans(yes.board)[0]!.promptManuel ?? "", /person listening/);
 
-  const third = consultDirection(input({ text: "Le soir, le dialogue continue.", suffix: "c", book: yes.book, board: yes.board }));
+  const third = turn(input({ text: THIRD, suffix: "c", book: yes.book, board: yes.board }));
   assert.equal(third.kind, "apply");
   if (third.kind !== "apply") return;
   assert.equal(third.book.pending, null);
-  assert.match(tousLesPlans(third.board).at(-1)?.action ?? "", /écoute/);
-  assert.match(tousLesPlans(third.board).at(-1)?.promptManuel ?? "", /Stay on the person who listens/);
+  assert.match(tousLesPlans(third.board).at(-1)?.promptManuel ?? "", /person listening/);
 
   const opened = readDirectionBook(directionJson(third.book));
-  assert.ok(opened);
-  assert.equal(opened?.decisions.some(item => item.constraint.kind === "preference" && !item.replacedBy), true);
-  const id = preference?.id ?? "";
-  const edited = editDecision(opened ?? third.book, id, "Rester sur celle qui écoute, un peu plus longtemps.", NOW);
-  const removed = removeDecision(edited, id, NOW);
+  assert.equal(opened?.decisions.some(item => !item.replacedBy && item.constraint.kind === "preference"), true);
+  const removed = removeDecision(opened ?? third.book, preference?.id ?? "", NOW);
   const cleared = rebakeBoard(third.board, removed);
-  assert.equal(removed.decisions.find(item => item.id === id)?.replacedBy, "removed");
-  assert.doesNotMatch(tousLesPlans(cleared)[0]!.promptManuel ?? "", /Stay on the person who listens/);
+  assert.equal(removed.decisions.find(item => item.id === preference?.id)?.replacedBy, "removed");
+  assert.match(tousLesPlans(cleared)[0]!.promptManuel ?? "", /person listening/);
+  const again = turn(input({ text: "Le lendemain, le dialogue recommence.", suffix: "d", book: removed, board: cleared }));
+  assert.equal(again.kind, "ask");
 });
 
 test("un refus ne devient pas une préférence, et un rejet de prise non plus", () => {
@@ -79,27 +87,23 @@ test("un refus ne devient pas une préférence, et un rejet de prise non plus", 
   if (first.kind !== "apply") return;
   const second = listen(SECOND, "n2", first.book, first.board);
   if (second.kind !== "apply") return;
-  const no = consultDirection(input({ text: "Pas pour tout le film", suffix: "no", book: second.book, board: second.board }));
+  const no = turn(input({ text: "Pas pour tout le film", suffix: "no", book: second.book, board: second.board }));
   assert.equal(no.kind, "apply");
   if (no.kind !== "apply") return;
   assert.equal(no.book.pending, null);
-  assert.equal(no.book.decisions.some(item => item.constraint.kind === "preference"), false);
-  assert.ok(no.book.declined.includes("listener"));
+  assert.equal(no.book.declined.includes("gaze"), true);
+  assert.equal(no.book.decisions.some(item => !item.replacedBy && item.constraint.kind === "preference"), false);
+  assert.match(no.reply, /Pas pour tout le film/);
 
-  const again = listen("Dans la rue, un autre dialogue.", "n3", no.book, no.board);
-  assert.equal(again.kind, "apply");
-  if (again.kind !== "apply") return;
-  assert.equal(again.book.pending, null);
+  const third = turn(input({ text: THIRD, suffix: "n3", book: no.book, board: no.board }));
+  assert.equal(third.kind, "ask");
+  if (third.kind !== "ask") return;
+  const answered = turn(input({ text: LISTEN, suffix: "n3a", book: third.book, board: no.board }));
+  assert.equal(answered.kind, "apply");
+  if (answered.kind !== "apply") return;
+  assert.equal(answered.book.pending, null);
+  assert.equal(answered.book.decisions.some(item => item.constraint.kind === "preference"), false);
 
-  const rejected = consultDirection(input({
-    text: "Le visage est mauvais, je rejette la prise.",
-    suffix: "rej",
-    book: again.book,
-    board: again.board,
-  }));
+  const rejected = turn(input({ text: "Je rejette cette prise.", suffix: "bad", book: answered.book, board: answered.board }));
   assert.equal(rejected.kind, "pass");
-
-  const old = readDirectionBook(JSON.stringify({ schema: 1, decisions: [], pending: null }));
-  assert.deepEqual(old?.declined, []);
-  assert.equal(lireStoryboard(JSON.stringify(storyboardVide({ id: "ancien", titre: "Ancien", idee: "Une rue.", now: NOW })))?.id, "ancien");
 });

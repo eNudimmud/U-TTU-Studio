@@ -1,16 +1,47 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { vaultPathFromZip } from "../src/lib/coffre/import.ts";
-import { lireStoryboard, planVide, storyboardVide, tousLesPlans, type PlanSB, type Storyboard } from "../src/lib/storyboard/storyboard.ts";
+import { lireStoryboard, storyboardVide, tousLesPlans, type PlanSB, type Storyboard } from "../src/lib/storyboard/storyboard.ts";
+import { createCinemaController, type ControllerPorts } from "../src/lib/cinema/controller.ts";
+import { readLedger } from "../src/lib/cinema/spend-ledger.ts";
+import { noLock } from "../src/lib/cinema/journal.ts";
+import type { StorageLike } from "../src/lib/cinema/types.ts";
+import { graphVerdict } from "../src/lib/cinema/workflow-policy.ts";
+import { directionGraph } from "../src/lib/storyweave/direction-model.ts";
+import { DIRECTION_SYSTEM } from "../src/lib/storyweave/direction-schema.ts";
+import { simulateDirection } from "../src/lib/storyweave/direction-sim.ts";
 import {
-  consultDirection, cutSummary, directionJson, editDecision, emptyDirectionBook, promptWithDirection, readDirectionBook, rebakeBoard, removeDecision, undirectedBoard,
-  type DirectionBook, type DirectionInput,
+  consultDirection, cutSummary, directionJson, directionPath, directionRequest, editDecision, emptyDirectionBook,
+  promptWithDirection, readDirectionBook, rebakeBoard, removeDecision, undirectedBoard,
+  type DirectionBook, type DirectionInput, type DirectionLocale, type DirectionOutcome,
 } from "../src/lib/storyweave/direction.ts";
 
-const NOW = "2026-11-22T12:00:00.000Z";
-const AMBIGUOUS = "Dans le train, elle reconnaît quelqu’un et se fige.";
-const ANSWER = "Seulement sa réaction. On découvrira que c’est son frère à la gare. Pour le son, surprends-moi.";
-const PRECISE = "Dans le train, elle reconnaît quelqu’un et se fige. On ne voit que sa réaction. On découvre que c’est son frère à la gare.";
+const NOW = "2026-11-23T08:00:00.000Z";
+const FORBIDDEN = /\b(train|gare|frère|frere|wagon|bahnhof|bruder)\b/i;
+const APPARATUS = /\b(audience|viewer|spectateur|zuschauer|espectador|reverse shot|contrechamp|camera|lens|appareil|hidden|hors champ|does not see)\b/i;
+
+interface Brief {
+  id: string;
+  locale: DirectionLocale;
+  ambiguous: string;
+  precise: string;
+  question: RegExp;
+}
+
+const BRIEFS: Brief[] = [
+  { id: "restaurant", locale: "fr", ambiguous: "Une dispute à voix basse. L'un accuse, l'autre encaisse.", precise: "Une dispute à voix basse. L'un accuse, l'autre encaisse. On reste sur la personne qui écoute.", question: /personne qui parle/ },
+  { id: "rooftop", locale: "en", ambiguous: "She runs across the roof. Someone is behind her.", precise: "She runs across the roof. One long shot. We only see her. The pursuer stays off-screen.", question: /outside the frame/ },
+  { id: "perfume", locale: "fr", ambiguous: "Une pub pour un parfum. Le flacon, puis une femme entre.", precise: "Une pub pour un parfum. On serre sur le flacon.", question: /objet/ },
+  { id: "chorus", locale: "en", ambiguous: "An empty kitchen. One chorus. She is dancing.", precise: "An empty kitchen. One chorus. She is dancing. Short cuts, on the beat.", question: /long shot/ },
+  { id: "anime", locale: "fr", ambiguous: "Deux rivaux se font face dans la pluie.", precise: "Deux rivaux se font face dans la pluie. On reste sur la personne qui parle.", question: /personne qui parle/ },
+  { id: "cellar", locale: "de", ambiguous: "Im Keller geht das Licht aus. Hinter der Tür ist etwas.", precise: "Im Keller geht das Licht aus. Die Quelle bleibt außerhalb. Wir sehen nur ihr Gesicht.", question: /außerhalb/ },
+  { id: "bakery", locale: "es", ambiguous: "Un plano de producto para una panadería. El pan sale del horno.", precise: "Un plano de producto para una panadería. El pan sale del horno. Primer plano del pan.", question: /objeto/ },
+  { id: "phone", locale: "en", ambiguous: "She takes a phone call in a parked car and she listens.", precise: "She takes a phone call in a parked car. We stay on the person who listens.", question: /person who listens/ },
+  { id: "memory", locale: "fr", ambiguous: "Un souvenir. La cuisine. Quelqu'un qu'elle n'arrive pas à nommer.", precise: "Un souvenir. La cuisine. Quelqu'un qu'elle n'arrive pas à nommer. On ne voit que sa réaction.", question: /spectateur/ },
+  { id: "lie", locale: "de", ambiguous: "Er sagt die Wahrheit nicht.", precise: "Er sagt die Wahrheit nicht. Der Zuschauer weiß es im selben Moment.", question: /Zuschauer/ },
+  { id: "goodbye", locale: "es", ambiguous: "Bajo la lluvia se dicen adiós.", precise: "Bajo la lluvia se dicen adiós. Nos quedamos en la persona que escucha.", question: /escucha/ },
+  { id: "dancer", locale: "en", ambiguous: "A dancer alone in the studio, with one song.", precise: "A dancer alone in the studio, with one song. One long shot, no cut.", question: /long shot/ },
+];
 
 function input(patch: Partial<DirectionInput> & Pick<DirectionInput, "text" | "suffix">): DirectionInput {
   return {
@@ -25,247 +56,208 @@ function input(patch: Partial<DirectionInput> & Pick<DirectionInput, "text" | "s
   };
 }
 
-function hold(board: Storyboard): PlanSB {
-  const plan = tousLesPlans(board).find(item => item.id === "p-hold");
-  assert.ok(plan, "le plan du wagon existe");
-  return plan;
+function turn(value: DirectionInput): DirectionOutcome {
+  const local = consultDirection(value);
+  if (local.kind !== "pass") return local;
+  return consultDirection(value, simulateDirection(directionRequest(value).user));
 }
 
-test("un brief ambigu pose la question, et la réponse change le découpage et le prompt", () => {
-  const before = undirectedBoard(AMBIGUOUS, { now: NOW, suffix: "avant" });
-  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "q" }));
+function englishPicture(plan: PlanSB): void {
+  const prompt = plan.promptManuel ?? "";
+  assert.equal(prompt.length > 0, true, plan.action);
+  assert.doesNotMatch(prompt, /[éèêëàâäùûüôöîïçœß¿¡«»]/, prompt);
+  assert.doesNotMatch(prompt, APPARATUS, prompt);
+  assert.doesNotMatch(prompt, FORBIDDEN, prompt);
+  assert.equal(plan.camera, null);
+}
+
+for (const brief of BRIEFS) {
+  test(`${brief.id} : un brief précis ne pose pas de question`, () => {
+    const out = turn(input({ text: brief.precise, locale: brief.locale, suffix: `${brief.id}p` }));
+    assert.equal(out.kind, "apply", brief.id);
+    if (out.kind !== "apply") return;
+    assert.equal(out.book.pending, null);
+    assert.equal(out.book.decisions.some(item => !item.replacedBy), true);
+    for (const plan of tousLesPlans(out.board)) englishPicture(plan);
+    assert.doesNotMatch(cutSummary(out.board), FORBIDDEN);
+  });
+
+  test(`${brief.id} : un brief ambigu pose une seule question, et la réponse change le découpage`, () => {
+    const before = undirectedBoard(brief.ambiguous, { now: NOW, suffix: `${brief.id}b` });
+    const asked = turn(input({ text: brief.ambiguous, locale: brief.locale, suffix: `${brief.id}q` }));
+    assert.equal(asked.kind, "ask", brief.id);
+    if (asked.kind !== "ask") return;
+    assert.equal(asked.question.choices.length, 2);
+    assert.equal((asked.question.text.match(/\?/g) ?? []).length, 1);
+    assert.match(asked.question.text, brief.question);
+    const [leftChoice, rightChoice] = asked.question.choices;
+    const left = turn(input({ text: leftChoice!.label, locale: brief.locale, suffix: `${brief.id}l`, book: asked.book }));
+    const right = turn(input({ text: rightChoice!.label, locale: brief.locale, suffix: `${brief.id}r`, book: asked.book }));
+    assert.equal(left.kind, "apply");
+    assert.equal(right.kind, "apply");
+    if (left.kind !== "apply" || right.kind !== "apply") return;
+    assert.equal(left.book.pending?.topic === "preference", false);
+    assert.notEqual(cutSummary(left.board), cutSummary(right.board));
+    assert.notEqual(cutSummary(before), cutSummary(left.board));
+    assert.notEqual(cutSummary(before), cutSummary(right.board));
+    for (const board of [left.board, right.board]) for (const plan of tousLesPlans(board)) englishPicture(plan);
+  });
+}
+
+test("une marche sans choix ouvert est décidée, un merci et une prise rejetée passent", () => {
+  const quiet = turn(input({ text: "Elle traverse la cour sans un mot.", suffix: "walk" }));
+  assert.equal(quiet.kind, "apply");
+  if (quiet.kind !== "apply") return;
+  assert.equal(quiet.book.pending, null);
+  assert.equal(quiet.book.decisions.find(item => !item.replacedBy)?.status, "delegated");
+  assert.equal(quiet.book.decisions.find(item => !item.replacedBy)?.origin, "uttu");
+  assert.equal(turn(input({ text: "merci", suffix: "thx" })).kind, "pass");
+  const asked = turn(input({ text: BRIEFS[0]!.ambiguous, suffix: "rej" }));
   assert.equal(asked.kind, "ask");
   if (asked.kind !== "ask") return;
-  assert.match(asked.question.text, /spectateur/);
-  assert.deepEqual(asked.question.choices.map(choice => choice.id), ["together", "reaction"]);
-  assert.equal(asked.book.pending?.topic, "reveal");
-
-  const answered = consultDirection(input({ text: ANSWER, suffix: "a", book: asked.book }));
-  assert.equal(answered.kind, "apply");
-  if (answered.kind !== "apply") return;
-  const active = answered.book.decisions.filter(item => !item.replacedBy);
-  assert.equal(active.filter(item => item.status === "confirmed" && item.constraint.kind === "reveal").length, 1);
-  assert.equal(active.filter(item => item.status === "delegated" && item.constraint.kind === "sound-scope").length, 1);
-  assert.equal(active.filter(item => item.status === "proposed" && item.constraint.kind === "sound").length, 1);
-  assert.equal(active.some(item => item.scope === "project"), false);
-  assert.match(answered.reply, /wagon/);
-  assert.match(answered.reply, /annonce du prochain arrêt/);
-  assert.match(answered.reply, /frère/);
-
-  const train = hold(answered.board);
-  const station = tousLesPlans(answered.board).find(item => item.id === "p-reveal");
-  assert.equal(train.cadrage, "serre");
-  assert.match(train.action, /Pas de contrechamp/);
-  assert.equal(train.son.ambiance.length > 0, true);
-  assert.match(train.promptManuel ?? "", /The audience does not see who she recognizes\. No reverse shot\./);
-  assert.doesNotMatch(train.promptManuel ?? "", /frère|caché|gare|Stay on her|hidden until/);
-  assert.match(answered.book.decisions.find(item => item.constraint.kind === "reveal")?.content ?? "", /frère/);
-  assert.equal(tousLesPlans(answered.board).some(item => item.id === "p-reverse"), false);
-  assert.ok(station);
-  assert.match(station.action, /première fois/);
-  assert.equal(station.son.ambiance, "");
-  assert.equal(answered.board.musique, "");
-
-  const beforePrompt = before.sequences[0]!.plans[0]!.promptManuel;
-  assert.equal(beforePrompt, null);
-  assert.equal(before.sequences[0]!.plans[0]!.cadrage, "moyen");
-  assert.notEqual(cutSummary(before), cutSummary(answered.board));
-  console.log("\n--- découpage avant la réponse ---\n" + cutSummary(before));
-  console.log("\n--- découpage après la réponse ---\n" + cutSummary(answered.board));
+  const rejected = turn(input({ text: "Je rejette cette prise.", suffix: "bad", book: asked.book }));
+  assert.equal(rejected.kind, "pass");
+  assert.equal(asked.book.pending?.text, asked.question.text);
 });
 
-test("un brief déjà précis n’pose pas la question", () => {
-  const direct = consultDirection(input({ text: PRECISE, suffix: "p" }));
-  assert.equal(direct.kind, "apply");
-  if (direct.kind !== "apply") return;
-  assert.equal(direct.book.pending, null);
-  assert.match(hold(direct.board).action, /Pas de contrechamp/);
-  assert.match(hold(direct.board).promptManuel ?? "", /No reverse shot/);
-
-  const fromScript = consultDirection(input({
-    text: AMBIGUOUS,
-    suffix: "s",
-    brief: { idee: "", logline: "", scenario: "À la gare, on découvre que c’est son frère." },
+test("le scénario peut porter le choix, et le carnet le note comme venant du texte", () => {
+  const out = turn(input({
+    text: "La dispute reprend à table.",
+    suffix: "script",
+    brief: { idee: "", logline: "", scenario: "On reste sur la personne qui écoute." },
   }));
-  assert.equal(fromScript.kind, "apply");
-  if (fromScript.kind !== "apply") return;
-  assert.equal(fromScript.book.decisions.find(item => item.constraint.kind === "reveal")?.origin, "script");
-  assert.equal(fromScript.book.pending, null);
+  assert.equal(out.kind, "apply");
+  if (out.kind !== "apply") return;
+  assert.equal(out.book.pending, null);
+  const decision = out.book.decisions.find(item => !item.replacedBy && item.constraint.kind === "staging");
+  assert.equal(decision?.origin, "script");
+  assert.equal(decision?.constraint.kind === "staging" && decision.constraint.gaze?.choice, "listener");
 });
 
-test("une délégation partielle autorise le son et garde la décision visuelle", () => {
-  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "q2" }));
-  assert.equal(asked.kind, "ask");
-  if (asked.kind !== "ask") return;
-  const visual = consultDirection(input({
-    text: "Seulement sa réaction. On découvrira que c’est son frère à la gare.",
-    suffix: "v",
-    book: asked.book,
-  }));
-  assert.equal(visual.kind, "apply");
-  if (visual.kind !== "apply") return;
-  assert.equal(hold(visual.board).son.ambiance, "");
-  const sound = consultDirection(input({
-    text: "Surprends-moi sur le son",
-    suffix: "son",
-    book: visual.book,
-    board: visual.board,
-    brief: { idee: AMBIGUOUS, logline: "", scenario: PRECISE },
-  }));
+test("une proposition de son reste dans la scène et hors du prompt", () => {
+  const scene = turn(input({ text: "Elle traverse la cour sans un mot.", suffix: "room" }));
+  assert.equal(scene.kind, "apply");
+  if (scene.kind !== "apply") return;
+  const sound = turn(input({ text: "Surprends-moi sur le son.", suffix: "son", book: scene.book, board: scene.board }));
   assert.equal(sound.kind, "apply");
   if (sound.kind !== "apply") return;
-  const train = hold(sound.board);
-  assert.equal(train.cadrage, "serre");
-  assert.match(train.action, /Pas de contrechamp/);
-  assert.match(train.son.ambiance, /annonce du prochain arrêt/);
-  assert.match(train.promptManuel ?? "", /No reverse shot/);
-  assert.match(train.promptManuel ?? "", /Sound:/);
-  const active = sound.book.decisions.filter(item => !item.replacedBy);
-  assert.equal(active.filter(item => item.status === "proposed").length, 1);
-  assert.equal(active.find(item => item.constraint.kind === "sound")?.scope, "scene");
-  assert.equal(sound.board.musique, "");
-  assert.equal(tousLesPlans(sound.board).find(item => item.id === "p-reveal")?.son.ambiance, "");
+  const shot = tousLesPlans(sound.board)[0]!;
+  const row = sound.book.decisions.find(item => !item.replacedBy && item.constraint.kind === "sound");
+  assert.equal(row?.status, "proposed");
+  assert.equal(row?.scope, "scene");
+  assert.match(shot.son.ambiance, /verre/);
+  assert.doesNotMatch(shot.promptManuel ?? "", /verre|silence|salle/i);
+  assert.match(shot.action, /cour/);
+  const edited = editDecision(sound.book, row!.id, "Un froissement de tissu.", NOW);
+  const baked = rebakeBoard(sound.board, edited);
+  assert.match(tousLesPlans(baked)[0]!.son.ambiance, /froissement/);
+  assert.doesNotMatch(tousLesPlans(baked)[0]!.promptManuel ?? "", /froissement|tissu/);
+  const removed = removeDecision(edited, row!.id, NOW);
+  assert.equal(tousLesPlans(rebakeBoard(baked, removed))[0]!.son.ambiance, "");
 });
 
-test("un changement d’avis révise le plan et signale la gare, sans effacer la prise", () => {
-  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "q3" }));
+test("montrer ce qui est retenu, sans nommer le plan, contredit au lieu de réécrire", () => {
+  const asked = turn(input({ text: BRIEFS[8]!.ambiguous, suffix: "memq" }));
+  assert.equal(asked.kind, "ask");
   if (asked.kind !== "ask") return;
-  const visual = consultDirection(input({ text: "Seulement sa réaction. C’est son frère, à la gare.", suffix: "v3", book: asked.book }));
-  assert.equal(visual.kind, "apply");
-  if (visual.kind !== "apply") return;
-  const filmed: Storyboard = {
-    ...visual.board,
-    sequences: visual.board.sequences.map(seq => ({
-      ...seq,
-      plans: seq.plans.map(plan => plan.id === "p-hold" ? { ...plan, etat: "tourne", planFilmId: "sb-train-p-hold" } : plan),
-    })),
-  };
-  const revised = consultDirection(input({
-    text: "Finalement, montre son frère dans le reflet.",
-    suffix: "rev",
-    book: visual.book,
-    board: filmed,
-  }));
-  assert.equal(revised.kind, "apply");
-  if (revised.kind !== "apply") return;
-  const train = hold(revised.board);
-  assert.match(train.action, /reflet/);
-  assert.match(train.promptManuel ?? "", /reflection/);
-  assert.equal(train.planFilmId, "sb-train-p-hold");
-  assert.equal(train.etat, "tourne");
-  assert.match(revised.reply, /gare/);
-  assert.match(revised.reply, /prise/);
-  const station = tousLesPlans(revised.board).find(item => item.id === "p-reveal");
-  assert.match(station?.action ?? "", /reflet|face à face/);
-  assert.doesNotMatch(station?.action ?? "", /première fois/);
-});
-
-test("la décision survit à la fermeture, à l’export, et un ancien projet s’ouvre", () => {
-  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "q4" }));
-  if (asked.kind !== "ask") return;
-  const answered = consultDirection(input({ text: ANSWER, suffix: "a4", book: asked.book }));
-  if (answered.kind !== "apply") return;
-  const raw = directionJson(answered.book);
-  const opened = readDirectionBook(raw);
-  assert.ok(opened);
-  assert.equal(opened.decisions.filter(item => !item.replacedBy).length, answered.book.decisions.filter(item => !item.replacedBy).length);
-  assert.equal(opened.pending, null);
-  const again = consultDirection(input({ text: AMBIGUOUS, suffix: "again", book: opened, board: answered.board }));
-  assert.notEqual(again.kind, "ask");
-
-  assert.equal(readDirectionBook(null)?.decisions.length, 0);
-  const blank = readDirectionBook("");
-  assert.ok(blank);
-  assert.equal(blank.decisions.length, 0);
-  assert.equal(blank.pending, null);
-  assert.equal(readDirectionBook("{"), null);
-  const old = storyboardVide({ id: "ancien-projet", titre: "Ancien", idee: "Une rue.", now: NOW });
-  assert.equal(lireStoryboard(JSON.stringify(old))?.id, "ancien-projet");
-  assert.equal(vaultPathFromZip("U-TTU-Studio/Projets/atelier/.uttu/sw-direction-train.json"), "Projets/atelier/.uttu/sw-direction-train.json");
-
-  const future = planVide("p-future", "paysage");
-  future.action = "Elle baisse les yeux.";
-  future.cadrage = "moyen";
-  const withFuture: Storyboard = {
-    ...answered.board,
-    sequences: answered.board.sequences.map(seq => seq.id === "s-hold" ? { ...seq, plans: [...seq.plans, future] } : seq),
-  };
-  const prompt = promptWithDirection(withFuture, future, opened);
-  assert.match(prompt, /No reverse shot/);
-});
-
-test("une phrase ordinaire ne pose pas de question, et un choix reste modifiable", () => {
-  const quiet = consultDirection(input({ text: "A quiet walk at night, one line at the gate.", suffix: "walk", locale: "en" }));
-  assert.equal(quiet.kind, "pass");
-  const english = consultDirection(input({ text: "On the train, she recognizes someone and freezes.", suffix: "en", locale: "en" }));
-  assert.equal(english.kind, "ask");
-  if (english.kind !== "ask") return;
-  assert.match(english.question.text, /viewer/);
-
-  const answered = consultDirection(input({ text: ANSWER, suffix: "edit", book: (consultDirection(input({ text: AMBIGUOUS, suffix: "qe" })) as { book: DirectionBook }).book }));
-  if (answered.kind !== "apply") return;
-  const id = answered.book.decisions.find(item => item.constraint.kind === "sound")!.id;
-  const edited = editDecision(answered.book, id, "Un silence, puis le frein du train.", NOW);
-  const baked = rebakeBoard(answered.board, edited);
-  assert.match(edited.decisions.find(item => item.id === id)?.content ?? "", /silence/);
-  assert.doesNotMatch(hold(baked).promptManuel ?? "", /silence|frein/);
-  assert.match(hold(baked).promptManuel ?? "", /No reverse shot/);
-  const removed = removeDecision(edited, id, NOW);
-  const cleared = rebakeBoard(baked, removed);
-  assert.equal(removed.decisions.find(item => item.id === id)?.replacedBy, "removed");
-  assert.equal(hold(cleared).son.ambiance, "");
-});
-
-test("une réponse rapide peut être complétée ensuite, sans reposer la question", () => {
-  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "chip" }));
-  if (asked.kind !== "ask") return;
-  const chip = consultDirection(input({ text: "Seulement sa réaction", suffix: "chip2", book: asked.book }));
-  assert.equal(chip.kind, "apply");
-  if (chip.kind !== "apply") return;
-  assert.equal(chip.book.pending, null);
-  assert.equal(chip.board.sequences.flatMap(seq => seq.plans).some(plan => plan.id === "p-reveal"), false);
-  const later = consultDirection(input({
-    text: "Seulement sa réaction. On découvrira que c’est son frère à la gare.",
-    suffix: "chip3",
-    book: chip.book,
-    board: chip.board,
-  }));
-  assert.equal(later.kind, "apply");
-  if (later.kind !== "apply") return;
-  assert.equal(later.book.pending, null);
-  const reveal = later.book.decisions.find(item => !item.replacedBy && item.constraint.kind === "reveal");
-  assert.equal(reveal?.constraint.kind === "reveal" && reveal.constraint.who, "son frère");
-  assert.match(later.board.sequences.flatMap(seq => seq.plans).map(plan => plan.action).join("\n"), /première fois/);
-});
-
-const FRENCH = /[éèêëàâäùûüôöîïçœ«»]|\b(?:elle|dans|le|la|les|pas|de|du|des|une|frère|frere|gare|annonce|contrechamp|reste|cadre|wagon|voit|pour|première|premiere|quelqu|caché|cache|jusqu)\b/i;
-
-test("aucun texte français ne fuit dans le prompt envoyé au modèle", () => {
-  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "frq" }));
-  if (asked.kind !== "ask") return;
-  const answered = consultDirection(input({ text: ANSWER, suffix: "fra", book: asked.book }));
-  assert.equal(answered.kind, "apply");
-  if (answered.kind !== "apply") return;
-  for (const plan of tousLesPlans(answered.board)) {
-    assert.doesNotMatch(plan.promptManuel ?? "", FRENCH, plan.id);
-  }
-  const train = hold(answered.board);
-  assert.equal(train.promptManuel, "Close-up. She stays in frame in the carriage. She recognizes someone and freezes. Static camera, it does not move. The audience does not see who she recognizes. No reverse shot. Sound: The next-stop announcement covers the start of her breathing.");
-  const station = tousLesPlans(answered.board).find(item => item.id === "p-reveal");
-  assert.match(station?.promptManuel ?? "", /At the station, the audience sees her brother for the first time/);
-  assert.doesNotMatch(station?.promptManuel ?? "", /hidden|caché|until the station/);
-  const trace = answered.book.decisions.find(item => !item.replacedBy && item.constraint.kind === "reveal");
-  assert.match(trace?.content ?? "", /Son frère reste caché jusqu’à la gare|frère/);
-});
-
-test("montrer le frère sans dire où contredit la décision au lieu de l’effacer", () => {
-  const asked = consultDirection(input({ text: AMBIGUOUS, suffix: "q5" }));
-  if (asked.kind !== "ask") return;
-  const visual = consultDirection(input({ text: "Seulement sa réaction. Son frère, à la gare.", suffix: "v5", book: asked.book }));
-  if (visual.kind !== "apply") return;
-  const clash = consultDirection(input({ text: "Montre son frère.", suffix: "clash", book: visual.book, board: visual.board }));
+  const held = turn(input({ text: "Seulement la réaction", suffix: "mema", book: asked.book }));
+  assert.equal(held.kind, "apply");
+  if (held.kind !== "apply") return;
+  const clash = turn(input({ text: "Montre-le.", suffix: "clash", book: held.book, board: held.board }));
   assert.equal(clash.kind, "contradict");
   if (clash.kind !== "contradict") return;
-  assert.match(clash.reply, /caché/);
-  assert.equal(clash.book.decisions.filter(item => !item.replacedBy).length, visual.book.decisions.filter(item => !item.replacedBy).length);
+  assert.match(clash.reply, /quel plan/);
+  assert.equal(clash.book.decisions.filter(item => !item.replacedBy).length, held.book.decisions.filter(item => !item.replacedBy).length);
+});
+
+test("nommer le plan permet le reflet, et la prise déjà gardée reste", () => {
+  const asked = turn(input({ text: BRIEFS[8]!.ambiguous, suffix: "refq" }));
+  if (asked.kind !== "ask") return;
+  const held = turn(input({ text: "Seulement la réaction", suffix: "refa", book: asked.book }));
+  if (held.kind !== "apply") return;
+  const filmed: Storyboard = {
+    ...held.board,
+    sequences: held.board.sequences.map(seq => ({
+      ...seq,
+      plans: seq.plans.map(plan => ({ ...plan, etat: "tourne" as const, planFilmId: "kept-take" })),
+    })),
+  };
+  const revised = turn(input({ text: "Finalement, montre-le dans le reflet de ce plan.", suffix: "rev", book: held.book, board: filmed }));
+  assert.equal(revised.kind, "apply");
+  if (revised.kind !== "apply") return;
+  const shot = tousLesPlans(revised.board)[0]!;
+  assert.match(shot.action, /reflet/);
+  assert.match(shot.promptManuel ?? "", /second face visible in the glass/);
+  assert.doesNotMatch(shot.promptManuel ?? "", APPARATUS);
+  assert.equal(shot.etat, "tourne");
+  assert.equal(shot.planFilmId, "kept-take");
+  assert.match(revised.reply, /prise déjà gardée/);
+});
+
+test("le carnet survit à l'export, un JSON cassé n'est pas écrasé, un ancien livre s'ouvre", () => {
+  const asked = turn(input({ text: BRIEFS[0]!.ambiguous, suffix: "saveq" }));
+  if (asked.kind !== "ask") return;
+  const answered = turn(input({ text: asked.question.choices[1]!.label, suffix: "savea", book: asked.book }));
+  if (answered.kind !== "apply") return;
+  const opened = readDirectionBook(directionJson(answered.book));
+  assert.ok(opened);
+  assert.equal(opened!.decisions.filter(item => !item.replacedBy).length, answered.book.decisions.filter(item => !item.replacedBy).length);
+  assert.equal(directionPath("board-1"), ".uttu/sw-direction-board-1.json");
+  assert.equal(readDirectionBook(null)?.decisions.length, 0);
+  assert.equal(readDirectionBook("")?.pending, null);
+  assert.equal(readDirectionBook("{"), null);
+  const legacy = readDirectionBook(JSON.stringify({
+    schema: 1,
+    decisions: [{
+      id: "old", content: "keep the reaction", effect: "keep the reaction", status: "confirmed", origin: "creator", scope: "scene",
+      constraint: { kind: "reveal", audience: "reaction-only", who: "the other person" },
+      sceneIds: [], shotIds: ["p1"], createdAt: NOW, updatedAt: NOW,
+    }],
+    pending: null,
+    declined: ["listener"],
+  }));
+  assert.equal(legacy?.decisions[0]?.constraint.kind, "staging");
+  assert.equal(legacy?.decisions[0]?.constraint.kind === "staging" && legacy.decisions[0].constraint.withholds?.subject, "the other person");
+  assert.deepEqual(legacy?.declined, ["gaze"]);
+  const old = storyboardVide({ id: "ancien-projet", titre: "Ancien", idee: "Une rue.", now: NOW });
+  assert.equal(lireStoryboard(JSON.stringify(old))?.id, "ancien-projet");
+  const shot = tousLesPlans(answered.board)[0]!;
+  const sent = promptWithDirection(answered.board, shot, opened);
+  assert.match(sent, /person listening/);
+  assert.doesNotMatch(sent, APPARATUS);
+});
+
+test("le graphe d'intention porte le schéma générique et ne réserve aucun crédit", async () => {
+  const graph = directionGraph({ system: DIRECTION_SYSTEM, user: "{\"locale\":\"en\",\"text\":\"hello\"}", seed: 3 }, true);
+  assert.equal(graphVerdict(graph, true).allowed, true);
+  assert.match(JSON.stringify(graph), /TextGenerate/);
+  assert.doesNotMatch(DIRECTION_SYSTEM, FORBIDDEN);
+  for (const file of ["direction.ts", "direction-schema.ts", "direction-sim.ts", "direction-model.ts"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../src/lib/storyweave/${file}`, import.meta.url), "utf8"), FORBIDDEN, file);
+  }
+  const storage: StorageLike = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
+  let balances = 0;
+  let posts = 0;
+  const locks = { request: async (_name: string, _options: unknown, fn: (lock: unknown) => Promise<unknown>) => fn({}) };
+  const ports: ControllerPorts = {
+    storage, vault: { list: async () => [], get: async () => null, put: async () => undefined, remove: async () => undefined },
+    lock: noLock, paidLocks: locks, sessionId: "tab", client: () => ({
+      user: async () => ({ id: "acct" }),
+      submit: async () => { posts += 1; return "job-direction"; },
+      status: async () => "success",
+      job: async () => ({ status: "success", outputs: { "3": { text: ["{\"stance\":\"pass\"}"] } } }),
+    }) as ControllerPorts["client"] extends () => infer C ? C : never,
+    now: () => new Date(NOW), uuid: () => "job-1", seed: () => 1,
+    trancheCapCredits: 10, campaign: { capCredits: 300, priorCredits: 0 },
+    balance: async () => { balances += 1; return 0; },
+    projectAvailable: async () => true, openWeightsMode: true, purpose: "qualification",
+  };
+  const text = await createCinemaController(ports).completeDirection({ user: "{\"locale\":\"en\",\"text\":\"hello\"}" });
+  assert.equal(text, "{\"stance\":\"pass\"}");
+  assert.equal(posts, 1);
+  assert.equal(balances, 0);
+  assert.equal(readLedger(storage).reservations.length, 0);
+  const closed = createCinemaController({ ...ports, paidLocks: null });
+  assert.equal(await closed.completeDirection({ user: "{}" }), null);
+  assert.equal(posts, 1);
 });

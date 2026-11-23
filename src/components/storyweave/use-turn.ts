@@ -24,7 +24,7 @@ import { tousLesPlans, type Storyboard } from "@/lib/storyboard/storyboard";
 import { useStudio } from "../app/studio-session";
 import type { Storyboards } from "../storyboard/use-storyboards";
 import { agentCost, type ShownCost } from "@/lib/storyweave/cost";
-import { consultDirection, type DirectionBook } from "@/lib/storyweave/direction";
+import { consultDirection, directionRequest, type DirectionBook, type DirectionLocale } from "@/lib/storyweave/direction";
 
 export type ThinkStep = "read" | "library" | "writing" | "fitting" | "quote";
 
@@ -111,7 +111,7 @@ export function useStoryweaveTurn(
   ];
 
   const prepare = async (userText: string, boardId: string) => {
-    const lang = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
+    const lang: DirectionLocale = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
     tick("library");
     return studio.cinema.prepareIntent({
       scope: { projectId: studio.studio.project ?? "", storyboardId: boardId },
@@ -121,15 +121,15 @@ export function useStoryweaveTurn(
     });
   };
 
-  const send = async (raw: string) => {
+  const send = async (raw: string, options?: { tools?: () => boolean }) => {
     const texte = raw.trim();
     if (!texte || phase) return;
     cancel.current = false;
     sent.current = false;
     started.current = Date.now();
     const current = boardRef.current;
-    const lang = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
-    const directed = consultDirection({
+    const lang: DirectionLocale = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
+    const input = {
       text: texte,
       locale: lang,
       brief: { idee: current?.idee ?? "", logline: current?.logline ?? "", scenario: current?.scenario ?? "" },
@@ -143,15 +143,24 @@ export function useStoryweaveTurn(
       suffix: nouvelId(),
       format: current?.format ?? "paysage",
       filmedShotIds: direction.filmed(),
-    });
-    if (directed.kind !== "pass") {
+    };
+    const settle = async (directed: ReturnType<typeof consultDirection>) => {
+      if (directed.kind === "pass") return false;
       direction.onBook(directed.book);
       if (directed.kind === "apply") await saveLocal(directed.board, directed.reply);
       else finish(directed.reply);
-      return;
-    }
-    tick("read");
+      return true;
+    };
+    if (await settle(consultDirection(input))) return;
     const online = studio.connected && !!studio.studio.project;
+    if (online) {
+      tick("read");
+      let modelText: string | null = null;
+      try { modelText = await studio.cinema.completeDirection(directionRequest(input)); } catch { modelText = null; }
+      if (cancel.current) return;
+      if (await settle(consultDirection(input, modelText))) return;
+    }
+    if (options?.tools?.()) { setPhase(null); return; }
     if (!online) {
       if (!current) {
         const written = ecrireDepuisRecit(texte, known, {

@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { simulateComfy } from "./helpers/film2-comfy";
+import { simulateDirectionModel } from "./helpers/direction-model";
 
-// A reusable preference appears only after the creator confirms it. No render is launched.
+// A film-wide gaze preference appears only after the creator says yes. No render is launched.
 
 const OUT = "/opt/cursor/artifacts";
 
@@ -27,6 +28,7 @@ async function seedProject(page: Page) {
 
 async function openStudio(page: Page) {
   await simulateComfy(page);
+  await simulateDirectionModel(page);
   await page.goto("/storyboard");
   await expect(page.locator("[data-storyweave][data-ready='true']")).toBeVisible({ timeout: 60_000 });
   await seedProject(page);
@@ -40,31 +42,37 @@ async function say(page: Page, text: string) {
   await page.locator("[data-sw-send]").click();
 }
 
-test("two listening choices can become a film preference, on a phone", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobile", "390 px");
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 390, height: 844 });
+test("two listening choices can become a film preference", async ({ page }) => {
+  test.setTimeout(180_000);
   await openStudio(page);
 
-  await say(page, "Ils se parlent dans le wagon.");
+  await say(page, "Une dispute à voix basse au restaurant. L'un parle, l'autre encaisse.");
   await expect(page.locator("[data-sw-quick='listener']")).toBeVisible();
   await page.locator("[data-sw-quick='listener']").click();
   await expect(page.locator(".sw-u").last()).toContainText(/écoute/);
   await expect(page.locator("[data-sw-quick='yes']")).toHaveCount(0);
+  await expect(page.locator("[data-sw-quote]")).toHaveCount(0);
 
   await say(page, "Au café, le dialogue reprend.");
+  await expect(page.locator("[data-sw-quick='listener']")).toBeVisible();
   await page.locator("[data-sw-quick='listener']").click();
-  await expect(page.locator(".sw-u").last()).toContainText(/deux dialogues précédents/);
+  await expect(page.locator(".sw-u").last()).toContainText(/deux choix précédents/);
   await expect(page.locator("[data-sw-quick='yes']")).toBeVisible();
   await expect(page.locator("[data-sw-quick='no']")).toBeVisible();
-  mkdirSync(OUT, { recursive: true });
-  await page.screenshot({ path: join(OUT, "regard-question.png") });
+  if ((page.viewportSize()?.width ?? 0) <= 400) {
+    mkdirSync(OUT, { recursive: true });
+    await page.screenshot({ path: join(OUT, "regard-question.png") });
+  }
 
   await page.locator("[data-sw-quick='yes']").click();
-  await expect(page.locator(".sw-u").last()).toContainText(/dialogues de ce film/);
+  await expect(page.locator(".sw-u").last()).toContainText(/pour ce film/);
   await page.locator("[data-sw-open-panel]").click();
   await page.locator("[data-sw-shot='1']").click();
   await expect(page.locator("[data-sw-choice]").filter({ hasText: "Tout le film" })).toBeVisible();
-  await page.locator("[data-sw-choice]").filter({ hasText: "Tout le film" }).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: join(OUT, "regard-preference.png") });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  if ((page.viewportSize()?.width ?? 0) <= 400) {
+    await page.locator("[data-sw-choice]").filter({ hasText: "Tout le film" }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(OUT, "regard-preference.png") });
+  }
 });
