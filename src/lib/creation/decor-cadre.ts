@@ -69,13 +69,14 @@ export function cadrePrompt(input: {
     : AMBIANCE[input.ambiance] ?? AMBIANCE.photos;
   const contexte = (input.contexte ?? []).map(line => line.replace(/\s+/g, " ").trim().slice(0, 320)).filter(Boolean).slice(0, 5);
   return [
-    "Photorealistic photograph of this real place, natural light, real camera, 16:9.",
-    "Real buildings with readable windows, doors, cornices, gutters and weathered materials; real paving, vegetation and sky.",
+    "Photorealistic photograph of this real place in natural light.",
+    "Façades with readable windows, doors, cornices and gutters; weathered stone, render and paint; worn paving; fine real-world texture everywhere.",
     count > 0 ? "Materials, colours and light as in the reference photos of this place." : "",
     ...contexte,
     ambiance,
     detail ? `${detail}.` : "",
-    "Empty of people. No text, no signs with words, no 3D render look, no clay, no low-poly, no checkerboard façades.",
+    // Only what is seen (smart-prompting): a deserted place with blank walls, not a list of things to avoid.
+    "A deserted place; walls and shopfronts are blank, without lettering.",
   ].filter(Boolean).join("\n");
 }
 
