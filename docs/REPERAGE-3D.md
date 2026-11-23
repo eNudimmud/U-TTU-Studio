@@ -26,7 +26,7 @@ et Photorealistic 3D Tiles, et de les envoyer à un modèle d'IA (voir
 | --- | --- | --- |
 | Bâtiments, routes, eau, parcs (monde) | OpenStreetMap via les tuiles vectorielles OpenFreeMap (schéma OpenMapTiles, z14) | ODbL 1.0, « © contributeurs OpenStreetMap », « OpenFreeMap © OpenMapTiles » |
 | Relief (monde) | Terrain Tiles, Mapzen / Tilezen sur AWS Open Data (Terrarium, z13) | Attribution requise : voir https://github.com/tilezen/joerd/blob/master/docs/attribution.md |
-| Sol en Photo-carte (Suisse) | SWISSIMAGE, WMTS swisstopo (z16) | OGD swisstopo, « © swisstopo » |
+| Sol en Photo-carte (Suisse) | SWISSIMAGE, WMTS swisstopo (z16, et z17 au centre : ≈ 0,8 m par pixel, 450 m autour du lieu, 300 m sur téléphone) | OGD swisstopo, « © swisstopo » |
 | Relief (Suisse) | swissALTI3D, profil DTM2 de geo.admin (au plus 16 lignes, 40 requêtes/min, cache par lieu). Terrain Tiles reste le repli. | OGD swisstopo, « Relief : swissALTI3D © swisstopo » |
 | Bâtiments réels, toits compris (Suisse) | swissBUILDINGS3D 3.0, 3D Tiles `3d.geo.admin.ch/.../v1/20260520/`, b3dm + Draco | OGD swisstopo, « Bâtiments : swissBUILDINGS3D 3.0 © swisstopo » |
 | Recherche de lieu | Photon (komoot), données OSM | Utilisation raisonnable : envoi à la validation seulement, 1 requête/s, cache 10 min |
