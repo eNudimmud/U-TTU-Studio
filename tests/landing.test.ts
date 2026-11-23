@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { perMessageCeiling } from "../src/lib/agent/uttu-comfy.ts";
+import { messageCredits } from "../src/lib/storyweave/cost.ts";
 import { LANDING } from "../src/lib/landing/page-copy.ts";
 
 const JARGON = /\b(seedance|comfy|fal|lora|flux|blender|night city)\b/i;
@@ -74,7 +74,7 @@ describe("accueil", () => {
       assert.equal(copy.trust.length, 3, lang);
       assert.match(copy.libraryBody, /style|Stil|estilo/i, lang);
       assert.match(copy.uttuCost, /estim|geschätzt/i, lang);
-      const figure = (lang === "en" ? perMessageCeiling(null).toFixed(1) : perMessageCeiling(null).toFixed(1).replace(".", ","));
+      const figure = (lang === "en" ? messageCredits().toFixed(1) : messageCredits().toFixed(1).replace(".", ","));
       assert.match(copy.uttuCost, new RegExp(figure.replace(".", "\\.")), lang);
       assert.equal(copy.swTitle, "StoryWeave", lang);
       assert.equal(copy.alphaWord, "Alpha", lang);

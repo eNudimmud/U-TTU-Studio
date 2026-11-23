@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { DialogueBar } from "@/components/app/dialogue-bar";
-import { formatCredits } from "@/lib/credits";
+import { formatCredits, formatEstimate } from "@/lib/credits";
 import { assetPath } from "@/lib/site";
 import type { NameProposal } from "@/lib/storyboard/u11-agent";
 import type { ShownCost } from "@/lib/storyweave/cost";
@@ -67,11 +67,15 @@ function ToolCardView({ item, busy }: { item: ToolCard; busy: boolean }) {
 
 const STEPS = ["read", "library", "writing", "fitting", "quote"] as const;
 
+function creditFigure(n: number): string {
+  return Number.isInteger(n) ? formatCredits(n) : formatEstimate(n);
+}
+
 function quoteText(t: (key: string, values?: Record<string, string>) => string, quote: ShownCost): string {
   if (quote.kind === "before-launch") return t("storyweave.beforeLaunch");
-  if (quote.kind === "ceiling") return t("storyweave.ceilingLine", { n: formatCredits(quote.credits) });
-  if (quote.kind === "measured" || quote.kind === "billed") return t("storyweave.billedLine", { n: formatCredits(quote.credits), high: formatCredits(quote.ceiling) });
-  return t("storyweave.estimatedLine", { n: formatCredits(quote.credits), high: formatCredits(quote.ceiling) });
+  if (quote.kind === "ceiling") return t("storyweave.ceilingLine", { n: creditFigure(quote.credits) });
+  if (quote.kind === "measured" || quote.kind === "billed") return t("storyweave.billedLine", { n: creditFigure(quote.credits), high: formatCredits(quote.ceiling) });
+  return t("storyweave.estimatedLine", { n: creditFigure(quote.credits), high: formatCredits(quote.ceiling) });
 }
 
 function stepState(current: TurnPhase["step"], step: (typeof STEPS)[number]): "done" | "now" | "next" {

@@ -24,7 +24,9 @@ import { tousLesPlans, type Storyboard } from "@/lib/storyboard/storyboard";
 import { useStudio } from "../app/studio-session";
 import type { Storyboards } from "../storyboard/use-storyboards";
 import { agentCost, type ShownCost } from "@/lib/storyweave/cost";
+import { runDirectionRead } from "@/lib/storyweave/direction-read";
 import { consultDirection, directionRequest, type DirectionBook, type DirectionLocale } from "@/lib/storyweave/direction";
+import { readsDirection } from "@/lib/storyweave/talk";
 
 export type ThinkStep = "read" | "library" | "writing" | "fitting" | "quote";
 
@@ -151,14 +153,15 @@ export function useStoryweaveTurn(
       else finish(directed.reply);
       return true;
     };
-    if (await settle(consultDirection(input))) return;
     const online = studio.connected && !!studio.studio.project;
-    if (online) {
-      tick("read");
-      let modelText: string | null = null;
-      try { modelText = await studio.cinema.completeDirection(directionRequest(input)); } catch { modelText = null; }
-      if (cancel.current) return;
-      if (await settle(consultDirection(input, modelText))) return;
+    if (readsDirection(texte)) {
+      if (await settle(consultDirection(input))) return;
+      if (online) {
+        tick("read");
+        const modelText = await runDirectionRead(texte, true, () => studio.cinema.completeDirection(directionRequest(input)));
+        if (cancel.current) return;
+        if (await settle(consultDirection(input, modelText))) return;
+      }
     }
     if (options?.tools?.()) { setPhase(null); return; }
     if (!online) {

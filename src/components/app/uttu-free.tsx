@@ -10,7 +10,8 @@ import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { routerChatAllowed } from "@/lib/agent/conversation-route";
 import { useI18n } from "@/components/i18n/provider";
 import { asksCost, formatCr, localReply, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
-import { HISTORY, MAX_MESSAGE, perMessageCeiling, type AgentAction, type AgentErrorCode, type ChatResult, type ProjectContext } from "@/lib/agent/uttu-comfy";
+import { HISTORY, MAX_MESSAGE, type AgentAction, type AgentErrorCode, type ChatResult, type ProjectContext } from "@/lib/agent/uttu-comfy";
+import { messageCredits } from "@/lib/storyweave/cost";
 import { bytesToBase64 } from "@/lib/router/media";
 import { DESCRIBE_MODEL, describeStillBody, readGeminiText } from "@/lib/router/nov15";
 import { useStudio } from "./studio-session";
@@ -60,7 +61,7 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
   const comfy = connected;
   // Open-weights mode: agentEngine is Qwen3-VL. Do not POST /studio-agent/chat (403 ineligible).
   const native = !routerChatAllowed(OPEN_WEIGHTS_MODE);
-  const ceiling = useMemo(() => perMessageCeiling(knowledge), [knowledge]);
+  const ceiling = useMemo(() => messageCredits(knowledge), [knowledge]);
   const cost = formatCr(locale, ceiling);
   // The figure the line shows (one decimal) picks singular or plural.
   const costN = Math.round(ceiling * 10) / 10;
