@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { knowledge } from "../scripts/agent-knowledge.mjs";
-import { formatCr, simItems, simulate, simulateText, type Knowledge } from "../src/lib/agent/uttu.ts";
+import { formatCr, localReply, simItems, simulate, simulateText, type Knowledge } from "../src/lib/agent/uttu.ts";
 
 const k = knowledge("local", false) as Knowledge;
 const cost = (id: string) => k.tools.find(t => t.id === id)!.cost!;
@@ -59,6 +59,37 @@ test("picks merge, and totals are bounded to one decimal", () => {
   assert.equal(sim.lines[0].qty, 3);
   assert.equal(sim.low, 3 * item.cost[0]);
   assert.deepEqual(simulate([]).lines, []);
+});
+
+test("a duration is not a count, and a moving photo is image-to-video", () => {
+  const photo = simulateText(k, "fr", "Combien pour animer ma photo en vidéo de 5 s ?");
+  assert.ok(photo);
+  assert.deepEqual(photo.lines.map(l => [l.item.id, l.qty]), [["vid-wan", 1]]);
+  const english = simulateText(k, "en", "How much to animate my photo for 5 seconds?");
+  assert.ok(english);
+  assert.deepEqual(english.lines.map(l => [l.item.id, l.qty]), [["vid-wan", 1]]);
+  const takes = simulateText(k, "fr", "Combien coûtent 3 vidéos de 5 secondes ?");
+  assert.ok(takes);
+  assert.equal(takes.lines[0].item.id, "vid-texte");
+  assert.equal(takes.lines[0].qty, 3);
+  const longer = simulateText(k, "fr", "Combien pour agrandir une vidéo de 10 secondes ?");
+  assert.ok(longer);
+  assert.equal(longer.lines[0].item.id, "vid-finaliser");
+  assert.equal(longer.lines[0].qty, 2);
+});
+
+test("a subscription question is free, and removing a background opens the tool", () => {
+  const sub = localReply(k, "fr", "Faut-il un abonnement ?", false);
+  assert.equal(sub?.kind, "faq");
+  if (sub?.kind === "faq") assert.match(sub.hits[0].text, /crédits seuls/i);
+  const start = localReply(k, "en", "How do I start?", false);
+  assert.equal(start?.kind, "faq");
+  const cut = localReply(k, "fr", "enlève le fond", true);
+  assert.deepEqual(cut, { kind: "tool", tool: "ret-detourer" });
+  const where = localReply(k, "fr", "Où est le montage ?", true);
+  assert.equal(where?.kind, "faq");
+  const plan = localReply(k, "fr", "Prépare trois prises avec ce personnage", true);
+  assert.equal(plan?.kind, "plan");
 });
 
 test("credits are written the local way", () => {

@@ -11,7 +11,7 @@ import { assetPath } from "@/lib/site";
 import { classifyTwo, readTwo, tiltFor, type Finger, type TwoMode, type TwoReading } from "@/lib/repere3d/gesture";
 import { gltfToLocal, heightOffset, keepSwiss, osmMassingColor, soberColor, splitB3dm, swissContents, swissRadius, swissTileCap, type SwissBuilding } from "@/lib/repere3d/swiss-buildings";
 import { plafondBatiments, rayonFor, streetStand, type Quartier } from "@/lib/repere/quartier";
-import { BUILDING_Z, DEM_Z, SWISS_Z, LocalFrame, headingOf, inSwitzerland, tileOrigin, tileSize, tilesAround, type TileId } from "@/lib/repere3d/geo";
+import { BUILDING_Z, DEM_Z, LocalFrame, headingOf, inSwitzerland, swissPhotoLayers, tileOrigin, tileSize, tilesAround, type TileId } from "@/lib/repere3d/geo";
 import { OPENFREEMAP_TILEJSON, decodeTile, parseTileJson, tileUrl, type Area, type Building, type Road, type TileShapes } from "@/lib/repere3d/osm-tiles";
 import { decodeTerrarium, makeSampler, terrariumUrl, type HeightTile } from "@/lib/repere3d/terrain";
 import { cachedAlti, gridFromSamples, sampleGrid } from "@/lib/repere3d/alti";
@@ -1349,19 +1349,26 @@ export class Reperage3D {
     ctx.fillRect(0, 0, n, n);
     const k = n / size;
     const centre = frame.toLonLat(0, 0);
-    const tiles = tilesAround(centre.lon, centre.lat, half, SWISS_Z, 49);
     let ok = 0;
-    await Promise.all(tiles.map(async tile => {
-      try {
-        const image = await getImage(SWISSIMAGE.replace("{z}", String(tile.z)).replace("{x}", String(tile.x)).replace("{y}", String(tile.y)), signal);
-        const o = tileOrigin(tile);
-        const s = tileSize(tile.z);
+    // Coarse first, then the finer centre on top: a missing fine tile leaves the coarse one visible.
+    for (const layer of swissPhotoLayers(half, this.options.mobile)) {
+      const tiles = tilesAround(centre.lon, centre.lat, layer.radius, layer.z, layer.max);
+      const loaded = await Promise.all(tiles.map(async tile => {
+        try {
+          return { tile, image: await getImage(SWISSIMAGE.replace("{z}", String(tile.z)).replace("{x}", String(tile.x)).replace("{y}", String(tile.y)), signal) };
+        } catch { return null; /* a missing tile stays grey (or coarse) */ }
+      }));
+      if (signal.aborted || frame !== this.frame) return;
+      for (const item of loaded) {
+        if (!item) continue;
+        const o = tileOrigin(item.tile);
+        const s = tileSize(item.tile.z);
         const a = frame.fromMerc(o.x, o.y);
         const b = frame.fromMerc(o.x + s, o.y - s);
-        ctx.drawImage(image, (a.x + half) * k, (a.z + half) * k, (b.x - a.x) * k, (b.z - a.z) * k);
+        ctx.drawImage(item.image, (a.x + half) * k, (a.z + half) * k, (b.x - a.x) * k, (b.z - a.z) * k);
         ok += 1;
-      } catch { /* a missing tile stays grey */ }
-    }));
+      }
+    }
     if (signal.aborted || frame !== this.frame) return;
     if (ok === 0) {
       this.photoState = "fail";

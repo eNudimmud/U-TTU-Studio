@@ -43,3 +43,33 @@ export function sunVector(sun: Sun): [number, number, number] {
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
+
+/** The season of a shoot. The day of the year it stands for depends on the hemisphere. */
+export type Saison = "printemps" | "ete" | "automne" | "hiver";
+export const SAISONS: readonly Saison[] = ["printemps", "ete", "automne", "hiver"];
+/** Equinoxes and solstices, northern hemisphere: 20 March, 21 June, 22 September, 21 December. */
+const SEASON_DAY: Record<Saison, number> = { printemps: 79, ete: 172, automne: 265, hiver: 355 };
+const OPPOSITE: Record<Saison, Saison> = { printemps: "automne", ete: "hiver", automne: "printemps", hiver: "ete" };
+
+export function seasonDay(saison: Saison, lat: number): number {
+  return SEASON_DAY[lat < 0 ? OPPOSITE[saison] : saison];
+}
+
+/** The season a date falls in at this latitude (astronomical seasons). */
+export function saisonDu(date: Date, lat: number): Saison {
+  const day = dayOfYear(date);
+  const north: Saison = day >= 355 || day < 79 ? "hiver" : day < 172 ? "printemps" : day < 265 ? "ete" : "automne";
+  return lat < 0 ? OPPOSITE[north] : north;
+}
+
+/** Local solar time of a preset, « 09:00 ». */
+export function heureSolaire(preset: SunPreset): string {
+  const h = HOURS[preset];
+  return `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+}
+
+/** A preset on the representative day of a season, kept above the horizon like sunPreset. */
+export function sunFor(preset: SunPreset, saison: Saison, lat: number): Sun {
+  const sun = sunPosition(lat, seasonDay(saison, lat), HOURS[preset]);
+  return { azimuth: sun.azimuth, altitude: Math.max(8, Math.min(85, sun.altitude)) };
+}

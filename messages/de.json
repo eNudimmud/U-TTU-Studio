@@ -7,7 +7,7 @@
   "skip": "Zum Inhalt",
   "meta": {
     "title": "U*TTU Studio — Open-Source-KI-Filmstudio auf ComfyUI",
-    "description": "Kino und Anime teilen fünf Schritte: Besetzung, Kulisse, Take, Schnitt, Finalisieren. {n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, eine Kalkulation vor jedem.",
+    "description": "{n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, eine Kalkulation vor jedem. Kino und Anime brauchen ein Comfy-Cloud-Abo.",
     "studioTitle": "Das Studio — U*TTU Studio",
     "studioDescription": "Zuerst die Geschichte, dann die Credits-Werkzeuge. Kino und Anime bleiben für sich. Eine Kalkulation, bevor etwas gesendet wird.",
     "libraryTitle": "Mein Studio — U*TTU Studio",
@@ -40,8 +40,8 @@
   },
   "accueil": {
     "kicker": "Open Source · MIT · auf ComfyUI",
-    "h1": "Dein <em>Studio</em> für Kino und Anime.",
-    "sub": "Kino und Anime teilen Besetzung, Kulisse, Take, Schnitt und Finalisieren. Nur die Modelle ändern sich: Realfilm oder Animation.",
+    "h1": "Dein <em>Studio</em> für das Bild, das du brauchst.",
+    "sub": "Öffne ein Werkzeug, oder erzähl die Geschichte in StoryWeave. Kino und Anime brauchen ein Comfy-Cloud-Abo.",
     "sub2": "{n} Werkzeuge auf deinem Comfy-Konto, bezahlt mit deinen Credits, mit einer Kalkulation vor jedem.",
     "g1": "Eine Figur, dieselbe in jeder Einstellung.",
     "g1Alt": "Uttu, eine verhüllte spinnenartige Göttin der Schöpfung, auf einem nächtlichen Kai",
@@ -1264,8 +1264,7 @@
     "eq": {
       "view": "3D-Ansicht",
       "photos": "Fotos vom Ort",
-      "decor": "Deine Kulisse",
-      "note": "Beispielbild, außerhalb von Comfy erstellt"
+      "note": "Deine 3D-Ansicht und Fotos des Ortes leiten die erstellte Kulisse."
     },
     "searchLabel": "Eine Adresse, ein Platz, eine Stadt",
     "searchWhy": "Gib mindestens zwei Buchstaben ein.",
@@ -1350,10 +1349,6 @@
       "aube": "Morgengrauen",
       "jour": "Tageslicht"
     },
-    "strict": {
-      "label": "Strenger Rahmen",
-      "soon": "bald"
-    },
     "quote": "{n, plural, one {≈ {credits} Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "refs": {
       "alt": "Foto {n}: {name}"
@@ -1380,7 +1375,9 @@
       "connect": "Verbinde zuerst dein Comfy-Konto: Die Kulisse entsteht mit deinen Comfy-Credits.",
       "low": "Dein Comfy-Guthaben reicht nicht für diese Kulisse (höchstens {high} {highCount, plural, one {Credit} other {Credits}}).",
       "cancel": "Abbrechen",
-      "yes": "Ja, erstellen"
+      "yes": "Ja, erstellen",
+      "cloud": "Diese Kulisse braucht zusätzlich zu den Credits ein aktives Comfy-Cloud-Abo (sie läuft auf Comfy-Cloud-GPUs). Dieses Konto hat keins: nichts wurde gesendet oder ausgegeben.",
+      "cloudCheck": "Comfy hat auf die Kontoprüfung nicht geantwortet. Nichts wurde gesendet; versuch es noch einmal."
     },
     "making": "Comfy erstellt deine Kulisse…",
     "make": {
@@ -1390,7 +1387,8 @@
       "title": "Deine Kulisse ist fertig",
       "saved": "Sie ist bei deinen Kulissen gespeichert.",
       "again": "Nochmal",
-      "go": "In einer Einstellung nutzen"
+      "go": "In einer Einstellung nutzen",
+      "size": "Die Kulisse kommt in {w} × {h}. Für eine Lieferung über HD vergrößere sie auf 2K, ohne etwas neu zu zeichnen:"
     },
     "example": {
       "tag": "Beispiel",
@@ -1398,7 +1396,9 @@
       "a": "3D-Ansicht",
       "b": "Straßenfoto",
       "c": "Deine Kulisse",
-      "note": "Beispielbild, außerhalb von Comfy erstellt. Kein Comfy-Rendering."
+      "note": "Beispielbild, außerhalb von Comfy erstellt. Kein Comfy-Rendering.",
+      "cIllu": "Illustration",
+      "noteReal": "Mit diesem Tool erstellt am {date} ({modele}), echte Kosten: {credits} {creditsCount, plural, one {Credit} other {Credits}}."
     },
     "pano": {
       "title": "Dreh die Ansicht und behalte den Ausschnitt",
@@ -1457,6 +1457,26 @@
       "cancel": "Abbrechen",
       "prompt": "Was in der Einstellung passiert",
       "need": "Schreib eine Zeile zur Einstellung."
+    },
+    "fiche": {
+      "found": "Ortsblatt: Dieser Ort hat schon eine Kulisse („{decor}“). Gleicher Seed, gleiche Stimmung, gleiche Fotos: Die Aufnahmen dieses Orts sehen sich ähnlicher.",
+      "on": "Einstellungen des Orts behalten",
+      "off": "Neu anfangen (einschalten, um die Einstellungen zu übernehmen)"
+    },
+    "light": {
+      "moment": "Tageszeit",
+      "saison": "Jahreszeit",
+      "m": {
+        "matin": "Morgen",
+        "midi": "Mittag",
+        "soir": "Abend"
+      },
+      "s": {
+        "printemps": "Frühling",
+        "ete": "Sommer",
+        "automne": "Herbst",
+        "hiver": "Winter"
+      }
     }
   },
   "suite": {
@@ -1943,6 +1963,22 @@
       "3d-point": {
         "title": "Bild zu 3D",
         "line": "Baut ein kleines texturiertes Modell aus einem Standbild."
+      },
+      "prod-seedream": {
+        "title": "Produktfoto",
+        "line": "Setzt dein Produkt in dein Foto, nur mit Credits."
+      },
+      "color-seedream": {
+        "title": "Eine Zeichnung kolorieren",
+        "line": "Koloriert deine Zeichnung, jede Linie bleibt, nur mit Credits."
+      },
+      "sheet-seedream": {
+        "title": "Figurenblatt",
+        "line": "Vorne, Dreiviertel, Profil und Rücken aus einem Bild, nur mit Credits."
+      },
+      "thumb-seedream": {
+        "title": "Video-Vorschaubild",
+        "line": "Ein breites Vorschaubild aus einem Bild, mit deinem Titel, nur mit Credits."
       }
     },
     "modelName": {
@@ -1965,7 +2001,7 @@
       "son-voix-ouverte": "Aus einem Clip",
       "son-voix": "HeyGen",
       "son-musique-ouverte": "Einfache Musik",
-      "son-musique": "Pika",
+      "son-musique": "Sonilo",
       "son-bruitage-ouvert": "Einfaches Geräusch",
       "son-bruitage": "ElevenLabs",
       "vid-genjutsu": "Higgsfield Genjutsu",
@@ -2015,7 +2051,11 @@
       "vid-vert": "Bria",
       "vid-fond-remplacer": "Bria",
       "vid-omni": "Kling",
-      "3d-point": "Stability"
+      "3d-point": "Stability",
+      "prod-seedream": "Seedream 5.5",
+      "color-seedream": "Seedream 5.5",
+      "sheet-seedream": "Seedream 5.5",
+      "thumb-seedream": "Seedream 5.5"
     },
     "model": "Modell",
     "modelChange": "Modell wechseln",
@@ -2051,7 +2091,9 @@
       "person": "Person",
       "garment": "Kleidungsstück",
       "photo": "Bild zum Umstylen",
-      "style": "Stil zum Übernehmen"
+      "style": "Stil zum Übernehmen",
+      "scene": "Ausgangsfoto",
+      "produit": "Produkt"
     },
     "costWait": "Dauer wird gelesen…",
     "camera": {
@@ -2177,6 +2219,12 @@
       "last": "Letztes Bild",
       "hint": "Optional. Der Clip läuft vom ersten zum letzten Bild, etwa 4 Sekunden.",
       "needFirst": "Füge ein erstes Bild zum letzten hinzu."
+    },
+    "produit": {
+      "hint": "Ein Ausgangsfoto, dann ein Foto des Produkts (flach oder freigestellt). Ein kurzer Satz kann sagen, wohin es kommt."
+    },
+    "miniature": {
+      "hint": "Der Titel auf dem Vorschaubild (optional, höchstens 60 Zeichen)."
     }
   },
   "top": {
@@ -2255,7 +2303,32 @@
     },
     "settings": "Obsidian-Ordner",
     "search": "Eine Kreation suchen",
-    "emptyCta": "Etwas erstellen"
+    "emptyCta": "Etwas erstellen",
+    "costs": {
+      "csv": "Projektkosten (CSV)",
+      "file": "kosten",
+      "total": "gelesene echte Kosten: {credits} {creditsCount, plural, one {Credit} other {Credits}}",
+      "unread": "{count, plural, one {# ohne gelesene Kosten} other {# ohne gelesene Kosten}}",
+      "kind": {
+        "personnage": "Figur",
+        "decor": "Ort",
+        "plan": "Video",
+        "son": "Ton",
+        "importe": "Datei"
+      },
+      "h": {
+        "date": "Datum",
+        "kind": "Art",
+        "name": "Name",
+        "tool": "Werkzeug",
+        "model": "Modell",
+        "quote": "Kalkulation (geschätzte Credits)",
+        "real": "Echte Kosten (Credits)",
+        "file": "Datei",
+        "total": "Summe"
+      },
+      "count": "{count, plural, one {# Erstellung} other {# Erstellungen}}"
+    }
   },
   "toolswitch": {
     "change": "Werkzeug wechseln",
@@ -2446,7 +2519,7 @@
     "openAria": "U*TTU, deinen Studio-Guide, öffnen oder schließen",
     "welcome": "Ich bin Uttu, der Agent des Studios. Sag mir, was du drehen willst: Ich antworte, schlage dir das Werkzeug oder den Plan vor, und du siehst den Kostenvoranschlag vor jedem Rendern. Jede Nachricht zahlt dein Comfy-Konto.",
     "ask": "Deine Frage an Uttu",
-    "placeholder": "z. B. Was kosten 3 Porträts + 2 LTX-Takes?",
+    "placeholder": "z. B. Was kosten 3 schnelle Bilder + 2 Stimmen?",
     "send": "Senden",
     "you": "Du",
     "me": "Uttu",
@@ -2456,12 +2529,13 @@
     "suggest": "Ideen für Fragen",
     "suggestions": {
       "start": "Wie fange ich an?",
-      "cost": "Was kosten 3 Porträts + 2 LTX-Takes?",
+      "cost": "Was kosten 3 schnelle Bilder + 2 Stimmen?",
       "free": "Was kostet Credits?",
       "cancel": "Kann ich einen Render abbrechen?"
     },
     "notFound": "Darauf weiß ich keine Antwort, und ich sage dir das lieber, als etwas zu erfinden. Versuch andere Wörter oder öffne Werkzeuge: Jede Karte zeigt ihre Kalkulation.",
     "planHint": "Das klingt nach einer Aktion für dein Projekt. Ich gebe sie an den Produktionsplan unten weiter: Prüf sie und tipp dann auf „Meinen Plan vorbereiten“.",
+    "toolHint": "Das ist ein Werkzeug. Öffne es unten. Der Preis steht da, bevor etwas ausgegeben wird.",
     "planButton": "Zum Produktionsplan",
     "seeAlso": "Siehe auch:",
     "open": "Öffnen",
@@ -2659,8 +2733,8 @@
     "comfy": {
       "mode": "U*TTU-Modus",
       "free": "Ohne Konto · Kostenrechner",
-      "paidNote": "Comfy-Agent aktiv: Jede Nachricht läuft über dein Comfy-Konto (GPT-5 Nano über Comfy Router). Das Studio zahlt nichts und speichert deinen Schlüssel nicht. Der Agent startet nichts: Du klickst, nach dem üblichen Kostenvoranschlag.",
-      "paidNoteSession": "Comfy-Agent aktiv: Jede Nachricht läuft über deine Comfy-Anmeldung (GPT-5 Nano über Comfy Router). Das Studio zahlt nichts und speichert nichts von deinem Konto auf seinen Servern: Deine Comfy-Sitzung bleibt in diesem Browser. Der Agent startet nichts: Du klickst, nach dem üblichen Kostenvoranschlag.",
+      "paidNote": "Comfy-Agent aktiv: Jede Nachricht läuft über dein Comfy-Konto (GPT-6 Luna über Comfy Router). Das Studio zahlt nichts und speichert deinen Schlüssel nicht. Der Agent startet nichts: Du klickst, nach dem üblichen Kostenvoranschlag.",
+      "paidNoteSession": "Comfy-Agent aktiv: Jede Nachricht läuft über deine Comfy-Anmeldung (GPT-6 Luna über Comfy Router). Das Studio zahlt nichts und speichert nichts von deinem Konto auf seinen Servern: Deine Comfy-Sitzung bleibt in diesem Browser. Der Agent startet nichts: Du klickst, nach dem üblichen Kostenvoranschlag.",
       "invite": "{n, plural, one {Um mit Uttu zu sprechen, verbinde dein Comfy-Konto: Jede Nachricht kostet höchstens ≈ {cost} Credit geschätzt, bezahlt von deinem Konto.} other {Um mit Uttu zu sprechen, verbinde dein Comfy-Konto: Jede Nachricht kostet höchstens ≈ {cost} Credits geschätzt, bezahlt von deinem Konto.}}",
       "inviteButton": "Mein Comfy-Konto verbinden",
       "gateTitle": "Vor deiner ersten kostenpflichtigen Nachricht",
@@ -2672,7 +2746,7 @@
       "spent": "{n, plural, one {≈ {cost} Credit geschätzt für diese Nachricht} other {≈ {cost} Credits geschätzt für diese Nachricht}}",
       "spentMax": "{n, plural, one {höchstens ≈ {cost} Credit geschätzt für diese Nachricht} other {höchstens ≈ {cost} Credits geschätzt für diese Nachricht}}",
       "local": "Vom Studio berechnet, ohne kostenpflichtigen Aufruf.",
-      "nativeNote": "Open-Weights-Modus: Uttu antwortet aus dem Studio. Die Engine ist Qwen3-VL 8B; dieses Gespräch ruft GPT-5 Nano nicht auf und sendet keinen Job. Hier wird kein Guthaben verbraucht.",
+      "nativeNote": "Open-Weights-Modus: Uttu antwortet aus dem Studio. Die Engine ist Qwen3-VL 8B; dieses Gespräch ruft GPT-6 Luna nicht auf und sendet keinen Job. Hier wird kein Guthaben verbraucht.",
       "nativeGuide": "Ich antworte hier ohne gehostetes Modell. Qwen3-VL 8B ist die native Engine und noch ein Kandidat: dieses Feld startet keine Cloud-Lesung. Beschreib eine Aktion (Figur, Kulisse, Einstellung), dann gebe ich sie an den Produktionsplan. Es wurde nichts gesendet.",
       "openTool": "Werkzeug {name} öffnen",
       "toolCost": "≈ {low}–{high} {highCount, plural, one {Credit} other {Credits}} geschätzt pro Start",
@@ -3041,7 +3115,9 @@
         "annuler": "Strg+Z",
         "retablir": "Strg+Umschalt+Z",
         "supprimer": "Entf"
-      }
+      },
+      "aiNotice": "Die Datei vermerkt in ihren Informationen (Metadaten), dass sie KI-generierte Inhalte enthält.",
+      "aiNoticeNone": "Der schärfere Film kommt von Comfy ohne den Vermerk „KI-generierte Inhalte“ in seinen Informationen zurück: Sag es deinem Kunden."
     }
   },
   "exampleItems": {
@@ -3122,11 +3198,11 @@
     "label": "Abo-Universen",
     "cinema": {
       "name": "Kino",
-      "line": "Die Realfilm-Modelle werden für dich gewählt: Klein, Qwen, LTX, MiniMax H3, SeedVR2."
+      "line": "Realfilm. Braucht ein Comfy-Cloud-Abo. Die Modelle werden für dich gewählt."
     },
     "anime": {
       "name": "Anime",
-      "line": "Die Animationsmodelle werden für dich gewählt: Krea 2 Turbo mit einem Stil-LoRA, Wan 2.2 mit AniSora, LTX-2.5, Real-ESRGAN anime."
+      "line": "Animation. Braucht ein Comfy-Cloud-Abo. Die Modelle werden für dich gewählt."
     }
   },
   "clair": {
@@ -3136,7 +3212,7 @@
     "closedWord": "Geschlossen",
     "uniKicker": "Abo-Universen",
     "allTools": "Alle Werkzeuge",
-    "universesTitle": "Zwei eigene Räume.",
+    "universesTitle": "Kino und Anime brauchen ein Abo.",
     "universesLead": "Zwei Abo-Universen. Jedes wählt seine Modelle selbst. Du suchst dir keins aus.",
     "pictureTitle": "Ein Bild für sich",
     "pictureLead": "Schnelle Credits-Werkzeuge, wenn die Arbeit ein Bild oder eine Einstellung ist. Ein Film entsteht in Geschichte.",

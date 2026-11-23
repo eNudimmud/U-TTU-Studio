@@ -1,5 +1,5 @@
 [
-  { "id": "accueil", "path": "/", "title": "U*TTU Studio — Open-source AI film studio on ComfyUI", "ogTitle": "One studio for Cinema and Anime.", "kicker": "Open source · MIT · on ComfyUI", "description": "Cinema and Anime share five steps: Cast, Set, Shoot, Edit, Finish. Every render shows its estimated credits first." },
+  { "id": "accueil", "path": "/", "title": "U*TTU Studio — Open-source AI film studio on ComfyUI", "ogTitle": "One studio for the picture you need.", "kicker": "Open source · MIT · on ComfyUI", "description": "Open a tool, or tell the story in StoryWeave. Every render shows its estimated credits first. Cinema and Anime need a Comfy Cloud subscription." },
   { "id": "studio", "path": "/studio", "title": "The studio — U*TTU Studio", "ogTitle": "The studio.", "kicker": "CAST · SET · SHOOT · EDIT", "description": "Two photos, a set, an action. The video renders on your Comfy account, with the estimated credits shown first." },
   { "id": "creations", "path": "/mon-studio", "title": "My creations — U*TTU Studio", "ogTitle": "My creations.", "kicker": "One library", "description": "Images, videos, 3D, sounds, characters, places and takes, kept on your device." }
 ]

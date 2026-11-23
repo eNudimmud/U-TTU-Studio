@@ -19,7 +19,7 @@ export type Copy = Record<Locale, string>;
 export type Control =
   | { kind: "text" | "textarea"; key: string; required: boolean; label: Copy }
   | { kind: "file"; key: string; media: "image" | "video" | "audio" | "mesh"; required: boolean; label: Copy; max?: number }
-  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy }[] }
+  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy; credits?: number; high?: number }[]; defaultValue?: string }
   | { kind: "number"; key: string; required: boolean; label: Copy; min: number; max: number; step?: number; defaultValue: number }
   | { kind: "toggle"; key: string; label: Copy };
 
@@ -95,6 +95,16 @@ function strings(value: unknown, where: string): string[] {
   });
 }
 
+function optionsHaveCredits(options: unknown): boolean {
+  return Array.isArray(options) && options.some(option => isRecord(option) && option.credits !== undefined);
+}
+
+/** The choice a select opens on: its declared default, otherwise the first option (the cheapest, when the list is sorted that way). */
+export function selectDefault(input: Extract<Control, { kind: "select" }>): string {
+  if (input.defaultValue && input.options.some(option => option.value === input.defaultValue)) return input.defaultValue;
+  return input.options[0]?.value ?? "";
+}
+
 function numberOf(value: unknown, where: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) fail(`${where} is not a number`);
   return value;
@@ -119,10 +129,25 @@ function controlOf(value: unknown, index: number): Control {
   if (value.kind === "select") {
     if (!Array.isArray(value.options) || value.options.length === 0) fail(`inputs[${index}].options`);
     const options = value.options.map((option, optionIndex) => {
-      if (!isRecord(option) || typeof option.value !== "string" || !option.value.trim()) fail(`inputs[${index}].options[${optionIndex}]`);
-      return { value: option.value.trim(), label: copyOf(option.label, `inputs[${index}].options[${optionIndex}].label`) };
+      const where = `inputs[${index}].options[${optionIndex}]`;
+      if (!isRecord(option) || typeof option.value !== "string" || !option.value.trim()) fail(where);
+      const credits = option.credits === undefined ? undefined : numberOf(option.credits, `${where}.credits`);
+      if (credits !== undefined && credits <= 0) fail(`${where}.credits`);
+      const high = option.high === undefined ? undefined : numberOf(option.high, `${where}.high`);
+      if (high !== undefined && (credits === undefined || high < credits)) fail(`${where}.high`);
+      if (optionsHaveCredits(value.options) && credits === undefined) fail(`${where}.credits`);
+      return {
+        value: option.value.trim(),
+        label: copyOf(option.label, `${where}.label`),
+        ...(credits !== undefined ? { credits } : {}),
+        ...(high !== undefined ? { high } : {}),
+      };
     });
-    return { kind: "select", key, required: value.required === true, label, options };
+    const defaultValue = value.defaultValue === undefined ? undefined : value.defaultValue;
+    if (defaultValue !== undefined && (typeof defaultValue !== "string" || !options.some(option => option.value === defaultValue))) {
+      fail(`inputs[${index}].defaultValue`);
+    }
+    return { kind: "select", key, required: value.required === true, label, options, ...(defaultValue !== undefined ? { defaultValue } : {}) };
   }
   if (value.kind === "number") {
     const min = numberOf(value.min, `inputs[${index}].min`);
