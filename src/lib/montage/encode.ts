@@ -18,6 +18,19 @@ export function audioLead(firstPacketTimestamp: number, sampleRate: number): num
   return samples / sampleRate;
 }
 
+/**
+ * Written in every MP4 the studio exports (title, comment and description tags), in the four languages
+ * of the studio: a client, a platform or a broadcaster can read that the film contains AI-generated
+ * content. Machine-readable only: nothing is drawn on the picture.
+ */
+export const AI_NOTICE = "Contains AI-generated content · Contenu généré par IA · Enthält KI-generierte Inhalte · Contiene contenido generado por IA — U*TTU Studio";
+
+/** The metadata tags of an exported film. */
+export function exportTags(name: string, at: Date = new Date()): { title?: string; comment: string; description: string; date: Date } {
+  const title = name.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 120);
+  return { ...(title ? { title } : {}), comment: AI_NOTICE, description: AI_NOTICE, date: at };
+}
+
 export interface ExportInput {
   edit: Edit;
   vertical?: boolean;
@@ -289,6 +302,7 @@ export async function exportMp4(input: ExportInput & { strict?: boolean }): Prom
     const sound = new mediabunny.AudioBufferSource({ codec, quality }, { startTimestamp: lead });
     output.addVideoTrack(picture);
     output.addAudioTrack(sound);
+    output.setMetadataTags(exportTags(input.edit.name));
     await output.start();
     for (let frame = 0; frame < frames; frame += 1) {
       await drawAt(Math.min(seconds - 0.001, frame * frameDuration));

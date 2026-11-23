@@ -49,17 +49,6 @@ export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
           </div>)}
         </div>
       </section>
-      <section className="g-sec" id="cgi">
-        <h2>{copy.cgiTitle}</h2>
-        <p className="g-muted">{copy.cgiBody}</p>
-        <p><a className="g-link" href={assetPath("/studio?u=cinema")}>{copy.cgiLink} ›</a> · <a className="g-link" href={assetPath("/guide/cgi")}>/guide/cgi</a></p>
-      </section>
-      <section className="g-sec" id="look">
-        <h2>{copy.lookTitle}</h2>
-        <p className="g-muted">{copy.lookBody}</p>
-        <p><a className="g-link" href={assetPath("/anime")}>/anime</a> · <a className="g-link" href={assetPath("/anime/bible")}>/anime/bible</a></p>
-        <p><a className="g-link" href={assetPath("/guide/anime")}>{copy.animeGuideLink} ›</a></p>
-      </section>
       <section className="g-sec" id="costs">
         <h2>{copy.costsTitle}</h2>
         <div>
@@ -85,6 +74,17 @@ export function GuideHome({ costs }: { costs: readonly GuideCost[] }) {
           {CATEGORIES.map(id => <a key={id} className="g-link" href={assetPath(`/studio#outils/${id}`)}>{CATEGORY[id].title[lang]} ›</a>)}
         </nav>
       </section>
+      <section className="g-sec" id="cgi">
+        <h2>{copy.cgiTitle}</h2>
+        <p className="g-muted">{copy.cgiBody}</p>
+        <p><a className="g-link" href={assetPath("/studio?u=cinema")}>{copy.cgiLink} ›</a> · <a className="g-link" href={assetPath("/guide/cgi")}>/guide/cgi</a></p>
+      </section>
+      <section className="g-sec" id="look">
+        <h2>{copy.lookTitle}</h2>
+        <p className="g-muted">{copy.lookBody}</p>
+        <p><a className="g-link" href={assetPath("/anime")}>/anime</a> · <a className="g-link" href={assetPath("/anime/bible")}>/anime/bible</a></p>
+        <p><a className="g-link" href={assetPath("/guide/anime")}>{copy.animeGuideLink} ›</a></p>
+      </section>
     </div>
   </>;
 }
@@ -94,7 +94,7 @@ function useActiveSection(ids: string[]): string {
   const [active, setActive] = useState(ids[0] ?? "");
   const key = ids.join(",");
   useEffect(() => {
-    const list = key.split(",").filter(Boolean);
+    const list = key.split(",").filter(Boolean).sort((a, b) => (document.getElementById(a)?.offsetTop ?? 0) - (document.getElementById(b)?.offsetTop ?? 0));
     const pick = () => {
       let current = list[0] ?? "";
       // A section is current once its top reaches the line where an anchor jump puts it (the page's

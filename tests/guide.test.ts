@@ -16,6 +16,8 @@ describe("guide", () => {
       assert.equal(FORBIDDEN.test(text), false, locale);
       assert.equal("steps" in copy, false, locale);
       assert.equal(copy.toc.some(item => item.id === "steps"), false, locale);
+      assert.deepEqual(copy.toc.map(item => item.id), ["start", "costs", "faq", "sheet", "cgi", "look"], locale);
+      assert.doesNotMatch(`${copy.cgiBody} ${copy.lookBody}`, /Klein|anamorphic|rack focus|LoRA|LTX/, locale);
       assert.doesNotMatch(text, /#personnage|#prise|#scene|#montage|#finaliser|\/studio\/cgi/, locale);
       assert.equal(copy.faq.some(item => /Nano Banana/.test(item.a)), false, locale);
       const sub = copy.faq.find(item => /subscription|abonnement|Abo|suscripci[oó]n/i.test(item.q));
