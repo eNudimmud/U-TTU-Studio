@@ -343,13 +343,6 @@ function makeShot(id: string, format: Format, title: string, action: string, fra
   };
 }
 
-function ensureBoard(board: Storyboard | null, source: string, options: { now: string; suffix: string; format: Format }): Storyboard {
-  if (board) return board;
-  const title = (source.split(/[.!?…]/)[0] || "Storyboard").trim().slice(0, 80);
-  const sb = storyboardVide({ id: nouvelId(title || "story", options.suffix), titre: title || "Storyboard", idee: source.slice(0, 600), format: options.format, dureeCible: 15, now: options.now });
-  return { ...sb, scenario: source.slice(0, 8000), logline: title.slice(0, 240) };
-}
-
 function writeShot(board: Storyboard, beat: number, shot: PlanSB, sceneTitle: string, duration: 5 | 8 | 10 | null): { board: Storyboard; id: string } {
   const plans = tousLesPlans(board);
   const existing = beat >= 0 ? plans[beat] : undefined;
@@ -444,15 +437,26 @@ function preferenceQuestion(input: DirectionInput, label: string, topic: string,
   };
 }
 
+/** A reply that never uses beat 0 is counted from 1. The first shot is then beat 0. */
+function shiftOneBased(impacts: ShotImpact[]): ShotImpact[] {
+  const indexed = impacts.filter(item => item.beat >= 0);
+  if (!indexed.length || indexed.some(item => item.beat === 0)) return impacts;
+  return impacts.map(item => item.beat >= 1 ? { ...item, beat: item.beat - 1 } : item);
+}
+
 function applyOption(input: DirectionInput, option: DirectionOption, soundOnly: boolean): DirectionOutcome {
   const format = input.format ?? input.board?.format ?? "paysage";
   const source = (input.book.pending?.topic === "staging" ? input.book.pending.source : "") || input.text.trim() || input.brief.scenario || input.brief.idee;
-  let board = ensureBoard(input.board, source, { now: input.now, suffix: input.suffix, format });
+  let board = input.board ?? undirectedBoard(source, { now: input.now, suffix: input.suffix, format });
   const sceneTitle = (board.sequences[0]?.titre || option.label || "Scene").slice(0, 80);
+  let impacts = shiftOneBased(option.impacts);
+  if (!impacts.length && !soundOnly) {
+    impacts = [{ beat: 0, title: option.label.slice(0, 80), action: option.content.slice(0, 240), framing: null, duration: null, sound: "", prompt: "" }];
+  }
   const prompts: Record<string, string> = {};
   const sounds: Record<string, string> = {};
   const shotIds: string[] = [];
-  for (const impact of option.impacts) {
+  for (const impact of impacts) {
     const prompt = visiblePrompt(impact.prompt, impact.framing);
     const id = tidy("p", `${input.suffix}${shotIds.length}`);
     const shot = makeShot(id, format, impact.title || (soundOnly ? "" : option.label), impact.action, impact.framing, impact.sound, impact.duration);
@@ -579,7 +583,7 @@ function applyReading(input: DirectionInput, reading: DirectionReading): Directi
     return { kind: "contradict", book: input.book, reply };
   }
   if (reading.stance === "ask") {
-    const options = reading.options.filter(option => option.impacts.length > 0).slice(0, 2);
+    const options = reading.options.slice(0, 2);
     if (!reading.question || options.length < 2) return reading.decision ? applyOption(input, reading.decision, reading.soundOnly) : { kind: "pass" };
     const question: DirectionQuestion = {
       id: tidy("q", input.suffix),
@@ -619,7 +623,11 @@ export function undirectedBoard(text: string, options: { now: string; suffix: st
   const beats = sentences.length ? sentences : [text.trim()];
   const title = (beats[0] || "Storyboard").slice(0, 80);
   const sb = storyboardVide({ id: nouvelId(title, options.suffix), titre: title, idee: text.slice(0, 600), format, dureeCible: 15, now: options.now });
-  const plans = beats.map((beat, index) => makeShot(`p${index + 1}`, format, beat.slice(0, 48), beat, "moyen"));
+  const plans = beats.map((beat, index) => {
+    const shot = makeShot(`p${index + 1}`, format, beat.slice(0, 48), beat, "moyen");
+    shot.promptManuel = visiblePrompt(beat, "moyen") || null;
+    return shot;
+  });
   return { ...sb, logline: beats[0]?.slice(0, 240) ?? "", scenario: text.slice(0, 8000), sequences: [{ id: "s1", titre: title, resume: beats[0]?.slice(0, 240) ?? "", plans }] };
 }
 

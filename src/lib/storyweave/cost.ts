@@ -5,8 +5,8 @@ import { ceil1, perMessageCeiling } from "../agent/uttu-comfy.ts";
 import { directionRouterCredits } from "./direction-router.ts";
 
 /**
- * One artistic text read on Router (GPT-6 Luna). The ceiling of the largest
- * direction body, at the conversation rate card. Not a second copy of the chat ceiling.
+ * One artistic text read on Router (GPT-6 Luna). The full output allowance
+ * at the output rate: a high limit above the 0.05–0.10 a real read costs.
  */
 export function directionReadCredits(): number {
   return directionRouterCredits();

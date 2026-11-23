@@ -60,15 +60,21 @@ export const DIRECTION_SYSTEM = [
   "Ask at most one short question, in the director's language (the locale), and only when the answer changes the cut.",
   "Otherwise decide yourself, say so in that language, and mark the decision confirmed, delegated or proposed.",
   "A delegated decision is one the director handed to you. A proposed decision is a suggestion for this scene, not a rule for the film.",
-  "Apply the choice to every shot it touches: action in the director's language, framing, duration, sound, and an English prompt.",
+  "Apply the choice only to the shots it changes. The other beats of the brief stay.",
+  "Beats start at 0. The first shot is beat 0. Do not count from 1.",
+  "duration is only 5, 8 or 10 seconds. No other length.",
+  "Each changed shot has an action in the director's language, a framing, a duration, a sound, and an English prompt.",
   "The English prompt describes only what the viewer sees in that shot. Never name what is hidden.",
+  "Do not repeat the shot scale, and do not describe sound: no engine, no music, no \"we hear\".",
   "Never name the camera, the lens, a reverse shot, or any sentence that explains the device.",
   "Stay consistent with the script and with the shots that follow.",
+  "gaze is an object or null. Example: {\"topic\":\"gaze\",\"choice\":\"listener\"}.",
+  "withholds is an object or null. Example: {\"subject\":\"the former lover\"}.",
   "If a kept decision withholds something and the new text would show it without naming which shot changes, stance is contradict and you do not rewrite.",
   "A rejected take is not a taste. Stance is pass.",
   "Schema: {\"stance\":\"pass|ask|decide|contradict\",\"ambiguity\":\"\",\"question\":\"\",\"options\":[option],\"decision\":option|null,\"contradiction\":\"\",\"reply\":\"\",\"soundOnly\":false,\"clearsWithhold\":false}.",
-  "option: {\"id\":\"\",\"label\":\"\",\"content\":\"\",\"effect\":\"\",\"status\":\"confirmed|delegated|proposed\",\"origin\":\"creator|uttu|script\",\"scope\":\"shot|scene|sequence|project\",\"gaze\":null,\"withholds\":null,\"impacts\":[{\"beat\":0,\"title\":\"\",\"action\":\"\",\"framing\":\"large|moyen|serre|detail|null\",\"duration\":5,\"sound\":\"\",\"prompt\":\"\"}]}.",
-  "Ask: one question and two options. Decide: decision set, options empty. Pass or contradict: no impacts.",
+  "option: {\"id\":\"\",\"label\":\"\",\"content\":\"\",\"effect\":\"\",\"status\":\"confirmed|delegated|proposed\",\"origin\":\"creator|uttu|script\",\"scope\":\"shot|scene|sequence|project\",\"gaze\":{\"topic\":\"gaze\",\"choice\":\"listener\"},\"withholds\":{\"subject\":\"the former lover\"},\"impacts\":[{\"beat\":0,\"title\":\"\",\"action\":\"\",\"framing\":\"large|moyen|serre|detail|null\",\"duration\":5,\"sound\":\"\",\"prompt\":\"\"}]}.",
+  "Ask: one question and two options, each with the impacts of the shots that would change. Decide: decision set, options empty. Pass or contradict: no impacts.",
 ].join("\n");
 
 const STATUS = new Set(["confirmed", "delegated", "proposed"]);
@@ -84,11 +90,34 @@ function asFraming(value: unknown): Cadrage | null {
   return typeof value === "string" && FRAMING.has(value) ? value as Cadrage : null;
 }
 
-function asDuration(value: unknown): 5 | 8 | 10 | null {
-  return value === 5 || value === 8 || value === 10 ? value : null;
+const ALLOWED_DURATION = [5, 8, 10] as const;
+
+/** The nearest allowed length. 2–6 become 5, 7–9 become 8, anything longer becomes 10. */
+export function asDuration(value: unknown): 5 | 8 | 10 | null {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  if (!Number.isFinite(n) || n <= 0) return null;
+  let best: 5 | 8 | 10 = 5;
+  let dist = Infinity;
+  for (const allowed of ALLOWED_DURATION) {
+    const gap = Math.abs(n - allowed);
+    if (gap < dist) { dist = gap; best = allowed; }
+  }
+  return best;
+}
+
+function gazeFromText(text: string): { topic: string; choice: string } | null {
+  const raw = text.trim();
+  if (!raw) return null;
+  const parts = raw.split(/\s*[:/|]\s*/).filter(Boolean);
+  if (parts.length >= 2 && parts[0] && parts[1]) return { topic: parts[0].slice(0, 40), choice: parts[1].slice(0, 40) };
+  const folded = fold(raw);
+  if (/\b(listen|ecoute|escuch|zuhor)/.test(folded)) return { topic: "gaze", choice: "listener" };
+  if (/\b(speak|parle|habl|spricht)/.test(folded)) return { topic: "gaze", choice: "speaker" };
+  return { topic: "gaze", choice: raw.slice(0, 40) };
 }
 
 function asGaze(value: unknown): { topic: string; choice: string } | null {
+  if (typeof value === "string") return gazeFromText(value);
   if (!value || typeof value !== "object") return null;
   const row = value as { topic?: unknown; choice?: unknown };
   const topic = clip(row.topic, 40);
@@ -97,6 +126,10 @@ function asGaze(value: unknown): { topic: string; choice: string } | null {
 }
 
 function asWithholds(value: unknown): { subject: string } | null {
+  if (typeof value === "string") {
+    const subject = value.trim().slice(0, 120);
+    return subject ? { subject } : null;
+  }
   if (!value || typeof value !== "object") return null;
   const subject = clip((value as { subject?: unknown }).subject, 120);
   return subject ? { subject } : null;
@@ -105,17 +138,19 @@ function asWithholds(value: unknown): { subject: string } | null {
 function asImpact(value: unknown): ShotImpact | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Partial<ShotImpact>;
-  const beat = typeof row.beat === "number" && Number.isInteger(row.beat) && row.beat >= -1 && row.beat < 12 ? row.beat : 0;
+  const beatRaw = typeof row.beat === "number" ? row.beat : typeof row.beat === "string" ? Number(row.beat) : NaN;
+  const beat = Number.isInteger(beatRaw) && beatRaw >= -1 && beatRaw < 12 ? beatRaw : 0;
   const action = clip(row.action, 240);
   const prompt = clip(row.prompt, 600);
-  if (!action && !prompt && !clip(row.sound, 160)) return null;
+  const sound = clip(row.sound, 160);
+  if (!action && !prompt && !sound && asDuration(row.duration) === null && !asFraming(row.framing)) return null;
   return {
     beat,
     title: clip(row.title, 80),
     action,
     framing: asFraming(row.framing),
     duration: asDuration(row.duration),
-    sound: clip(row.sound, 160),
+    sound,
     prompt,
   };
 }
@@ -123,10 +158,10 @@ function asImpact(value: unknown): ShotImpact | null {
 function asOption(value: unknown): DirectionOption | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Partial<DirectionOption>;
-  const id = clip(row.id, 40);
   const label = clip(row.label, 120);
-  const content = clip(row.content, 400);
-  if (!id || !label || !content) return null;
+  const content = clip(row.content, 400) || label;
+  const id = clip(row.id, 40) || label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  if (!id || !label) return null;
   const status = typeof row.status === "string" && STATUS.has(row.status) ? row.status as DirectionStatus : "confirmed";
   const origin = typeof row.origin === "string" && ORIGIN.has(row.origin) ? row.origin as DirectionOrigin : "creator";
   const scope = typeof row.scope === "string" && SCOPE.has(row.scope) ? row.scope as DirectionScope : "scene";
@@ -163,23 +198,41 @@ export function parseDirectionReading(raw: string | null | undefined): Direction
 }
 
 const APPARATUS = /\b(audience|viewer|zuschauer|espectador|spectateur|reverse shot|contrechamp|gegeneinstellung|contraplano|hidden|cache|verborgen|oculto|camera|lens|appareil|off-?screen|hors champ|does not see|do not see|do not show|don't show|first time the)\b/i;
+const FRAMING_OPEN = /^(?:wide|medium|close-up|close up|detail|extreme)\b/i;
+const SOUND_CLAUSE = /,?\s*(?:as |while |and )?(?:its |the |her |his |their )?(?:engine|motor|music|song|radio|phone|alarm|siren) (?:starts?|revs?|idles?|roars?|plays?|rings?)\b[^.]*/gi;
+const SOUND_SENTENCE = /^(?:we hear|you hear|the sound of|sound of|its engine|the engine|engine starts|music plays)\b/i;
+
+function stripSound(sentence: string): string {
+  return sentence
+    .replace(SOUND_CLAUSE, "")
+    .replace(/,?\s*(?:we hear|you hear|the sound of)\b[^.]*/gi, "")
+    .replace(/[,\s]+$/g, "")
+    .trim();
+}
+
+function bareFraming(sentence: string): boolean {
+  return sentence.replace(/[.!?]/g, "").trim().split(/\s+/).length <= 3 && FRAMING_OPEN.test(sentence);
+}
 const NOT_ENGLISH = /[éèêëàâäùûüôöîïçœß¿¡«»]/;
 const OTHER_LANGUAGE = /\b(elle|elles|dans|une|pas|avec|cette|pour|sont|und|der|die|das|nicht|eine|auch|los|las|una|que|por|con|para|esta)\b/;
 const ENGLISH = /\b(the|a|of|in|on|with|her|his|their|face|shot|frame|room|light|hands|eyes)\b/;
 
-/** English sentences that describe the picture. Framing stays. Explanations and other languages go. */
+/** English sentences that describe the picture. One framing, no sound, no explanation. */
 export function visiblePrompt(text: string, framing: Cadrage | null): string {
-  const sentences = text.split(/(?<=[.!?])\s+/).map(item => item.trim()).filter(Boolean);
-  const kept = sentences.filter(sentence => {
-    if (APPARATUS.test(sentence) || NOT_ENGLISH.test(sentence)) return false;
+  const sentences = text.split(/(?<=[.!?])\s+/).map(item => stripSound(item.trim())).filter(Boolean);
+  const kept = sentences.filter((sentence, index) => {
+    if (APPARATUS.test(sentence) || NOT_ENGLISH.test(sentence) || SOUND_SENTENCE.test(sentence)) return false;
     if (/^sound\s*:/i.test(sentence)) return false;
+    const next = sentences[index + 1];
+    if (bareFraming(sentence) && next && FRAMING_OPEN.test(next)) return false;
     const words = fold(sentence);
     if (OTHER_LANGUAGE.test(words) && !ENGLISH.test(words)) return false;
     return true;
   });
   const frame = framing ? CADRAGE_EN[framing] : "";
   const body = kept.join(" ");
-  const framed = body && frame && body.toLowerCase().startsWith(frame.replace(/\.$/, "").toLowerCase()) ? body : [frame, body].filter(Boolean).join(" ");
+  const already = FRAMING_OPEN.test(body) || (frame && body.toLowerCase().startsWith(frame.replace(/\.$/, "").toLowerCase()));
+  const framed = already ? body : [frame, body].filter(Boolean).join(" ");
   return framed.replace(/\s+/g, " ").trim().slice(0, 600);
 }
 

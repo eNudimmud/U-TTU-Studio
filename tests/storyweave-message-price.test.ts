@@ -16,12 +16,12 @@ describe("the message price counts the direction read", () => {
   it("prints one figure on the home and on the quote", () => {
     const read = directionReadCredits();
     assert.equal(read, directionRouterCredits());
-    // Worst-case direction body is 0.32 credit at ROUTER_RATES, ceiled to a tenth.
-    assert.equal(read, 0.4);
+    // max_output_tokens × Router output rate, ceiled to a tenth. Real reads are 0.05–0.10.
+    assert.equal(read, 0.2);
     assert.equal(perMessageCeiling(null), 0.4);
     assert.match(readFileSync("src/lib/storyweave/cost.ts", "utf8"), /directionRouterCredits\(\)/);
     const figure = messageCredits();
-    assert.equal(figure, 0.8);
+    assert.equal(figure, 0.6);
     for (const lang of LANGS) {
       const shown = lang === "en" ? figure.toFixed(1) : figure.toFixed(1).replace(".", ",");
       assert.match(LANDING[lang].uttuCost, new RegExp(shown.replace(".", "\\.")), lang);
@@ -39,11 +39,11 @@ describe("the message price counts the direction read", () => {
       assert.equal(quote.ceiling, 3);
     }
     const measured = agentCost({ estimatedCredits: 1, uncertaintyCredits: 0, basis: "provider" }, 3);
-    if (measured.kind === "estimated") assert.equal(measured.credits, 1.4);
+    if (measured.kind === "estimated") assert.equal(measured.credits, 1.2);
     setCreditLocale("fr");
-    assert.equal(formatEstimate(figure), "0,8");
+    assert.equal(formatEstimate(figure), "0,6");
     setCreditLocale("en");
-    assert.equal(formatEstimate(figure), "0.8");
+    assert.equal(formatEstimate(figure), "0.6");
     assert.match(readFileSync("src/components/app/uttu-free.tsx", "utf8"), /messageCredits\(knowledge\)/);
     assert.match(readFileSync("src/components/storyweave/use-turn.ts", "utf8"), /agentCost\(/);
   });

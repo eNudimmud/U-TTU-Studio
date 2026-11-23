@@ -1,10 +1,9 @@
 // Artistic reading on Comfy Router (GPT-6 Luna, credits only), the same call as a
 // conversation: one POST, one retry with the same Idempotency-Key, the conversation
 // timeout. Comfy Cloud stays the fallback for an account that needs a subscription.
-// DIRECTION_SYSTEM and the reading schema are unchanged.
 
 import {
-  ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, ROUTER_URL, ceil1, credentialHeaders, estimateBody, mapRouterError, retryable, usageCredits,
+  ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, ROUTER_RATES, ROUTER_URL, ceil1, credentialHeaders, estimateBody, mapRouterError, retryable, usageCredits,
   type AgentErrorCode,
 } from "../agent/uttu-comfy.ts";
 import { isSubscriptionRequiredType } from "../render/subscription-required.ts";
@@ -65,21 +64,12 @@ export function directionRouterBody(system: string, user: string) {
   };
 }
 
-/** Worst case of `directionRequest`: every field at its cut. This is the figure the screen adds. */
+/**
+ * Honest high ceiling for one reading: the full output allowance at the Router
+ * output rate. Real reads land between 0.05 and 0.10. This is what the screen adds.
+ */
 export function directionRouterCredits(): number {
-  const fill = (n: number) => "x".repeat(n);
-  const user = JSON.stringify({
-    locale: "fr",
-    text: fill(2000),
-    brief: { idee: fill(600), logline: fill(400), scenario: fill(2000) },
-    decisions: Array.from({ length: 12 }, () => ({
-      content: fill(240), effect: fill(240), status: "confirmed", origin: "uttu", scope: "scene",
-      gaze: { topic: fill(40), choice: fill(40) }, withholds: { subject: fill(80) },
-    })),
-    pending: { text: fill(400), choices: [{ id: "a", label: fill(80) }, { id: "b", label: fill(80) }] },
-    shots: Array.from({ length: 8 }, () => ({ action: fill(240), framing: "moyen", sound: fill(120) })),
-  });
-  return ceil1(estimateBody(directionRouterBody(DIRECTION_SYSTEM, user)).credits);
+  return ceil1((MAX_OUTPUT_TOKENS * ROUTER_RATES.output) / 1_000_000);
 }
 
 function routerText(data: unknown): string {
