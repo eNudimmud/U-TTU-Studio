@@ -37,6 +37,9 @@ import { coverageCredits } from "@/lib/repere/couverture";
 import { MAPILLARY_ATTRIBUTION, mapillaryToken } from "@/lib/repere/mapillary";
 import { parseFichier } from "@/lib/repere/fichier";
 import { creditRue, distanceMeters, photoLicenseUrl, photoSourceUrl, reusablePhoto, type PhotoRue } from "@/lib/repere/panoramax";
+import { EtEnsuite } from "../et-ensuite";
+import { outilsPublics } from "@/lib/outils/catalogue";
+import { DECOR_3D_HEIGHT, DECOR_3D_WIDTH } from "@/lib/render/decor-3d";
 import type { CaptureResult, LoadState, Reperage3D as Engine, RoofState, ViewInfo } from "./engine";
 
 interface CaptureSaved {
@@ -113,7 +116,8 @@ const FOVS: Record<Framing, number> = { large: 45, moyen: 45, sol: 62 };
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, cloudQueue } = useStudio();
+  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, cloudQueue, outilsFiltre } = useStudio();
+  const enlargeable = outilsPublics(outilsFiltre).some(item => item.id === "ret-finaliser");
   // « Créer le décor » (FLUX.1 [dev]) and « Filmer ce mouvement » (LTX-2.3) run on Comfy Cloud GPUs:
   // Comfy queues them only for an active Cloud subscription. Asked before the confirm (one free GET),
   // so an account without one is told before anything is sent, not after a 402.
@@ -167,7 +171,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   /** « Décris ce que tu veux »: the visitor's own words, sent with or without photos (decor-cadre.ts). */
   const [wish, setWish] = useState("");
   const [modal, setModal] = useState<Modal>(null);
-  const [made, setMade] = useState<{ id: string; name: string; url: string; cost: number | null; quote: number } | null>(null);
+  const [made, setMade] = useState<{ id: string; name: string; url: string; path: string; cost: number | null; quote: number } | null>(null);
   const [makeNote, setMakeNote] = useState("");
   const [busy, setBusy] = useState(false);
   const loadSeq = useRef(0);
@@ -588,7 +592,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       const disparity = await disparityPng(captured.depth, captured.near, captured.far);
       const depth = disparity ? new File([disparity], "cadre-3d-depth.png", { type: "image/png" }) : null;
       const packed = cadreImages({ frame, depth, lines, photos });
-      let filed: { id: string; name: string; image: Blob } | null = null;
+      let filed: { id: string; name: string; image: Blob; path: string } | null = null;
       const ok = await createDecor({
         name: decorName.trim() || (place?.name ?? "").slice(0, 40),
         prompt: cadrePrompt({ photos: packed.photos, ambiance, detail: wish, contexte: contexte ? lignesContexte(contexte) : [], layout: packed.layout }),
@@ -601,9 +605,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         credits: [...new Set(picked.filter(item => item.photo).map(item => `${rueCredit(item.photo!)} (${item.photo!.sourceUrl || photoSourceUrl(item.photo!)})`))],
         onFiled: value => { filed = value; },
       });
-      const done = filed as { id: string; name: string; image: Blob; cost: number | null; quote: number } | null;
+      const done = filed as { id: string; name: string; image: Blob; path: string; cost: number | null; quote: number } | null;
       if (!ok || !done) { setMakeNote(t("rep3d.make.fail")); return; }
-      setMade({ id: done.id, name: done.name, url: URL.createObjectURL(done.image), cost: done.cost, quote: done.quote });
+      setMade({ id: done.id, name: done.name, url: URL.createObjectURL(done.image), path: done.path, cost: done.cost, quote: done.quote });
       setStep(4);
     } catch {
       setMakeNote(t("rep3d.make.fail"));
@@ -825,6 +829,11 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <p className="u-rv-note" data-rep3d-cost="">{made.cost === null ? t("finaliser.costUnknown") : t("finaliser.cost", withCreditCounts({ credits: formatCredits(made.cost) }, "credits"))}</p>
         </div>
         <figure className="u-rv-result"><img src={made.url} alt={made.name} /></figure>
+        {/* The décor comes out under HD: the catalogue's Enlarge (2K, nothing redrawn) is the way to a client-sized picture. */}
+        {enlargeable && <>
+          <p className="u-rv-note" data-rep3d-size="">{t("rep3d.s4.size", { w: DECOR_3D_WIDTH, h: DECOR_3D_HEIGHT })}</p>
+          <EtEnsuite source={{ kind: "image", url: made.url, name: made.name, path: made.path, aspect: "horizontal" }} only={["suite-finaliser-image"]} defaultOpen />
+        </>}
       </section>}
     </main>
 

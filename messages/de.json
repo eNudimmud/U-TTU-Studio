@@ -1387,7 +1387,8 @@
       "title": "Deine Kulisse ist fertig",
       "saved": "Sie ist bei deinen Kulissen gespeichert.",
       "again": "Nochmal",
-      "go": "In einer Einstellung nutzen"
+      "go": "In einer Einstellung nutzen",
+      "size": "Die Kulisse kommt in {w} × {h}. Für eine Lieferung über HD vergrößere sie auf 2K, ohne etwas neu zu zeichnen:"
     },
     "example": {
       "tag": "Beispiel",

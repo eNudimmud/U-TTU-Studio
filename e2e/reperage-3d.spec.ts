@@ -437,6 +437,12 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Ton décor est prêt");
   await expect(page.locator("[data-rep3d-saved]")).toHaveText("Il est enregistré dans tes décors.");
   await expect(page.locator("[data-rep3d-made] img")).toBeVisible();
+  // Above HD: the catalogue's Enlarge, with the décor handed over and its estimate on the label.
+  await expect(page.locator("[data-rep3d-size]")).toHaveText("Le décor sort en 1024 × 576. Pour le livrer au-dessus de la HD, agrandis-le en 2K sans rien refaire :");
+  const enlarge = page.locator("[data-rep3d-made] [data-suite-item=suite-finaliser-image]");
+  await expect(enlarge).toHaveAttribute("href", /#outils\/ret-finaliser$/);
+  await expect(enlarge.locator(".u-suite-cost")).toContainText("crédit");
+  await expect(page.locator("[data-rep3d-made] [data-suite-item]")).toHaveCount(1);
   await expect(page.locator("[data-rep3d-to-prise]")).toHaveText("Utiliser dans un plan");
   await expect(page.locator("[data-rep3d-again]")).toHaveText("Refaire");
   await tall(page, ["[data-rep3d-to-prise]", "[data-rep3d-again]"]);

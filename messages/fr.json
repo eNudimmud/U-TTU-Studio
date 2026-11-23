@@ -1387,7 +1387,8 @@
       "title": "Ton décor est prêt",
       "saved": "Il est enregistré dans tes décors.",
       "again": "Refaire",
-      "go": "Utiliser dans un plan"
+      "go": "Utiliser dans un plan",
+      "size": "Le décor sort en {w} × {h}. Pour le livrer au-dessus de la HD, agrandis-le en 2K sans rien refaire :"
     },
     "example": {
       "tag": "Exemple",

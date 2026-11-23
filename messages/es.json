@@ -1387,7 +1387,8 @@
       "title": "Tu decorado está listo",
       "saved": "Está guardado en tus decorados.",
       "again": "Rehacer",
-      "go": "Usar en un plano"
+      "go": "Usar en un plano",
+      "size": "El decorado sale en {w} × {h}. Para entregarlo por encima de HD, amplíalo a 2K sin rehacer nada:"
     },
     "example": {
       "tag": "Ejemplo",
