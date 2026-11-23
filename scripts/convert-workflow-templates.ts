@@ -17,6 +17,7 @@ import { readRegister } from "../src/lib/workflow-import/validation.ts";
 import { draftManifest, manifestSource, type ApiGraph } from "../src/lib/workflow-import/draft.ts";
 import type { TemplateRecord, UpstreamSnapshot } from "../src/lib/workflow-import/upstream.ts";
 import { existsSync } from "node:fs";
+import { routerTwins, templateLicence } from "../src/lib/workflow-import/licence.ts";
 import { suggestAttachment } from "../src/lib/workflow-import/attach.ts";
 import { WORKFLOW_JOBS } from "../src/lib/workflow-import/jobs.ts";
 import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
@@ -89,6 +90,12 @@ for (const row of work) {
     const record: TemplateRecord = snapshot.templates.find(item => item.name === row.template)
       ?? { name: row.template, title: row.template, category: "", date: null, models: [], tags: [], openSource: null, requiresCustomNodes: [], inputs: [], usage: null, minComfyUIVersion: null, fileSha: null };
     const draft = draftManifest({ template: record, graph: converted.graph as ApiGraph, catalog, group: target.group as never, id: row.id, rank: rows.length + 1 });
+    // B5: the licence from the graph, and a Router twin with a credits-only path.
+    const apiClasses = new Set(Object.entries(catalog.nodes).filter(([, spec]) => spec.pack === "api").map(([type]) => type));
+    const licence = templateLicence(record, converted.graph, apiClasses);
+    draft.review.unshift(`licence : ${licence ?? "à lire (rien dans le graphe ni l'index)"}`);
+    const twin = routerTwins(row.template, snapshot.router.map(item => item.id))[0];
+    if (twin) draft.review.unshift(`jumeau Router probable : ${twin} (crédits seuls, sans abonnement Cloud) : à vérifier, c'est peut-être le meilleur chemin`);
     // B4: which card it joins, or a duplicate to set aside.
     draft.review.unshift(`rattachement proposé : ${suggestAttachment(draft.manifest, WORKFLOW_JOBS, WORKFLOWS).verdict}`);
     writeFileSync(row.file, manifestSource(draft));

@@ -269,3 +269,9 @@ Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conce
 - `src/lib/workflow-import/attach.ts` : la « forme » d'une carte (ce qu'elle demande et ce qu'elle rend, ex. `image+text→image`). Doublon probable : même template, ou même modèle et même forme qu'une option existante. Carte proposée : une carte de `jobs.ts` qui a déjà une option de même forme et le même chemin (GPU ou crédits), classée par groupe et mots communs ; sinon « nouvelle carte » ; si seule la forme correspond, « à trancher ».
 - `convert-workflow-templates.ts --template` écrit la proposition en tête du brouillon. `jobs.ts` reste modifié à la main.
 - Contrôle sur `jobs.ts` (chaque option retirée de sa carte puis replacée) : la bonne carte est proposée 25 fois sur 29, en premier 23 fois sur 29.
+
+### B5 — chemin et licence
+
+- `src/lib/workflow-import/licence.ts` : la ligne « Licence » d'un candidat. Avec le graphe : fichiers de poids lus contre la table déjà vérifiée (`OPEN_MODEL_LICENCES` de `cinema/workflow-policy.ts`, avec sources), fichier restreint nommé, nœuds partenaires (classes `api` de `comfy-nodes.json`) → conditions du fournisseur. Sans graphe : l'index (`openSource`). Ce qui n'est pas dans la table reste « à lire », jamais deviné.
+- Jumeau Router : pour un template partenaire `api_<fournisseur>_…`, le modèle Router du même fournisseur qui contient tous les mots propres du template (le plus proche d'abord). Il donne un chemin « Crédits seuls » sans abonnement Cloud ; la fiche l'affiche « à vérifier ».
+- Relevé 16.10 → 22.11 : 17 jumeaux probables sur 94 nouveaux templates ; 72 lignes « nœud partenaire », 22 « poids ouverts : licence à lire ».
