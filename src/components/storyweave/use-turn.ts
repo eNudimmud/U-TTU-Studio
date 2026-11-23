@@ -57,6 +57,16 @@ export function useStoryweaveTurn(
   const started = useRef(0);
   const boardRef = useRef(sb);
   boardRef.current = sb;
+  // The board just written is ahead of the parent until the next render. The following
+  // message has to see it, or a fast reply builds a second cut and drops the first.
+  const heldBoard = useRef<Storyboard | null>(null);
+  const heldGen = useRef(-1);
+  const propGen = useRef(0);
+  const seenBoard = useRef(sb);
+  if (sb !== seenBoard.current) {
+    seenBoard.current = sb;
+    propGen.current += 1;
+  }
 
   const tick = (step: ThinkStep, posted = sent.current) => {
     setPhase({ step, started: started.current, elapsed: Math.max(0, Math.round((Date.now() - started.current) / 1000)), sent: posted });
@@ -85,7 +95,14 @@ export function useStoryweaveTurn(
   const priced = (duree: 5 | 8 | 10, format = sb?.format ?? "paysage" as const, rendu = "fidele" as const) => data.prixPrise(reglagesDuPlan({ duree, format, rendu })) !== null;
 
   const saveLocal = async (board: Storyboard, note: string) => {
-    if (await data.sauver(board, { now: true }) === false) { finish(t("storyboard.writer.failed")); return; }
+    heldBoard.current = board;
+    heldGen.current = propGen.current;
+    if (await data.sauver(board, { now: true }) === false) {
+      heldBoard.current = null;
+      heldGen.current = -1;
+      finish(t("storyboard.writer.failed"));
+      return;
+    }
     if (!boardRef.current || boardRef.current.id !== board.id) aller(board.id);
     finish(note);
   };
@@ -129,7 +146,8 @@ export function useStoryweaveTurn(
     cancel.current = false;
     sent.current = false;
     started.current = Date.now();
-    const current = boardRef.current;
+    const prop = boardRef.current;
+    const current = heldBoard.current && propGen.current <= heldGen.current ? heldBoard.current : prop;
     const lang: DirectionLocale = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
     const input = {
       text: texte,

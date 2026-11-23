@@ -7,6 +7,7 @@ import { perMessageCeiling } from "../src/lib/agent/uttu-comfy.ts";
 import { formatEstimate, setCreditLocale } from "../src/lib/credits.ts";
 import { LANDING } from "../src/lib/landing/page-copy.ts";
 import { agentCost, directionReadCredits, messageCredits } from "../src/lib/storyweave/cost.ts";
+import { directionRouterCredits } from "../src/lib/storyweave/direction-router.ts";
 import { runDirectionRead } from "../src/lib/storyweave/direction-read.ts";
 
 const LANGS = ["en", "fr", "de", "es"] as const;
@@ -14,8 +15,11 @@ const LANGS = ["en", "fr", "de", "es"] as const;
 describe("the message price counts the direction read", () => {
   it("prints one figure on the home and on the quote", () => {
     const read = directionReadCredits();
+    assert.equal(read, directionRouterCredits());
+    // Worst-case direction body is 0.32 credit at ROUTER_RATES, ceiled to a tenth.
     assert.equal(read, 0.4);
-    assert.equal(read, perMessageCeiling(null));
+    assert.equal(perMessageCeiling(null), 0.4);
+    assert.match(readFileSync("src/lib/storyweave/cost.ts", "utf8"), /directionRouterCredits\(\)/);
     const figure = messageCredits();
     assert.equal(figure, 0.8);
     for (const lang of LANGS) {

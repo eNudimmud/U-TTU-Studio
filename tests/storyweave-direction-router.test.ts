@@ -1,0 +1,273 @@
+// Direction reading on Router, with a simulated fetch. No Comfy call, no credit.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { ATTEMPT_TIMEOUT_MS, ROUTER_MODEL, ROUTER_URL } from "../src/lib/agent/uttu-comfy.ts";
+import { createCinemaController, type ControllerPorts } from "../src/lib/cinema/controller.ts";
+import { noLock } from "../src/lib/cinema/journal.ts";
+import { readLedger, submissionBusy } from "../src/lib/cinema/spend-ledger.ts";
+import type { StorageLike } from "../src/lib/cinema/types.ts";
+import { completeDirectionJob } from "../src/lib/storyweave/direction-model.ts";
+import { DIRECTION_SYSTEM } from "../src/lib/storyweave/direction-schema.ts";
+import { completeDirectionOnRouter, handleDirectionRead, type DirectionRouterOutcome } from "../src/lib/storyweave/direction-router.ts";
+
+const NOW = "2026-11-23T08:00:00.000Z";
+const KEY = "a".repeat(20);
+
+function memory(): StorageLike {
+  const map = new Map<string, string>();
+  return { getItem: key => map.get(key) ?? null, setItem: (key, value) => { map.set(key, value); }, removeItem: key => { map.delete(key); } };
+}
+
+function okBody(text: string, usage?: { input_tokens: number; output_tokens: number }): string {
+  return JSON.stringify({
+    output: [{ type: "message", content: [{ type: "output_text", text }] }],
+    usage: usage ?? { input_tokens: 120, output_tokens: 30 },
+  });
+}
+
+function ports(storage: StorageLike, extra: Partial<ControllerPorts> & { posts?: { n: number } } = {}): ControllerPorts {
+  const posts = extra.posts ?? { n: 0 };
+  const { posts: _ignored, client, ...rest } = extra;
+  void _ignored;
+  return {
+    storage,
+    vault: { list: async () => [], get: async () => null, put: async () => undefined, remove: async () => undefined },
+    lock: noLock,
+    paidLocks: { request: async (_name: string, _options: unknown, fn: (lock: unknown) => Promise<unknown>) => fn({}) },
+    sessionId: "tab",
+    now: () => new Date(NOW),
+    uuid: () => "job-1",
+    seed: () => 1,
+    trancheCapCredits: 10,
+    campaign: { capCredits: 300, priorCredits: 0 },
+    balance: async () => 0,
+    projectAvailable: async () => true,
+    openWeightsMode: true,
+    purpose: "qualification",
+    ...rest,
+    client: client ?? (() => ({
+      user: async () => ({ id: "acct" }),
+      submit: async () => { posts.n += 1; return "job-direction"; },
+      status: async () => "success",
+      job: async () => ({ status: "success", outputs: { "3": { text: ["{\"stance\":\"pass\",\"reply\":\"\"}"] } } }),
+    })) as ControllerPorts["client"],
+  };
+}
+
+test("completeDirectionOnRouter attend le délai des conversations et garde une réponse lente", async () => {
+  const model = readFileSync(new URL("../src/lib/storyweave/direction-model.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(model, /attempt < 8/);
+  assert.match(model, /ATTEMPT_TIMEOUT_MS/);
+  const original = AbortSignal.timeout.bind(AbortSignal);
+  let seen = 0;
+  AbortSignal.timeout = ((ms: number) => { seen = ms; return original(5_000); }) as typeof AbortSignal.timeout;
+  try {
+    const fast = await completeDirectionOnRouter(
+      { system: DIRECTION_SYSTEM, user: "{\"locale\":\"fr\"}" },
+      { fetch: async () => new Response(okBody("{\"stance\":\"pass\",\"reply\":\"\"}"), { status: 200 }), credential: { "X-API-Key": KEY }, uuid: () => "idem-fast" },
+    );
+    assert.equal(fast.ok, true);
+    assert.equal(seen, ATTEMPT_TIMEOUT_MS);
+  } finally {
+    AbortSignal.timeout = original;
+  }
+  const started = Date.now();
+  let posted = "";
+  const slow = await completeDirectionOnRouter(
+    { system: DIRECTION_SYSTEM, user: "{\"locale\":\"en\",\"text\":\"a quiet walk\"}" },
+    {
+      fetch: async (url, init) => {
+        posted = String(url);
+        assert.equal(JSON.parse(String(init?.body)).model, ROUTER_MODEL);
+        assert.equal(JSON.parse(String(init?.body)).instructions, DIRECTION_SYSTEM);
+        await new Promise(resolve => setTimeout(resolve, 2_900));
+        return new Response(okBody("{\"stance\":\"ask\",\"reply\":\"Who do we watch?\"}"), { status: 200 });
+      },
+      credential: { "X-API-Key": KEY },
+      uuid: () => "idem-slow",
+      timeoutMs: 5_000,
+    },
+  );
+  assert.equal(posted, ROUTER_URL);
+  assert.equal(slow.ok, true);
+  assert.match(slow.text ?? "", /Who do we watch/);
+  assert.ok(Date.now() - started >= 2_800, "la réponse arrivée après 2,8 s est gardée");
+  assert.equal(slow.billed, true);
+  assert.ok((slow.credits ?? 0) > 0);
+});
+
+test("un refus 402 abonnement ouvre Cloud, un refus crédits non", async () => {
+  const call = (type: string) => completeDirectionOnRouter(
+    { system: DIRECTION_SYSTEM, user: "{}" },
+    {
+      fetch: async () => new Response("{}", { status: 402, headers: { "x-comfy-error-type": type } }),
+      credential: { "X-API-Key": KEY },
+      uuid: () => `idem-${type}`,
+      timeoutMs: 200,
+    },
+  );
+  const subscription = await call("payment_required");
+  assert.equal(subscription.code, "subscription");
+  assert.equal(subscription.billed, false);
+  assert.equal(subscription.cloudFallback, true);
+  assert.equal(subscription.credits, null);
+  const credits = await call("insufficient_credits");
+  assert.equal(credits.code, "credits");
+  assert.equal(credits.billed, false);
+  assert.equal(credits.cloudFallback, false);
+
+  const storage = memory();
+  const posts = { n: 0 };
+  const cloud = await createCinemaController(ports(storage, {
+    posts,
+    directionRouter: async () => subscription,
+  })).completeDirection({ user: "{\"locale\":\"fr\",\"text\":\"hello\"}" });
+  assert.equal(cloud, "{\"stance\":\"pass\",\"reply\":\"\"}");
+  assert.equal(posts.n, 1);
+  assert.equal(readLedger(storage).reservations.length, 1);
+  assert.equal(readLedger(storage).reservations[0]?.state, "settled");
+
+  const refused = memory();
+  const refusedPosts = { n: 0 };
+  const none = await createCinemaController(ports(refused, {
+    posts: refusedPosts,
+    directionRouter: async () => credits,
+  })).completeDirection({ user: "{}" });
+  assert.equal(none, null);
+  assert.equal(refusedPosts.n, 0);
+  assert.equal(readLedger(refused).reservations.length, 0);
+});
+
+test("un JSON invalide est facturé et reste dans le journal", async () => {
+  const outcome = await completeDirectionOnRouter(
+    { system: DIRECTION_SYSTEM, user: "{\"locale\":\"fr\",\"text\":\"bonjour\"}" },
+    {
+      fetch: async () => new Response(okBody("pas du json", { input_tokens: 200, output_tokens: 10 }), { status: 200 }),
+      credential: { "X-API-Key": KEY },
+      uuid: () => "idem-bad",
+      timeoutMs: 200,
+    },
+  );
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.code, "invalid");
+  assert.equal(outcome.text, "pas du json");
+  assert.equal(outcome.billed, true);
+  assert.ok((outcome.credits ?? 0) > 0);
+  assert.equal(outcome.measured, true);
+  const storage = memory();
+  const posts = { n: 0 };
+  const text = await createCinemaController(ports(storage, {
+    posts,
+    directionRouter: async () => outcome,
+  })).completeDirection({ user: "{}" });
+  assert.equal(text, null);
+  assert.equal(posts.n, 0);
+  const line = readLedger(storage).reservations[0];
+  assert.equal(line?.state, "settled");
+  assert.equal(line?.observed?.provenance, "billing_job");
+  assert.equal(line?.observed?.credits, outcome.credits);
+  assert.equal(submissionBusy(storage), false);
+});
+
+test("une lecture abandonnée laisse une trace et n'appelle pas Cloud", async () => {
+  let calls = 0;
+  const storage = memory();
+  const posts = { n: 0 };
+  const text = await createCinemaController(ports(storage, {
+    posts,
+    directionRouter: (input) => completeDirectionOnRouter(input, {
+      fetch: async (_url, init) => {
+        calls += 1;
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(resolve, 500);
+          init?.signal?.addEventListener("abort", () => {
+            clearTimeout(timer);
+            const reason = init.signal?.reason as { name?: string } | undefined;
+            const error = new Error("timeout");
+            error.name = reason?.name || "TimeoutError";
+            reject(error);
+          });
+        });
+        return new Response("{}", { status: 200 });
+      },
+      credential: { "X-API-Key": KEY },
+      uuid: () => "idem-wait",
+      timeoutMs: 40,
+    }),
+  })).completeDirection({ user: "{\"locale\":\"fr\",\"text\":\"hello\"}" });
+  assert.equal(text, null);
+  assert.equal(calls, 2);
+  assert.equal(posts.n, 0);
+  const line = readLedger(storage).reservations[0];
+  assert.equal(line?.state, "uncertain");
+  assert.equal(line?.attemptId, "idem-wait");
+  assert.ok((line?.reservedCredits ?? 0) > 0);
+  assert.equal(submissionBusy(storage), true);
+});
+
+test("le repli Cloud abandonné rend l'identifiant du job au lieu de null", async () => {
+  const started = Date.now();
+  const result = await completeDirectionJob({
+    submit: async () => "job-still-running",
+    status: async () => "pending",
+    job: async () => ({ status: "pending", outputs: {} }),
+  }, { system: DIRECTION_SYSTEM, user: "{}", seed: 1, jobId: "job-still-running", timeoutMs: 90 });
+  assert.equal(result.text, null);
+  assert.equal(result.abandoned, true);
+  assert.equal(result.jobId, "job-still-running");
+  const elapsed = Date.now() - started;
+  assert.ok(elapsed >= 80 && elapsed < 800, String(elapsed));
+});
+
+test("un Router qui jette laisse une trace et n'appelle pas Cloud", async () => {
+  const storage = memory();
+  const posts = { n: 0 };
+  const text = await createCinemaController(ports(storage, {
+    posts,
+    directionRouter: async () => { throw new Error("socket"); },
+  })).completeDirection({ user: "{}" });
+  assert.equal(text, null);
+  assert.equal(posts.n, 0);
+  assert.equal(readLedger(storage).reservations[0]?.state, "uncertain");
+});
+
+test("sans verrou payant, completeDirection n'appelle pas le Router", async () => {
+  let calls = 0;
+  const controller = createCinemaController(ports(memory(), {
+    paidLocks: null,
+    directionRouter: async () => { calls += 1; return { ok: false } as DirectionRouterOutcome; },
+  }));
+  assert.equal(await controller.completeDirection({ user: "{}" }), null);
+  assert.equal(calls, 0);
+});
+
+test("POST /studio-agent/direction relaie vers completeDirectionOnRouter", async () => {
+  let calls = 0;
+  const missing = await handleDirectionRead(new Request("http://studio/direction", { method: "POST", body: "{}" }), {
+    fetch: async () => { calls += 1; return new Response("{}", { status: 200 }); },
+    uuid: () => "idem",
+  });
+  assert.equal(missing.status, 401);
+  assert.equal(calls, 0);
+  const response = await handleDirectionRead(new Request("http://studio/direction", {
+    method: "POST",
+    headers: { "x-api-key": KEY, "content-type": "application/json" },
+    body: JSON.stringify({ system: DIRECTION_SYSTEM, user: "{\"locale\":\"fr\",\"text\":\"hello\"}" }),
+  }), {
+    fetch: async (url, init) => {
+      calls += 1;
+      assert.equal(String(url), ROUTER_URL);
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get("idempotency-key"), "idem-route");
+      assert.equal(headers.get("x-api-key"), KEY);
+      return new Response(okBody("{\"stance\":\"pass\",\"reply\":\"\"}"), { status: 200 });
+    },
+    uuid: () => "idem-route",
+    timeoutMs: 200,
+  });
+  const body = await response.json() as DirectionRouterOutcome;
+  assert.equal(body.ok, true);
+  assert.match(body.text ?? "", /pass/);
+  assert.equal(calls, 1);
+});

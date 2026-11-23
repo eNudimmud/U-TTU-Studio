@@ -227,7 +227,7 @@ test("le carnet survit à l'export, un JSON cassé n'est pas écrasé, un ancien
   assert.doesNotMatch(sent, APPARATUS);
 });
 
-test("le graphe d'intention porte le schéma générique et ne réserve aucun crédit", async () => {
+test("le graphe d'intention porte le schéma générique et inscrit la lecture sans toucher au solde", async () => {
   const graph = directionGraph({ system: DIRECTION_SYSTEM, user: "{\"locale\":\"en\",\"text\":\"hello\"}", seed: 3 }, true);
   assert.equal(graphVerdict(graph, true).allowed, true);
   assert.match(JSON.stringify(graph), /TextGenerate/);
@@ -235,7 +235,12 @@ test("le graphe d'intention porte le schéma générique et ne réserve aucun cr
   for (const file of ["direction.ts", "direction-schema.ts", "direction-sim.ts", "direction-model.ts"]) {
     assert.doesNotMatch(readFileSync(new URL(`../src/lib/storyweave/${file}`, import.meta.url), "utf8"), FORBIDDEN, file);
   }
-  const storage: StorageLike = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
+  const kept = new Map<string, string>();
+  const storage: StorageLike = {
+    getItem: key => kept.get(key) ?? null,
+    setItem: (key, value) => { kept.set(key, value); },
+    removeItem: key => { kept.delete(key); },
+  };
   let balances = 0;
   let posts = 0;
   const locks = { request: async (_name: string, _options: unknown, fn: (lock: unknown) => Promise<unknown>) => fn({}) };
@@ -256,7 +261,10 @@ test("le graphe d'intention porte le schéma générique et ne réserve aucun cr
   assert.equal(text, "{\"stance\":\"pass\"}");
   assert.equal(posts, 1);
   assert.equal(balances, 0);
-  assert.equal(readLedger(storage).reservations.length, 0);
+  const noted = readLedger(storage).reservations;
+  assert.equal(noted.length, 1);
+  assert.equal(noted[0]?.state, "settled");
+  assert.equal(noted[0]?.trancheId, "storyweave-direction");
   const closed = createCinemaController({ ...ports, paidLocks: null });
   assert.equal(await closed.completeDirection({ user: "{}" }), null);
   assert.equal(posts, 1);

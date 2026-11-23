@@ -4,6 +4,13 @@ import { simulateDirection } from "../../src/lib/storyweave/direction-sim.ts";
 /** The text job answers the generic direction schema. Image and video jobs stay on the Comfy stand-in. */
 export async function simulateDirectionModel(page: Page) {
   const answers = new Map<string, string>();
+  await page.route(/\/studio-agent\/direction$/, async route => {
+    const body = route.request().postDataJSON() as { user?: string } | null;
+    const text = simulateDirection(String(body?.user ?? ""));
+    return route.fulfill({
+      json: { ok: true, text, code: "ok", billed: true, credits: 0.4, measured: true, idempotency: "e2e-direction", cloudFallback: false },
+    });
+  });
   await page.route(/\/api\/prompt$/, async route => {
     const graph = (route.request().postDataJSON()?.prompt ?? {}) as Record<string, { class_type?: string; inputs?: { prompt?: string } }>;
     const node = Object.values(graph).find(item => item?.class_type === "TextGenerate");

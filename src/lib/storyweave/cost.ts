@@ -2,14 +2,14 @@
 // shown as zero and never invented: the screen says the price comes before launch.
 
 import { ceil1, perMessageCeiling } from "../agent/uttu-comfy.ts";
+import { directionRouterCredits } from "./direction-router.ts";
 
 /**
- * One artistic text read (completeDirection). Priced as one message ceiling:
- * the studio has no separate measured rate for this graph, and the screen
- * must not invent one. The same tenth is what the home already prints.
+ * One artistic text read on Router (GPT-6 Luna). The ceiling of the largest
+ * direction body, at the conversation rate card. Not a second copy of the chat ceiling.
  */
 export function directionReadCredits(): number {
-  return perMessageCeiling(null);
+  return directionRouterCredits();
 }
 
 /**
