@@ -172,7 +172,12 @@ test("the export carries picture, voice, music and text, and a refused balance i
   assert.equal(filmFacts({ credits: 0, readAt: 0 }, quote).block, "empty");
   assert.equal(filmFacts({ credits: 1, readAt: 0 }, quote).block, "low");
   assert.equal(filmFacts({ credits: 20, readAt: 0 }, quote).allowed, true);
-  assert.deepEqual(agentCost({ estimatedCredits: null, uncertaintyCredits: null, basis: "unavailable" }, 3), { kind: "ceiling", credits: 3 });
+  const priced = agentCost({ estimatedCredits: null, uncertaintyCredits: null, basis: "unavailable" }, 3);
+  assert.equal(priced.kind, "estimated");
+  if (priced.kind === "estimated") {
+    assert.equal(priced.ceiling, 3);
+    assert.ok(priced.credits > 0.4);
+  }
   const before = board();
   const after = board();
   after.sequences[0]!.plans[0]!.duree = 5;

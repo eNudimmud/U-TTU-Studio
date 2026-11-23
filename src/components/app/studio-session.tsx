@@ -143,6 +143,7 @@ const PICTURE = /\.(jpe?g|png|webp|gif)$/i;
 const VIDEO = /\.(mp4|webm|mov)$/i;
 
 import { getComfyAuthHeaders, renderCredentialScope } from "@/lib/render/client";
+import type { DirectionRouterOutcome } from "@/lib/storyweave/direction-router";
 import { memoEnvois } from "@/lib/film/envois";
 import { randomSeed, seedOf } from "@/lib/seed";
 import { connectMessage } from "@/lib/render/connect";
@@ -176,7 +177,7 @@ export interface DecorInput {
 /** The controller with every method answered asynchronously (its module is fetched on first use). */
 export type LazyCinema = { [K in keyof CinemaController]: CinemaController[K] extends (...args: infer A) => infer R ? (...args: A) => Promise<Awaited<R>> : never };
 
-const CINEMA_METHODS = ["prepareIntent", "submitIntent", "resumeIntent", "collectIntent", "bindIntent", "declareIntentAbsent", "abandonIntent", "resolveConflictedIntent", "applyLocal", "undo", "approveKeyframe", "prepareShot", "submitShot", "resumeResults"] as const satisfies readonly (keyof CinemaController)[];
+const CINEMA_METHODS = ["prepareIntent", "submitIntent", "resumeIntent", "collectIntent", "bindIntent", "declareIntentAbsent", "abandonIntent", "resolveConflictedIntent", "applyLocal", "undo", "approveKeyframe", "prepareShot", "submitShot", "resumeResults", "completeDirection"] as const satisfies readonly (keyof CinemaController)[];
 
 // A controller method missing from the list fails to compile here.
 const cinemaMethodsComplete: [Exclude<keyof CinemaController, (typeof CINEMA_METHODS)[number]>] extends [never] ? true : false = true;
@@ -2277,8 +2278,34 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       setCinemaAgent(sessionStorage.getItem("u-ttu-cinema") === "qualification");
     } catch { /* no storage: stays hidden */ }
   }, []);
+  const linkRef = useRef(link);
+  linkRef.current = link;
+  const tokensRef = useRef(tokens);
+  tokensRef.current = tokens;
   const cinema = useMemo(() => {
     const locks = typeof navigator === "undefined" ? null : navigator.locks ?? null;
+    const directionRouter = async (input: { system: string; user: string }): Promise<DirectionRouterOutcome> => {
+      const current = linkRef.current;
+      const headers = await getComfyAuthHeaders(
+        current.mode === "key" ? { kind: "key", key: current.key } : current.mode === "session" ? { kind: "session", token: () => tokensRef.current.token() } : null,
+      );
+      const empty: DirectionRouterOutcome = { ok: false, text: null, code: "auth", billed: false, credits: null, measured: false, idempotency: "", cloudFallback: false };
+      if (!headers) return empty;
+      let response: Response;
+      try {
+        response = await fetch(assetPath("/studio-agent/direction"), {
+          method: "POST",
+          headers: { "content-type": "application/json", ...headers },
+          body: JSON.stringify(input),
+          cache: "no-store",
+        });
+      } catch {
+        return { ...empty, code: "network", billed: true };
+      }
+      const data = await response.json().catch(() => null);
+      if (!data || typeof data !== "object" || typeof (data as { ok?: unknown }).ok !== "boolean") return { ...empty, code: "failed" };
+      return data as DirectionRouterOutcome;
+    };
     return lazyCinema({
       storage: typeof window === "undefined" ? { getItem: () => null, setItem: () => undefined, removeItem: () => undefined } : window.localStorage,
       // Lazy: the vault opens on first use in the browser, never during the server render.
@@ -2289,6 +2316,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       projectAvailable: async slug => Boolean(studioRef.current?.projects.some(project => project.slug === slug)),
       // The candidate intent workflow runs only under qualification (CE5 §1); the demo refuses it.
       purpose: cinemaAgent ? "qualification" : "demo",
+      directionRouter,
     });
   }, [store, projectLock, cinemaAgent]);
 

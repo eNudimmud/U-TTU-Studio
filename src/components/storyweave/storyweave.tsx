@@ -28,6 +28,7 @@ import { audioSeconds } from "@/lib/suite/media";
 import { filtreOutils } from "@/lib/studio-prefs";
 import { archiveOperation, finishOperation, lockFields, parseLocks, patchOperation, reorderOperation } from "@/lib/storyweave/journal";
 import { chatJson, chatPath, parseChat, publishVersion, readChat, parseVersions, versionsJson, versionsPath, type SwChatLine, type SwVersion } from "@/lib/storyweave/versions";
+import { directionJson, directionPath, editDecision, emptyDirectionBook, readDirectionBook, rebakeBoard, removeDecision, type DirectionBook } from "@/lib/storyweave/direction";
 import { useStudio } from "../app/studio-session";
 import { UniverseSwitch, UniverseSync, useUniverse } from "../app/universe";
 import { confirmText, toolReason, type ToolRequest } from "./sound-desk";
@@ -78,6 +79,7 @@ export function StoryWeave({
   const [locks, setLocks] = useState<Record<string, EditableShotField[]>>({});
   const [versions, setVersions] = useState<SwVersion[]>([]);
   const [items, setItems] = useState<ChatItem[]>([]);
+  const [book, setBook] = useState<DirectionBook>(emptyDirectionBook());
   const [lang, setLang] = useState(false);
   const [clock, setClock] = useState(0);
   const [filmNote, setFilmNote] = useState("");
@@ -89,7 +91,10 @@ export function StoryWeave({
   const playhead = useRef(0);
   const undos = useRef(new Map<string, { operationId: string | null; edit: SwEdit }>());
   const dismissed = useRef("");
-  const held = useRef({ edit: false, chat: false, versions: false });
+  const held = useRef({ edit: false, chat: false, versions: false, direction: false });
+  const bookRef = useRef(book);
+  bookRef.current = book;
+  const pendingBook = useRef<DirectionBook | null>(null);
   const loaded = useRef<string | null>(null);
   const chatBoard = useRef<string | null>(null);
   const editRef = useRef(edit);
@@ -99,9 +104,20 @@ export function StoryWeave({
 
   const say = (item: ChatItem) => setItems(list => [...list, item].slice(-40));
 
+  const persistBook = (next: DirectionBook) => {
+    bookRef.current = next;
+    setBook(next);
+    if (sb && !held.current.direction) void studio.writeProjectFile(directionPath(sb.id), directionJson(next));
+    else if (!sb) pendingBook.current = next;
+  };
+
   const turn = useStoryweaveTurn(sb, data, known, aller, locks, shotId, (text) => {
     say({ id: mid(), kind: "uttu", text });
-  }, () => undefined);
+  }, () => undefined, {
+    book: () => bookRef.current,
+    onBook: persistBook,
+    filmed: () => filmed,
+  });
 
   useEffect(() => {
     if (!turn.phase) return;
@@ -132,7 +148,7 @@ export function StoryWeave({
       const editRead = readSwEdit(editRaw);
       const versionRead = parseVersions(versionRaw);
       const chatRead = readChat(chatRaw);
-      held.current = { edit: editRead === null, chat: chatRead === null, versions: versionRead === null };
+      held.current = { ...held.current, edit: editRead === null, chat: chatRead === null, versions: versionRead === null };
       if (editRead === null || versionRead === null || chatRead === null) setBanner(t("storyweave.corruptFile"));
       else setBanner("");
       if (editRead) setEdit(editRead);
@@ -150,6 +166,34 @@ export function StoryWeave({
         });
       }
       loaded.current = boardId;
+    })();
+    return () => { gone = true; };
+  }, [sb?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!sb) return;
+    const boardId = sb.id;
+    const stashed = pendingBook.current;
+    if (stashed && (stashed.decisions.length > 0 || stashed.pending)) {
+      pendingBook.current = null;
+      bookRef.current = stashed;
+      setBook(stashed);
+      void studio.writeProjectFile(directionPath(boardId), directionJson(stashed));
+      return;
+    }
+    let gone = false;
+    void (async () => {
+      const raw = await studio.readProjectFile(directionPath(boardId));
+      if (gone) return;
+      const read = readDirectionBook(raw);
+      if (read === null) { held.current.direction = true; setBanner(t("storyweave.corruptFile")); return; }
+      held.current.direction = false;
+      if ((bookRef.current.decisions.length > 0 || bookRef.current.pending) && read.decisions.length === 0 && !read.pending) {
+        void studio.writeProjectFile(directionPath(boardId), directionJson(bookRef.current));
+        return;
+      }
+      bookRef.current = read;
+      setBook(read);
     })();
     return () => { gone = true; };
   }, [sb?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -559,7 +603,8 @@ export function StoryWeave({
     return url ? { url, role: "picture", volume: 1 } : null;
   };
 
-  return <div className="sw-app" data-universe={universe} data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-panel={panel ? "open" : "closed"} data-script={panel && view === "script" ? "open" : "closed"} data-quoting={turn.line ? "true" : "false"}>
+  const decisionCount = book.decisions.filter(item => !item.replacedBy).length;
+  return <div className="sw-app" data-universe={universe} data-storyweave="" data-storyboard-page="" data-ready={ready ? "true" : "false"} data-sw-online={online ? "true" : "false"} data-sw-decisions={decisionCount} data-panel={panel ? "open" : "closed"} data-script={panel && view === "script" ? "open" : "closed"} data-quoting={turn.line ? "true" : "false"}>
     <header className="sw-top">
       <div className="sw-brand"><b>U<i>*</i>TTU</b><span className="sw-name">{t("storyweave.name")}</span><em data-sw-alpha="">{t("storyweave.alpha")}</em><span className="sw-title">{sb?.titre || t("storyweave.untitled")}</span></div>
       <UniverseSync />
@@ -578,6 +623,11 @@ export function StoryWeave({
       <Conversation
         items={items} phase={turn.phase} elapsed={elapsed} counts={{ shots: sb ? tousLesPlans(sb).length : 0, library: libraryCount }}
         quote={turn.line} proposals={turn.proposals} seed={seed}
+        question={book.pending ? { choices: book.pending.choices } : null}
+        onChoice={label => {
+          say({ id: mid(), kind: "you", text: label });
+          void turn.send(label);
+        }}
         onAcceptName={turn.acceptName} onConfirm={() => void turn.confirm()} onDismiss={turn.dismiss} onStop={turn.stop}
         onOpen={openView}
         toolBusy={toolBusy}
@@ -601,8 +651,7 @@ export function StoryWeave({
             }
             if (refs.length) say({ id: mid(), kind: "log", text: t("storyweave.attached", { name: refs.map(path => path.split("/").pop()).join(", ") }) });
             say({ id: mid(), kind: "you", text, refs });
-            if (proposeTool(text, files)) return;
-            void turn.send(text);
+            void turn.send(text, { tools: () => proposeTool(text, files) });
           })();
         }}
       />
@@ -612,6 +661,17 @@ export function StoryWeave({
         missingPicture={plan => plan.refs.some(ref => (ref.role === "qui" || ref.role === "ou") && !picture(ref))}
         locked={id => (locks[id]?.length ?? 0) > 0} filming={filming}
         filmNote={filmNote} filmArmed={filmArmed === shotId} toolBusy={toolBusy}
+        book={book}
+        onSaveChoice={(id, content) => {
+          const next = editDecision(bookRef.current, id, content, new Date().toISOString());
+          persistBook(next);
+          if (sb) void data.sauver(rebakeBoard(sb, next));
+        }}
+        onRemoveChoice={id => {
+          const next = removeDecision(bookRef.current, id, new Date().toISOString());
+          persistBook(next);
+          if (sb) void data.sauver(rebakeBoard(sb, next));
+        }}
         onView={openView} onShot={openShot} onElement={item => { setElement(item); openView("element"); }}
         onPublish={onPublish} onRestore={version => {
           if (!sb) return;
@@ -624,7 +684,7 @@ export function StoryWeave({
         onLine={onLine} onRunTool={request => void onRunTool(request)}
         onDraft={text => {
           say({ id: mid(), kind: "you", text });
-          if (!proposeTool(text, [])) void turn.send(text);
+          void turn.send(text, { tools: () => proposeTool(text, []) });
           setPanel(false);
         }}
         dock={view === "script" ? null : <Timeline sb={sb} edit={edit} filmed={filmed} locked={new Set(Object.keys(locks))} soundOf={soundOf} frameOf={id => {

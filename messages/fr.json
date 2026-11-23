@@ -7,10 +7,10 @@
   "skip": "Aller au contenu",
   "meta": {
     "title": "U*TTU Studio — Studio de cinéma IA open source sur ComfyUI",
-    "description": "Le cinéma et l’anime partagent cinq étapes : Cast, Décor, Prise, Montage, Finaliser. {n} outils sur ton compte Comfy, payés avec tes crédits, un devis avant chacun.",
+    "description": "{n} outils sur ton compte Comfy, payés avec tes crédits, un devis avant chacun. Le cinéma et l’anime demandent un abonnement Comfy Cloud.",
     "studioTitle": "Le studio — U*TTU Studio",
     "studioDescription": "L’histoire d’abord, puis les outils à crédits. Cinéma et Anime restent à part. Un devis avant tout envoi.",
-    "libraryTitle": "Bibliothèque — U*TTU Studio",
+    "libraryTitle": "Mon studio — U*TTU Studio",
     "libraryDescription": "Images, vidéos, 3D, sons, personnages, lieux et prises, gardés sur ton appareil.",
     "guideTitle": "Guide — U*TTU Studio",
     "guideDescription": "Comment le studio fonctionne, les outils, Cinéma, Anime, et ce que veut dire un devis en crédits."
@@ -40,8 +40,8 @@
   },
   "accueil": {
     "kicker": "Open source · MIT · sur ComfyUI",
-    "h1": "Un <em>studio</em> pour le cinéma et l’anime.",
-    "sub": "Le cinéma et l’anime partagent Cast, Décor, Prise, Montage et Finaliser. Seuls les modèles changent : prise de vues réelles ou animation.",
+    "h1": "Un <em>studio</em> pour l’image qu’il te faut.",
+    "sub": "Ouvre un outil, ou raconte l’histoire dans StoryWeave. Le cinéma et l’anime demandent un abonnement Comfy Cloud.",
     "sub2": "{n} outils sur ton compte Comfy, payés avec tes crédits, avec un devis avant chacun.",
     "g1": "Un personnage, le même d’un plan à l’autre.",
     "g1Alt": "Uttu, déesse arachnéenne de la création, encapuchonnée, sur un quai la nuit",
@@ -2519,7 +2519,7 @@
     "openAria": "Ouvrir ou fermer U*TTU, ton guide du studio",
     "welcome": "Je suis Uttu, l’agent du studio. Dis-moi ce que tu veux tourner : je te réponds, je te propose l’outil ou le plan, et tu vois le devis avant tout rendu. Chaque message est payé par ton compte Comfy.",
     "ask": "Ta question à Uttu",
-    "placeholder": "ex. Combien coûtent 3 portraits + 2 prises LTX ?",
+    "placeholder": "ex. Combien coûtent 3 images rapides + 2 voix ?",
     "send": "Envoyer",
     "you": "Toi",
     "me": "Uttu",
@@ -2529,12 +2529,13 @@
     "suggest": "Idées de questions",
     "suggestions": {
       "start": "Comment commencer ?",
-      "cost": "Combien coûtent 3 portraits + 2 prises LTX ?",
+      "cost": "Combien coûtent 3 images rapides + 2 voix ?",
       "free": "Qu’est-ce qui coûte des crédits ?",
       "cancel": "Peut-on annuler un rendu ?"
     },
     "notFound": "Je ne sais pas répondre à ça, et je préfère te le dire plutôt qu’inventer. Reformule avec d’autres mots, ou ouvre Outils : chaque carte annonce son devis.",
     "planHint": "Ça ressemble à une action à préparer dans ton projet. Je la passe au plan de production ci-dessous : vérifie-la, puis touche « Préparer mon plan ».",
+    "toolHint": "C’est un outil. Ouvre-le ci-dessous. Le devis s’affiche avant toute dépense.",
     "planButton": "Passer au plan de production",
     "seeAlso": "Voir aussi :",
     "open": "Ouvrir",
@@ -3197,11 +3198,11 @@
     "label": "Univers d’abonnement",
     "cinema": {
       "name": "Cinéma",
-      "line": "Les modèles du réel sont choisis pour toi : Klein, Qwen, LTX, MiniMax H3, SeedVR2."
+      "line": "Prise de vues réelles. Demande un abonnement Comfy Cloud. Les modèles sont choisis pour toi."
     },
     "anime": {
       "name": "Anime",
-      "line": "Les modèles d’animation sont choisis pour toi : Krea 2 Turbo avec un LoRA de style, Wan 2.2 avec AniSora, LTX-2.5, Real-ESRGAN anime."
+      "line": "Animation. Demande un abonnement Comfy Cloud. Les modèles sont choisis pour toi."
     }
   },
   "clair": {
@@ -3211,7 +3212,7 @@
     "closedWord": "Fermé",
     "uniKicker": "Univers sur abonnement",
     "allTools": "Tous les outils",
-    "universesTitle": "Deux salles à part.",
+    "universesTitle": "Le cinéma et l’anime demandent un abonnement.",
     "universesLead": "Deux univers d’abonnement. Chacun choisit ses modèles. Tu ne choisis pas de moteur.",
     "pictureTitle": "Une image, toute seule",
     "pictureLead": "Des outils à crédits, quand le travail est une image ou un plan. Un film se construit dans Récit.",

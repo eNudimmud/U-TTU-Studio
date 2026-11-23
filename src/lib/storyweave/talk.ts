@@ -28,6 +28,11 @@ export function utteranceKind(raw: string): Utterance {
   return "film";
 }
 
+/** A greeting or a question is not a direction read. Same rule as the intention side. */
+export function readsDirection(raw: string): boolean {
+  return utteranceKind(raw) === "film";
+}
+
 /** One console line. The screen keeps its own sentence; this keeps the controller code. */
 export function storyweaveFailure(step: string, code: string, diagnostics: readonly { code?: string; detail?: string }[] = []): string {
   const extra = diagnostics.map(item => item.detail || item.code).filter(Boolean).join("; ");

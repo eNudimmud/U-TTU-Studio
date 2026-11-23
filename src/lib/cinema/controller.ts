@@ -11,6 +11,16 @@ import type { VaultStore } from "../coffre/store.ts";
 import type { RenderClient } from "../render/client.ts";
 import { PENDING_RENDER_KEY, clearPending, readPending, type PendingRender } from "../render/recovery.ts";
 import { cheminJson, lireStoryboard, trouverPlan, type PlanSB, type Storyboard } from "../storyboard/storyboard.ts";
+import { directionPath, emptyDirectionBook, promptWithDirection, readDirectionBook, DIRECTION_SYSTEM } from "../storyweave/direction.ts";
+import { completeDirectionJob } from "../storyweave/direction-model.ts";
+import { directionRouterCredits, rememberDirectionRead, type DirectionRouterOutcome } from "../storyweave/direction-router.ts";
+
+/** What one artistic reading did. `invalid` with `billed: false` is a Router 422: nothing was spent. */
+export interface DirectionCompletion {
+  text: string | null;
+  code: string;
+  billed: boolean;
+}
 import { cinemaAccountScope } from "./account.ts";
 import { commitIntent, undoIntent, type Applied, type ApplyEnv } from "./commands.ts";
 import { buildIntentContext, shotRevisionOf, type CatalogueReference } from "./context.ts";
@@ -95,6 +105,11 @@ export interface ControllerPorts {
   /** `qualification` lets a candidate manifest run: only on the preview JD prepared for his own test. */
   purpose: "demo" | "qualification";
   intentManifest?: WorkflowManifest;
+  /**
+   * Artistic reading on Router (credits only). Absent in a test that only has the Cloud client.
+   * A subscription refusal (`cloudFallback`) is the signal to try the Qwen graph.
+   */
+  directionRouter?(input: { system: string; user: string }): Promise<DirectionRouterOutcome>;
 }
 
 const files = (ports: ControllerPorts, projectId: string) => projectFiles(ports.vault, projectId);
@@ -402,7 +417,9 @@ export function createCinemaController(ports: ControllerPorts) {
         approvedKeyframeAssetId = keyframe.assetId;
         pictures = [keyframe.assetId];
       }
-      const prompt = [plan.promptManuel?.trim() || plan.action.trim() || plan.titre.trim(), request.output === "keyframe" ? chain.slotLines : ""].filter(Boolean).join("\n");
+      const stored = readDirectionBook((await store.get(directionPath(scope.storyboardId)))?.text ?? null) ?? emptyDirectionBook();
+      const directed = promptWithDirection(storyboard, plan, stored, plan.promptManuel?.trim() || plan.action.trim() || plan.titre.trim());
+      const prompt = [directed, request.output === "keyframe" ? chain.slotLines : ""].filter(Boolean).join("\n");
       const seed = ports.seed();
       const graph = request.graphFor({ prompt, pictures, seed, plan });
       const workflowDigest = request.manifest.graphSha256;
@@ -591,7 +608,57 @@ export function createCinemaController(ports: ControllerPorts) {
     }
   }
 
-  return { prepareIntent, submitIntent, resumeIntent, collectIntent, bindIntent, declareIntentAbsent, abandonIntent, resolveConflictedIntent, applyLocal, undo, approveKeyframe, prepareShot, submitShot, resumeResults };
+  /**
+   * One artistic reading. Router first (credits only, `completeDirectionOnRouter`).
+   * Cloud Qwen only when Router says the account needs a subscription.
+   * A billed read is written to the spend ledger, including one abandoned mid-wait.
+   */
+  async function completeDirection(request: { user: string }): Promise<DirectionCompletion | null> {
+    if (!ports.paidLocks) return null;
+    const note = (input: { attemptId: string; jobId?: string | null; credits: number | null; measured: boolean; uncertain: boolean }) => {
+      try { rememberDirectionRead(ports.storage, { ...input, now: ports.now() }); } catch { /* the answer still returns; the trace is best-effort only when storage is already broken */ }
+    };
+    const done = (text: string | null, code: string, billed: boolean): DirectionCompletion => ({ text, code, billed });
+    try {
+      return await withPaidSession(
+        { locks: ports.paidLocks, storage: ports.storage, sessionId: ports.sessionId, now: () => ports.now().getTime() },
+        async () => {
+          let cloud = !ports.directionRouter;
+          if (ports.directionRouter) {
+            let outcome: DirectionRouterOutcome;
+            try {
+              outcome = await ports.directionRouter({ system: DIRECTION_SYSTEM, user: request.user });
+            } catch {
+              note({ attemptId: ports.uuid(), credits: null, measured: false, uncertain: true });
+              return done(null, "network", true);
+            }
+            if (outcome.billed) note({
+              attemptId: outcome.idempotency || ports.uuid(),
+              credits: outcome.credits,
+              measured: outcome.measured,
+              uncertain: outcome.code === "timeout" || outcome.code === "network",
+            });
+            if (outcome.ok && outcome.text) return done(outcome.text, "ok", outcome.billed);
+            cloud = outcome.cloudFallback;
+            if (!cloud) return done(null, outcome.code, outcome.billed);
+          }
+          const client = ports.client();
+          if (!client) return done(null, "failed", false);
+          const job = await completeDirectionJob(client, { system: DIRECTION_SYSTEM, user: request.user, seed: ports.seed(), jobId: ports.uuid() }, ports.openWeightsMode);
+          if (job.abandoned) {
+            note({ attemptId: job.jobId || ports.uuid(), jobId: job.jobId, credits: null, measured: false, uncertain: true });
+            return done(null, "timeout", true);
+          }
+          if (job.jobId) note({ attemptId: job.jobId, jobId: job.jobId, credits: job.text ? directionRouterCredits() : null, measured: false, uncertain: false });
+          return done(job.text, job.text ? "ok" : "failed", Boolean(job.jobId));
+        },
+      );
+    } catch {
+      return done(null, "failed", false);
+    }
+  }
+
+  return { prepareIntent, submitIntent, resumeIntent, collectIntent, bindIntent, declareIntentAbsent, abandonIntent, resolveConflictedIntent, applyLocal, undo, approveKeyframe, prepareShot, submitShot, resumeResults, completeDirection };
 }
 
 export type CinemaController = ReturnType<typeof createCinemaController>;

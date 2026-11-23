@@ -72,6 +72,13 @@ describe("English by default", () => {
     }
   });
 
+  it("the browser tab of My studio uses the same name as the page", () => {
+    for (const locale of ["en", "fr", "de", "es"]) {
+      const messages = JSON.parse(read(`messages/${locale}.json`));
+      assert.equal(messages.meta.libraryTitle, `${messages.creations.title} — U*TTU Studio`);
+    }
+  });
+
   it("the layout reads the locale from the saved choice only", () => {
     const server = read("src/lib/i18n/server.ts");
     assert.doesNotMatch(server, /accept-language/);

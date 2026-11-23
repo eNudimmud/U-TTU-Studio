@@ -522,6 +522,7 @@
     "wroteLocal": "Le tableau est écrit sur cet appareil. Rien n'a été envoyé.",
     "agentFailed": "Uttu n'a pas pu lire ça. Rien n'a été dépensé.",
     "talk": "Salut. Décris un plan, un changement ou le film en une phrase. Je prépare le devis, et rien ne part sans ton accord.",
+    "directionUnread": "Uttu n'a pas pu lire la mise en scène. Rien n'a été dépensé.",
     "notNow": "Pas maintenant",
     "proposalCast": "Ajouter à la distribution",
     "proposalPlace": "Ajouter comme lieu",
@@ -723,6 +724,17 @@
     "refSoundLine": "Depuis l'appareil",
     "refCastLine": "Depuis la galerie du studio",
     "refDecorLine": "Depuis la galerie du studio",
-    "mentionSeparate": "Le cast et le décor restent séparés. @ en nomme un."
+    "mentionSeparate": "Le cast et le décor restent séparés. @ en nomme un.",
+    "choiceTitle": "Choix",
+    "choiceConfirmed": "Décidé",
+    "choiceDelegated": "Laissé à Uttu",
+    "choiceProposed": "Suggestion d’Uttu",
+    "choiceEdit": "Modifier",
+    "choiceSave": "Enregistrer",
+    "choiceRemove": "Retirer",
+    "choiceScopeShot": "Ce plan",
+    "choiceScopeScene": "Cette scène",
+    "choiceScopeSequence": "Ces scènes",
+    "choiceScopeProject": "Tout le film"
   }
 }

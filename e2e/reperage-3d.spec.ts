@@ -199,7 +199,7 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(page.locator("[data-rep3d-direct]")).toHaveText("Ton décor suit ta vue et ce lieu.");
   await expect(page.locator("[data-rep3d-tags] li").first()).toHaveText("Lausanne");
   await expect(page.locator("[data-rep3d-create]")).toBeEnabled();
-  await expect(page.locator("[data-rep3d-create]")).toHaveText("Créer le décor · ≈ 6 crédits estimés");
+  await expect(page.locator("[data-rep3d-create]")).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
   // « Affiner » (facultatif): your words and photos of the place, side by side, usable together.
   await expect(page.locator("[data-rep3d-refine] h2")).toContainText("Affiner");
   await expect(page.locator("[data-rep3d-refine] h2")).toContainText("facultatif");
@@ -325,7 +325,7 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   await page.locator("[data-rep3d-capture]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
   const create = page.locator("[data-rep3d-create]");
-  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés");
+  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
   await expect(page.locator("[data-rep3d-tags] li")).toHaveCount(await page.locator("[data-rep3d-tags] li").count());
   expect(await page.locator("[data-rep3d-tags] li").count()).toBeGreaterThanOrEqual(1);
   expect(await page.locator("[data-rep3d-tags] li").count()).toBeLessThanOrEqual(3);
@@ -340,9 +340,10 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   await page.locator("[data-rep3d-idea=brume]").click();
   await page.locator("[data-rep3d-idea=brume]").click();
   await expect(page.locator("[data-rep3d-wish]")).toHaveValue("Fin d’après-midi d’automne, sous la neige");
-  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés");
+  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
   await create.click();
   await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 6 crédits estimés, 9 crédits au plus. Environ 20 secondes.");
+  await expect(page.locator("[data-rep3d-billing]")).toHaveText("Abonnement Cloud + crédits");
   await page.locator("[data-rep3d-yes]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "4", { timeout: 30_000 });
   expect(comfy.graphs).toHaveLength(1);
@@ -385,7 +386,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   expect(ruleBox && ruleBox.x >= 0 && ruleBox.x + ruleBox.width <= page.viewportSize()!.width).toBe(true);
   if (process.env.UTTU_SHOTS) await page.locator("[data-rep3d-photos-card]").screenshot({ path: `${process.env.UTTU_SHOTS}/photos-card-${page.viewportSize()!.width}x${page.viewportSize()!.height}.png` });
   const create = page.locator("[data-rep3d-create]");
-  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés");
+  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
 
   // « Ajouter des photos du lieu »: pool shows the 360° and the open photos; three already pressed.
   await page.locator("[data-rep3d-change-photos]").click();
@@ -432,6 +433,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   // Confirmation in plain words, then one FLUX depth pass on the exact depth of the view.
   await create.click();
   await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 6 crédits estimés, 9 crédits au plus. Environ 20 secondes.");
+  await expect(page.locator("[data-rep3d-billing]")).toHaveText("Abonnement Cloud + crédits");
   await page.locator("[data-rep3d-yes]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "4", { timeout: 30_000 });
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Ton décor est prêt");

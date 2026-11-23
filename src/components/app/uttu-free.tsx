@@ -9,8 +9,9 @@ import { withCreditCounts } from "@/lib/credits";
 import { OPEN_WEIGHTS_MODE } from "@/lib/open-weights";
 import { routerChatAllowed } from "@/lib/agent/conversation-route";
 import { useI18n } from "@/components/i18n/provider";
-import { asksAboutStudio, asksCost, formatCr, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
-import { HISTORY, MAX_MESSAGE, perMessageCeiling, type AgentAction, type AgentErrorCode, type ChatResult, type ProjectContext } from "@/lib/agent/uttu-comfy";
+import { asksCost, formatCr, localReply, searchFaq, simulateText, toolHref, type FaqHit, type Knowledge, type SimResult, type UttuLocale } from "@/lib/agent/uttu";
+import { HISTORY, MAX_MESSAGE, type AgentAction, type AgentErrorCode, type ChatResult, type ProjectContext } from "@/lib/agent/uttu-comfy";
+import { messageCredits } from "@/lib/storyweave/cost";
 import { bytesToBase64 } from "@/lib/router/media";
 import { DESCRIBE_MODEL, describeStillBody, readGeminiText } from "@/lib/router/nov15";
 import { useStudio } from "./studio-session";
@@ -60,7 +61,7 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
   const comfy = connected;
   // Open-weights mode: agentEngine is Qwen3-VL. Do not POST /studio-agent/chat (403 ineligible).
   const native = !routerChatAllowed(OPEN_WEIGHTS_MODE);
-  const ceiling = useMemo(() => perMessageCeiling(knowledge), [knowledge]);
+  const ceiling = useMemo(() => messageCredits(knowledge), [knowledge]);
   const cost = formatCr(locale, ceiling);
   // The figure the line shows (one decimal) picks singular or plural.
   const costN = Math.round(ceiling * 10) / 10;
@@ -79,14 +80,11 @@ export function UttuFree({ locale, isAction, onPlan, refs = [], project, more, m
   function answer(value: string): Turn {
     const at = Date.now();
     if (!knowledge) return { role: "assistant", text: t(failed ? "uttu.loadError" : "uttu.loading"), at };
-    const sim = simulateText(knowledge, locale, value);
-    if (sim) return { role: "assistant", text: t("uttu.sim.reply"), at, sim, local: true };
-    if (native && asksAboutStudio(locale, value)) {
-      // The answer, then the closest card or category to open (« Voir aussi »).
-      const hits = searchFaq(knowledge, locale, value, 2);
-      if (hits.length) return { role: "assistant", text: hits[0].text, at, hits, local: true };
-    }
-    if (isAction(value)) return { role: "assistant", text: t("uttu.planHint"), at, acts: native ? ["plan"] : ["plan", "connect"], plan: value, local: native };
+    const reply = localReply(knowledge, locale, value, isAction(value));
+    if (reply?.kind === "sim") return { role: "assistant", text: t("uttu.sim.reply"), at, sim: reply.sim, local: true };
+    if (reply?.kind === "faq") return { role: "assistant", text: reply.hits[0].text, at, hits: reply.hits, local: true };
+    if (reply?.kind === "tool") return { role: "assistant", text: t("uttu.toolHint"), at, tool: reply.tool, local: true };
+    if (reply?.kind === "plan") return { role: "assistant", text: t("uttu.planHint"), at, acts: native ? ["plan"] : ["plan", "connect"], plan: value, local: native };
     if (native) {
       const hit = searchFaq(knowledge, locale, value, 1)[0];
       if (hit) return { role: "assistant", text: hit.text, at, hits: [hit], local: true };

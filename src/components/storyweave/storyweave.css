@@ -338,6 +338,14 @@
 }
 .sw-script-empty textarea::placeholder { color: var(--fg-3); }
 .sw-script-empty .sw-primary { justify-self: stretch; width: 100%; }
+.sw-choices { margin-top: 16px; display: grid; gap: 12px; }
+.sw-choice { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--hair); }
+.sw-choice p { margin: 0; font-size: 15px; line-height: 1.45; }
+.sw-choice textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--hair-2); border-radius: 12px;
+  background: var(--lift); font: 16px/1.4 var(--font-body), system-ui, sans-serif; resize: vertical;
+}
+.sw-shot-action, [data-sw-shot-sound] { margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
 .sw-script-empty .sw-fine { margin: 0; }
 .sw-u .sw-confirm { margin-top: 0; padding: 16px 16px 14px; }
 .sw-u .sw-confirm h3 { font-size: 21px; }

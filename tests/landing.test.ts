@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { messageCredits } from "../src/lib/storyweave/cost.ts";
 import { LANDING } from "../src/lib/landing/page-copy.ts";
 
 const JARGON = /\b(seedance|comfy|fal|lora|flux|blender|night city)\b/i;
@@ -63,7 +64,9 @@ describe("accueil", () => {
       // The old five-step pipeline left the studio: tools, or StoryWeave.
       assert.doesNotMatch(copy.heroLead, /five steps|cinq étapes|fünf Schritte|cinco pasos|Cast|CAST|PRISE/, lang);
       assert.match(copy.heroLead, /StoryWeave/, lang);
-      assert.match(copy.heroLead, /live action|prise de vues réelles|Realfilm|imagen real|animation|Animation|animación/i, lang);
+      assert.match(copy.heroLead, /subscription|abonnement|Abo|suscripci/i, lang);
+      assert.match(copy.looksLead, /subscription|abonnement|Abo|suscripci/i, lang);
+      assert.doesNotMatch(accueil.h1, /Cinema and Anime|cinéma et l’anime|Kino und Anime|cine y anime/i, lang);
       assert.match(copy.looksLead, /studio|estudio|Studio/, lang);
       assert.match(landing.readGuide, /Guide|guide|guía/i, lang);
       assert.doesNotMatch(landing.readGuide, /gratuit|free|kostenlos|gratis|0 cr/i, lang);
@@ -71,6 +74,8 @@ describe("accueil", () => {
       assert.equal(copy.trust.length, 3, lang);
       assert.match(copy.libraryBody, /style|Stil|estilo/i, lang);
       assert.match(copy.uttuCost, /estim|geschätzt/i, lang);
+      const figure = (lang === "en" ? messageCredits().toFixed(1) : messageCredits().toFixed(1).replace(".", ","));
+      assert.match(copy.uttuCost, new RegExp(figure.replace(".", "\\.")), lang);
       assert.equal(copy.swTitle, "StoryWeave", lang);
       assert.equal(copy.alphaWord, "Alpha", lang);
       assert.match(copy.swLink, /StoryWeave/, lang);

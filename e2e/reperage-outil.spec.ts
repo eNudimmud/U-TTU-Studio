@@ -27,6 +27,7 @@ test("s'ouvre depuis la fiche « Repérer un lieu » de Tools et la carte se con
   const tool = page.locator("[data-reperage-tool]");
   await expect(tool.locator("h1")).toHaveText("Repérer un lieu");
   await expect(tool.locator("[data-reperage-decor]")).toContainText("≈ 6 crédits estimés");
+  await expect(tool.locator("[data-reperage-decor] [data-runs=cloud]")).toHaveText("Abonnement Cloud + crédits");
   await expect(tool.locator("[data-rep3d-example-note]")).toContainText("faite hors Comfy");
   // An illustration is never called « Ton décor ».
   await expect(tool.locator(".u-rep3d-example-cell").nth(2)).toContainText("Illustration");

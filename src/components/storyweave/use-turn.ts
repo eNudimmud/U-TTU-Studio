@@ -24,7 +24,9 @@ import { tousLesPlans, type Storyboard } from "@/lib/storyboard/storyboard";
 import { useStudio } from "../app/studio-session";
 import type { Storyboards } from "../storyboard/use-storyboards";
 import { agentCost, type ShownCost } from "@/lib/storyweave/cost";
-import { storyweaveFailure, utteranceKind } from "@/lib/storyweave/talk";
+import { directionRefusal, runDirectionRead } from "@/lib/storyweave/direction-read";
+import { consultDirection, directionRequest, type DirectionBook, type DirectionLocale } from "@/lib/storyweave/direction";
+import { readsDirection, storyweaveFailure, utteranceKind } from "@/lib/storyweave/talk";
 
 export type ThinkStep = "read" | "library" | "writing" | "fitting" | "quote";
 
@@ -41,6 +43,7 @@ export function useStoryweaveTurn(
   selectedShotId: string | null,
   onReply: (text: string, proposals: NameProposal[]) => void,
   onFold: (seconds: number) => void,
+  direction: { book: () => DirectionBook; onBook: (book: DirectionBook) => void; filmed: () => ReadonlySet<string> },
 ) {
   const studio = useStudio();
   const { t } = useI18n();
@@ -54,6 +57,16 @@ export function useStoryweaveTurn(
   const started = useRef(0);
   const boardRef = useRef(sb);
   boardRef.current = sb;
+  // The board just written is ahead of the parent until the next render. The following
+  // message has to see it, or a fast reply builds a second cut and drops the first.
+  const heldBoard = useRef<Storyboard | null>(null);
+  const heldGen = useRef(-1);
+  const propGen = useRef(0);
+  const seenBoard = useRef(sb);
+  if (sb !== seenBoard.current) {
+    seenBoard.current = sb;
+    propGen.current += 1;
+  }
 
   const tick = (step: ThinkStep, posted = sent.current) => {
     setPhase({ step, started: started.current, elapsed: Math.max(0, Math.round((Date.now() - started.current) / 1000)), sent: posted });
@@ -82,7 +95,14 @@ export function useStoryweaveTurn(
   const priced = (duree: 5 | 8 | 10, format = sb?.format ?? "paysage" as const, rendu = "fidele" as const) => data.prixPrise(reglagesDuPlan({ duree, format, rendu })) !== null;
 
   const saveLocal = async (board: Storyboard, note: string) => {
-    if (await data.sauver(board, { now: true }) === false) { finish(t("storyboard.writer.failed")); return; }
+    heldBoard.current = board;
+    heldGen.current = propGen.current;
+    if (await data.sauver(board, { now: true }) === false) {
+      heldBoard.current = null;
+      heldGen.current = -1;
+      finish(t("storyboard.writer.failed"));
+      return;
+    }
     if (!boardRef.current || boardRef.current.id !== board.id) aller(board.id);
     finish(note);
   };
@@ -110,7 +130,7 @@ export function useStoryweaveTurn(
   ];
 
   const prepare = async (userText: string, boardId: string) => {
-    const lang = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
+    const lang: DirectionLocale = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
     tick("library");
     return studio.cinema.prepareIntent({
       scope: { projectId: studio.studio.project ?? "", storyboardId: boardId },
@@ -120,21 +140,59 @@ export function useStoryweaveTurn(
     });
   };
 
-  const send = async (raw: string) => {
+  const send = async (raw: string, options?: { tools?: () => boolean }) => {
     const texte = raw.trim();
     if (!texte || phase) return;
-    // A greeting or a question is not a film. Answer it here: no shell, no prepareIntent, no quote.
-    if (utteranceKind(texte) === "talk") {
-      started.current = Date.now();
-      finish(t("storyweave.talk"));
-      return;
-    }
     cancel.current = false;
     sent.current = false;
     started.current = Date.now();
-    tick("read");
-    const current = boardRef.current;
+    const prop = boardRef.current;
+    const current = heldBoard.current && propGen.current <= heldGen.current ? heldBoard.current : prop;
+    const lang: DirectionLocale = locale === "fr" || locale === "de" || locale === "es" ? locale : "en";
+    const input = {
+      text: texte,
+      locale: lang,
+      brief: { idee: current?.idee ?? "", logline: current?.logline ?? "", scenario: current?.scenario ?? "" },
+      references: [
+        ...known.cast.map(item => ({ id: item.id, name: item.name, kind: "cast" as const })),
+        ...known.decor.map(item => ({ id: item.id, name: item.name, kind: "place" as const })),
+      ],
+      book: direction.book(),
+      board: current,
+      now: new Date().toISOString(),
+      suffix: nouvelId(),
+      format: current?.format ?? "paysage",
+      filmedShotIds: direction.filmed(),
+    };
+    const settle = async (directed: ReturnType<typeof consultDirection>) => {
+      if (directed.kind === "pass") return false;
+      direction.onBook(directed.book);
+      if (directed.kind === "apply") await saveLocal(directed.board, directed.reply);
+      else finish(directed.reply);
+      return true;
+    };
     const online = studio.connected && !!studio.studio.project;
+    if (readsDirection(texte)) {
+      if (await settle(consultDirection(input))) return;
+      if (online) {
+        tick("read");
+        const read = await runDirectionRead(texte, true, () => studio.cinema.completeDirection(directionRequest(input)));
+        if (cancel.current) return;
+        const refusal = directionRefusal(read);
+        if (refusal) {
+          console.error(refusal);
+          finish(t("storyweave.directionUnread"));
+          return;
+        }
+        if (await settle(consultDirection(input, read?.text ?? null))) return;
+      }
+    }
+    if (options?.tools?.()) { setPhase(null); return; }
+    // A greeting or a question is not a film. Answer it here: no shell, no prepareIntent, no quote.
+    if (utteranceKind(texte) === "talk") {
+      finish(t("storyweave.talk"));
+      return;
+    }
     if (!online) {
       if (!current) {
         const written = ecrireDepuisRecit(texte, known, {

@@ -522,6 +522,7 @@
     "wroteLocal": "El tablero está escrito en este aparato. No se envió nada.",
     "agentFailed": "Uttu no pudo leer eso. No se gastó nada.",
     "talk": "Hola. Describe un plano, un cambio o la película en una frase. Preparo el presupuesto, y no se envía nada sin tu OK.",
+    "directionUnread": "Uttu no pudo leer la puesta en escena. No se gastó nada.",
     "notNow": "Ahora no",
     "proposalCast": "Añadir al reparto",
     "proposalPlace": "Añadir como lugar",
@@ -723,6 +724,17 @@
     "refSoundLine": "Desde este dispositivo",
     "refCastLine": "Desde la galería del estudio",
     "refDecorLine": "Desde la galería del estudio",
-    "mentionSeparate": "El reparto y el decorado quedan separados. @ nombra uno de ellos."
+    "mentionSeparate": "El reparto y el decorado quedan separados. @ nombra uno de ellos.",
+    "choiceTitle": "Decisiones",
+    "choiceConfirmed": "Decidido",
+    "choiceDelegated": "Dejado a Uttu",
+    "choiceProposed": "Sugerencia de Uttu",
+    "choiceEdit": "Editar",
+    "choiceSave": "Guardar",
+    "choiceRemove": "Quitar",
+    "choiceScopeShot": "Este plano",
+    "choiceScopeScene": "Esta escena",
+    "choiceScopeSequence": "Estas escenas",
+    "choiceScopeProject": "Toda la película"
   }
 }

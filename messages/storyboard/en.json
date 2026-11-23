@@ -522,6 +522,7 @@
     "wroteLocal": "The board is written on this device. Nothing was sent.",
     "agentFailed": "Uttu could not read that. Nothing was spent.",
     "talk": "Hi. Describe a shot, a change, or the film in one sentence. I prepare the quote, and nothing is sent without your OK.",
+    "directionUnread": "Uttu could not read the staging. Nothing was spent.",
     "notNow": "Not now",
     "proposalCast": "Add to cast",
     "proposalPlace": "Add as a place",
@@ -723,6 +724,17 @@
     "refSoundLine": "From this device",
     "refCastLine": "From the studio gallery",
     "refDecorLine": "From the studio gallery",
-    "mentionSeparate": "Cast and decor stay separate. @ names one of them."
+    "mentionSeparate": "Cast and decor stay separate. @ names one of them.",
+    "choiceTitle": "Choices",
+    "choiceConfirmed": "Decided",
+    "choiceDelegated": "Left to Uttu",
+    "choiceProposed": "Uttu’s suggestion",
+    "choiceEdit": "Edit",
+    "choiceSave": "Save",
+    "choiceRemove": "Remove",
+    "choiceScopeShot": "This shot",
+    "choiceScopeScene": "This sequence",
+    "choiceScopeSequence": "These sequences",
+    "choiceScopeProject": "The whole film"
   }
 }
