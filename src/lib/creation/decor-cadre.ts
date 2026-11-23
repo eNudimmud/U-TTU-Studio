@@ -13,10 +13,11 @@ export const CADRE_AMBIANCES: readonly CadreAmbiance[] = ["photos", "nuit", "plu
 
 /**
  * How the kept 3D view is conditioned.
- * `structure-style` (current): 3D depth as structure, photos as style (decor-3d.ts).
+ * `depth-style` (current): the 3D view's exact depth (disparity) as structure, photos as style (decor-3d.ts).
+ * `structure-style` (fallback): the colour frame, depth re-estimated by Lotus, photos as style.
  * `depth-control`: former InstantX + Lotus on the frame alone. Other aliases are legacy.
  */
-export type CadreLayout = "structure-style" | "depth-control" | "frame-first" | "photo-lines";
+export type CadreLayout = "structure-style" | "depth-style" | "depth-control" | "frame-first" | "photo-lines";
 
 export interface CadreQuote {
   /** Estimate shown on the button, in Comfy credits. */
@@ -68,25 +69,29 @@ export function cadrePrompt(input: {
     : AMBIANCE[input.ambiance] ?? AMBIANCE.photos;
   const contexte = (input.contexte ?? []).map(line => line.replace(/\s+/g, " ").trim().slice(0, 320)).filter(Boolean).slice(0, 5);
   return [
-    "Photorealistic photograph of this real place, natural light, real camera, 16:9.",
-    "Real buildings with readable windows, doors, cornices, gutters and weathered materials; real paving, vegetation and sky.",
+    "Photorealistic photograph of this real place in natural light.",
+    "Façades with readable windows, doors, cornices and gutters; weathered stone, render and paint; worn paving; fine real-world texture everywhere.",
     count > 0 ? "Materials, colours and light as in the reference photos of this place." : "",
     ...contexte,
     ambiance,
     detail ? `${detail}.` : "",
-    "Empty of people. No text, no signs with words, no 3D render look, no clay, no low-poly, no checkerboard façades.",
+    // Only what is seen (smart-prompting): a deserted place with blank walls, not a list of things to avoid.
+    "A deserted place; walls and shopfronts are blank, without lettering.",
   ].filter(Boolean).join("\n");
 }
 
 /**
- * Build the image list for a cadre-decor run: the colour frame first (structure, depth
- * re-estimated by Lotus), then the photos (style only). Lines are not sent.
+ * Build the image list for a cadre-decor run: the exact depth of the 3D view first when there is one
+ * (structure, no Lotus), else the colour frame (structure, depth re-estimated by Lotus); then the
+ * photos (style only). Lines are not sent: FLUX's depth LoRA has no edge input.
  */
 export function cadreImages(input: {
   frame: File;
+  depth?: File | null;
   lines?: File | null;
   photos: readonly File[];
 }): { files: File[]; layout: CadreLayout; photos: number } {
   const photos = input.photos.slice(0, CADRE_PHOTOS_MAX);
+  if (input.depth) return { files: [input.depth, ...photos], layout: "depth-style", photos: photos.length };
   return { files: [input.frame, ...photos], layout: "structure-style", photos: photos.length };
 }
