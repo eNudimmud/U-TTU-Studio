@@ -5,6 +5,22 @@ export const EARTH_R = 6378137;
 export const BUILDING_Z = 14;
 export const DEM_Z = 13;
 export const SWISS_Z = 16;
+/** SWISSIMAGE twice as fine (≈ 0.8 m per pixel at Lausanne) around the camera's ground. */
+export const SWISS_Z_FINE = 17;
+
+export interface PhotoLayer { z: number; radius: number; max: number }
+
+/**
+ * The SWISSIMAGE layers of the ground photo, drawn in order: the whole ground at z16, then the
+ * centre at z17 (where the camera stands), capped so a phone fetches at most 25 extra tiles.
+ */
+export function swissPhotoLayers(half: number, mobile: boolean): PhotoLayer[] {
+  const fine = Math.min(half, mobile ? 300 : 450);
+  return [
+    { z: SWISS_Z, radius: half, max: 49 },
+    { z: SWISS_Z_FINE, radius: fine, max: mobile ? 25 : 49 },
+  ];
+}
 
 export interface TileId { z: number; x: number; y: number }
 
