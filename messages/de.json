@@ -1264,8 +1264,7 @@
     "eq": {
       "view": "3D-Ansicht",
       "photos": "Fotos vom Ort",
-      "decor": "Deine Kulisse",
-      "note": "Beispielbild, außerhalb von Comfy erstellt"
+      "note": "Deine 3D-Ansicht und Fotos des Ortes leiten die erstellte Kulisse."
     },
     "searchLabel": "Eine Adresse, ein Platz, eine Stadt",
     "searchWhy": "Gib mindestens zwei Buchstaben ein.",
@@ -1350,10 +1349,6 @@
       "aube": "Morgengrauen",
       "jour": "Tageslicht"
     },
-    "strict": {
-      "label": "Strenger Rahmen",
-      "soon": "bald"
-    },
     "quote": "{n, plural, one {≈ {credits} Credit geschätzt} other {≈ {credits} Credits geschätzt}}",
     "refs": {
       "alt": "Foto {n}: {name}"
@@ -1380,7 +1375,9 @@
       "connect": "Verbinde zuerst dein Comfy-Konto: Die Kulisse entsteht mit deinen Comfy-Credits.",
       "low": "Dein Comfy-Guthaben reicht nicht für diese Kulisse (höchstens {high} {highCount, plural, one {Credit} other {Credits}}).",
       "cancel": "Abbrechen",
-      "yes": "Ja, erstellen"
+      "yes": "Ja, erstellen",
+      "cloud": "Diese Kulisse braucht zusätzlich zu den Credits ein aktives Comfy-Cloud-Abo (sie läuft auf Comfy-Cloud-GPUs). Dieses Konto hat keins: nichts wurde gesendet oder ausgegeben.",
+      "cloudCheck": "Comfy hat auf die Kontoprüfung nicht geantwortet. Nichts wurde gesendet; versuch es noch einmal."
     },
     "making": "Comfy erstellt deine Kulisse…",
     "make": {

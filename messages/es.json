@@ -1264,8 +1264,7 @@
     "eq": {
       "view": "Vista 3D",
       "photos": "Fotos del lugar",
-      "decor": "Tu decorado",
-      "note": "Ilustración de ejemplo, hecha fuera de Comfy"
+      "note": "Tu vista 3D y las fotos del lugar guían el decorado que se crea."
     },
     "searchLabel": "Una dirección, una plaza, una ciudad",
     "searchWhy": "Escribe al menos dos letras.",
@@ -1350,10 +1349,6 @@
       "aube": "Amanecer",
       "jour": "Luz de día"
     },
-    "strict": {
-      "label": "Encuadre estricto",
-      "soon": "pronto"
-    },
     "quote": "{n, plural, one {≈ {credits} crédito estimado} other {≈ {credits} créditos estimados}}",
     "refs": {
       "alt": "Foto {n}: {name}"
@@ -1380,7 +1375,9 @@
       "connect": "Vincula primero tu cuenta de Comfy: el decorado se crea con tus créditos de Comfy.",
       "low": "Tu saldo de Comfy es demasiado bajo para este decorado ({high} {highCount, plural, one {crédito} other {créditos}} como máximo).",
       "cancel": "Cancelar",
-      "yes": "Sí, crear"
+      "yes": "Sí, crear",
+      "cloud": "Crear este decorado necesita una suscripción activa a Comfy Cloud además de los créditos (se ejecuta en las GPU de Comfy Cloud). Esta cuenta no la tiene: no se ha enviado ni gastado nada.",
+      "cloudCheck": "Comfy no respondió a la comprobación de la cuenta. No se ha enviado nada; vuelve a intentarlo."
     },
     "making": "Comfy está creando tu decorado…",
     "make": {

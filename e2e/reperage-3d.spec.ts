@@ -93,10 +93,10 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   const sheet = await openSheet(page);
   await expect(sheet).toHaveAttribute("data-rep3d-state", "search");
   await expect(sheet).toHaveAttribute("data-rep3d-step", "1");
-  // Screen 1: the equation (an illustration, said so), the question, one action.
+  // Screen 1: what guides the set (view + photos; no fake « result » tile), the question, one action.
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un vrai lieu en décor");
-  // The tool page shows its own example too: read the sheet's note.
-  await expect(sheet.locator("[data-rep3d-example-note]")).toContainText("faite hors Comfy");
+  await expect(sheet.locator("[data-rep3d-example] .u-rv-eq-tile")).toHaveCount(2);
+  await expect(sheet.locator("[data-rep3d-example-note]")).toHaveText("Ta vue 3D et les photos du lieu guident le décor créé.");
   await expect(sheet.getByRole("searchbox", { name: SEARCH })).toBeFocused();
   await expect(sheet.locator("footer")).toHaveCount(0);
   await expect(sheet.getByText(/PRISE|DÉCOR|cr\./)).toHaveCount(0);
@@ -206,12 +206,12 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(picker.locator("[data-rep3d-pool]")).toHaveCount(0);
   await expect(picker.locator("[data-rep3d-rue=none]")).toBeVisible();
   await page.locator("[data-rep3d-pick-ok]").click();
-  // Options stay shut; inside, the strict frame is « bientôt ».
+  // Options stay shut; no « bientôt » control inside (nothing is offered that does not work).
   await expect(page.locator("[data-rep3d-name]")).toBeHidden();
   await page.locator("[data-rep3d-more] > summary").click();
   await expect(page.locator("[data-rep3d-name]")).toHaveValue("Place d'essai");
-  await expect(page.locator("[data-strict=strict]")).toBeDisabled();
-  await expect(page.locator("#u-rv-strict")).toHaveText("bientôt");
+  await expect(page.locator("[data-strict=strict]")).toHaveCount(0);
+  await expect(sheet).not.toContainText("bientôt");
   await tall(page, ["[data-rep3d-change-photos]", "[data-ambiance=nuit]", "[data-rep3d-more] > summary", "[data-rep3d-lead]"]);
   // ← goes back one screen, × closes.
   await page.locator("[data-rep3d-lead=back]").click();
@@ -258,12 +258,17 @@ test("repérage 3D : géocodeur limité, réponse calme et nouvel essai", async 
 });
 
 // Step 3 with Comfy simulated: nothing leaves the machine and nothing is spent.
-async function fakeComfy(page: Page) {
+async function fakeComfy(page: Page, cloud = true) {
   const graphs: Record<string, { class_type: string; inputs: Record<string, unknown> }>[] = [];
   const uploads: string[] = [];
   await page.addInitScript(() => localStorage.setItem("u-ttu-rendu", JSON.stringify({ mode: "key", key: "audit-fake-key-0123456789" })));
   await page.route(/\/api\/user$/, route => route.fulfill({ json: { id: "reperage" } }));
   await page.route(/\/api\/billing\/usage\/timeseries|customers\/balance/, route => route.fulfill({ json: { summary: { balance: { amount_micros: 500_000_000 } } } }));
+  const checks: string[] = [];
+  await page.route("**/api/router/customers/cloud-subscription-status", route => {
+    checks.push(route.request().method());
+    return route.fulfill({ json: { is_active: cloud } });
+  });
   await page.route(/\/api\/upload\/image$/, route => {
     const body = route.request().postDataBuffer()?.toString("latin1") ?? "";
     uploads.push(/filename="([^"]+)"/.exec(body)?.[1] ?? "?");
@@ -276,8 +281,27 @@ async function fakeComfy(page: Page) {
   await page.route(/\/api\/job\/[^/]+\/status$/, route => route.fulfill({ json: { status: "success" } }));
   await page.route(/\/api\/jobs\/[^/?]+$/, route => route.fulfill({ json: { status: "success", outputs: { r0_save: { images: [{ filename: "cadre.webp", subfolder: "", type: "output" }] } } } }));
   await page.route(/\/api\/view\?/, route => route.fulfill({ contentType: "image/webp", body: readFileSync("public/exemples/reperage/sf-exemple.webp") }));
-  return { graphs, uploads };
+  return { graphs, uploads, checks };
 }
+
+// « Créer le décor » runs on Comfy Cloud GPUs: the step says so, and an account without an active
+// Cloud subscription is told before anything is sent (no 402, nothing uploaded, nothing spent).
+test("créer le décor sans abonnement Comfy Cloud : dit avant, rien n'est envoyé", async ({ page }) => {
+  await offline(page);
+  const comfy = await fakeComfy(page, false);
+  const sheet = await openSheet(page);
+  await find(page, "Place d'essai");
+  await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+  await page.locator("[data-rep3d-capture]").click();
+  await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
+  await expect(page.locator("[data-rep3d-runs]")).toHaveText("Abonnement Cloud + crédits");
+  await page.locator("[data-rep3d-create]").click();
+  await expect(page.locator("[data-rep3d-ask-why=cloud]")).toContainText("abonnement Comfy Cloud actif en plus des crédits");
+  await expect(page.locator("[data-rep3d-yes]")).toHaveCount(0);
+  expect(comfy.checks).toEqual(["GET"]);
+  expect(comfy.graphs).toHaveLength(0);
+  expect(comfy.uploads).toHaveLength(0);
+});
 
 test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un seul rendu structure 3D avec le contexte", async ({ page }) => {
   const outside = await offline(page);

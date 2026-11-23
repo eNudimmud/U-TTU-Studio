@@ -14,6 +14,8 @@ import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { BrandMark, BrandName } from "@/components/brand";
 import { PoweredBy } from "@/components/powered-by";
 import { useStudio } from "../studio-session";
+import { RunsMark } from "../runs-mark";
+import type { SubscriptionProbe } from "@/lib/render/cloud-subscription";
 import { assetPath } from "@/lib/site";
 import { RueViewer, type RueHandle } from "../rue-viewer";
 import { creationAllowed } from "@/lib/creation/quotes";
@@ -110,7 +112,11 @@ const FOVS: Record<Framing, number> = { large: 45, moyen: 45, sol: 62 };
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste } = useStudio();
+  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, cloudQueue } = useStudio();
+  // « Créer le décor » (FLUX.1 [dev]) and « Filmer ce mouvement » (LTX-2.3) run on Comfy Cloud GPUs:
+  // Comfy queues them only for an active Cloud subscription. Asked before the confirm (one free GET),
+  // so an account without one is told before anything is sent, not after a 402.
+  const [queue, setQueue] = useState<SubscriptionProbe | "checking" | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -593,6 +599,18 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     }
   }
 
+  async function openPaid(next: "ask" | "previs") {
+    if (connected && !demo) {
+      setQueue("checking");
+      const answer = await cloudQueue().catch(() => "retry" as const);
+      setQueue(answer);
+    } else setQueue(null);
+    setModal(next);
+  }
+
+  const queueClosed = connected && !demo && (queue === "closed" || queue === "retry");
+  const queueLine = queue === "closed" ? <p data-rep3d-ask-why="cloud">{t("rep3d.ask.cloud")}</p> : queue === "retry" ? <p data-rep3d-ask-why="cloud-check">{t("rep3d.ask.cloudCheck")}</p> : null;
+
   function back() {
     setModal(null);
     if (step === 3) setStep(2);
@@ -644,8 +662,6 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <div className="u-rv-eq-tile"><img src={assetPath("/exemples/reperage/sf-vue3d.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.view")}</span></div>
           <b className="u-rv-eq-op" aria-hidden="true">+</b>
           <div className="u-rv-eq-tile"><img src={assetPath("/exemples/reperage/sf-rue.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.photos")}</span></div>
-          <b className="u-rv-eq-op" aria-hidden="true">=</b>
-          <div className="u-rv-eq-tile is-out"><img src={assetPath("/exemples/apres-cadre-vue3d.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.decor")}</span></div>
           <figcaption className="u-rv-eg" data-rep3d-example-note="">{t("rep3d.eq.note")}</figcaption>
         </figure>
         <form className="u-rv-where" role="search" onSubmit={event => { event.preventDefault(); void search(); }}>
@@ -720,6 +736,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           {guideUrl && <figure className="u-rv-guide" data-rep3d-guide=""><video src={guideUrl} controls playsInline /></figure>}
           <div className="u-rv-mix-photos" data-rep3d-refs={picked.length}>
             <p className="u-rv-mix-line" data-rep3d-direct="">{t("rep3d.s3.lead")}</p>
+            <p className="u-rv-mix-line" data-rep3d-runs=""><RunsMark on="cloud" /></p>
             {tags.length > 0 && <ul className="u-rv-tags" aria-label={t("rep3d.s3.tags")} data-rep3d-tags={tags.length}>
               {tags.map(tag => <li key={`${tag.kind}-${"text" in tag ? tag.text : tag.key}`} data-tag={tag.kind}>{"text" in tag ? tag.text : t(`rep3d.tag.${tag.key}`)}</li>)}
             </ul>}
@@ -767,10 +784,6 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
                 </div>
                 <label className="u-rv-label" htmlFor="u-rv-name">{t("rep3d.s3.name")}</label>
                 <input id="u-rv-name" value={decorName} maxLength={40} autoComplete="off" data-rep3d-name="" onChange={event => setDecorName(event.target.value)} />
-                <div className="u-rv-chips">
-                  <button type="button" disabled data-strict="strict" aria-describedby="u-rv-strict">{t("rep3d.strict.label")}</button>
-                  <span className="u-rv-note" id="u-rv-strict">{t("rep3d.strict.soon")}</span>
-                </div>
               </div>
             </details>
           </div>
@@ -790,8 +803,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
 
     {step !== 1 && <footer className="u-rv-foot">
       {step === 2 && <button type="button" className="u-rv-primary" data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
-      {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" onClick={() => { setPrevisNote(""); setModal("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
-      {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} disabled={!quoted || making} onClick={() => setModal("ask")}>
+      {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" disabled={queue === "checking"} onClick={() => { setPrevisNote(""); void openPaid("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
+      {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} disabled={!quoted || making || queue === "checking"} onClick={() => void openPaid("ask")}>
         {t("rep3d.s3.go")}{quoted ? ` · ${t("rep3d.quote", { n: quoted.credits, credits: formatEstimate(quoted.credits, locale) })}` : ""}
       </button>}
       {step === 4 && <>
@@ -845,13 +858,16 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       <label className="u-rv-label" htmlFor="u-rv-previs">{t("rep3d.previs.prompt")}</label>
       <textarea id="u-rv-previs" rows={2} value={previsPrompt} maxLength={400} onChange={event => setPrevisPrompt(event.target.value)} />
       {previsNote && <p className="u-rv-note" role="alert">{previsNote}</p>}
+      {queueClosed && queueLine}
     </>, <>
       <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.previs.cancel")}</button>
-      <button type="button" className="u-rv-primary" data-rep3d-previs-yes="" onClick={() => void film()}>{t("rep3d.previs.yes")}</button>
+      {!queueClosed && <button type="button" className="u-rv-primary" data-rep3d-previs-yes="" onClick={() => void film()}>{t("rep3d.previs.yes")}</button>}
     </>, { "data-rep3d-previs-ask": "" })}
 
     {modal === "ask" && quoted && card("u-rv-ask", t("rep3d.ask.title"), !connected
       ? <p data-rep3d-ask-why="connect">{t("rep3d.ask.connect")}</p>
+      : queueClosed
+        ? queueLine
       : !covered
         ? <p data-rep3d-ask-why="low">{t("rep3d.ask.low", withCreditCounts({ high: formatEstimate(quoted.high) }, "high"))}</p>
         : <p data-rep3d-quote="">{t("rep3d.ask.line", { credits: quoted.credits, high: quoted.high })}</p>,
@@ -859,7 +875,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       <button type="button" className="u-rv-secondary" onClick={() => setModal(null)}>{t("rep3d.ask.cancel")}</button>
       {!connected
         ? <button type="button" className="u-rv-primary" data-connect-link="" onClick={() => { onClose(); setSheet("connect"); }}>{t("outils.link")}</button>
-        : covered && <button type="button" className="u-rv-primary" data-rep3d-yes="" onClick={() => void make()}>{t("rep3d.ask.yes")}</button>}
+        : covered && !queueClosed && <button type="button" className="u-rv-primary" data-rep3d-yes="" onClick={() => void make()}>{t("rep3d.ask.yes")}</button>}
     </>, { "data-rep3d-ask": "" })}
 
     {making && captured && <div className="u-rv-making" data-rep3d-making="">

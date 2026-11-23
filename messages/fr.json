@@ -1264,8 +1264,7 @@
     "eq": {
       "view": "Vue 3D",
       "photos": "Photos du lieu",
-      "decor": "Ton décor",
-      "note": "Illustration d'exemple, faite hors Comfy"
+      "note": "Ta vue 3D et les photos du lieu guident le décor créé."
     },
     "searchLabel": "Une adresse, une place, une ville",
     "searchWhy": "Écris au moins deux lettres.",
@@ -1350,10 +1349,6 @@
       "aube": "Aube",
       "jour": "Lumière du jour"
     },
-    "strict": {
-      "label": "Cadre strict",
-      "soon": "bientôt"
-    },
     "quote": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
     "refs": {
       "alt": "Photo {n} : {name}"
@@ -1380,7 +1375,9 @@
       "connect": "Relie d'abord ton compte Comfy : le décor se crée avec tes crédits Comfy.",
       "low": "Ton solde Comfy est trop bas pour ce décor ({high} {highCount, plural, one {crédit} other {crédits}} au plus).",
       "cancel": "Annuler",
-      "yes": "Oui, créer"
+      "yes": "Oui, créer",
+      "cloud": "Créer ce décor demande un abonnement Comfy Cloud actif en plus des crédits (il tourne sur les GPU Comfy Cloud). Ce compte n'en a pas : rien n'a été envoyé ni dépensé.",
+      "cloudCheck": "Comfy n'a pas répondu à la vérification du compte. Rien n'a été envoyé ; réessaie."
     },
     "making": "Comfy crée ton décor…",
     "make": {

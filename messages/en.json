@@ -1264,8 +1264,7 @@
     "eq": {
       "view": "3D view",
       "photos": "Photos of the place",
-      "decor": "Your set",
-      "note": "Example illustration, made outside Comfy"
+      "note": "Your 3D view and photos of the place guide the set that is made."
     },
     "searchLabel": "An address, a square, a city",
     "searchWhy": "Type at least two letters.",
@@ -1350,10 +1349,6 @@
       "aube": "Dawn",
       "jour": "Daylight"
     },
-    "strict": {
-      "label": "Strict frame",
-      "soon": "soon"
-    },
     "quote": "{n, plural, one {≈ {credits} credit estimated} other {≈ {credits} credits estimated}}",
     "refs": {
       "alt": "Photo {n}: {name}"
@@ -1380,7 +1375,9 @@
       "connect": "Connect your Comfy account first: the set is made with your Comfy credits.",
       "low": "Your Comfy balance is too low for this set ({high} {highCount, plural, one {credit} other {credits}} at most).",
       "cancel": "Cancel",
-      "yes": "Yes, create"
+      "yes": "Yes, create",
+      "cloud": "Creating this set needs an active Comfy Cloud subscription on top of credits (it runs on Comfy Cloud GPUs). This account has none: nothing was sent or spent.",
+      "cloudCheck": "Comfy did not answer the account check. Nothing was sent; try again."
     },
     "making": "Comfy is making your set…",
     "make": {
