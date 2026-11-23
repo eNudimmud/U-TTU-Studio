@@ -1454,6 +1454,21 @@
       "cancel": "Cancelar",
       "prompt": "Qué pasa en el plano",
       "need": "Escribe una línea sobre el plano."
+    },
+    "light": {
+      "moment": "Momento del día",
+      "saison": "Estación",
+      "m": {
+        "matin": "Mañana",
+        "midi": "Mediodía",
+        "soir": "Tarde"
+      },
+      "s": {
+        "printemps": "Primavera",
+        "ete": "Verano",
+        "automne": "Otoño",
+        "hiver": "Invierno"
+      }
     }
   },
   "suite": {

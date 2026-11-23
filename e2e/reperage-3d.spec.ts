@@ -138,8 +138,15 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   // « Fais glisser pour tourner » is true: one plain drag turns the view.
   const canvas = page.locator(".u-rep3d-canvas");
   const angle = async (name: "heading" | "pitch") => Number(await sheet.getAttribute(`data-rep3d-${name}`));
+  // Les rangées moment et saison allongent l'écran. Après ©, le centre géométrique
+  // de la vue passe sous l'en-tête : on glisse un point qui est vraiment sur l'image.
+  await canvas.evaluate(el => el.scrollIntoView({ block: "center", inline: "center" }));
   const box = await canvas.boundingBox();
-  const cx = box!.x + box!.width / 2, cy = box!.y + box!.height / 2;
+  const header = await page.locator(".u-rv-top").boundingBox();
+  const viewH = page.viewportSize()!.height;
+  const top = Math.max(box!.y, (header ? header.y + header.height : 0) + 12);
+  const bottom = Math.min(box!.y + box!.height, viewH - 12);
+  const cx = box!.x + box!.width / 2, cy = top + Math.max(0, bottom - top) / 2;
   const start = await angle("heading");
   await page.mouse.move(cx, cy);
   await page.mouse.down();
@@ -310,6 +317,11 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   await find(page, "Place d'essai");
   await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
   await page.locator("[data-framing=sol]").click();
+  // The light of the shoot: a winter evening moves the 3D sun and reaches the décor's text.
+  await page.locator("[data-saison=hiver]").click();
+  await page.locator("[data-moment=soir]").click();
+  await expect(page.locator("[data-saison=hiver]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-moment=soir]")).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-rep3d-capture]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
   const create = page.locator("[data-rep3d-create]");
@@ -348,6 +360,7 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   expect(text).not.toMatch(/camera|lens/);
   expect(text).not.toContain("image 2");
   expect(text).toContain("Fin d’après-midi d’automne, sous la neige.");
+  expect(text).toContain("Winter, in pale winter light and colours.");
   expect(text).not.toContain("Natural daylight");
   expect(text.split("\n").at(-1)).toBe("A deserted place; walls and shopfronts are blank, without lettering.");
   expect(outside.filter(url => !/\/api\//.test(url))).toEqual([]);

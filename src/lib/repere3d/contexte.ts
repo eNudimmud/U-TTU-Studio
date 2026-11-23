@@ -5,7 +5,7 @@
 import { focalFor } from "./capture.ts";
 import { headingOf } from "./geo.ts";
 import type { AreaKind, Ring } from "./osm-tiles.ts";
-import type { Sun } from "./sun.ts";
+import type { Saison, Sun } from "./sun.ts";
 
 export type Cote = "gauche" | "face" | "droite" | "autour";
 export type Silhouette = "tours" | "immeubles" | "bas" | "aucun";
@@ -37,7 +37,17 @@ export interface Contexte {
   silhouette: Silhouette;
   camera: { height: number; heading: number; pitch: number; focal: number };
   sun: Sun | null;
+  /** The season chosen for the shoot, when there is one. */
+  saison?: Saison;
 }
+
+/** What a season changes in the picture: its light and its colours. */
+const SAISON_EN: Record<Saison, string> = {
+  printemps: "Spring, in fresh spring light and colours.",
+  ete: "Summer, in bright summer light and colours.",
+  automne: "Autumn, in warm autumn light and colours.",
+  hiver: "Winter, in pale winter light and colours.",
+};
 
 const NATURE: readonly AreaKind[] = ["park", "water", "wood", "grass", "sand"];
 
@@ -177,6 +187,7 @@ export function lignesContexte(c: Contexte): string[] {
   const sky = c.silhouette === "aucun" ? "" : `${SKY_EN[c.silhouette]}${c.tallest > 0 ? ` up to about ${c.tallest} m` : ""}`;
   const view = [...seen, ...unnamed, sky].filter(Boolean);
   if (view.length) lines.push(`In view: ${view.join("; ")}.`);
+  if (c.saison) lines.push(SAISON_EN[c.saison]);
   if (c.sun) lines.push(`Sunlight from the ${boussole(c.sun.azimuth)}, about ${Math.round(c.sun.altitude)}° above the horizon.`);
   return lines;
 }
