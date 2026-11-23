@@ -1802,6 +1802,12 @@
           "kind": "widget",
           "name": "seed",
           "optional": false
+        },
+        {
+          "default": "RMBG2",
+          "kind": "widget",
+          "name": "model",
+          "optional": true
         }
       ],
       "pack": "api"
@@ -2220,6 +2226,17 @@
                         "default": [],
                         "rainbow": [
                           {
+                            "kind": "widget",
+                            "name": "rainbow_tilt_z",
+                            "optional": false
+                          },
+                          {
+                            "default": 0.0,
+                            "kind": "widget",
+                            "name": "rainbow_tilt_x",
+                            "optional": false
+                          },
+                          {
                             "default": 0.6,
                             "kind": "widget",
                             "name": "person_palette_falloff",
@@ -2228,6 +2245,17 @@
                         ],
                         "rainbow_face_normal": [
                           {
+                            "kind": "widget",
+                            "name": "rainbow_tilt_z",
+                            "optional": false
+                          },
+                          {
+                            "default": 0.0,
+                            "kind": "widget",
+                            "name": "rainbow_tilt_x",
+                            "optional": false
+                          },
+                          {
                             "default": 0.6,
                             "kind": "widget",
                             "name": "person_palette_falloff",
@@ -2235,6 +2263,17 @@
                           }
                         ],
                         "rainbow_face_semantic": [
+                          {
+                            "kind": "widget",
+                            "name": "rainbow_tilt_z",
+                            "optional": false
+                          },
+                          {
+                            "default": 0.0,
+                            "kind": "widget",
+                            "name": "rainbow_tilt_x",
+                            "optional": false
+                          },
                           {
                             "default": 0.6,
                             "kind": "widget",
@@ -2660,10 +2699,10 @@
           "children": {
             "Seedance 2.0": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "prompt",
-                "optional": false,
-                "default": ""
+                "optional": false
               },
               {
                 "kind": "widget",
@@ -2676,15 +2715,16 @@
                 "optional": false
               },
               {
+                "default": 7,
                 "kind": "widget",
                 "name": "duration",
                 "optional": false
               },
               {
+                "default": true,
                 "kind": "widget",
                 "name": "generate_audio",
-                "optional": false,
-                "default": true
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -2721,10 +2761,10 @@
             ],
             "Seedance 2.0 Fast": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "prompt",
-                "optional": false,
-                "default": ""
+                "optional": false
               },
               {
                 "kind": "widget",
@@ -2737,15 +2777,16 @@
                 "optional": false
               },
               {
+                "default": 7,
                 "kind": "widget",
                 "name": "duration",
                 "optional": false
               },
               {
+                "default": true,
                 "kind": "widget",
                 "name": "generate_audio",
-                "optional": false,
-                "default": true
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -2782,10 +2823,10 @@
             ],
             "Seedance 2.0 Mini": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "prompt",
-                "optional": false,
-                "default": ""
+                "optional": false
               },
               {
                 "kind": "widget",
@@ -2798,15 +2839,16 @@
                 "optional": false
               },
               {
+                "default": 7,
                 "kind": "widget",
                 "name": "duration",
                 "optional": false
               },
               {
+                "default": true,
                 "kind": "widget",
                 "name": "generate_audio",
-                "optional": false,
-                "default": true
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -2843,10 +2885,10 @@
             ],
             "Seedance 2.5": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "prompt",
-                "optional": false,
-                "default": ""
+                "optional": false
               },
               {
                 "kind": "widget",
@@ -2854,20 +2896,34 @@
                 "optional": false
               },
               {
+                "default": "16:9",
                 "kind": "widget",
                 "name": "ratio",
                 "optional": false
               },
               {
+                "default": 5,
                 "kind": "widget",
                 "name": "duration",
                 "optional": false
               },
               {
+                "default": true,
                 "kind": "widget",
                 "name": "generate_audio",
-                "optional": false,
-                "default": true
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "video_editing",
+                "optional": false
+              },
+              {
+                "default": "mp4",
+                "kind": "widget",
+                "name": "output_format",
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -2929,6 +2985,34 @@
           "children": {
             "Seedance 2.0": [
               {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 7,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
                 "kind": "autogrow",
                 "name": "reference_images",
                 "optional": true
@@ -2962,6 +3046,34 @@
               }
             ],
             "Seedance 2.0 Fast": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 7,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
               {
                 "kind": "autogrow",
                 "name": "reference_images",
@@ -2997,6 +3109,34 @@
             ],
             "Seedance 2.0 Mini": [
               {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 7,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
                 "kind": "autogrow",
                 "name": "reference_images",
                 "optional": true
@@ -3030,6 +3170,47 @@
               }
             ],
             "Seedance 2.5": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": "16:9",
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "task_type",
+                "optional": false
+              },
+              {
+                "default": "mp4",
+                "kind": "widget",
+                "name": "output_format",
+                "optional": false
+              },
               {
                 "kind": "autogrow",
                 "name": "reference_images",
@@ -3065,6 +3246,47 @@
             ],
             "Seedance 2.5 Draft": [
               {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": "16:9",
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "task_type",
+                "optional": false
+              },
+              {
+                "default": "mp4",
+                "kind": "widget",
+                "name": "output_format",
+                "optional": false
+              },
+              {
                 "kind": "autogrow",
                 "name": "reference_images",
                 "optional": true
@@ -3098,6 +3320,47 @@
               }
             ],
             "Seedance 2.5 Flash": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": "16:9",
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "task_type",
+                "optional": false
+              },
+              {
+                "default": "mp4",
+                "kind": "widget",
+                "name": "output_format",
+                "optional": false
+              },
               {
                 "kind": "autogrow",
                 "name": "reference_images",
@@ -3259,6 +3522,12 @@
                 "optional": false
               },
               {
+                "default": "16:9",
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
                 "default": 5,
                 "kind": "widget",
                 "name": "duration",
@@ -3290,6 +3559,12 @@
                 "optional": false
               },
               {
+                "default": "16:9",
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
                 "default": 5,
                 "kind": "widget",
                 "name": "duration",
@@ -3318,6 +3593,12 @@
               {
                 "kind": "widget",
                 "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": "16:9",
+                "kind": "widget",
+                "name": "ratio",
                 "optional": false
               },
               {
@@ -3688,9 +3969,129 @@
       "inputs": [
         {
           "children": {
-            "seedream 5.0 flash": [],
-            "seedream 5.0 pro": [],
-            "seedream 5.5": []
+            "seedream 5.0 flash": [
+              {
+                "kind": "connection",
+                "name": "image",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "crop_layers",
+                "optional": false
+              }
+            ],
+            "seedream 5.0 pro": [
+              {
+                "kind": "connection",
+                "name": "image",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "standard",
+                "kind": "widget",
+                "name": "prompt_optimization",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "crop_layers",
+                "optional": false
+              }
+            ],
+            "seedream 5.5": [
+              {
+                "kind": "connection",
+                "name": "image",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 30,
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "crop_layers",
+                "optional": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -3784,16 +4185,22 @@
                 "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "width",
-                "optional": false,
-                "default": 2048
+                "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "height",
-                "optional": false,
-                "default": 2048
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -3801,16 +4208,10 @@
                 "optional": true
               },
               {
-                "kind": "widget",
-                "name": "max_images",
-                "optional": false,
-                "default": 1
-              },
-              {
+                "default": false,
                 "kind": "widget",
                 "name": "fail_on_partial",
-                "optional": false,
-                "default": false
+                "optional": false
               }
             ],
             "seedream 5.0 pro": [
@@ -3820,16 +4221,16 @@
                 "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "width",
-                "optional": false,
-                "default": 2048
+                "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "height",
-                "optional": false,
-                "default": 2048
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -3844,16 +4245,22 @@
                 "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "width",
-                "optional": false,
-                "default": 2048
+                "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "height",
-                "optional": false,
-                "default": 2048
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -3861,16 +4268,10 @@
                 "optional": true
               },
               {
-                "kind": "widget",
-                "name": "max_images",
-                "optional": false,
-                "default": 1
-              },
-              {
+                "default": false,
                 "kind": "widget",
                 "name": "fail_on_partial",
-                "optional": false,
-                "default": false
+                "optional": false
               }
             ],
             "seedream-4-5-251128": [
@@ -3880,16 +4281,22 @@
                 "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "width",
-                "optional": false,
-                "default": 2048
+                "optional": false
               },
               {
+                "default": 2048,
                 "kind": "widget",
                 "name": "height",
-                "optional": false,
-                "default": 2048
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false
               },
               {
                 "kind": "autogrow",
@@ -3897,16 +4304,10 @@
                 "optional": true
               },
               {
-                "kind": "widget",
-                "name": "max_images",
-                "optional": false,
-                "default": 1
-              },
-              {
+                "default": false,
                 "kind": "widget",
                 "name": "fail_on_partial",
-                "optional": false,
-                "default": false
+                "optional": false
               }
             ]
           },
@@ -3946,12 +4347,300 @@
         },
         {
           "children": {
-            "seedream 5.0 flash": [],
-            "seedream 5.0 lite": [],
-            "seedream 5.0 pro": [],
-            "seedream 5.5": [],
-            "seedream-4-0-250828": [],
-            "seedream-4-5-251128": []
+            "seedream 5.0 flash": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "width",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "height",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              }
+            ],
+            "seedream 5.0 lite": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "width",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "height",
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "fail_on_partial",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "thinking",
+                "optional": false
+              }
+            ],
+            "seedream 5.0 pro": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "width",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "height",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "default": "standard",
+                "kind": "widget",
+                "name": "prompt_optimization",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "thinking",
+                "optional": false
+              }
+            ],
+            "seedream 5.5": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "width",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "height",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "background",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              }
+            ],
+            "seedream-4-0-250828": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "width",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "height",
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "fail_on_partial",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "thinking",
+                "optional": false
+              }
+            ],
+            "seedream-4-5-251128": [
+              {
+                "kind": "widget",
+                "name": "size_preset",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "width",
+                "optional": false
+              },
+              {
+                "default": 2048,
+                "kind": "widget",
+                "name": "height",
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "max_images",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "fail_on_partial",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "watermark",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "thinking",
+                "optional": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -7093,16 +7782,631 @@
         },
         {
           "children": {
-            "1": [],
-            "10": [],
-            "2": [],
-            "3": [],
-            "4": [],
-            "5": [],
-            "6": [],
-            "7": [],
-            "8": [],
-            "9": []
+            "1": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              }
+            ],
+            "10": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice6",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text7",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice7",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text8",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice8",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text9",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice9",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text10",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice10",
+                "optional": false
+              }
+            ],
+            "2": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              }
+            ],
+            "3": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              }
+            ],
+            "4": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice4",
+                "optional": false
+              }
+            ],
+            "5": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice5",
+                "optional": false
+              }
+            ],
+            "6": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice6",
+                "optional": false
+              }
+            ],
+            "7": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice6",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text7",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice7",
+                "optional": false
+              }
+            ],
+            "8": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice6",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text7",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice7",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text8",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice8",
+                "optional": false
+              }
+            ],
+            "9": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice6",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text7",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice7",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text8",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice8",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text9",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "voice9",
+                "optional": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "inputs",
@@ -7995,6 +9299,36 @@
                 "kind": "autogrow",
                 "name": "voices",
                 "optional": true
+              },
+              {
+                "default": 0.7,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.7,
+                "kind": "widget",
+                "name": "top_p",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "speed",
+                "optional": false
+              },
+              {
+                "default": 0.0,
+                "kind": "widget",
+                "name": "volume",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "normalize",
+                "optional": false
               }
             ],
             "s1": [
@@ -8002,6 +9336,36 @@
                 "kind": "connection",
                 "name": "voice",
                 "optional": true
+              },
+              {
+                "default": 0.7,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.7,
+                "kind": "widget",
+                "name": "top_p",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "speed",
+                "optional": false
+              },
+              {
+                "default": 0.0,
+                "kind": "widget",
+                "name": "volume",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "normalize",
+                "optional": false
               }
             ],
             "s2.1-pro": [
@@ -8009,6 +9373,36 @@
                 "kind": "autogrow",
                 "name": "voices",
                 "optional": true
+              },
+              {
+                "default": 0.7,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.7,
+                "kind": "widget",
+                "name": "top_p",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "speed",
+                "optional": false
+              },
+              {
+                "default": 0.0,
+                "kind": "widget",
+                "name": "volume",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "normalize",
+                "optional": false
               }
             ]
           },
@@ -9356,6 +10750,21 @@
           "children": {
             "Gemini 3.1 Flash-Lite": [
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9363,6 +10772,18 @@
               {
                 "kind": "widget",
                 "name": "thinking_level",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
                 "optional": false
               },
               {
@@ -9374,6 +10795,21 @@
             ],
             "Gemini 3.1 Pro": [
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9381,6 +10817,18 @@
               {
                 "kind": "widget",
                 "name": "thinking_level",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
                 "optional": false
               },
               {
@@ -9392,6 +10840,21 @@
             ],
             "Gemini 3.5 Flash": [
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9399,6 +10862,18 @@
               {
                 "kind": "widget",
                 "name": "thinking_level",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
                 "optional": false
               },
               {
@@ -9410,6 +10885,21 @@
             ],
             "Gemini 3.7 Flash": [
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9420,6 +10910,18 @@
                 "optional": false
               },
               {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
+                "optional": false
+              },
+              {
                 "default": 32768,
                 "kind": "widget",
                 "name": "max_output_tokens",
@@ -9427,6 +10929,21 @@
               }
             ],
             "Gemini 3.8 Flash": [
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
               {
                 "kind": "connection",
                 "name": "files",
@@ -9477,6 +10994,21 @@
                 "optional": false
               },
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9484,6 +11016,18 @@
               {
                 "kind": "widget",
                 "name": "thinking_level",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
                 "optional": false
               },
               {
@@ -9514,6 +11058,21 @@
                 "optional": false
               },
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9521,6 +11080,18 @@
               {
                 "kind": "widget",
                 "name": "thinking_level",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
                 "optional": false
               },
               {
@@ -9551,6 +11122,21 @@
                 "optional": false
               },
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9558,6 +11144,18 @@
               {
                 "kind": "widget",
                 "name": "thinking_level",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
                 "optional": false
               },
               {
@@ -9588,6 +11186,21 @@
                 "optional": false
               },
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9595,6 +11208,18 @@
               {
                 "kind": "widget",
                 "name": "thinking_level",
+                "optional": false
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "temperature",
+                "optional": false
+              },
+              {
+                "default": 0.95,
+                "kind": "widget",
+                "name": "top_p",
                 "optional": false
               },
               {
@@ -9623,6 +11248,21 @@
                 "kind": "widget",
                 "name": "prompt",
                 "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
               },
               {
                 "kind": "connection",
@@ -9662,6 +11302,21 @@
                 "optional": false
               },
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9699,6 +11354,21 @@
                 "optional": false
               },
               {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
+              },
+              {
                 "kind": "connection",
                 "name": "files",
                 "optional": true
@@ -9734,6 +11404,21 @@
                 "kind": "widget",
                 "name": "prompt",
                 "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "audio",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "video",
+                "optional": true
               },
               {
                 "kind": "connection",
@@ -10205,10 +11890,98 @@
         },
         {
           "children": {
-            "grok-imagine-image": [],
-            "grok-imagine-image-2.0": [],
-            "grok-imagine-image-pro": [],
-            "grok-imagine-image-quality": []
+            "grok-imagine-image": [
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "number_of_images",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              }
+            ],
+            "grok-imagine-image-2.0": [
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "number_of_images",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              }
+            ],
+            "grok-imagine-image-pro": [
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "number_of_images",
+                "optional": false
+              }
+            ],
+            "grok-imagine-image-quality": [
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": 1,
+                "kind": "widget",
+                "name": "number_of_images",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -10754,6 +12527,109 @@
           "default": false,
           "kind": "widget",
           "name": "watermark",
+          "optional": false
+        }
+      ],
+      "pack": "api"
+    },
+    "HeyGenAvatar6IdentityToVideoNode": {
+      "inputs": [
+        {
+          "kind": "widget",
+          "name": "model",
+          "optional": false
+        },
+        {
+          "children": {
+            "custom avatar": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "custom_avatar_id",
+                "optional": false
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "avatar",
+          "optional": false
+        },
+        {
+          "children": {
+            "audio": [
+              {
+                "kind": "connection",
+                "name": "audio",
+                "optional": false
+              }
+            ],
+            "script": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "text",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "voice",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "custom_voice_id",
+                "optional": true
+              },
+              {
+                "default": 1.0,
+                "kind": "widget",
+                "name": "voice_speed",
+                "optional": true
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "speech",
+          "optional": false
+        },
+        {
+          "kind": "widget",
+          "name": "resolution",
+          "optional": false
+        },
+        {
+          "kind": "widget",
+          "name": "aspect_ratio",
+          "optional": false
+        },
+        {
+          "default": "",
+          "kind": "widget",
+          "name": "motion_prompt",
+          "optional": false
+        },
+        {
+          "default": "default",
+          "kind": "widget",
+          "name": "motion_expressiveness",
+          "optional": false
+        },
+        {
+          "controlAfter": true,
+          "default": 42,
+          "kind": "widget",
+          "name": "seed",
+          "optional": false
+        }
+      ],
+      "pack": "api"
+    },
+    "HeyGenAvatar6ReferenceToVideoNode": {
+      "inputs": [
+        {
+          "kind": "dynamic",
+          "name": "model",
           "optional": false
         }
       ],
@@ -13254,6 +15130,79 @@
       ],
       "pack": "api"
     },
+    "Kling4LongImageNode": {
+      "inputs": [
+        {
+          "children": {
+            "ecommerce": [
+              {
+                "kind": "autogrow",
+                "name": "product_images",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "medium",
+                "kind": "widget",
+                "name": "length",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              }
+            ],
+            "webpage": [
+              {
+                "kind": "connection",
+                "name": "style_image",
+                "optional": true
+              },
+              {
+                "kind": "connection",
+                "name": "subject_image",
+                "optional": true
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "skill",
+          "optional": false
+        }
+      ],
+      "pack": "api"
+    },
     "Kling4ReferenceToVideoNode": {
       "inputs": [
         {
@@ -13826,12 +15775,270 @@
         },
         {
           "children": {
-            "1 storyboard": [],
-            "2 storyboards": [],
-            "3 storyboards": [],
-            "4 storyboards": [],
-            "5 storyboards": [],
-            "6 storyboards": [],
+            "1 storyboard": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              }
+            ],
+            "2 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              }
+            ],
+            "3 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              }
+            ],
+            "4 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              }
+            ],
+            "5 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false
+              }
+            ],
+            "6 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_6_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_6_duration",
+                "optional": false
+              }
+            ],
             "disabled": []
           },
           "kind": "dynamic",
@@ -13932,250 +16139,271 @@
         },
         {
           "children": {
-            "disabled": [],
             "1 storyboard": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_1_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_1_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               }
             ],
             "2 storyboards": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_1_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_1_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_2_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_2_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               }
             ],
             "3 storyboards": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_1_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_1_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_2_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_2_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_3_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_3_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               }
             ],
             "4 storyboards": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_1_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_1_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_2_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_2_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_3_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_3_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_4_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_4_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               }
             ],
             "5 storyboards": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_1_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_1_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_2_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_2_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_3_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_3_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_4_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_4_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_5_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_5_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               }
             ],
             "6 storyboards": [
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_1_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_1_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_2_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_2_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_3_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_3_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_4_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_4_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_5_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_5_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               },
               {
+                "default": "",
                 "kind": "widget",
                 "name": "storyboard_6_prompt",
                 "optional": false
               },
               {
+                "default": 4,
                 "kind": "widget",
                 "name": "storyboard_6_duration",
-                "optional": false,
-                "default": 4
+                "optional": false
               }
-            ]
+            ],
+            "disabled": []
           },
           "kind": "dynamic",
           "name": "storyboards",
@@ -14228,12 +16456,270 @@
         },
         {
           "children": {
-            "1 storyboard": [],
-            "2 storyboards": [],
-            "3 storyboards": [],
-            "4 storyboards": [],
-            "5 storyboards": [],
-            "6 storyboards": [],
+            "1 storyboard": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              }
+            ],
+            "2 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              }
+            ],
+            "3 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              }
+            ],
+            "4 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              }
+            ],
+            "5 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false
+              }
+            ],
+            "6 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_6_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_6_duration",
+                "optional": false
+              }
+            ],
             "disabled": []
           },
           "kind": "dynamic",
@@ -14451,12 +16937,270 @@
       "inputs": [
         {
           "children": {
-            "1 storyboard": [],
-            "2 storyboards": [],
-            "3 storyboards": [],
-            "4 storyboards": [],
-            "5 storyboards": [],
-            "6 storyboards": [],
+            "1 storyboard": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              }
+            ],
+            "2 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              }
+            ],
+            "3 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              }
+            ],
+            "4 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              }
+            ],
+            "5 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false
+              }
+            ],
+            "6 storyboards": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_1_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_1_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_2_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_2_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_3_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_3_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_4_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_4_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_5_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_5_duration",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "storyboard_6_prompt",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "storyboard_6_duration",
+                "optional": false
+              }
+            ],
             "disabled": [
               {
                 "default": "",
@@ -16962,6 +19706,23 @@
                 "kind": "widget",
                 "name": "aspect_ratio",
                 "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "style",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "web_search",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "image_ref",
+                "optional": true
               }
             ],
             "uni-1-max": [
@@ -16970,6 +19731,23 @@
                 "kind": "widget",
                 "name": "aspect_ratio",
                 "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "style",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "web_search",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "image_ref",
+                "optional": true
               }
             ]
           },
@@ -18923,9 +21701,77 @@
       "inputs": [
         {
           "children": {
-            "MiniMax H3": [],
-            "MiniMax H3 Max": [],
-            "MiniMax H3 Max Turbo": []
+            "MiniMax H3": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              }
+            ],
+            "MiniMax H3 Max": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "768P",
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": "balanced",
+                "kind": "widget",
+                "name": "prompt_expansion_mode",
+                "optional": false
+              }
+            ],
+            "MiniMax H3 Max Turbo": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "768P",
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": "balanced",
+                "kind": "widget",
+                "name": "prompt_expansion_mode",
+                "optional": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -19370,13 +22216,95 @@
       "inputs": [
         {
           "children": {
-            "MiniMax H3": [],
+            "MiniMax H3": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "reference_images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "reference_videos",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "reference_audios",
+                "optional": true
+              }
+            ],
             "MiniMax H3 Max": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "768P",
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": "balanced",
+                "kind": "widget",
+                "name": "prompt_expansion_mode",
+                "optional": false
+              },
               {
                 "default": "standard",
                 "kind": "widget",
                 "name": "reference_detail",
                 "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "reference_images",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "reference_videos",
+                "optional": true
+              },
+              {
+                "kind": "autogrow",
+                "name": "reference_audios",
+                "optional": true
               }
             ]
           },
@@ -19465,9 +22393,92 @@
       "inputs": [
         {
           "children": {
-            "MiniMax H3": [],
-            "MiniMax H3 Max": [],
-            "MiniMax H3 Max Turbo": []
+            "MiniMax H3": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              }
+            ],
+            "MiniMax H3 Max": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "768P",
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": "balanced",
+                "kind": "widget",
+                "name": "prompt_expansion_mode",
+                "optional": false
+              }
+            ],
+            "MiniMax H3 Max Turbo": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "768P",
+                "kind": "widget",
+                "name": "resolution",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "ratio",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration",
+                "optional": false
+              },
+              {
+                "default": "balanced",
+                "kind": "widget",
+                "name": "prompt_expansion_mode",
+                "optional": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -20477,33 +23488,191 @@
                 "kind": "widget",
                 "name": "background",
                 "optional": false
+              },
+              {
+                "default": "low",
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "connection",
+                "name": "mask",
+                "optional": true
               }
             ],
             "gpt-image-2": [
               {
                 "default": "auto",
                 "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_width",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_height",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
                 "name": "background",
                 "optional": false
+              },
+              {
+                "default": "low",
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "connection",
+                "name": "mask",
+                "optional": true
               }
             ],
             "gpt-image-2.5-flare": [
               {
                 "default": "auto",
                 "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_width",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_height",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
                 "name": "background",
                 "optional": false
+              },
+              {
+                "default": "low",
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "connection",
+                "name": "mask",
+                "optional": true
               }
             ],
             "gpt-image-2.5-sunburst": [
               {
                 "default": "auto",
                 "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_width",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_height",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
                 "name": "background",
                 "optional": false
+              },
+              {
+                "default": "low",
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "connection",
+                "name": "mask",
+                "optional": true
               }
             ],
             "gpt-image-2.6-flare": [
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_width",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_height",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "background",
+                "optional": false
+              },
+              {
+                "default": "low",
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "connection",
+                "name": "mask",
+                "optional": true
+              },
               {
                 "default": "high",
                 "kind": "widget",
@@ -20512,6 +23681,46 @@
               }
             ],
             "gpt-image-2.6-sunburst": [
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_width",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_height",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "background",
+                "optional": false
+              },
+              {
+                "default": "low",
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "kind": "autogrow",
+                "name": "images",
+                "optional": true
+              },
+              {
+                "kind": "connection",
+                "name": "mask",
+                "optional": true
+              },
               {
                 "default": "high",
                 "kind": "widget",
@@ -20554,6 +23763,24 @@
               {
                 "default": "auto",
                 "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_width",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_height",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
                 "name": "background",
                 "optional": false
               },
@@ -20591,6 +23818,24 @@
                 "default": "",
                 "kind": "widget",
                 "name": "prompt",
+                "optional": false
+              },
+              {
+                "default": "auto",
+                "kind": "widget",
+                "name": "size",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_width",
+                "optional": false
+              },
+              {
+                "default": 1024,
+                "kind": "widget",
+                "name": "custom_height",
                 "optional": false
               },
               {
@@ -21063,6 +24308,36 @@
           "optional": false
         },
         {
+          "default": true,
+          "kind": "widget",
+          "name": "basecolor",
+          "optional": false
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "normal",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "roughness",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "metalness",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "height",
+          "optional": false
+        },
+        {
           "default": 0,
           "kind": "widget",
           "name": "upscale_factor",
@@ -21130,6 +24405,36 @@
         {
           "kind": "dynamic",
           "name": "image_size",
+          "optional": false
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "basecolor",
+          "optional": false
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "normal",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "roughness",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "metalness",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "height",
           "optional": false
         },
         {
@@ -21205,6 +24510,36 @@
         {
           "kind": "connection",
           "name": "image",
+          "optional": false
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "basecolor",
+          "optional": false
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "normal",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "roughness",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "metalness",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "height",
           "optional": false
         },
         {
@@ -21394,6 +24729,37 @@
           "kind": "widget",
           "name": "reference_video_audio",
           "optional": false
+        },
+        {
+          "default": "768p",
+          "kind": "widget",
+          "name": "resolution",
+          "optional": false
+        },
+        {
+          "default": "auto",
+          "kind": "widget",
+          "name": "aspect_ratio",
+          "optional": false
+        },
+        {
+          "default": 5,
+          "kind": "widget",
+          "name": "duration",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "rewrite_prompt",
+          "optional": false
+        },
+        {
+          "controlAfter": true,
+          "default": 42,
+          "kind": "widget",
+          "name": "seed",
+          "optional": false
         }
       ],
       "pack": "api"
@@ -21415,6 +24781,37 @@
           "kind": "connection",
           "name": "last_frame",
           "optional": true
+        },
+        {
+          "default": "768p",
+          "kind": "widget",
+          "name": "resolution",
+          "optional": false
+        },
+        {
+          "default": "auto",
+          "kind": "widget",
+          "name": "aspect_ratio",
+          "optional": false
+        },
+        {
+          "default": 5,
+          "kind": "widget",
+          "name": "duration",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "rewrite_prompt",
+          "optional": false
+        },
+        {
+          "controlAfter": true,
+          "default": 42,
+          "kind": "widget",
+          "name": "seed",
+          "optional": false
         }
       ],
       "pack": "api"
@@ -21746,7 +25143,54 @@
         },
         {
           "children": {
-            "PixVerse V6": []
+            "PixVerse V6": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration_seconds",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "negative_prompt",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "style",
+                "optional": true
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -21769,7 +25213,54 @@
         },
         {
           "children": {
-            "PixVerse V6": []
+            "PixVerse V6": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration_seconds",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "negative_prompt",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "style",
+                "optional": true
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -21797,7 +25288,54 @@
         },
         {
           "children": {
-            "PixVerse V6": []
+            "PixVerse V6": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration_seconds",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "negative_prompt",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "style",
+                "optional": true
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -21815,8 +25353,103 @@
         },
         {
           "children": {
-            "PixVerse V6": [],
-            "PixVerse V6 Max": []
+            "PixVerse V6": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration_seconds",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "multi_clip",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "negative_prompt",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "style",
+                "optional": true
+              }
+            ],
+            "PixVerse V6 Max": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration_seconds",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "negative_prompt",
+                "optional": true
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -21829,8 +25462,109 @@
       "inputs": [
         {
           "children": {
-            "PixVerse V6": [],
-            "PixVerse V6 Max": []
+            "PixVerse V6": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration_seconds",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "multi_clip",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "negative_prompt",
+                "optional": true
+              },
+              {
+                "kind": "widget",
+                "name": "style",
+                "optional": true
+              }
+            ],
+            "PixVerse V6 Max": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "aspect_ratio",
+                "optional": false
+              },
+              {
+                "kind": "widget",
+                "name": "quality",
+                "optional": false
+              },
+              {
+                "default": 5,
+                "kind": "widget",
+                "name": "duration_seconds",
+                "optional": false
+              },
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "generate_audio",
+                "optional": false
+              },
+              {
+                "default": false,
+                "kind": "widget",
+                "name": "multi_clip",
+                "optional": false
+              },
+              {
+                "controlAfter": true,
+                "default": 42,
+                "kind": "widget",
+                "name": "seed",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "negative_prompt",
+                "optional": true
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "model",
@@ -23813,6 +27547,28 @@
           "optional": false
         },
         {
+          "children": {
+            "disabled": [],
+            "enabled": [
+              {
+                "default": 2,
+                "kind": "widget",
+                "name": "upscale_factor",
+                "optional": false
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "upscale",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "remove_background",
+          "optional": false
+        },
+        {
           "controlAfter": true,
           "default": 0,
           "kind": "widget",
@@ -23841,6 +27597,28 @@
           "optional": false
         },
         {
+          "children": {
+            "disabled": [],
+            "enabled": [
+              {
+                "default": 2,
+                "kind": "widget",
+                "name": "upscale_factor",
+                "optional": false
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "upscale",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "remove_background",
+          "optional": false
+        },
+        {
           "controlAfter": true,
           "default": 0,
           "kind": "widget",
@@ -23866,6 +27644,28 @@
         {
           "kind": "dynamic",
           "name": "model",
+          "optional": false
+        },
+        {
+          "children": {
+            "disabled": [],
+            "enabled": [
+              {
+                "default": 2,
+                "kind": "widget",
+                "name": "upscale_factor",
+                "optional": false
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "upscale",
+          "optional": false
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "remove_background",
           "optional": false
         },
         {
@@ -26631,6 +30431,81 @@
           "kind": "widget",
           "name": "blur_sigma",
           "optional": false
+        }
+      ],
+      "pack": "core"
+    },
+    "SenseNovaConditioning": {
+      "inputs": [
+        {
+          "kind": "connection",
+          "name": "clip",
+          "optional": true
+        },
+        {
+          "kind": "connection",
+          "name": "conditioning",
+          "optional": false
+        },
+        {
+          "kind": "connection",
+          "name": "negative",
+          "optional": true
+        },
+        {
+          "children": {
+            "image": [],
+            "image thinking": [],
+            "interleave": [
+              {
+                "default": true,
+                "kind": "widget",
+                "name": "thinking",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "samples",
+                "optional": true
+              }
+            ],
+            "self-correction": [
+              {
+                "kind": "connection",
+                "name": "samples",
+                "optional": true
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "task",
+          "optional": false
+        },
+        {
+          "default": 1024,
+          "kind": "widget",
+          "name": "max_tokens",
+          "optional": false
+        }
+      ],
+      "pack": "core"
+    },
+    "SenseNovaInterleaveDecode": {
+      "inputs": [
+        {
+          "kind": "connection",
+          "name": "clip",
+          "optional": false
+        },
+        {
+          "kind": "connection",
+          "name": "conditioning",
+          "optional": false
+        },
+        {
+          "kind": "connection",
+          "name": "samples",
+          "optional": true
         }
       ],
       "pack": "core"
@@ -29669,6 +33544,24 @@
           "optional": true
         },
         {
+          "default": "None",
+          "kind": "widget",
+          "name": "style",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "texture",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "pbr",
+          "optional": true
+        },
+        {
           "kind": "widget",
           "name": "orientation",
           "optional": true
@@ -29683,6 +33576,34 @@
           "default": "original_image",
           "kind": "widget",
           "name": "texture_alignment",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "quad",
+          "optional": true
+        },
+        {
+          "default": "standard",
+          "kind": "widget",
+          "name": "geometry_quality",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "smart_low_poly",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "auto_size",
           "optional": true
         }
       ],
@@ -29701,6 +33622,18 @@
           "optional": true
         },
         {
+          "default": true,
+          "kind": "widget",
+          "name": "texture",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "pbr",
+          "optional": true
+        },
+        {
           "kind": "widget",
           "name": "orientation",
           "optional": true
@@ -29715,6 +33648,34 @@
           "default": "original_image",
           "kind": "widget",
           "name": "texture_alignment",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "quad",
+          "optional": true
+        },
+        {
+          "default": "standard",
+          "kind": "widget",
+          "name": "geometry_quality",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "smart_low_poly",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "auto_size",
           "optional": true
         }
       ],
@@ -29789,6 +33750,18 @@
           "optional": true
         },
         {
+          "default": true,
+          "kind": "widget",
+          "name": "texture",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "pbr",
+          "optional": true
+        },
+        {
           "default": "standard",
           "kind": "widget",
           "name": "texture_quality",
@@ -29798,6 +33771,34 @@
           "default": "original_image",
           "kind": "widget",
           "name": "texture_alignment",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "quad",
+          "optional": true
+        },
+        {
+          "default": "standard",
+          "kind": "widget",
+          "name": "geometry_quality",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "smart_low_poly",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "auto_size",
           "optional": true
         }
       ],
@@ -29823,6 +33824,35 @@
           "default": false,
           "kind": "widget",
           "name": "enable_image_autofix",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": 42,
+          "kind": "widget",
+          "name": "model_seed",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "auto_size",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "export_uv",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "compress_geometry",
           "optional": true
         }
       ],
@@ -29858,6 +33888,35 @@
           "kind": "dynamic",
           "name": "output_mode",
           "optional": false
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": 42,
+          "kind": "widget",
+          "name": "model_seed",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "auto_size",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "export_uv",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "compress_geometry",
+          "optional": true
         }
       ],
       "pack": "api"
@@ -29887,6 +33946,35 @@
           "default": 42,
           "kind": "widget",
           "name": "image_seed",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": 42,
+          "kind": "widget",
+          "name": "model_seed",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "auto_size",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "export_uv",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "compress_geometry",
           "optional": true
         }
       ],
@@ -30056,6 +34144,18 @@
                 "kind": "connection",
                 "name": "image",
                 "optional": false
+              },
+              {
+                "default": "medium",
+                "kind": "widget",
+                "name": "granularity",
+                "optional": true
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "hint",
+                "optional": true
               }
             ],
             "model": [
@@ -30063,6 +34163,18 @@
                 "kind": "connection",
                 "name": "model_task_id",
                 "optional": false
+              },
+              {
+                "default": "medium",
+                "kind": "widget",
+                "name": "granularity",
+                "optional": true
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "hint",
+                "optional": true
               }
             ]
           },
@@ -30183,9 +34295,55 @@
           "optional": true
         },
         {
+          "default": "None",
+          "kind": "widget",
+          "name": "style",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "texture",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "pbr",
+          "optional": true
+        },
+        {
           "default": "standard",
           "kind": "widget",
           "name": "texture_quality",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "quad",
+          "optional": true
+        },
+        {
+          "default": "standard",
+          "kind": "widget",
+          "name": "geometry_quality",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "smart_low_poly",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "auto_size",
           "optional": true
         }
       ],
@@ -30209,9 +34367,49 @@
           "optional": true
         },
         {
+          "default": true,
+          "kind": "widget",
+          "name": "texture",
+          "optional": true
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "pbr",
+          "optional": true
+        },
+        {
           "default": "standard",
           "kind": "widget",
           "name": "texture_quality",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "face_limit",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "quad",
+          "optional": true
+        },
+        {
+          "default": "standard",
+          "kind": "widget",
+          "name": "geometry_quality",
+          "optional": true
+        },
+        {
+          "default": false,
+          "kind": "widget",
+          "name": "smart_low_poly",
+          "optional": true
+        },
+        {
+          "kind": "widget",
+          "name": "auto_size",
           "optional": true
         }
       ],
@@ -30223,6 +34421,12 @@
           "kind": "connection",
           "name": "model_task_id",
           "optional": false
+        },
+        {
+          "default": true,
+          "kind": "widget",
+          "name": "texture",
+          "optional": true
         },
         {
           "default": true,
@@ -31133,6 +35337,27 @@
           "kind": "connection",
           "name": "audio",
           "optional": false
+        },
+        {
+          "default": 0.874,
+          "kind": "widget",
+          "name": "strength",
+          "optional": false
+        },
+        {
+          "children": {
+            "keep input level": [],
+            "normalize": [
+              {
+                "kind": "widget",
+                "name": "target_lufs",
+                "optional": false
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "loudness",
+          "optional": false
         }
       ],
       "pack": "api"
@@ -31142,6 +35367,27 @@
         {
           "kind": "connection",
           "name": "video",
+          "optional": false
+        },
+        {
+          "default": 0.874,
+          "kind": "widget",
+          "name": "strength",
+          "optional": false
+        },
+        {
+          "children": {
+            "keep input level": [],
+            "normalize": [
+              {
+                "kind": "widget",
+                "name": "target_lufs",
+                "optional": false
+              }
+            ]
+          },
+          "kind": "dynamic",
+          "name": "loudness",
           "optional": false
         }
       ],
@@ -32227,14 +36473,770 @@
         },
         {
           "children": {
-            "2": [],
-            "3": [],
-            "4": [],
-            "5": [],
-            "6": [],
-            "7": [],
-            "8": [],
-            "9": []
+            "2": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              }
+            ],
+            "3": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image3",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration3",
+                "optional": false
+              }
+            ],
+            "4": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image3",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image4",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration4",
+                "optional": false
+              }
+            ],
+            "5": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image3",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image4",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image5",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration5",
+                "optional": false
+              }
+            ],
+            "6": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image3",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image4",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image5",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image6",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration6",
+                "optional": false
+              }
+            ],
+            "7": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image3",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image4",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image5",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image6",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration6",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt7",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image7",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration7",
+                "optional": false
+              }
+            ],
+            "8": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image3",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image4",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image5",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image6",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration6",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt7",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image7",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration7",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt8",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image8",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration8",
+                "optional": false
+              }
+            ],
+            "9": [
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt1",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image1",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration1",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt2",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image2",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration2",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt3",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image3",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration3",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt4",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image4",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration4",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt5",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image5",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration5",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt6",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image6",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration6",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt7",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image7",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration7",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt8",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image8",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration8",
+                "optional": false
+              },
+              {
+                "default": "",
+                "kind": "widget",
+                "name": "prompt9",
+                "optional": false
+              },
+              {
+                "kind": "connection",
+                "name": "end_image9",
+                "optional": false
+              },
+              {
+                "default": 4,
+                "kind": "widget",
+                "name": "duration9",
+                "optional": false
+              }
+            ]
           },
           "kind": "dynamic",
           "name": "frames",
@@ -35189,6 +40191,6 @@
       "pack": "core"
     }
   },
-  "sha": "258f880d0c026bfc22acab679858ab2e2c70573d",
+  "sha": "a277b5bf213e8a44fa34817b7770b54f86ef4cea",
   "source": "https://github.com/Comfy-Org/ComfyUI"
 }

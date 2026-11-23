@@ -1,12 +1,12 @@
 // Open-weights policy for every paid route (CINEMA_LOTS CE0, ADR-02, CINEMA_WORKFLOWS « Agent »).
 // One guard decides whether a graph or a hosted-model call may leave the studio while the contest
 // mode is on. It reads the graph itself, not a label: API format, UI format, nested subgraphs and
-// group nodes. A preference saved before the mode (GPT-5 Nano agent, Nano Banana engine) never
+// group nodes. A preference saved before the mode (Router chat agent, Nano Banana engine) never
 // reaches the network: it is refused here, not just hidden in a menu.
 //
 // Paid routes of the studio (docs/implementation/CE0_NATIVE_AGENT.md has the table):
 //   1. render client `submit` (src/lib/render/client.ts): every Comfy Cloud graph → assertSubmittable
-//   2. /studio-agent/chat (src/lib/agent/uttu-comfy.ts): Comfy Router, hosted GPT-5 Nano → assertRouteAllowed
+//   2. /studio-agent/chat (src/lib/agent/uttu-comfy.ts): Comfy Router, hosted GPT-6 Luna → assertRouteAllowed
 
 import { OPEN_WEIGHTS_MODE, LICENCE_RESTREINTE } from "../open-weights.ts";
 import { CinemaError } from "./types.ts";
@@ -26,7 +26,7 @@ export const CLOSED_NATIVE_NODES: Readonly<Record<string, string>> = {
 };
 
 /** Hosted closed models a node input or a route may name. */
-export const CLOSED_MODEL = /(?:^|[\/\s_-])(?:gpt-?[345](?:[.\-_]\w+)*|gpt-image|o[134]-(?:mini|pro)|dall-?e|gemini|nano[-_ ]?banana|claude|grok-|veo-?\d|sora|kling|seedream|seedance|ideogram|imagen|midjourney)(?:$|[\/\s_.-])|^(?:openai|anthropic|google|x-ai|xai)\//i;
+export const CLOSED_MODEL = /(?:^|[\/\s_-])(?:gpt-?[3-9](?:[.\-_]\w+)*|gpt-image|o[134]-(?:mini|pro)|dall-?e|gemini|nano[-_ ]?banana|claude|grok-|veo-?\d|sora|kling|seedream|seedance|ideogram|imagen|midjourney)(?:$|[\/\s_.-])|^(?:openai|anthropic|google|x-ai|xai)\//i;
 
 /** Model files with an open licence the studio checked (README / model card at the source). */
 export const OPEN_MODEL_LICENCES: ReadonlyArray<{ match: RegExp; license: string; source: string }> = [
@@ -174,12 +174,14 @@ export function assertRouteAllowed(route: PaidRoute, openWeightsMode: boolean = 
 
 /**
  * Which agent engine a saved preference resolves to. In the contest mode the answer is always the
- * native Qwen3-VL workflow, whatever an older `localStorage` says (« GPT-5 Nano » preference).
+ * native Qwen3-VL workflow, whatever an older `localStorage` says (Router chat agent preference).
  */
-export type AgentEngine = "native-qwen3vl" | "router-gpt5-nano";
+export type AgentEngine = "native-qwen3vl" | "router-chat";
+/** `router-gpt5-nano`: the id saved before the Router chat model moved to GPT-6 Luna (22.11.2026). */
+const ROUTER_CHAT_IDS: readonly unknown[] = ["router-chat", "router-gpt5-nano"];
 export function agentEngine(saved: unknown, openWeightsMode: boolean = OPEN_WEIGHTS_MODE): AgentEngine {
   if (openWeightsMode) return "native-qwen3vl";
-  return saved === "router-gpt5-nano" ? "router-gpt5-nano" : "native-qwen3vl";
+  return ROUTER_CHAT_IDS.includes(saved) ? "router-chat" : "native-qwen3vl";
 }
 
 /** Template ids hidden for their licence; re-exported so one module answers « may this run? ». */

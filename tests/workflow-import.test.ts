@@ -27,17 +27,20 @@ function withSlots(manifest: WorkflowManifest, slots: NonNullable<WorkflowManife
 
 const partnerGraph: ApiGraph = { "1": { class_type: "GeminiImage2Node", inputs: { image: "" } } };
 
-test("the folder, the index and the placement table are the same eighty-one workflows", () => {
+test("the folder, the index and the placement table are the same workflows", () => {
   const folders: string[] = [];
   const workflowRoot = join(root, "src/workflows");
   for (const group of readdirSync(workflowRoot)) {
     for (const id of readdirSync(join(workflowRoot, group))) folders.push(id);
   }
-  assert.equal(folders.length, 81);
+  // The count comes from the folder: an import adds a folder and the index follows, no number to edit.
+  const count = folders.length;
+  assert.ok(count > 0);
+  assert.equal(WORKFLOWS.length, count);
   assert.deepEqual([...folders].sort(), WORKFLOWS.map(item => item.id).sort());
-  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: 81 }, (_, index) => index + 1));
-  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, 81);
-  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, 81);
+  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: count }, (_, index) => index + 1));
+  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, count);
+  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, count);
 
   const known = new Set<string>([...TEMPLATES_OFFICIELS, ...OUTILS.map(item => item.template)]);
   for (const item of WORKFLOWS) {
@@ -57,7 +60,7 @@ test("the folder, the index and the placement table are the same eighty-one work
   }
 
   assert.equal(WORKFLOWS.every(item => item.placement.surface === "quick"), true);
-  assert.equal(creditsWorkflows(WORKFLOWS).length, 80);
+  assert.equal(creditsWorkflows(WORKFLOWS).length + subscriptionWorkflows(WORKFLOWS).length, WORKFLOWS.length);
   assert.deepEqual(subscriptionWorkflows(WORKFLOWS).map(item => item.id), ["scail2-replacement"]);
   assert.equal(creditsWorkflows(WORKFLOWS).some(item => item.billing === "gpu" || item.id === "scail2-replacement"), false);
   for (const tab of STORY_TABS) assert.equal(actionsForTab(tab, WORKFLOWS).length, 0);

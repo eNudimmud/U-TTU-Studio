@@ -9,7 +9,7 @@ Status: **code and mocked tests only. No Cloud run happened.** The agent workflo
 | # | Route | Where | What could leave | Guard (contest mode) | Test |
 |---|---|---|---|---|---|
 | 1 | Comfy Cloud `POST /api/prompt` | `createRenderClient().submit` (`src/lib/render/client.ts`). Every studio graph goes through it: bubble, shot/take, tools, finishing, and the new intent job. | A partner node, closed weights, a closed model named in an input, or a restricted licence | `graphVerdict` (`src/lib/cinema/workflow-policy.ts`) runs before any network call. A refusal is `RenderError("invalid", reasons)`. Nothing is sent. | `tests/cinema-workflow-policy.test.ts` « route 1 » |
-| 2 | Comfy Router `POST /v2/models/openai/gpt-5-nano` | `/studio-agent/chat` → `handleUttuChat` (`src/lib/agent/uttu-comfy.ts`) | Hosted GPT-5 Nano | `routeAllowed` returns `403 {error:"ineligible"}` before the credential, the body or any fetch is read | « route 2 » |
+| 2 | Comfy Router `POST /v2/models/openai/gpt-6-luna` | `/studio-agent/chat` → `handleUttuChat` (`src/lib/agent/uttu-comfy.ts`) | Hosted GPT-6 Luna (GPT-5 Nano until 22.11.2026) | `routeAllowed` returns `403 {error:"ineligible"}` before the credential, the body or any fetch is read | « route 2 » |
 | 3 | Proxied Comfy editor (`comfy-proxy.ts`, `comfy-media.ts`, `run-gate.ts`) | The visitor's own graph, run inside Comfy's UI | Anything the visitor loads | Not covered by CE0. The run gate shows the balance and waits for the visitor's tap. **Question for Astra** below. | — |
 
 The guard reads the graph itself, not a label:

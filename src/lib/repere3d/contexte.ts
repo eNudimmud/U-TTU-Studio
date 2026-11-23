@@ -5,7 +5,7 @@
 import { focalFor } from "./capture.ts";
 import { headingOf } from "./geo.ts";
 import type { AreaKind, Ring } from "./osm-tiles.ts";
-import type { Sun } from "./sun.ts";
+import type { Saison, Sun } from "./sun.ts";
 
 export type Cote = "gauche" | "face" | "droite" | "autour";
 export type Silhouette = "tours" | "immeubles" | "bas" | "aucun";
@@ -37,7 +37,17 @@ export interface Contexte {
   silhouette: Silhouette;
   camera: { height: number; heading: number; pitch: number; focal: number };
   sun: Sun | null;
+  /** The season chosen for the shoot, when there is one. */
+  saison?: Saison;
 }
+
+/** What a season changes in the picture: its light and its colours. */
+const SAISON_EN: Record<Saison, string> = {
+  printemps: "Spring, in fresh spring light and colours.",
+  ete: "Summer, in bright summer light and colours.",
+  automne: "Autumn, in warm autumn light and colours.",
+  hiver: "Winter, in pale winter light and colours.",
+};
 
 const NATURE: readonly AreaKind[] = ["park", "water", "wood", "grass", "sand"];
 
@@ -164,19 +174,20 @@ const SKY_EN: Record<Silhouette, string> = { tours: "skyscrapers", immeubles: "m
 export function lignesContexte(c: Contexte): string[] {
   const where = [c.place, c.city, c.country].filter((part, i, all) => part && all.indexOf(part) === i).join(", ");
   const lines: string[] = [];
-  if (where) lines.push(`The place is real: ${where}. Make it recognisable as this place.`);
+  // Only what the picture shows (smart-prompting): the viewpoint as it looks, never the device.
+  if (where) lines.push(`${where}, as it really looks.`);
   const eye = c.camera.height <= 3
-    ? "The camera stands at street level, at a person's eye height (about 1.7 m above the ground)"
-    : `The camera is about ${Math.round(c.camera.height)} m above the ground`;
-  lines.push(`${eye}, looking ${boussole(c.camera.heading)}, ${c.camera.focal} mm lens, ${c.camera.pitch === 0 ? "level" : c.camera.pitch < 0 ? `tilted ${-c.camera.pitch}° down` : `tilted ${c.camera.pitch}° up`}. Keep this exact eye level and horizon: never raise, lower or move the camera.`);
+    ? "Seen from street level at eye height"
+    : `Seen from about ${Math.round(c.camera.height)} m above the ground`;
+  const field = c.camera.focal <= 24 ? "a wide view" : c.camera.focal <= 55 ? "a natural view" : "a tight, compressed view";
+  const tilt = c.camera.pitch === 0 ? "with a level horizon" : c.camera.pitch < 0 ? `looking ${-c.camera.pitch}° down` : `looking ${c.camera.pitch}° up`;
+  lines.push(`${eye}, facing ${boussole(c.camera.heading)}, ${field}, ${tilt}.`);
   const seen = c.zones.map(zone => `${zone.name} (${KIND_EN[zone.kind]}) ${SIDE_EN[zone.cote]}`);
   const unnamed = c.kinds.filter(kind => !c.zones.some(zone => zone.kind === kind)).map(kind => KIND_EN[kind]);
   const sky = c.silhouette === "aucun" ? "" : `${SKY_EN[c.silhouette]}${c.tallest > 0 ? ` up to about ${c.tallest} m` : ""}`;
   const view = [...seen, ...unnamed, sky].filter(Boolean);
   if (view.length) lines.push(`In view: ${view.join("; ")}.`);
+  if (c.saison) lines.push(SAISON_EN[c.saison]);
   if (c.sun) lines.push(`Sunlight from the ${boussole(c.sun.azimuth)}, about ${Math.round(c.sun.altitude)}° above the horizon.`);
-  if (!c.kinds.includes("water") && !c.zones.some(zone => zone.kind === "water")) {
-    lines.push("No lake, sea or open water is in this frame — do not invent any.");
-  }
   return lines;
 }
