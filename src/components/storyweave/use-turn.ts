@@ -26,7 +26,7 @@ import type { Storyboards } from "../storyboard/use-storyboards";
 import { agentCost, type ShownCost } from "@/lib/storyweave/cost";
 import { directionRefusal, runDirectionRead } from "@/lib/storyweave/direction-read";
 import { consultDirection, directionRequest, type DirectionBook, type DirectionLocale } from "@/lib/storyweave/direction";
-import { readsDirection } from "@/lib/storyweave/talk";
+import { readsDirection, storyweaveFailure, utteranceKind } from "@/lib/storyweave/talk";
 
 export type ThinkStep = "read" | "library" | "writing" | "fitting" | "quote";
 
@@ -188,6 +188,11 @@ export function useStoryweaveTurn(
       }
     }
     if (options?.tools?.()) { setPhase(null); return; }
+    // A greeting or a question is not a film. Answer it here: no shell, no prepareIntent, no quote.
+    if (utteranceKind(texte) === "talk") {
+      finish(t("storyweave.talk"));
+      return;
+    }
     if (!online) {
       if (!current) {
         const written = ecrireDepuisRecit(texte, known, {
@@ -216,7 +221,11 @@ export function useStoryweaveTurn(
     if (cancel.current) return;
     const prepared = await prepare(userText, boardId);
     if (cancel.current) return;
-    if (!prepared.ok || !prepared.data) { if (current) await offlineChange(texte, current); else finish(t("storyweave.agentFailed")); return; }
+    if (!prepared.ok || !prepared.data) {
+      console.error(storyweaveFailure("prepareIntent", prepared.code, prepared.diagnostics));
+      if (current) await offlineChange(texte, current); else finish(t("storyweave.agentFailed"));
+      return;
+    }
     tick("quote");
     setPending(prepared.data);
   };
@@ -235,7 +244,7 @@ export function useStoryweaveTurn(
     tick("writing", true);
     const posted = await studio.cinema.submitIntent(prepared, approval);
     if (cancel.current) return;
-    if (!posted.ok) { sent.current = false; finish(t("storyweave.agentFailed")); return; }
+    if (!posted.ok) { console.error(storyweaveFailure("submitIntent", posted.code, posted.diagnostics)); sent.current = false; finish(t("storyweave.agentFailed")); return; }
     tick("fitting", true);
     let collected = await studio.cinema.collectIntent();
     let waits = 0;
@@ -245,9 +254,14 @@ export function useStoryweaveTurn(
       waits += 1;
     }
     const parsed = collected.data?.parsed;
-    if (!parsed || parsed.status === "invalid" || !parsed.envelope) { sent.current = false; finish(t("storyweave.agentFailed")); return; }
+    if (!parsed || parsed.status === "invalid" || !parsed.envelope) {
+      console.error(storyweaveFailure("collectIntent", collected.code, collected.diagnostics));
+      sent.current = false;
+      finish(t("storyweave.agentFailed"));
+      return;
+    }
     const answer = answerOf(parsed.status, parsed.envelope);
-    if (answer.status !== "ready") { sent.current = false; finish(t("storyweave.agentFailed")); return; }
+    if (answer.status !== "ready") { console.error(storyweaveFailure("answer", collected.code, collected.diagnostics)); sent.current = false; finish(t("storyweave.agentFailed")); return; }
     const format = current.format;
     const proposed = boardFromProposal(current, answer.envelope, new Date().toISOString());
     const heldBoard = withQuotableDurations(proposed, duree => priced(duree, format, "fidele"));
