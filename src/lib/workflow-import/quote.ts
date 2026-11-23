@@ -94,3 +94,17 @@ export function workflowPriceLabel(manifest: WorkflowManifest, values: Record<st
   }
   return pricePhrase(quote.credits, "run", lang);
 }
+
+/**
+ * The line once a length is chosen. A per-second total names that length,
+ * so « ≈ 105 credits estimated » cannot be read as a different price from the card's « per second » rate.
+ */
+export function workflowChosenLabel(manifest: WorkflowManifest, values: Record<string, unknown> = {}, locale?: string): string | null {
+  const label = workflowPriceLabel(manifest, values, locale);
+  if (!label) return null;
+  const price = manifest.price;
+  if (price.source !== "estimate_credits" || price.unit !== "second") return label;
+  const seconds = values.seconds;
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return label;
+  return `${label} · ${Math.round(seconds)} s`;
+}
