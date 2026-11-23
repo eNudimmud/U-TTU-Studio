@@ -17,14 +17,14 @@ import { BUBBLE_DEFAULTS, bubbleGraph, bubblePrompt } from '../creation/bubble.t
 
 const PROMPT = "<texte du visiteur>";
 
-/** Repérage 3D → décor: the kept 3D view (structure) and three place photos (style), as the studio sends it. */
+/** Repérage 3D → décor: the exact depth of the kept 3D view (structure) and three place photos (style), as the studio sends it. */
 export function decor3dExportGraph(): ApiGraph {
   return stillGraph({
     kind: "cadre-decor",
     prompt: cadrePrompt({ photos: 3, ambiance: "photos", detail: PROMPT }),
-    images: ["uttu-cadre-3d.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"],
+    images: ["uttu-cadre-depth.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"],
     seed: 0,
-    cadreLayout: "structure-style",
+    cadreLayout: "depth-style",
   });
 }
 

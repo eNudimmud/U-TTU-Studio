@@ -56,6 +56,7 @@ export const TASKS: readonly Task[] = [
   { id: "refs", category: "make-image", title: copy("Image from references", "Image à partir de références", "Bild aus Referenzen", "Imagen a partir de referencias"), line: copy("Combine two pictures", "Combiner deux images", "Zwei Bilder kombinieren", "Combinar dos imágenes"), options: [o("img-refs")] },
   { id: "pano", category: "make-image", title: copy("360° panorama", "Panorama 360°", "360°-Panorama", "Panorama 360°"), line: copy("A full-circle place", "Un lieu à 360°", "Ein Ort rundherum", "Un lugar en 360°"), options: [o("img-360")] },
   { id: "sheet", category: "make-image", title: copy("Character sheet", "Planche personnage", "Figurenblatt", "Hoja de personaje"), line: copy("One character, many poses", "Un personnage, plusieurs poses", "Eine Figur, viele Posen", "Un personaje, muchas poses"), keywords: "contact", options: [
+    o("sheet-seedream", copy("From one picture", "À partir d'une image", "Aus einem Bild", "A partir de una imagen")),
     o("contact-sheet", FROM_WORDS),
     o("contact-references", copy("From your references", "À partir de tes références", "Aus deinen Referenzen", "A partir de tus referencias")),
   ] },
@@ -68,11 +69,12 @@ export const TASKS: readonly Task[] = [
     o("outfit", copy("Person and outfit", "Personne et tenue", "Person und Outfit", "Persona y atuendo")),
   ] },
   { id: "product", category: "make-image", title: copy("Product shot", "Photo produit", "Produktfoto", "Foto de producto"), line: copy("Swap a product, put it in a hand", "Remplacer un produit, le mettre en main", "Ein Produkt tauschen, in eine Hand legen", "Cambiar un producto, ponerlo en una mano"), options: [
+    o("prod-seedream", copy("Your photo + your product", "Ta photo + ton produit", "Dein Foto + dein Produkt", "Tu foto + tu producto")),
     o("product-swap", copy("Swap the product", "Remplacer le produit", "Produkt tauschen", "Cambiar el producto")),
     o("product-in-hand", copy("Held in a hand", "Tenu en main", "In der Hand", "En la mano")),
   ] },
-  { id: "thumb", category: "make-image", title: copy("Video thumbnail", "Miniature vidéo", "Video-Vorschaubild", "Miniatura de vídeo"), line: copy("A cover that gets clicked", "Une miniature qui donne envie", "Ein Bild, das zum Klicken einlädt", "Una portada que invita a hacer clic"), options: [o("thumbnail")] },
-  { id: "color", category: "make-image", title: copy("Color a drawing", "Colorier un dessin", "Eine Zeichnung kolorieren", "Colorear un dibujo"), line: copy("Line art to full color", "Du trait à la couleur", "Von der Linie zur Farbe", "Del trazo al color"), options: [o("color-line-art")] },
+  { id: "thumb", category: "make-image", title: copy("Video thumbnail", "Miniature vidéo", "Video-Vorschaubild", "Miniatura de vídeo"), line: copy("A cover that gets clicked", "Une miniature qui donne envie", "Ein Bild, das zum Klicken einlädt", "Una portada que invita a hacer clic"), options: [o("thumb-seedream", copy("From a picture, with a title", "Depuis une image, avec un titre", "Aus einem Bild, mit Titel", "Desde una imagen, con título")), o("thumbnail")] },
+  { id: "color", category: "make-image", title: copy("Color a drawing", "Colorier un dessin", "Eine Zeichnung kolorieren", "Colorear un dibujo"), line: copy("Line art to full color", "Du trait à la couleur", "Von der Linie zur Farbe", "Del trazo al color"), options: [o("color-seedream", copy("Keeps every line", "Garde chaque trait", "Behält jede Linie", "Conserva cada trazo")), o("color-line-art")] },
   { id: "game", category: "make-image", title: copy("Game art", "Art de jeu vidéo", "Spielgrafik", "Arte de juego"), line: copy("Sprites, icons, key art", "Sprites, icônes, visuels", "Sprites, Icons, Key Art", "Sprites, iconos, arte clave"), options: [o("game-art")] },
   // Fix an image
   { id: "remove-bg", category: "fix-image", title: copy("Remove background", "Détourer", "Hintergrund entfernen", "Quitar el fondo"), line: copy("Keep only the subject", "Garder seulement le sujet", "Nur das Motiv behalten", "Quedarse solo con el sujeto"), keywords: "cut out transparent", options: [o("ret-detourer")] },

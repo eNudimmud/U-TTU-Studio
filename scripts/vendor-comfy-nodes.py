@@ -9,6 +9,7 @@ The JSON is what CI uses to check a converted graph offline.
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import sys
 from pathlib import Path
@@ -203,7 +204,8 @@ def inputs_from_schema(call: ast.Call, consts: dict | None = None, funcs: dict |
 
 
 def expand_inputs(expr: ast.AST, env: dict, consts: dict, funcs: dict, depth: int) -> list[InputSpec]:
-    if depth > 6:
+    # Deep enough for helpers that call helpers (Seedance 2.5: option → helper → *helper → *(list if flag)).
+    if depth > 16:
         return []
     if isinstance(expr, ast.Name) and expr.id in env:
         return expand_inputs(env[expr.id], env, consts, funcs, depth + 1)
@@ -212,6 +214,11 @@ def expand_inputs(expr: ast.AST, env: dict, consts: dict, funcs: dict, depth: in
         for elt in expr.elts:
             found.extend(expand_inputs(elt, env, consts, funcs, depth + 1))
         return found
+    if isinstance(expr, ast.Starred):
+        return expand_inputs(expr.value, env, consts, funcs, depth + 1)
+    if isinstance(expr, ast.IfExp):
+        flag = truth(expr.test, env)
+        return expand_inputs(expr.orelse if flag is False else expr.body, env, consts, funcs, depth + 1)
     if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
         return expand_inputs(expr.left, env, consts, funcs, depth + 1) + expand_inputs(expr.right, env, consts, funcs, depth + 1)
     if isinstance(expr, ast.Call):
@@ -220,19 +227,134 @@ def expand_inputs(expr: ast.AST, env: dict, consts: dict, funcs: dict, depth: in
             return [spec]
         fname = expr.func.id if isinstance(expr.func, ast.Name) else ""
         func = funcs.get(fname)
-        if func is None or depth > 4:
+        if func is None or depth > 12:
             return []
         bound: dict[str, ast.AST] = {}
         params = [arg for arg in func.args.args if arg.arg not in {"self", "cls"}]
+        # Defaults first (positional and keyword-only), then what the call passes.
+        for param, default in zip(params[len(params) - len(func.args.defaults):], func.args.defaults):
+            bound[param.arg] = default
+        for param, default in zip(func.args.kwonlyargs, func.args.kw_defaults):
+            if default is not None:
+                bound[param.arg] = default
+        # A name passed through (`with_ratio=with_ratio`) takes the caller's value.
+        here = lambda value: env[value.id] if isinstance(value, ast.Name) and value.id in env else value
         for param, arg in zip(params, expr.args):
-            bound[param.arg] = arg
+            bound[param.arg] = here(arg)
         for item in expr.keywords:
             if item.arg:
-                bound[item.arg] = item.value
-        for stmt in func.body:
-            if isinstance(stmt, ast.Return) and stmt.value is not None:
-                return expand_inputs(stmt.value, bound, consts, funcs, depth + 1)
+                bound[item.arg] = here(item.value)
+        returned = run_body(func.body, bound, {})
+        if returned is not None:
+            return expand_inputs(returned, bound, consts, funcs, depth + 1)
     return []
+
+
+def truth(test: ast.AST, env: dict) -> bool | None:
+    """A flag the helper was called with (`if supports_batch:`); None when it cannot be read."""
+    if isinstance(test, ast.Constant):
+        return bool(test.value)
+    if isinstance(test, ast.Name) and isinstance(env.get(test.id), ast.Constant):
+        return bool(env[test.id].value)
+    if isinstance(test, ast.BoolOp):
+        flags = [truth(value, env) for value in test.values]
+        if isinstance(test.op, ast.And):
+            return False if False in flags else (True if all(flag is True for flag in flags) else None)
+        return True if True in flags else (False if all(flag is False for flag in flags) else None)
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        inner = truth(test.operand, env)
+        return None if inner is None else not inner
+    return None
+
+
+def int_value(expr: ast.AST, env: dict) -> int | None:
+    if isinstance(expr, ast.Constant) and isinstance(expr.value, int):
+        return expr.value
+    if isinstance(expr, ast.Name) and expr.id in env:
+        return int_value(env[expr.id], env)
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Add, ast.Sub)):
+        left, right = int_value(expr.left, env), int_value(expr.right, env)
+        if left is None or right is None:
+            return None
+        return left + right if isinstance(expr.op, ast.Add) else left - right
+    return None
+
+
+class Bind(ast.NodeTransformer):
+    """One loop turn: the loop variable becomes its value, f-strings that are now constant fold."""
+
+    def __init__(self, name: str, value: int):
+        self.name, self.value = name, value
+
+    def visit_Name(self, node: ast.Name) -> ast.AST:
+        return ast.Constant(self.value) if node.id == self.name else node
+
+    def visit_JoinedStr(self, node: ast.JoinedStr) -> ast.AST:
+        self.generic_visit(node)
+        parts = []
+        for part in node.values:
+            if isinstance(part, ast.Constant):
+                parts.append(str(part.value))
+            elif isinstance(part, ast.FormattedValue) and isinstance(part.value, ast.Constant) and part.format_spec is None:
+                parts.append(str(part.value.value))
+            else:
+                return node
+        return ast.Constant("".join(parts))
+
+
+def range_of(call: ast.AST, env: dict) -> list[int] | None:
+    if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "range" and 1 <= len(call.args) <= 2):
+        return None
+    bounds = [int_value(arg, env) for arg in call.args]
+    if any(bound is None for bound in bounds):
+        return None
+    start, stop = (0, bounds[0]) if len(bounds) == 1 else (bounds[0], bounds[1])
+    return list(range(start, stop)) if stop - start <= 64 else None
+
+
+def run_body(stmts: list[ast.stmt], env: dict, lists: dict[str, list[ast.AST]]) -> ast.AST | None:
+    """Follow a helper that builds its list step by step: `inputs = [...]`, `if flag: inputs.append(...)`,
+    `inputs.extend([...])`, `inputs += [...]`, then `return inputs`. A branch whose flag cannot be read
+    is followed (its inputs are listed rather than lost)."""
+    for stmt in stmts:
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+            name = stmt.targets[0].id
+            if isinstance(stmt.value, (ast.List, ast.Tuple)):
+                lists[name] = list(stmt.value.elts)
+            else:
+                env[name] = stmt.value
+        elif isinstance(stmt, ast.AugAssign) and isinstance(stmt.target, ast.Name) and stmt.target.id in lists and isinstance(stmt.op, ast.Add):
+            lists[stmt.target.id].append(stmt.value)
+        elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call) and isinstance(stmt.value.func, ast.Attribute):
+            target = stmt.value.func.value
+            method = stmt.value.func.attr
+            if isinstance(target, ast.Name) and target.id in lists and stmt.value.args:
+                if method == "append":
+                    lists[target.id].append(stmt.value.args[0])
+                elif method == "extend":
+                    lists[target.id].append(stmt.value.args[0])
+        elif isinstance(stmt, ast.If):
+            flag = truth(stmt.test, env)
+            if flag is not False:
+                found = run_body(stmt.body, env, lists)
+                if found is not None:
+                    return found
+            if flag is not True:
+                found = run_body(stmt.orelse, env, lists)
+                if found is not None:
+                    return found
+        elif isinstance(stmt, ast.For) and isinstance(stmt.target, ast.Name):
+            turns = range_of(stmt.iter, env)
+            for value in turns or []:
+                body = [ast.fix_missing_locations(Bind(stmt.target.id, value).visit(copy.deepcopy(item))) for item in stmt.body]
+                found = run_body(body, env, lists)
+                if found is not None:
+                    return found
+        elif isinstance(stmt, ast.Return) and stmt.value is not None:
+            if isinstance(stmt.value, ast.Name) and stmt.value.id in lists:
+                return ast.List(elts=lists[stmt.value.id], ctx=ast.Load())
+            return stmt.value
+    return None
 
 
 def classic_type(expr: ast.AST) -> tuple[str, bool, bool]:

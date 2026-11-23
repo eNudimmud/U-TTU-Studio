@@ -93,10 +93,10 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   const sheet = await openSheet(page);
   await expect(sheet).toHaveAttribute("data-rep3d-state", "search");
   await expect(sheet).toHaveAttribute("data-rep3d-step", "1");
-  // Screen 1: the equation (an illustration, said so), the question, one action.
+  // Screen 1: what guides the set (view + photos; no fake « result » tile), the question, one action.
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un vrai lieu en décor");
-  // The tool page shows its own example too: read the sheet's note.
-  await expect(sheet.locator("[data-rep3d-example-note]")).toContainText("faite hors Comfy");
+  await expect(sheet.locator("[data-rep3d-example] .u-rv-eq-tile")).toHaveCount(2);
+  await expect(sheet.locator("[data-rep3d-example-note]")).toHaveText("Ta vue 3D et les photos du lieu guident le décor créé.");
   await expect(sheet.getByRole("searchbox", { name: SEARCH })).toBeFocused();
   await expect(sheet.locator("footer")).toHaveCount(0);
   await expect(sheet.getByText(/PRISE|DÉCOR|cr\./)).toHaveCount(0);
@@ -138,8 +138,15 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   // « Fais glisser pour tourner » is true: one plain drag turns the view.
   const canvas = page.locator(".u-rep3d-canvas");
   const angle = async (name: "heading" | "pitch") => Number(await sheet.getAttribute(`data-rep3d-${name}`));
+  // Les rangées moment et saison allongent l'écran. Après ©, le centre géométrique
+  // de la vue passe sous l'en-tête : on glisse un point qui est vraiment sur l'image.
+  await canvas.evaluate(el => el.scrollIntoView({ block: "center", inline: "center" }));
   const box = await canvas.boundingBox();
-  const cx = box!.x + box!.width / 2, cy = box!.y + box!.height / 2;
+  const header = await page.locator(".u-rv-top").boundingBox();
+  const viewH = page.viewportSize()!.height;
+  const top = Math.max(box!.y, (header ? header.y + header.height : 0) + 12);
+  const bottom = Math.min(box!.y + box!.height, viewH - 12);
+  const cx = box!.x + box!.width / 2, cy = top + Math.max(0, bottom - top) / 2;
   const start = await angle("heading");
   await page.mouse.move(cx, cy);
   await page.mouse.down();
@@ -206,12 +213,12 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(picker.locator("[data-rep3d-pool]")).toHaveCount(0);
   await expect(picker.locator("[data-rep3d-rue=none]")).toBeVisible();
   await page.locator("[data-rep3d-pick-ok]").click();
-  // Options stay shut; inside, the strict frame is « bientôt ».
+  // Options stay shut; no « bientôt » control inside (nothing is offered that does not work).
   await expect(page.locator("[data-rep3d-name]")).toBeHidden();
   await page.locator("[data-rep3d-more] > summary").click();
   await expect(page.locator("[data-rep3d-name]")).toHaveValue("Place d'essai");
-  await expect(page.locator("[data-strict=strict]")).toBeDisabled();
-  await expect(page.locator("#u-rv-strict")).toHaveText("bientôt");
+  await expect(page.locator("[data-strict=strict]")).toHaveCount(0);
+  await expect(sheet).not.toContainText("bientôt");
   await tall(page, ["[data-rep3d-change-photos]", "[data-ambiance=nuit]", "[data-rep3d-more] > summary", "[data-rep3d-lead]"]);
   // ← goes back one screen, × closes.
   await page.locator("[data-rep3d-lead=back]").click();
@@ -258,12 +265,17 @@ test("repérage 3D : géocodeur limité, réponse calme et nouvel essai", async 
 });
 
 // Step 3 with Comfy simulated: nothing leaves the machine and nothing is spent.
-async function fakeComfy(page: Page) {
+async function fakeComfy(page: Page, cloud = true) {
   const graphs: Record<string, { class_type: string; inputs: Record<string, unknown> }>[] = [];
   const uploads: string[] = [];
   await page.addInitScript(() => localStorage.setItem("u-ttu-rendu", JSON.stringify({ mode: "key", key: "audit-fake-key-0123456789" })));
   await page.route(/\/api\/user$/, route => route.fulfill({ json: { id: "reperage" } }));
   await page.route(/\/api\/billing\/usage\/timeseries|customers\/balance/, route => route.fulfill({ json: { summary: { balance: { amount_micros: 500_000_000 } } } }));
+  const checks: string[] = [];
+  await page.route("**/api/router/customers/cloud-subscription-status", route => {
+    checks.push(route.request().method());
+    return route.fulfill({ json: { is_active: cloud } });
+  });
   await page.route(/\/api\/upload\/image$/, route => {
     const body = route.request().postDataBuffer()?.toString("latin1") ?? "";
     uploads.push(/filename="([^"]+)"/.exec(body)?.[1] ?? "?");
@@ -276,8 +288,27 @@ async function fakeComfy(page: Page) {
   await page.route(/\/api\/job\/[^/]+\/status$/, route => route.fulfill({ json: { status: "success" } }));
   await page.route(/\/api\/jobs\/[^/?]+$/, route => route.fulfill({ json: { status: "success", outputs: { r0_save: { images: [{ filename: "cadre.webp", subfolder: "", type: "output" }] } } } }));
   await page.route(/\/api\/view\?/, route => route.fulfill({ contentType: "image/webp", body: readFileSync("public/exemples/reperage/sf-exemple.webp") }));
-  return { graphs, uploads };
+  return { graphs, uploads, checks };
 }
+
+// « Créer le décor » runs on Comfy Cloud GPUs: the step says so, and an account without an active
+// Cloud subscription is told before anything is sent (no 402, nothing uploaded, nothing spent).
+test("créer le décor sans abonnement Comfy Cloud : dit avant, rien n'est envoyé", async ({ page }) => {
+  await offline(page);
+  const comfy = await fakeComfy(page, false);
+  const sheet = await openSheet(page);
+  await find(page, "Place d'essai");
+  await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+  await page.locator("[data-rep3d-capture]").click();
+  await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
+  await expect(page.locator("[data-rep3d-runs]")).toHaveText("Abonnement Cloud + crédits");
+  await page.locator("[data-rep3d-create]").click();
+  await expect(page.locator("[data-rep3d-ask-why=cloud]")).toContainText("abonnement Comfy Cloud actif en plus des crédits");
+  await expect(page.locator("[data-rep3d-yes]")).toHaveCount(0);
+  expect(comfy.checks).toEqual(["GET"]);
+  expect(comfy.graphs).toHaveLength(0);
+  expect(comfy.uploads).toHaveLength(0);
+});
 
 test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un seul rendu structure 3D avec le contexte", async ({ page }) => {
   const outside = await offline(page);
@@ -286,6 +317,11 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   await find(page, "Place d'essai");
   await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
   await page.locator("[data-framing=sol]").click();
+  // The light of the shoot: a winter evening moves the 3D sun and reaches the décor's text.
+  await page.locator("[data-saison=hiver]").click();
+  await page.locator("[data-moment=soir]").click();
+  await expect(page.locator("[data-saison=hiver]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-moment=soir]")).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-rep3d-capture]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
   const create = page.locator("[data-rep3d-create]");
@@ -312,19 +348,21 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   expect(comfy.graphs).toHaveLength(1);
   const loads = Object.entries(comfy.graphs[0]).filter(([, node]) => node.class_type === "LoadImage");
   expect(loads).toHaveLength(1);
-  expect(comfy.uploads).toEqual(["uttu-cadre-3d.png"]);
-  // The 3D view is the structure (depth); no photo, so no style input.
+  // The exact depth of the 3D view is the structure (no Lotus guess); no photo, so no style input.
+  expect(comfy.uploads).toEqual(["uttu-cadre-depth.png"]);
+  expect(JSON.stringify(comfy.graphs[0])).not.toMatch(/lotus/i);
   expect(Object.values(comfy.graphs[0]).some(node => node.class_type === "InstructPixToPixConditioning")).toBe(true);
   expect(Object.values(comfy.graphs[0]).some(node => node.class_type === "StyleModelApply")).toBe(false);
   const encode = Object.values(comfy.graphs[0]).find(node => node.class_type === "CLIPTextEncode" && String(node.inputs.text ?? "").startsWith("Photorealistic"));
   const text = String(encode?.inputs.text ?? "");
-  expect(text).toContain("The place is real: Place d'essai, Lausanne, Suisse");
-  expect(text).toMatch(/about \d+ m above the ground|at a person's eye height/);
-  expect(text).toContain("never raise, lower or move the camera");
+  expect(text).toContain("Place d'essai, Lausanne, Suisse, as it really looks.");
+  expect(text).toMatch(/Seen from (about \d+ m above the ground|street level at eye height)/);
+  expect(text).not.toMatch(/camera|lens/);
   expect(text).not.toContain("image 2");
   expect(text).toContain("Fin d’après-midi d’automne, sous la neige.");
+  expect(text).toContain("Winter, in pale winter light and colours.");
   expect(text).not.toContain("Natural daylight");
-  expect(text.split("\n").at(-1)).toMatch(/^Empty of people\. No text/);
+  expect(text.split("\n").at(-1)).toBe("A deserted place; walls and shopfronts are blank, without lettering.");
   expect(outside.filter(url => !/\/api\//.test(url))).toEqual([]);
 });
 
@@ -391,7 +429,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await expect(create).toContainText("≈ 6 crédits estimés");
   expect(comfy.graphs).toHaveLength(0);
 
-  // Confirmation in plain words, then one InstantX + Lotus pass.
+  // Confirmation in plain words, then one FLUX depth pass on the exact depth of the view.
   await create.click();
   await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 6 crédits estimés, 9 crédits au plus. Environ 20 secondes.");
   await page.locator("[data-rep3d-yes]").click();
@@ -399,6 +437,12 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Ton décor est prêt");
   await expect(page.locator("[data-rep3d-saved]")).toHaveText("Il est enregistré dans tes décors.");
   await expect(page.locator("[data-rep3d-made] img")).toBeVisible();
+  // Above HD: the catalogue's Enlarge, with the décor handed over and its estimate on the label.
+  await expect(page.locator("[data-rep3d-size]")).toHaveText("Le décor sort en 1024 × 576. Pour le livrer au-dessus de la HD, agrandis-le en 2K sans rien refaire :");
+  const enlarge = page.locator("[data-rep3d-made] [data-suite-item=suite-finaliser-image]");
+  await expect(enlarge).toHaveAttribute("href", /#outils\/ret-finaliser$/);
+  await expect(enlarge.locator(".u-suite-cost")).toContainText("crédit");
+  await expect(page.locator("[data-rep3d-made] [data-suite-item]")).toHaveCount(1);
   await expect(page.locator("[data-rep3d-to-prise]")).toHaveText("Utiliser dans un plan");
   await expect(page.locator("[data-rep3d-again]")).toHaveText("Refaire");
   await tall(page, ["[data-rep3d-to-prise]", "[data-rep3d-again]"]);
@@ -406,10 +450,11 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   expect(comfy.graphs).toHaveLength(1);
   const graph = comfy.graphs[0];
   const loads = Object.entries(graph).filter(([, node]) => node.class_type === "LoadImage");
-  // The 3D frame first (structure), then the three photos (style only).
+  // The exact depth of the 3D view first (structure), then the three photos (style only).
   expect(loads).toHaveLength(4);
   expect(loads[0][1].inputs.image).toBe("entree-1.png");
-  expect(comfy.uploads).toEqual(["uttu-cadre-3d.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
+  expect(comfy.uploads).toEqual(["uttu-cadre-depth.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
+  expect(JSON.stringify(graph)).not.toMatch(/lotus/i);
   for (const [id] of loads.slice(1)) {
     const users = Object.values(graph).filter(node => Object.values(node.inputs).some(v => Array.isArray(v) && v[0] === id));
     expect(users.map(node => node.class_type)).toEqual(["CLIPVisionEncode"]);

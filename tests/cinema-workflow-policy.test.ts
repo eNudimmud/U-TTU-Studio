@@ -80,6 +80,7 @@ describe("open-weights guard: hidden nodes", () => {
   it("refuses a closed model named in a native node, and a restricted licence", () => {
     assert.equal(refused({ "1": { class_type: "SomeRouterText", inputs: { model: ROUTER_MODEL } } }), true);
     assert.equal(refused({ "1": { class_type: "CustomLLM", inputs: { model: "gpt-5-nano" } } }), true);
+    assert.equal(refused({ "1": { class_type: "CustomLLM", inputs: { model: "gpt-6-luna" } } }), true);
     assert.equal(refused({ "1": { class_type: "UNETLoader", inputs: { unet_name: "hunyuan3d-dit-v2-1.safetensors" } } }), true);
     // A prompt that merely mentions a vendor is data, not a model.
     assert.equal(refused({ "1": { class_type: "TextGenerate", inputs: { prompt: "a poster in the style of a gemini ad, no gpt" } } }), false);
@@ -173,7 +174,7 @@ describe("open-weights guard: the paid routes", () => {
     assert.equal(await off.submit({ n: { class_type: "GeminiNanoBanana2", inputs: {} } }, "c"), "job-1");
   });
 
-  it("route 2, /studio-agent/chat: GPT-5 Nano is refused before any fetch in the contest mode", async () => {
+  it("route 2, /studio-agent/chat: the Router chat model (GPT-6 Luna) is refused before any fetch in the contest mode", async () => {
     let fetched = 0;
     const deps = { fetch: (async () => { fetched++; return new Response("{}"); }) as unknown as typeof fetch, knowledge: async () => { throw new Error("not read"); }, uuid: () => "u", openWeightsMode: true };
     const request = new Request("https://studio.test/studio-agent/chat", { method: "POST", headers: { "x-api-key": "comfyui-test-not-a-key", "content-type": "application/json" }, body: JSON.stringify({ message: "Salut" }) });
@@ -188,7 +189,9 @@ describe("open-weights guard: the paid routes", () => {
   it("an old saved preference resolves to the native agent and no Nano engine in the contest mode", () => {
     assert.equal(agentEngine("router-gpt5-nano", true), "native-qwen3vl");
     assert.equal(agentEngine(undefined, true), "native-qwen3vl");
-    assert.equal(agentEngine("router-gpt5-nano", false), "router-gpt5-nano");
+    assert.equal(agentEngine("router-gpt5-nano", false), "router-chat");
+    assert.equal(agentEngine("router-chat", false), "router-chat");
+    assert.equal(agentEngine("router-chat", true), "native-qwen3vl");
     const session = prefsSession({ ...DEFAULT_PREFS, nanoBanana: true, partenaires: true }, true);
     assert.equal(session.prefs.nanoBanana, false);
     assert.equal(session.outilsFiltre.nanoBanana, false);
