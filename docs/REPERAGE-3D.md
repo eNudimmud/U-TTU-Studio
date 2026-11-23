@@ -88,9 +88,15 @@ se poser sous la gare de Lausanne.
 
 ## Trajet et guide
 
-« Ajouter une pose » garde jusqu'à 8 keyframes. « Aperçu du trajet » les joue dans le navigateur.
-« Garder cette vue » écrit alors aussi un MP4 muet de 5 s (640×360). Le bouton « Filmer ce mouvement »
-ouvre le devis de `prise-previs` (« ≈ X credits estimated ») et n'appelle Comfy qu'après confirmation.
+« Ajouter une pose » garde jusqu'à 8 keyframes. « Aperçu du trajet » les joue dans le navigateur,
+sur la durée du trajet (5 s aujourd'hui). « Garder cette vue » écrit alors aussi un MP4 muet H.264 du cadre actuel,
+1280×720 en 16:9 (le même encodeur sort 720×1280 si on lui passe le 9:16), 24 images/s,
+de la durée du trajet bornée entre 2 et 30 s.
+Le guide est le rendu Volumes (aplats colorés éclairés), pas le trait ni la profondeur. En Suisse,
+l'orthophoto SWISSIMAGE est drapée sur le sol (WMTS gratuit, « © swisstopo » dans la ligne de
+sources et dans le JSON de la capture, pas incrustée dans l'image que le modèle lirait comme une
+enseigne). Le bouton « Filmer ce mouvement » ouvre le devis de `prise-previs` (« ≈ X credits estimated »)
+et n'appelle Comfy qu'après confirmation.
 
 ## Capture
 

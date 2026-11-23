@@ -25,6 +25,8 @@ export interface CameraKey {
 }
 
 export const PATH_MAX = 8;
+/** How long « Aperçu du trajet » plays the keys. The free guide uses the same length. */
+export const PATH_SECONDS = 5;
 
 function wrap(deg: number): number {
   return ((deg % 360) + 360) % 360;

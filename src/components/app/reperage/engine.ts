@@ -255,6 +255,7 @@ export class Reperage3D {
   private street = false;
   private swiss = false;
   private photoState: "none" | "loading" | "ready" | "fail" = "none";
+  private photoJob: Promise<void> | null = null;
   private sources = new Set<SourceId>();
   private raf = 0;
   private abort: AbortController | null = null;
@@ -1333,10 +1334,19 @@ export class Reperage3D {
     return texture;
   }
 
-  private async loadSwissPhoto() {
-    if (!this.frame || this.photoState !== "none") return;
+  /** In flight or already settled. A guide can wait on the same load the map started. */
+  private loadSwissPhoto(): Promise<void> {
+    if (!this.frame || this.photoState === "ready" || this.photoState === "fail") return Promise.resolve();
+    if (this.photoJob) return this.photoJob;
     this.photoState = "loading";
+    const job = this.fetchSwissPhoto().finally(() => { this.photoJob = null; });
+    this.photoJob = job;
+    return job;
+  }
+
+  private async fetchSwissPhoto() {
     const frame = this.frame;
+    if (!frame) { this.photoState = "none"; return; }
     const signal = this.abort?.signal ?? new AbortController().signal;
     const size = this.radius * 2.2;
     const half = size / 2;
@@ -1394,23 +1404,43 @@ export class Reperage3D {
   }
 
   /**
-   * Rough 5 s guide of the recorded path. Free, in this browser. Restores the eye afterwards.
-   * The caller sends it to prise-previs only after the visitor confirms the quote.
+   * Free H.264 guide of the recorded path, in this browser. Shaded coloured volumes
+   * (never the depth or ink looks), at the path's own length. Restores the eye afterwards.
+   * SWISSIMAGE drapes the ground when `photo` is on and the place is in Switzerland.
+   * The caller sends it on only after the visitor confirms a quote.
    */
-  async guideVideo(keys: readonly CameraKey[]): Promise<Blob> {
+  async guideVideo(keys: readonly CameraKey[], options?: { aspect?: "16:9" | "9:16"; seconds?: number; photo?: boolean }): Promise<Blob> {
     if (keys.length < 2) throw new Error("guide-short");
-    const { encodeGuide, GUIDE_W, GUIDE_H, GUIDE_FPS, GUIDE_SECONDS } = await import("@/lib/repere3d/guide-video");
+    const { encodeGuide, GUIDE_FPS, GUIDE_PHOTO, GUIDE_SECONDS, guideFrameCount, guideSeconds, guideSize } = await import("@/lib/repere3d/guide-video");
+    const { width, height } = guideSize(options?.aspect ?? "16:9");
+    const seconds = guideSeconds(options?.seconds ?? GUIDE_SECONDS);
+    const frames = guideFrameCount(seconds);
     const saved = this.numbers();
+    const savedLook = this.look;
+    const ground = this.materials.groundVolumes;
+    const savedTint = ground.color.getHex();
     const canvas = document.createElement("canvas");
-    canvas.width = GUIDE_W;
-    canvas.height = GUIDE_H;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("guide-canvas");
-    const color = this.makeTarget(GUIDE_W, GUIDE_H, true);
-    const normal = this.makeTarget(GUIDE_W, GUIDE_H, false);
-    const out = new THREE.WebGLRenderTarget(GUIDE_W, GUIDE_H);
-    const frames = GUIDE_FPS * GUIDE_SECONDS;
+    const color = this.makeTarget(width, height, true);
+    const normal = this.makeTarget(width, height, false);
+    const out = new THREE.WebGLRenderTarget(width, height);
+    const wantPhoto = options?.photo ?? GUIDE_PHOTO;
     try {
+      if (this.swissJob && this.swissRoofs === "loading") await Promise.race([this.swissJob, new Promise(resolve => setTimeout(resolve, 8000))]);
+      if (wantPhoto && this.swiss) await this.loadSwissPhoto();
+      // Volumes, not whatever look the visitor left on (trait is edges, ombres is a screen).
+      this.look = "volumes";
+      this.applyLook();
+      const draped = wantPhoto && this.photoState === "ready" && this.textures.photo;
+      if (draped) {
+        ground.map = this.textures.photo;
+        ground.color.set(0xffffff);
+        ground.needsUpdate = true;
+        if (this.ground) this.ground.material = ground;
+      }
       return await encodeGuide({
         canvas,
         frames,
@@ -1418,18 +1448,21 @@ export class Reperage3D {
         draw: async index => {
           this.applyPose(samplePath(keys, frames <= 1 ? 0 : index / (frames - 1)));
           const cam = this.camera.clone();
-          cam.aspect = GUIDE_W / GUIDE_H;
+          cam.aspect = width / height;
           cam.fov = this.fov;
           this.updateClip(cam);
-          this.renderPasses(color, normal, out, MODE[this.look], cam, 1);
-          const pixels = new Uint8Array(GUIDE_W * GUIDE_H * 4);
-          this.renderer.readRenderTargetPixels(out, 0, 0, GUIDE_W, GUIDE_H, pixels);
-          const image = ctx.createImageData(GUIDE_W, GUIDE_H);
-          for (let y = 0; y < GUIDE_H; y += 1) image.data.set(pixels.subarray((GUIDE_H - 1 - y) * GUIDE_W * 4, (GUIDE_H - y) * GUIDE_W * 4), y * GUIDE_W * 4);
+          this.renderPasses(color, normal, out, MODE.volumes, cam, 1);
+          const pixels = new Uint8Array(width * height * 4);
+          this.renderer.readRenderTargetPixels(out, 0, 0, width, height, pixels);
+          const image = ctx.createImageData(width, height);
+          for (let y = 0; y < height; y += 1) image.data.set(pixels.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4);
           ctx.putImageData(image, 0, 0);
         },
       });
     } finally {
+      ground.color.setHex(savedTint);
+      this.look = savedLook;
+      this.applyLook();
       color.depthTexture?.dispose();
       color.dispose();
       normal.dispose();

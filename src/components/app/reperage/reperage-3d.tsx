@@ -24,7 +24,7 @@ import { CADRE_AMBIANCES, CADRE_DETAIL_MAX, CADRE_PHOTOS_MAX, cadreImages, cadre
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
-import { numbersFrom, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
+import { numbersFrom, PATH_SECONDS, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
 import { previsQuote, previsReady } from "@/lib/repere3d/previs";
 import { disparityPng } from "@/lib/repere3d/depth";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
@@ -416,7 +416,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     if (!e || keys.length < 2) { setGuideNote(t("rep3d.path.need")); return; }
     const start = performance.now();
     const tick = (now: number) => {
-      const u = Math.min(1, (now - start) / 5000);
+      const u = Math.min(1, (now - start) / (PATH_SECONDS * 1000));
       const pose = samplePath(keys, u);
       e.setNumbers({ lat: pose.lat, lon: pose.lon, heading: pose.heading, tilt: pose.tilt, focal: focalFor(pose.fov), height: pose.height });
       if (u < 1) requestAnimationFrame(tick);
