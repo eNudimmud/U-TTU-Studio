@@ -336,8 +336,9 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   expect(comfy.graphs).toHaveLength(1);
   const loads = Object.entries(comfy.graphs[0]).filter(([, node]) => node.class_type === "LoadImage");
   expect(loads).toHaveLength(1);
-  expect(comfy.uploads).toEqual(["uttu-cadre-3d.png"]);
-  // The 3D view is the structure (depth); no photo, so no style input.
+  // The exact depth of the 3D view is the structure (no Lotus guess); no photo, so no style input.
+  expect(comfy.uploads).toEqual(["uttu-cadre-depth.png"]);
+  expect(JSON.stringify(comfy.graphs[0])).not.toMatch(/lotus/i);
   expect(Object.values(comfy.graphs[0]).some(node => node.class_type === "InstructPixToPixConditioning")).toBe(true);
   expect(Object.values(comfy.graphs[0]).some(node => node.class_type === "StyleModelApply")).toBe(false);
   const encode = Object.values(comfy.graphs[0]).find(node => node.class_type === "CLIPTextEncode" && String(node.inputs.text ?? "").startsWith("Photorealistic"));
@@ -415,7 +416,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await expect(create).toContainText("≈ 6 crédits estimés");
   expect(comfy.graphs).toHaveLength(0);
 
-  // Confirmation in plain words, then one InstantX + Lotus pass.
+  // Confirmation in plain words, then one FLUX depth pass on the exact depth of the view.
   await create.click();
   await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 6 crédits estimés, 9 crédits au plus. Environ 20 secondes.");
   await page.locator("[data-rep3d-yes]").click();
@@ -430,10 +431,11 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   expect(comfy.graphs).toHaveLength(1);
   const graph = comfy.graphs[0];
   const loads = Object.entries(graph).filter(([, node]) => node.class_type === "LoadImage");
-  // The 3D frame first (structure), then the three photos (style only).
+  // The exact depth of the 3D view first (structure), then the three photos (style only).
   expect(loads).toHaveLength(4);
   expect(loads[0][1].inputs.image).toBe("entree-1.png");
-  expect(comfy.uploads).toEqual(["uttu-cadre-3d.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
+  expect(comfy.uploads).toEqual(["uttu-cadre-depth.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
+  expect(JSON.stringify(graph)).not.toMatch(/lotus/i);
   for (const [id] of loads.slice(1)) {
     const users = Object.values(graph).filter(node => Object.values(node.inputs).some(v => Array.isArray(v) && v[0] === id));
     expect(users.map(node => node.class_type)).toEqual(["CLIPVisionEncode"]);
