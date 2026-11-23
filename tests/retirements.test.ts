@@ -33,9 +33,9 @@ test("a published shutdown is flagged while the model is in use, marked passed a
 });
 
 test("default model rule: same-unit options run cheapest first; the one card out of order is listed for JD", () => {
-  // Measured on main 598e5abf: « Retoucher une image » lists Ideogram 4.6 precise (18) after Kling 4 (20).
+  // « Retoucher une image » lists Ideogram 4.6 precise (default Standard, 18.1) after Kling 4 (20).
   // Reordering changes the default model of a card: it needs JD's OK, so the test pins the list.
-  assert.deepEqual(orderIssues(WORKFLOW_JOBS, WORKFLOWS), ["edit-picture : ideogram46-precise-edit (18/run) après kling4-image-edit (20/run)"]);
+  assert.deepEqual(orderIssues(WORKFLOW_JOBS, WORKFLOWS), ["edit-picture : ideogram46-precise-edit (18.1/run) après kling4-image-edit (20/run)"]);
   const jobs = [{ id: "card", models: ["a", "b", "c"] }];
   const price = (credits: number, unit: "run" | "second") => ({ source: "estimate_credits" as const, unit, credits });
   assert.deepEqual(orderIssues(jobs, [{ id: "a", price: price(5, "run") }, { id: "b", price: price(50, "second") }, { id: "c", price: price(9, "run") }]), []);
