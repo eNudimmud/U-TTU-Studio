@@ -7,7 +7,7 @@ import { TEMPLATES_OFFICIELS } from "../src/lib/workflows/registre.ts";
 import { createRenderClient } from "../src/lib/render/client.ts";
 import type { ApiGraph } from "../src/lib/render/take-graph.ts";
 import { WORKFLOWS } from "../src/lib/workflow-import/catalog.gen.ts";
-import { workflowPriceLabel, workflowQuote } from "../src/lib/workflow-import/quote.ts";
+import { workflowChosenLabel, workflowPriceLabel, workflowQuote } from "../src/lib/workflow-import/quote.ts";
 import { actionsForTab, blockReason, creditsWorkflows, subscriptionWorkflows, workflowById, workflowsInGroup } from "../src/lib/workflow-import/registry.ts";
 import { STORY_TABS } from "../src/lib/workflow-import/schema.ts";
 import type { WorkflowManifest } from "../src/lib/workflow-import/schema.ts";
@@ -27,17 +27,20 @@ function withSlots(manifest: WorkflowManifest, slots: NonNullable<WorkflowManife
 
 const partnerGraph: ApiGraph = { "1": { class_type: "GeminiImage2Node", inputs: { image: "" } } };
 
-test("the folder, the index and the placement table are the same eighty-one workflows", () => {
+test("the folder, the index and the placement table are the same workflows", () => {
   const folders: string[] = [];
   const workflowRoot = join(root, "src/workflows");
   for (const group of readdirSync(workflowRoot)) {
     for (const id of readdirSync(join(workflowRoot, group))) folders.push(id);
   }
-  assert.equal(folders.length, 81);
+  // The count comes from the folder: an import adds a folder and the index follows, no number to edit.
+  const count = folders.length;
+  assert.ok(count > 0);
+  assert.equal(WORKFLOWS.length, count);
   assert.deepEqual([...folders].sort(), WORKFLOWS.map(item => item.id).sort());
-  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: 81 }, (_, index) => index + 1));
-  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, 81);
-  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, 81);
+  assert.deepEqual(WORKFLOWS.map(item => item.rank), Array.from({ length: count }, (_, index) => index + 1));
+  assert.equal(new Set(WORKFLOWS.map(item => item.id)).size, count);
+  assert.equal(new Set(WORKFLOWS.map(item => item.template)).size, count);
 
   const known = new Set<string>([...TEMPLATES_OFFICIELS, ...OUTILS.map(item => item.template)]);
   for (const item of WORKFLOWS) {
@@ -57,7 +60,7 @@ test("the folder, the index and the placement table are the same eighty-one work
   }
 
   assert.equal(WORKFLOWS.every(item => item.placement.surface === "quick"), true);
-  assert.equal(creditsWorkflows(WORKFLOWS).length, 80);
+  assert.equal(creditsWorkflows(WORKFLOWS).length + subscriptionWorkflows(WORKFLOWS).length, WORKFLOWS.length);
   assert.deepEqual(subscriptionWorkflows(WORKFLOWS).map(item => item.id), ["scail2-replacement"]);
   assert.equal(creditsWorkflows(WORKFLOWS).some(item => item.billing === "gpu" || item.id === "scail2-replacement"), false);
   for (const tab of STORY_TABS) assert.equal(actionsForTab(tab, WORKFLOWS).length, 0);
@@ -123,6 +126,14 @@ test("declared estimates stay rates and totals, and a missing price stays closed
   assert.match(workflowPriceLabel(byId("heygen-talking-photo"), {}, "en") ?? "", /15/);
   assert.match(workflowPriceLabel(byId("heygen-talking-photo"), {}, "en") ?? "", /per second/);
   assert.equal(workflowPriceLabel(byId("veed-fabric"), { seconds: 2 }, "en"), "≈ 90 credits estimated");
+  // The card and the model list stay on the rate. The chosen length names itself, so 5 × 21 is not a second price.
+  const omni = byId("omni-flash-edit");
+  assert.equal(workflowPriceLabel(omni, {}, "en"), "≈ 21 credits estimated per second");
+  assert.equal(workflowPriceLabel(omni, {}, "fr"), "≈ 21 crédits estimés par seconde");
+  assert.equal(workflowQuote(omni, { seconds: 5 })?.credits, 105);
+  assert.equal(workflowChosenLabel(omni, { seconds: 5 }, "en"), "≈ 105 credits estimated · 5 s");
+  assert.equal(workflowChosenLabel(omni, { seconds: 5 }, "fr"), "≈ 105 crédits estimés · 5 s");
+  assert.equal(workflowChosenLabel(omni, {}, "de"), workflowPriceLabel(omni, {}, "de"));
   assert.equal(workflowPriceLabel(byId("contact-sheet"), { images: 3 }, "en"), "≈ 78 credits estimated");
   assert.equal(workflowPriceLabel(byId("eleven-speech-to-speech"), { minutes: 2 }, "fr"), "≈ 102 crédits estimés");
   assert.equal(workflowQuote(byId("scail2-replacement")), null);

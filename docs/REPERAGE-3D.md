@@ -26,7 +26,7 @@ et Photorealistic 3D Tiles, et de les envoyer à un modèle d'IA (voir
 | --- | --- | --- |
 | Bâtiments, routes, eau, parcs (monde) | OpenStreetMap via les tuiles vectorielles OpenFreeMap (schéma OpenMapTiles, z14) | ODbL 1.0, « © contributeurs OpenStreetMap », « OpenFreeMap © OpenMapTiles » |
 | Relief (monde) | Terrain Tiles, Mapzen / Tilezen sur AWS Open Data (Terrarium, z13) | Attribution requise : voir https://github.com/tilezen/joerd/blob/master/docs/attribution.md |
-| Sol en Photo-carte (Suisse) | SWISSIMAGE, WMTS swisstopo (z16) | OGD swisstopo, « © swisstopo » |
+| Sol en Photo-carte (Suisse) | SWISSIMAGE, WMTS swisstopo (z16, et z17 au centre : ≈ 0,8 m par pixel, 450 m autour du lieu, 300 m sur téléphone) | OGD swisstopo, « © swisstopo » |
 | Relief (Suisse) | swissALTI3D, profil DTM2 de geo.admin (au plus 16 lignes, 40 requêtes/min, cache par lieu). Terrain Tiles reste le repli. | OGD swisstopo, « Relief : swissALTI3D © swisstopo » |
 | Bâtiments réels, toits compris (Suisse) | swissBUILDINGS3D 3.0, 3D Tiles `3d.geo.admin.ch/.../v1/20260520/`, b3dm + Draco | OGD swisstopo, « Bâtiments : swissBUILDINGS3D 3.0 © swisstopo » |
 | Recherche de lieu | Photon (komoot), données OSM | Utilisation raisonnable : envoi à la validation seulement, 1 requête/s, cache 10 min |
@@ -106,6 +106,10 @@ ouvre le devis de `prise-previs` (« ≈ X credits estimated ») et n'appelle Co
 
 Le lieu apparaît dans la galerie DÉCOR et dans PRISE. L'image couleur est le cadre structurel du
 geste « décor depuis un cadre » (InstantX + Lotus, ≈ 5 crédits) ; l'outil affiche le devis estimé et **ne lance rien** avant confirmation.
+
+## Fiche lieu
+
+Chaque décor créé depuis un cadrage écrit la fiche du lieu dans le projet (`Lieux/fiches.json`) : graine, ambiance, souhait, photos de rue libres (clés `rue-…` / `pano-…`, jamais les fichiers importés) et nom du décor. Une nouvelle capture à moins de 120 m reprend ces réglages (bouton « Garder les réglages du lieu », actif par défaut) pour que les plans d'un même lieu se ressemblent davantage. Les photos ne reviennent que si elles sont encore proposées autour du nouveau cadrage. La graine ne garantit pas un décor identique : la profondeur change avec l'angle. Code : `src/lib/repere3d/fiche.ts`.
 
 ## Attribution
 

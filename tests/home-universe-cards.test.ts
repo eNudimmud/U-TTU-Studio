@@ -9,10 +9,11 @@ describe("home: one universe selector", () => {
   it("names the two universes and the models each one selects", () => {
     assert.equal(catalogs.en.doors.cinema.name, "CINEMA");
     assert.equal(catalogs.en.doors.anime.name, "ANIME");
-    assert.match(catalogs.en.doors.cinema.line, /Klein, Qwen, LTX, MiniMax H3, SeedVR2/);
-    assert.match(catalogs.en.doors.anime.line, /Krea 2 Turbo/);
-    assert.match(catalogs.en.doors.anime.line, /LTX-2\.5/);
-    assert.doesNotMatch(catalogs.en.doors.cinema.line, /LTX-2\.5/);
+    assert.match(catalogs.en.doors.cinema.line, /Live action/);
+    assert.match(catalogs.en.doors.cinema.line, /subscription/);
+    assert.match(catalogs.en.doors.anime.line, /Animation/);
+    assert.doesNotMatch(catalogs.en.doors.cinema.line, /Klein|LTX|LoRA/);
+    assert.doesNotMatch(catalogs.en.doors.anime.line, /Krea|LTX|LoRA/);
     const cinema = { en: "CINEMA", fr: "Cinéma", de: "Kino", es: "Cine" } as const;
     const anime = { en: "ANIME", fr: "Anime", de: "Anime", es: "Anime" } as const;
     for (const [code, catalog] of Object.entries(catalogs)) {

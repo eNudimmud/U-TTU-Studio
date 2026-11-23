@@ -21,7 +21,7 @@ type Output = "image" | "video" | "audio" | "mesh";
 type Control =
   | { kind: "text" | "textarea"; key: string; required: boolean; label: Copy }
   | { kind: "file"; key: string; media: "image" | "video" | "audio" | "mesh"; required: boolean; label: Copy; max?: number }
-  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy }[] }
+  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy; credits?: number; high?: number }[]; defaultValue?: string }
   | { kind: "number"; key: string; required: boolean; label: Copy; min: number; max: number; step?: number; defaultValue: number }
   | { kind: "toggle"; key: string; label: Copy };
 
@@ -84,7 +84,7 @@ interface WorkflowManifest {
 
 `id` matches `/^[a-z0-9]+(?:-[a-z0-9]+)*$/`. `template` is the Comfy id, which may contain underscores. Two manifests cannot share an `id` or a `template`. A template already in `TEMPLATES_OFFICIELS` or `OUTILS` is a duplicate and is rejected.
 
-Controls stay simple: text, a file, a select, a number, a toggle. No node names on the sheet.
+Controls stay simple: text, a file, a select, a number, a toggle. No node names on the sheet. A select may give every option its own `credits` and `high` (the same declared estimate, not a live call). The price line and the confirm dialog follow the open choice. `defaultValue` is that choice; without it, the control opens on the first option.
 
 ## Folder
 
@@ -232,3 +232,70 @@ Forty-six more official templates use the same folder and the same confirm path.
 Purpose groups stay the ones above. Cast, Shoot and Story are `story`. Sound is `sound`. Gaming is `gaming`. Edit stays `edit`. Upscale, relight and HDR are `finish`. Pub & Marque (a subject with a product, an exploded view) is `cinema`, the picture group. The sofa swap is `edit`, because it changes a picture, and it stays closed: no evaluable price.
 
 Within a group, alternatives for one job are neighbours, cheapest first. The card shows the model name and `≈ X credits estimated`. Seedance 2.5 at 1080p, the seven-shot Kling sheet and Seedance extend stay, at the expensive end of their job.
+
+## Atelier d'import (conception validée par JD le 22.11.2026)
+
+Le pipeline complet est décrit dans la Page « Atelier d'import Comfy — conception ». Rien n'est importé sans la validation de JD (fiche du lundi), rien n'est dépensé sans son oui écrit sur un montant, rien ne fusionne sans son OK.
+
+### B1 — relevé du catalogue
+
+- `src/lib/workflow-import/upstream.ts` : fonctions pures (lecture de `templates/index.json`, des empreintes des fichiers de workflow, de la liste Router de `docs.comfy.org/llms.txt`, des versions ComfyUI ; comparaison de deux relevés ; note en français).
+- `scripts/upstream-snapshot.ts [sortie.json] [--no-schemas]` : écrit un relevé daté (par défaut `src/lib/workflow-import/upstream/snapshot.json`). Sources publiques seulement : aucun compte Comfy, aucun crédit.
+- `scripts/upstream-diff.ts <avant.json> <après.json> [--json]` : nouveaux, modifiés (`usage` exclu : il bouge chaque jour) et retirés, pour les templates et les modèles Router, plus les nouvelles versions ComfyUI.
+- Le relevé versionné sert de point de départ. La routine quotidienne compare un relevé frais à celui-ci et écrit la note dans le Vault ; elle ne modifie pas le dépôt.
+
+### B2 — compte dérivé
+
+- Les tests lisent le nombre de workflows dans le dossier `src/workflows/` au lieu d'un « 81 » écrit en dur : un import ajoute un dossier, l'index suit, aucun nombre à modifier.
+- `scripts/convert-workflow-templates.ts --template <nom> --to src/workflows/<groupe>/<id>` convertit un template qui n'a pas encore de manifeste (`src/lib/workflow-import/convert-target.ts` refuse un template déjà importé, un id déjà pris, un dossier ou un groupe inconnu). Sans argument, le script garde son comportement : il rafraîchit les templates déjà importés.
+
+### B7 — fiche de validation, registre daté, verrou
+
+- `src/lib/workflow-import/validation.ts` : fonctions pures. La fiche du lundi liste chaque candidat avec son métier (carte visée), son modèle, son chemin (« Crédits seuls » ou « Abonnement Cloud + crédits »), son prix (« ≈ X crédits estimés », estimation gratuite), sa licence et pourquoi il est utile, puis deux cases : « Importer » et « Écarter ». Aucune case cochée = en attente, le candidat revient la semaine suivante. Les deux cases cochées = fiche refusée.
+- Une fiche ne part pas tant qu'un champ est « à compléter » : le tri remplit métier, licence et raison avant.
+- `src/lib/workflow-import/upstream/registre.json` : registre versionné, en ajout seul. Chaque ligne garde la décision (coché / en attente / écarté), la date où elle a été enregistrée, la fiche d'origine et l'empreinte du template. Une fiche déjà enregistrée est refusée. Un candidat écarté ne revient que si son template change ; un candidat coché ne revient pas.
+- Verrou : `assertValidated` refuse tout candidat dont la dernière décision n'est pas « coché » (« … n'est pas coché par JD … : rien n'est importé. »). `convert-workflow-templates.ts --template` l'appelle avant tout téléchargement ou écriture. Rafraîchir les templates déjà importés n'en a pas besoin.
+- `scripts/upstream-validation.ts` : `candidats <avant> <après> [--out]` (candidats bruts depuis deux relevés B1), `fiche <candidats.json> [--date] [--out]`, `appliquer <fiche.md> [--date]` (écrit le registre), `statut <template:nom | router:id>`. Rien n'y télécharge, n'importe ni ne dépense.
+
+### B3 — brouillon de manifeste
+
+- `src/lib/workflow-import/draft.ts` : à partir du graphe converti et du relevé B1 du template, écrit un manifeste qui passe `defineWorkflow` : nœuds partenaires (classes `api` de `comfy-nodes.json`), facturation (`partner`, sinon `gpu`), sortie (nœud Save / Preview), contrôles et slots depuis `LoadImage` (picture), `LoadVideo` (clip), `LoadAudio` (sound), `Load3D` (model), et le texte du prompt (« Ce qui change » après un fichier, « Ce qu'on voit » sinon), rang suivant, vignette placeholder, prix `unavailable` ou estimation gratuite.
+- Ce qu'il faut relire est listé en tête du fichier : traductions, prix, nœuds custom ou inconnus, rattachement `jobs.ts` (B4), classement RUNNABLE / CLOSED dans les tests.
+- `convert-workflow-templates.ts --template … --to …` écrit le brouillon juste après le graphe, seulement pour un template coché (verrou B7).
+- Contrôle sur les 81 graphes déjà importés : même facturation et mêmes slots de fichiers que les manifestes écrits à la main ; sortie identique sauf une planche (vidéo + images).
+
+### B4 — rattachement et doublons
+
+- `src/lib/workflow-import/attach.ts` : la « forme » d'une carte (ce qu'elle demande et ce qu'elle rend, ex. `image+text→image`). Doublon probable : même template, ou même modèle et même forme qu'une option existante. Carte proposée : une carte de `jobs.ts` qui a déjà une option de même forme et le même chemin (GPU ou crédits), classée par groupe et mots communs ; sinon « nouvelle carte » ; si seule la forme correspond, « à trancher ».
+- `convert-workflow-templates.ts --template` écrit la proposition en tête du brouillon. `jobs.ts` reste modifié à la main.
+- Contrôle sur `jobs.ts` (chaque option retirée de sa carte puis replacée) : la bonne carte est proposée 25 fois sur 29, en premier 23 fois sur 29.
+
+### B5 — chemin et licence
+
+- `src/lib/workflow-import/licence.ts` : la ligne « Licence » d'un candidat. Avec le graphe : fichiers de poids lus contre la table déjà vérifiée (`OPEN_MODEL_LICENCES` de `cinema/workflow-policy.ts`, avec sources), fichier restreint nommé, nœuds partenaires (classes `api` de `comfy-nodes.json`) → conditions du fournisseur. Sans graphe : l'index (`openSource`). Ce qui n'est pas dans la table reste « à lire », jamais deviné.
+- Jumeau Router : pour un template partenaire `api_<fournisseur>_…`, le modèle Router du même fournisseur qui contient tous les mots propres du template (le plus proche d'abord). Il donne un chemin « Crédits seuls » sans abonnement Cloud ; la fiche l'affiche « à vérifier ».
+- Relevé 16.10 → 22.11 : 17 jumeaux probables sur 94 nouveaux templates ; 72 lignes « nœud partenaire », 22 « poids ouverts : licence à lire ».
+
+### B6 — nœuds à jour
+
+- `scripts/refresh-comfy-nodes.ts [--ref vX.Y.Z] [--note sortie.md]` : clone superficiel de la version ComfyUI (la dernière publiée par défaut) dans `/tmp`, relance `vendor-comfy-nodes.py` puis `write-workflow-gaps.ts`, et écrit une note : classes nouvelles ou retirées, entrées changées, cartes qui gagnent un trou (elles disparaissent jusqu'à correction) ou qui n'en ont plus. GitHub public seulement, aucun crédit.
+- `src/lib/workflow-import/nodes-diff.ts` : la comparaison, pure.
+- Garde-fou : si une classe utilisée par un graphe importé perd une entrée (enfants des listes dynamiques compris), l'ancienne liste est gardée et le script sort en erreur ; `--force` écrit quand même.
+- `vendor-comfy-nodes.py` suit maintenant les fonctions qui construisent les entrées pas à pas (`inputs = [...]`, `if flag: inputs.append(...)`, `extend`, `*(… if flag else [])`, une fonction qui en appelle une autre, un drapeau transmis par son nom, une boucle `range()`), avec les valeurs par défaut des drapeaux. Test : `tests/vendor-comfy-nodes.test.ts`.
+- 22.11.2026 : premier essai vers v0.46.0 refusé par le garde-fou (Seedream V2, Seedance 2 Reference et Kling Omni Pro perdaient toutes leurs entrées d'options ; avec cette liste, la conversion d'un template Seedream mettait la taille dans `seed`). Après correction du lecteur : `comfy-nodes.json` passe de 258f880 (15.11) à v0.46.0 (a277b5b, 18.11), 1043 classes (+5), 47 classes avec des entrées en plus (souvent des options que l'ancien lecteur ne voyait pas), aucune perdue, aucun trou nouveau ni réparé.
+
+### B8 — captures et résumé de PR
+
+- `e2e/atelier-capture.spec.ts` : capture d'une carte en desktop et mobile, seulement sur demande (`ATELIER_CARD=<carte> [ATELIER_SHOTS=dossier]`), ignorée sinon. La carte est ouverte, jamais lancée : aucun appel Comfy.
+- `src/lib/workflow-import/pr-summary.ts` et `scripts/import-pr-summary.ts <id> [--shots dossier] [--out pr.md]` : le résumé en français pour JD — ce que fait la carte, où elle apparaît, modèle, chemin (et jumeau Router), prix « ≈ X crédits estimés », licence, captures, reste à faire (rattachement, trous, lignes « à relire » du brouillon).
+
+### B9 — retraits et modèle par défaut
+
+- `src/lib/workflow-import/retirements.ts` : alertes pour la fiche du lundi — template importé retiré de l'index (retirer ou remplacer la carte), template importé modifié (reconvertir le graphe), modèle Router utilisé retiré de la liste, arrêt annoncé par un fournisseur pour un modèle utilisé (`KNOWN_SHUTDOWNS`, vérifié à la source : `openai/gpt-5-nano` le 11.12.2026). `upstream-validation.ts alertes <avant> <après>`.
+- Règle du modèle par défaut : la première option d'une carte est le défaut ; les options au même tarif (même unité) vont du moins cher au plus cher ; des unités différentes ne se comparent pas sans mesure. `orderIssues` liste les écarts ; un changement d'ordre change le défaut et passe par une PR et l'OK de JD. Écart actuel : « Retoucher une image » (Ideogram 4.6 précis, 18, après Kling 4, 20).
+
+### B10 — modèles Router
+
+- Même chaîne pour un nouveau modèle Router (crédits seuls, sans abonnement Cloud) : il arrive sur la fiche (B7, `router:<id>`), et `scripts/router-draft.ts <owner/model>` refuse tant qu'il n'est pas coché.
+- Coché : lit le schéma public (`docs.comfy.org/router-schemas/<id>.json`, gratuit) et écrit un brouillon en français — champs obligatoires, champs média, outils existants aux mêmes médias (cartes possibles), esquisse de `CreditRoute` à finir à la main. Le prix reste « à estimer » ; rien n'est branché dans l'app.
+- `src/lib/workflow-import/router-draft.ts` : la lecture du schéma (`$ref` suivis) et le brouillon ; `creditRoutes()` dans `src/lib/router/catalog.ts` expose la liste des outils crédits.

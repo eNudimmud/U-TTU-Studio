@@ -29,7 +29,7 @@ export function stillEngine(template: string | undefined): StillEngine {
   return "klein";
 }
 
-export type CadreStillLayout = "structure-style" | "depth-control" | "frame-first" | "photo-lines";
+export type CadreStillLayout = "structure-style" | "depth-style" | "depth-control" | "frame-first" | "photo-lines";
 
 export interface StillRunInput {
   kind: StillKind;
@@ -198,6 +198,8 @@ export function stillGraph(input: { kind: StillKind; prompt: string; images: rea
       throw new Error("Le décor depuis un cadre passe par la structure 3D (FLUX depth).");
     }
     // The 3D view drives the geometry (depth); the photos only go to the style input (Redux).
+    // depth-style: images[0] is the engine's exact depth, so Lotus is not loaded at all.
+    if (input.cadreLayout === "depth-style") return decor3dGraph([{ depth: input.images[0]!, photos: input.images.slice(1), prompt, seed }]);
     return decor3dGraph([{ view: input.images[0]!, photos: input.images.slice(1), prompt, seed }]);
   }
   if (engine === "klein") return kleinStill({ ...input, prompt, seed });
