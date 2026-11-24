@@ -15,8 +15,6 @@ import { isStudioAppPath, STUDIO_PUBLIC } from "@/lib/studio-home";
 import { REPERAGE_ID } from "@/lib/outils/vignettes";
 import { STEP_TARGET } from "@/lib/studio-retired";
 import { useStudio } from "../studio-session";
-import { openStudioTool } from "../studio-nav";
-import { outilEtat, outilParId } from "@/lib/outils/catalogue";
 import { ExempleSaintFrancois } from "./exemple-sf";
 
 const Sheet = dynamic(() => import("./reperage-3d").then(module => module.Reperage3DSheet), { ssr: false, loading: () => <div className="u-rep3d is-boot" role="status" /> });
@@ -30,9 +28,7 @@ function goStudio(step: "shoot" | "set") {
 
 export function ReperageTool({ onBack }: { onBack(): void }) {
   const { t } = useI18n();
-  const { saveLieuCapture, saveLieuPhoto, outilsFiltre } = useStudio();
-  const layout = outilParId("dec-structure");
-  const layoutReady = Boolean(layout && outilEtat(layout, outilsFiltre).kind === "pret");
+  const { saveLieuCapture, saveLieuPhoto } = useStudio();
   const [open, setOpen] = useState(false);
   const [kept, setKept] = useState(0);
   const close = useCallback(() => setOpen(false), []);
@@ -51,7 +47,6 @@ export function ReperageTool({ onBack }: { onBack(): void }) {
           <li>{t("rep3d.stepKeep")}</li>
         </ol>
         <button type="button" className="u-primary" data-rep3d-open="" onClick={() => setOpen(true)}>{t("rep3d.open")}</button>
-        {layoutReady && <button type="button" className="u-secondary" data-reperage-layout="" onClick={() => openStudioTool("dec-structure")}>{t("outils.t.dec-structure.title")}</button>}
       </div>
     </section>
     <section className="u-scout-next" aria-label={t("nav.scene")}>

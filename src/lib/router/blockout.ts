@@ -1,31 +1,56 @@
-// Blockout → final render. Seedance 2.5 reference, measured 2026-11-23.
+// Blockout → final render. Seedance 2.5 reference.
+// The price is seedanceBlockoutQuote: the guide length is its own argument.
 // No network. Comfy stays mocked in tests. The body never carries a model_provider field.
-// Not a visitor card: the sheet comes later. A send still needs blockoutReady.
+// Not a visitor card. A send still needs blockoutReady.
 
 import { spendAllowed } from "../creation/quotes.ts";
 import { focalFor } from "../repere3d/capture.ts";
 import { boussole } from "../repere3d/contexte.ts";
 import { samplePath, type CameraKey } from "../repere3d/pose.ts";
 import type { RouterFiles } from "./catalog.ts";
+import { seedanceBlockoutQuote, seedanceResolution, type SeedanceResolution } from "./price-models.ts";
 
-/** 5 s of output plus 5 s of input at 720p billed 216_900 tokens. */
-export const BLOCKOUT_TOKENS_PER_SECOND_720 = 21_690;
-/** What that token count was priced at. 211 credits = 1 USD. */
-export const BLOCKOUT_USD_PER_MILLION_TOKENS = 9.15;
-export const BLOCKOUT_CREDITS_PER_USD = 211;
-/** The paid test's bill for that 10 s of 720p video. The formula lands at 418.76. */
+/** The paid test's bill for 5 s out + 5 s in at 720p. The screen prints the quote rounded up. */
 export const BLOCKOUT_BILLED_CREDITS_5S_720 = 418.85;
 
-export const BLOCKOUT_RESOLUTIONS = ["480p", "720p", "1080p"] as const;
-export type BlockoutResolution = (typeof BLOCKOUT_RESOLUTIONS)[number];
+export const BLOCKOUT_RESOLUTIONS = ["480p", "720p", "1080p", "4k"] as const;
+export type BlockoutResolution = SeedanceResolution;
 export const BLOCKOUT_LOOKS_MAX = 4;
 export const BLOCKOUT_MODEL = "byteplus/dreamina-seedance-2-5-260628";
 
-const HEIGHT: Record<BlockoutResolution, number> = { "480p": 480, "720p": 720, "1080p": 1080 };
-const round2 = (value: number) => Math.round(value * 100) / 100;
+const FRAMES: readonly (readonly [string, number])[] = [
+  ["16:9", 16 / 9], ["9:16", 9 / 16], ["1:1", 1], ["4:3", 4 / 3], ["3:4", 3 / 4], ["21:9", 21 / 9], ["9:21", 9 / 21],
+];
 
 export function isBlockoutResolution(value: string | undefined): value is BlockoutResolution {
   return (BLOCKOUT_RESOLUTIONS as readonly string[]).includes(value ?? "");
+}
+
+/** The frame the picture actually has. Null when the size is unknown. */
+export function blockoutRatio(width: number, height: number): string | null {
+  if (!(width > 0 && height > 0)) return null;
+  const value = width / height;
+  let best: readonly [string, number] = FRAMES[0];
+  let gap = Number.POSITIVE_INFINITY;
+  for (const item of FRAMES) {
+    const next = Math.abs(item[1] - value);
+    if (next < gap) { gap = next; best = item; }
+  }
+  return best[0];
+}
+
+/**
+ * What the screen prints. Output length and guide length are separate.
+ * 5 s at 720p 16:9 with a 5 s guide is 419. No length: nothing to show.
+ */
+export function blockoutShown(input: { outputSeconds?: number; referenceSeconds?: number; resolution?: string; ratio?: string }): number | null {
+  if (!(input.outputSeconds && input.outputSeconds > 0) || !(input.referenceSeconds && input.referenceSeconds > 0)) return null;
+  return seedanceBlockoutQuote({
+    outputSeconds: input.outputSeconds,
+    referenceSeconds: input.referenceSeconds,
+    resolution: input.resolution,
+    ratio: input.ratio,
+  })?.shown ?? null;
 }
 
 /** Integer seconds inside the 2–30 s window. A missing length stays missing. */
@@ -35,35 +60,16 @@ export function blockoutSeconds(raw: number | undefined): number | null {
 }
 
 export function blockoutResolution(value: string | undefined): BlockoutResolution {
-  return isBlockoutResolution(value) ? value : "720p";
+  return seedanceResolution(value);
 }
 
-/** Tokens of the output clip plus the guide, scaled from the 720p measure by pixel area. */
-export function blockoutTokens(seconds: number, resolution: BlockoutResolution = "720p"): number {
-  const span = (blockoutSeconds(seconds) ?? 0) * 2;
-  const height = HEIGHT[resolution];
-  return Math.round(BLOCKOUT_TOKENS_PER_SECOND_720 * span * height * height / (720 * 720));
-}
-
-/**
- * Measured rate: tokens × 9.15 USD / million × 211 credits / USD.
- * 5 s at 720p (guide of the same length) is 418.76 credits. No length: no quote.
- */
-export function blockoutQuote(options: { seconds?: number; resolution?: string } = {}): { credits: number; high: number; tokens: number } | null {
-  const seconds = blockoutSeconds(options.seconds);
-  if (seconds === null) return null;
-  const tokens = blockoutTokens(seconds, blockoutResolution(options.resolution));
-  const credits = round2(tokens * BLOCKOUT_USD_PER_MILLION_TOKENS / 1_000_000 * BLOCKOUT_CREDITS_PER_USD);
-  return { credits, high: credits, tokens };
-}
-
-/** Nothing is sent without a public guide, a legal look count, a real quote and a confirm. */
-export function blockoutReady(input: { video: boolean; looks: number; seconds?: number; resolution?: string; confirmed: boolean }): { ok: true } | { ok: false; reason: "video" | "looks" | "duration" | "confirm" } {
+/** Nothing is sent without a public guide, a legal look count, both lengths and a confirm. */
+export function blockoutReady(input: { video: boolean; looks: number; seconds?: number; referenceSeconds?: number; resolution?: string; ratio?: string; confirmed: boolean }): { ok: true } | { ok: false; reason: "video" | "looks" | "duration" | "confirm" } {
   if (!input.video) return { ok: false, reason: "video" };
   if (!Number.isInteger(input.looks) || input.looks < 0 || input.looks > BLOCKOUT_LOOKS_MAX) return { ok: false, reason: "looks" };
-  const quote = blockoutQuote({ seconds: input.seconds, resolution: input.resolution });
-  if (!quote) return { ok: false, reason: "duration" };
-  if (!spendAllowed(quote.credits, input.confirmed)) return { ok: false, reason: "confirm" };
+  const shown = blockoutShown({ outputSeconds: input.seconds, referenceSeconds: input.referenceSeconds, resolution: input.resolution, ratio: input.ratio });
+  if (shown === null) return { ok: false, reason: "duration" };
+  if (!spendAllowed(shown, input.confirmed)) return { ok: false, reason: "confirm" };
   return { ok: true };
 }
 
@@ -150,11 +156,12 @@ export function blockoutPrompt(input: BlockoutPromptInput): string {
   ].join("\n");
 }
 
-/** Seedance 2.5 reference body. The guide is an https URL. Look images are too. No audio. */
+/** Seedance 2.5 reference body. The guide is an https URL. Look images are too. The model makes no audio. */
 export function blockoutBody(input: RouterFiles): Record<string, unknown> {
-  const seconds = blockoutSeconds(input.seconds) ?? 5;
+  const seconds = blockoutSeconds(input.seconds);
   const resolution = blockoutResolution(input.resolution);
-  const ratio = input.ratio === "9:16" || input.aspect === "vertical" ? "9:16" : "16:9";
+  const known = FRAMES.some(([name]) => name === input.ratio);
+  const ratio = known ? input.ratio : input.aspect === "vertical" ? "9:16" : "16:9";
   const looks = (input.lookUrls ?? []).filter(url => url.startsWith("https://")).slice(0, BLOCKOUT_LOOKS_MAX);
   const video = input.videoUrl?.startsWith("https://") ? input.videoUrl : "";
   return {
@@ -163,7 +170,7 @@ export function blockoutBody(input: RouterFiles): Record<string, unknown> {
       { type: "video_url", role: "reference_video", video_url: { url: video } },
       ...looks.map(url => ({ type: "image_url", role: "reference_image", image_url: { url } })),
     ],
-    duration: seconds,
+    ...(seconds ? { duration: seconds } : {}),
     resolution,
     ratio,
     generate_audio: false,

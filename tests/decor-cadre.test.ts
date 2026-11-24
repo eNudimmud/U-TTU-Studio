@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote } from "../src/lib/creation/decor-cadre.ts";
+import { CADRE_NANO_MEASURED, CADRE_NANO_MODEL, CADRE_NANO_TEMPLATE, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote } from "../src/lib/creation/decor-cadre.ts";
 import { stillEngine, stillGraph } from "../src/lib/creation/still.ts";
 import { estimateProgressPercent, estimateRemainingSec, formatClock, TYPICAL_WAIT_SEC } from "../src/lib/creation/comfy-progress.ts";
 import { INSTANTX_CADRE_TEMPLATE } from "../src/lib/render/instantx-cadre.ts";
@@ -13,13 +13,13 @@ function nodes(graph: ReturnType<typeof stillGraph>): [string, Node][] {
 }
 
 describe("décor depuis un cadre 3D", () => {
-  it("quotes FLUX depth + Redux flat: ≈ 6 crédits (cap 9), any photo count 0–3", () => {
+  it("quotes Nano Banana 2.1 at the measured figure, any photo count 0–3", () => {
     assert.equal(CADRE_PHOTOS_MAX, 3);
-    assert.deepEqual([0, 1, 2, 3].map(n => cadreQuote(n)).map(q => [q?.credits, q?.high, q?.template]), [
-      [6, 9, DECOR_3D_TEMPLATE],
-      [6, 9, DECOR_3D_TEMPLATE],
-      [6, 9, DECOR_3D_TEMPLATE],
-      [6, 9, DECOR_3D_TEMPLATE],
+    assert.deepEqual([0, 1, 2, 3].map(n => cadreQuote(n)).map(q => [q?.credits, q?.template, q?.model]), [
+      [CADRE_NANO_MEASURED, CADRE_NANO_TEMPLATE, CADRE_NANO_MODEL],
+      [CADRE_NANO_MEASURED, CADRE_NANO_TEMPLATE, CADRE_NANO_MODEL],
+      [CADRE_NANO_MEASURED, CADRE_NANO_TEMPLATE, CADRE_NANO_MODEL],
+      [CADRE_NANO_MEASURED, CADRE_NANO_TEMPLATE, CADRE_NANO_MODEL],
     ]);
     assert.equal(cadreQuote(-1), null);
     assert.equal(cadreQuote(4), null);
@@ -134,7 +134,13 @@ describe("décor depuis un cadre 3D", () => {
     assert.equal(count("SaveImage"), 3);
   });
 
-  it("routes cadre-decor to the 3D structure path when the template is absent; InstantX stays for old receipts", () => {
+  it("routes a Nano Banana cadre to that node; a missing template stays on the old depth path", () => {
+    const nano = stillGraph({ kind: "cadre-decor", prompt: cadrePrompt({ photos: 1, ambiance: "photos" }), images: ["cadre.png", "a.jpg"], seed: 3, template: CADRE_NANO_TEMPLATE, cadreLayout: "structure-style" });
+    const still = nodes(nano).find(([, node]) => node.class_type === "GeminiNanoBanana2V2")!;
+    assert.equal(still[1].inputs.model, "Gemini Nano Banana 2.1");
+    assert.equal(still[1].inputs.seed, 3);
+    assert.equal(JSON.stringify(nano).includes("model_provider"), false);
+    assert.equal(JSON.stringify(nano).includes("fal"), false);
     const graph = stillGraph({ kind: "cadre-decor", prompt: cadrePrompt({ photos: 0, ambiance: "photos" }), images: ["cadre.png"], seed: 1 });
     assert.ok(nodes(graph).some(([, node]) => node.class_type === "InstructPixToPixConditioning"));
     assert.ok(!nodes(graph).some(([, node]) => node.class_type === "StyleModelApply"));

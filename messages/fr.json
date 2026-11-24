@@ -1508,6 +1508,10 @@
     },
     "cost": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
     "estimate": "{n, plural, one {≈ {credits} crédit estimé} other {≈ {credits} crédits estimés}}",
+    "quoteFirst": "premier rendu",
+    "quoteBasis": "{n, plural, one {1 rendu réel} other {{n} rendus réels}}",
+    "quoteStale": "Ce devis est périmé. Le bouton payant reste bloqué.",
+    "quoteDrift": "Le dernier rendu s’écarte de plus de 10 % de ce devis.",
     "refusalBilled": "Un refus du fournisseur est quand même facturé.",
     "seedanceFaces": "Seedance refuse les vrais visages. Un portrait est écarté.",
     "h3Frame": "Avec une première image, le plan suit cette image. Le ratio choisi n’est pas envoyé.",
@@ -3254,6 +3258,18 @@
     "line": "Un plan photoréel qui suit ton trajet de caméra.",
     "needVideo": "Il manque la vidéo guide. Rien n’a été envoyé.",
     "needLooks": "Quatre images de look, pas plus.",
-    "confirm": "Ça envoie le guide."
+    "confirm": "Ça envoie le guide.",
+    "priceWait": "Le prix s’affiche quand la durée de ton guide est connue.",
+    "size": "Taille",
+    "output": "Durée du plan",
+    "guide": "Vidéo guide",
+    "guideMeta": "{n} s · {ratio}",
+    "music": "Musique",
+    "musicDevice": "Un fichier sur ton appareil",
+    "musicStudio": "Un fichier enregistré dans le studio",
+    "musicEmpty": "Aucun fichier enregistré dans le studio pour l’instant.",
+    "looks": "Images de look",
+    "fromDevice": "Sur ton appareil",
+    "fromStudio": "Enregistré dans le studio"
   }
 }

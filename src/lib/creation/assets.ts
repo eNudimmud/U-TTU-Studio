@@ -46,6 +46,8 @@ export interface AssetRecord {
   loose: boolean;
   /** Luma generation id, kept so a later extend can continue this clip. */
   luma?: string;
+  /** Precise estimate shown for a Router job, kept next to `cout` (the X-Comfy-Credits-Used bill). */
+  shown?: number;
 }
 
 export function assetFolder(kind: AssetKind): string {
@@ -74,6 +76,7 @@ export function assetNote(card: AssetRecord): string {
     media: card.media,
     statut: "pret",
     ...(card.luma ? { luma: card.luma } : {}),
+    ...(typeof card.shown === "number" ? { shown: card.shown } : {}),
   }, body);
 }
 
@@ -110,6 +113,7 @@ export function readAssetNote(id: string, source: string, fallbackMedia = ""): A
     preview: null,
     loose: false,
     ...(text(fields.luma) ? { luma: text(fields.luma) } : {}),
+    ...(num(fields.shown) !== null ? { shown: num(fields.shown) as number } : {}),
   };
 }
 

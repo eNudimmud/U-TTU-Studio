@@ -20,13 +20,12 @@ import { assetPath } from "@/lib/site";
 import { RueViewer, type RueHandle } from "../rue-viewer";
 import { creationAllowed } from "@/lib/creation/quotes";
 import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
-import { CADRE_AMBIANCES, CADRE_DETAIL_MAX, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
+import { CADRE_AMBIANCES, CADRE_DEFAULT_MODEL, CADRE_DETAIL_MAX, CADRE_MODELS, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
 import { numbersFrom, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
 import { previsQuote, previsReady } from "@/lib/repere3d/previs";
-import { disparityPng } from "@/lib/repere3d/depth";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
 import { createGeocoder, type GeocodeResult, type Lieu3d } from "@/lib/repere3d/geocode";
 import { attributionLine, type SourceId } from "@/lib/repere3d/sources";
@@ -616,12 +615,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     try {
       const blobs = await Promise.all(picked.map(bytesFor));
       const frame = new File([captured.frame], "cadre-3d.png", { type: captured.frame.type || "image/png" });
-      const lines = new File([captured.lines], "cadre-3d-lines.png", { type: captured.lines.type || "image/png" });
       const photos = blobs.map((blob, index) => new File([blob], `photo-${index + 1}.${blob.type.includes("png") ? "png" : "jpg"}`, { type: blob.type || "image/jpeg" }));
       // The exact depth of the view (no Lotus guess); the colour frame only if the browser cannot re-encode it.
-      const disparity = await disparityPng(captured.depth, captured.near, captured.far);
-      const depth = disparity ? new File([disparity], "cadre-3d-depth.png", { type: "image/png" }) : null;
-      const packed = cadreImages({ frame, depth, lines, photos });
+      // Nano Banana 2.1 keeps the real place from the colour view. The depth map stays on disk with the capture.
+      const packed = cadreImages({ frame, depth: null, photos });
       let filed: { id: string; name: string; image: Blob; path: string } | null = null;
       const seed = keepFiche && fiche ? fiche.seed : randomSeed();
       const ok = await createDecor({
@@ -865,6 +862,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             <details className="u-rv-opts" data-rep3d-more="">
               <summary>{t("rep3d.s3.options")}</summary>
               <div className="u-rv-opts-in">
+                <p className="u-rv-label" id="u-rv-model">{t("outils.model")}</p>
+                <div className="u-rv-chips" role="group" aria-labelledby="u-rv-model" data-rep3d-models={CADRE_MODELS.join(" ")} data-rep3d-model={CADRE_DEFAULT_MODEL}>
+                  {CADRE_MODELS.map(id => <button key={id} type="button" aria-pressed={id === CADRE_DEFAULT_MODEL} data-rep3d-model-choice={id}>{t(`outils.modelName.${id}`)}</button>)}
+                </div>
                 <p className="u-rv-label" id="u-rv-mood">{t("rep3d.s3.mood")}</p>
                 <div className="u-rv-chips" role="group" aria-labelledby="u-rv-mood">
                   {CADRE_AMBIANCES.map(item => <button key={item} type="button" aria-pressed={ambiance === item} data-ambiance={item} onClick={() => setAmbiance(item)}>{t(item === "photos" && picked.length === 0 ? "rep3d.ambiance.jour" : `rep3d.ambiance.${item}`)}</button>)}

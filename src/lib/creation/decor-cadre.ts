@@ -4,7 +4,27 @@
 // L'ancien chemin InstantX (vue seule, photos dans le texte) reste pour les reçus « depth-control ».
 // Pure: no network, no storage. The graph itself is built by still.ts (kind "cadre-decor").
 
+import { creditQuote } from "../router/catalog.ts";
 import { DECOR_3D_TEMPLATE, INSTANTX_CADRE_TEMPLATE } from "../render/decor-templates.ts";
+
+/** Comfy Router id measured on 24.11.2026 (Lavaux, Cervin). */
+export const CADRE_NANO_MODEL = "vertexai/gemini-nano-banana-2.1";
+/** Tool id whose catalogue price this sheet reuses. */
+export const CADRE_NANO_TOOL = "img-nano";
+/**
+ * Choices inside « Repérer un lieu ». Nano Banana 2.1 is the only one:
+ * Stability Structure (`stability/control-structure`) invented chapels and peaks on the 24.11.2026 test.
+ * Seedream 5.5 was not offered on this sheet.
+ */
+export const CADRE_MODELS = [CADRE_NANO_TOOL] as const;
+export const CADRE_DEFAULT_MODEL = CADRE_NANO_TOOL;
+/** Measured header X-Comfy-Credits-Used: 12.40 and 12.29. Shown as 13 when the Router range is unusable. */
+export const CADRE_NANO_MEASURED = 13;
+/**
+ * Graph family for this sheet. Not an `api_` id: that prefix is a partner-API template,
+ * and this décor still runs as a Comfy Cloud graph (the Nano Banana 2.1 node).
+ */
+export const CADRE_NANO_TEMPLATE = "nano-banana-2-1-cadre";
 
 /** Photos du lieu (apparence seulement, via Redux). */
 export const CADRE_PHOTOS_MAX = 3;
@@ -24,18 +44,27 @@ export interface CadreQuote {
   credits: number;
   /** Ceiling checked against the balance before anything runs. */
   high: number;
-  template: typeof DECOR_3D_TEMPLATE | typeof INSTANTX_CADRE_TEMPLATE;
+  template: typeof CADRE_NANO_TEMPLATE | typeof DECOR_3D_TEMPLATE | typeof INSTANTX_CADRE_TEMPLATE;
+  model: typeof CADRE_NANO_MODEL;
 }
 
 /**
- * FLUX depth + Redux mesuré sur Comfy Cloud (docs/mesures/decor-3d-2026-10-29.md) :
- * 35,4 gpu_s pour 5 rendus à froid (9,67 crédits), ≈ 1 crédit par rendu à chaud.
- * Un rendu seul à froid ≈ 21 gpu_s ≈ 5,7 crédits. Une photo ajoute un encodage CLIP Vision
- * (moins d'une seconde) : devis plat ≈ 6, plafond 9.
+ * Shown price for this sheet only. The Router `/estimate` for Nano Banana 2.1 is a useless range
+ * (about 0.3 to 371). When the catalogue figure is that kind of ceiling, the button shows the
+ * measured cost (13) instead. The global estimator is left alone.
  */
+export function cadreShownCredits(catalogue: number | undefined): number {
+  if (typeof catalogue === "number" && catalogue >= 1 && catalogue < 40) return catalogue;
+  return CADRE_NANO_MEASURED;
+}
+
+/** Nano Banana 2.1, flat: the measured still does not grow with the photo count (0–3). */
 export function cadreQuote(photos: number): CadreQuote | null {
   if (!Number.isInteger(photos) || photos < 0 || photos > CADRE_PHOTOS_MAX) return null;
-  return { credits: 6, high: 9, template: DECOR_3D_TEMPLATE };
+  const routed = creditQuote(CADRE_NANO_TOOL);
+  const credits = cadreShownCredits(routed?.credits);
+  const high = cadreShownCredits(routed?.high);
+  return { credits, high: Math.max(credits, high), template: CADRE_NANO_TEMPLATE, model: CADRE_NANO_MODEL };
 }
 
 const AMBIANCE: Record<CadreAmbiance, string> = {

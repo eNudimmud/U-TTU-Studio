@@ -4,7 +4,7 @@ import test from "node:test";
 import { pricePhrase } from "../src/lib/outils/model-label.ts";
 import { outilParId, outilsPublics } from "../src/lib/outils/catalogue.ts";
 import {
-  BLOCKOUT_BILLED_CREDITS_5S_720, BLOCKOUT_MODEL, blockoutBody, blockoutPrompt, blockoutQuote, blockoutReady, blockoutTokens,
+  BLOCKOUT_BILLED_CREDITS_5S_720, BLOCKOUT_MODEL, blockoutBody, blockoutPrompt, blockoutRatio, blockoutReady, blockoutShown,
 } from "../src/lib/router/blockout.ts";
 import { creditModels, creditQuote, creditRoute } from "../src/lib/router/catalog.ts";
 import { applyLook } from "../src/lib/router/look.ts";
@@ -26,22 +26,26 @@ test("vid-blockout is a hidden Seedance reference route, quoted from the measure
   assert.ok(creditModels().includes(BLOCKOUT_MODEL));
   assert.equal(outilParId("vid-blockout"), null);
   assert.equal(outilsPublics().some(tool => tool.id === "vid-blockout"), false);
-  assert.equal(readFileSync(new URL("../src/components/app/outils-hub.tsx", import.meta.url), "utf8").includes("vid-blockout"), false);
-  const five = blockoutQuote({ seconds: 5, resolution: "720p" });
-  assert.equal(five?.tokens, 216_900);
-  assert.equal(five?.credits, 418.76);
-  assert.equal(five?.high, five?.credits);
-  assert.ok(Math.abs((five?.credits ?? 0) - BLOCKOUT_BILLED_CREDITS_5S_720) < 0.2);
+  const five = creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" });
+  assert.equal(five?.credits, 419);
+  assert.equal(five?.high, 440);
+  assert.equal(blockoutShown({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" }), 419);
+  assert.ok(Math.abs(419 - BLOCKOUT_BILLED_CREDITS_5S_720) < 1);
   assert.equal(creditQuote("vid-blockout"), null);
-  assert.equal(creditQuote("vid-blockout", { seconds: 5 })?.credits, 418.76);
-  assert.equal(blockoutTokens(10, "720p"), 216_900 * 2);
-  assert.equal(blockoutTokens(5, "1080p"), Math.round(216_900 * 2.25));
-  assert.equal(blockoutTokens(5, "480p"), 96_400);
-  assert.equal(blockoutQuote({ seconds: 5, resolution: "1080p" })?.credits, Math.round(418.76 * 2.25 * 100) / 100);
-  assert.equal(blockoutQuote({ seconds: 0 }), null);
-  assert.equal(blockoutQuote({ seconds: 1, resolution: "720p" })?.tokens, blockoutTokens(2, "720p"));
+  assert.equal(creditQuote("vid-blockout", { seconds: 5, resolution: "720p" }), null);
+  assert.equal(creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 5, resolution: "1080p", ratio: "16:9" })?.credits, 1031);
+  assert.equal(creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 10, resolution: "720p", ratio: "16:9" })?.credits, 628);
+  assert.equal(creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 5, resolution: "4k", ratio: "16:9" })?.credits, 1709);
+  for (const figure of [five?.credits, 1031, 628, 1709]) assert.notEqual(figure, 1463);
+  assert.equal(blockoutRatio(1280, 720), "16:9");
+  assert.equal(blockoutRatio(720, 1280), "9:16");
+  assert.equal(blockoutRatio(0, 720), null);
   assert.match(pricePhrase(five!.credits, "run", "fr"), /^≈ .+ crédits estimés$/);
   assert.match(pricePhrase(five!.credits, "run", "en"), /^≈ .+ credits estimated$/);
+  const sheet = readFileSync(new URL("../src/components/app/blockout-sheet.tsx", import.meta.url), "utf8");
+  assert.equal(sheet.includes("419"), false);
+  assert.equal(sheet.includes("1463"), false);
+  assert.equal(sheet.includes("model_provider"), false);
 });
 
 test("the prompt is the timed reference brief, and the body is reference-only", () => {
@@ -78,6 +82,7 @@ test("the body takes an https guide and up to four look images, and a mock never
     videoUrl: "https://storage.example/guide.mp4",
     lookUrls: looks,
     seconds: 5,
+    referenceSeconds: 5,
     resolution: "720p",
   });
   const body = blockoutBody(files);
@@ -103,28 +108,36 @@ test("the body takes an https guide and up to four look images, and a mock never
   await assert.rejects(() => filesForRoute(route, { prompt: "A quay.", videoUrl: "https://storage.example/guide.mp4", images: [JPEG] }), /https-image/);
   await assert.rejects(() => filesForRoute(route, { prompt: "A quay.", videoUrl: "https://storage.example/guide.mp4", lookUrls: ["data:image/jpeg;base64,aaaa"] }), /https-image/);
   await assert.rejects(() => filesForRoute(route, { prompt: "A quay.", videoUrl: "https://storage.example/guide.mp4", lookUrls: [...looks, "https://storage.example/look-5.jpg"] }), /look-refs/);
-  assert.deepEqual(blockoutReady({ video: true, looks: 2, seconds: 5, confirmed: false }), { ok: false, reason: "confirm" });
+  assert.deepEqual(blockoutReady({ video: true, looks: 2, seconds: 5, referenceSeconds: 5, confirmed: false }), { ok: false, reason: "confirm" });
   assert.deepEqual(blockoutReady({ video: false, looks: 0, seconds: 5, confirmed: true }), { ok: false, reason: "video" });
   assert.deepEqual(blockoutReady({ video: true, looks: 5, seconds: 5, confirmed: true }), { ok: false, reason: "looks" });
-  assert.deepEqual(blockoutReady({ video: true, looks: 0, confirmed: true }), { ok: false, reason: "duration" });
-  assert.deepEqual(blockoutReady({ video: true, looks: 0, seconds: 5, resolution: "720p", confirmed: true }), { ok: true });
+  assert.deepEqual(blockoutReady({ video: true, looks: 0, seconds: 5, confirmed: true }), { ok: false, reason: "duration" });
+  assert.deepEqual(blockoutReady({ video: true, looks: 0, seconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9", confirmed: true }), { ok: true });
 
   let sent = "";
   let pathSeen = "";
+  const seen: number[] = [];
   const result = await runRouterJob({
     route,
-    files,
+    files: { ...files, referenceSeconds: 5, resolution: "720p", ratio: "16:9" },
     wait: async () => {},
+    onEstimate: credits => seen.push(credits),
     call: async (path, init) => {
       pathSeen = path;
       if (path.endsWith("/requests") && !path.includes("/requests/")) {
         sent = String(init?.body ?? "");
-        return new Response(JSON.stringify({ request_id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", status: "IN_QUEUE" }), { status: 201, headers: { "content-type": "application/json" } });
+        return new Response(JSON.stringify({
+          request_id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+          status: "IN_QUEUE",
+          estimate: { min_amount_cents: 98.8416, max_amount_cents: 693.5386 },
+        }), { status: 201, headers: { "content-type": "application/json", "x-uttu-estimate-credits": "1463.37" } });
       }
       if (path.endsWith("/status")) return new Response(JSON.stringify({ status: "COMPLETED" }), { status: 200, headers: { "content-type": "application/json" } });
-      return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200, headers: { "content-type": "video/mp4" } });
+      return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200, headers: { "content-type": "video/mp4", "x-comfy-credits-used": "418.85", "x-uttu-estimate-credits": "1463.37" } });
     },
   });
+  assert.deepEqual(seen, [419]);
+  assert.equal(result.credits, 418.85);
   assert.equal(result.blob.size, 4);
   assert.match(pathSeen, /\/v2\/models\/byteplus\/dreamina-seedance-2-5-260628\//);
   assert.equal(/model_provider|\bfal\b|fal\//.test(sent), false);
@@ -134,7 +147,7 @@ test("the body takes an https guide and up to four look images, and a mock never
 test("blockout copy exists in EN, FR, DE and ES, and French uses tu", () => {
   const read = (locale: string) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")) as { blockout: Record<string, string> };
   const en = read("en").blockout;
-  assert.deepEqual(Object.keys(en).sort(), ["confirm", "line", "needLooks", "needVideo", "title"]);
+  assert.deepEqual(Object.keys(en).sort(), ["confirm", "fromDevice", "fromStudio", "guide", "guideMeta", "line", "looks", "music", "musicDevice", "musicEmpty", "musicStudio", "needLooks", "needVideo", "output", "priceWait", "size", "title"]);
   for (const locale of ["fr", "de", "es"]) assert.deepEqual(Object.keys(read(locale).blockout).sort(), Object.keys(en).sort());
   assert.equal(en.confirm.includes("{"), false);
   assert.match(read("fr").blockout.line, /\bton\b/);
@@ -145,5 +158,6 @@ test("blockout copy exists in EN, FR, DE and ES, and French uses tu", () => {
   const decisions = readFileSync(new URL("../docs/DECISIONS.md", import.meta.url), "utf8");
   assert.match(decisions, /2026-11-23 · Blockout 3D/);
   assert.match(decisions, /pas de Seedance/);
-  assert.match(decisions, /418,76/);
+  assert.match(decisions, /419/);
+  assert.doesNotMatch(decisions, /418,76/);
 });

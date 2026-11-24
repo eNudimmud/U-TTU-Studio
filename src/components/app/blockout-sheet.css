@@ -1,0 +1,11 @@
+.u-blockout { display: grid; gap: 16px; max-width: 40rem; }
+.u-blockout h1, .u-blockout p { margin: 0; }
+.u-blockout [data-blockout-price] { font-size: 1.35rem; }
+.u-blockout-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.u-blockout button,
+.u-blockout label.u-chip,
+.u-blockout input[type="number"] { box-sizing: border-box; min-height: 44px; min-width: 44px; }
+.u-blockout input[type="number"] { width: 6rem; padding: 0 12px; border: 1px solid var(--line, currentColor); border-radius: 999px; background: transparent; color: inherit; font: inherit; }
+.u-blockout button[aria-pressed="true"] { border-color: var(--fg, currentColor); }
+.u-blockout .u-file-chip input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.u-blockout .u-file-chip { position: relative; }

@@ -17,7 +17,8 @@ import {
   AVATAR_MIN_CREDITS, BRIA_EDIT_CREDITS, FILL_CREDITS, STRUCTURE_CREDITS,
   avatarBody, avatarQuote, eraseBody, extendBody, extendQuote, fillBody, relightBody, replaceBackgroundBody, structureBody,
 } from "./new-tools.ts";
-import { BLOCKOUT_MODEL, blockoutBody, blockoutQuote } from "./blockout.ts";
+import { BLOCKOUT_MODEL, blockoutBody } from "./blockout.ts";
+import { seedanceBlockoutQuote } from "./price-models.ts";
 import {
   BRIA_OBJECT_CREDITS, DESCRIBE_CREDITS, DESCRIBE_HIGH, DESCRIBE_MODEL, ERASE_MASK_CREDITS, OMNI_CREDITS,
   SPA3D_CREDITS, STABILITY_CONTROL_CREDITS, STYLE_TRANSFER_CREDITS, VECTOR_CREDITS, VIDEO_BG_PER_SECOND, VIDEO_ERASE_PER_SECOND,
@@ -25,6 +26,8 @@ import {
   sketchBody, spa3dBody, styleBody, styleTransferBody, tryOnBody, vectorTitleBody, veoInstance, videoEraseBody,
   videoGreenBody, videoRemoveBgBody, videoReplaceBgBody, videoSecondsQuote,
 } from "./nov15.ts";
+import type { CostRecord } from "../credits.ts";
+import { honestQuote } from "./estimate.ts";
 
 export type RouterDelivery = "queue" | "sync";
 
@@ -82,7 +85,9 @@ export interface RouterFiles {
   maskUrl?: string;
   /** Blockout look references, https URLs, at most four. */
   lookUrls?: string[];
-  /** Blockout output size: 480p, 720p or 1080p. */
+  /** Reference-video length in seconds. Seedance bills this apart from the output length. */
+  referenceSeconds?: number;
+  /** 480p, 720p, 1080p, or 4k. Absent: the route's own default. */
   resolution?: string;
 }
 
@@ -560,10 +565,10 @@ const ROUTES: readonly CreditRoute[] = [
     build: spa3dBody,
   },
   {
-    // Not a visitor card. The blockout sheet comes later. Same Seedance model as vid-seedance.
+    // Not a visitor card. Same Seedance model as vid-seedance. The shown price is seedanceBlockoutQuote.
     tool: "vid-blockout", geste: "vid-blockout", model: BLOCKOUT_MODEL, delivery: "queue",
-    credits: blockoutQuote({ seconds: 5, resolution: "720p" })!.credits,
-    high: blockoutQuote({ seconds: 5, resolution: "720p" })!.high,
+    credits: seedanceBlockoutQuote({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" })!.shown,
+    high: seedanceBlockoutQuote({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" })!.ceiling,
     build: blockoutBody,
   },
   {
@@ -617,13 +622,11 @@ export function seedreamEditCredits(images = 1): { credits: number; high: number
   return { credits, high: round2(credits * 12.97 / 8.44) };
 }
 
-export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean; resolution?: string } = {}): { credits: number; high: number } | null {
+export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean; referenceSeconds?: number; resolution?: string; ratio?: string; invoices?: readonly CostRecord[] } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
-  if (route.tool === "vid-blockout") {
-    const quoted = blockoutQuote({ seconds: options.seconds, resolution: options.resolution });
-    return quoted ? { credits: quoted.credits, high: quoted.high } : null;
-  }
+  // The guide length is not the output length. Without both, there is no figure to show.
+  if (route.tool === "vid-blockout" && (!(options.seconds && options.seconds > 0) || !(options.referenceSeconds && options.referenceSeconds > 0))) return null;
   if (route.tool === "vid-continuer") return extendQuote(options.luma === true);
   if (route.tool === "vid-avatar") return avatarQuote(options.seconds);
   const chars = (options.prompt ?? "").trim().length;
@@ -652,6 +655,13 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
   if (route.model === "wavespeed/flashvsr" || route.model === "bfl/video-edit-v1") {
     const seconds = options.seconds && options.seconds > 0 ? options.seconds : 5;
     if (route.model === "bfl/video-edit-v1") {
+      const guide = options.referenceSeconds && options.referenceSeconds > 0 ? options.referenceSeconds : seconds;
+      // The source clip is what BFL bills. A guide that is not the output length uses that length.
+      if (guide !== seconds) {
+        const priced = honestQuote(null, { model: route.model, outputSeconds: seconds, referenceSeconds: guide }, options.invoices ?? []);
+        if (!priced || priced.stale) return null;
+        return { credits: priced.displayed, high: priced.ceiling };
+      }
       const credits = round2(9.05 * seconds);
       return { credits, high: round2(credits * 1.5) };
     }
@@ -661,6 +671,19 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
     return { credits, high: round2(credits * 1.5) };
   }
   if (isPerSecondVideo(route.tool)) return videoSecondsQuote(route.tool, options.seconds);
+  // Seedance reference video: the guide is not the output, and 1080p / 4k are not a 720p area scale.
+  if (route.model.includes("seedance") && options.referenceSeconds && options.referenceSeconds > 0 && options.seconds && options.seconds > 0) {
+    const priced = honestQuote(null, {
+      model: route.model,
+      outputSeconds: options.seconds,
+      referenceSeconds: options.referenceSeconds,
+      resolution: options.resolution ?? "720p",
+      ratio: options.ratio ?? "16:9",
+      imageCount: options.images ?? 0,
+    }, options.invoices ?? []);
+    if (!priced || priced.stale) return null;
+    return { credits: priced.displayed, high: priced.ceiling };
+  }
   if (route.model === "synclabs/sync-3" || route.model === "luma_2/ray-3.2") {
     // No duration yet: the card waits, so a 5 s guess cannot be confirmed against a longer bill.
     if (!(options.seconds && options.seconds > 0)) return null;
