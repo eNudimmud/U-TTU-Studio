@@ -76,6 +76,9 @@ test("the prompt is the timed reference brief, and the body is reference-only", 
   const bare = blockoutPrompt({ keys: keys.slice(0, 2), seconds: 5, looks: 0 });
   assert.match(bare, /0–5 s:/);
   assert.equal(bare.includes("@image_"), false);
+  assert.equal(bare.includes("@audio_1"), false);
+  const scored = blockoutPrompt({ keys: [], seconds: 5, looks: 0, audio: true });
+  assert.match(scored, /@audio_1 is the music/);
   assert.match(bare, /stay those of @video_1\.$/m);
   const styled = applyLook(creditRoute("vid-blockout")!, prompt, null);
   assert.equal(styled.prompt, prompt.trim());
@@ -118,6 +121,14 @@ test("the body takes an https guide and up to four look images, and a mock never
   await assert.rejects(() => filesForRoute(route, { prompt: "A quay.", videoUrl: "https://storage.example/guide.mp4", images: [JPEG] }), /https-image/);
   await assert.rejects(() => filesForRoute(route, { prompt: "A quay.", videoUrl: "https://storage.example/guide.mp4", lookUrls: ["data:image/jpeg;base64,aaaa"] }), /https-image/);
   await assert.rejects(() => filesForRoute(route, { prompt: "A quay.", videoUrl: "https://storage.example/guide.mp4", lookUrls: [...looks, "https://storage.example/look-5.jpg"] }), /look-refs/);
+  await assert.rejects(() => filesForRoute(route, { prompt: "A quay.", videoUrl: "https://storage.example/guide.mp4", audioUrl: "data:audio/mpeg;base64,aaaa" }), /https-audio/);
+  const withAudio = blockoutBody({ ...files, audioUrl: "https://storage.example/track.mp3" });
+  const heard = withAudio.content as { role?: string; audio_url?: { url: string } }[];
+  assert.equal(heard.at(-1)?.role, "reference_audio");
+  assert.equal(heard.at(-1)?.audio_url?.url, "https://storage.example/track.mp3");
+  assert.equal(withAudio.generate_audio, false);
+  assert.equal(JSON.stringify(body).includes("audio_url"), false);
+  assert.equal(JSON.stringify(withAudio).includes("model_provider"), false);
   assert.deepEqual(blockoutReady({ video: true, looks: 2, seconds: 5, referenceSeconds: 5, confirmed: false }), { ok: false, reason: "confirm" });
   assert.deepEqual(blockoutReady({ video: false, looks: 0, seconds: 5, confirmed: true }), { ok: false, reason: "video" });
   assert.deepEqual(blockoutReady({ video: true, looks: 5, seconds: 5, confirmed: true }), { ok: false, reason: "looks" });
@@ -157,7 +168,7 @@ test("the body takes an https guide and up to four look images, and a mock never
 test("blockout copy exists in EN, FR, DE and ES, and French uses tu", () => {
   const read = (locale: string) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")) as { blockout: Record<string, string> };
   const en = read("en").blockout;
-  assert.deepEqual(Object.keys(en).sort(), ["confirm", "fromDevice", "fromStudio", "guide", "guideMeta", "line", "looks", "model", "music", "musicDevice", "musicEmpty", "musicStudio", "needLooks", "needVideo", "output", "priceWait", "size", "title"]);
+  assert.deepEqual(Object.keys(en).sort(), ["confirm", "fileUnreadable", "fromDevice", "fromStudio", "guide", "guideMeta", "line", "looks", "model", "music", "musicDevice", "musicEmpty", "musicFormat", "musicLength", "musicStudio", "needLooks", "needVideo", "output", "priceWait", "size", "title"]);
   assert.equal(en.confirm, "Render the shot");
   for (const locale of ["fr", "de", "es"]) assert.deepEqual(Object.keys(read(locale).blockout).sort(), Object.keys(en).sort());
   assert.equal(en.confirm.includes("{"), false);

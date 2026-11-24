@@ -3272,6 +3272,9 @@
     "musicDevice": "Un fichier sur ton appareil",
     "musicStudio": "Un fichier enregistré dans le studio",
     "musicEmpty": "Aucun fichier enregistré dans le studio pour l’instant.",
+    "musicFormat": "Choisis un fichier WAV ou MP3. Rien n’a été envoyé.",
+    "musicLength": "Choisis une musique de 2 à 30 secondes. Rien n’a été envoyé.",
+    "fileUnreadable": "Ton fichier ne se lit pas. Rien n’a été envoyé.",
     "looks": "Images de look",
     "fromDevice": "Sur ton appareil",
     "fromStudio": "Enregistré dans le studio"

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { blockoutFailure, sendBlockout } from "../src/lib/router/blockout-send.ts";
-import { BLOCKOUT_MODEL } from "../src/lib/router/blockout.ts";
+import { blockoutFailure, blockoutSendStep, loadBlockoutSend, sendBlockout } from "../src/lib/router/blockout-send.ts";
+import { BLOCKOUT_MODEL, blockoutScrollBehavior } from "../src/lib/router/blockout.ts";
 import { CONTENT_POLICY_MESSAGE } from "../src/lib/router/errors.ts";
 import { RenderError } from "../src/lib/render/client.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, SUBSCRIPTION_REQUIRED_MESSAGE } from "../src/lib/render/subscription-required.ts";
@@ -143,6 +143,75 @@ test("402, a timeout and a refusal stay in plain words", async () => {
   }), (error: unknown) => error instanceof RenderError && blockoutFailure(error).message === "Le rendu dépasse la durée permise.");
 });
 
+test("a chosen music track is uploaded once and sent as reference_audio", async () => {
+  const { call, calls } = queue();
+  let uploads = 0;
+  const wrapped = async (path: string, init?: RequestInit) => {
+    if (path === "/upload") {
+      uploads += 1;
+      const type = new Headers(init?.headers).get("content-type");
+      assert.equal(type, "audio/mpeg");
+      assert.equal(new Headers(init?.headers).get("x-uttu-file-name"), "track.mp3");
+      return new Response(JSON.stringify({ download_url: "https://storage.example/track.mp3" }), { status: 200 });
+    }
+    return call(path, init);
+  };
+  const done = await sendBlockout({
+    ...JOB,
+    looks: [],
+    audioFile: new Blob([Uint8Array.from([1, 2, 3])], { type: "audio/mpeg" }),
+    call: wrapped,
+    wait: async () => {},
+  });
+  assert.equal(done.sent, true);
+  assert.equal(uploads, 1);
+  const posts = calls.filter(item => item.path === `/v2/models/${BLOCKOUT_MODEL}/requests`);
+  assert.equal(posts.length, 1);
+  const body = JSON.parse(posts[0].body) as {
+    generate_audio?: boolean;
+    model?: unknown;
+    model_provider?: unknown;
+    content: { role?: string; audio_url?: { url: string } }[];
+  };
+  assert.equal(body.generate_audio, false);
+  assert.equal(body.content.at(-1)?.role, "reference_audio");
+  assert.equal(body.content.at(-1)?.audio_url?.url, "https://storage.example/track.mp3");
+  assert.equal("model" in body, false);
+  assert.equal("model_provider" in body, false);
+  assert.equal(/fal\.ai|\bfal\b|1463/.test(posts[0].body), false);
+});
+
+test("an unreadable studio file sends no POST", async () => {
+  let posts = 0;
+  const step = await blockoutSendStep({
+    load: () => loadBlockoutSend({
+      guide: { url: "blob:guide", name: "guide.mp4" },
+      looks: [{ url: "blob:look", name: "look.jpg" }],
+      read: async () => { throw new Error("404"); },
+    }),
+    run: async () => { posts += 1; return { sent: true as const }; },
+  });
+  assert.deepEqual(step, { kind: "unreadable" });
+  assert.equal(posts, 0);
+});
+
+test("a track the model cannot take is not posted", async () => {
+  let posts = 0;
+  const format = await blockoutSendStep({
+    load: async () => ({ guide: new Blob([Uint8Array.from([1])], { type: "video/mp4" }), looks: [], music: new Blob([Uint8Array.from([1])], { type: "audio/ogg" }) }),
+    musicCheck: { type: "audio/ogg", name: "room.ogg", seconds: 8 },
+    run: async () => { posts += 1; return { sent: true as const }; },
+  });
+  assert.deepEqual(format, { kind: "music", reason: "format" });
+  const short = await blockoutSendStep({
+    load: async () => ({ guide: new Blob([Uint8Array.from([1])], { type: "video/mp4" }), looks: [], music: new Blob([Uint8Array.from([1])], { type: "audio/mpeg" }) }),
+    musicCheck: { type: "audio/mpeg", name: "room.mp3", seconds: 1 },
+    run: async () => { posts += 1; return { sent: true as const }; },
+  });
+  assert.deepEqual(short, { kind: "music", reason: "length" });
+  assert.equal(posts, 0);
+});
+
 test("the confirm control asks, and only the send control can run the job", () => {
   const sheet = readFileSync(new URL("../src/components/app/blockout-sheet.tsx", import.meta.url), "utf8");
   const confirm = sheet.match(/<button[^>]*data-blockout-confirm[\s\S]*?<\/button>/);
@@ -151,6 +220,23 @@ test("the confirm control asks, and only the send control can run the job", () =
   assert.equal(confirm[0].includes("sendBlockout"), false);
   assert.match(sheet, /data-blockout-send/);
   assert.match(sheet, /runBlockout\(/);
+  assert.match(sheet, /catch \(error\)/);
+  assert.match(sheet, /blockout\.fileUnreadable/);
+  assert.match(sheet, /blockoutScrollBehavior/);
+  assert.match(sheet, /prefers-reduced-motion/);
+  assert.equal(blockoutScrollBehavior(false), "smooth");
+  assert.equal(blockoutScrollBehavior(true), "auto");
   assert.equal(sheet.includes("1463"), false);
   assert.equal(sheet.includes("model_provider"), false);
+  for (const locale of ["en", "fr", "de", "es"]) {
+    const blockout = JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")).blockout as Record<string, string>;
+    assert.equal(blockout.fileUnreadable.length > 0, true);
+    assert.equal(blockout.musicFormat.length > 0, true);
+    assert.equal(blockout.musicLength.length > 0, true);
+    assert.doesNotMatch(`${blockout.fileUnreadable} ${blockout.musicFormat} ${blockout.musicLength}`, /Mira|\bAAA\b|\bfal\b/i);
+  }
+  const fr = JSON.parse(readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8")).blockout as Record<string, string>;
+  assert.match(fr.fileUnreadable, /\bTon\b/);
+  assert.match(fr.musicFormat, /\bChoisis\b/);
+  assert.doesNotMatch(`${fr.fileUnreadable} ${fr.musicFormat} ${fr.musicLength}`, /\b(vous|votre|vos)\b/i);
 });
