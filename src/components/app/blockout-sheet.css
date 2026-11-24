@@ -11,3 +11,10 @@
 .u-blockout button[aria-pressed="true"] { border-color: var(--fg, currentColor); }
 .u-blockout .u-file-chip input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .u-blockout .u-file-chip { position: relative; }
+.u-blockout video { width: 100%; max-height: 360px; border-radius: 12px; background: #000; }
+@media (max-width: 767px) {
+  .u-blockout { padding-bottom: calc(var(--u-tabs-h, 64px) + 24px); }
+  .u-blockout [data-blockout-progress],
+  .u-blockout [data-blockout-result],
+  .u-blockout [data-blockout-fail] { scroll-margin-bottom: calc(var(--u-tabs-h, 64px) + 24px); }
+}

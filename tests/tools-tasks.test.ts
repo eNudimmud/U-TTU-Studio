@@ -104,6 +104,16 @@ describe("tools tasks", () => {
     assert.deepEqual(retouch.options.map(option => [option.card, option.billing]), [["ret-modifier", "credits"], ["edit-with-reference", "cloud"]]);
     assert.equal(options.filter(option => option.billing === "cloud").length, 44);
     assert.equal(options.filter(option => option.billing === "subscription").length, 26);
+    const onlySub = tasksFor(CREDITS).filter(task => task.options.every(option => option.billing === "subscription"));
+    assert.equal(onlySub.length, 6);
+    for (const task of onlySub) {
+      for (const option of task.options) {
+        assert.match(optionPrice(option, "en") ?? "", /^≈ .+ credits? estimated$/, option.card);
+        assert.match(optionPrice(option, "fr") ?? "", /≈ .+ crédits? estimés?/, option.card);
+      }
+    }
+    const unquoted = options.filter(option => option.billing === "subscription" && optionPrice(option, "en") === null);
+    assert.equal(unquoted.length, 1);
   });
 
   it("marks montage as free, and scouting by the set it creates afterwards", () => {

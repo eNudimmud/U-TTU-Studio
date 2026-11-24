@@ -39,13 +39,14 @@ import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { estAbonnement } from "@/lib/outils/access";
 import { applyLook } from "@/lib/router/look";
+import { blockoutFailure, sendBlockout, type BlockoutRun } from "@/lib/router/blockout-send";
 import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterFile } from "@/lib/router/run";
 import { loadInvoices, rememberInvoice, saveInvoices } from "@/lib/router/invoices";
 import { honestQuote, type HonestQuote } from "@/lib/router/estimate";
 import { HTTPS_STILLS, HTTPS_VIDEOS, SECOND_STILLS, routerResultExtension, sniffRouterBytes } from "@/lib/router/nov15";
 import { scaleStillMinSide } from "@/lib/router/scale-still";
 import { joinContinuation } from "@/lib/router/continue";
-import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
+import { creditQuote, creditRoute, routeForRun, standardFallbackTool } from "@/lib/router/catalog";
 import { fitRouterFile } from "@/lib/router/fit";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
 import { graphVerdict } from "@/lib/cinema/workflow-policy";
@@ -273,6 +274,8 @@ export interface StudioSession {
   /** « Et ensuite ? » : one tool on an asset or a take. The source is never overwritten. */
   runSuite(input: SuiteRun): Promise<FinaliseOutcome>;
   runOutil(input: OutilRun): Promise<FinaliseOutcome>;
+  /** BlockOut. The sheet asks first. Nothing is uploaded when confirmed is false. */
+  runBlockout(input: BlockoutRun): Promise<FinaliseOutcome>;
   /** Imported workflow. Confirm is the caller's job. A missing key returns before any upload. */
   runImported(input: ImportedRunInput): Promise<ImportedRunResult>;
   /** Whether Comfy Cloud will queue a workflow for the linked account. A free read, no prompt. */
@@ -3006,6 +3009,83 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     return { ok: true, url: URL.createObjectURL(result.video) };
   }, [client, cloudQueue, refreshBalance, reload, store]);
 
+  const runBlockout = useCallback(async (input: BlockoutRun): Promise<FinaliseOutcome> => {
+    const quote = creditQuote("vid-blockout", {
+      seconds: input.seconds,
+      referenceSeconds: input.referenceSeconds,
+      resolution: input.resolution,
+      ratio: input.ratio,
+    });
+    if (!input.confirmed || !quote || !spendAllowed(quote.credits, input.confirmed)) {
+      return { ok: false, message: t("finaliser.noQuote"), kind: "invalid", intact: true, reconnect: false, retry: true };
+    }
+    if (!client) return { ok: false, message: t("create.needLink"), kind: "auth", intact: true, reconnect: true, retry: false };
+    const fresh = await refreshBalance();
+    if (!creationAllowed(true, fresh?.credits ?? null, quote.high)) return { ok: false, message: t("create.needCeiling"), kind: "credits", intact: true, reconnect: false, retry: false };
+    if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable"), kind: "network", intact: true, reconnect: false, retry: true };
+    const route = creditRoute("vid-blockout");
+    const storage = typeof localStorage === "undefined" ? null : localStorage;
+    if (route) {
+      const preview = honestQuote(null, {
+        model: route.model,
+        outputSeconds: input.seconds,
+        referenceSeconds: input.referenceSeconds,
+        resolution: input.resolution,
+        ratio: input.ratio,
+        imageCount: input.looks.length,
+      }, loadInvoices(storage));
+      if (preview && !preview.stale && !creationAllowed(true, fresh.credits, preview.ceiling)) {
+        return { ok: false, message: t("create.needCeiling"), kind: "credits", intact: true, reconnect: false, retry: false };
+      }
+    }
+    setCreating(true);
+    try {
+      input.onStage?.("envoi");
+      const invoices = loadInvoices(storage);
+      const done = await sendBlockout({
+        confirmed: true,
+        prompt: input.prompt,
+        seconds: input.seconds,
+        referenceSeconds: input.referenceSeconds,
+        resolution: input.resolution,
+        ratio: input.ratio,
+        guideFile: input.guide,
+        looks: input.looks.map(file => ({ file })),
+        call: (path, init) => client.router(path, init),
+        onEstimate: input.onEstimate,
+        invoices,
+        onInvoice: record => saveInvoices(storage, rememberInvoice(loadInvoices(storage), record)),
+        onStage: input.onStage,
+      });
+      if (!done.sent) return { ok: false, message: t("finaliser.noQuote"), kind: "invalid", intact: true, reconnect: false, retry: true };
+      input.onStage?.("retour");
+      const slug = await ensureActiveProject(store());
+      const vault = projectVault(store(), slug);
+      const at = new Date().toISOString();
+      const id = `vid-blockout-${crypto.randomUUID()}`;
+      const when = new Date(at);
+      const stamp = `${String(when.getDate()).padStart(2, "0")}/${String(when.getMonth() + 1).padStart(2, "0")} ${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}:${String(when.getSeconds()).padStart(2, "0")}`;
+      const name = cleanCardName(`${t("blockout.title")} · ${stamp}`) || `vid-blockout-${stamp}`;
+      const head = new Uint8Array(await done.blob.slice(0, 240).arrayBuffer());
+      const ext = routerResultExtension(done.blob.type, "video", sniffRouterBytes(head));
+      const mediaPath = `Projets/${slug}/Assets/${id}.${ext}`;
+      const notePath = `Projets/${slug}/Assets/${id}.md`;
+      await writeBlob(vault, mediaPath, done.blob);
+      await writeText(vault, notePath, assetNote({
+        id, kind: "plan", name, at, prompt: input.prompt, geste: "vid-blockout", template: route?.model ?? "",
+        refs: [], devis: done.invoice?.displayed ?? quote.credits, cout: done.credits, shown: done.invoice?.shown,
+        media: mediaPath, note: notePath, preview: null, loose: false,
+      }));
+      await reload();
+      return { ok: true, path: mediaPath, url: URL.createObjectURL(done.blob), cost: done.credits };
+    } catch (error) {
+      const view = blockoutFailure(error);
+      return { ok: false, message: view.message, kind: view.kind, intact: view.intact, reconnect: view.reconnect, retry: view.retry };
+    } finally {
+      setCreating(false);
+    }
+  }, [client, refreshBalance, reload, store, t]);
+
   // Mêmes en-têtes que les rendus : clé → x-api-key, connexion Comfy → Bearer (Router accepte les deux).
   const agentAuth = (): Promise<Record<string, string> | null> => getComfyAuthHeaders(
     link.mode === "key" ? { kind: "key", key: link.key } : link.mode === "session" ? { kind: "session", token: () => tokens.token() } : null,
@@ -3017,7 +3097,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
     pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
-    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runImported, cloudQueue, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
+    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runBlockout: input => tracked({ project: current.project ?? undefined, tool: "vid-blockout", label: "blockout.title" }, () => paid(() => runBlockout(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runImported, cloudQueue, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
     pickCast, pickDecor, poseTake, loadMontages, saveMontage, exportCoffre, importCoffre, importFiles, importAssets, refreshStudio,
     pendingRef, holdRef: setPendingRef, pendingClip, holdClip: setPendingClip, copyDecorTo,
     linkFolder, allowLinkedFolder, selectProject, createProject, outgoing,

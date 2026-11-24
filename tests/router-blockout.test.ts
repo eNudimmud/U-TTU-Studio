@@ -166,6 +166,15 @@ test("blockout copy exists in EN, FR, DE and ES, and French uses tu", () => {
   assert.match(read("de").blockout.line, /deiner/);
   assert.match(read("es").blockout.line, /\btu\b/);
   for (const locale of ["en", "fr", "de", "es"]) assert.equal(read(locale).blockout.title, "BlockOut");
+  const rep = (locale: string) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")) as { rep3d: { keptNone: string } };
+  assert.match(rep("en").rep3d.keptNone, /No view kept yet/);
+  assert.doesNotMatch(rep("en").rep3d.keptNone, /ready/i);
+  assert.match(rep("fr").rep3d.keptNone, /Aucune vue gardée/);
+  assert.match(rep("fr").rep3d.keptNone, /\bGarde\b/);
+  assert.doesNotMatch(rep("fr").rep3d.keptNone, /\b(vous|votre|vos|prête)\b/i);
+  assert.match(rep("de").rep3d.keptNone, /Noch keine Ansicht/);
+  assert.match(rep("es").rep3d.keptNone, /ninguna vista/);
+  for (const locale of ["en", "fr", "de", "es"]) assert.equal(JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")).toolsPage.unquoted.length > 0, true);
   const decisions = readFileSync(new URL("../docs/DECISIONS.md", import.meta.url), "utf8");
   assert.match(decisions, /2026-11-23 · Blockout 3D/);
   assert.match(decisions, /pas de Seedance/);
