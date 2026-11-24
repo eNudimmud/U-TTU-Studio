@@ -3,6 +3,7 @@
 .u-blockout [data-blockout-price] { font-size: 1.35rem; }
 .u-blockout-note { margin: 0; color: var(--muted, inherit); font-size: 0.9rem; }
 .u-blockout-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.u-blockout > label.u-label { display: grid; gap: 8px; justify-items: start; min-width: 0; max-width: 100%; }
 .u-blockout button,
 .u-blockout label.u-chip,
 .u-blockout input[type="number"] { box-sizing: border-box; min-height: 44px; min-width: 44px; }
