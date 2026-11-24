@@ -119,7 +119,10 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
   function musicLine(problem: MusicProblem): string {
     if (problem === "format") return t("blockout.musicFormat");
     if (problem === "length") return t("blockout.musicLength");
-    if (problem === "size") return t("blockout.musicSize", { n: (ROUTER_AUDIO_MAX / 1_000_000).toFixed(1) });
+    if (problem === "size") {
+      const n = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(ROUTER_AUDIO_MAX / 1_000_000);
+      return t("blockout.musicSize", { n });
+    }
     return t("blockout.fileUnreadable");
   }
 

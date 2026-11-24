@@ -234,6 +234,8 @@ test("the confirm control asks, and only the send control can run the job", () =
   assert.match(sheet, /data-blockout-music-why/);
   assert.match(sheet, /if \(musicProblem\)/);
   assert.match(sheet, /onLoadedMetadata/);
+  assert.match(sheet, /Intl\.NumberFormat\(locale/);
+  assert.equal(sheet.includes("toFixed"), false);
   const css = readFileSync(new URL("../src/components/app/blockout-sheet.css", import.meta.url), "utf8");
   assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
   assert.equal(blockoutScrollBehavior(false), "smooth");

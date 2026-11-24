@@ -25,13 +25,12 @@ test("music that is too large is refused before the confirm dialog", async ({ pa
   });
   const why = sheet.locator("[data-blockout-music-why]");
   await expect(why).toHaveAttribute("data-blockout-music-why", "size");
-  await expect(why).toContainText("4.4");
+  await expect(why).toContainText("4,4");
   await sheet.locator("[data-blockout-confirm]").click();
   await expect(sheet.locator("[data-blockout-ask]")).toHaveCount(0);
   await expect(sheet.locator("[data-blockout-confirm]")).not.toHaveAttribute("data-blockout-confirm", "ready");
   expect(requests.some(url => /comfy\.org|fal\.ai|\/api\/router\/upload/.test(url))).toBe(false);
-  const width = info.project.name === "mobile" ? 390 : 1280;
-  await page.screenshot({ path: `/opt/cursor/artifacts/blockout-music-size-${width}.png` });
+  await page.screenshot({ path: info.outputPath("music-size.png") });
 });
 
 test("the finished clip and its cost line sit inside the viewport", async ({ page }, info) => {
@@ -86,6 +85,5 @@ test("the finished clip and its cost line sit inside the viewport", async ({ pag
   expect(posted).toHaveLength(1);
   expect(posted[0]).not.toContain("model_provider");
   expect(posted[0]).not.toMatch(/fal\.ai|"fal"/);
-  const width = info.project.name === "mobile" ? 390 : 1280;
-  await page.screenshot({ path: `/opt/cursor/artifacts/blockout-result-${width}.png` });
+  await page.screenshot({ path: info.outputPath("result.png") });
 });
