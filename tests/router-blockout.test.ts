@@ -18,7 +18,7 @@ const keys: CameraKey[] = [
   { lat: 46.492, lon: 6.742, heading: 180, tilt: -2, fov: 45, height: 6 },
 ];
 
-test("vid-blockout is a Make a video card, quoted from the measured token rate", () => {
+test("vid-blockout is a 3D & sets card (BlockOut), quoted from the measured token rate", () => {
   const route = creditRoute("vid-blockout");
   assert.ok(route);
   assert.equal(route!.model, BLOCKOUT_MODEL);
@@ -26,7 +26,7 @@ test("vid-blockout is a Make a video card, quoted from the measured token rate",
   assert.ok(creditModels().includes(BLOCKOUT_MODEL));
   const card = tasksFor({ creditsOnly: true }).find(task => task.id === "render-blockout");
   assert.ok(card);
-  assert.equal(card!.category, "make-video");
+  assert.equal(card!.category, "3d");
   assert.equal(card!.options[0].card, BLOCKOUT_CARD);
   assert.equal(card!.options[0].billing, "credits");
   assert.equal(card!.options[0].credits, 419);
@@ -165,7 +165,7 @@ test("blockout copy exists in EN, FR, DE and ES, and French uses tu", () => {
   assert.doesNotMatch(Object.values(read("fr").blockout).join(" "), /\b(vous|votre|vos)\b/i);
   assert.match(read("de").blockout.line, /deiner/);
   assert.match(read("es").blockout.line, /\btu\b/);
-  assert.equal(en.title, "Render the blockout");
+  for (const locale of ["en", "fr", "de", "es"]) assert.equal(read(locale).blockout.title, "BlockOut");
   const decisions = readFileSync(new URL("../docs/DECISIONS.md", import.meta.url), "utf8");
   assert.match(decisions, /2026-11-23 · Blockout 3D/);
   assert.match(decisions, /pas de Seedance/);

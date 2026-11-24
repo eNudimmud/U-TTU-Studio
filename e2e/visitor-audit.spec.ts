@@ -4,15 +4,16 @@ import { openTool } from "./helpers/tools-page";
 
 mkdirSync("test-results/shots", { recursive: true });
 
-// Visitor audit: the blockout card, the scout link, and the live Seedance chips.
+// Visitor audit: the BlockOut card (3D & sets), the scout link, and the live Seedance chips.
 // The credits build lists them. Nothing here runs a paid job.
 test.skip(process.env.NEXT_PUBLIC_GPU_QUEUE === "on", "credits build required");
 
-test("Make a video lists Render the blockout, and search finds it", async ({ page }, info) => {
-  await page.goto("/studio#outils/make-video");
+test("3D & sets lists BlockOut right after scouting, and search finds it", async ({ page }, info) => {
+  await page.goto("/studio#outils/3d");
   const card = page.locator("[data-task=render-blockout]");
   await expect(card).toBeVisible();
-  await expect(card).toContainText("Rendre le blockout");
+  await expect(card).toContainText("BlockOut");
+  await expect(page.locator("[data-tools-page='3d'] [data-task]").nth(1)).toHaveAttribute("data-task", "render-blockout");
   await expect(card).toContainText(/≈\s+419 crédits estimés/);
   await expect(card.locator("[data-runs=credits]")).toBeVisible();
   expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(44);

@@ -41,11 +41,11 @@ describe("tools tasks", () => {
   });
 
   it("has six categories and sixty-one task cards with unique ids", () => {
-    assert.deepEqual([...CATEGORIES], ["make-image", "fix-image", "make-video", "fix-video", "sound", "3d"]);
+    assert.deepEqual([...CATEGORIES], ["make-image", "fix-image", "3d", "make-video", "fix-video", "sound"]);
     assert.equal(TASKS.length, 61);
     assert.equal(new Set(TASKS.map(task => task.id)).size, TASKS.length);
     const counts = CATEGORIES.map(id => tasksFor(CREDITS).filter(task => task.category === id).length);
-    assert.deepEqual(counts, [12, 14, 10, 11, 10, 4]);
+    assert.deepEqual(counts, [11, 14, 6, 9, 12, 9]);
   });
 
   it("lists every card of the credits build exactly once, subscription ones inside their task", () => {
@@ -117,6 +117,10 @@ describe("tools tasks", () => {
     const blockout = tasksFor(CREDITS).find(task => task.id === "render-blockout")!;
     assert.match(blockout.keywords ?? "", /blockout/);
     assert.match(blockout.keywords ?? "", /3D/);
+    assert.equal(blockout.category, "3d");
+    for (const lang of ["en", "fr", "de", "es"] as const) assert.equal(blockout.title[lang], "BlockOut");
+    const threeD = tasksFor(CREDITS).filter(task => task.category === "3d").map(task => task.id);
+    assert.deepEqual(threeD.slice(0, 2), ["scout", "render-blockout"], "BlockOut sits right after scouting");
   });
 
   it("writes every title, line, hint and category in the four languages", () => {

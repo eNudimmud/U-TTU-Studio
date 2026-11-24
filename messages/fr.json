@@ -3256,7 +3256,7 @@
     "onDevice": "Sur cet appareil"
   },
   "blockout": {
-    "title": "Rendre le blockout",
+    "title": "BlockOut",
     "line": "Un plan photoréel qui suit ton trajet de caméra.",
     "needVideo": "Il manque la vidéo guide. Rien n’a été envoyé.",
     "needLooks": "Quatre images de look, pas plus.",
