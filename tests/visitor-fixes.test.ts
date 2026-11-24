@@ -65,11 +65,11 @@ test("Nano Banana and Veo JSON become the media bytes", async () => {
   assert.ok((await pulled.arrayBuffer()).byteLength > 10);
 });
 
-test("estimateCredits reads max_amount_cents, and a short voice quote keeps the minimum", () => {
+test("estimateCredits reads max_amount_cents, and a short voice quote follows the character rate", () => {
   assert.equal(estimateCredits({ estimate: { max_amount_cents: 0.7386 } }), 1.56);
   assert.equal(estimateCredits({ estimate: { credits: 1.19, max_amount_cents: 9 } }), 1.19);
   const voice = "x".repeat(133);
-  assert.equal(creditQuote("son-voix", { prompt: voice })?.credits, 1.66);
+  assert.equal(creditQuote("son-voix", { prompt: voice })?.credits, 3.21);
 });
 
 test("Wan, Seedance and Ideogram bodies match the probes", () => {

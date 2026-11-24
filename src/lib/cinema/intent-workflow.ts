@@ -42,6 +42,7 @@ export const INTENT_SYSTEM_PROMPT = [
   ...intentSchemaDescription(),
   "Use a referenceId from CONTEXT. If a name matches several references, or none, or 'this shot' has no selection, leave it out and add an unresolved entry instead of guessing.",
   "Never change a locked field. Never approve a spend. Write titles and actions in the language of the REQUEST. Keep it short.",
+  "When dialogue.texte is spoken, start it with one English ElevenLabs audio tag in square brackets chosen from the emotion of that shot, such as [excited], [whispers], [laughs], [sighs] or [shouting]. Keep the spoken words in the language of the REQUEST. If the text already has square brackets, leave it unchanged.",
 ].join("\n");
 
 type ApiNode = { class_type: string; inputs: Record<string, unknown>; _meta?: { title: string } };
@@ -86,7 +87,7 @@ export async function intentGraphDigest(graph: IntentGraph = INTENT_GRAPH_TEMPLA
 }
 
 /** sha256 of the canonical pinned template; the test recomputes it. */
-export const INTENT_GRAPH_SHA256 = "88c980ce2f120b5f487ffbbf0818f7c00947bc800e37e23540b905039769e157";
+export const INTENT_GRAPH_SHA256 = "b19799ec46407bcbc5ae13a40f9052dc1108ed6b3f322aa8b8c6a485d8e9a7b7";
 
 export const INTENT_MANIFEST: WorkflowManifest = {
   id: INTENT_WORKFLOW_ID,
