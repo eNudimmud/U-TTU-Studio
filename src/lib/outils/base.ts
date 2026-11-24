@@ -3045,7 +3045,7 @@ export const OUTIL_BASES: Record<string, ApiGraph> = {
   },
   "218": {
    "inputs": {
-    "stability": 0.5,
+        "stability": 0.35,
     "apply_text_normalization": "auto",
     "model": "eleven_v4",
     "inputs": "4",

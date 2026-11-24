@@ -27,6 +27,8 @@ import {
   videoGreenBody, videoRemoveBgBody, videoReplaceBgBody, videoSecondsQuote,
 } from "./nov15.ts";
 import type { CostRecord } from "../credits.ts";
+import { VOICE_PER_THOUSAND } from "../montage/quotes.ts";
+import { corpsDialogue, corpsVoix, texteDialogue, texteVoix } from "../son/voix.ts";
 import { honestQuote } from "./estimate.ts";
 
 export type RouterDelivery = "queue" | "sync";
@@ -434,15 +436,15 @@ const ROUTES: readonly CreditRoute[] = [
     }),
   },
   {
-    tool: "son-voix", geste: "mont-voix", model: "heygen/starfish", delivery: "queue",
-    credits: 2.26, high: 4,
-    // voice_id is the one in the published Router example for this model.
-    build: ({ prompt }) => ({ text: prompt.slice(0, 5000), voice_id: "d2f4f24783d04e22ab49ee8fdc3715e0" }),
+    tool: "son-voix", geste: "mont-voix", model: "elevenlabs/eleven_v4", delivery: "sync",
+    credits: VOICE_PER_THOUSAND, high: round2(VOICE_PER_THOUSAND * 1.5),
+    // One Text-to-Dialogue turn. The GPU graph stays ElevenLabsTextToSpeech on eleven_v4.
+    build: ({ prompt }) => corpsVoix(prompt),
   },
   {
     tool: "son-dialogue", geste: "outil-son-dialogue", model: "elevenlabs/eleven_v4", delivery: "sync",
-    credits: 24.14, high: 36,
-    build: ({ prompt }) => ({ inputs: [{ text: prompt, voice_id: "21m00Tcm4TlvDq8ikWAM" }] }),
+    credits: VOICE_PER_THOUSAND, high: round2(VOICE_PER_THOUSAND * 1.5),
+    build: ({ prompt }) => corpsDialogue(prompt),
   },
   {
     tool: "son-bruitage", geste: "mont-effet", model: "elevenlabs/eleven_sfx_v2", delivery: "sync",
@@ -633,19 +635,19 @@ export function creditQuote(toolId: string, options: { prompt?: string; seconds?
   if (route.tool === "ret-modifier") return seedreamEditCredits(options.images ?? 1);
   if (route.tool === "prod-seedream") return seedreamEditCredits(2);
   if (route.tool in SEEDREAM_JOBS) return seedreamEditCredits(1);
-  if (!chars && (route.model === "heygen/starfish" || route.model === "elevenlabs/eleven_sfx_v2")) {
-    return { credits: route.credits, high: route.high };
-  }
-  if (route.model === "heygen/starfish") {
-    // A short line still bills the minimum (133 characters billed 1.66, not 0.3).
-    const credits = Math.max(1.66, round2(2.26 * chars / 1000));
-    return { credits, high: round2(credits * 1.5) };
-  }
   if (route.model === "elevenlabs/eleven_v4") {
-    // The 24.14 figure is per 1 000 characters. An empty card does not pretend that length.
-    if (!chars) return null;
-    const credits = Math.max(0.01, round2(24.14 * chars / 1000));
+    // 24.14 credits per 1 000 characters of the text actually sent (tags included).
+    const spoken = route.tool === "son-dialogue" ? texteDialogue(options.prompt ?? "") : texteVoix(options.prompt ?? "");
+    if (!spoken) {
+      // No line yet: voice-over shows the per-1 000 rate. Dialogue keeps its measured card.
+      if (route.tool !== "son-voix") return null;
+      return { credits: VOICE_PER_THOUSAND, high: round2(VOICE_PER_THOUSAND * 1.5) };
+    }
+    const credits = Math.max(0.01, round2(VOICE_PER_THOUSAND * spoken.length / 1000));
     return { credits, high: round2(credits * 1.5) };
+  }
+  if (!chars && route.model === "elevenlabs/eleven_sfx_v2") {
+    return { credits: route.credits, high: route.high };
   }
   if (route.model === "elevenlabs/eleven_sfx_v2") {
     const seconds = options.seconds && options.seconds > 0 ? options.seconds : 5;

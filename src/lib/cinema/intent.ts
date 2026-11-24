@@ -5,6 +5,7 @@
 // Ids, UUIDs, scope and revisions come from the application (context.ts). The model may only copy
 // them; an id that is not in the context is refused, a name that matches several references or none
 // is « unresolved », never created.
+import { diriger } from "../son/direction.ts";
 import { INTENT_OUTPUT_MAX_CHARS } from "./intent-workflow.ts";
 import { CADRAGES, CAMERAS, DUREES, FORMATS, PAROLES, PREPARE_OUTPUTS, RENDUS, ROLE_CATEGORY, ROLES } from "./intent-schema.ts";
 import {
@@ -174,7 +175,16 @@ function draftOf(value: unknown, context: IntentContext, field: string, unresolv
   const draft = { ...DRAFT_DEFAULTS } as Record<string, unknown>;
   for (const key of EDITABLE_SHOT_FIELDS) if (key in value) draft[key] = fieldValue(key, value[key], context, `${field}.${key}`, unresolved);
   if (!String(draft.action).trim() && !String(draft.titre).trim()) refuse("OUTPUT_INVALID", "a shot needs an action or a title", field);
-  return draft as unknown as ShotDraft;
+  const shot = draft as unknown as ShotDraft;
+  shot.dialogue = directedDialogue(shot.dialogue, shot.action);
+  return shot;
+}
+
+/** Uttu's line, with one audio tag when the line or the shot action carries an emotion. */
+function directedDialogue(dialogue: ShotDraft["dialogue"], action: string): ShotDraft["dialogue"] {
+  if (dialogue.type === "aucune" || !dialogue.texte.trim()) return dialogue;
+  const text = diriger(dialogue.texte, { kind: dialogue.type === "voixoff" ? "voixoff" : "replique", action, max: INTENT_LIMITS.line }).text;
+  return text === dialogue.texte ? dialogue : { ...dialogue, texte: text };
 }
 
 function patchOf(value: unknown, context: IntentContext, shot: IntentContext["shots"][number], field: string, unresolved: Unresolved[]): EditableShotPatch {
@@ -186,7 +196,9 @@ function patchOf(value: unknown, context: IntentContext, shot: IntentContext["sh
   if (locked.length) refuse("LOCK_CONFLICT", `locked: ${locked.join(", ")}`, field);
   const patch: Record<string, unknown> = {};
   for (const key of keys) patch[key] = fieldValue(key, value[key], context, `${field}.${key}`, unresolved);
-  return patch as EditableShotPatch;
+  const next = patch as EditableShotPatch;
+  if (next.dialogue) next.dialogue = directedDialogue(next.dialogue, next.action ?? "");
+  return next;
 }
 
 function scopeOf(value: unknown, context: IntentContext, field: string): Scope {

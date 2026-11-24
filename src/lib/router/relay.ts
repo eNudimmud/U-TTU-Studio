@@ -2,6 +2,7 @@
 // is forwarded and never logged, never stored, and never read from the environment.
 // Only model ids the studio builds a body for are accepted.
 
+import { masterVoiceResponse } from "../son/master.ts";
 import { creditModels } from "./catalog.ts";
 import { estimateCredits } from "./estimate.ts";
 import { dataUriToBytes, firstMedia } from "./media.ts";
@@ -163,11 +164,11 @@ export async function relayRouter(request: Request, fetchImpl: typeof fetch = fe
     if (generation) outHeaders.set("x-uttu-generation-id", generation);
     if (wantPull) {
       const media = await pullMedia(payload, fetchImpl, outHeaders);
-      if (media) return media;
+      if (media) return masterVoiceResponse(target.model, media);
     }
     return new Response(JSON.stringify(payload ?? {}), { status: upstream.status, headers: outHeaders });
   }
-  return new Response(upstream.body, { status: upstream.status, headers: outHeaders });
+  return masterVoiceResponse(target.model, new Response(upstream.body, { status: upstream.status, headers: outHeaders }));
 }
 
 function estimateHeader(payload: unknown): string | null {
