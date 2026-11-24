@@ -1,4 +1,4 @@
-// The Tools page: one card per job, in six categories. A card's models are its options: credits alone
+// The Tools page: one card per job, in six categories (image, image fixes, 3D & sets, video, video fixes, sound). A card's models are its options: credits alone
 // first, then Comfy Cloud workflows, then the Comfy subscription, cheapest first in each. An option is a catalogue intent (catalogue.ts), an imported job
 // (workflow-import/jobs.ts), the scouting tool or the on-device montage. Each one appears in exactly
 // one card, so the page never lists the same tool twice.
@@ -20,7 +20,7 @@ import { readLocaleValue, type Locale } from "../i18n/config.ts";
 /** The on-device montage bench (no credits). It opens the Montage screen, not a #outils/<id> panel. */
 export const MONTAGE_CARD = "montage";
 
-/** Render the blockout. A Tools card, not a catalogue row: the panel is BlockoutSheet. */
+/** BlockOut: render a 3D camera path as a photoreal shot. A Tools card, not a catalogue row: the panel is BlockoutSheet. */
 export const BLOCKOUT_CARD = "vid-blockout";
 
 const copy = (en: string, fr: string, de: string, es: string): Copy => ({ en, fr, de, es });
@@ -59,7 +59,6 @@ export const TASKS: readonly Task[] = [
   { id: "sketch", category: "make-image", title: copy("Sketch to image", "Croquis vers image", "Skizze zu Bild", "Boceto a imagen"), line: copy("Your drawing becomes a picture", "Ton dessin devient une image", "Deine Zeichnung wird ein Bild", "Tu dibujo se vuelve una imagen"), keywords: "drawing", options: [o("dec-croquis"), o("img-croquis")] },
   { id: "style", category: "make-image", title: copy("Create in a style", "Créer dans un style", "Im Stil erstellen", "Crear con un estilo"), line: copy("Borrow the look of a picture", "Reprendre le style d'une image", "Den Look eines Bildes übernehmen", "Tomar el aspecto de una imagen"), options: [o("dec-style")] },
   { id: "refs", category: "make-image", title: copy("Image from references", "Image à partir de références", "Bild aus Referenzen", "Imagen a partir de referencias"), line: copy("Combine two pictures", "Combiner deux images", "Zwei Bilder kombinieren", "Combinar dos imágenes"), options: [o("img-refs")] },
-  { id: "pano", category: "make-image", title: copy("360° panorama", "Panorama 360°", "360°-Panorama", "Panorama 360°"), line: copy("A full-circle place", "Un lieu à 360°", "Ein Ort rundherum", "Un lugar en 360°"), options: [o("img-360")] },
   { id: "sheet", category: "make-image", title: copy("Character sheet", "Planche personnage", "Figurenblatt", "Hoja de personaje"), line: copy("One character, many poses", "Un personnage, plusieurs poses", "Eine Figur, viele Posen", "Un personaje, muchas poses"), keywords: "contact", options: [
     o("sheet-seedream", copy("From one picture", "À partir d'une image", "Aus einem Bild", "A partir de una imagen")),
     o("contact-sheet", FROM_WORDS),
@@ -125,7 +124,6 @@ export const TASKS: readonly Task[] = [
     o("vid-wan"),
     o("camera-move", copy("With a camera move", "Avec un mouvement de caméra", "Mit Kamerabewegung", "Con un movimiento de cámara")),
   ] },
-  { id: "render-blockout", category: "make-video", title: copy("Render the blockout", "Rendre le blockout", "Blockout ausgeben", "Renderizar el blockout"), line: copy("A photoreal shot that follows your camera path.", "Un plan photoréel qui suit ton trajet de caméra.", "Eine fotoreale Einstellung, die deiner Kamerafahrt folgt.", "Un plano fotorrealista que sigue tu recorrido de cámara."), keywords: "blockout 3D camera path", options: [o(BLOCKOUT_CARD)] },
   { id: "talk", category: "make-video", title: copy("Make a picture talk", "Faire parler une image", "Ein Bild sprechen lassen", "Hacer hablar a una imagen"), line: copy("A face says your line", "Un visage dit ton texte", "Ein Gesicht spricht deinen Satz", "Una cara dice tu frase"), keywords: "avatar lip", options: [
     o("talking-from-line", copy("Type the line", "Écrire la réplique", "Den Satz schreiben", "Escribir la frase")),
     o("vid-avatar", copy("From a voice recording", "À partir d'une voix", "Aus einer Sprachaufnahme", "A partir de una grabación de voz")),
@@ -159,6 +157,7 @@ export const TASKS: readonly Task[] = [
   ] },
   { id: "video-erase", category: "fix-video", title: copy("Erase from a video", "Effacer dans une vidéo", "Aus einem Video entfernen", "Borrar de un vídeo"), line: copy("An object disappears", "Un objet disparaît", "Ein Objekt verschwindet", "Un objeto desaparece"), options: [o("vid-effacer-video"), o("vid-effacer")] },
   { id: "lip-sync", category: "fix-video", title: copy("Lip sync", "Synchro labiale", "Lippensynchron", "Sincronía labial"), line: copy("Lips follow a new voice", "Les lèvres suivent une voix", "Die Lippen folgen einer neuen Stimme", "Los labios siguen una voz nueva"), keywords: "dub", options: [o("vid-levres"), o("vid-doubler")] },
+  { id: "translate", category: "fix-video", title: copy("Translate a shot", "Traduire un plan", "Eine Einstellung übersetzen", "Traducir un plano"), line: copy("Same voice, another language", "Même voix, autre langue", "Gleiche Stimme, andere Sprache", "Misma voz, otro idioma"), keywords: "dub", options: [o("translate-clip")] },
   { id: "replace-person", category: "fix-video", title: copy("Replace the person", "Remplacer la personne", "Die Person ersetzen", "Sustituir a la persona"), line: copy("Someone else plays the shot", "Quelqu'un d'autre joue le plan", "Jemand anderes spielt die Einstellung", "Otra persona interpreta el plano"), keywords: "character swap", options: [o("replace-person"), o("vid-genjutsu"), o("character-replacement")] },
   { id: "smooth", category: "fix-video", title: copy("Smooth motion", "Fluidifier", "Bewegung glätten", "Suavizar el movimiento"), line: copy("More frames, softer motion", "Plus d'images, mouvement fluide", "Mehr Bilder, weichere Bewegung", "Más fotogramas, movimiento suave"), keywords: "interpolation", options: [o("vid-fluidifier")] },
   { id: "enlarge-video", category: "fix-video", title: copy("Enlarge a video", "Agrandir une vidéo", "Ein Video vergrößern", "Ampliar un vídeo"), line: copy("Sharper, or HDR light", "Plus nette, ou lumière HDR", "Schärfer, oder HDR-Licht", "Más nítido, o luz HDR"), keywords: "upscale hdr finish", options: [
@@ -178,9 +177,11 @@ export const TASKS: readonly Task[] = [
   { id: "sound-effects", category: "sound", title: copy("Sound effects", "Bruitages", "Geräusche", "Efectos de sonido"), line: copy("From words, a picture or a video", "À partir de mots, d'une image ou d'une vidéo", "Aus Worten, einem Bild oder einem Video", "A partir de palabras, una imagen o un vídeo"), keywords: "sfx foley", options: [o("son-bruitage-ouvert", FROM_WORDS), o("sound-from-picture", FROM_PICTURE), o("son-bruitage-video")] },
   { id: "reshape-sound", category: "sound", title: copy("Reshape a sound", "Transformer un son", "Einen Ton umformen", "Transformar un sonido"), line: copy("Your recording, reimagined", "Ton enregistrement réinventé", "Deine Aufnahme, neu gedacht", "Tu grabación, reinventada"), options: [o("sound-from-clip")] },
   { id: "music", category: "sound", title: copy("Music", "Musique", "Musik", "Música"), line: copy("A score for your film", "Une musique pour ton film", "Musik für deinen Film", "Una música para tu película"), keywords: "score soundtrack", options: [o("music"), o("son-musique-ouverte"), o("son-musique-video")] },
-  { id: "translate", category: "sound", title: copy("Translate a shot", "Traduire un plan", "Eine Einstellung übersetzen", "Traducir un plano"), line: copy("Same voice, another language", "Même voix, autre langue", "Gleiche Stimme, andere Sprache", "Misma voz, otro idioma"), keywords: "dub", options: [o("translate-clip")] },
   { id: "split", category: "sound", title: copy("Split voice and music", "Séparer voix et musique", "Stimme und Musik trennen", "Separar voz y música"), line: copy("Two clean tracks", "Deux pistes propres", "Zwei saubere Spuren", "Dos pistas limpias"), keywords: "stems", options: [o("son-separer")] },
   // 3D & sets
+  { id: "scout", category: "3d", title: copy("Scout a location", "Repérer un lieu", "Einen Drehort erkunden", "Localizar un lugar"), line: copy("Walk a real place in 3D", "Parcourir un vrai lieu en 3D", "Einen echten Ort in 3D begehen", "Recorrer un lugar real en 3D"), keywords: "scouting place", options: [o(REPERAGE_ID)] },
+  { id: "render-blockout", category: "3d", title: copy("BlockOut", "BlockOut", "BlockOut", "BlockOut"), line: copy("Your 3D camera path becomes a photoreal shot", "Ton trajet de caméra 3D devient un plan photoréaliste", "Dein 3D-Kameraweg wird eine fotoreale Einstellung", "Tu recorrido de cámara 3D se vuelve un plano fotorrealista"), keywords: "blockout block out previs render 3D camera path shot video Seedance", options: [o(BLOCKOUT_CARD)] },
+  { id: "pano", category: "3d", title: copy("360° panorama", "Panorama 360°", "360°-Panorama", "Panorama 360°"), line: copy("A full-circle place", "Un lieu à 360°", "Ein Ort rundherum", "Un lugar en 360°"), options: [o("img-360")] },
   { id: "image-to-3d", category: "3d", title: copy("Image to 3D", "Image vers 3D", "Bild zu 3D", "Imagen a 3D"), line: copy("A picture becomes an object", "Une image devient un objet", "Ein Bild wird ein Objekt", "Una imagen se vuelve un objeto"), keywords: "mesh", options: [
     o("3d-point"),
     o("multiview-mesh", copy("From several views", "À partir de plusieurs vues", "Aus mehreren Ansichten", "A partir de varias vistas")),
@@ -194,7 +195,6 @@ export const TASKS: readonly Task[] = [
     o("material-extract", copy("Extract from a photo", "Extraire d'une photo", "Aus einem Foto lösen", "Extraer de una foto")),
     o("material-pbr", copy("3D-ready texture", "Texture prête pour la 3D", "3D-fertige Textur", "Textura lista para 3D")),
   ] },
-  { id: "scout", category: "3d", title: copy("Scout a location", "Repérer un lieu", "Einen Drehort erkunden", "Localizar un lugar"), line: copy("Walk a real place in 3D", "Parcourir un vrai lieu en 3D", "Einen echten Ort in 3D begehen", "Recorrer un lugar real en 3D"), keywords: "scouting place", options: [o(REPERAGE_ID)] },
 ];
 
 const BY_CARD = new Map<string, Task>();

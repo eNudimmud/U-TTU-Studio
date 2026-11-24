@@ -4,7 +4,8 @@
 
 import type { Copy } from "../workflow-import/schema.ts";
 
-export const CATEGORIES = ["make-image", "fix-image", "make-video", "fix-video", "sound", "3d"] as const;
+// A creator's order: pictures, then places and 3D (scouting, BlockOut), then video, its edit, and sound.
+export const CATEGORIES = ["make-image", "fix-image", "3d", "make-video", "fix-video", "sound"] as const;
 export type CategoryId = (typeof CATEGORIES)[number];
 
 export function isCategory(id: string): id is CategoryId {
@@ -28,7 +29,7 @@ export const CATEGORY: Readonly<Record<CategoryId, Category>> = {
   "make-video": { title: copy("Make a video", "Créer une vidéo", "Ein Video erstellen", "Crear un vídeo"), line: copy("Animate a picture or a script", "Animer une image ou un texte", "Ein Bild oder einen Text animieren", "Animar una imagen o un texto"), short: copy("Video", "Vidéo", "Video", "Vídeo"), thumb: "vid-wan" },
   "fix-video": { title: copy("Fix a video", "Retoucher une vidéo", "Ein Video bearbeiten", "Retocar un vídeo"), line: copy("Edit, extend, assemble a film", "Modifier, prolonger, monter", "Ändern, verlängern, schneiden", "Editar, alargar, montar"), short: copy("Fix video", "Retouche vidéo", "Video ändern", "Retocar vídeo"), thumb: "vid-restyle" },
   sound: { title: copy("Sound & voice", "Son et voix", "Ton & Stimme", "Sonido y voz"), line: copy("Voices, music, effects", "Voix, musique, bruitages", "Stimmen, Musik, Geräusche", "Voces, música, efectos"), short: copy("Sound", "Son", "Ton", "Sonido"), thumb: "son-voix-ouverte" },
-  "3d": { title: copy("3D & sets", "3D et décors", "3D & Sets", "3D y decorados"), line: copy("Objects, materials, scouting", "Objets, matières, repérage", "Objekte, Materialien, Motivsuche", "Objetos, materiales, localización"), short: copy("3D", "3D", "3D", "3D"), thumb: "3d-point" },
+  "3d": { title: copy("3D & sets", "3D et décors", "3D & Sets", "3D y decorados"), line: copy("Scouting, BlockOut, objects, materials", "Repérage, BlockOut, objets, matières", "Motivsuche, BlockOut, Objekte, Materialien", "Localización, BlockOut, objetos, materiales"), short: copy("3D", "3D", "3D", "3D"), thumb: "3d-point" },
 };
 
 /** Old Tools section ids (#outils/<id>, PR #341) and the category that now holds most of their tools.
