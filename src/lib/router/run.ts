@@ -6,7 +6,8 @@ import { INSUFFICIENT_CREDITS_MESSAGE, isSubscriptionRequiredType, SUBSCRIPTION_
 import { creditRoute, quickImageFallback, type CreditRoute, type RouterFiles } from "./catalog.ts";
 import { AVATAR_MAX_SECONDS, AVATAR_MIN_SECONDS, EXTEND_540_CREDITS, seedClipBody } from "./new-tools.ts";
 import { HTTPS_STILLS, HTTPS_VIDEOS, SECOND_STILLS, describeStillBody, readGeminiText } from "./nov15.ts";
-import { estimateCredits } from "./estimate.ts";
+import { estimateCredits, honestQuote, priceProfile, type HonestQuote, type PriceFacts } from "./estimate.ts";
+import type { CostRecord } from "../credits.ts";
 import { CONTENT_POLICY_MESSAGE, FILE_TOO_LARGE, NOT_ENABLED_MESSAGE, readErrorType, routerHttpFailure } from "./errors.ts";
 import { encodeFile } from "./media.ts";
 
@@ -52,7 +53,7 @@ const HTTPS_IMAGE = HTTPS_STILLS;
 const SECOND_IMAGE = SECOND_STILLS;
 const VIDEO_HTTPS = HTTPS_VIDEOS;
 
-export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; image2Url?: string; videoUrl?: string; seconds?: number; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; maskUrl?: string; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string; selectPrompt?: string; fidelity?: number; changeStrength?: number; background?: string; lastImage?: Blob | null }): Promise<RouterFiles> {
+export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; image2Url?: string; videoUrl?: string; seconds?: number; referenceSeconds?: number; resolution?: string; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; maskUrl?: string; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string; selectPrompt?: string; fidelity?: number; changeStrength?: number; background?: string; lastImage?: Blob | null }): Promise<RouterFiles> {
   const needsImage = IMAGE_TOOLS.has(route.tool);
   // A continuation sends a generation id or a last frame; the original stays local.
   const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync" || VIDEO_HTTPS.has(route.tool);
@@ -160,6 +161,8 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     lightType: source.lightType, lightDirection: source.lightDirection, controlStrength: source.controlStrength,
     generationId: source.generationId,
     seconds: source.seconds,
+    referenceSeconds: source.referenceSeconds,
+    resolution: source.resolution,
     transparent: source.transparent,
     sourceHeight: source.sourceHeight,
   };
@@ -171,16 +174,58 @@ export async function runRouterJob(options: {
   files: RouterFiles;
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
-  /** Fired with estimate.credits as soon as the submit body has it, before the wait. */
+  /** The one number on screen. Never the Router maximum of a range. */
   onEstimate?: (credits: number) => void;
-}): Promise<{ blob: Blob; credits: number | null; generationId: string | null }> {
+  /** Basis, ceiling, and the out-of-date flag. A stale quote does not call onEstimate. */
+  onQuote?: (quote: HonestQuote) => void;
+  /** Last invoices for this browser. Calibration only. Never a balance delta. */
+  invoices?: readonly CostRecord[];
+  /** Fired when the file response carries X-Comfy-Credits-Used next to the shown estimate. */
+  onInvoice?: (record: CostRecord) => void;
+}): Promise<{ blob: Blob; credits: number | null; generationId: string | null; invoice: CostRecord | null }> {
   const { call, route, files } = options;
   const wait = options.wait ?? sleep;
   const now = options.now ?? Date.now;
   const body = JSON.stringify(route.build(files));
   const idempotency = crypto.randomUUID();
+  const facts = quoteFacts(route, files);
   let quoted: number | null = null;
-  const note = (credits: number | null) => { if (credits === null || quoted !== null) return; quoted = credits; options.onEstimate?.(credits); };
+  let shownPrecise: number | null = null;
+  let displayed: number | null = null;
+  const note = (credits: number | null, precise: number | null = credits) => {
+    if (credits === null || quoted !== null) return;
+    quoted = credits;
+    shownPrecise = precise;
+    displayed = credits;
+    options.onEstimate?.(credits);
+  };
+  const show = (payload: unknown) => {
+    const quote = honestQuote(payload, facts, options.invoices ?? []);
+    if (quote?.stale) {
+      options.onQuote?.(quote);
+      return;
+    }
+    if (quote) {
+      options.onQuote?.(quote);
+      note(quote.displayed, quote.credits);
+      return;
+    }
+    note(estimateCredits(payload));
+  };
+  const invoiceFrom = (billed: number | null): CostRecord | null => {
+    if (billed === null || shownPrecise === null || displayed === null) return null;
+    const record: CostRecord = {
+      profile: priceProfile(facts),
+      credits: billed,
+      shown: shownPrecise,
+      displayed,
+      gpuSeconds: null,
+      at: new Date().toISOString(),
+      model: route.model,
+    };
+    options.onInvoice?.(record);
+    return record;
+  };
   if (route.delivery === "sync") {
     const response = await call(`/v2/models/${route.model}`, {
       method: "POST",
@@ -188,11 +233,11 @@ export async function runRouterJob(options: {
       body,
     });
     if (!response.ok) throwRouter(response.status, await errorTypeOf(response));
-    const credits = readCredits(response);
-    note(credits);
+    const billed = readBilled(response);
+    note(billed);
     const blob = await response.blob();
     if (!blob.size) throw new RenderError("empty", "Le rendu est fini, mais aucun fichier n’est sorti.");
-    return { blob, credits, generationId: response.headers.get("x-uttu-generation-id") || null };
+    return { blob, credits: billed, generationId: response.headers.get("x-uttu-generation-id") || null, invoice: invoiceFrom(billed) };
   }
   const submitted = await call(`/v2/models/${route.model}/requests`, {
     method: "POST",
@@ -201,7 +246,7 @@ export async function runRouterJob(options: {
   });
   if (!submitted.ok) throwRouter(submitted.status, await errorTypeOf(submitted));
   const created = await submitted.json() as { request_id?: unknown };
-  note(estimateCredits(created) ?? readCredits(submitted));
+  show(created);
   if (typeof created.request_id !== "string" || !created.request_id) throw new RenderError("failed", "Le routeur n’a pas donné de numéro de rendu.");
   const started = now();
   let requestId = created.request_id;
@@ -225,7 +270,8 @@ export async function runRouterJob(options: {
   const blob = await file.blob();
   if (!blob.size) throw new RenderError("empty", "Le rendu est fini, mais aucun fichier n’est sorti.");
   const generationId = file.headers.get("x-uttu-generation-id");
-  return { blob, credits: readCredits(file) ?? quoted, generationId: generationId && generationId.length > 8 ? generationId : null };
+  const billed = readBilled(file);
+  return { blob, credits: billed, generationId: generationId && generationId.length > 8 ? generationId : null, invoice: invoiceFrom(billed) };
 }
 
 /**
@@ -240,7 +286,10 @@ export async function runContinueShot(options: {
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
   onEstimate?: (credits: number) => void;
-}): Promise<{ blob: Blob; credits: number | null; generationId: string | null; seedBlob?: Blob }> {
+  onQuote?: (quote: HonestQuote) => void;
+  invoices?: readonly CostRecord[];
+  onInvoice?: (record: CostRecord) => void;
+}): Promise<{ blob: Blob; credits: number | null; generationId: string | null; seedBlob?: Blob; invoice: CostRecord | null }> {
   const { call, route, files } = options;
   if (files.generationId) {
     return runRouterJob({ ...options, route, files: { ...files, image: undefined } });
@@ -259,14 +308,27 @@ export async function runContinueShot(options: {
     onEstimate: undefined,
   });
   const credits = (seed.credits ?? 0) + (extended.credits ?? 0);
-  return { blob: extended.blob, credits: credits > 0 ? Math.round(credits * 100) / 100 : extended.credits ?? seed.credits, generationId: extended.generationId, seedBlob: seed.blob };
+  return { blob: extended.blob, credits: credits > 0 ? Math.round(credits * 100) / 100 : extended.credits ?? seed.credits, generationId: extended.generationId, seedBlob: seed.blob, invoice: extended.invoice ?? seed.invoice };
 }
 
-function readCredits(response: Response): number | null {
-  const raw = response.headers.get("x-comfy-credits-used") ?? response.headers.get("x-uttu-estimate-credits");
+/** The provider's bill. The estimate header is not a bill, and a balance delta is not one either. */
+function readBilled(response: Response): number | null {
+  const raw = response.headers.get("x-comfy-credits-used");
   if (!raw) return null;
   const value = Number(raw);
   return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function quoteFacts(route: CreditRoute, files: RouterFiles): PriceFacts {
+  const hasVideo = Boolean(files.video || files.videoUrl);
+  return {
+    model: route.model,
+    outputSeconds: files.seconds,
+    referenceSeconds: files.referenceSeconds ?? (hasVideo ? undefined : 0),
+    resolution: files.resolution,
+    ratio: files.ratio ?? (files.aspect === "vertical" ? "9:16" : "16:9"),
+    imageCount: [files.image, files.imageUrl, files.image2, files.image2Url, files.lastImage].filter(Boolean).length,
+  };
 }
 
 const UPLOAD_NAME: Record<string, string> = {
@@ -312,7 +374,7 @@ export async function runDescribeStill(call: RouterCaller, imageBase64: string, 
   try { payload = await response.json(); } catch { payload = null; }
   const text = readGeminiText(payload);
   if (!text) throw new RenderError("empty", "Le rendu est fini, mais aucun fichier n’est sorti.");
-  return { text, credits: readCredits(response) };
+  return { text, credits: readBilled(response) };
 }
 
 export function routeForTool(toolId: string): CreditRoute | null {

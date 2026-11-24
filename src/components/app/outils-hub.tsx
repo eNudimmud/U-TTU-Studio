@@ -21,6 +21,7 @@ import { cardHeading } from "@/lib/outils/tasks";
 import { categoryOf } from "@/lib/outils/categories";
 import { estAbonnement } from "@/lib/outils/access";
 import { creditRoute } from "@/lib/router/catalog";
+import type { HonestQuote } from "@/lib/router/estimate";
 import { failView } from "@/lib/render/fail";
 import type { FiltreGestes } from "@/lib/workflows/registre";
 import { modelPrice, modelPriceLabel, pricePhrase, type ModelQuoteOptions } from "@/lib/outils/model-label";
@@ -421,6 +422,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   const [ask, setAsk] = useState(false);
   const [fallbackLine, setFallbackLine] = useState("");
   const [liveQuote, setLiveQuote] = useState<number | null>(null);
+  const [liveMeta, setLiveMeta] = useState<{ stale: boolean; runs: number; drift: boolean; ceiling: number } | null>(null);
   const [why, setWhy] = useState("");
   const [stage, setStage] = useState<{ stage: FinaliseStage; seconds?: number } | null>(null);
   const outilElapsed = useComfyElapsed(Boolean(stage));
@@ -462,7 +464,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   });
 
 
-  useEffect(() => { setModelId(asked.id); setAsk(false); }, [asked.id]);
+  useEffect(() => { setModelId(asked.id); setAsk(false); setLiveQuote(null); setLiveMeta(null); }, [asked.id]);
   useEffect(() => {
     const url = inputs.image?.url ?? inputs.video?.url ?? null;
     onPreview?.(url);
@@ -601,13 +603,15 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount, luma: extend ? Boolean(lumaId) : undefined };
   const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount, extend, lumaId]);
   const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined)) || Boolean(avatar && inputs.audio && seconds == null);
+  // While a Router quote is on screen, the hidden stop is its ceiling. The catalogue figure stays for the first press.
+  const spendHigh = liveQuote !== null && liveMeta && !liveMeta.stale ? liveMeta.ceiling : quote?.high;
   const sameLang = doubler && veedMemeLangue(doublage);
   const tooShort = genjutsu && seconds !== null && seconds < 4;
   const busy = stage !== null;
   const missingInput = main.find(item => !inputs[item]);
   const missingText = outil.texte === "requis" && !text.trim();
   const needConsent = Boolean(outil.consentement && (inputs.audio || inputs.audio2) && !consent);
-  const lowBalance = Boolean(quote && balance && balance.credits < quote.high);
+  const lowBalance = Boolean(spendHigh && balance && balance.credits < spendHigh);
   const action = genjutsu ? t("genjutsu.action") : doubler ? t("doublage.action") : outil.entrees.length === 0 || outil.famille === "3d" ? t(`outils.do.${outil.sortie}`) : titreCarte(t, outil.id, locale);
   const lock = { disabled: busy, "aria-describedby": busy ? busyId : undefined };
 
@@ -644,8 +648,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     if (avatar && seconds !== null && seconds < AVATAR_MIN_SECONDS) { setWhy(t("outils.avatar.short")); return; }
     if (avatar && seconds !== null && seconds > AVATAR_MAX_SECONDS) { setWhy(t("outils.avatar.long")); return; }
     if (sameLang) { setWhy(t("doublage.same")); return; }
+    if (liveMeta?.stale) { setWhy(t("outils.quoteStale")); return; }
     if (!quote) return;
-    if (lowBalance) { setWhy(t("finaliser.needCeiling", { ceiling: formatCredits(quote.high) })); return; }
+    if (lowBalance) { setWhy(t("finaliser.needCeiling", { ceiling: formatCredits(spendHigh ?? quote.high) })); return; }
     setWhy("");
     setAsk(true);
   }
@@ -657,6 +662,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     setOutcome(null);
     setFallbackLine("");
     setLiveQuote(null);
+    setLiveMeta(null);
     setStage({ stage: "envoi" });
     const onStage = (next: FinaliseStage, at?: number) => setStage({ stage: next, seconds: at });
     try {
@@ -704,7 +710,11 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
       let measured: number | null | undefined;
       setCostPending(true);
       const result = await runOutil({
-        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), transparent: reglages.includes("fond") ? fond : undefined,
+        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), onQuote: (next: HonestQuote) => {
+          if (next.stale) { setLiveQuote(null); setLiveMeta({ stale: true, runs: 0, drift: false, ceiling: 0 }); return; }
+          setLiveQuote(next.displayed);
+          setLiveMeta({ stale: false, runs: next.runs, drift: next.drift, ceiling: next.ceiling });
+        }, transparent: reglages.includes("fond") ? fond : undefined,
         lightType: relight ? light : undefined, lightDirection: relight ? direction : undefined,
         mask: (fill || maskErase) && mask ? base64File(mask, "mask.png", "image/png") : maskClip,
         controlStrength: structure ? strength : sketch ? 0.7 : undefined,
@@ -895,12 +905,15 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
         <span className="u-final-box" aria-hidden="true">{fluide ? "✓" : ""}</span><span>{t("suite.fluide")}</span>
       </button>}
     </Fold>}
-    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
+    <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || liveMeta?.stale || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
       <span>{action}</span>
-      {quote && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}{subscription ? <span data-tool-go-subscription=""> · {t("toolsPage.runsCloud")}</span> : null}</span>}
+      {quote && liveQuote === null && !liveMeta?.stale && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}{subscription ? <span data-tool-go-subscription=""> · {t("toolsPage.runsCloud")}</span> : null}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
-    {liveQuote !== null && <p className="u-small" data-router-estimate="">{t("outils.estimate", { n: liveQuote, credits: formatEstimate(liveQuote) })}</p>}
+    {!ask && liveQuote !== null && !liveMeta?.stale && <p className="u-small" data-router-estimate="">{t("outils.estimate", { n: liveQuote, credits: formatEstimate(liveQuote) })}</p>}
+    {!ask && liveQuote !== null && !liveMeta?.stale && <p className="u-small" data-quote-basis="">{liveMeta && liveMeta.runs > 0 ? t("outils.quoteBasis", { n: liveMeta.runs }) : t("outils.quoteFirst")}</p>}
+    {!ask && liveMeta?.drift && !liveMeta.stale && <p className="u-small" data-quote-drift="">{t("outils.quoteDrift")}</p>}
+    {liveMeta?.stale && <p className="u-small" data-quote-stale="">{t("outils.quoteStale")}</p>}
     {fallbackLine && <p className="u-small" role="status" data-quick-fallback-live="">{say(fallbackLine)}</p>}
     {why && !busy && <p className="u-why" id={whyId} data-tool-why="">{why}</p>}
     {stage && !onBusy && <div id={busyId} data-tool-progress-host=""><ComfyProgress label={t(`barre.fil.stage.${stage.stage}`)} elapsedSec={outilElapsed} typicalSec={typicalFor(typicalKey)} note={t("finaliser.keepOpen")} marker="outil" /></div>}{stage && onBusy && <span id={busyId} className="u-sr-only" role="status">{t(`barre.fil.stage.${stage.stage}`)}</span>}
@@ -915,7 +928,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     {ask && quote && <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
-        <p data-tool-quote="">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}</p>
+        <p data-tool-quote="">{t("outils.estimate", { n: liveQuote !== null && !liveMeta?.stale ? liveQuote : quote.credits, credits: formatEstimate(liveQuote !== null && !liveMeta?.stale ? liveQuote : quote.credits) })}</p>
         {subscription && <p data-tool-quote-subscription="">{t("toolsPage.subNote")}</p>}
         {REFUSAL_BILLED.has(outil.id) && <p data-refusal-billed="">{t("outils.refusalBilled")}</p>}
         {outil.id === "vid-seedance" && <p data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
