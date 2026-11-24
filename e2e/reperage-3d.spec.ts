@@ -199,7 +199,7 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(page.locator("[data-rep3d-direct]")).toHaveText("Ton décor suit ta vue et ce lieu.");
   await expect(page.locator("[data-rep3d-tags] li").first()).toHaveText("Lausanne");
   await expect(page.locator("[data-rep3d-create]")).toBeEnabled();
-  await expect(page.locator("[data-rep3d-create]")).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
+  await expect(page.locator("[data-rep3d-create]")).toHaveText("Créer le décor · ≈ 13 crédits estimés · Abonnement Cloud + crédits");
   // « Affiner » (facultatif): your words and photos of the place, side by side, usable together.
   await expect(page.locator("[data-rep3d-refine] h2")).toContainText("Affiner");
   await expect(page.locator("[data-rep3d-refine] h2")).toContainText("facultatif");
@@ -310,7 +310,7 @@ test("créer le décor sans abonnement Comfy Cloud : dit avant, rien n'est envoy
   expect(comfy.uploads).toHaveLength(0);
 });
 
-test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un seul rendu structure 3D avec le contexte", async ({ page }) => {
+test("crée ton décor en direct : vue + lieu, sans photo, ≈ 13 crédits, un seul rendu Nano Banana 2.1 avec le contexte", async ({ page }) => {
   const outside = await offline(page);
   const comfy = await fakeComfy(page);
   const sheet = await openSheet(page);
@@ -325,7 +325,7 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   await page.locator("[data-rep3d-capture]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
   const create = page.locator("[data-rep3d-create]");
-  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
+  await expect(create).toHaveText("Créer le décor · ≈ 13 crédits estimés · Abonnement Cloud + crédits");
   await expect(page.locator("[data-rep3d-tags] li")).toHaveCount(await page.locator("[data-rep3d-tags] li").count());
   expect(await page.locator("[data-rep3d-tags] li").count()).toBeGreaterThanOrEqual(1);
   expect(await page.locator("[data-rep3d-tags] li").count()).toBeLessThanOrEqual(3);
@@ -340,22 +340,21 @@ test("crée ton décor en direct : vue + lieu, sans photo, ≈ 6 crédits, un se
   await page.locator("[data-rep3d-idea=brume]").click();
   await page.locator("[data-rep3d-idea=brume]").click();
   await expect(page.locator("[data-rep3d-wish]")).toHaveValue("Fin d’après-midi d’automne, sous la neige");
-  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
+  await expect(create).toHaveText("Créer le décor · ≈ 13 crédits estimés · Abonnement Cloud + crédits");
   await create.click();
-  await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 6 crédits estimés, 9 crédits au plus. Environ 20 secondes.");
+  await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 13 crédits estimés, 18 crédits au plus. Environ 20 secondes.");
   await expect(page.locator("[data-rep3d-billing]")).toHaveText("Abonnement Cloud + crédits");
   await page.locator("[data-rep3d-yes]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "4", { timeout: 30_000 });
   expect(comfy.graphs).toHaveLength(1);
   const loads = Object.entries(comfy.graphs[0]).filter(([, node]) => node.class_type === "LoadImage");
   expect(loads).toHaveLength(1);
-  // The exact depth of the 3D view is the structure (no Lotus guess); no photo, so no style input.
-  expect(comfy.uploads).toEqual(["uttu-cadre-depth.png"]);
-  expect(JSON.stringify(comfy.graphs[0])).not.toMatch(/lotus/i);
-  expect(Object.values(comfy.graphs[0]).some(node => node.class_type === "InstructPixToPixConditioning")).toBe(true);
-  expect(Object.values(comfy.graphs[0]).some(node => node.class_type === "StyleModelApply")).toBe(false);
-  const encode = Object.values(comfy.graphs[0]).find(node => node.class_type === "CLIPTextEncode" && String(node.inputs.text ?? "").startsWith("Photorealistic"));
-  const text = String(encode?.inputs.text ?? "");
+  // The colour view is the reference Nano Banana 2.1 keeps. No depth map, no Stability Structure.
+  expect(comfy.uploads).toEqual(["uttu-cadre-3d.png"]);
+  expect(JSON.stringify(comfy.graphs[0])).not.toMatch(/lotus|control-structure|model_provider|fal/i);
+  const nano = Object.values(comfy.graphs[0]).find(node => node.class_type === "GeminiNanoBanana2V2");
+  expect(nano?.inputs.model).toBe("Gemini Nano Banana 2.1");
+  const text = String(nano?.inputs.prompt ?? "");
   expect(text).toContain("Place d'essai, Lausanne, Suisse, as it really looks.");
   expect(text).toMatch(/Seen from (about \d+ m above the ground|street level at eye height)/);
   expect(text).not.toMatch(/camera|lens/);
@@ -377,7 +376,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await page.locator("[data-rep3d-capture]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "3", { timeout: 20_000 });
 
-  // Auto-pick: 360° of the spot + up to 2 diversified street photos (CADRE_PHOTOS_MAX = 3). The quote stays flat ≈ 6.
+  // Auto-pick: 360° of the spot + up to 2 diversified street photos (CADRE_PHOTOS_MAX = 3). The quote stays flat ≈ 13.
   const refs = page.locator("[data-rep3d-refs]");
   await expect(refs).toHaveAttribute("data-rep3d-refs", "3", { timeout: 20_000 });
   const rule = page.locator("[data-rep3d-photos-rule]");
@@ -386,7 +385,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   expect(ruleBox && ruleBox.x >= 0 && ruleBox.x + ruleBox.width <= page.viewportSize()!.width).toBe(true);
   if (process.env.UTTU_SHOTS) await page.locator("[data-rep3d-photos-card]").screenshot({ path: `${process.env.UTTU_SHOTS}/photos-card-${page.viewportSize()!.width}x${page.viewportSize()!.height}.png` });
   const create = page.locator("[data-rep3d-create]");
-  await expect(create).toHaveText("Créer le décor · ≈ 6 crédits estimés · Abonnement Cloud + crédits");
+  await expect(create).toHaveText("Créer le décor · ≈ 13 crédits estimés · Abonnement Cloud + crédits");
 
   // « Ajouter des photos du lieu »: pool shows the 360° and the open photos; three already pressed.
   await page.locator("[data-rep3d-change-photos]").click();
@@ -403,7 +402,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await page.locator("[data-rep3d-pano-keep]").click();
   await expect(picker).toBeVisible();
   await expect(picker.locator("[data-rep3d-pool][aria-pressed=true]")).toHaveCount(3);
-  await expect(create).toContainText("≈ 6 crédits estimés");
+  await expect(create).toContainText("≈ 13 crédits estimés");
   // Swap one auto-picked street photo for an import to exercise the file pick path.
   await picker.locator("[data-rep3d-pool=rue][aria-pressed=true]").first().click();
   await expect(picker.locator("[data-rep3d-pool][aria-pressed=true]")).toHaveCount(2);
@@ -415,7 +414,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await page.locator("[data-rep3d-pick-ok]").click();
   await expect(picker).toBeHidden();
   await expect(refs).toContainText("3 photos du lieu");
-  await expect(create).toContainText("≈ 6 crédits estimés");
+  await expect(create).toContainText("≈ 13 crédits estimés");
 
   // Street photo credits stay one tap away.
   await page.locator("[data-rv-screen='3'] .u-rv-copy").click();
@@ -427,12 +426,12 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await page.locator("[data-ambiance=nuit]").click();
   await page.locator("[data-rep3d-name]").fill("Saint-François nuit");
   await page.locator("[data-rep3d-wish]").fill("Pavés mouillés");
-  await expect(create).toContainText("≈ 6 crédits estimés");
+  await expect(create).toContainText("≈ 13 crédits estimés");
   expect(comfy.graphs).toHaveLength(0);
 
-  // Confirmation in plain words, then one FLUX depth pass on the exact depth of the view.
+  // Confirmation in plain words, then one Nano Banana 2.1 pass on the colour view.
   await create.click();
-  await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 6 crédits estimés, 9 crédits au plus. Environ 20 secondes.");
+  await expect(page.locator("[data-rep3d-quote]")).toHaveText("≈ 13 crédits estimés, 18 crédits au plus. Environ 20 secondes.");
   await expect(page.locator("[data-rep3d-billing]")).toHaveText("Abonnement Cloud + crédits");
   await page.locator("[data-rep3d-yes]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "4", { timeout: 30_000 });
@@ -443,7 +442,7 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await expect(page.locator("[data-rep3d-size]")).toHaveText("Le décor sort en 1024 × 576. Pour le livrer au-dessus de la HD, agrandis-le en 2K sans rien refaire :");
   const enlarge = page.locator("[data-rep3d-made] [data-suite-item=suite-finaliser-image]");
   await expect(enlarge).toHaveAttribute("href", /#outils\/ret-finaliser$/);
-  await expect(enlarge.locator(".u-suite-cost")).toContainText("crédit");
+  await expect(enlarge.locator(".u-suite-cost")).toHaveText("≈ 2 crédits estimés");
   await expect(page.locator("[data-rep3d-made] [data-suite-item]")).toHaveCount(1);
   await expect(page.locator("[data-rep3d-to-prise]")).toHaveText("Utiliser dans un plan");
   await expect(page.locator("[data-rep3d-again]")).toHaveText("Refaire");
@@ -452,18 +451,15 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   expect(comfy.graphs).toHaveLength(1);
   const graph = comfy.graphs[0];
   const loads = Object.entries(graph).filter(([, node]) => node.class_type === "LoadImage");
-  // The exact depth of the 3D view first (structure), then the three photos (style only).
+  // The colour view first, then the three photos, all on Nano Banana 2.1.
   expect(loads).toHaveLength(4);
   expect(loads[0][1].inputs.image).toBe("entree-1.png");
-  expect(comfy.uploads).toEqual(["uttu-cadre-depth.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
-  expect(JSON.stringify(graph)).not.toMatch(/lotus/i);
-  for (const [id] of loads.slice(1)) {
-    const users = Object.values(graph).filter(node => Object.values(node.inputs).some(v => Array.isArray(v) && v[0] === id));
-    expect(users.map(node => node.class_type)).toEqual(["CLIPVisionEncode"]);
-  }
-  expect(Object.values(graph).filter(node => node.class_type === "StyleModelApply")).toHaveLength(3);
-  const encode = Object.values(graph).find(node => node.class_type === "CLIPTextEncode" && String(node.inputs.text ?? "").startsWith("Photorealistic"));
-  const text = String(encode?.inputs.text ?? "");
+  expect(comfy.uploads).toEqual(["uttu-cadre-3d.png", "uttu-lieu-1.jpg", "uttu-lieu-2.jpg", "uttu-lieu-3.jpg"]);
+  expect(JSON.stringify(graph)).not.toMatch(/lotus|control-structure|model_provider/i);
+  const nano = Object.values(graph).find(node => node.class_type === "GeminiNanoBanana2V2");
+  expect(nano?.inputs.model).toBe("Gemini Nano Banana 2.1");
+  expect(nano?.inputs["model.images.image_1"]).toEqual([loads[0][0], 0]);
+  const text = String(nano?.inputs.prompt ?? "");
   expect(text).toContain("Materials, colours and light as in the reference photos of this place.");
   expect(text).not.toContain("image 2");
   expect(text).toContain("Night");
@@ -480,14 +476,14 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await page.locator("[data-rep3d-yes]").click();
   await expect(sheet).toHaveAttribute("data-rep3d-step", "4", { timeout: 30_000 });
   expect(comfy.graphs).toHaveLength(2);
-  const seedOf = (g: typeof graph) => Object.values(g).find(node => node.class_type === "KSampler")?.inputs.seed;
+  const seedOf = (g: typeof graph) => Object.values(g).find(node => node.class_type === "GeminiNanoBanana2V2")?.inputs.seed;
   expect(typeof seedOf(comfy.graphs[0])).toBe("number");
   expect(seedOf(comfy.graphs[1])).toBe(seedOf(comfy.graphs[0]));
   // The imported file is not kept on the fiche. The next décor keeps the open street and 360° photos, the night and the wish.
   const loadsAgain = Object.entries(comfy.graphs[1]).filter(([, node]) => node.class_type === "LoadImage");
   expect(loadsAgain.length).toBe(loads.length - 1);
-  const again = Object.values(comfy.graphs[1]).find(node => node.class_type === "CLIPTextEncode" && String(node.inputs.text ?? "").startsWith("Photorealistic"));
-  const againText = String(again?.inputs.text ?? "");
+  const again = Object.values(comfy.graphs[1]).find(node => node.class_type === "GeminiNanoBanana2V2");
+  const againText = String(again?.inputs.prompt ?? "");
   expect(againText).toContain("Night");
   expect(againText).toContain("Pavés mouillés.");
 
