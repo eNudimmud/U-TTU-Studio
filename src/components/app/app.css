@@ -1390,6 +1390,8 @@ button.u-outil-card:focus-visible { outline: 2px solid var(--fg); outline-offset
 .u-scout-copy .u-primary { justify-self: start; width: auto; min-height: 48px; }
 .u-scout-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); }
 .u-scout-next .u-secondary { width: auto; min-height: 44px; }
+.u-scout-video { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; color: var(--accent); font-weight: 560; text-decoration: none; }
+.u-scout-video:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 900px) { .u-scout-card { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .u-scout-still { aspect-ratio: auto; height: 100%; } .u-scout-copy { padding: 28px; } }
 
 /* Neutral surfaces for the secondary actions; outlines, never gold. */

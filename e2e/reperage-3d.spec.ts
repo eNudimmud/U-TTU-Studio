@@ -88,7 +88,7 @@ async function streetPhotos(page: Page) {
   await page.route(`${PNX}**`, route => route.fulfill({ body: jpg, contentType: "image/jpeg", headers: { "access-control-allow-origin": "*" } }));
 }
 
-test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, crédits derrière ©", async ({ page }) => {
+test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, crédits derrière ©", async ({ page }, info) => {
   const outside = await offline(page);
   const sheet = await openSheet(page);
   await expect(sheet).toHaveAttribute("data-rep3d-state", "search");
@@ -103,6 +103,8 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await find(page, "Place d'essai");
   await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
   await expect(sheet).toHaveAttribute("data-rep3d-step", "2");
+  await expect(sheet.locator("[data-rep3d-lead]")).toBeEnabled();
+  await sheet.screenshot({ path: `test-results/shots/reperage-lausanne-${info.project.name}.png` });
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Choisis ta vue");
   await expect(page.locator("[data-rep3d-place]")).toContainText("Place d'essai");
   await expect(sheet).toHaveAttribute("data-rep3d-roofs", "ready", { timeout: 20_000 });

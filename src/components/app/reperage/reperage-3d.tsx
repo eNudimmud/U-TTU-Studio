@@ -25,6 +25,7 @@ import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
 import { numbersFrom, PATH_SECONDS, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
+import { phaseFromLoad } from "@/lib/repere3d/pace";
 import { previsQuote, previsReady } from "@/lib/repere3d/previs";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
 import { createGeocoder, type GeocodeResult, type Lieu3d } from "@/lib/repere3d/geocode";
@@ -113,6 +114,14 @@ interface PoolItem {
 const RUE_POOL = 12;
 /** Pose per view height (fov sent with the frame). */
 const FOVS: Record<Framing, number> = { large: 45, moyen: 45, sol: 62 };
+
+/** Step 2 stays mounted while step 1 is up, parked at a fixed off-screen width. Wait for its real box. */
+async function shownStage(host: HTMLElement | null): Promise<void> {
+  for (let frame = 0; frame < 8; frame += 1) {
+    if (host && !host.closest(".is-parked") && host.clientWidth >= 2 && host.clientHeight >= 2) return;
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  }
+}
 
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
@@ -331,9 +340,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     void readProjectFile(FICHES_FILE).then(text => {
       if (seq === loadSeq.current) setFiche(ficheProche(lireFiches(text), next.lat, next.lon));
     }).catch(() => { /* no fiche: every décor starts fresh */ });
+    // Step 2 is in the DOM while step 1 is showing, parked off-screen at 640 px.
+    // A WebGL context created there stays that size. Wait until the stage is on screen.
+    await shownStage(stage.current);
+    if (seq !== loadSeq.current) return;
     const e = await ensureEngine();
     if (seq !== loadSeq.current) return;
     if (!e) { setPhase("nogl"); return; }
+    const host = stage.current;
+    if (host && !host.closest(".is-parked") && host.clientWidth >= 2 && host.clientHeight >= 2) e.resize();
     // One base look only: Volumes (shaded masses), the colour frame InstantX locks to. Midday light.
     e.setLook("volumes");
     const season = saisonDu(new Date(), next.lat);
@@ -346,8 +361,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     const result = await e.load(next, loadRadius(mobile));
     if (seq !== loadSeq.current) return;
     e.setFov(FOVS.moyen);
+    const nextPhase = phaseFromLoad(result.state);
+    if (!nextPhase) return;
     setSources(e.usedSources());
-    setPhase(result.state === "idle" ? "loading" : result.state);
+    setPhase(nextPhase);
     setView(e.view());
   }, [ensureEngine]);
 

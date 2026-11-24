@@ -19,7 +19,7 @@ export type Copy = Record<Locale, string>;
 export type Control =
   | { kind: "text" | "textarea"; key: string; required: boolean; label: Copy }
   | { kind: "file"; key: string; media: "image" | "video" | "audio" | "mesh"; required: boolean; label: Copy; max?: number }
-  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy; credits?: number; high?: number }[]; defaultValue?: string }
+  | { kind: "select"; key: string; required: boolean; label: Copy; options: { value: string; label: Copy; credits?: number; high?: number }[]; defaultValue?: string; chips?: boolean }
   | { kind: "number"; key: string; required: boolean; label: Copy; min: number; max: number; step?: number; defaultValue: number }
   | { kind: "toggle"; key: string; label: Copy };
 
@@ -34,6 +34,8 @@ export type Price =
       exampleQuantity?: number;
       plus?: number;
       llmExtra?: boolean;
+      /** Live Seedance quote from duration and resolution. The static credits stay the default shown figure. */
+      formula?: "seedance";
     };
 
 export type Placement =
@@ -147,7 +149,7 @@ function controlOf(value: unknown, index: number): Control {
     if (defaultValue !== undefined && (typeof defaultValue !== "string" || !options.some(option => option.value === defaultValue))) {
       fail(`inputs[${index}].defaultValue`);
     }
-    return { kind: "select", key, required: value.required === true, label, options, ...(defaultValue !== undefined ? { defaultValue } : {}) };
+    return { kind: "select", key, required: value.required === true, label, options, ...(defaultValue !== undefined ? { defaultValue } : {}), ...(value.chips === true ? { chips: true } : {}) };
   }
   if (value.kind === "number") {
     const min = numberOf(value.min, `inputs[${index}].min`);
@@ -185,6 +187,7 @@ function priceOf(value: unknown): Price {
     ...(exampleQuantity !== undefined ? { exampleQuantity } : {}),
     ...(plus !== undefined ? { plus } : {}),
     ...(value.llmExtra === true ? { llmExtra: true } : {}),
+    ...(value.formula === "seedance" ? { formula: "seedance" as const } : {}),
   };
 }
 

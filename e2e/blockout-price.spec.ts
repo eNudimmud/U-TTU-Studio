@@ -11,12 +11,19 @@ test("the blockout price uses the guide length and never the router maximum", as
   const sheet = page.locator("[data-blockout-sheet]");
   await expect(sheet).toBeVisible();
   await expect(sheet.locator("[data-blockout-price]")).toHaveAttribute("data-blockout-price", "");
-  await expect(sheet).toContainText("durée de ton guide");
   await expect(sheet).not.toContainText("1463");
+  await expect(sheet.locator("[data-blockout-confirm]")).toHaveText("Rendre le plan");
+  await expect(sheet.locator("[data-blockout-confirm]")).toBeDisabled();
+
+  await sheet.locator("[data-blockout-output]").fill("5");
+  await expect(sheet.locator("[data-blockout-price]")).toHaveAttribute("data-blockout-price", "419");
+  await expect(sheet.locator("[data-blockout-price]")).toHaveText(/≈\s+419 crédits estimés/);
+  await expect(sheet.locator("[data-blockout-note]")).toContainText("ton guide");
+  await expect(sheet.locator("[data-blockout-confirm]")).toBeDisabled();
+  await sheet.screenshot({ path: `test-results/shots/blockout-panel-${info.project.name}.png` });
 
   await sheet.locator("[data-blockout-guide]").setInputFiles(GUIDE10);
   await expect(sheet.locator("[data-blockout-ratio]")).toHaveAttribute("data-blockout-ratio", "16:9");
-  await sheet.locator("[data-blockout-output]").fill("5");
   const price = sheet.locator("[data-blockout-price]");
   await expect(price).toHaveAttribute("data-blockout-price", "628");
   await expect(price).toHaveText(/≈\s+628 crédits estimés/);

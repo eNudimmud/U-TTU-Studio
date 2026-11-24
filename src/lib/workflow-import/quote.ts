@@ -4,6 +4,7 @@ import { formatEstimate } from "../credits.ts";
 import type { Locale } from "../i18n/config.ts";
 import { readLocaleValue } from "../i18n/config.ts";
 import { pricePhrase, type ModelPriceUnit } from "../outils/model-label.ts";
+import { seedanceFormulaQuote } from "./seedance-shot.ts";
 import { selectDefault, type WorkflowManifest } from "./schema.ts";
 
 export interface WorkflowQuote {
@@ -46,6 +47,8 @@ function optionRate(manifest: WorkflowManifest, values: Record<string, unknown>)
 export function workflowQuote(manifest: WorkflowManifest, values: Record<string, unknown> = {}): WorkflowQuote | null {
   const price = manifest.price;
   if (price.source !== "estimate_credits") return null;
+  const formula = seedanceFormulaQuote(manifest, values);
+  if (formula) return { credits: formula.credits, high: formula.high, unit: "run" };
   const count = quantity(manifest, values);
   const blocks = price.unit === "frames" ? Math.max(1, Math.ceil(count / (price.per ?? 1))) : price.unit === "run" ? 1 : count;
   const plus = price.plus ?? 0;
@@ -86,6 +89,8 @@ export function workflowPriceLabel(manifest: WorkflowManifest, values: Record<st
   const lang = readLocaleValue(locale);
   const quote = workflowQuote(manifest, values);
   if (!quote) return null;
+  // Seedance shots show the formula's shown figure (« ≈ 701 credits estimated »). The ceiling stays on the quote.
+  if (price.formula === "seedance") return pricePhrase(quote.credits, "run", lang);
   if (quote.high > quote.credits) return rangeLabel(quote.credits, quote.high, lang);
   if ((price.plus ?? 0) > 0) return pricePhrase(quote.credits, "run", lang);
   if (!quantityChosen(manifest, values) && (price.unit === "second" || price.unit === "image")) {

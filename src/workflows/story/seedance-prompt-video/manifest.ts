@@ -1,4 +1,5 @@
 import { defineWorkflow } from "../../../lib/workflow-import/schema.ts";
+import { seedanceShotInputs, seedanceShotSlots } from "../../../lib/workflow-import/seedance-shot.ts";
 
 export const manifest = defineWorkflow({
   "schema": 1,
@@ -34,6 +35,7 @@ export const manifest = defineWorkflow({
     "es": "Dos imágenes y una frase se vuelven un plano. El paso de lenguaje se nombra junto a la estimación."
   },
   "inputs": [
+    ...seedanceShotInputs(15),
     {
       "kind": "file",
       "key": "picture",
@@ -73,10 +75,12 @@ export const manifest = defineWorkflow({
   "price": {
     "source": "estimate_credits",
     "unit": "run",
-    "credits": 684,
+    "credits": 1049,
+    "formula": "seedance",
     "llmExtra": true
   },
   "slots": [
+    ...seedanceShotSlots("368"),
     {
       "key": "picture",
       "node": "352",

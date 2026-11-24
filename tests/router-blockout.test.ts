@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { pricePhrase } from "../src/lib/outils/model-label.ts";
-import { outilParId, outilsPublics } from "../src/lib/outils/catalogue.ts";
+import { BLOCKOUT_CARD, optionPrice, optionTool, tasksFor } from "../src/lib/outils/tasks.ts";
 import {
   BLOCKOUT_BILLED_CREDITS_5S_720, BLOCKOUT_MODEL, blockoutBody, blockoutPrompt, blockoutRatio, blockoutReady, blockoutShown,
 } from "../src/lib/router/blockout.ts";
@@ -18,21 +18,31 @@ const keys: CameraKey[] = [
   { lat: 46.492, lon: 6.742, heading: 180, tilt: -2, fov: 45, height: 6 },
 ];
 
-test("vid-blockout is a hidden Seedance reference route, quoted from the measured token rate", () => {
+test("vid-blockout is a Make a video card, quoted from the measured token rate", () => {
   const route = creditRoute("vid-blockout");
   assert.ok(route);
   assert.equal(route!.model, BLOCKOUT_MODEL);
   assert.equal(route!.delivery, "queue");
   assert.ok(creditModels().includes(BLOCKOUT_MODEL));
-  assert.equal(outilParId("vid-blockout"), null);
-  assert.equal(outilsPublics().some(tool => tool.id === "vid-blockout"), false);
+  const card = tasksFor({ creditsOnly: true }).find(task => task.id === "render-blockout");
+  assert.ok(card);
+  assert.equal(card!.category, "make-video");
+  assert.equal(card!.options[0].card, BLOCKOUT_CARD);
+  assert.equal(card!.options[0].billing, "credits");
+  assert.equal(card!.options[0].credits, 419);
+  assert.equal(optionTool(card!.options[0]), "vid-blockout");
+  assert.match(optionPrice(card!.options[0], "en") ?? "", /≈ .+ credits estimated/);
+  assert.match(optionPrice(card!.options[0], "fr") ?? "", /≈ .+ crédits estimés/);
+  assert.equal(tasksFor({ openWeightsOnly: true }).some(task => task.id === "render-blockout"), false);
   const five = creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" });
   assert.equal(five?.credits, 419);
   assert.equal(five?.high, 440);
   assert.equal(blockoutShown({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" }), 419);
+  assert.equal(blockoutShown({ outputSeconds: 5, resolution: "720p", ratio: "16:9" }), 419);
   assert.ok(Math.abs(419 - BLOCKOUT_BILLED_CREDITS_5S_720) < 1);
   assert.equal(creditQuote("vid-blockout"), null);
-  assert.equal(creditQuote("vid-blockout", { seconds: 5, resolution: "720p" }), null);
+  assert.equal(creditQuote("vid-blockout", { seconds: 5, resolution: "720p" })?.credits, 419);
+  assert.equal(creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 5, resolution: "480p", ratio: "16:9" })?.credits, 187);
   assert.equal(creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 5, resolution: "1080p", ratio: "16:9" })?.credits, 1031);
   assert.equal(creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 10, resolution: "720p", ratio: "16:9" })?.credits, 628);
   assert.equal(creditQuote("vid-blockout", { seconds: 5, referenceSeconds: 5, resolution: "4k", ratio: "16:9" })?.credits, 1709);
@@ -147,7 +157,8 @@ test("the body takes an https guide and up to four look images, and a mock never
 test("blockout copy exists in EN, FR, DE and ES, and French uses tu", () => {
   const read = (locale: string) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")) as { blockout: Record<string, string> };
   const en = read("en").blockout;
-  assert.deepEqual(Object.keys(en).sort(), ["confirm", "fromDevice", "fromStudio", "guide", "guideMeta", "line", "looks", "music", "musicDevice", "musicEmpty", "musicStudio", "needLooks", "needVideo", "output", "priceWait", "size", "title"]);
+  assert.deepEqual(Object.keys(en).sort(), ["confirm", "fromDevice", "fromStudio", "guide", "guideMeta", "line", "looks", "model", "music", "musicDevice", "musicEmpty", "musicStudio", "needLooks", "needVideo", "output", "priceWait", "size", "title"]);
+  assert.equal(en.confirm, "Render the shot");
   for (const locale of ["fr", "de", "es"]) assert.deepEqual(Object.keys(read(locale).blockout).sort(), Object.keys(en).sort());
   assert.equal(en.confirm.includes("{"), false);
   assert.match(read("fr").blockout.line, /\bton\b/);

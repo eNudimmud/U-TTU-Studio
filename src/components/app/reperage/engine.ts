@@ -22,6 +22,7 @@ import { CAPTURE_H, CAPTURE_W, fovFor } from "@/lib/repere3d/capture";
 import { FRAMING_POSES, type Framing, type Look } from "@/lib/repere3d/styles";
 import type { SourceId } from "@/lib/repere3d/sources";
 import { demiChamp, lireContexte, type Contexte } from "@/lib/repere3d/contexte";
+import { pace } from "@/lib/repere3d/pace";
 
 export type LoadState = "idle" | "loading" | "ready" | "empty" | "offline" | "rate" | "fail";
 
@@ -848,6 +849,47 @@ export class Reperage3D {
     return list;
   }
 
+  private meshChain: Promise<void> = Promise.resolve();
+
+  /** One mesh rebuild at a time. swissALTI and the roof tiles both rebuild after the first view. */
+  private enqueueMesh(work: () => Promise<void>): Promise<void> {
+    const run = this.meshChain.then(work, work);
+    this.meshChain = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  /** Measured Swiss heights, after the OSM city is already on screen. */
+  private async refineAlti(place: { lat: number; lon: number }, radius: number, signal: AbortSignal, frame: LocalFrame): Promise<void> {
+    try {
+      const samples = await cachedAlti(place.lat, place.lon, radius, async url => {
+        const response = await fetch(url, { credentials: "omit", signal });
+        if (response.status === 429) throw new HttpError(429);
+        if (!response.ok) return null;
+        return response.json() as Promise<unknown>;
+      });
+      if (signal.aborted || frame !== this.frame) return;
+      const local = samples.map(sample => {
+        const p = frame.fromLonLat(sample.lon, sample.lat);
+        return { x: p.x, z: p.z, h: sample.h };
+      });
+      const grid = gridFromSamples(local, 50);
+      if (!grid) return;
+      await this.enqueueMesh(async () => {
+        if (signal.aborted || frame !== this.frame) return;
+        const fallback = this.sample;
+        this.sample = (x, z) => sampleGrid(grid, x, z) ?? fallback(x, z);
+        this.sources.add("swissalti");
+        this.base = this.sample(0, 0);
+        await this.build(this.osmList, signal);
+        if (signal.aborted || frame !== this.frame) return;
+        this.requestRender();
+        this.emitView();
+      });
+    } catch {
+      // A missing altitude grid leaves the terrarium ground. The view is already up.
+    }
+  }
+
   async load(place: { lat: number; lon: number }, radius: number): Promise<LoadResult> {
     this.abort?.abort();
     const abort = new AbortController();
@@ -892,30 +934,8 @@ export class Reperage3D {
     if (heights.length) this.sources.add("terrain");
     this.sample = makeSampler(heights, frame, 0);
     this.base = this.sample(0, 0);
-    if (this.swiss) {
-      try {
-        const samples = await cachedAlti(place.lat, place.lon, radius, async url => {
-          const response = await fetch(url, { credentials: "omit", signal });
-          if (response.status === 429) throw new HttpError(429);
-          if (!response.ok) return null;
-          return response.json() as Promise<unknown>;
-        });
-        if (signal.aborted) return { state: "idle", buildings: 0, sources: [] };
-        const local = samples.map(sample => {
-          const p = frame.fromLonLat(sample.lon, sample.lat);
-          return { x: p.x, z: p.z, h: sample.h };
-        });
-        const grid = gridFromSamples(local, 50);
-        if (grid) {
-          const fallback = this.sample;
-          this.sample = (x, z) => sampleGrid(grid, x, z) ?? fallback(x, z);
-          this.sources.add("swissalti");
-          this.base = this.sample(0, 0);
-        }
-      } catch (error) {
-        if (error instanceof HttpError && error.status === 429) rate = true;
-      }
-    }
+    // Terrarium is enough for a first view. swissALTI is a serial grid of profile calls;
+    // waiting for it before any building is what froze Lausanne. It refines the ground afterwards.
 
     let url: string | null = null;
     try {
@@ -929,30 +949,39 @@ export class Reperage3D {
     if (url) {
       this.sources.add("openfreemap");
       const tiles = tilesAround(place.lon, place.lat, radius, BUILDING_Z, 9);
+      const pending: { key: string; tile: TileId; bytes?: Uint8Array; shapes?: TileShapes }[] = [];
       await Promise.all(tiles.map(async (tile: TileId) => {
         const key = `${url}|${tile.x}/${tile.y}|${place.lat.toFixed(4)},${place.lon.toFixed(4)}|${radius}`;
-        let shapes = shapeCache.get(key);
-        if (!shapes) {
-          try {
-            const bytes = await getBytes(tileUrl(url!, tile), signal);
-            shapes = decodeTile(bytes, tile, frame, radius);
-            if (shapeCache.size > 40) shapeCache.delete(shapeCache.keys().next().value as string);
-            shapeCache.set(key, shapes);
-          } catch (error) {
-            if (error instanceof HttpError && error.status === 429) rate = true;
-            else failed += 1;
-            return;
-          }
+        const hit = shapeCache.get(key);
+        if (hit) { pending.push({ key, tile, shapes: hit }); return; }
+        try {
+          const bytes = await getBytes(tileUrl(url!, tile), signal);
+          pending.push({ key, tile, bytes });
+        } catch (error) {
+          if (error instanceof HttpError && error.status === 429) rate = true;
+          else failed += 1;
+        }
+      }));
+      const clock = { at: typeof performance !== "undefined" ? performance.now() : Date.now() };
+      for (const item of pending) {
+        if (signal.aborted) return { state: "idle", buildings: 0, sources: [] };
+        await pace(clock);
+        const shapes = item.shapes ?? (item.bytes ? decodeTile(item.bytes, item.tile, frame, radius) : null);
+        if (!shapes) continue;
+        if (!item.shapes) {
+          if (shapeCache.size > 40) shapeCache.delete(shapeCache.keys().next().value as string);
+          shapeCache.set(item.key, shapes);
         }
         buildings.push(...shapes.buildings);
         roads.push(...shapes.roads);
         areas.push(...shapes.areas);
-      }));
+      }
     } else failed += 1;
     if (signal.aborted) return { state: "idle", buildings: 0, sources: [] };
     this.shapes = { areas, roads };
     this.osmList = buildings;
-    this.build(buildings);
+    await this.enqueueMesh(() => this.build(buildings, signal));
+    if (signal.aborted) return { state: "idle", buildings: 0, sources: [] };
     this.controls.target.set(0, this.ground_y(0, 0), 0);
     if (this.insideBuilding(0, 0)) {
       const spot = this.streetSpot(0, 0);
@@ -964,9 +993,11 @@ export class Reperage3D {
     this.applyLook();
     this.requestRender();
     const sources = [...this.sources];
-    // Real Swiss roofs arrive after the OSM city: the view is usable at once, then refines.
-    if (this.swiss && this.buildingCount > 0) this.swissJob = this.loadSwiss(place, signal);
-    else this.options.events?.onRoofs?.("off", 0);
+    // Real Swiss roofs and swissALTI arrive after the OSM city: the view is usable at once, then refines.
+    if (this.swiss && this.buildingCount > 0) {
+      this.swissJob = this.loadSwiss(place, signal);
+      void this.refineAlti(place, radius, signal, frame);
+    } else this.options.events?.onRoofs?.("off", 0);
     if (rate && buildings.length === 0) return { state: "rate", buildings: 0, sources };
     if (!url || (failed > 0 && buildings.length === 0 && heights.length === 0)) {
       const offline = typeof navigator !== "undefined" && navigator.onLine === false;
@@ -994,7 +1025,7 @@ export class Reperage3D {
     return false;
   }
 
-  private build(list: Building[]) {
+  private async build(list: Building[], signal?: AbortSignal) {
     if (this.ground) {
       this.scene.remove(this.ground);
       this.ground.geometry.dispose();
@@ -1026,16 +1057,22 @@ export class Reperage3D {
     const pos = plane.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i += 1) pos.setY(i, this.ground_y(pos.getX(i), pos.getZ(i)) - 0.15);
     plane.computeVertexNormals();
+    const clock = { at: typeof performance !== "undefined" ? performance.now() : Date.now() };
     this.textures.map = this.paint(size, "map");
+    if (signal?.aborted) return;
+    await pace(clock);
     this.textures.plan = this.paint(size, "plan");
+    if (signal?.aborted) return;
+    await pace(clock);
     this.textures.ink = this.paint(size, "ink");
+    if (signal?.aborted) return;
     const ground = new THREE.Mesh(plane, this.materials.groundTrait);
     ground.receiveShadow = true;
     this.ground = ground;
     this.scene.add(ground);
 
     this.osmSorted = sorted;
-    this.buildMesh();
+    await this.buildMesh(signal);
   }
 
   private osmList: Building[] = [];
@@ -1045,7 +1082,7 @@ export class Reperage3D {
   private swissJob: Promise<void> | null = null;
 
   /** One merged mesh: swissBUILDINGS3D inside its radius when loaded, OSM volumes elsewhere. */
-  private buildMesh() {
+  private async buildMesh(signal?: AbortSignal) {
     if (this.buildings) {
       this.scene.remove(this.buildings);
       this.buildings.geometry.dispose();
@@ -1054,7 +1091,11 @@ export class Reperage3D {
     const colors: number[] = [];
     const swissR = swissRadius(this.options.mobile);
     const swissOn = this.swissList.length > 0;
+    const clock = { at: typeof performance !== "undefined" ? performance.now() : Date.now() };
+    let built = 0;
     for (const b of this.osmSorted) {
+      if (signal?.aborted) return;
+      if (++built % 40 === 0) await pace(clock);
       let cx = 0, cz = 0;
       const n = Math.max(1, b.outer.length - 1);
       for (let i = 0; i < n; i += 1) { cx += b.outer[i][0]; cz += b.outer[i][1]; }
@@ -1069,6 +1110,8 @@ export class Reperage3D {
       positions.push(...b.positions);
       colors.push(...b.colors);
     }
+    if (signal?.aborted) return;
+    await pace(clock);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
@@ -1121,14 +1164,18 @@ export class Reperage3D {
         for (let i = 1; i < b.positions.length; i += 3) b.positions[i] -= offset!;
         b.minY -= offset!;
       }
-      this.swissList = kept;
-      this.swissRoofs = "ready";
-      this.sources.add("swissbuildings");
-      this.buildMesh();
-      this.applyLook();
-      this.requestRender();
-      this.options.events?.onRoofs?.("ready", kept.length);
-      this.emitView();
+      await this.enqueueMesh(async () => {
+        if (signal.aborted || frame !== this.frame) return;
+        this.swissList = kept;
+        this.swissRoofs = "ready";
+        this.sources.add("swissbuildings");
+        await this.buildMesh(signal);
+        if (signal.aborted || frame !== this.frame) return;
+        this.applyLook();
+        this.requestRender();
+        this.options.events?.onRoofs?.("ready", kept.length);
+        this.emitView();
+      });
     } catch {
       if (signal.aborted || frame !== this.frame) return;
       this.swissRoofs = "fail";

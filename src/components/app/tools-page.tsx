@@ -55,6 +55,7 @@ function OptionThumb({ option }: { option: ResolvedOption }) {
   if (source.kind === "outil") return <CardThumb id={source.outil.id} fam={familleVitrine(source.outil)} />;
   if (source.kind === "job") return <JobThumb id={source.job.id} group={source.job.group} />;
   if (source.kind === "reperage") return <CardThumb id={REPERAGE_ID} fam="reperage" />;
+  if (source.kind === "blockout") return <CardThumb id="vid-blockout" fam="video" />;
   return <CardThumb id={MONTAGE_CARD} fam="video" />;
 }
 
@@ -80,7 +81,8 @@ function PriceLine({ views }: { views: readonly OptionView[] }) {
   const count = views.length > 1 ? <span className="u-tp-models">{t("toolsPage.models", { n: views.length })}</span> : null;
   if (!first) return <><span className="u-tp-tag">{t("toolsPage.subscription")}</span>{count}</>;
   if (first.billing === "free") return <><span className="u-tp-tag" data-free="">{t("toolsPage.free")}</span>{count}</>;
-  return <>{first.price ? <span className="u-tp-price u-cost-est">{first.price}</span> : null}<RunsOn billing={first.billing} />{count}</>;
+  const named = first.key === REPERAGE_ID && first.model ? `${first.model} · ` : "";
+  return <>{first.price ? <span className="u-tp-price u-cost-est">{named}{first.price}</span> : null}<RunsOn billing={first.billing} />{count}</>;
 }
 
 /** The option with the lowest estimate among the paid ones, or -1 when the sheet has a single model. */
