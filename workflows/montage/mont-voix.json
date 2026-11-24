@@ -41,7 +41,7 @@
       },
       "widgets_values": [
         "[low, gravelly voice, unhurried] The lighthouse was dark for eleven years... until tonight.\n\n[quietly, with wonder] I counted the flashes twice, just to be sure. One. Two. Three.\n\n[sharply, alarmed] Wait... that is NOT the pattern we agreed on.\n\n[whispering, urgent] Kill the lamp. We have to go. NOW.\n\n[dry laugh] ...Or we could stay, and see who is climbing the stairs.",
-        0.5,
+        0.35,
         "auto",
         "eleven_v4",
         0.75,
@@ -52,7 +52,7 @@
       ],
       "widgets_values_named": {
         "text": "[low, gravelly voice, unhurried] The lighthouse was dark for eleven years... until tonight.\n\n[quietly, with wonder] I counted the flashes twice, just to be sure. One. Two. Three.\n\n[sharply, alarmed] Wait... that is NOT the pattern we agreed on.\n\n[whispering, urgent] Kill the lamp. We have to go. NOW.\n\n[dry laugh] ...Or we could stay, and see who is climbing the stairs.",
-        "stability": 0.5,
+        "stability": 0.35,
         "apply_text_normalization": "auto",
         "model": "eleven_v4",
         "model.similarity_boost": 0.75,

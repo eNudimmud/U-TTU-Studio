@@ -10,6 +10,7 @@ import { genjutsuResolution, type GenjutsuResolution } from "./genjutsu.ts";
 import { fastH3Prompt } from "./fasth3-prompt.ts";
 import { pikaGraphProblem } from "./pika-h3-flex.ts";
 import { veedChoix, veedLangues, veedMemeLangue, type VeedChoix } from "./veed.ts";
+import { VOICE_STABILITY, toursDialogue } from "../son/voix.ts";
 
 export type { OutilAspect, OutilCamera, OutilFiles, OutilPiste } from "./choices.ts";
 export { CAMERAS, OUTIL_CAMERAS, OUTIL_PISTES, PISTES } from "./choices.ts";
@@ -103,14 +104,16 @@ export const GENERIQUE: Readonly<Record<string, Spec>> = {
   api_elevenlabs_v4_text_to_dialogue: {
     seed: [["218", "seed"]], save: ["220", "filename_prefix"], needsText: true,
     patch(graph, prompt) {
-      // One line per reply, two voices taking turns, four replies at most.
-      const lines = prompt.split(/\n+/).map(line => line.trim()).filter(Boolean).slice(0, 4);
+      // One line per turn, Roger (211) and Laura (219), the same speaker on the same voice.
+      const lines = toursDialogue(prompt);
       const inputs = graph["218"].inputs;
       for (const key of Object.keys(inputs)) if (key.startsWith("inputs.")) delete inputs[key];
       inputs.inputs = String(lines.length);
+      inputs.stability = VOICE_STABILITY;
+      inputs.model = "eleven_v4";
       lines.forEach((line, index) => {
-        inputs[`inputs.text${index + 1}`] = line;
-        inputs[`inputs.voice${index + 1}`] = [index % 2 === 0 ? "211" : "219", 0];
+        inputs[`inputs.text${index + 1}`] = line.text;
+        inputs[`inputs.voice${index + 1}`] = [line.node, 0];
       });
     },
   },

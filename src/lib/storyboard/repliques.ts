@@ -3,6 +3,7 @@
 // 160 characters is cut, a name that is not in the project is replaced by nothing, and the visitor's own
 // text is never overwritten: the proposals are only offered, quoted and editable.
 
+import { diriger } from "../son/direction.ts";
 import { PROPOSITIONS_MAX, REPLIQUE_MAX, tousLesPlans, type Storyboard } from "./storyboard.ts";
 
 export interface DemandeRepliques { system: string; prompt: string; plans: string[] }
@@ -16,6 +17,7 @@ export function promptRepliques(sb: Storyboard, langue: string): DemandeReplique
     `Write in the language with code "${langue}".`,
     `Give up to ${PROPOSITIONS_MAX} lines per shot, each under ${REPLIQUE_MAX} characters, said in a few seconds.`,
     noms.length ? `Only these characters exist: ${noms.join(", ")}. Never invent another name.` : "Never invent a name.",
+    "Start a spoken line with one English audio tag in square brackets when the shot's emotion is clear, such as [excited], [whispers], [laughs], [sighs] or [shouting]. Keep the words in the requested language. Leave a line unchanged when it already has square brackets.",
     'Answer with JSON only: {"shots":[{"id":"<shot id>","lines":["…"]}]}',
   ].join(" ");
   const prompt = [
@@ -76,7 +78,9 @@ export function appliquerRepliques(sb: Storyboard, proposals: ReadonlyMap<string
       const qui = plan.dialogue.qui ?? plan.refs.find(ref => ref.role === "qui")?.nom ?? null;
       const type = plan.dialogue.type === "aucune" ? "replique" : plan.dialogue.type;
       const vide = plan.dialogue.texte.trim() === "";
-      return { ...plan, dialogue: { ...plan.dialogue, type, qui, propositions: lines, ...(vide ? { source: "uttu" as const } : {}) } };
+      const kind = type === "voixoff" ? "voixoff" as const : "replique" as const;
+      const propositions = lines.map(line => diriger(line, { kind, action: plan.action, max: REPLIQUE_MAX }).text);
+      return { ...plan, dialogue: { ...plan.dialogue, type, qui, propositions, ...(vide ? { source: "uttu" as const } : {}) } };
     }) })),
   };
 }

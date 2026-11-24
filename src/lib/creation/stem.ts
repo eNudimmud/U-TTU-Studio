@@ -3,6 +3,8 @@
 
 import { measuredCost } from "../credits.ts";
 import { MUSIC_SECONDS, SFX_DEFAULT_SECONDS } from "../montage/quotes.ts";
+import { diriger, langueSure } from "../son/direction.ts";
+import { VOICE_STABILITY } from "../son/voix.ts";
 import { audioOutput, jobStage, RenderError, type RenderClient } from "../render/client.ts";
 import type { ApiGraph } from "../render/take-graph.ts";
 
@@ -54,6 +56,7 @@ export function stemGraph(input: { kind: StemKind; text: string; seed: number })
   if (!text) throw new Error("Le texte est vide.");
   if (input.kind === "voix") {
     const seed = seedOf(input.seed, 2147483647);
+    const said = diriger(text, { kind: "voixoff" }).text;
     return {
       voice: {
         class_type: "ElevenLabsVoiceSelector",
@@ -64,12 +67,12 @@ export function stemGraph(input: { kind: StemKind; text: string; seed: number })
         class_type: "ElevenLabsTextToSpeech",
         inputs: {
           voice: ["voice", 0],
-          text,
-          stability: 0.5,
+          text: said,
+          stability: VOICE_STABILITY,
           apply_text_normalization: "auto",
           model: "eleven_v4",
           "model.similarity_boost": 0.75,
-          language_code: "",
+          language_code: langueSure(said) ?? "",
           seed,
           output_format: "mp3_44100_192",
         },
