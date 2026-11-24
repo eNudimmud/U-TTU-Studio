@@ -261,7 +261,7 @@ function resolve(option: TaskOption, credit: Map<string, Outil>, sub: Map<string
   const outil = credit.get(option.card);
   if (outil) return { ...base, billing: "credits", credits: toolsQuote(outil)?.credits ?? null, source: { kind: "outil", outil } };
   const subOutil = sub.get(option.card);
-  if (subOutil) return { ...base, billing: "subscription", credits: null, source: { kind: "outil", outil: subOutil } };
+  if (subOutil) return { ...base, billing: "subscription", credits: toolsQuote(subOutil)?.credits ?? null, source: { kind: "outil", outil: subOutil } };
   const job = jobs.get(option.card);
   if (job) {
     const manifest = workflowManifest(defaultModel(job));
@@ -269,7 +269,10 @@ function resolve(option: TaskOption, credit: Map<string, Outil>, sub: Map<string
     return { ...base, billing: "cloud", credits, source: { kind: "job", job, manifest } };
   }
   const gpuJob = gpuJobs.get(option.card);
-  if (gpuJob) return { ...base, billing: "subscription", credits: null, source: { kind: "job", job: gpuJob, manifest: workflowManifest(defaultModel(gpuJob)) } };
+  if (gpuJob) {
+    const manifest = workflowManifest(defaultModel(gpuJob));
+    return { ...base, billing: "subscription", credits: manifest ? workflowQuote(manifest)?.credits ?? null : null, source: { kind: "job", job: gpuJob, manifest } };
+  }
   return null;
 }
 
@@ -293,9 +296,9 @@ export function tasksFor(filtre: FiltreGestes = {}): ResolvedTask[] {
   });
 }
 
-/** The price Tools writes for a credits or Cloud option (« ≈ X credits estimated »). Null for free and subscription options, or with no quote. */
+/** The price Tools writes (« ≈ X credits estimated »). Null for a free option, or when nothing can quote this one. */
 export function optionPrice(option: ResolvedOption, locale: string): string | null {
-  if (option.billing !== "credits" && option.billing !== "cloud") return null;
+  if (option.billing === "free") return null;
   const source = option.source;
   if (source.kind === "job") return source.manifest ? workflowPriceLabel(source.manifest, {}, locale) : null;
   if ((source.kind === "blockout" || source.kind === "reperage") && option.credits) return pricePhrase(option.credits, "run", locale);

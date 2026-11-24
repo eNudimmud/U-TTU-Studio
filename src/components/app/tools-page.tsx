@@ -39,7 +39,8 @@ interface OptionView {
 function view(t: T, option: ResolvedOption, lang: Locale): OptionView {
   const base = { key: option.card, hint: option.hint ? option.hint[lang] : null, billing: option.billing, credits: option.credits };
   const model = optionModel(option, lang, key => (t.has(key) ? t(key) : undefined));
-  const price = option.billing === "free" ? t("toolsPage.free") : option.billing === "subscription" ? t("toolsPage.subscription") : optionPrice(option, lang);
+  const estimate = option.billing === "free" ? t("toolsPage.free") : optionPrice(option, lang);
+  const price = estimate ?? (option.billing === "subscription" ? t("toolsPage.unquoted") : null);
   const open = option.source.kind === "montage" ? openMontage : () => openStudioTool(optionTool(option));
   return { ...base, model, price, open };
 }
@@ -79,7 +80,14 @@ function PriceLine({ views }: { views: readonly OptionView[] }) {
   const { t } = useI18n();
   const first = views.find(item => item.billing !== "subscription");
   const count = views.length > 1 ? <span className="u-tp-models">{t("toolsPage.models", { n: views.length })}</span> : null;
-  if (!first) return <><span className="u-tp-tag">{t("toolsPage.subscription")}</span>{count}</>;
+  if (!first) {
+    const quoted = views.find(item => item.credits != null);
+    return <>
+      <span className={quoted ? "u-tp-price u-cost-est" : "u-tp-price"} data-sub-price={quoted ? "quote" : "none"}>{quoted?.price ?? t("toolsPage.unquoted")}</span>
+      <span className="u-tp-tag">{t("toolsPage.subscription")}</span>
+      {count}
+    </>;
+  }
   if (first.billing === "free") return <><span className="u-tp-tag" data-free="">{t("toolsPage.free")}</span>{count}</>;
   const named = first.key === REPERAGE_ID && first.model ? `${first.model} · ` : "";
   return <>{first.price ? <span className="u-tp-price u-cost-est">{named}{first.price}</span> : null}<RunsOn billing={first.billing} />{count}</>;

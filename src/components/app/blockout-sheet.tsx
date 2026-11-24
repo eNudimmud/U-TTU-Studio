@@ -1,21 +1,25 @@
 "use client";
 
 // The blockout price. The guide's own length, frame and chosen size feed the
-// shared Seedance quote. Music is a file on this device or one already saved
-// in the studio. Nothing here calls the router.
+// shared Seedance quote. Music stays on this device: the job does not send it.
+// The confirm button only opens the paid step. The send button runs one job.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { ComfyProgress, useComfyElapsed } from "./comfy-progress";
 import type { AssetRecord } from "@/lib/creation/assets";
+import { formatCredits, withCreditCounts } from "@/lib/credits";
+import { TYPICAL_WAIT_SEC } from "@/lib/creation/comfy-progress";
 import { pricePhrase } from "@/lib/outils/model-label";
-import { BLOCKOUT_LOOKS_MAX, BLOCKOUT_RESOLUTIONS, blockoutRatio, blockoutReady, blockoutResolution, blockoutSeconds, type BlockoutResolution } from "@/lib/router/blockout";
+import { BLOCKOUT_LOOKS_MAX, BLOCKOUT_RESOLUTIONS, blockoutPrompt, blockoutRatio, blockoutReady, blockoutResolution, blockoutSeconds, type BlockoutResolution } from "@/lib/router/blockout";
 import { creditQuote } from "@/lib/router/catalog";
-import { mediaSize, typeFromName, videoSeconds } from "@/lib/suite/media";
-import { useStudio } from "./studio-session";
+import { mediaSize, sourceFile, typeFromName, videoSeconds } from "@/lib/suite/media";
+import { useStudio, type FinaliseOutcome } from "./studio-session";
 import "./blockout-sheet.css";
 
-type LocalFile = { url: string; name: string };
+type LocalFile = { url: string; name: string; file?: Blob };
 type Guide = LocalFile & { seconds: number; ratio: string };
+type Stage = "envoi" | "calcul" | "retour";
 
 function kindOf(name: string, kind: string): "image" | "video" | "audio" | null {
   if (kind === "plan" || /\.(mp4|webm|mov)$/i.test(name)) return "video";
@@ -27,13 +31,18 @@ function kindOf(name: string, kind: string): "image" | "video" | "audio" | null 
 function fileOf(file: File, kind: "image" | "video" | "audio"): LocalFile | null {
   const type = file.type || typeFromName(file.name);
   if (!type.startsWith(`${kind}/`)) return null;
-  return { url: URL.createObjectURL(file), name: file.name };
+  return { url: URL.createObjectURL(file), name: file.name, file };
+}
+
+async function blobOf(item: LocalFile, kind: "image" | "video"): Promise<Blob> {
+  if (item.file && item.file.type.startsWith(`${kind}/`)) return item.file;
+  return sourceFile(item.url, item.name, kind);
 }
 
 export function BlockoutSheet({ onBack }: { onBack(): void }) {
-  const { t } = useI18n();
+  const { t, say } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { loose, media, studio } = useStudio();
+  const { loose, media, studio, runBlockout, setSheet } = useStudio();
   const [guide, setGuide] = useState<Guide | null>(null);
   const [output, setOutput] = useState<number | null>(null);
   const [resolution, setResolution] = useState<BlockoutResolution>("720p");
@@ -41,6 +50,15 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
   const [looks, setLooks] = useState<LocalFile[]>([]);
   const [open, setOpen] = useState<"guide" | "music" | "looks" | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<Stage | null>(null);
+  const [outcome, setOutcome] = useState<FinaliseOutcome | null>(null);
+  const elapsed = useComfyElapsed(stage !== null);
+  useEffect(() => {
+    if (!stage) return;
+    document.querySelector("[data-blockout-progress]")?.scrollIntoView({ block: "nearest" });
+  }, [stage]);
 
   const saved = useMemo(() => {
     const takes: AssetRecord[] = studio.takes.map(take => ({
@@ -62,6 +80,8 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
     setGuide({ ...next, seconds, ratio });
     setOutput(current => current ?? blockoutSeconds(seconds));
     setConfirmed(false);
+    setAsk(false);
+    setOutcome(null);
   }
 
   const quote = output
@@ -81,6 +101,38 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
     ratio: guide?.ratio,
     confirmed,
   });
+
+  function askToRender() {
+    if (!guide || !quote || busy) return;
+    setConfirmed(true);
+    setAsk(true);
+  }
+
+  async function send() {
+    if (!guide || !quote || !output || busy) return;
+    setAsk(false);
+    setBusy(true);
+    setOutcome(null);
+    setStage("envoi");
+    try {
+      const result = await runBlockout({
+        confirmed: true,
+        prompt: blockoutPrompt({ keys: [], seconds: output, looks: looks.length }),
+        seconds: output,
+        referenceSeconds: guide.seconds,
+        resolution,
+        ratio: guide.ratio,
+        guide: await blobOf(guide, "video"),
+        looks: await Promise.all(looks.map(item => blobOf(item, "image"))),
+        onStage: setStage,
+      });
+      setOutcome(result);
+      if (!result.ok && result.reconnect) setSheet("connect");
+    } finally {
+      setBusy(false);
+      setStage(null);
+    }
+  }
 
   const shelf = (kind: "video" | "audio" | "image") => saved.filter(item => item.kind === kind);
 
@@ -150,7 +202,26 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
       {open === "looks" && <Shelf items={shelf("image")} empty={t("blockout.musicEmpty")} onPick={item => { setLooks(current => current.length >= BLOCKOUT_LOOKS_MAX ? current : [...current, item]); setOpen(null); }} />}
     </div>
 
-    <button type="button" className="u-primary" data-blockout-confirm={ready.ok ? "ready" : ready.reason} disabled={!guide || !quote} aria-describedby="u-blockout-price" onClick={() => setConfirmed(true)}>{t("blockout.confirm")}</button>
+    <button type="button" className="u-primary" data-blockout-confirm={ready.ok ? "ready" : ready.reason} disabled={!guide || !quote || busy} aria-describedby="u-blockout-price" onClick={askToRender}>{t("blockout.confirm")}</button>
+    {stage && <div data-blockout-progress="">
+      <ComfyProgress label={t(`barre.fil.stage.${stage}`)} elapsedSec={elapsed} typicalSec={TYPICAL_WAIT_SEC.video} note={t("finaliser.keepOpen")} marker="blockout" />
+    </div>}
+    {outcome && !outcome.ok && <p className="u-why" role="alert" data-blockout-fail="" data-fail-kind={outcome.kind ?? "other"}>{say(outcome.message)}</p>}
+    {outcome?.ok && <div data-blockout-result="">
+      <video src={outcome.url} controls playsInline />
+      <p data-blockout-cost={outcome.cost === null ? "unread" : "read"}>{outcome.cost !== null ? t("finaliser.cost", withCreditCounts({ credits: formatCredits(outcome.cost) }, "credits")) : t("outils.costUnread")}</p>
+    </div>}
+    {ask && quote && <div className="u-confirm-layer">
+      <div role="dialog" aria-modal="true" aria-labelledby="u-blockout-ask" className="u-confirm" data-blockout-ask="">
+        <h2 id="u-blockout-ask">{t("outils.confirmTitle")}</h2>
+        <p data-blockout-ask-price="">{pricePhrase(quote.credits, "run", locale)}</p>
+        <p>{t("outils.confirmNote")}</p>
+        <div className="u-confirm-actions">
+          <button type="button" className="u-primary" data-blockout-send="" onClick={() => void send()}>{t("outils.confirmYes")}</button>
+          <button type="button" className="u-link" data-blockout-cancel="" onClick={() => { setAsk(false); setConfirmed(false); }}>{t("outils.confirmNo")}</button>
+        </div>
+      </div>
+    </div>}
   </section>;
 }
 

@@ -41,6 +41,7 @@ function throwRouter(status: number, errorType: string): never {
   if (errorType === "insufficient_credits") throw new RenderError("credits", INSUFFICIENT_CREDITS_MESSAGE);
   if (errorType === "provider_error" || status === 502) throw new RenderError("failed", PROVIDER_ERROR_MESSAGE);
   if (errorType === "invalid_input" || status === 400 || status === 422) throw new RenderError("invalid", INVALID_INPUT_MESSAGE);
+  if (status === 402) throw new RenderError("failed", "Comfy a refusé la requête (HTTP 402). La cause exacte n'a pas été transmise ; un manque de crédits n'est pas confirmé.");
   throw new RenderError("failed", "Le routeur a refusé ce rendu. Rien n’a été enregistré.");
 }
 
