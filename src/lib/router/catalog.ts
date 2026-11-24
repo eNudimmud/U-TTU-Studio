@@ -17,6 +17,8 @@ import {
   AVATAR_MIN_CREDITS, BRIA_EDIT_CREDITS, FILL_CREDITS, STRUCTURE_CREDITS,
   avatarBody, avatarQuote, eraseBody, extendBody, extendQuote, fillBody, relightBody, replaceBackgroundBody, structureBody,
 } from "./new-tools.ts";
+import { BLOCKOUT_MODEL, blockoutBody } from "./blockout.ts";
+import { seedanceBlockoutQuote } from "./price-models.ts";
 import {
   BRIA_OBJECT_CREDITS, DESCRIBE_CREDITS, DESCRIBE_HIGH, DESCRIBE_MODEL, ERASE_MASK_CREDITS, OMNI_CREDITS,
   SPA3D_CREDITS, STABILITY_CONTROL_CREDITS, STYLE_TRANSFER_CREDITS, VECTOR_CREDITS, VIDEO_BG_PER_SECOND, VIDEO_ERASE_PER_SECOND,
@@ -81,6 +83,8 @@ export interface RouterFiles {
   background?: string;
   /** Mask video, https URL. */
   maskUrl?: string;
+  /** Blockout look references, https URLs, at most four. */
+  lookUrls?: string[];
   /** Reference-video length in seconds. Seedance bills this apart from the output length. */
   referenceSeconds?: number;
   /** 480p, 720p, 1080p, or 4k. Absent: the route's own default. */
@@ -561,6 +565,13 @@ const ROUTES: readonly CreditRoute[] = [
     build: spa3dBody,
   },
   {
+    // Not a visitor card. Same Seedance model as vid-seedance. The shown price is seedanceBlockoutQuote.
+    tool: "vid-blockout", geste: "vid-blockout", model: BLOCKOUT_MODEL, delivery: "queue",
+    credits: seedanceBlockoutQuote({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" })!.shown,
+    high: seedanceBlockoutQuote({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" })!.ceiling,
+    build: blockoutBody,
+  },
+  {
     // Not a visitor card. Uttu describes a still with this model. The relay allow-list reads creditModels().
     tool: "uttu-decrire", geste: "uttu-decrire", model: DESCRIBE_MODEL, delivery: "sync",
     credits: DESCRIBE_CREDITS, high: DESCRIBE_HIGH,
@@ -614,6 +625,8 @@ export function seedreamEditCredits(images = 1): { credits: number; high: number
 export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean; referenceSeconds?: number; resolution?: string; ratio?: string; invoices?: readonly CostRecord[] } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
+  // The guide length is not the output length. Without both, there is no figure to show.
+  if (route.tool === "vid-blockout" && (!(options.seconds && options.seconds > 0) || !(options.referenceSeconds && options.referenceSeconds > 0))) return null;
   if (route.tool === "vid-continuer") return extendQuote(options.luma === true);
   if (route.tool === "vid-avatar") return avatarQuote(options.seconds);
   const chars = (options.prompt ?? "").trim().length;

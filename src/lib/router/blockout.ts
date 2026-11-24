@@ -1,0 +1,179 @@
+// Blockout → final render. Seedance 2.5 reference.
+// The price is seedanceBlockoutQuote: the guide length is its own argument.
+// No network. Comfy stays mocked in tests. The body never carries a model_provider field.
+// Not a visitor card. A send still needs blockoutReady.
+
+import { spendAllowed } from "../creation/quotes.ts";
+import { focalFor } from "../repere3d/capture.ts";
+import { boussole } from "../repere3d/contexte.ts";
+import { samplePath, type CameraKey } from "../repere3d/pose.ts";
+import type { RouterFiles } from "./catalog.ts";
+import { seedanceBlockoutQuote, seedanceResolution, type SeedanceResolution } from "./price-models.ts";
+
+/** The paid test's bill for 5 s out + 5 s in at 720p. The screen prints the quote rounded up. */
+export const BLOCKOUT_BILLED_CREDITS_5S_720 = 418.85;
+
+export const BLOCKOUT_RESOLUTIONS = ["480p", "720p", "1080p", "4k"] as const;
+export type BlockoutResolution = SeedanceResolution;
+export const BLOCKOUT_LOOKS_MAX = 4;
+export const BLOCKOUT_MODEL = "byteplus/dreamina-seedance-2-5-260628";
+
+const FRAMES: readonly (readonly [string, number])[] = [
+  ["16:9", 16 / 9], ["9:16", 9 / 16], ["1:1", 1], ["4:3", 4 / 3], ["3:4", 3 / 4], ["21:9", 21 / 9], ["9:21", 9 / 21],
+];
+
+export function isBlockoutResolution(value: string | undefined): value is BlockoutResolution {
+  return (BLOCKOUT_RESOLUTIONS as readonly string[]).includes(value ?? "");
+}
+
+/** The frame the picture actually has. Null when the size is unknown. */
+export function blockoutRatio(width: number, height: number): string | null {
+  if (!(width > 0 && height > 0)) return null;
+  const value = width / height;
+  let best: readonly [string, number] = FRAMES[0];
+  let gap = Number.POSITIVE_INFINITY;
+  for (const item of FRAMES) {
+    const next = Math.abs(item[1] - value);
+    if (next < gap) { gap = next; best = item; }
+  }
+  return best[0];
+}
+
+/**
+ * What the screen prints. Output length and guide length are separate.
+ * 5 s at 720p 16:9 with a 5 s guide is 419. No length: nothing to show.
+ */
+export function blockoutShown(input: { outputSeconds?: number; referenceSeconds?: number; resolution?: string; ratio?: string }): number | null {
+  if (!(input.outputSeconds && input.outputSeconds > 0) || !(input.referenceSeconds && input.referenceSeconds > 0)) return null;
+  return seedanceBlockoutQuote({
+    outputSeconds: input.outputSeconds,
+    referenceSeconds: input.referenceSeconds,
+    resolution: input.resolution,
+    ratio: input.ratio,
+  })?.shown ?? null;
+}
+
+/** Integer seconds inside the 2–30 s window. A missing length stays missing. */
+export function blockoutSeconds(raw: number | undefined): number | null {
+  if (!(typeof raw === "number" && Number.isFinite(raw) && raw > 0)) return null;
+  return Math.round(Math.min(30, Math.max(2, raw)));
+}
+
+export function blockoutResolution(value: string | undefined): BlockoutResolution {
+  return seedanceResolution(value);
+}
+
+/** Nothing is sent without a public guide, a legal look count, both lengths and a confirm. */
+export function blockoutReady(input: { video: boolean; looks: number; seconds?: number; referenceSeconds?: number; resolution?: string; ratio?: string; confirmed: boolean }): { ok: true } | { ok: false; reason: "video" | "looks" | "duration" | "confirm" } {
+  if (!input.video) return { ok: false, reason: "video" };
+  if (!Number.isInteger(input.looks) || input.looks < 0 || input.looks > BLOCKOUT_LOOKS_MAX) return { ok: false, reason: "looks" };
+  const shown = blockoutShown({ outputSeconds: input.seconds, referenceSeconds: input.referenceSeconds, resolution: input.resolution, ratio: input.ratio });
+  if (shown === null) return { ok: false, reason: "duration" };
+  if (!spendAllowed(shown, input.confirmed)) return { ok: false, reason: "confirm" };
+  return { ok: true };
+}
+
+function clean(text: string, max = 400): string {
+  return text.replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+function stamp(seconds: number): string {
+  const rounded = Math.round(seconds * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+/** What the frame shows. The viewpoint, not the device (smart-prompting). */
+function viewpoint(pose: CameraKey): string {
+  const eye = pose.height <= 3
+    ? "Seen from street level at eye height"
+    : `Seen from about ${Math.round(pose.height)} m above the ground`;
+  const focal = focalFor(pose.fov);
+  const field = focal <= 24 ? "a wide view" : focal <= 55 ? "a natural view" : "a tight, compressed view";
+  const tilt = Math.round(pose.tilt);
+  const tiltText = tilt === 0 ? "with a level horizon" : tilt < 0 ? `looking ${-tilt}° down` : `looking ${tilt}° up`;
+  return `${eye}, facing ${boussole(pose.heading)}, ${field}, ${tiltText}`;
+}
+
+function travel(a: CameraKey, b: CameraKey): string {
+  const bits: string[] = [];
+  if (Math.abs(b.height - a.height) >= 0.5) bits.push(b.height > a.height ? "the view rises" : "the view descends");
+  const turn = Math.abs(((b.heading - a.heading + 540) % 360) - 180);
+  if (turn >= 8) bits.push(`the view turns toward ${boussole(b.heading)}`);
+  if (Math.abs(b.tilt - a.tilt) >= 3) bits.push(b.tilt < a.tilt ? "the view tilts down" : "the view tilts up");
+  return bits.length ? ` ${bits[0].charAt(0).toUpperCase()}${bits[0].slice(1)}${bits.length > 1 ? `, ${bits.slice(1).join(", ")}` : ""}.` : "";
+}
+
+function beats(keys: readonly CameraKey[], seconds: number): string[] {
+  if (keys.length === 0) return [`0–${stamp(seconds)} s: The same place, held.`];
+  const span = Math.max(1, keys.length - 1);
+  const lines: string[] = [];
+  for (let i = 0; i < span; i += 1) {
+    const a = samplePath(keys, i / span);
+    const b = samplePath(keys, (i + 1) / span);
+    lines.push(`${stamp(seconds * i / span)}–${stamp(seconds * (i + 1) / span)} s: ${viewpoint(a)}.${travel(a, b)}`);
+  }
+  return lines;
+}
+
+export interface BlockoutPromptInput {
+  keys: readonly CameraKey[];
+  seconds: number;
+  /** Place name, when the view has one. */
+  place?: string;
+  /** Look references already chosen, 0–4. */
+  looks?: number;
+  /** The visitor's own words, kept as they wrote them. */
+  wish?: string;
+}
+
+/**
+ * English prompt for the reference task. What the finished picture shows.
+ * @video_1 carries the camera and the layout. Each @image_n carries the look.
+ */
+export function blockoutPrompt(input: BlockoutPromptInput): string {
+  const seconds = blockoutSeconds(input.seconds) ?? 5;
+  const looks = Math.max(0, Math.min(BLOCKOUT_LOOKS_MAX, Math.round(input.looks ?? 0)));
+  const where = clean(input.place ?? "", 80) || "this place";
+  const images = Array.from({ length: looks }, (_, index) => `@image_${index + 1} is the look`);
+  const references = [`@video_1 is the camera and the layout`, ...images].join(". ") + ".";
+  const wish = clean(input.wish ?? "");
+  const summary = `A photoreal view of ${where}, the same buildings and ground as @video_1${looks ? ", in the look of the reference images" : ""}.${wish ? ` ${wish}` : ""}`;
+  const subject = `${where}, as it really looks. The buildings hold their count, their places and their roof shapes.`;
+  const style = looks
+    ? "Photoreal. The light and the materials are those of the reference images, and the place as it really looks."
+    : "Photoreal, the place as it really looks.";
+  const consistency = looks
+    ? "Building count, placement and roof shapes stay those of @video_1 and the image references."
+    : "Building count, placement and roof shapes stay those of @video_1.";
+  return [
+    `References. ${references}`,
+    `Summary. ${summary}`,
+    `Subject. ${subject}`,
+    ...beats(input.keys, seconds),
+    "Camera. Follow the @video_1 trajectory exactly.",
+    `Style. ${style}`,
+    `Consistency. ${consistency}`,
+  ].join("\n");
+}
+
+/** Seedance 2.5 reference body. The guide is an https URL. Look images are too. The model makes no audio. */
+export function blockoutBody(input: RouterFiles): Record<string, unknown> {
+  const seconds = blockoutSeconds(input.seconds);
+  const resolution = blockoutResolution(input.resolution);
+  const known = FRAMES.some(([name]) => name === input.ratio);
+  const ratio = known ? input.ratio : input.aspect === "vertical" ? "9:16" : "16:9";
+  const looks = (input.lookUrls ?? []).filter(url => url.startsWith("https://")).slice(0, BLOCKOUT_LOOKS_MAX);
+  const video = input.videoUrl?.startsWith("https://") ? input.videoUrl : "";
+  return {
+    content: [
+      { type: "text", text: input.prompt },
+      { type: "video_url", role: "reference_video", video_url: { url: video } },
+      ...looks.map(url => ({ type: "image_url", role: "reference_image", image_url: { url } })),
+    ],
+    ...(seconds ? { duration: seconds } : {}),
+    resolution,
+    ratio,
+    generate_audio: false,
+    omni_reference_task_type: "reference",
+  };
+}

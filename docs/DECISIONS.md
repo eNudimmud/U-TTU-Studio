@@ -819,3 +819,8 @@ La première livraison vendait le « Look-Lock Pack » (CHF 800–2 500) et une 
 - **Décision :** noms de sections en anglais : CAST · SET · SHOOT · EDIT, puis FINISH. L'outil de retouche s'appelle Retouch pour ne pas se confondre avec EDIT.
 - **Fait :** les images de partage (`public/og.jpg`, `public/og/{accueil,studio,creations}.jpg`) sont régénérées en anglais, 1200×630, adresse `?v=4`.
 - **Hypothèse (suite) :** les ancres d'URL (`#personnage`, `#prise`, `#outils`…), le format des fiches du coffre Obsidian et le format des nombres de crédits (fr-CH) restent tels quels. Les changer casserait des liens et des coffres existants.
+
+## 2026-11-23 · Blockout 3D → rendu : Seedance pour cet outil
+
+- **Décision JD :** la décision du 2026-10-16 « pas de Seedance » (caméra maîtrisée, prévis open source) est levée pour le rendu du blockout 3D seulement. Le guide part vers Seedance 2.5 (`byteplus/dreamina-seedance-2-5-260628`), tâche `reference`. Le modèle ne fabrique pas de son. Une musique, si le visiteur en met une, vient d’un fichier de son appareil ou d’un fichier déjà enregistré dans le studio. Le devis est le calcul honnête de Seedance : la durée du guide n’est pas copiée sur la durée de sortie. 5 s, 720p, 16:9, guide de 5 s s’affiche « ≈ 419 crédits estimés » (la facture mesurée était 418,85). 1080p ≈ 1 031, un guide de 10 s pour 5 s de sortie ≈ 628, 4K ≈ 1 709. Le maximum du routeur ne s’affiche jamais. Rien n’est envoyé sans confirmation. Le coût réel est seulement l’en-tête de la facture.
+- **Pas fait :** pas de carte dans les outils. Les autres boutons ne deviennent pas Seedance. Aucun champ `model_provider`. Comfy seulement.

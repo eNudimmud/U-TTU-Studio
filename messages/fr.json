@@ -3252,5 +3252,24 @@
     "categories": "Catégories",
     "inBrowser": "Dans le navigateur",
     "onDevice": "Sur cet appareil"
+  },
+  "blockout": {
+    "title": "Rendre le blockout",
+    "line": "Un plan photoréel qui suit ton trajet de caméra.",
+    "needVideo": "Il manque la vidéo guide. Rien n’a été envoyé.",
+    "needLooks": "Quatre images de look, pas plus.",
+    "confirm": "Ça envoie le guide.",
+    "priceWait": "Le prix s’affiche quand la durée de ton guide est connue.",
+    "size": "Taille",
+    "output": "Durée du plan",
+    "guide": "Vidéo guide",
+    "guideMeta": "{n} s · {ratio}",
+    "music": "Musique",
+    "musicDevice": "Un fichier sur ton appareil",
+    "musicStudio": "Un fichier enregistré dans le studio",
+    "musicEmpty": "Aucun fichier enregistré dans le studio pour l’instant.",
+    "looks": "Images de look",
+    "fromDevice": "Sur ton appareil",
+    "fromStudio": "Enregistré dans le studio"
   }
 }

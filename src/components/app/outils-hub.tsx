@@ -11,6 +11,7 @@ import type { AbstractIntlMessages } from "next-intl";
 import { useAgentDraft } from "./use-agent-draft";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { BlockoutSheet } from "./blockout-sheet";
 import { LienAbonnement } from "./lien-abonnement";
 import { RunsMark } from "./runs-mark";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "./comfy-progress";
@@ -104,6 +105,7 @@ function nomModele(t: (key: string) => string, id: string) {
 export function OutilsHub({ tool, early = false, storyboardMessages = null }: { tool: string | null; early?: boolean; storyboardMessages?: AbstractIntlMessages | null }) {
   const { outilsFiltre } = useStudio();
   if (tool === "gaming") return <BarreHome gaming early={early} />;
+  if (tool === "vid-blockout") return <BlockoutSheet onBack={() => backToTools(null)} />;
   if (tool === REPERAGE_ID) return <ReperageTool onBack={() => backToTools(null)} />;
   const category = tool ? categoryOf(tool) : null;
   if (category) return <BarreHome category={category} early={early} />;
