@@ -7,6 +7,8 @@ import type { FiltreGestes } from "../workflows/registre.ts";
 import type { Copy, WorkflowManifest } from "../workflow-import/schema.ts";
 import { defaultModel, ownJobs, subscriptionJobs, workflowManifest, type WorkflowJob } from "../workflow-import/jobs.ts";
 import { workflowPriceLabel, workflowQuote } from "../workflow-import/quote.ts";
+import { cadreQuote } from "../creation/decor-cadre.ts";
+import { seedanceBlockoutQuote } from "../router/price-models.ts";
 import { outilsAbonnement } from "./access.ts";
 import { intentDe, outilsPublics, type Outil } from "./catalogue.ts";
 import { pricePhrase } from "./model-label.ts";
@@ -17,6 +19,9 @@ import { readLocaleValue, type Locale } from "../i18n/config.ts";
 
 /** The on-device montage bench (no credits). It opens the Montage screen, not a #outils/<id> panel. */
 export const MONTAGE_CARD = "montage";
+
+/** Render the blockout. A Tools card, not a catalogue row: the panel is BlockoutSheet. */
+export const BLOCKOUT_CARD = "vid-blockout";
 
 const copy = (en: string, fr: string, de: string, es: string): Copy => ({ en, fr, de, es });
 
@@ -120,6 +125,7 @@ export const TASKS: readonly Task[] = [
     o("vid-wan"),
     o("camera-move", copy("With a camera move", "Avec un mouvement de caméra", "Mit Kamerabewegung", "Con un movimiento de cámara")),
   ] },
+  { id: "render-blockout", category: "make-video", title: copy("Render the blockout", "Rendre le blockout", "Blockout ausgeben", "Renderizar el blockout"), line: copy("A photoreal shot that follows your camera path.", "Un plan photoréel qui suit ton trajet de caméra.", "Eine fotoreale Einstellung, die deiner Kamerafahrt folgt.", "Un plano fotorrealista que sigue tu recorrido de cámara."), keywords: "blockout 3D camera path", options: [o(BLOCKOUT_CARD)] },
   { id: "talk", category: "make-video", title: copy("Make a picture talk", "Faire parler une image", "Ein Bild sprechen lassen", "Hacer hablar a una imagen"), line: copy("A face says your line", "Un visage dit ton texte", "Ein Gesicht spricht deinen Satz", "Una cara dice tu frase"), keywords: "avatar lip", options: [
     o("talking-from-line", copy("Type the line", "Écrire la réplique", "Den Satz schreiben", "Escribir la frase")),
     o("vid-avatar", copy("From a voice recording", "À partir d'une voix", "Aus einer Sprachaufnahme", "A partir de una grabación de voz")),
@@ -212,6 +218,7 @@ export type OptionSource =
   | { kind: "outil"; outil: Outil }
   | { kind: "job"; job: WorkflowJob; manifest: WorkflowManifest | null }
   | { kind: "reperage" }
+  | { kind: "blockout" }
   | { kind: "montage" };
 
 export interface ResolvedOption {
@@ -238,9 +245,18 @@ const toolsQuote = (outil: Outil) => outilQuote(outil, { seconds: outil.id === "
 // A catalogue card opens on its own Router model, credits alone, even when a Comfy Cloud workflow of the
 // same job quotes less: the workflow needs a Cloud subscription (22.11 audit P0-2). It stays one tap away
 // in the tool's model list, marked.
-function resolve(option: TaskOption, credit: Map<string, Outil>, sub: Map<string, Outil>, jobs: Map<string, WorkflowJob>, gpuJobs: Map<string, WorkflowJob>): ResolvedOption | null {
+function resolve(option: TaskOption, credit: Map<string, Outil>, sub: Map<string, Outil>, jobs: Map<string, WorkflowJob>, gpuJobs: Map<string, WorkflowJob>, filtre: FiltreGestes): ResolvedOption | null {
   const base = option.hint ? { card: option.card, hint: option.hint } : { card: option.card };
-  if (option.card === REPERAGE_ID) return { ...base, billing: "free", credits: 0, source: { kind: "reperage" } };
+  if (option.card === REPERAGE_ID) {
+    // The 3D walk stays free. The figure is the set created afterwards (Nano Banana 2.1).
+    const decor = cadreQuote(0);
+    return { ...base, billing: "cloud", credits: decor?.credits ?? null, source: { kind: "reperage" } };
+  }
+  if (option.card === BLOCKOUT_CARD) {
+    if (filtre.openWeightsOnly) return null;
+    const shown = seedanceBlockoutQuote({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" })?.shown ?? null;
+    return { ...base, billing: "credits", credits: shown, source: { kind: "blockout" } };
+  }
   if (option.card === MONTAGE_CARD) return { ...base, billing: "free", credits: 0, source: { kind: "montage" } };
   const outil = credit.get(option.card);
   if (outil) return { ...base, billing: "credits", credits: toolsQuote(outil)?.credits ?? null, source: { kind: "outil", outil } };
@@ -269,7 +285,7 @@ export function tasksFor(filtre: FiltreGestes = {}): ResolvedTask[] {
   const gpuJobs = new Map((filtre.openWeightsOnly ? [] : subscriptionJobs()).map(job => [job.id, job]));
   return TASKS.flatMap(task => {
     const options = task.options
-      .flatMap(option => resolve(option, credit, sub, jobs, gpuJobs) ?? [])
+      .flatMap(option => resolve(option, credit, sub, jobs, gpuJobs, filtre) ?? [])
       .map((option, index) => ({ option, index }))
       .sort((a, b) => GROUP[a.option.billing] - GROUP[b.option.billing] || (a.option.credits ?? Number.MAX_SAFE_INTEGER) - (b.option.credits ?? Number.MAX_SAFE_INTEGER) || a.index - b.index)
       .map(item => item.option);
@@ -282,6 +298,7 @@ export function optionPrice(option: ResolvedOption, locale: string): string | nu
   if (option.billing !== "credits" && option.billing !== "cloud") return null;
   const source = option.source;
   if (source.kind === "job") return source.manifest ? workflowPriceLabel(source.manifest, {}, locale) : null;
+  if ((source.kind === "blockout" || source.kind === "reperage") && option.credits) return pricePhrase(option.credits, "run", locale);
   if (source.kind !== "outil") return null;
   const quote = toolsQuote(source.outil);
   return quote ? pricePhrase(quote.credits, "run", locale) : null;
@@ -291,6 +308,7 @@ export function optionPrice(option: ResolvedOption, locale: string): string | nu
 export function optionTool(option: ResolvedOption): string {
   const source = option.source;
   if (source.kind === "reperage") return REPERAGE_ID;
+  if (source.kind === "blockout") return BLOCKOUT_CARD;
   if (source.kind === "montage") return MONTAGE_CARD;
   if (source.kind === "job") return source.job.id;
   return source.outil.id;
@@ -299,7 +317,8 @@ export function optionTool(option: ResolvedOption): string {
 /** The model name a sheet shows for an option. `text` reads a message key and is undefined when the key is missing. */
 export function optionModel(option: ResolvedOption, lang: Locale, text: (key: string) => string | undefined): string {
   const source = option.source;
-  if (source.kind === "reperage") return text("toolsPage.inBrowser") ?? REPERAGE_ID;
+  if (source.kind === "reperage") return text("rep3d.model") ?? REPERAGE_ID;
+  if (source.kind === "blockout") return text("blockout.model") ?? BLOCKOUT_CARD;
   if (source.kind === "montage") return text("toolsPage.onDevice") ?? MONTAGE_CARD;
   if (source.kind === "job") return source.manifest?.model ?? source.job.title[lang];
   const { outil } = source;

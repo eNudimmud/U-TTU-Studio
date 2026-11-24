@@ -19,7 +19,7 @@ export const NOMBRE_OUTILS_OPEN_WEIGHTS = 34;
 export const NOMBRE_OUTILS_CREDITS = 48;
 
 /** Tools cards on a credits build (the default). */
-export const NOMBRE_CARTES_CREDITS = 60;
+export const NOMBRE_CARTES_CREDITS = 61;
 
 /** Tools cards on the open-weights build (NEXT_PUBLIC_GPU_QUEUE=on). */
 export const NOMBRE_CARTES_OPEN_WEIGHTS = 31;

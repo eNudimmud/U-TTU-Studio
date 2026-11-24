@@ -161,7 +161,10 @@ export function patchGraph(
     for (const slot of group) {
       const node = next[slot.node];
       if (!node?.inputs) return null;
-      node.inputs[slot.input] = value;
+      const current = node.inputs[slot.input];
+      // A chip's value is a string. A numeric graph input (Seedance duration) stays a number.
+      const numeric = typeof current === "number" && (typeof value === "string" || typeof value === "number") ? Number(value) : Number.NaN;
+      node.inputs[slot.input] = Number.isFinite(numeric) ? numeric : value;
     }
   }
   shapeAleph(next, chosenFile(manifest, values));

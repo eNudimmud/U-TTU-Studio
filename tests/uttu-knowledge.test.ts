@@ -51,7 +51,7 @@ for (const gpu of [false, true]) test(`Uttu knows exactly the Tools page (${gpu 
       assert.equal(k.locales[l].tasks[task.id].options.length, task.options.length, `${l} ${task.id}`);
     }
   }
-  if (!gpu) assert.equal(k.tasks.length, 60);
+  if (!gpu) assert.equal(k.tasks.length, 61);
   // The Montage tool is a Tools card, opened at #outils/montage.
   assert.equal(MONTAGE_CARD, "montage");
   assert.equal(k.tasks.find(t => t.options.some(o => o.tool === MONTAGE_CARD))?.href, "/studio#outils/montage");

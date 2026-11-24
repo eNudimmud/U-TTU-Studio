@@ -1,4 +1,5 @@
 import { defineWorkflow } from "../../../lib/workflow-import/schema.ts";
+import { seedanceShotInputs, seedanceShotSlots } from "../../../lib/workflow-import/seedance-shot.ts";
 
 export const manifest = defineWorkflow({
   "schema": 1,
@@ -34,6 +35,7 @@ export const manifest = defineWorkflow({
     "es": "Una escena escrita se convierte en un tablero de ocho viñetas y luego en un plano que lo sigue."
   },
   "inputs": [
+    ...seedanceShotInputs(10),
     {
       "kind": "textarea",
       "key": "scene",
@@ -49,10 +51,12 @@ export const manifest = defineWorkflow({
   "price": {
     "source": "estimate_credits",
     "unit": "run",
-    "credits": 457,
+    "credits": 701,
+    "formula": "seedance",
     "llmExtra": true
   },
   "slots": [
+    ...seedanceShotSlots("23"),
     {
       "key": "scene",
       "node": "24",

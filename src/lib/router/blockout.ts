@@ -1,7 +1,7 @@
 // Blockout → final render. Seedance 2.5 reference.
 // The price is seedanceBlockoutQuote: the guide length is its own argument.
 // No network. Comfy stays mocked in tests. The body never carries a model_provider field.
-// Not a visitor card. A send still needs blockoutReady.
+// A visitor card on Make a video. A send still needs blockoutReady.
 
 import { spendAllowed } from "../creation/quotes.ts";
 import { focalFor } from "../repere3d/capture.ts";
@@ -41,13 +41,15 @@ export function blockoutRatio(width: number, height: number): string | null {
 
 /**
  * What the screen prints. Output length and guide length are separate.
- * 5 s at 720p 16:9 with a 5 s guide is 419. No length: nothing to show.
+ * Until the guide is measured, the quote assumes a guide of the same length
+ * (the with-video rate, never the no-reference tariff). 5 s at 720p 16:9 is 419.
  */
 export function blockoutShown(input: { outputSeconds?: number; referenceSeconds?: number; resolution?: string; ratio?: string }): number | null {
-  if (!(input.outputSeconds && input.outputSeconds > 0) || !(input.referenceSeconds && input.referenceSeconds > 0)) return null;
+  if (!(input.outputSeconds && input.outputSeconds > 0)) return null;
+  const referenceSeconds = input.referenceSeconds && input.referenceSeconds > 0 ? input.referenceSeconds : input.outputSeconds;
   return seedanceBlockoutQuote({
     outputSeconds: input.outputSeconds,
-    referenceSeconds: input.referenceSeconds,
+    referenceSeconds,
     resolution: input.resolution,
     ratio: input.ratio,
   })?.shown ?? null;
@@ -67,6 +69,8 @@ export function blockoutResolution(value: string | undefined): BlockoutResolutio
 export function blockoutReady(input: { video: boolean; looks: number; seconds?: number; referenceSeconds?: number; resolution?: string; ratio?: string; confirmed: boolean }): { ok: true } | { ok: false; reason: "video" | "looks" | "duration" | "confirm" } {
   if (!input.video) return { ok: false, reason: "video" };
   if (!Number.isInteger(input.looks) || input.looks < 0 || input.looks > BLOCKOUT_LOOKS_MAX) return { ok: false, reason: "looks" };
+  // A price can assume the guide length. A send cannot: the guide has to be measured.
+  if (!(input.referenceSeconds && input.referenceSeconds > 0)) return { ok: false, reason: "duration" };
   const shown = blockoutShown({ outputSeconds: input.seconds, referenceSeconds: input.referenceSeconds, resolution: input.resolution, ratio: input.ratio });
   if (shown === null) return { ok: false, reason: "duration" };
   if (!spendAllowed(shown, input.confirmed)) return { ok: false, reason: "confirm" };

@@ -454,12 +454,31 @@ function GuidePick({ control, locale, value, busy, whyId, onPick }: {
   </div>;
 }
 
-function Field({ control, locale, busy, whyId, guide }: {
+function ChipRow({ control, locale, value, busy, whyId, onPick }: {
+  control: Extract<WorkflowManifest["inputs"][number], { kind: "select" }>;
+  locale: Locale;
+  value: string;
+  busy: boolean;
+  whyId: string;
+  onPick(value: string): void;
+}) {
+  const label = say(control.label, locale);
+  return <div className="u-field" data-import-chips={control.key}>
+    <span className="u-label">{label}</span>
+    <div className="u-guide-picks" role="group" aria-label={label}>
+      {control.options.map(option => <button key={option.value} type="button" className="u-chip" aria-pressed={value === option.value} data-import-choice={`${control.key}:${option.value}`} disabled={busy} aria-describedby={whyId} onClick={() => onPick(option.value)}>{say(option.label, locale)}</button>)}
+    </div>
+    <input type="hidden" name={control.key} value={value} data-import-input={control.key} />
+  </div>;
+}
+
+function Field({ control, locale, busy, whyId, guide, chip }: {
   control: WorkflowManifest["inputs"][number];
   locale: Locale;
   busy: boolean;
   whyId: string;
   guide?: { key: string; value: string; onPick(value: string): void };
+  chip?: { value: string; onPick(value: string): void };
 }) {
   const id = useId();
   const label = say(control.label, locale);
@@ -471,6 +490,7 @@ function Field({ control, locale, busy, whyId, guide }: {
   }
   if (control.kind === "select") {
     if (guide && control.key === guide.key) return <GuidePick control={control} locale={locale} value={guide.value} busy={busy} whyId={whyId} onPick={guide.onPick} />;
+    if (control.chips && chip) return <ChipRow control={control} locale={locale} value={chip.value} busy={busy} whyId={whyId} onPick={chip.onPick} />;
     return <label className="u-field u-tool-step" htmlFor={id}><span className="u-label">{label}</span>
       <select id={id} name={control.key} data-import-input={control.key} defaultValue={selectDefault(control)}>
         {control.options.map(option => <option key={option.value} value={option.value}>{say(option.label, locale)}</option>)}
@@ -610,7 +630,10 @@ export function ImportedSheet({ job, selected, onBack, embedded = false, onCatal
         const key = exclusiveFiles(model)?.key;
         if (!key) return;
         setAmounts(current => ({ ...current, [key]: value }));
-      })} />)}
+      })} chip={control.kind === "select" && control.chips ? {
+        value: String(amounts[control.key] ?? selectDefault(control)),
+        onPick: value => setAmounts(current => ({ ...current, [control.key]: value })),
+      } : undefined} />)}
       {model.consent ? <label className="u-import-field u-import-check"><input name="consent" data-import-consent="" type="checkbox" /><span>{copy.consent}</span></label> : null}
     </form>
     <button type="button" className="u-primary u-import-run" data-import-run="" disabled={reason !== null || busy} aria-busy={busy || undefined} aria-describedby={whyId} onClick={press}>{copy.run}</button>

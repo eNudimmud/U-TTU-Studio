@@ -66,7 +66,7 @@ test("pack: targeted FAQ first, places and the Tools page always, never over bud
   for (const id of allowedTools(k)) assert.ok(pack.includes(`- ${id}:`), id);
   // Every number before the FAQ is a registry quote, written « ≈ X–Y crédits … ».
   const head = pack.split("\nFAQ")[0];
-  assert.doesNotMatch(head.replace(/≈ [\d.,]+(?:–[\d.,]+)? crédits? (?:estimés?|mesurés?)/g, ""), /\d+(?:[.,]\d+)?\s*cr/);
+  assert.doesNotMatch(head.replace(/≈ [\d.,']+(?:–[\d.,']+)? crédits? (?:estimés?|mesurés?)/g, ""), /\d+(?:[.,]\d+)?\s*cr/);
   const tiny = buildPack(k, "de", "Wie fange ich an?", 900);
   assert.ok(tiny.length <= 900);
   const de = buildPack(k, "de", "Wie fange ich an?");
@@ -111,7 +111,7 @@ test("cost: studio math from the Router rate card, ceiling shown before the firs
   const e = estimateBody(body);
   assert.equal(e.inputTokens, Math.ceil(JSON.stringify(body).length / 3));
   assert.equal(e.outputTokens, MAX_OUTPUT_TOKENS);
-  // The Tools page (60 cards and their models) travels with every message: ≈ 0.3, under the 0.4 ceiling.
+  // The Tools page (61 cards and their models) travels with every message: ≈ 0.3, under the 0.4 ceiling.
   assert.ok(e.credits > 0.2 && e.credits < 0.35, String(e.credits));
   const ceiling = perMessageCeiling(k);
   assert.equal(ceiling, 0.4);

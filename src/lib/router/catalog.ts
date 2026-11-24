@@ -565,7 +565,7 @@ const ROUTES: readonly CreditRoute[] = [
     build: spa3dBody,
   },
   {
-    // Not a visitor card. Same Seedance model as vid-seedance. The shown price is seedanceBlockoutQuote.
+    // Visitor card on Make a video. Same Seedance model as vid-seedance. The shown price is seedanceBlockoutQuote.
     tool: "vid-blockout", geste: "vid-blockout", model: BLOCKOUT_MODEL, delivery: "queue",
     credits: seedanceBlockoutQuote({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" })!.shown,
     high: seedanceBlockoutQuote({ outputSeconds: 5, referenceSeconds: 5, resolution: "720p", ratio: "16:9" })!.ceiling,
@@ -625,8 +625,22 @@ export function seedreamEditCredits(images = 1): { credits: number; high: number
 export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean; referenceSeconds?: number; resolution?: string; ratio?: string; invoices?: readonly CostRecord[] } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
-  // The guide length is not the output length. Without both, there is no figure to show.
-  if (route.tool === "vid-blockout" && (!(options.seconds && options.seconds > 0) || !(options.referenceSeconds && options.referenceSeconds > 0))) return null;
+  // A blockout always sends a guide. Until that guide is measured, quote a guide of the output length
+  // (the with-video rate). No output length: nothing to show. Sending still requires the real guide.
+  if (route.tool === "vid-blockout") {
+    if (!(options.seconds && options.seconds > 0)) return null;
+    const referenceSeconds = options.referenceSeconds && options.referenceSeconds > 0 ? options.referenceSeconds : options.seconds;
+    const priced = honestQuote(null, {
+      model: route.model,
+      outputSeconds: options.seconds,
+      referenceSeconds,
+      resolution: options.resolution ?? "720p",
+      ratio: options.ratio ?? "16:9",
+      imageCount: options.images ?? 0,
+    }, options.invoices ?? []);
+    if (!priced || priced.stale) return null;
+    return { credits: priced.displayed, high: priced.ceiling };
+  }
   if (route.tool === "vid-continuer") return extendQuote(options.luma === true);
   if (route.tool === "vid-avatar") return avatarQuote(options.seconds);
   const chars = (options.prompt ?? "").trim().length;

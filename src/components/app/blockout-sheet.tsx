@@ -64,8 +64,13 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
     setConfirmed(false);
   }
 
-  const quote = guide && output
-    ? creditQuote("vid-blockout", { seconds: output, referenceSeconds: guide.seconds, resolution, ratio: guide.ratio })
+  const quote = output
+    ? creditQuote("vid-blockout", {
+      seconds: output,
+      referenceSeconds: guide?.seconds && guide.seconds > 0 ? guide.seconds : output,
+      resolution,
+      ratio: guide?.ratio ?? "16:9",
+    })
     : null;
   const ready = blockoutReady({
     video: Boolean(guide),
@@ -83,7 +88,8 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
     <button type="button" className="u-secondary u-outils-back" data-outils-back="" onClick={onBack}>← {t("outils.back")}</button>
     <h1 id="u-title">{t("blockout.title")}</h1>
     <p>{t("blockout.line")}</p>
-    <p id="u-blockout-price" data-blockout-price={quote ? String(quote.credits) : ""}>{quote ? pricePhrase(quote.credits, "run", locale) : t("blockout.priceWait")}</p>
+    <p id="u-blockout-price" data-blockout-price={quote ? String(quote.credits) : ""}>{quote ? pricePhrase(quote.credits, "run", locale) : ""}</p>
+    {quote && !guide ? <p className="u-blockout-note" data-blockout-note="">{t("blockout.priceWait", { n: String(output) })}</p> : null}
 
     <div>
       <p className="u-label">{t("blockout.guide")}</p>

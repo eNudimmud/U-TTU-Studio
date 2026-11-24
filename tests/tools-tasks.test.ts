@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { outilsAbonnement } from "../src/lib/outils/access.ts";
 import { intentDe, outilsPublics } from "../src/lib/outils/catalogue.ts";
 import { CATEGORIES, CATEGORY, CATEGORY_OF_SECTION, isCategory } from "../src/lib/outils/categories.ts";
-import { MONTAGE_CARD, TASKS, cardHeading, tasksFor } from "../src/lib/outils/tasks.ts";
+import { BLOCKOUT_CARD, MONTAGE_CARD, TASKS, cardHeading, optionModel, optionPrice, tasksFor } from "../src/lib/outils/tasks.ts";
 import { REPERAGE_ID } from "../src/lib/outils/vignettes.ts";
 import { ownJobs, subscriptionJobs } from "../src/lib/workflow-import/jobs.ts";
 import { LOCALES } from "../src/lib/i18n/config.ts";
@@ -15,7 +15,9 @@ const OPEN = { openWeightsOnly: true, nanoBanana: false };
 function everyCard(filtre: typeof CREDITS | typeof OPEN): string[] {
   const heads = [...outilsPublics(filtre), ...outilsAbonnement(filtre)].map(item => intentDe(item.id));
   const jobs = "openWeightsOnly" in filtre ? [] : [...ownJobs(), ...subscriptionJobs()].map(job => job.id);
-  return [...new Set([...heads, ...jobs, REPERAGE_ID, MONTAGE_CARD])];
+  const extra = [REPERAGE_ID, MONTAGE_CARD];
+  if (!("openWeightsOnly" in filtre)) extra.push(BLOCKOUT_CARD);
+  return [...new Set([...heads, ...jobs, ...extra])];
 }
 
 describe("tools tasks", () => {
@@ -38,12 +40,12 @@ describe("tools tasks", () => {
     assert.notEqual(cardHeading("vid-recadrer", "fr")?.title, cardHeading("ret-elargir", "fr")?.title);
   });
 
-  it("has six categories and sixty task cards with unique ids", () => {
+  it("has six categories and sixty-one task cards with unique ids", () => {
     assert.deepEqual([...CATEGORIES], ["make-image", "fix-image", "make-video", "fix-video", "sound", "3d"]);
-    assert.equal(TASKS.length, 60);
+    assert.equal(TASKS.length, 61);
     assert.equal(new Set(TASKS.map(task => task.id)).size, TASKS.length);
     const counts = CATEGORIES.map(id => tasksFor(CREDITS).filter(task => task.category === id).length);
-    assert.deepEqual(counts, [12, 14, 9, 11, 10, 4]);
+    assert.deepEqual(counts, [12, 14, 10, 11, 10, 4]);
   });
 
   it("lists every card of the credits build exactly once, subscription ones inside their task", () => {
@@ -100,13 +102,21 @@ describe("tools tasks", () => {
     }
     const retouch = tasksFor(CREDITS).find(task => task.id === "retouch")!;
     assert.deepEqual(retouch.options.map(option => [option.card, option.billing]), [["ret-modifier", "credits"], ["edit-with-reference", "cloud"]]);
-    assert.equal(options.filter(option => option.billing === "cloud").length, 43);
+    assert.equal(options.filter(option => option.billing === "cloud").length, 44);
     assert.equal(options.filter(option => option.billing === "subscription").length, 26);
   });
 
-  it("marks scouting and montage as free", () => {
+  it("marks montage as free, and scouting by the set it creates afterwards", () => {
     const free = tasksFor(CREDITS).flatMap(task => task.options).filter(option => option.billing === "free");
-    assert.deepEqual(free.map(option => option.card).sort(), [MONTAGE_CARD, REPERAGE_ID].sort());
+    assert.deepEqual(free.map(option => option.card), [MONTAGE_CARD]);
+    const scout = tasksFor(CREDITS).find(task => task.id === "scout")!;
+    assert.equal(scout.options[0].billing, "cloud");
+    assert.equal(scout.options[0].credits, 13);
+    assert.equal(optionModel(scout.options[0], "en", key => (key === "rep3d.model" ? "Nano Banana 2.1" : undefined)), "Nano Banana 2.1");
+    assert.match(optionPrice(scout.options[0], "en") ?? "", /^≈ .+ credits estimated$/);
+    const blockout = tasksFor(CREDITS).find(task => task.id === "render-blockout")!;
+    assert.match(blockout.keywords ?? "", /blockout/);
+    assert.match(blockout.keywords ?? "", /3D/);
   });
 
   it("writes every title, line, hint and category in the four languages", () => {

@@ -53,6 +53,7 @@ export function ReperageTool({ onBack }: { onBack(): void }) {
       <p className="u-small" data-reperage-kept={kept}>{kept > 0 ? t("rep3d.kept", { n: String(kept) }) : t("rep3d.keptNone")}</p>
       <p className="u-small" data-reperage-decor="">{t("rep3d.toolQuote")} <span className="u-cost-est">{t("rep3d.quote", { n: Math.round(low.credits), credits: formatCredits(low.credits) })}</span> · <span data-runs="cloud">{t("toolsPage.runsCloud")}</span></p>
     </section>
+    <a className="u-scout-video" href="#outils/vid-blockout" data-blockout-from-scout="">{t("rep3d.toVideo")}</a>
     {open && <Sheet
       onClose={close}
       onCapture={input => saveLieuCapture(input)}
