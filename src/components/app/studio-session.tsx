@@ -12,6 +12,7 @@ import { readFrontmatter, list, withFrontmatter } from "@/lib/coffre/markdown";
 import { castNote } from "@/lib/creation/fiche";
 import { runStem, type StemKind } from "@/lib/creation/stem";
 import { deliverVoice } from "@/lib/son/deliver";
+import { ajouterCouts, type AppelSon, type CoutVu } from "@/lib/son/lot";
 import { SFX_DEFAULT_SECONDS, musicQuote, sfxQuote, voiceQuote } from "@/lib/montage/quotes";
 import { gesteOuvert, gesteParId, gesteVisible, NOEUD_SORTIE, templatePartenaire, type FiltreGestes, type RoleRef } from "@/lib/workflows/registre";
 import { captureFiles } from "@/lib/repere3d/capture";
@@ -45,7 +46,7 @@ import { honestQuote, type HonestQuote } from "@/lib/router/estimate";
 import { HTTPS_STILLS, HTTPS_VIDEOS, SECOND_STILLS, routerResultExtension, sniffRouterBytes } from "@/lib/router/nov15";
 import { scaleStillMinSide } from "@/lib/router/scale-still";
 import { joinContinuation } from "@/lib/router/continue";
-import { routeForRun, standardFallbackTool } from "@/lib/router/catalog";
+import { routeForRun, standardFallbackTool, type RouterFiles } from "@/lib/router/catalog";
 import { fitRouterFile } from "@/lib/router/fit";
 import { audioOutput, imageOutput, videoOutput, meshOutput, jobStage, createRenderClient, RenderError, type JobStage, type RenderClient } from "@/lib/render/client";
 import { graphVerdict } from "@/lib/cinema/workflow-policy";
@@ -198,6 +199,25 @@ export interface ImportedRunInput { manifest: WorkflowManifest; graph: ApiGraph 
 /** A refusal carries Comfy's own first line in `detail` when there is one. */
 export type ImportedRunResult = { ok: true; url: string } | { ok: false; code: string; detail?: string };
 
+export interface SonLotInput {
+  outil: string;
+  calls: AppelSon[];
+  confirmed: boolean;
+  quote: number;
+  high: number;
+  seen?: CoutVu;
+}
+
+export type SonLotResult = { ok: true; blobs: Blob[]; credits: number | null; ids: string[] } | { ok: false; message: string };
+
+export interface LocalSonSave {
+  outil: string;
+  blob: Blob;
+  prompt: string;
+  devis: number;
+  cout: number | null;
+}
+
 export interface StudioSession {
   catalog: MediaCatalog | null;
   syncMedia(more?: boolean): Promise<void>;
@@ -273,6 +293,10 @@ export interface StudioSession {
   /** « Et ensuite ? » : one tool on an asset or a take. The source is never overwritten. */
   runSuite(input: SuiteRun): Promise<FinaliseOutcome>;
   runOutil(input: OutilRun): Promise<FinaliseOutcome>;
+  /** Several Router calls for one dialogue or one crowd. The caller mixes and saves. */
+  runSonLot(input: SonLotInput): Promise<SonLotResult>;
+  /** Write one local audio file and its note. The cost is the sum already counted. */
+  saveLocalSon(input: LocalSonSave): Promise<{ ok: true; path: string; url: string } | { ok: false; message: string }>;
   /** Imported workflow. Confirm is the caller's job. A missing key returns before any upload. */
   runImported(input: ImportedRunInput): Promise<ImportedRunResult>;
   /** Whether Comfy Cloud will queue a workflow for the linked account. A free read, no prompt. */
@@ -455,6 +479,10 @@ export interface OutilRun {
   /** Changer de voix: the voice the recording takes on. */
   audio2?: File;
   prompt: string;
+  /** Voice-over catalogue id. Absent keeps Sarah. */
+  voiceId?: string;
+  /** Dialogue speaker key → catalogue id. Absent keeps Roger then Laura. */
+  voices?: Record<string, string>;
   confirmed: boolean;
   aspect?: "horizontal" | "vertical";
   /** "16:9" | "9:16" | "1:1" | "4:3" when the visitor picked a frame. */
@@ -1653,6 +1681,8 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         if (HTTPS_VIDEOS.has(outil.id) && video) videoUrl = await upload(video);
         if (outil.id === "vid-effacer-video" && input.mask) maskUrl = await upload(input.mask);
         const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, imageUrl, image2Url, videoUrl, seconds: input.seconds, referenceSeconds: input.referenceSeconds, resolution: input.definition, transparent: input.transparent, sourceHeight: input.source?.height, mask: input.mask, maskUrl, lightType: input.lightType, lightDirection: input.lightDirection, controlStrength: input.controlStrength, generationId: input.generationId, selectPrompt: input.selectPrompt, changeStrength: input.changeStrength, background: input.background, lastImage: input.lastImage });
+        if (input.voiceId) files.voiceId = input.voiceId;
+        if (input.voices) files.voices = input.voices;
         input.onStage("calcul");
         const storage = typeof localStorage === "undefined" ? null : localStorage;
         const invoices = loadInvoices(storage);
@@ -1728,7 +1758,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const video = input.video ? await send(input.video, "video") : undefined;
       const audio = input.audio ? await send(input.audio, "son") : undefined;
       const audio2 = input.audio2 && outil.entrees.includes("audio2") ? await send(input.audio2, "voix") : undefined;
-      const built = creation ? (await readyTemplate<BubbleApi>("bubble")).bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : (await readyTemplate<GraphsApi>("graphs")).outilGraph(outil, { files: { images, video, audio, audio2 }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
+      const built = creation ? (await readyTemplate<BubbleApi>("bubble")).bubbleGraph({ mode: creation.mode, settings: creation.settings, images, audio, prompt: input.prompt, seed: randomSeed(), engine }) : (await readyTemplate<GraphsApi>("graphs")).outilGraph(outil, { files: { images, video, audio, audio2 }, prompt: input.prompt, seed: randomSeed(), aspect: input.aspect, elargir: input.elargir, fluidifier: input.fluidifier, seconds: input.seconds, mesh: input.mesh, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage, voiceId: input.voiceId, voices: input.voices });
       const lookNow = activeLook();
       const styledPrompt = [input.prompt.trim(), animeLookPromptSuffix(lookNow)].filter(Boolean).join("\n\n");
       const seed = randomSeed();
@@ -1804,6 +1834,67 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       setCreating(false);
     }
   }, [activeLook, animeLook, client, completePending, failOutcome, fingerprint, outilsFiltre, prefs, refreshBalance, reload, runSuite, store, t]);
+
+  const runSonLot = useCallback(async (input: SonLotInput): Promise<SonLotResult> => {
+    if (!input.calls.length || !spendAllowed(input.quote, input.confirmed)) return { ok: false, message: t("finaliser.noQuote") };
+    if (!client) return { ok: false, message: t("create.needLink") };
+    const fresh = await refreshBalance();
+    if (!creationAllowed(true, fresh?.credits ?? null, input.high)) return { ok: false, message: t("create.needCeiling") };
+    if (!fresh) return { ok: false, message: t("runtime.balanceUnreadable") };
+    setCreating(true);
+    const blobs: Blob[] = [];
+    const items: { id: string | null; credits: number | null }[] = [];
+    try {
+      for (const call of input.calls) {
+        const route = routeForTool(call.tool);
+        if (!route) return { ok: false, message: t("gestes.unwired") };
+        const files: RouterFiles = {
+          prompt: call.prompt,
+          aspect: "horizontal",
+          voiceId: call.voiceId,
+          voices: call.voices,
+          seed: call.seed,
+          seconds: call.seconds,
+        };
+        const done = await runRouterJob({ call: (path, init) => client.router(path, init), route, files });
+        blobs.push(done.blob);
+        items.push({ id: done.generationId, credits: done.credits });
+      }
+      const billed = ajouterCouts(input.seen ?? { ids: [], credits: 0 }, items);
+      await refreshBalance();
+      return { ok: true, blobs, credits: billed.credits, ids: billed.ids };
+    } catch (error) {
+      return { ok: false, message: failOutcome(error).message };
+    } finally {
+      setCreating(false);
+    }
+  }, [client, failOutcome, refreshBalance, t]);
+
+  const saveLocalSon = useCallback(async (input: LocalSonSave): Promise<{ ok: true; path: string; url: string } | { ok: false; message: string }> => {
+    const outil = outilParId(input.outil);
+    const row = outil ? outilRow(outil) : null;
+    if (!outil || !row) return { ok: false, message: t("gestes.unwired") };
+    try {
+      const slug = await ensureActiveProject(store());
+      const vault = projectVault(store(), slug);
+      const at = new Date().toISOString();
+      const id = `${outil.id}-${crypto.randomUUID()}`;
+      const ext = input.blob.type.includes("wav") ? "wav" : "mp3";
+      const mediaPath = `Projets/${slug}/Assets/${id}.${ext}`;
+      const notePath = `Projets/${slug}/Assets/${id}.md`;
+      const when = new Date(at);
+      const stamp = `${String(when.getDate()).padStart(2, "0")}/${String(when.getMonth() + 1).padStart(2, "0")} ${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}:${String(when.getSeconds()).padStart(2, "0")}`;
+      const subject = input.prompt.replace(/\s+/g, " ").trim().slice(0, 40);
+      const toolTitle = t(`outils.t.${outil.id}.title`);
+      const name = cleanCardName(subject ? `${toolTitle} · ${subject} · ${stamp}` : `${toolTitle} · ${stamp}`) || `${outil.id}-${stamp}`;
+      await writeBlob(vault, mediaPath, input.blob);
+      await writeText(vault, notePath, assetNote({ id, kind: "son", name, at, prompt: input.prompt, geste: row.id, template: "local/ffmpeg", refs: [], devis: input.devis, cout: input.cout, media: mediaPath, note: notePath, preview: null, loose: false }));
+      await reload();
+      return { ok: true, path: mediaPath, url: URL.createObjectURL(input.blob) };
+    } catch (error) {
+      return { ok: false, message: failOutcome(error).message };
+    }
+  }, [failOutcome, reload, store, t]);
 
   const rewriteCast = useCallback(async (cards: CastCard[]) => {
     const vault = store();
@@ -3017,7 +3108,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
     ready, demo: demoOn, studio: current, media, cast, decor, references, saveReference, deleteReference, markCreation, storeCreationInput, pickedCast, pickedDecor, line, setLine, notice, setNotice, sheet, setSheet,
     connected, balance, balanceNote, takeQuote, gate, settings, run, creating, folderMode, folderName,
     pendingTake, runOrigin, requestRun, confirmRun: () => paid(confirmRun, false), cancelRun, resetRun, resumeRun, pendingWatch, identifyPendingJob, archiveUnresolvedPending, refreshBalance, connectKey, sessionLinked, disconnect, agentAuth, linkMode: link.mode,
-    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runImported, cloudQueue, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
+    loose, createCast: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.cast" }, () => paid(() => createCast(input), false), ok => ({ ok })), createDecor: input => tracked({ project: current.project ?? undefined, tool: null, label: "taches.decor" }, () => paid(() => createDecor(input), false), ok => ({ ok })), createStem: input => paid(() => createStem(input), null), finaliseMontage: input => paid(() => finaliseMontage(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runVideoGeste: input => paid(() => runVideoGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runMeshGeste: input => paid(() => runMeshGeste(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), runSuite: input => tracked({ project: current.project ?? undefined, tool: outilParGeste(input.geste)?.id ?? null, label: outilParGeste(input.geste) ? `outils.t.${outilParGeste(input.geste)!.id}.title` : "taches.tool" }, () => paid(() => runSuite(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runOutil: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runOutil(input), { ok: false, message: t("recovery.blocked"), kind: "pending" as const, intact: false, reconnect: false, retry: true } as FinaliseOutcome), judgeOutcome), runSonLot: input => tracked({ project: current.project ?? undefined, tool: input.outil, label: `outils.t.${input.outil}.title` }, () => paid(() => runSonLot(input), { ok: false, message: t("recovery.blocked") } as SonLotResult), result => ({ ok: result.ok })), saveLocalSon, runImported, cloudQueue, renameCast, renameDecor, duplicateCast, duplicateDecor, deleteCast, deleteDecor, deleteAsset, copyCastTo,
     pickCast, pickDecor, poseTake, loadMontages, saveMontage, exportCoffre, importCoffre, importFiles, importAssets, refreshStudio,
     pendingRef, holdRef: setPendingRef, pendingClip, holdClip: setPendingClip, copyDecorTo,
     linkFolder, allowLinkedFolder, selectProject, createProject, outgoing,

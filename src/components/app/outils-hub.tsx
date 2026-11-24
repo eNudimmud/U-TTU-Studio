@@ -56,6 +56,13 @@ import { ReperageTool } from "./reperage/reperage-tool";
 import { REPERAGE_ID, UTTU_PORTRAIT_HD } from "@/lib/outils/vignettes";
 import { marquerModeleAbsent, modeleAbsent, pikaRefusModele } from "@/lib/outils/pika-h3-flex";
 import { useStudio, type FinaliseOutcome, type FinaliseStage } from "./studio-session";
+import { ligneVoix, voixParId } from "@/lib/son/catalogue-voix";
+import { VOIX_ID, personnagesDialogue, toursDialogue } from "@/lib/son/voix";
+import { appelDePlus, devisPrises, nombrePrises, planPrises, prixDePlus, type ModePrises, type NombrePrises } from "@/lib/son/prises";
+import { criFoule, devisFoule, planFoule } from "@/lib/son/foule";
+import { assemblerPrises, mixerFoule } from "@/lib/son/deliver";
+import { RangVoix, VoixSheet, useApercus } from "./voix-picker";
+import { PrisesResultat, ecouterChoix, type ChoixPrises, type LigneChoix } from "./prises-dialogue";
 import { warmIntent } from "@/lib/render/template-warm";
 
 export const SAMPLES: Record<Entree, { url: string; name: string }> = {
@@ -94,7 +101,7 @@ function ligneCarte(t: (key: string) => string, id: string, locale: string) {
   return cardHeading(id, locale)?.line ?? t(`outils.t.${id}.line`);
 }
 
-const NAMED_MODELS = new Set(["prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream", "img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-recadrer", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-omni", "3d-point"]);
+const NAMED_MODELS = new Set(["prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream", "img-klein", "img-luma", "img-qwen", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-nano", "vid-genjutsu", "vid-wan", "vid-ltx-image", "vid-animer", "vid-kling", "vid-seedance", "vid-h3max", "vid-texte", "vid-veo", "vid-restyle", "vid-finaliser", "vid-prolonger", "vid-prolonger-grok", "3d-ouvert", "3d-tripo", "3d-hunyuan", "3d-meshy", "son-voix-ouverte", "son-voix", "son-dialogue", "son-foule", "son-musique-ouverte", "son-musique", "son-bruitage-ouvert", "son-bruitage", "ret-modifier", "ret-elargir", "ret-detourer", "dec-saison", "ret-finaliser", "ret-eclairer-ouvert", "ret-lumiere-image", "ret-eclairer", "vid-h3-refs", "vid-fasth3", "vid-pika", "vid-vidu", "vid-levres", "vid-levres-sync", "ret-relight", "ret-effacer-texte", "dec-fond", "ret-remplir", "dec-structure", "vid-continuer", "vid-recadrer", "vid-avatar", "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "dec-croquis", "dec-style", "dec-transfert", "mont-titre", "vid-effacer-video", "vid-fond-video", "vid-vert", "vid-fond-remplacer", "vid-omni", "3d-point"]);
 const REFUSAL_BILLED = new Set(["img-seedream", "ret-modifier", "prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream", "img-qwen", "img-nano", "son-voix"]);
 
 function nomModele(t: (key: string) => string, id: string) {
@@ -374,7 +381,7 @@ function Fold({ step, label, children }: { step: string; label: string; children
 export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImported }: { outil: Outil; onResult?(run: ToolRun | null): void; onPreview?(url: string | null): void; onBusy?(busy: { stage: FinaliseStage; seconds: number; labelKey: string; typical: "son" | "video" | "outil" | "retoucher" } | null): void; onImported?(id: string): void }) {
   const { t, say } = useI18n();
   const { locale } = useLocaleSwitch();
-  const { connected, creating, runOutil, balance, setSheet, outilsFiltre, media } = useStudio();
+  const { connected, creating, runOutil, runSonLot, saveLocalSon, balance, setSheet, outilsFiltre, media } = useStudio();
   const [modelId, setModelId] = useState(asked.id);
   const picked = outilParId(modelId) ?? asked;
   // A model Comfy refused this session (missing weights) opens as its card's default instead.
@@ -386,6 +393,19 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   const [draft] = useState(() => loadDraft(draftKey, path => media[path]));
   const [inputs, setInputs] = useState<Partial<Record<Entree, Picked | null>>>(() => (draft?.inputs ?? {}) as Partial<Record<Entree, Picked | null>>);
   const [text, setText] = useState(draft?.text ?? (genjutsu ? t("genjutsu.promptDefault") : ""));
+  const [takeMode, setTakeMode] = useState<ModePrises>("ligne");
+  const [takes, setTakes] = useState<NombrePrises>(1);
+  const [voices, setVoices] = useState<Record<string, string>>({});
+  const [voiceId, setVoiceId] = useState<string>(VOIX_ID.sarah);
+  const [picker, setPicker] = useState<{ key: string; title: string } | null>(null);
+  const [shout, setShout] = useState("");
+  const [ambience, setAmbience] = useState("");
+  const [crowdVoices, setCrowdVoices] = useState(4);
+  const [crowdSeconds, setCrowdSeconds] = useState<5 | 10>(5);
+  const [askCredits, setAskCredits] = useState<number | null>(null);
+  const pending = useRef<{ kind: "create" } | { kind: "more"; line: number; credits: number; high: number }>({ kind: "create" });
+  const pickRef = useRef<{ mode: ModePrises; lines: LigneChoix[]; ids: string[]; credits: number | null; devis: number; prompt: string; voices: Record<string, string> } | null>(null);
+  const apercus = useApercus(outil.id === "son-dialogue" || outil.id === "son-voix" || picker !== null);
   const [aspect, setAspect] = useState<"horizontal" | "vertical">(draft?.aspect ?? "horizontal");
   // Élargir: a target frame (16:9 by default for a portrait source) or, in advanced, a fixed band.
   const [side, setSide] = useState<Elargir>(() => {
@@ -602,8 +622,15 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
   const produit = outil.id === "prod-seedream";
   const miniature = outil.id === "thumb-seedream";
   const imageCount = (["image", "image2"] as const).filter(slot => inputs[slot]).length;
-  const quoteOptions: ModelQuoteOptions = { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount, luma: extend ? Boolean(lumaId) : undefined };
-  const quote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, imageCount, extend, lumaId]);
+  const crowdTool = outil.id === "son-foule";
+  const dialogueTool = outil.id === "son-dialogue";
+  const voiceTool = outil.id === "son-voix";
+  const quoteOptions: ModelQuoteOptions = crowdTool
+    ? { prompt: shout, seconds: crowdSeconds, crowdVoices, images: imageCount }
+    : { seconds: seconds ?? undefined, fluidifier: fluide, mesh, resolution, doublage, source: source ?? undefined, prompt: text, images: imageCount, luma: extend ? Boolean(lumaId) : undefined };
+  const takesQuote = useMemo(() => dialogueTool ? devisPrises({ prompt: text, mode: takeMode, takes, voices }) : null, [dialogueTool, text, takeMode, takes, voices]);
+  const baseQuote = useMemo(() => outilQuote(outil, quoteOptions), [outil, seconds, fluide, mesh, resolution, doublage, source, text, shout, crowdSeconds, crowdVoices, imageCount, extend, lumaId, crowdTool]);
+  const quote = takesQuote && takesQuote.total > 0 ? { credits: takesQuote.total, high: takesQuote.high, kind: "estime" as const } : baseQuote;
   const quotePending = Boolean((outil.parTranche || genjutsu || doubler) && inputs.video && (seconds == null || source === undefined)) || Boolean(avatar && inputs.audio && seconds == null);
   // While a Router quote is on screen, the hidden stop is its ceiling. The catalogue figure stays for the first press.
   const spendHigh = liveQuote !== null && liveMeta && !liveMeta.stale ? liveMeta.ceiling : quote?.high;
@@ -650,11 +677,138 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     if (avatar && seconds !== null && seconds < AVATAR_MIN_SECONDS) { setWhy(t("outils.avatar.short")); return; }
     if (avatar && seconds !== null && seconds > AVATAR_MAX_SECONDS) { setWhy(t("outils.avatar.long")); return; }
     if (sameLang) { setWhy(t("doublage.same")); return; }
+    if (crowdTool && !ambience.trim()) { setWhy(t("outils.sonLot.needAmbience")); return; }
+    if (dialogueTool && !(takesQuote && takesQuote.lines > 0)) { setWhy(t("videoGeste.needText")); return; }
     if (liveMeta?.stale) { setWhy(t("outils.quoteStale")); return; }
     if (!quote) return;
     if (lowBalance) { setWhy(t("finaliser.needCeiling", { ceiling: formatCredits(spendHigh ?? quote.high) })); return; }
     setWhy("");
+    pending.current = { kind: "create" };
+    setAskCredits(null);
     setAsk(true);
+  }
+
+  function publishPick(next: NonNullable<typeof pickRef.current>, busyPick = false) {
+    pickRef.current = next;
+    const choix: ChoixPrises = {
+      mode: next.mode,
+      lines: next.lines,
+      busy: busyPick,
+      onKeep: (line, take) => {
+        const current = pickRef.current;
+        if (!current) return;
+        publishPick({ ...current, lines: current.lines.map((row, index) => index === line ? { ...row, kept: take } : row) });
+      },
+      onMore: line => {
+        const current = pickRef.current;
+        const price = current?.lines[line]?.more ?? 0;
+        if (!current || price <= 0) return;
+        pending.current = { kind: "more", line, credits: price, high: Math.round(price * 150) / 100 };
+        setAskCredits(price);
+        setAsk(true);
+      },
+      onListen: () => { const current = pickRef.current; if (current) ecouterChoix(current); },
+      onAssemble: () => { void assemblePick(); },
+    };
+    onResult?.({ url: "pick", path: "", kind: "audio", pick: choix });
+  }
+
+  function lignesDepuis(mode: ModePrises, prompt: string, map: Record<string, string>, blobs: Blob[], indexes: { line: number }[]): LigneChoix[] {
+    const tours = toursDialogue(prompt, 10, map);
+    if (mode === "dialogue") {
+      return [{
+        key: "all",
+        title: t("outils.sonLot.whole"),
+        parts: tours.map(tour => ({ plain: tour.speaker ? `${tour.speaker}: ${tour.plain}` : tour.plain, cue: tour.cue })),
+        takes: blobs.map(blob => ({ url: URL.createObjectURL(blob) })),
+        kept: 0,
+        more: devisPrises({ prompt, mode, takes: 1, voices: map }).one,
+      }];
+    }
+    return tours.map((tour, line) => ({
+      key: `${tour.key}-${line}`,
+      title: tour.speaker ?? t("outils.sonLot.voiceFallback", { n: tour.slot + 1 }),
+      parts: [{ plain: tour.plain, cue: tour.cue }],
+      takes: indexes.flatMap((item, index) => item.line === line && blobs[index] ? [{ url: URL.createObjectURL(blobs[index]) }] : []),
+      kept: 0,
+      more: prixDePlus({ prompt, mode, line, voices: map }),
+    }));
+  }
+
+  async function launchTakes() {
+    if (!quote) return;
+    const count = Math.max(1, takes * Math.max(1, takesQuote?.lines ?? 1));
+    const seeds = Array.from({ length: count }, () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1);
+    const plan = planPrises({ prompt: text, mode: takeMode, takes, voices, seeds });
+    const result = await runSonLot({ outil: "son-dialogue", calls: plan.map(item => item.call), confirmed: true, quote: quote.credits, high: quote.high, seen: { ids: [], credits: 0 } });
+    setStage(null);
+    if (!result.ok) { setOutcome({ ok: false, message: result.message }); return; }
+    publishPick({ mode: takeMode, lines: lignesDepuis(takeMode, text, voices, result.blobs, plan), ids: result.ids, credits: result.credits, devis: quote.credits, prompt: text, voices: { ...voices } });
+    setOutcome({ ok: true, path: "", url: "pick", cost: result.credits });
+  }
+
+  async function launchMore() {
+    const extra = pending.current.kind === "more" ? pending.current : null;
+    pending.current = { kind: "create" };
+    setAskCredits(null);
+    const current = pickRef.current;
+    if (!extra || !current) return;
+    const call = appelDePlus({ prompt: current.prompt, mode: current.mode, line: extra.line, voices: current.voices, seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 1 });
+    const result = await runSonLot({ outil: "son-dialogue", calls: [call], confirmed: true, quote: extra.credits, high: extra.high, seen: { ids: current.ids, credits: current.credits } });
+    setStage(null);
+    if (!result.ok) { setOutcome({ ok: false, message: result.message }); publishPick(current); return; }
+    const blob = result.blobs[0];
+    if (!blob) return;
+    const lines = current.lines.map((row, index) => index === extra.line ? { ...row, takes: [...row.takes, { url: URL.createObjectURL(blob) }] } : row);
+    publishPick({ ...current, lines, ids: result.ids, credits: result.credits, devis: Math.round((current.devis + extra.credits) * 100) / 100 });
+    setOutcome({ ok: true, path: "", url: "pick", cost: result.credits });
+  }
+
+  async function assemblePick() {
+    const current = pickRef.current;
+    if (!current) return;
+    publishPick(current, true);
+    try {
+      const blobs = await Promise.all(current.lines.map(async line => {
+        const url = line.takes[line.kept]?.url;
+        if (!url) throw new Error("prise");
+        const response = await fetch(url);
+        return response.blob();
+      }));
+      const mixed = await assemblerPrises(blobs);
+      const saved = await saveLocalSon({ outil: "son-dialogue", blob: mixed, prompt: current.prompt, devis: current.devis, cout: current.credits });
+      if (!saved.ok) { setWhy(saved.message); publishPick(current); return; }
+      pickRef.current = null;
+      onResult?.({ url: saved.url, path: saved.path, kind: "audio" });
+      setOutcome({ ok: true, path: saved.path, url: saved.url, cost: current.credits });
+    } catch {
+      setWhy(t("outils.sonLot.mixFailed"));
+      publishPick(current);
+    }
+  }
+
+  async function launchCrowd() {
+    if (!quote) return;
+    const seeds = Array.from({ length: 8 }, () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1);
+    const calls = planFoule({ shout, voices: crowdVoices, seconds: crowdSeconds, ambience, seeds });
+    const result = await runSonLot({ outil: "son-foule", calls, confirmed: true, quote: quote.credits, high: quote.high, seen: { ids: [], credits: 0 } });
+    if (!result.ok) { setStage(null); setOutcome({ ok: false, message: result.message }); return; }
+    const voiceCount = calls.filter(call => call.tool === "son-voix").length;
+    const bed0 = result.blobs[voiceCount];
+    const bed1 = result.blobs[voiceCount + 1];
+    const room = result.blobs[voiceCount + 2];
+    try {
+      if (!bed0 || !bed1 || !room) throw new Error("mix");
+      const mixed = await mixerFoule(result.blobs.slice(0, voiceCount), [bed0, bed1], room);
+      const saved = await saveLocalSon({ outil: "son-foule", blob: mixed, prompt: [criFoule(shout), ambience.trim()].filter(Boolean).join("\n"), devis: quote.credits, cout: result.credits });
+      setStage(null);
+      if (!saved.ok) { setOutcome({ ok: false, message: saved.message }); return; }
+      onResult?.({ url: saved.url, path: saved.path, kind: "audio" });
+      setOutcome({ ok: true, path: saved.path, url: saved.url, cost: result.credits });
+    } catch {
+      setStage(null);
+      setWhy(t("outils.sonLot.mixFailed"));
+    }
   }
 
   async function launch() {
@@ -668,6 +822,9 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     setStage({ stage: "envoi" });
     const onStage = (next: FinaliseStage, at?: number) => setStage({ stage: next, seconds: at });
     try {
+      if (pending.current.kind === "more") { await launchMore(); return; }
+      if (crowdTool) { await launchCrowd(); return; }
+      if (dialogueTool && takes > 1) { await launchTakes(); return; }
       const toFile = async (entree: Entree) => {
         const picked = inputs[entree];
         if (!picked) return undefined;
@@ -712,7 +869,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
       let measured: number | null | undefined;
       setCostPending(true);
       const result = await runOutil({
-        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), onQuote: (next: HonestQuote) => {
+        outil: outil.id, images, video: await toFile("video"), audio: await toFile("audio"), audio2: await toFile("audio2"), prompt: text, voiceId: voiceTool ? voiceId : undefined, voices: dialogueTool ? voices : undefined, confirmed: true, aspect, elargir: sideSent, fluidifier: fluide, seconds: seconds ?? undefined, mesh, resolution, camera: outil.reglages?.includes("camera") ? camera : undefined, piste: outil.reglages?.includes("piste") ? piste : undefined, doublage: doubler ? doublage : undefined,         source: source ?? undefined, consent, from, onStage, onNotice: line => setFallbackLine(line), onEstimate: credits => setLiveQuote(credits), onQuote: (next: HonestQuote) => {
           if (next.stale) { setLiveQuote(null); setLiveMeta({ stale: true, runs: 0, drift: false, ceiling: 0 }); return; }
           setLiveQuote(next.displayed);
           setLiveMeta({ stale: false, runs: next.runs, drift: next.drift, ceiling: next.ceiling });
@@ -766,7 +923,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     {doubler && <p className="u-small" data-doublage-info="">{t("doublage.info")}</p>}
     <div className="u-tool-step u-model-card" data-tool-step="modele">
       <span className="u-label">{t("outils.model")}</span>
-      <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), modelPrice(outil, quoteOptions), locale)}</strong>
+      <strong data-model-current="">{modelPriceLabel(nomModele(t, outil.id), takesQuote && takesQuote.total > 0 ? { credits: takesQuote.total, unit: "run" } : modelPrice(outil, quoteOptions), locale)}</strong>
       {subscription ? <span data-tool-subscription=""><RunsMark on="cloud" /></span> : outilsFiltre.creditsOnly ? <RunsMark on="credits" /> : null}
       {outil.attribution && <span className="u-small" data-model-attribution="">{t(`outils.attribution.${outil.id}`)}</span>}
       <ModelMenu current={outil.id} options={quoteOptions} onPick={pickModel} onImported={onImported} />
@@ -781,10 +938,35 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
         <span className="u-final-box" aria-hidden="true">{consent ? "✓" : ""}</span><span>{t("outils.consent")}</span>
       </button>}
     </fieldset>}
-    {outil.texte !== "aucun" && <label className="u-field u-tool-step" data-tool-step="consigne">
+    {outil.texte !== "aucun" && !crowdTool && <label className="u-field u-tool-step" data-tool-step="consigne">
       <span className="u-label">{erase ? t("outils.erase.object") : recolor ? t("outils.recolor.colour") : t("outils.prompt")}{outil.texte === "facultatif" ? ` ${t("suite.optional")}` : ""}</span>
-      <textarea rows={3} value={text} maxLength={1200} {...lock} onChange={event => { setText(event.target.value); reset(); }} />
+      <textarea rows={dialogueTool ? 6 : 3} value={text} maxLength={1200} {...lock} onChange={event => { setText(event.target.value); reset(); pickRef.current = null; onResult?.(null); }} />
+      {dialogueTool && <span className="u-small">{t("outils.sonLot.promptHint")}</span>}
     </label>}
+    {voiceTool && (() => { const voice = voixParId(voiceId); return <RangVoix name={t("outils.sonLot.yourVoice")} lines={t("outils.sonLot.voiceCount", { n: 1 })} voiceName={voice?.name ?? ""} detail={voice ? ligneVoix(voice, locale) : ""} fallback={voiceId === VOIX_ID.sarah} voiceId={voiceId} preview={Boolean(apercus[voiceId])} onChange={() => setPicker({ key: "voix", title: t("outils.sonLot.yourVoice") })} />; })()}
+    {dialogueTool && <DialogueVoix text={text} voices={voices} locale={locale} apercus={apercus} onChange={key => {
+      const people = personnagesDialogue(text, voices);
+      const person = people.find(item => item.key === key);
+      setPicker({ key, title: person?.name ?? t("outils.sonLot.voiceFallback", { n: (person?.slot ?? 0) + 1 }) });
+    }} />}
+    {dialogueTool && takesQuote && <fieldset className="u-son-block" data-tool-step="prises">
+      <legend className="u-label">{t("outils.sonLot.mode")}</legend>
+      <div className="u-seg" role="group" aria-label={t("outils.sonLot.mode")}>
+        {(["ligne", "dialogue"] as const).map(mode => <button key={mode} type="button" className="u-seg-btn" aria-pressed={takeMode === mode} data-take-mode={mode} {...lock} onClick={() => { setTakeMode(mode); reset(); }}>{t(mode === "ligne" ? "outils.sonLot.modeLine" : "outils.sonLot.modeWhole")}</button>)}
+      </div>
+      <span className="u-label">{t(takeMode === "ligne" ? "outils.sonLot.takes" : "outils.sonLot.takesWhole")}</span>
+      <div className="u-seg" role="group" aria-label={t("outils.sonLot.takes")}>
+        {([1, 2, 3] as const).map(n => <button key={n} type="button" className="u-seg-btn" aria-pressed={takes === n} data-take={n} {...lock} onClick={() => { setTakes(nombrePrises(n)); reset(); }}>{n}</button>)}
+      </div>
+      <p className="u-small">{t(takeMode === "ligne" ? "outils.sonLot.modeHintLine" : "outils.sonLot.modeHintWhole", { n: takes })}</p>
+      <div className="u-son-bill" data-son-bill="">
+        <div className="u-son-bill-row"><span>{t("outils.sonLot.oneTake")}</span><span>{t("outils.estimate", { n: takesQuote.one, credits: formatEstimate(takesQuote.one) })}</span></div>
+        <div className="u-son-bill-row"><span>{t("outils.sonLot.chars", { n: takesQuote.chars })}</span><span /></div>
+        <div className="u-son-bill-row"><span>{t("outils.sonLot.allTakes", { n: takes })}</span><span>{t("outils.estimate", { n: takesQuote.total, credits: formatEstimate(takesQuote.total) })}</span></div>
+        <div className="u-son-bill-row"><span>{t("outils.sonLot.assembly")}</span><span>{t("outils.sonLot.free", { n: 0, credits: formatEstimate(0) })}</span></div>
+      </div>
+    </fieldset>}
+    {crowdTool && <CrowdFields shout={shout} ambience={ambience} voices={crowdVoices} seconds={crowdSeconds} lock={lock} onShout={value => { setShout(value); reset(); }} onAmbience={value => { setAmbience(value); reset(); }} onVoices={value => { setCrowdVoices(value); reset(); }} onSeconds={value => { setCrowdSeconds(value); reset(); }} />}
     {relight && <fieldset className="u-tool-step" data-tool-step="lumiere">
       <legend className="u-label">{t("outils.relight.light")}</legend>
       <div className="u-choice-row" role="group" aria-label={t("outils.relight.light")}>
@@ -908,7 +1090,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
       </button>}
     </Fold>}
     <button type="button" className="u-tool-go" data-tool-go="" aria-disabled={busy || liveMeta?.stale || undefined} aria-describedby={busy ? busyId : why ? whyId : undefined} {...warmIntent("outils")} onClick={press}>
-      <span>{action}</span>
+      <span>{dialogueTool ? t("outils.sonLot.create", { n: takes }) : crowdTool ? t("outils.sonLot.createCrowd") : action}</span>
       {quote && liveQuote === null && !liveMeta?.stale && <span className="u-tool-go-cost">{t("outils.estimate", { n: quote.credits, credits: formatEstimate(quote.credits) })}{subscription ? <span data-tool-go-subscription=""> · {t("toolsPage.runsCloud")}</span> : null}</span>}
       {!quote && quotePending && <span className="u-tool-go-cost" data-tool-cost-wait="">{t("outils.costWait")}</span>}
     </button>
@@ -930,7 +1112,7 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
     {ask && quote && <div className="u-confirm-layer">
       <div role="dialog" aria-modal="true" aria-labelledby={askId} className="u-confirm" data-tool-ask="">
         <h2 id={askId}>{t("outils.confirmTitle")}</h2>
-        <p data-tool-quote="">{t("outils.estimate", { n: liveQuote !== null && !liveMeta?.stale ? liveQuote : quote.credits, credits: formatEstimate(liveQuote !== null && !liveMeta?.stale ? liveQuote : quote.credits) })}</p>
+        <p data-tool-quote="">{t("outils.estimate", { n: askCredits ?? (liveQuote !== null && !liveMeta?.stale ? liveQuote : quote.credits), credits: formatEstimate(askCredits ?? (liveQuote !== null && !liveMeta?.stale ? liveQuote : quote.credits)) })}</p>
         {subscription && <p data-tool-quote-subscription="">{t("toolsPage.subNote")}</p>}
         {REFUSAL_BILLED.has(outil.id) && <p data-refusal-billed="">{t("outils.refusalBilled")}</p>}
         {outil.id === "vid-seedance" && <p data-seedance-faces="">{t("outils.seedanceFaces")}</p>}
@@ -943,7 +1125,66 @@ export function ToolPanel({ outil: asked, onResult, onPreview, onBusy, onImporte
         </div>
       </div>
     </div>}
+    {picker && <VoixSheet open title={t("outils.sonLot.voiceTitle", { name: picker.title })} current={picker.key === "voix" ? voiceId : (personnagesDialogue(text, voices).find(item => item.key === picker.key)?.voiceId ?? VOIX_ID.sarah)} apercus={apercus} onClose={() => setPicker(null)} onChoose={id => {
+      if (picker.key === "voix") setVoiceId(id);
+      else setVoices(current => ({ ...current, [picker.key]: id }));
+      setPicker(null);
+      reset();
+    }} />}
   </section>;
+}
+
+function DialogueVoix({ text, voices, locale, apercus, onChange }: { text: string; voices: Record<string, string>; locale: string; apercus: Record<string, boolean>; onChange: (key: string) => void }) {
+  const { t } = useI18n();
+  const people = personnagesDialogue(text, voices);
+  if (!people.length) return null;
+  return <div className="u-son-block" data-tool-step="voix">
+    <p className="u-label">{t("outils.sonLot.voices")}</p>
+    <p className="u-small">{t("outils.sonLot.voicesHint")}</p>
+    {people.map(person => {
+      const voice = voixParId(person.voiceId);
+      const name = person.name ?? t("outils.sonLot.voiceFallback", { n: person.slot + 1 });
+      return <RangVoix key={person.key} name={name} lines={t("outils.sonLot.lines", { n: person.lines })} voiceName={voice?.name ?? ""} detail={voice ? ligneVoix(voice, locale) : ""} fallback={person.fallback} voiceId={person.voiceId} preview={Boolean(apercus[person.voiceId])} onChange={() => onChange(person.key)} />;
+    })}
+  </div>;
+}
+
+function CrowdFields({ shout, ambience, voices, seconds, lock, onShout, onAmbience, onVoices, onSeconds }: { shout: string; ambience: string; voices: number; seconds: 5 | 10; lock: { disabled: boolean; "aria-describedby"?: string }; onShout: (value: string) => void; onAmbience: (value: string) => void; onVoices: (value: number) => void; onSeconds: (value: 5 | 10) => void }) {
+  const { t } = useI18n();
+  const bill = devisFoule({ shout, voices, seconds, ambience });
+  const crowdSum = Math.round((bill.crowd[0].credits + bill.crowd[1].credits) * 100) / 100;
+  return <div className="u-son-block" data-tool-step="foule">
+    <label className="u-field">
+      <span className="u-label">{t("outils.sonLot.shout")} {t("suite.optional")}</span>
+      <input value={shout} maxLength={60} {...lock} onChange={event => onShout(event.target.value)} />
+      <span className="u-small">{t("outils.sonLot.shoutHint")}</span>
+    </label>
+    <fieldset>
+      <legend className="u-label">{t("outils.sonLot.distinct")}</legend>
+      <div className="u-seg" role="group" aria-label={t("outils.sonLot.distinct")}>
+        {[3, 4, 5].map(count => <button key={count} type="button" className="u-seg-btn" aria-pressed={voices === count} data-crowd-voices={count} {...lock} onClick={() => onVoices(count)}>{count}</button>)}
+      </div>
+      <p className="u-small">{t("outils.sonLot.distinctHint")}</p>
+    </fieldset>
+    <label className="u-field">
+      <span className="u-label">{t("outils.sonLot.ambience")}</span>
+      <textarea rows={2} value={ambience} maxLength={400} {...lock} onChange={event => onAmbience(event.target.value)} />
+      <span className="u-small">{t("outils.sonLot.ambienceHint")}</span>
+    </label>
+    <fieldset>
+      <legend className="u-label">{t("outils.sonLot.duration")}</legend>
+      <div className="u-seg" role="group" aria-label={t("outils.sonLot.duration")}>
+        {([5, 10] as const).map(count => <button key={count} type="button" className="u-seg-btn" aria-pressed={seconds === count} data-crowd-seconds={count} {...lock} onClick={() => onSeconds(count)}>{t("outils.sonLot.seconds", { n: count })}</button>)}
+      </div>
+    </fieldset>
+    <div className="u-son-bill" data-son-bill="">
+      {bill.voices.length > 0 && <div className="u-son-bill-row"><span>{t("outils.sonLot.layerVoices", { n: bill.voices.length, each: formatEstimate(bill.each) })}</span><span>{t("outils.estimate", { n: bill.voiceCredits, credits: formatEstimate(bill.voiceCredits) })}</span></div>}
+      <div className="u-son-bill-row"><span>{t("outils.sonLot.layerCrowd", { n: bill.crowd.length, s: seconds })}</span><span>{t("outils.estimate", { n: crowdSum, credits: formatEstimate(crowdSum) })}</span></div>
+      <div className="u-son-bill-row"><span>{t("outils.sonLot.layerAmbience", { s: seconds })}</span><span>{t("outils.estimate", { n: bill.ambience.credits, credits: formatEstimate(bill.ambience.credits) })}</span></div>
+      <div className="u-son-bill-row"><span>{t("outils.sonLot.assembly")}</span><span>{t("outils.sonLot.free", { n: 0, credits: formatEstimate(0) })}</span></div>
+      <div className="u-son-bill-row"><span>{t("outils.sonLot.total")}</span><span>{t("outils.estimate", { n: bill.total, credits: formatEstimate(bill.total) })}</span></div>
+    </div>
+  </div>;
 }
 
 
@@ -963,7 +1204,7 @@ function meshDownloadName(path: string, label: string): string {
 }
 
 /** The run just made in this tool: what came back, shown big, never a file name. */
-export interface ToolRun { url: string; path: string; extras?: { url: string; path: string }[]; kind: Sortie; poster?: string; seconds?: number; aspect?: "horizontal" | "vertical"; lumaId?: string }
+export interface ToolRun { url: string; path: string; extras?: { url: string; path: string }[]; kind: Sortie; poster?: string; seconds?: number; aspect?: "horizontal" | "vertical"; lumaId?: string; pick?: ChoixPrises }
 
 /** The fresh result, big, with « Et ensuite ? » open and a way to Mes créations. Earlier runs stay in Mes créations. */
 function ToolResult({ run, label }: { run: ToolRun; label: string }) {
@@ -978,6 +1219,9 @@ function ToolResult({ run, label }: { run: ToolRun; label: string }) {
     // Always bring the result into view (desktop panel + phone).
     root.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [run.url]);
+  if (run.pick) return <section ref={root} className="u-tool-result" data-tool-result="audio" aria-label={t("outils.sonLot.pick")}>
+    <PrisesResultat choix={run.pick} />
+  </section>;
   return <section ref={root} className="u-tool-result" data-tool-result={run.kind} aria-label={t("outils.result")}>
     <h2>{t("outils.result")}</h2>
     <div className="u-tool-result-media" data-aspect={run.aspect}>

@@ -28,6 +28,7 @@ const ROLE: Record<string, AudioRole> = {
   "son-musique-video": "music",
   "son-bruitage-ouvert": "effect",
   "son-bruitage": "effect",
+  "son-foule": "effect",
   "son-bruitage-video": "effect",
   "son-clone": "process",
   "son-transcrire": "process",

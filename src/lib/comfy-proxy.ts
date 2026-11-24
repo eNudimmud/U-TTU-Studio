@@ -90,6 +90,9 @@ function spaPath(pathname: string): boolean {
 
 function allowedPath(pathname: string): boolean {
   if (pathname.includes("\\") || pathname.includes("\0") || pathname.split("/").includes("..")) return false;
+  // The studio's own sound routes. Comfy Cloud has no /api/son, and proxying them
+  // would spend the mix on the wrong host.
+  if (pathname === "/api/son" || pathname.startsWith("/api/son/")) return false;
   if (EXACT.has(pathname)) return true;
   return PREFIXES.some(prefix => pathname === `/${prefix}` || pathname.startsWith(`/${prefix}/`));
 }

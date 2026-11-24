@@ -60,7 +60,7 @@ const VISIBLE: Record<string, [string, Statut]> = {
 const HIDDEN = [
   "vid-kling", "vid-seedance", "vid-vidu", "vid-h3max", "img-nano", "img-flux3", "img-ideogram", "img-gpt", "img-seedream", "img-luma", "vid-veo", "dec-saison", "vid-restyle",
   "3d-tripo", "3d-hunyuan", "3d-meshy",
-  "son-voix", "son-dialogue", "son-musique", "son-bruitage", "son-musique-video", "son-bruitage-video",
+  "son-voix", "son-dialogue", "son-foule", "son-musique", "son-bruitage", "son-musique-video", "son-bruitage-video",
   "ret-eclairer", "vid-prolonger-grok", "vid-detourer", "vid-levres", "vid-levres-sync", "vid-doubler", "vid-genjutsu",
   "ret-relight", "ret-effacer-texte", "ret-remplir", "dec-fond", "dec-structure", "vid-continuer", "vid-avatar",
   "ret-effacer-masque", "ret-ajouter", "ret-remplacer-objet", "ret-recolorier", "ret-restaurer", "cast-essayage", "prod-seedream", "color-seedream", "sheet-seedream", "thumb-seedream",

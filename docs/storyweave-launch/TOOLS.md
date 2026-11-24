@@ -63,6 +63,7 @@ Music and effect in the table already have a written line, so nothing else is mi
 | son-voix-ouverte | son | voice | pret | audio-chatterbox_tts_multilingual | text, audio, consent | measured | 3 | 5 | — | runOutil |
 | son-voix | son | voice | masque (openWeights) | api_elevenlabs_v4_text_to_speech | text | estimated | 24.1 | 36.2 | — | runOutil |
 | son-dialogue | son | dialogue | masque (openWeights) | api_elevenlabs_v4_text_to_dialogue | text | measured | 4 | 6 | — | runOutil |
+| son-foule | son | effect | masque (openWeights) | api_elevenlabs_v4_text_to_dialogue | — | estimated | 10 | 15 | — | runOutil |
 | son-musique-ouverte | son | music | pret | audio_ace_step1_5_xl_turbo | text | measured | 3 | 6 | — | runOutil |
 | son-musique | son | music | masque (openWeights) | api_sonilo_t2m | text | estimated | 16 | 24 | — | runOutil |
 | son-bruitage-ouvert | son | effect | pret | audio_stable_audio_3_medium | text | measured | 2 | 3 | — | runOutil |

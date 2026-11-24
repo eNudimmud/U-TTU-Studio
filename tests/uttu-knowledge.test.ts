@@ -20,7 +20,7 @@ test("the knowledge pack carries the commit and stays small", () => {
   assert.equal(k.version.sha, SHA);
   assert.equal(k.version.short, SHA.slice(0, 7));
   const bytes = Buffer.byteLength(JSON.stringify(k));
-  assert.ok(bytes < 140_000, `knowledge.json is ${bytes} bytes`);
+  assert.ok(bytes < 145_000, `knowledge.json is ${bytes} bytes`);
 });
 
 test("the knowledge pack covers the four languages with the same entries", () => {
@@ -51,7 +51,7 @@ for (const gpu of [false, true]) test(`Uttu knows exactly the Tools page (${gpu 
       assert.equal(k.locales[l].tasks[task.id].options.length, task.options.length, `${l} ${task.id}`);
     }
   }
-  if (!gpu) assert.equal(k.tasks.length, 61);
+  if (!gpu) assert.equal(k.tasks.length, 62);
   // The Montage tool is a Tools card, opened at #outils/montage.
   assert.equal(MONTAGE_CARD, "montage");
   assert.equal(k.tasks.find(t => t.options.some(o => o.tool === MONTAGE_CARD))?.href, "/studio#outils/montage");

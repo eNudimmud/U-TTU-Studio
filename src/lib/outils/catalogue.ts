@@ -110,6 +110,9 @@ export const OUTILS: readonly Outil[] = [
   { id: "son-musique", num: 34, famille: "son", sous: "son", template: "api_sonilo_t2m", entrees: [], texte: "requis", sortie: "audio", onglets: ["montage"], geste: "mont-musique", moteur: { kind: "stem", stem: "musique" } },
   { id: "son-bruitage-ouvert", num: 35, famille: "son", sous: "son", template: "audio_stable_audio_3_medium", entrees: [], texte: "requis", sortie: "audio", onglets: ["montage"], geste: "outil-son-bruitage-ouvert", moteur: G },
   { id: "son-bruitage", num: 35, famille: "son", sous: "son", template: "api_elevenlabs_text_to_sound_effects", entrees: [], texte: "requis", sortie: "audio", onglets: ["montage"], geste: "mont-effet", moteur: { kind: "stem", stem: "effet" } },
+  // Crowd reuses the dialogue template so the graph test still builds a voice graph.
+  // The visitor path sends one Router call per layer and mixes locally. num is shared on purpose.
+  { id: "son-foule", num: 35, famille: "son", sous: "son", template: "api_elevenlabs_v4_text_to_dialogue", entrees: [], texte: "facultatif", sortie: "audio", onglets: ["montage"], geste: "outil-son-foule", moteur: G },
   { id: "son-clone", num: 37, famille: "son", sous: "son", template: "audio-chatterbox_vc", entrees: ["audio", "audio2"], texte: "aucun", sortie: "audio", onglets: ["montage"], geste: "outil-son-clone", moteur: G, consentement: true },
   { id: "son-transcrire", num: 38, famille: "son", sous: "texte", template: "api_elevenLabs_speech_to_text", entrees: ["audio"], texte: "aucun", sortie: "audio", onglets: ["montage"], bientot: "texte", prix: 2 },
   { id: "son-musique-video", num: 56, famille: "son", sous: "son", template: "api_sonilo_v2m", entrees: ["video"], texte: "facultatif", sortie: "audio", onglets: ["montage"], geste: "outil-son-musique-video", moteur: G, parTranche: true },

@@ -842,6 +842,18 @@
       "api_file": "workflows/outils/outil-son-dialogue.api.json"
     },
     {
+      "id": "outil-son-foule",
+      "onglet": "outils",
+      "template": "api_elevenlabs_v4_text_to_dialogue",
+      "partner": true,
+      "partnerNodes": [
+        "ElevenLabsTextToDialogue"
+      ],
+      "sentPartner": true,
+      "template_file": "workflows/outils/outil-son-foule.json",
+      "api_file": "workflows/outils/outil-son-foule.api.json"
+    },
+    {
       "id": "outil-son-musique-ouverte",
       "onglet": "outils",
       "template": "audio_ace_step1_5_xl_turbo",

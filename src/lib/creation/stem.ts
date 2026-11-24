@@ -51,7 +51,7 @@ function saveAudio(prefix: string): ApiGraph[string] {
 }
 
 /** The API graph for one paid sound template. No model name is meant for the screen. */
-export function stemGraph(input: { kind: StemKind; text: string; seed: number }): ApiGraph {
+export function stemGraph(input: { kind: StemKind; text: string; seed: number; voice?: string }): ApiGraph {
   const text = input.text.trim();
   if (!text) throw new Error("Le texte est vide.");
   if (input.kind === "voix") {
@@ -60,7 +60,7 @@ export function stemGraph(input: { kind: StemKind; text: string; seed: number })
     return {
       voice: {
         class_type: "ElevenLabsVoiceSelector",
-        inputs: { voice: "Sarah (female, american)" },
+        inputs: { voice: input.voice || "Sarah (female, american)" },
         _meta: { title: "Voix" },
       },
       stem: {

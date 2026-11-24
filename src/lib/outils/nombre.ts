@@ -10,16 +10,16 @@ import { gpuQueueEnabled } from "../gpu-queue.ts";
 export const OUTILS_HORS_CATALOGUE = 1;
 
 /** Every ready tool, partner models included (no catalogue filter). */
-export const NOMBRE_OUTILS_TOUS = 72;
+export const NOMBRE_OUTILS_TOUS = 73;
 
 /** Open-weights catalogue entries (NEXT_PUBLIC_GPU_QUEUE=on). */
 export const NOMBRE_OUTILS_OPEN_WEIGHTS = 34;
 
 /** Credits catalogue entries: Router tools paid with credits, plus Repérer un lieu. */
-export const NOMBRE_OUTILS_CREDITS = 48;
+export const NOMBRE_OUTILS_CREDITS = 49;
 
 /** Tools cards on a credits build (the default). */
-export const NOMBRE_CARTES_CREDITS = 61;
+export const NOMBRE_CARTES_CREDITS = 62;
 
 /** Tools cards on the open-weights build (NEXT_PUBLIC_GPU_QUEUE=on). */
 export const NOMBRE_CARTES_OPEN_WEIGHTS = 31;

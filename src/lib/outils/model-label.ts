@@ -31,6 +31,8 @@ export interface ModelQuoteOptions {
   images?: number;
   /** Continue a shot: the source is already a Luma generation, so no seed clip is added. */
   luma?: boolean;
+  /** Crowd: how many distinct voices. Absent uses 4. */
+  crowdVoices?: number;
 }
 
 /** `one` is used where creditIsSingular says so: French below 2 (« 1,5 crédit »), English, German and Spanish for exactly 1. */
@@ -72,7 +74,7 @@ function perSecondRate(outil: Outil, options: ModelQuoteOptions): number | null 
  * Otherwise a per-second model shows its rate, and a per-length tool shows one block.
  */
 export function modelPrice(outil: Outil, options: ModelQuoteOptions = {}): ModelPrice | null {
-  const quote = outilQuote(outil, options);
+  const quote = outilQuote(outil, { ...options, crowdVoices: options.crowdVoices });
   if (quote) return { credits: quote.credits, unit: outil.sortie === "image" ? "image" : "run" };
   const rate = perSecondRate(outil, options);
   if (rate !== null) return { credits: rate, unit: "second" };

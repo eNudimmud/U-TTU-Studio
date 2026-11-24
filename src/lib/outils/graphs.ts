@@ -3,6 +3,7 @@
 // builder (generique.ts). Pure functions: nothing here opens a network.
 
 import { stemGraph } from "../creation/stem.ts";
+import { selecteurVoix, voixParId } from "../son/catalogue-voix.ts";
 import { kleinNodes } from "../render/klein-graph.ts";
 import { meshGesteGraph } from "../render/mesh-gestes.ts";
 import { takeGraphFor } from "../render/run.ts";
@@ -31,6 +32,10 @@ export interface OutilInput {
   camera?: OutilCamera;
   piste?: OutilPiste;
   doublage?: Partial<VeedChoix>;
+  /** Voice-over: a catalogue id. Absent keeps Sarah. */
+  voiceId?: string;
+  /** Dialogue: speaker key → catalogue id. Absent keeps Roger then Laura. */
+  voices?: Readonly<Record<string, string>>;
 }
 
 export function outilPrefix(outil: Outil): string {
@@ -58,7 +63,7 @@ export function outilGraph(outil: Outil, input: OutilInput): ApiGraph {
       return graph;
     }
     case "generique":
-      return generiqueGraph({ template: outil.template, files: input.files, prompt, seed: input.seed, prefix: outilPrefix(outil), aspect: input.aspect, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage });
+      return generiqueGraph({ template: outil.template, files: input.files, prompt, seed: input.seed, prefix: outilPrefix(outil), aspect: input.aspect, resolution: input.resolution, camera: input.camera, piste: input.piste, doublage: input.doublage, voices: input.voices });
     case "suite": {
       if (!isSuiteGeste(row.id)) throw new Error(row.id);
       const source = outil.entrees.includes("video") && row.id !== "suite-prolonger" ? input.files.video : images[0];
@@ -90,7 +95,7 @@ export function outilGraph(outil: Outil, input: OutilInput): ApiGraph {
     case "mesh":
       return meshGesteGraph({ geste: MESH_GESTE[meshChoisi(input.mesh)], image: first(images, "Image"), seed: input.seed });
     case "stem":
-      return stemGraph({ kind: moteur.stem, text: prompt, seed: input.seed });
+      return stemGraph({ kind: moteur.stem, text: prompt, seed: input.seed, voice: voixParId(input.voiceId) ? selecteurVoix(voixParId(input.voiceId)!) : undefined });
   }
 }
 

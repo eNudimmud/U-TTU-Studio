@@ -29,6 +29,8 @@ export interface GeneriqueInput {
   piste?: OutilPiste;
   /** Doubler une prise: tier and languages. */
   doublage?: Partial<VeedChoix>;
+  /** Speaker key → catalogue voice. Absent keeps Roger then Laura. */
+  voices?: Readonly<Record<string, string>>;
 }
 
 interface Spec {
@@ -103,9 +105,10 @@ export const GENERIQUE: Readonly<Record<string, Spec>> = {
   "audio-chatterbox_vc": { audio: ["3", "audio"], audio2: ["2", "audio"], seed: [["1", "seed"]], save: ["4", "filename_prefix"] },
   api_elevenlabs_v4_text_to_dialogue: {
     seed: [["218", "seed"]], save: ["220", "filename_prefix"], needsText: true,
-    patch(graph, prompt) {
-      // One line per turn, Roger (211) and Laura (219), the same speaker on the same voice.
-      const lines = toursDialogue(prompt);
+    patch(graph, prompt, input) {
+      // One line per turn. Roger (211) and Laura (219) unless the visitor picked one of those two.
+      // Any other catalogue voice is sent on Router; this graph only has the two selectors.
+      const lines = toursDialogue(prompt, 10, input.voices);
       const inputs = graph["218"].inputs;
       for (const key of Object.keys(inputs)) if (key.startsWith("inputs.")) delete inputs[key];
       inputs.inputs = String(lines.length);

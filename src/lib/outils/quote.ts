@@ -28,8 +28,8 @@ export interface OutilQuote {
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** Estimated from the registry row. Per-length tools count each started block of five seconds. */
-export function outilQuote(outil: Outil, options: { seconds?: number; fluidifier?: boolean; mesh?: "objet" | "perso"; resolution?: GenjutsuResolution; doublage?: Partial<VeedChoix>; source?: FinaliserSource; prompt?: string; images?: number; luma?: boolean } = {}): OutilQuote | null {
-  const routed = creditQuote(outil.id, { prompt: options.prompt, seconds: options.seconds, sourceHeight: options.source?.height, images: options.images, luma: options.luma });
+export function outilQuote(outil: Outil, options: { seconds?: number; fluidifier?: boolean; mesh?: "objet" | "perso"; resolution?: GenjutsuResolution; doublage?: Partial<VeedChoix>; source?: FinaliserSource; prompt?: string; images?: number; luma?: boolean; crowdVoices?: number } = {}): OutilQuote | null {
+  const routed = creditQuote(outil.id, { prompt: options.prompt, seconds: options.seconds, sourceHeight: options.source?.height, images: options.images, luma: options.luma, crowdVoices: options.crowdVoices });
   if (routed) return { ...routed, kind: "estime" };
   // A per-second Router video has no quote until the clip's length is known. The registry row is the rate, not a 5 s block.
   if (isPerSecondVideo(outil.id)) return null;

@@ -28,6 +28,7 @@ import {
 } from "./nov15.ts";
 import type { CostRecord } from "../credits.ts";
 import { VOICE_PER_THOUSAND } from "../montage/quotes.ts";
+import { devisFoule } from "../son/foule.ts";
 import { corpsDialogue, corpsVoix, texteDialogue, texteVoix } from "../son/voix.ts";
 import { honestQuote } from "./estimate.ts";
 
@@ -66,6 +67,14 @@ export interface RouterFiles {
   generationId?: string;
   /** Kling avatar audio, raw base64. */
   sound?: string;
+  /** Eleven v4 voice id. Unknown ids fall back to the slot default. */
+  voiceId?: string;
+  /** Speaker key → catalogue voice id. Empty keeps Roger then Laura. */
+  voices?: Readonly<Record<string, string>>;
+  /** Per-call seed so two takes of the same line are not the same request. */
+  seed?: number;
+  /** Crowd: how many distinct voices shout. Absent uses 4. */
+  crowdVoices?: number;
   /** Second still, raw base64 (garment, or unused when an https URL is required). */
   image2?: string;
   /** Mime of `image2`, for a data URI. */
@@ -439,17 +448,28 @@ const ROUTES: readonly CreditRoute[] = [
     tool: "son-voix", geste: "mont-voix", model: "elevenlabs/eleven_v4", delivery: "sync",
     credits: VOICE_PER_THOUSAND, high: round2(VOICE_PER_THOUSAND * 1.5),
     // One Text-to-Dialogue turn. The GPU graph stays ElevenLabsTextToSpeech on eleven_v4.
-    build: ({ prompt }) => corpsVoix(prompt),
+    build: ({ prompt, voiceId, seed }) => corpsVoix(prompt, { voiceId, seed }),
   },
   {
     tool: "son-dialogue", geste: "outil-son-dialogue", model: "elevenlabs/eleven_v4", delivery: "sync",
     credits: VOICE_PER_THOUSAND, high: round2(VOICE_PER_THOUSAND * 1.5),
-    build: ({ prompt }) => corpsDialogue(prompt),
+    build: ({ prompt, voices, seed }) => corpsDialogue(prompt, { voices, seed }),
+  },
+  {
+    // The voice layers use eleven_v4 and the beds use eleven_sfx_v2. This route
+    // only prices the sum and keeps the card on the credits list. The studio
+    // sends one call per layer; it never posts this build.
+    tool: "son-foule", geste: "outil-son-foule", model: "elevenlabs/eleven_v4", delivery: "sync",
+    credits: 9.54, high: 14.31,
+    build: ({ prompt, seconds, crowdVoices }) => {
+      const priced = devisFoule({ shout: prompt, voices: crowdVoices, seconds });
+      return { layers: priced.voices.length + 3, duration_seconds: priced.seconds };
+    },
   },
   {
     tool: "son-bruitage", geste: "mont-effet", model: "elevenlabs/eleven_sfx_v2", delivery: "sync",
     credits: 2.46, high: 4,
-    build: ({ prompt }) => ({ text: prompt, duration_seconds: 5 }),
+    build: ({ prompt, seconds }) => ({ text: prompt, duration_seconds: seconds === 10 ? 10 : 5 }),
   },
   {
     tool: "ret-relight", geste: "outil-ret-relight", model: "bria/image-edit-relight", delivery: "queue",
@@ -624,9 +644,13 @@ export function seedreamEditCredits(images = 1): { credits: number; high: number
   return { credits, high: round2(credits * 12.97 / 8.44) };
 }
 
-export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean; referenceSeconds?: number; resolution?: string; ratio?: string; invoices?: readonly CostRecord[] } = {}): { credits: number; high: number } | null {
+export function creditQuote(toolId: string, options: { prompt?: string; seconds?: number; sourceHeight?: number; images?: number; luma?: boolean; referenceSeconds?: number; resolution?: string; ratio?: string; invoices?: readonly CostRecord[]; crowdVoices?: number } = {}): { credits: number; high: number } | null {
   const route = BY_TOOL.get(toolId) ?? BY_GESTE.get(toolId);
   if (!route) return null;
+  if (route.tool === "son-foule") {
+    const priced = devisFoule({ shout: options.prompt ?? "", voices: options.crowdVoices, seconds: options.seconds });
+    return { credits: priced.total, high: priced.high };
+  }
   // A blockout always sends a guide. Until that guide is measured, quote a guide of the output length
   // (the with-video rate). No output length: nothing to show. Sending still requires the real guide.
   if (route.tool === "vid-blockout") {

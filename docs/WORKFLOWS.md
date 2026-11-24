@@ -152,6 +152,7 @@ Le hub « Outils » (barre du haut de /studio et de Mes créations) range chaque
 | outil-3d-meshy | `api_meshy7_1_image_to_model` | 362 / 543, estimé | partenaire |
 | outil-son-voix-ouverte | `audio-chatterbox_tts_multilingual` | 3 / 5, mesuré | ouvert, open weights |
 | outil-son-dialogue | `api_elevenlabs_v4_text_to_dialogue` | 4 / 6, mesuré | partenaire |
+| outil-son-foule | `api_elevenlabs_v4_text_to_dialogue` | 10 / 15, hypothèse | partenaire ; carte « Foule », le formulaire recalcule, le mix est local (0 crédit) |
 | outil-son-musique-ouverte | `audio_ace_step1_5_xl_turbo` | 3 / 6, mesuré | ouvert, open weights |
 | outil-son-bruitage-ouvert | `audio_stable_audio_3_medium` | 2 / 3, mesuré | ouvert, open weights |
 | outil-ret-eclairer-ouvert | `image_qwen_image_edit_2509_relight` | 4 / 6, mesuré | ouvert, open weights ; modèle par défaut de la carte « Changer la lumière » (CAST), consigne requise, 4 pas Lightning |
