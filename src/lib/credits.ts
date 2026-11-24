@@ -74,9 +74,15 @@ export interface Balance {
 /** What one finished take cost, as the vault keeps it. */
 export interface CostRecord {
   profile: string;
+  /** Billed credits. For a Router job this is X-Comfy-Credits-Used, never a balance delta. */
   credits: number | null;
   gpuSeconds: number | null;
   at: string;
+  /** Precise estimate the screen was built from, before it was rounded up. */
+  shown?: number;
+  /** The integer the screen printed. */
+  displayed?: number;
+  model?: string;
 }
 
 export type CostClaim =

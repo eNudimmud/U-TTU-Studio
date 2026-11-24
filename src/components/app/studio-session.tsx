@@ -32,13 +32,15 @@ import { allowFolder, folderPermission, loadFolderHandle, readFolder, saveFolder
 import { projectPath } from "@/lib/coffre/project";
 import { idbVault, removeUnreferenced, type VaultStore } from "@/lib/coffre/store";
 import { posePlan } from "@/lib/ergonomie";
-import { type Balance } from "@/lib/credits";
+import { type Balance, type CostRecord } from "@/lib/credits";
 import { FINAL_MAX_SECONDS, finalFileId, finalGraph, finalQuote, type FinalChoice, type FinalRatio } from "@/lib/montage/finaliser";
 import { priseGate, resolveTakeQuote, type TakeQuote } from "@/lib/render/billed-quote";
 import { gpuQueueEnabled } from "@/lib/gpu-queue";
 import { estAbonnement } from "@/lib/outils/access";
 import { applyLook } from "@/lib/router/look";
 import { filesForRoute, routeForTool, runContinueShot, runRouterJob, uploadRouterFile } from "@/lib/router/run";
+import { loadInvoices, rememberInvoice, saveInvoices } from "@/lib/router/invoices";
+import { honestQuote, type HonestQuote } from "@/lib/router/estimate";
 import { HTTPS_STILLS, HTTPS_VIDEOS, SECOND_STILLS, routerResultExtension, sniffRouterBytes } from "@/lib/router/nov15";
 import { scaleStillMinSide } from "@/lib/router/scale-still";
 import { joinContinuation } from "@/lib/router/continue";
@@ -477,8 +479,14 @@ export interface OutilRun {
   onCost?(cost: number | null, gpu?: { seconds: number; credits: number } | null): void;
   /** One line before a priced fallback leaves the machine. */
   onNotice?(line: string): void;
-  /** Router `estimate.credits`, as soon as the submit body has it. */
+  /** The one number on screen. Never the Router maximum of a range. */
   onEstimate?(credits: number): void;
+  /** What that number rests on, and the out-of-date flag that blocks another paid send. */
+  onQuote?(quote: HonestQuote): void;
+  /** Reference-video length, when it is not the output length. */
+  referenceSeconds?: number;
+  /** 480p, 720p, 1080p, or 4k, when the tool asks for one. */
+  definition?: string;
   lightType?: string;
   lightDirection?: string;
   /** Fill-an-area or erase mask. A still PNG, or a mask video for erase-in-a-video. */
@@ -1612,6 +1620,20 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
       const toolTitle = t(`outils.t.${outil.id}.title`);
       const name = cleanCardName(subject ? `${toolTitle} · ${subject} · ${stamp}` : `${toolTitle} · ${stamp}`) || `${outil.id}-${stamp}`;
       if (routed) {
+        // Seedance with a measured guide: the catalogue high is not the stop. The hidden ceiling is.
+        if (input.referenceSeconds && input.referenceSeconds > 0 && routed.model.includes("seedance")) {
+          const storage = typeof localStorage === "undefined" ? null : localStorage;
+          const frame = input.ratio ?? (typeof input.elargir === "string" && input.elargir.includes(":") ? input.elargir : undefined);
+          const preview = honestQuote(null, {
+            model: routed.model,
+            outputSeconds: input.seconds,
+            referenceSeconds: input.referenceSeconds,
+            resolution: input.definition ?? "720p",
+            ratio: frame ?? (input.aspect === "vertical" ? "9:16" : "16:9"),
+            imageCount: input.images.length,
+          }, loadInvoices(storage));
+          if (preview && !preview.stale && !creationAllowed(true, fresh.credits, preview.ceiling)) return { ok: false, message: t("create.needCeiling") };
+        }
         input.onStage("envoi");
         const styled = applyLook(routed, input.prompt, animeLook);
         let images = await Promise.all(input.images.map(file => fitRouterFile(file, "image")));
@@ -1628,13 +1650,17 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         if (SECOND_STILLS.has(outil.id) && outil.id !== "cast-essayage" && images[1]) image2Url = await upload(images[1]);
         if (HTTPS_VIDEOS.has(outil.id) && video) videoUrl = await upload(video);
         if (outil.id === "vid-effacer-video" && input.mask) maskUrl = await upload(input.mask);
-        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, imageUrl, image2Url, videoUrl, seconds: input.seconds, transparent: input.transparent, sourceHeight: input.source?.height, mask: input.mask, maskUrl, lightType: input.lightType, lightDirection: input.lightDirection, controlStrength: input.controlStrength, generationId: input.generationId, selectPrompt: input.selectPrompt, changeStrength: input.changeStrength, background: input.background, lastImage: input.lastImage });
+        const files = await filesForRoute(styled.route, { prompt: styled.prompt, aspect: input.aspect, ratio: frame, images, video, audio, imageUrl, image2Url, videoUrl, seconds: input.seconds, referenceSeconds: input.referenceSeconds, resolution: input.definition, transparent: input.transparent, sourceHeight: input.source?.height, mask: input.mask, maskUrl, lightType: input.lightType, lightDirection: input.lightDirection, controlStrength: input.controlStrength, generationId: input.generationId, selectPrompt: input.selectPrompt, changeStrength: input.changeStrength, background: input.background, lastImage: input.lastImage });
         input.onStage("calcul");
+        const storage = typeof localStorage === "undefined" ? null : localStorage;
+        const invoices = loadInvoices(storage);
         const onEstimate = (credits: number) => input.onEstimate?.(credits);
+        const onQuote = (quote: HonestQuote) => input.onQuote?.(quote);
+        const onInvoice = (record: CostRecord) => saveInvoices(storage, rememberInvoice(loadInvoices(storage), record));
         const call = (path: string, init?: RequestInit) => client.router(path, init);
         const done = outil.id === "vid-continuer"
-          ? await runContinueShot({ call, route: styled.route, files, onEstimate })
-          : await runRouterJob({ call, route: styled.route, files, onEstimate });
+          ? await runContinueShot({ call, route: styled.route, files, onEstimate, onQuote, invoices, onInvoice })
+          : await runRouterJob({ call, route: styled.route, files, onEstimate, onQuote, invoices, onInvoice });
         input.onStage("retour");
         const sortie = outil.sortie;
         const head = new Uint8Array(await done.blob.slice(0, 240).arrayBuffer());
@@ -1643,7 +1669,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         const notePath = `Projets/${slug}/Assets/${id}.md`;
         const kindNote = sortie === "video" ? "plan" as const : sortie === "audio" ? "son" as const : "importe" as const;
         await writeBlob(vault, mediaPath, done.blob);
-        const record: AssetRecord = { id, kind: kindNote, name, at, prompt: styled.prompt, geste: row.id, template: styled.route.model, refs: input.from ? [input.from] : [], devis: done.credits ?? quote.credits, cout: done.credits, media: mediaPath, note: notePath, preview: null, loose: false, ...(done.generationId ? { luma: done.generationId } : {}) };
+        const record: AssetRecord = { id, kind: kindNote, name, at, prompt: styled.prompt, geste: row.id, template: styled.route.model, refs: input.from ? [input.from] : [], devis: done.invoice?.displayed ?? quote.credits, cout: done.credits, shown: done.invoice?.shown, media: mediaPath, note: notePath, preview: null, loose: false, ...(done.generationId ? { luma: done.generationId } : {}) };
         await writeText(vault, notePath, assetNote(record));
         input.onCost?.(done.credits);
         let resultBlob = done.blob;
