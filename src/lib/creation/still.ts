@@ -3,6 +3,7 @@
 
 import { measuredCost } from "../credits.ts";
 import { imageOutput, jobStage, RenderError, type JobDetail, type OutputRef, type RenderClient } from "../render/client.ts";
+import { CADRE_NANO_TEMPLATE } from "./decor-cadre.ts";
 import { DECOR_3D_TEMPLATE, decor3dGraph } from "../render/decor-3d.ts";
 import { instantxCadreGraph, INSTANTX_CADRE_TEMPLATE } from "../render/instantx-cadre.ts";
 import { KLEIN_BASE_CFG, KLEIN_REFS_MAX, kleinNodes, type KleinAspect } from "../render/klein-graph.ts";
@@ -25,7 +26,7 @@ export function stillEngine(template: string | undefined): StillEngine {
   if (template === DECOR_3D_TEMPLATE) return "decor3d";
   if (template === INSTANTX_CADRE_TEMPLATE || template.includes("instantx_controlnet")) return "instantx";
   if (template.startsWith("api_bfl_flux3")) return "flux3";
-  if (template.startsWith("api_nano_banana") || template === "templates-character_sheet") return "nano";
+  if (template.startsWith("api_nano_banana") || template === "templates-character_sheet" || template === CADRE_NANO_TEMPLATE) return "nano";
   return "klein";
 }
 
@@ -153,6 +154,37 @@ function kleinStill(input: { kind: StillKind; prompt: string; images: readonly s
   return graph;
 }
 
+/** Nano Banana 2.1 on the kept colour view. Photos follow, in the same order. No provider field. */
+function nanoCadre(input: { prompt: string; images: readonly string[]; seed: number }): ApiGraph {
+  const graph: ApiGraph = {};
+  const images: Record<string, [string, number]> = {};
+  input.images.slice(0, 4).forEach((name, index) => {
+    const id = index === 0 ? "load" : `load${index + 1}`;
+    graph[id] = { class_type: "LoadImage", inputs: { image: name }, _meta: { title: index === 0 ? "Vue 3D" : `Photo du lieu ${index}` } };
+    images[`model.images.image_${index + 1}`] = [id, 0];
+  });
+  graph.still = {
+    class_type: "GeminiNanoBanana2V2",
+    inputs: {
+      prompt: input.prompt,
+      model: "Gemini Nano Banana 2.1",
+      "model.aspect_ratio": "16:9",
+      "model.resolution": "1K",
+      "model.thinking_level": "MEDIUM",
+      ...images,
+      seed: input.seed,
+      response_modalities: "IMAGE",
+      system_prompt: SYSTEM,
+      temperature: 1,
+      top_p: 0.95,
+    },
+    _meta: { title: "Nano Banana 2.1" },
+  };
+  // Same final node id as the former depth graph, so a finished job is read from that output.
+  graph.r0_save = save("save", "still", "uttu-still");
+  return graph;
+}
+
 /** FLUX 3 Image (partner node). Up to ten references; the studio sends five. */
 function flux3Still(input: { kind: StillKind; prompt: string; images: readonly string[]; seed: number }): ApiGraph {
   needsPhoto(input.kind, input.images);
@@ -194,6 +226,7 @@ export function stillGraph(input: { kind: StillKind; prompt: string; images: rea
     needsPhoto("cadre-decor", input.images);
     // Former path, kept for « depth-control » receipts: InstantX on the frame alone.
     if (engine === "instantx" || input.cadreLayout === "depth-control") return instantxCadreGraph({ image: input.images[0]!, prompt, seed });
+    if (engine === "nano") return nanoCadre({ prompt, images: input.images, seed });
     if (engine !== "decor3d" && input.template && engine !== "klein") {
       throw new Error("Le décor depuis un cadre passe par la structure 3D (FLUX depth).");
     }
