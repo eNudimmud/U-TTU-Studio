@@ -16,6 +16,12 @@ export { CONTENT_POLICY_MESSAGE, FILE_TOO_LARGE, NOT_ENABLED_MESSAGE } from "./e
 
 /** Raw bytes that still fit a Vercel request after base64 (about 4/3) and a little JSON. */
 export const ROUTER_INLINE_MAX = 3_200_000;
+/**
+ * Raw audio through the upload route. It is not base64, so the cap is the
+ * platform body (about 4.5 MB), not the 3.2 MB inline budget. BytePlus allows
+ * 15 MB. A 30 s stereo WAV is about 5 MB and stays above this cap.
+ */
+export const ROUTER_AUDIO_MAX = 4_400_000;
 const WAIT_CAP_MS = 10 * 60 * 1000;
 /** HTTP 502 provider_error: the model failed, the tool is not removed, and the owner’s check billed nothing. */
 export const PROVIDER_ERROR_MESSAGE = "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.";
@@ -54,7 +60,7 @@ const HTTPS_IMAGE = HTTPS_STILLS;
 const SECOND_IMAGE = SECOND_STILLS;
 const VIDEO_HTTPS = HTTPS_VIDEOS;
 
-export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; image2Url?: string; videoUrl?: string; seconds?: number; referenceSeconds?: number; resolution?: string; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; maskUrl?: string; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string; selectPrompt?: string; fidelity?: number; changeStrength?: number; background?: string; lastImage?: Blob | null; lookUrls?: string[] }): Promise<RouterFiles> {
+export async function filesForRoute(route: CreditRoute, source: { prompt: string; aspect?: "horizontal" | "vertical"; ratio?: string; images?: Blob[]; video?: Blob | null; audio?: Blob | null; imageUrl?: string; image2Url?: string; videoUrl?: string; audioUrl?: string; seconds?: number; referenceSeconds?: number; resolution?: string; transparent?: boolean; sourceHeight?: number; mask?: Blob | null; maskUrl?: string; lightType?: string; lightDirection?: string; controlStrength?: number; generationId?: string; selectPrompt?: string; fidelity?: number; changeStrength?: number; background?: string; lastImage?: Blob | null; lookUrls?: string[] }): Promise<RouterFiles> {
   const needsImage = IMAGE_TOOLS.has(route.tool);
   // A continuation sends a generation id or a last frame; the original stays local.
   const needsVideo = route.tool === "vid-finaliser" || route.tool === "vid-restyle" || route.tool === "vid-recadrer" || route.tool === "vid-levres" || route.tool === "vid-levres-sync" || VIDEO_HTTPS.has(route.tool);
@@ -150,12 +156,15 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     }
   }
   let lookUrls: string[] | undefined;
+  let blockoutAudio: string | undefined;
   if (route.tool === "vid-blockout") {
     const urls = source.lookUrls ?? [];
     if (urls.length > 4) throw new RenderError("invalid", "look-refs");
     if (urls.some(url => !url.startsWith("https://"))) throw new RenderError("invalid", "https-image");
     if ((source.images?.length ?? 0) > 0) throw new RenderError("invalid", "https-image");
+    if (source.audioUrl && !source.audioUrl.startsWith("https://")) throw new RenderError("invalid", "https-audio");
     lookUrls = urls;
+    blockoutAudio = source.audioUrl?.startsWith("https://") ? source.audioUrl : undefined;
   }
   if (route.tool === "vid-veo" && lastImage && !image) throw new RenderError("invalid", "Il manque une image. Rien n’a été envoyé.");
   if (route.tool === "vid-continuer" && !source.generationId && !image) {
@@ -165,7 +174,7 @@ export async function filesForRoute(route: CreditRoute, source: { prompt: string
     prompt: source.prompt,
     aspect: source.aspect === "vertical" ? "vertical" : "horizontal",
     ratio: source.ratio,
-    image, imageUrl, image2, image2Mime, image2Url, mime, video, videoUrl, audioUrl, sound, mask, maskUrl, refImage,
+    image, imageUrl, image2, image2Mime, image2Url, mime, video, videoUrl, audioUrl: blockoutAudio ?? audioUrl, sound, mask, maskUrl, refImage,
     lastImage, lastMime, selectPrompt: source.selectPrompt, fidelity: source.fidelity, changeStrength: source.changeStrength, background: source.background,
     lightType: source.lightType, lightDirection: source.lightDirection, controlStrength: source.controlStrength,
     generationId: source.generationId,
@@ -347,11 +356,18 @@ const UPLOAD_NAME: Record<string, string> = {
   "image/jpeg": "image.jpg",
   "video/mp4": "clip.mp4",
   "video/webm": "clip.webm",
+  "audio/mpeg": "track.mp3",
+  "audio/mp3": "track.mp3",
+  "audio/wav": "track.wav",
+  "audio/x-wav": "track.wav",
+  "audio/wave": "track.wav",
 };
 
 /** Uploads an image or a short clip through the studio relay. The browser cannot PUT the signed URL itself. */
 export async function uploadRouterFile(call: RouterCaller, file: Blob): Promise<string> {
-  const type = UPLOAD_NAME[file.type] ? file.type : file.type.startsWith("video/") ? "video/mp4" : "image/jpeg";
+  const type = UPLOAD_NAME[file.type]
+    ? (file.type === "audio/mp3" ? "audio/mpeg" : file.type === "audio/x-wav" || file.type === "audio/wave" ? "audio/wav" : file.type)
+    : file.type.startsWith("video/") ? "video/mp4" : "image/jpeg";
   const response = await call("/upload", {
     method: "POST",
     headers: { "content-type": type, "x-uttu-file-name": UPLOAD_NAME[type] ?? "image.jpg" },

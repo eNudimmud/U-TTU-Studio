@@ -5,10 +5,10 @@ import type { CostRecord } from "../credits.ts";
 import { RenderError } from "../render/client.ts";
 import { failView, type FailView } from "../render/fail.ts";
 import { creditRoute, type RouterFiles } from "./catalog.ts";
-import { blockoutReady } from "./blockout.ts";
+import { blockoutMusicGate, blockoutReady } from "./blockout.ts";
 import type { HonestQuote } from "./estimate.ts";
 import { fitRouterFile } from "./fit.ts";
-import { filesForRoute, runRouterJob, uploadRouterFile, type RouterCaller } from "./run.ts";
+import { filesForRoute, ROUTER_AUDIO_MAX, runRouterJob, uploadRouterFile, type RouterCaller } from "./run.ts";
 
 const TIMEOUT = "Le rendu dépasse la durée permise.";
 
@@ -27,6 +27,8 @@ export interface BlockoutSendInput {
   guideUrl?: string;
   guideFile?: Blob;
   looks?: readonly BlockoutLook[];
+  audioUrl?: string;
+  audioFile?: Blob;
   call: RouterCaller;
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
@@ -51,6 +53,7 @@ export interface BlockoutRun {
   ratio: string;
   guide: Blob;
   looks: readonly Blob[];
+  music?: Blob;
   onStage?(stage: "envoi" | "calcul" | "retour"): void;
   onEstimate?(credits: number): void;
 }
@@ -68,10 +71,63 @@ export function blockoutFailure(error: unknown): FailView {
   return view;
 }
 
-async function httpsUrl(call: RouterCaller, url: string | undefined, file: Blob | undefined, kind: "image" | "video"): Promise<string> {
+async function httpsUrl(call: RouterCaller, url: string | undefined, file: Blob | undefined, kind: "image" | "video" | "audio"): Promise<string> {
   if (url?.startsWith("https://")) return url;
-  if (!file) throw new RenderError("invalid", kind === "video" ? "https-video" : "https-image");
+  if (!file) throw new RenderError("invalid", kind === "video" ? "https-video" : kind === "audio" ? "https-audio" : "https-image");
   return uploadRouterFile(call, await fitRouterFile(file, kind));
+}
+
+/** A studio file that could not be read. The caller must not post. */
+export class BlockoutReadError extends Error {
+  constructor() {
+    super("blockout-unreadable");
+    this.name = "BlockoutReadError";
+  }
+}
+
+export async function loadBlockoutSend(input: {
+  guide: { url: string; name: string; file?: Blob };
+  looks: readonly { url: string; name: string; file?: Blob }[];
+  music?: { url: string; name: string; file?: Blob };
+  read: (item: { url: string; name: string; file?: Blob }, kind: "image" | "video" | "audio") => Promise<Blob>;
+}): Promise<{ guide: Blob; looks: Blob[]; music?: Blob }> {
+  try {
+    const guide = await input.read(input.guide, "video");
+    const looks = await Promise.all(input.looks.map(item => input.read(item, "image")));
+    const music = input.music ? await input.read(input.music, "audio") : undefined;
+    return music ? { guide, looks, music } : { guide, looks };
+  } catch (error) {
+    if (error instanceof BlockoutReadError) throw error;
+    throw new BlockoutReadError();
+  }
+}
+
+/**
+ * Reads the files, then runs one job. An unreadable file or a music track the
+ * model cannot take returns before `run`, so nothing is posted.
+ */
+export async function blockoutSendStep<T>(input: {
+  load: () => Promise<{ guide: Blob; looks: Blob[]; music?: Blob }>;
+  musicCheck?: { type: string; name: string; seconds: number | null; bytes?: number };
+  run: (files: { guide: Blob; looks: Blob[]; music?: Blob }) => Promise<T>;
+}): Promise<{ kind: "unreadable" } | { kind: "music"; reason: "format" | "length" | "size" } | { kind: "ran"; result: T }> {
+  let files: { guide: Blob; looks: Blob[]; music?: Blob };
+  try {
+    files = await input.load();
+  } catch (error) {
+    if (error instanceof BlockoutReadError) return { kind: "unreadable" };
+    throw error;
+  }
+  if (files.music) {
+    const reason = blockoutMusicGate({
+      type: input.musicCheck?.type || files.music.type,
+      name: input.musicCheck?.name ?? "",
+      seconds: input.musicCheck?.seconds ?? null,
+      bytes: input.musicCheck?.bytes ?? files.music.size,
+    }, ROUTER_AUDIO_MAX);
+    if (reason !== "ok") return { kind: "music", reason };
+  }
+  return { kind: "ran", result: await input.run(files) };
 }
 
 /** Sends one Seedance reference job, or nothing when the visitor has not confirmed. */
@@ -93,10 +149,12 @@ export async function sendBlockout(input: BlockoutSendInput): Promise<BlockoutSe
   const videoUrl = await httpsUrl(input.call, input.guideUrl, input.guideFile, "video");
   const lookUrls: string[] = [];
   for (const look of looks) lookUrls.push(await httpsUrl(input.call, look.url, look.file, "image"));
+  const audioUrl = input.audioUrl || input.audioFile ? await httpsUrl(input.call, input.audioUrl, input.audioFile, "audio") : undefined;
   const files: RouterFiles = await filesForRoute(route, {
     prompt: input.prompt,
     videoUrl,
     lookUrls,
+    audioUrl,
     seconds: input.seconds,
     referenceSeconds: input.referenceSeconds,
     resolution: input.resolution,

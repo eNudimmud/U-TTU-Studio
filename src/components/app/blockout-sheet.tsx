@@ -1,7 +1,7 @@
 "use client";
 
 // The blockout price. The guide's own length, frame and chosen size feed the
-// shared Seedance quote. Music stays on this device: the job does not send it.
+// shared Seedance quote. A chosen track is uploaded and sent as reference_audio.
 // The confirm button only opens the paid step. The send button runs one job.
 
 import { useEffect, useMemo, useState } from "react";
@@ -11,14 +11,18 @@ import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { TYPICAL_WAIT_SEC } from "@/lib/creation/comfy-progress";
 import { pricePhrase } from "@/lib/outils/model-label";
-import { BLOCKOUT_LOOKS_MAX, BLOCKOUT_RESOLUTIONS, blockoutPrompt, blockoutRatio, blockoutReady, blockoutResolution, blockoutSeconds, type BlockoutResolution } from "@/lib/router/blockout";
+import { BLOCKOUT_LOOKS_MAX, BLOCKOUT_RESOLUTIONS, blockoutMusicGate, blockoutPrompt, blockoutRatio, blockoutReady, blockoutResolution, blockoutScrollBehavior, blockoutSeconds, type BlockoutResolution } from "@/lib/router/blockout";
 import { creditQuote } from "@/lib/router/catalog";
-import { mediaSize, sourceFile, typeFromName, videoSeconds } from "@/lib/suite/media";
+import { blockoutFailure, blockoutSendStep, BlockoutReadError, loadBlockoutSend } from "@/lib/router/blockout-send";
+import { ROUTER_AUDIO_MAX } from "@/lib/router/run";
+import { mediaSize, sourceFile, typeFromName, audioSeconds, videoSeconds } from "@/lib/suite/media";
 import { useStudio, type FinaliseOutcome } from "./studio-session";
 import "./blockout-sheet.css";
 
 type LocalFile = { url: string; name: string; file?: Blob };
 type Guide = LocalFile & { seconds: number; ratio: string };
+type Music = LocalFile & { seconds: number | null };
+type MusicProblem = "format" | "length" | "size" | "unreadable";
 type Stage = "envoi" | "calcul" | "retour";
 
 function kindOf(name: string, kind: string): "image" | "video" | "audio" | null {
@@ -34,9 +38,13 @@ function fileOf(file: File, kind: "image" | "video" | "audio"): LocalFile | null
   return { url: URL.createObjectURL(file), name: file.name, file };
 }
 
-async function blobOf(item: LocalFile, kind: "image" | "video"): Promise<Blob> {
-  if (item.file && item.file.type.startsWith(`${kind}/`)) return item.file;
-  return sourceFile(item.url, item.name, kind);
+async function blobOf(item: LocalFile, kind: "image" | "video" | "audio"): Promise<Blob> {
+  try {
+    if (item.file && item.file.type.startsWith(`${kind}/`)) return item.file;
+    return await sourceFile(item.url, item.name, kind);
+  } catch {
+    throw new BlockoutReadError();
+  }
 }
 
 export function BlockoutSheet({ onBack }: { onBack(): void }) {
@@ -46,7 +54,8 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [output, setOutput] = useState<number | null>(null);
   const [resolution, setResolution] = useState<BlockoutResolution>("720p");
-  const [music, setMusic] = useState<LocalFile | null>(null);
+  const [music, setMusic] = useState<Music | null>(null);
+  const [musicProblem, setMusicProblem] = useState<MusicProblem | null>(null);
   const [looks, setLooks] = useState<LocalFile[]>([]);
   const [open, setOpen] = useState<"guide" | "music" | "looks" | null>(null);
   const [confirmed, setConfirmed] = useState(false);
@@ -55,10 +64,15 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
   const [stage, setStage] = useState<Stage | null>(null);
   const [outcome, setOutcome] = useState<FinaliseOutcome | null>(null);
   const elapsed = useComfyElapsed(stage !== null);
+  function scrollBlockout(selector: string, block: ScrollLogicalPosition) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector(selector)?.scrollIntoView({ block, behavior: blockoutScrollBehavior(reduce) });
+  }
   useEffect(() => {
-    if (!stage) return;
-    document.querySelector("[data-blockout-progress]")?.scrollIntoView({ block: "nearest" });
-  }, [stage]);
+    if (outcome?.ok) scrollBlockout("[data-blockout-result]", "end");
+    else if (outcome && !outcome.ok) scrollBlockout("[data-blockout-fail]", "end");
+    else if (stage) scrollBlockout("[data-blockout-progress]", "center");
+  }, [stage, outcome]);
 
   const saved = useMemo(() => {
     const takes: AssetRecord[] = studio.takes.map(take => ({
@@ -102,10 +116,47 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
     confirmed,
   });
 
+  function musicLine(problem: MusicProblem): string {
+    if (problem === "format") return t("blockout.musicFormat");
+    if (problem === "length") return t("blockout.musicLength");
+    if (problem === "size") {
+      const n = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(ROUTER_AUDIO_MAX / 1_000_000);
+      return t("blockout.musicSize", { n });
+    }
+    return t("blockout.fileUnreadable");
+  }
+
   function askToRender() {
     if (!guide || !quote || busy) return;
+    if (musicProblem) {
+      scrollBlockout("[data-blockout-music-why]", "end");
+      return;
+    }
     setConfirmed(true);
     setAsk(true);
+  }
+
+  function stopped(message: string): FinaliseOutcome {
+    return { ok: false, message, kind: "invalid", intact: true, reconnect: false, retry: true };
+  }
+
+  async function useMusic(next: LocalFile) {
+    setConfirmed(false);
+    setAsk(false);
+    setOutcome(null);
+    let file = next.file;
+    if (!file || !file.type.startsWith("audio/")) {
+      try { file = await blobOf(next, "audio"); }
+      catch {
+        setMusic(null);
+        setMusicProblem("unreadable");
+        return;
+      }
+    }
+    const seconds = await audioSeconds(next.url);
+    const gate = blockoutMusicGate({ type: file.type, name: next.name, seconds, bytes: file.size }, ROUTER_AUDIO_MAX);
+    setMusic({ ...next, file, seconds });
+    setMusicProblem(gate === "ok" ? null : gate);
   }
 
   async function send() {
@@ -115,19 +166,36 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
     setOutcome(null);
     setStage("envoi");
     try {
-      const result = await runBlockout({
-        confirmed: true,
-        prompt: blockoutPrompt({ keys: [], seconds: output, looks: looks.length }),
-        seconds: output,
-        referenceSeconds: guide.seconds,
-        resolution,
-        ratio: guide.ratio,
-        guide: await blobOf(guide, "video"),
-        looks: await Promise.all(looks.map(item => blobOf(item, "image"))),
-        onStage: setStage,
+      const step = await blockoutSendStep({
+        load: () => loadBlockoutSend({ guide, looks, music: music ?? undefined, read: blobOf }),
+        musicCheck: music ? { type: music.file?.type ?? "", name: music.name, seconds: music.seconds, bytes: music.file?.size } : undefined,
+        run: files => runBlockout({
+          confirmed: true,
+          prompt: blockoutPrompt({ keys: [], seconds: output, looks: looks.length, audio: Boolean(files.music) }),
+          seconds: output,
+          referenceSeconds: guide.seconds,
+          resolution,
+          ratio: guide.ratio,
+          guide: files.guide,
+          looks: files.looks,
+          music: files.music,
+          onStage: setStage,
+        }),
       });
-      setOutcome(result);
-      if (!result.ok && result.reconnect) setSheet("connect");
+      if (step.kind === "unreadable") {
+        setOutcome(stopped(t("blockout.fileUnreadable")));
+        return;
+      }
+      if (step.kind === "music") {
+        setMusicProblem(step.reason);
+        setOutcome(stopped(musicLine(step.reason)));
+        return;
+      }
+      setOutcome(step.result);
+      if (!step.result.ok && step.result.reconnect) setSheet("connect");
+    } catch (error) {
+      const view = blockoutFailure(error);
+      setOutcome({ ok: false, message: view.message, kind: view.kind, intact: view.intact, reconnect: view.reconnect, retry: view.retry });
     } finally {
       setBusy(false);
       setStage(null);
@@ -177,12 +245,13 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
       <div className="u-blockout-row">
         <label className="u-chip u-file-chip">
           <span>{t("blockout.musicDevice")}</span>
-          <input data-blockout-music="" type="file" accept="audio/*" onChange={event => { const file = event.target.files?.[0]; if (file) { const next = fileOf(file, "audio"); if (next) setMusic(next); } }} />
+          <input data-blockout-music="" type="file" accept="audio/mpeg,audio/mp3,audio/wav,.mp3,.wav" onChange={event => { const file = event.target.files?.[0]; if (file) { const next = fileOf(file, "audio"); if (next) void useMusic(next); } }} />
         </label>
         <button type="button" className="u-chip" data-blockout-music-studio="" aria-expanded={open === "music"} onClick={() => setOpen(open === "music" ? null : "music")}>{t("blockout.musicStudio")}</button>
       </div>
       {music && <p>{music.name}</p>}
-      {open === "music" && <Shelf items={shelf("audio")} empty={t("blockout.musicEmpty")} onPick={item => { setMusic(item); setOpen(null); }} />}
+      {musicProblem && <p className="u-why" role="alert" id="u-blockout-music-why" data-blockout-music-why={musicProblem}>{musicLine(musicProblem)}</p>}
+      {open === "music" && <Shelf items={shelf("audio")} empty={t("blockout.musicEmpty")} onPick={item => { setOpen(null); void useMusic(item); }} />}
     </div>
 
     <div>
@@ -208,7 +277,7 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
     </div>}
     {outcome && !outcome.ok && <p className="u-why" role="alert" data-blockout-fail="" data-fail-kind={outcome.kind ?? "other"}>{say(outcome.message)}</p>}
     {outcome?.ok && <div data-blockout-result="">
-      <video src={outcome.url} controls playsInline />
+      <video src={outcome.url} controls playsInline onLoadedMetadata={() => scrollBlockout("[data-blockout-result]", "end")} />
       <p data-blockout-cost={outcome.cost === null ? "unread" : "read"}>{outcome.cost !== null ? t("finaliser.cost", withCreditCounts({ credits: formatCredits(outcome.cost) }, "credits")) : t("outils.costUnread")}</p>
     </div>}
     {ask && quote && <div className="u-confirm-layer">

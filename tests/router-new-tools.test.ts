@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { creditModels, creditQuote, creditRoute } from "../src/lib/router/catalog.ts";
-import { ROUTER_UPLOAD_PATH, relayStorageUpload } from "../src/lib/router/relay.ts";
-import { filesForRoute, runContinueShot, runRouterJob, uploadRouterImage } from "../src/lib/router/run.ts";
+import { ROUTER_UPLOAD_PATH, relayRouter, relayStorageUpload } from "../src/lib/router/relay.ts";
+import { filesForRoute, ROUTER_AUDIO_MAX, runContinueShot, runRouterJob, uploadRouterImage } from "../src/lib/router/run.ts";
 import { continuationEdit } from "../src/lib/router/continue.ts";
 import { firstMedia } from "../src/lib/router/media.ts";
 import { LIGHT_DIRECTIONS, LIGHT_TYPES, extendBody, extendQuote, avatarQuote, lumaGenerationId, seedClipBody } from "../src/lib/router/new-tools.ts";
@@ -177,6 +177,39 @@ test("the storage upload is server-side and returns the download URL", async () 
   assert.deepEqual(await response.json(), { download_url: "https://storage.googleapis.com/download.jpg" });
   assert.equal(seen[0], "https://api.comfy.org/customers/storage");
   assert.equal(ROUTER_UPLOAD_PATH, "/api/router/upload");
+});
+
+test("the real upload route accepts a wav and an mp3 and refuses a file past the audio cap", async () => {
+  async function upload(type: string, name: string, bytes: Uint8Array<ArrayBuffer>) {
+    const request = new Request("https://uttu-studio.app/api/router/upload", {
+      method: "POST",
+      headers: { origin: "https://uttu-studio.app", "content-type": type, "x-api-key": "comfyui-secret-key", "x-uttu-file-name": name },
+      body: new Blob([bytes]),
+    });
+    return relayRouter(request, async (input, init) => {
+      if (String(input).endsWith("/customers/storage")) {
+        const body = JSON.parse(String(init?.body)) as { content_type: string; file_name: string };
+        assert.equal(body.content_type, type);
+        assert.equal(body.file_name, name);
+        return new Response(JSON.stringify({ upload_url: "https://storage.googleapis.com/upload", download_url: "https://storage.googleapis.com/track" }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      assert.equal(init?.method, "PUT");
+      assert.equal(new Headers(init?.headers).get("content-type"), type);
+      return new Response(null, { status: 200 });
+    });
+  }
+  const mp3 = await upload("audio/mpeg", "track.mp3", Uint8Array.from([1, 2, 3, 4]));
+  assert.equal(mp3.status, 200);
+  assert.equal((await mp3.json() as { download_url: string }).download_url, "https://storage.googleapis.com/track");
+  const wav = await upload("audio/wav", "track.wav", Uint8Array.from([82, 73, 70, 70]));
+  assert.equal(wav.status, 200);
+  const pastInline = await upload("audio/mpeg", "longer.mp3", new Uint8Array(3_200_001));
+  assert.equal(pastInline.status, 200);
+  const ogg = await upload("audio/ogg", "room.ogg", Uint8Array.from([1]));
+  assert.equal(ogg.status, 415);
+  assert.equal(await ogg.text(), "Fichier refusé.");
+  const heavy = await upload("audio/wav", "long.wav", new Uint8Array(ROUTER_AUDIO_MAX + 1));
+  assert.equal(heavy.status, 413);
 });
 
 test("continue replaces the montage clip and keeps the new Luma id", async () => {

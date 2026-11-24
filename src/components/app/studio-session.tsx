@@ -3051,6 +3051,7 @@ export function StudioProvider({ children, demo = false }: { children: ReactNode
         ratio: input.ratio,
         guideFile: input.guide,
         looks: input.looks.map(file => ({ file })),
+        audioFile: input.music,
         call: (path, init) => client.router(path, init),
         onEstimate: input.onEstimate,
         invoices,

@@ -3272,6 +3272,10 @@
     "musicDevice": "A file on this device",
     "musicStudio": "A file saved in the studio",
     "musicEmpty": "No file saved in the studio yet.",
+    "musicFormat": "Choose a WAV or MP3 file. Nothing was sent.",
+    "musicLength": "This music needs to last between 2 and 30 seconds. Nothing was sent.",
+    "musicSize": "This music is too large to send. Keep it under {n} MB. Nothing was sent.",
+    "fileUnreadable": "This file could not be read. Nothing was sent.",
     "looks": "Look pictures",
     "fromDevice": "On this device",
     "fromStudio": "Saved in the studio"

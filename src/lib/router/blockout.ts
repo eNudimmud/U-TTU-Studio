@@ -17,6 +17,9 @@ export const BLOCKOUT_RESOLUTIONS = ["480p", "720p", "1080p", "4k"] as const;
 export type BlockoutResolution = SeedanceResolution;
 export const BLOCKOUT_LOOKS_MAX = 4;
 export const BLOCKOUT_MODEL = "byteplus/dreamina-seedance-2-5-260628";
+/** Dreamina Seedance 2.5 reference audio: wav or mp3, 2–30 s. The body sends one https URL. */
+export const BLOCKOUT_AUDIO_MIN_SECONDS = 2;
+export const BLOCKOUT_AUDIO_MAX_SECONDS = 30;
 
 const FRAMES: readonly (readonly [string, number])[] = [
   ["16:9", 16 / 9], ["9:16", 9 / 16], ["1:1", 1], ["4:3", 4 / 3], ["3:4", 3 / 4], ["21:9", 21 / 9], ["9:21", 9 / 21],
@@ -128,18 +131,49 @@ export interface BlockoutPromptInput {
   looks?: number;
   /** The visitor's own words, kept as they wrote them. */
   wish?: string;
+  /** A music reference is present, so the brief names @audio_1. */
+  audio?: boolean;
+}
+
+/** wav or mp3 only. A different audio MIME is refused even when the name ends in .mp3. */
+export function blockoutAudioKind(type: string, name: string): "wav" | "mp3" | null {
+  const mime = type.toLowerCase();
+  if (mime.startsWith("audio/") && mime !== "audio/wav" && mime !== "audio/x-wav" && mime !== "audio/wave" && mime !== "audio/mpeg" && mime !== "audio/mp3") return null;
+  if (mime === "audio/wav" || mime === "audio/x-wav" || mime === "audio/wave" || /\.wav$/i.test(name)) return "wav";
+  if (mime === "audio/mpeg" || mime === "audio/mp3" || /\.mp3$/i.test(name)) return "mp3";
+  return null;
+}
+
+/** Whether this track can be a reference_audio. An unmeasured length is left for the model to refuse. */
+export function blockoutAudioReady(input: { type: string; name: string; seconds: number | null }): "ok" | "format" | "length" {
+  if (!blockoutAudioKind(input.type, input.name)) return "format";
+  if (input.seconds !== null && (input.seconds < BLOCKOUT_AUDIO_MIN_SECONDS || input.seconds > BLOCKOUT_AUDIO_MAX_SECONDS)) return "length";
+  return "ok";
+}
+
+/** Format, length, then size. Checked before the paid dialog opens. */
+export function blockoutMusicGate(input: { type: string; name: string; seconds: number | null; bytes: number }, maxBytes: number): "ok" | "format" | "length" | "size" {
+  const ready = blockoutAudioReady(input);
+  if (ready !== "ok") return ready;
+  if (input.bytes > maxBytes) return "size";
+  return "ok";
+}
+
+/** Smooth when the visitor allows motion. Instant when they asked for less motion. */
+export function blockoutScrollBehavior(reduce: boolean): "auto" | "smooth" {
+  return reduce ? "auto" : "smooth";
 }
 
 /**
  * English prompt for the reference task. What the finished picture shows.
- * @video_1 carries the camera and the layout. Each @image_n carries the look.
+ * @video_1 carries the camera and the layout. Each @image_n carries the look. @audio_1 is the music, when one was chosen.
  */
 export function blockoutPrompt(input: BlockoutPromptInput): string {
   const seconds = blockoutSeconds(input.seconds) ?? 5;
   const looks = Math.max(0, Math.min(BLOCKOUT_LOOKS_MAX, Math.round(input.looks ?? 0)));
   const where = clean(input.place ?? "", 80) || "this place";
   const images = Array.from({ length: looks }, (_, index) => `@image_${index + 1} is the look`);
-  const references = [`@video_1 is the camera and the layout`, ...images].join(". ") + ".";
+  const references = [`@video_1 is the camera and the layout`, ...images, ...(input.audio ? ["@audio_1 is the music"] : [])].join(". ") + ".";
   const wish = clean(input.wish ?? "");
   const summary = `A photoreal view of ${where}, the same buildings and ground as @video_1${looks ? ", in the look of the reference images" : ""}.${wish ? ` ${wish}` : ""}`;
   const subject = `${where}, as it really looks. The buildings hold their count, their places and their roof shapes.`;
@@ -160,7 +194,7 @@ export function blockoutPrompt(input: BlockoutPromptInput): string {
   ].join("\n");
 }
 
-/** Seedance 2.5 reference body. The guide is an https URL. Look images are too. The model makes no audio. */
+/** Seedance 2.5 reference body. Guide, looks and music are https URLs. generate_audio stays false: the model does not invent a soundtrack. */
 export function blockoutBody(input: RouterFiles): Record<string, unknown> {
   const seconds = blockoutSeconds(input.seconds);
   const resolution = blockoutResolution(input.resolution);
@@ -168,11 +202,13 @@ export function blockoutBody(input: RouterFiles): Record<string, unknown> {
   const ratio = known ? input.ratio : input.aspect === "vertical" ? "9:16" : "16:9";
   const looks = (input.lookUrls ?? []).filter(url => url.startsWith("https://")).slice(0, BLOCKOUT_LOOKS_MAX);
   const video = input.videoUrl?.startsWith("https://") ? input.videoUrl : "";
+  const audio = input.audioUrl?.startsWith("https://") ? input.audioUrl : "";
   return {
     content: [
       { type: "text", text: input.prompt },
       { type: "video_url", role: "reference_video", video_url: { url: video } },
       ...looks.map(url => ({ type: "image_url", role: "reference_image", image_url: { url } })),
+      ...(audio ? [{ type: "audio_url", role: "reference_audio", audio_url: { url: audio } }] : []),
     ],
     ...(seconds ? { duration: seconds } : {}),
     resolution,
