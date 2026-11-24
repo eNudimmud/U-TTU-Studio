@@ -5,10 +5,10 @@ import type { CostRecord } from "../credits.ts";
 import { RenderError } from "../render/client.ts";
 import { failView, type FailView } from "../render/fail.ts";
 import { creditRoute, type RouterFiles } from "./catalog.ts";
-import { blockoutAudioReady, blockoutReady } from "./blockout.ts";
+import { blockoutMusicGate, blockoutReady } from "./blockout.ts";
 import type { HonestQuote } from "./estimate.ts";
 import { fitRouterFile } from "./fit.ts";
-import { filesForRoute, runRouterJob, uploadRouterFile, type RouterCaller } from "./run.ts";
+import { filesForRoute, ROUTER_AUDIO_MAX, runRouterJob, uploadRouterFile, type RouterCaller } from "./run.ts";
 
 const TIMEOUT = "Le rendu dépasse la durée permise.";
 
@@ -108,9 +108,9 @@ export async function loadBlockoutSend(input: {
  */
 export async function blockoutSendStep<T>(input: {
   load: () => Promise<{ guide: Blob; looks: Blob[]; music?: Blob }>;
-  musicCheck?: { type: string; name: string; seconds: number | null };
+  musicCheck?: { type: string; name: string; seconds: number | null; bytes?: number };
   run: (files: { guide: Blob; looks: Blob[]; music?: Blob }) => Promise<T>;
-}): Promise<{ kind: "unreadable" } | { kind: "music"; reason: "format" | "length" } | { kind: "ran"; result: T }> {
+}): Promise<{ kind: "unreadable" } | { kind: "music"; reason: "format" | "length" | "size" } | { kind: "ran"; result: T }> {
   let files: { guide: Blob; looks: Blob[]; music?: Blob };
   try {
     files = await input.load();
@@ -119,11 +119,12 @@ export async function blockoutSendStep<T>(input: {
     throw error;
   }
   if (files.music) {
-    const reason = blockoutAudioReady({
+    const reason = blockoutMusicGate({
       type: input.musicCheck?.type || files.music.type,
       name: input.musicCheck?.name ?? "",
       seconds: input.musicCheck?.seconds ?? null,
-    });
+      bytes: input.musicCheck?.bytes ?? files.music.size,
+    }, ROUTER_AUDIO_MAX);
     if (reason !== "ok") return { kind: "music", reason };
   }
   return { kind: "ran", result: await input.run(files) };

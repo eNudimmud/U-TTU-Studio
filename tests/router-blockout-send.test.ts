@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { blockoutFailure, blockoutSendStep, loadBlockoutSend, sendBlockout } from "../src/lib/router/blockout-send.ts";
 import { BLOCKOUT_MODEL, blockoutScrollBehavior } from "../src/lib/router/blockout.ts";
 import { CONTENT_POLICY_MESSAGE } from "../src/lib/router/errors.ts";
+import { ROUTER_AUDIO_MAX } from "../src/lib/router/run.ts";
 import { RenderError } from "../src/lib/render/client.ts";
 import { INSUFFICIENT_CREDITS_MESSAGE, SUBSCRIPTION_REQUIRED_MESSAGE } from "../src/lib/render/subscription-required.ts";
 
@@ -209,6 +210,12 @@ test("a track the model cannot take is not posted", async () => {
     run: async () => { posts += 1; return { sent: true as const }; },
   });
   assert.deepEqual(short, { kind: "music", reason: "length" });
+  const heavy = await blockoutSendStep({
+    load: async () => ({ guide: new Blob([Uint8Array.from([1])], { type: "video/mp4" }), looks: [], music: new Blob([Uint8Array.from([1])], { type: "audio/mpeg" }) }),
+    musicCheck: { type: "audio/mpeg", name: "room.mp3", seconds: 12, bytes: ROUTER_AUDIO_MAX + 1 },
+    run: async () => { posts += 1; return { sent: true as const }; },
+  });
+  assert.deepEqual(heavy, { kind: "music", reason: "size" });
   assert.equal(posts, 0);
 });
 
@@ -224,6 +231,11 @@ test("the confirm control asks, and only the send control can run the job", () =
   assert.match(sheet, /blockout\.fileUnreadable/);
   assert.match(sheet, /blockoutScrollBehavior/);
   assert.match(sheet, /prefers-reduced-motion/);
+  assert.match(sheet, /data-blockout-music-why/);
+  assert.match(sheet, /if \(musicProblem\)/);
+  assert.match(sheet, /onLoadedMetadata/);
+  const css = readFileSync(new URL("../src/components/app/blockout-sheet.css", import.meta.url), "utf8");
+  assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
   assert.equal(blockoutScrollBehavior(false), "smooth");
   assert.equal(blockoutScrollBehavior(true), "auto");
   assert.equal(sheet.includes("1463"), false);
@@ -233,10 +245,12 @@ test("the confirm control asks, and only the send control can run the job", () =
     assert.equal(blockout.fileUnreadable.length > 0, true);
     assert.equal(blockout.musicFormat.length > 0, true);
     assert.equal(blockout.musicLength.length > 0, true);
-    assert.doesNotMatch(`${blockout.fileUnreadable} ${blockout.musicFormat} ${blockout.musicLength}`, /Mira|\bAAA\b|\bfal\b/i);
+    assert.match(blockout.musicSize, /\{n\}/);
+    assert.doesNotMatch(`${blockout.fileUnreadable} ${blockout.musicFormat} ${blockout.musicLength} ${blockout.musicSize}`, /Mira|\bAAA\b|\bfal\b/i);
   }
   const fr = JSON.parse(readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8")).blockout as Record<string, string>;
   assert.match(fr.fileUnreadable, /\bTon\b/);
   assert.match(fr.musicFormat, /\bChoisis\b/);
-  assert.doesNotMatch(`${fr.fileUnreadable} ${fr.musicFormat} ${fr.musicLength}`, /\b(vous|votre|vos)\b/i);
+  assert.match(fr.musicSize, /\bGarde\b/);
+  assert.doesNotMatch(`${fr.fileUnreadable} ${fr.musicFormat} ${fr.musicLength} ${fr.musicSize}`, /\b(vous|votre|vos)\b/i);
 });

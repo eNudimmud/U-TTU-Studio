@@ -3274,6 +3274,7 @@
     "musicEmpty": "Todavía no hay ningún archivo guardado en el estudio.",
     "musicFormat": "Elige un archivo WAV o MP3. No se ha enviado nada.",
     "musicLength": "Esta música tiene que durar entre 2 y 30 segundos. No se ha enviado nada.",
+    "musicSize": "Esta música pesa demasiado para enviarla. Mantenla por debajo de {n} MB. No se ha enviado nada.",
     "fileUnreadable": "No se puede leer este archivo. No se ha enviado nada.",
     "looks": "Imágenes de look",
     "fromDevice": "En tu dispositivo",

@@ -4,10 +4,11 @@
 
 import { RenderError } from "../render/client.ts";
 import { prepareUpload } from "../render/prepare-upload.ts";
-import { FILE_TOO_LARGE, ROUTER_INLINE_MAX } from "./run.ts";
+import { FILE_TOO_LARGE, ROUTER_AUDIO_MAX, ROUTER_INLINE_MAX } from "./run.ts";
 
 export async function fitRouterFile(file: Blob, kind: "image" | "video" | "audio"): Promise<Blob> {
-  if (file.size <= ROUTER_INLINE_MAX) return file;
+  const cap = kind === "audio" ? ROUTER_AUDIO_MAX : ROUTER_INLINE_MAX;
+  if (file.size <= cap) return file;
   if (kind === "audio") throw new RenderError("invalid", FILE_TOO_LARGE);
   try {
     const name = kind === "video" ? "clip.mp4" : "photo.jpg";

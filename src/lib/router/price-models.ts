@@ -96,7 +96,11 @@ export function seedanceTokens(input: SeedanceInput): number {
   return perFrameTokens(seedanceResolution(input.resolution), input.ratio) * (frames.output + frames.reference);
 }
 
-/** Credits for one Seedance clip. 5 s at 720p with a 5 s guide is 418.85. */
+/**
+ * Credits for one Seedance clip. 5 s at 720p with a 5 s guide is 418.85.
+ * BytePlus tokens are (input video seconds + output video seconds) × pixels × 24 / 1024.
+ * A reference audio is not in that sum, so it does not change this figure.
+ */
 export function seedanceCredits(input: SeedanceInput): number {
   const withVideo = (input.referenceSeconds ?? 0) > 0;
   const usdPerM = USD_PER_M[seedanceResolution(input.resolution)][withVideo ? 1 : 0] * COMFY_MARKUP;

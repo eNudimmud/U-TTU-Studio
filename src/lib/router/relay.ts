@@ -7,7 +7,7 @@ import { creditModels } from "./catalog.ts";
 import { estimateCredits } from "./estimate.ts";
 import { dataUriToBytes, firstMedia } from "./media.ts";
 import { lumaGenerationId } from "./new-tools.ts";
-import { ROUTER_INLINE_MAX } from "./run.ts";
+import { ROUTER_AUDIO_MAX, ROUTER_INLINE_MAX } from "./run.ts";
 import { ROUTER_BALANCE_PATH } from "./paths.ts";
 
 export const ROUTER_ORIGIN = "https://api.comfy.org";
@@ -177,7 +177,9 @@ function estimateHeader(payload: unknown): string | null {
   return String(credits);
 }
 
-const IMAGE_TYPE = /^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/;
+/** Images, clips, and the BlockOut music types (wav / mp3, including the browser aliases). */
+const UPLOAD_TYPE = /^(image\/(jpeg|png|webp)|video\/(mp4|webm)|audio\/(mpeg|mp3|wav|x-wav|wave))$/;
+const AUDIO_UPLOAD = /^audio\/(mpeg|mp3|wav|x-wav|wave)$/;
 
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const copy = new Uint8Array(bytes.byteLength);
@@ -194,9 +196,10 @@ export async function relayStorageUpload(request: Request, fetchImpl: typeof fet
   if (!sameOrigin(request)) return new Response("Origine refusée.", { status: 403, headers: { "cache-control": "no-store" } });
   if (request.method !== "POST") return new Response("Méthode refusée.", { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });
   const type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (!IMAGE_TYPE.test(type)) return new Response("Fichier refusé.", { status: 415, headers: { "cache-control": "no-store" } });
+  if (!UPLOAD_TYPE.test(type)) return new Response("Fichier refusé.", { status: 415, headers: { "cache-control": "no-store" } });
   const bytes = new Uint8Array(await request.arrayBuffer());
-  if (!bytes.byteLength || bytes.byteLength > ROUTER_INLINE_MAX) {
+  const cap = AUDIO_UPLOAD.test(type) ? ROUTER_AUDIO_MAX : ROUTER_INLINE_MAX;
+  if (!bytes.byteLength || bytes.byteLength > cap) {
     return new Response("Fichier trop lourd.", { status: 413, headers: { "cache-control": "no-store" } });
   }
   const asked = request.headers.get("x-uttu-file-name") ?? "image.jpg";

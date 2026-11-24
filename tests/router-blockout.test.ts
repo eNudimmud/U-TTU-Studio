@@ -168,7 +168,7 @@ test("the body takes an https guide and up to four look images, and a mock never
 test("blockout copy exists in EN, FR, DE and ES, and French uses tu", () => {
   const read = (locale: string) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")) as { blockout: Record<string, string> };
   const en = read("en").blockout;
-  assert.deepEqual(Object.keys(en).sort(), ["confirm", "fileUnreadable", "fromDevice", "fromStudio", "guide", "guideMeta", "line", "looks", "model", "music", "musicDevice", "musicEmpty", "musicFormat", "musicLength", "musicStudio", "needLooks", "needVideo", "output", "priceWait", "size", "title"]);
+  assert.deepEqual(Object.keys(en).sort(), ["confirm", "fileUnreadable", "fromDevice", "fromStudio", "guide", "guideMeta", "line", "looks", "model", "music", "musicDevice", "musicEmpty", "musicFormat", "musicLength", "musicSize", "musicStudio", "needLooks", "needVideo", "output", "priceWait", "size", "title"]);
   assert.equal(en.confirm, "Render the shot");
   for (const locale of ["fr", "de", "es"]) assert.deepEqual(Object.keys(read(locale).blockout).sort(), Object.keys(en).sort());
   assert.equal(en.confirm.includes("{"), false);

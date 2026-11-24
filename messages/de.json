@@ -3274,6 +3274,7 @@
     "musicEmpty": "Noch keine Datei im Studio gespeichert.",
     "musicFormat": "Wähle eine WAV- oder MP3-Datei. Es wurde nichts gesendet.",
     "musicLength": "Diese Musik muss zwischen 2 und 30 Sekunden dauern. Es wurde nichts gesendet.",
+    "musicSize": "Diese Musik ist zu groß zum Senden. Halte sie unter {n} MB. Es wurde nichts gesendet.",
     "fileUnreadable": "Diese Datei lässt sich nicht lesen. Es wurde nichts gesendet.",
     "looks": "Look-Bilder",
     "fromDevice": "Auf deinem Gerät",

@@ -151,6 +151,14 @@ export function blockoutAudioReady(input: { type: string; name: string; seconds:
   return "ok";
 }
 
+/** Format, length, then size. Checked before the paid dialog opens. */
+export function blockoutMusicGate(input: { type: string; name: string; seconds: number | null; bytes: number }, maxBytes: number): "ok" | "format" | "length" | "size" {
+  const ready = blockoutAudioReady(input);
+  if (ready !== "ok") return ready;
+  if (input.bytes > maxBytes) return "size";
+  return "ok";
+}
+
 /** Smooth when the visitor allows motion. Instant when they asked for less motion. */
 export function blockoutScrollBehavior(reduce: boolean): "auto" | "smooth" {
   return reduce ? "auto" : "smooth";

@@ -16,6 +16,12 @@ export { CONTENT_POLICY_MESSAGE, FILE_TOO_LARGE, NOT_ENABLED_MESSAGE } from "./e
 
 /** Raw bytes that still fit a Vercel request after base64 (about 4/3) and a little JSON. */
 export const ROUTER_INLINE_MAX = 3_200_000;
+/**
+ * Raw audio through the upload route. It is not base64, so the cap is the
+ * platform body (about 4.5 MB), not the 3.2 MB inline budget. BytePlus allows
+ * 15 MB. A 30 s stereo WAV is about 5 MB and stays above this cap.
+ */
+export const ROUTER_AUDIO_MAX = 4_400_000;
 const WAIT_CAP_MS = 10 * 60 * 1000;
 /** HTTP 502 provider_error: the model failed, the tool is not removed, and the owner’s check billed nothing. */
 export const PROVIDER_ERROR_MESSAGE = "Le modèle n’a pas répondu cette fois. Rien n’a été facturé. L’outil reste disponible : réessaie.";
