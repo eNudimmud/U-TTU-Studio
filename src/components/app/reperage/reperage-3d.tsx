@@ -1144,7 +1144,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     </main>
 
     {step !== 1 && <footer className="u-rv-foot">
-      {step === 2 && <button type="button" className="u-rv-primary" data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
+      {step === 2 && <button type="button" className={guideUrl ? "u-rv-primary" : "u-rv-secondary"} data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
       {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" disabled={queue === "checking"} onClick={() => { setPrevisNote(""); void openPaid("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
       {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} data-runs={quoted ? "cloud" : undefined} disabled={!quoted || making || queue === "checking"} onClick={() => void openPaid("ask")}>
         {t("rep3d.s3.go")}{quoted ? ` · ${t("rep3d.quote", { n: quoted.credits, credits: formatEstimate(quoted.credits, locale) })} · ${t("toolsPage.runsCloud")}` : ""}

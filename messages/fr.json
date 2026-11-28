@@ -1288,7 +1288,7 @@
       "title": "Choisis ta vue",
       "hint": "Fais glisser pour tourner",
       "presets": "Hauteur de la vue",
-      "go": "Garder cette vue"
+      "go": "Ensuite : crée le décor"
     },
     "p": {
       "large": "De haut",
@@ -1432,11 +1432,16 @@
     },
     "path": {
       "label": "Ton mouvement de caméra",
-      "add": "Garder cette vue",
+      "add": "Ajouter un point de passage",
+      "addHint": "Un point de passage est un moment gardé de cette partie. Deux points, ou un mouvement appliqué, donnent un aperçu.",
       "play": "Voir cette partie",
       "clear": "Effacer cette partie",
-      "count": "{n, plural, one {# vue gardée sur cette partie} other {# vues gardées sur cette partie}}",
-      "need": "Applique un mouvement, ou garde cette vue deux fois sur la même partie, puis lance l’aperçu.",
+      "count": "{n, plural, one {# point de passage sur cette partie} other {# points de passage sur cette partie}}",
+      "need": "Applique un mouvement, ou ajoute deux points de passage sur la même partie, puis lance l’aperçu.",
+      "whyMove": "Applique un mouvement d’abord.",
+      "whyPart": "Ajoute un autre point, ou applique un mouvement, pour voir cette partie.",
+      "whyClear": "Cette partie est vide. Applique un mouvement ou ajoute un point.",
+      "next": "Ça te va ? Passe à l’étape suivante. Le prix s’affiche avant tout paiement.",
       "guide": "Ta vidéo guide est prête. Elle reste sur cet appareil et ne coûte rien.",
       "fail": "Ce navigateur n’a pas pu écrire la vidéo. Tes parties sont toujours là. Réessaie.",
       "moves": "Mouvements de caméra",
@@ -1472,13 +1477,13 @@
       "preset": {
         "pan": "Tourner",
         "tilt": "Haut ou bas",
-        "orbit": "Tour",
+        "orbit": "Tourner autour",
         "push": "Rapprocher",
         "truck": "Glisser",
         "crane": "Monter en gardant",
         "pedestal": "Monter seulement",
         "zoom": "Zoom",
-        "dollyZoom": "Zoom compensé",
+        "dollyZoom": "Zoom en avançant",
         "dutch": "Pencher"
       },
       "hint": {

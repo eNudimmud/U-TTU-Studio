@@ -1288,7 +1288,7 @@
       "title": "Wähl deine Ansicht",
       "hint": "Zum Drehen ziehen",
       "presets": "Höhe der Ansicht",
-      "go": "Diese Ansicht nehmen"
+      "go": "Weiter: Kulisse erstellen"
     },
     "p": {
       "large": "Von oben",
@@ -1432,11 +1432,16 @@
     },
     "path": {
       "label": "Deine Kamerabewegung",
-      "add": "Diese Ansicht merken",
+      "add": "Wegpunkt hinzufügen",
+      "addHint": "Ein Wegpunkt ist ein gemerkter Moment dieses Teils. Zwei davon, oder eine angewendete Bewegung, ergeben eine Vorschau.",
       "play": "Diesen Teil ansehen",
       "clear": "Diesen Teil leeren",
-      "count": "{n, plural, one {# gemerkte Ansicht in diesem Teil} other {# gemerkte Ansichten in diesem Teil}}",
-      "need": "Wende eine Bewegung an, oder merke diese Ansicht zweimal im selben Teil, und sieh sie dir dann an.",
+      "count": "{n, plural, one {# Wegpunkt in diesem Teil} other {# Wegpunkte in diesem Teil}}",
+      "need": "Wende eine Bewegung an, oder füge zwei Wegpunkte im selben Teil hinzu, und sieh sie dir dann an.",
+      "whyMove": "Wende zuerst eine Bewegung an.",
+      "whyPart": "Füge einen weiteren Wegpunkt hinzu, oder wende eine Bewegung an, um diesen Teil anzusehen.",
+      "whyClear": "Dieser Teil ist leer. Wende eine Bewegung an oder füge einen Wegpunkt hinzu.",
+      "next": "Passt es dir? Geh zum nächsten Schritt. Der Preis steht da, bevor etwas bezahlt wird.",
       "guide": "Dein Guide-Video ist bereit. Es bleibt auf diesem Gerät und kostet nichts.",
       "fail": "Dieser Browser konnte das Video nicht schreiben. Deine Teile sind noch da. Versuch es noch einmal.",
       "moves": "Kamerabewegungen",
@@ -1472,13 +1477,13 @@
       "preset": {
         "pan": "Drehen",
         "tilt": "Hoch oder runter",
-        "orbit": "Kreis",
+        "orbit": "Kreisen",
         "push": "Näher",
         "truck": "Gleiten",
-        "crane": "Heben und halten",
+        "crane": "Heben und folgen",
         "pedestal": "Nur heben",
         "zoom": "Zoom",
-        "dollyZoom": "Gegenzoom",
+        "dollyZoom": "Zoom beim Nähern",
         "dutch": "Neigen"
       },
       "hint": {

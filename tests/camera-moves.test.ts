@@ -215,7 +215,7 @@ describe("Uttu's proposal", () => {
     const banned = /gratuit|\bfree\b|kostenlos|gratis|keyframe|Keyframe|fotograma/i;
     for (const lang of ["en", "fr", "de", "es"]) {
       const messages = JSON.parse(readFileSync(new URL(`../messages/${lang}.json`, import.meta.url), "utf8")) as {
-        rep3d: { path: { hint: Record<string, string>; intro: { one: string; two: string; three: string }; guideWhat: string; empty: string; easeInOut: string; linear: string; amount: string; seconds: string }; uttu: { orbit: string; push: string } };
+        rep3d: { s2: { go: string }; path: { add: string; addHint: string; whyMove: string; next: string; hint: Record<string, string>; preset: Record<string, string>; intro: { one: string; two: string; three: string }; guideWhat: string; empty: string; easeInOut: string; linear: string; amount: string; seconds: string }; uttu: { orbit: string; push: string } };
       };
       const path = messages.rep3d.path;
       for (const id of MOVE_IDS) assert.ok(path.hint[id] && path.hint[id].length > 12, `${lang} ${id}`);
@@ -224,7 +224,13 @@ describe("Uttu's proposal", () => {
       assert.match(path.intro.three, /^3\./);
       assert.ok(path.guideWhat.length > 40);
       assert.ok(path.empty.length > 20);
-      assert.doesNotMatch(`${path.easeInOut} ${path.linear} ${path.amount} ${path.seconds} ${path.guideWhat} ${messages.rep3d.uttu.orbit} ${messages.rep3d.uttu.push}`, banned);
+      assert.ok(path.addHint.length > 12);
+      assert.ok(path.whyMove.length > 8);
+      assert.ok(path.next.length > 20);
+      assert.notEqual(path.add, messages.rep3d.s2.go);
+      const spoken = `${path.easeInOut} ${path.linear} ${path.amount} ${path.seconds} ${path.guideWhat} ${path.next} ${messages.rep3d.uttu.orbit} ${messages.rep3d.uttu.push}`;
+      assert.doesNotMatch(spoken, banned);
+      assert.doesNotMatch(spoken, /\brender\b/i);
     }
   });
 });

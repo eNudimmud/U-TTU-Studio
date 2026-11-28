@@ -1243,7 +1243,7 @@
     "toVideo": "Render this shot as video →",
     "cardCost": "3D view on the map",
     "stepPick": "Where? Type an address or a city.",
-    "stepLook": "Your view: turn the 3D and keep the view. No render at this step.",
+    "stepLook": "Your view: turn the 3D and keep the view. No paid video at this step.",
     "stepKeep": "Create: Comfy blends your view and the photos into one set image.",
     "toolQuote": "Creating the set next:",
     "kept": "Views kept: {n}",
@@ -1288,7 +1288,7 @@
       "title": "Pick your view",
       "hint": "Drag to turn",
       "presets": "View height",
-      "go": "Keep this view"
+      "go": "Next: create the set"
     },
     "p": {
       "large": "From above",
@@ -1432,11 +1432,16 @@
     },
     "path": {
       "label": "Your camera move",
-      "add": "Save this view",
+      "add": "Add a waypoint",
+      "addHint": "A waypoint is one saved moment of this part. Two of them, or one applied move, make a preview.",
       "play": "Preview this part",
       "clear": "Clear this part",
-      "count": "{n, plural, one {# saved view on this part} other {# saved views on this part}}",
-      "need": "Apply a move, or save this view twice on the same part, then preview.",
+      "count": "{n, plural, one {# waypoint on this part} other {# waypoints on this part}}",
+      "need": "Apply a move, or add two waypoints on the same part, then preview.",
+      "whyMove": "Apply a move first.",
+      "whyPart": "Add another waypoint, or apply a move, to preview this part.",
+      "whyClear": "This part is empty. Apply a move or add a waypoint.",
+      "next": "Happy with it? Continue to the next step. The price is shown before anything is paid.",
       "guide": "Your guide video is ready. It stays on this device and costs nothing.",
       "fail": "This browser could not write the video. Your parts are still here. Try again.",
       "moves": "Camera moves",
@@ -1457,7 +1462,7 @@
       "later": "Move this part later",
       "delete": "Delete this part",
       "empty": "No move yet. Pick one above, set how far and how long, then apply it.",
-      "guideWhat": "The guide is a silent video of this camera move, made here in your browser. Exporting it costs nothing. A paid render is only quoted later, and only after you confirm.",
+      "guideWhat": "The guide is a silent video of this camera move, made here in your browser. Exporting it costs nothing. A paid video is only quoted later, and only after you confirm.",
       "short": "The video needs at least 2 seconds. Make a part longer, then export again.",
       "long": "That would pass 30 seconds. Shorten a part, then try again.",
       "full": "Six parts is the limit. Delete one, then add another.",
@@ -1472,13 +1477,13 @@
       "preset": {
         "pan": "Turn",
         "tilt": "Look up or down",
-        "orbit": "Orbit",
+        "orbit": "Circle around",
         "push": "Move closer",
         "truck": "Slide",
-        "crane": "Rise and keep",
+        "crane": "Rise and follow",
         "pedestal": "Rise only",
         "zoom": "Zoom",
-        "dollyZoom": "Dolly zoom",
+        "dollyZoom": "Zoom while moving",
         "dutch": "Lean"
       },
       "hint": {
@@ -1496,8 +1501,8 @@
     },
     "uttu": {
       "sign": "Uttu",
-      "orbit": "I can make the camera slowly circle what you see, then move closer for 2 seconds. Exporting the guide video costs nothing. A paid render is only quoted later, and only after you confirm.",
-      "push": "I can move the camera closer to what you see, about 2 metres. Exporting the guide video costs nothing. A paid render is only quoted later, and only after you confirm.",
+      "orbit": "I can make the camera slowly circle what you see, then move closer for 2 seconds. Exporting the guide video costs nothing. A paid video is only quoted later, and only after you confirm.",
+      "push": "I can move the camera closer to what you see, about 2 metres. Exporting the guide video costs nothing. A paid video is only quoted later, and only after you confirm.",
       "apply": "Apply this move",
       "later": "Not now"
     },

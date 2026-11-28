@@ -117,7 +117,16 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(page.locator("[data-rep3d-hint]")).toBeVisible();
   await page.locator("[data-rep3d-advanced]").click();
   await expect(page.locator("[data-rep3d-numbers]")).toBeVisible();
-  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]", "[data-move=pan]", "[data-move=dutch]", "[data-rep3d-export]", "[data-uttu-apply]", "[data-uttu-later]", "[data-rep3d-new-shot]", "[data-ease=easeInOut]", "[data-rep3d-advanced]", "[data-rep3d-intro-dismiss]"]);
+  await expect(page.locator("[data-rep3d-new-shot]")).toHaveCount(0);
+  await expect(page.locator("[data-rep3d-blocked]")).toBeVisible();
+  await expect(page.locator("[data-rep3d-key]")).toContainText("point de passage");
+  await expect(page.locator("[data-rep3d-capture]")).toHaveText("Ensuite : crée le décor");
+  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]", "[data-move=pan]", "[data-move=dutch]", "[data-rep3d-export]", "[data-uttu-apply]", "[data-uttu-later]", "[data-ease=easeInOut]", "[data-rep3d-advanced]", "[data-rep3d-intro-dismiss]"]);
+  const stageBox = await page.locator(".u-rv-stage").boundingBox();
+  const moveBox = await page.locator("[data-move=pan]").boundingBox();
+  expect(stageBox && moveBox).toBeTruthy();
+  if (info.project.name === "desktop") expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
+  else expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
   await expect(page.locator("[data-rep3d-numbers] input")).toHaveCount(6);
   await expect(page.locator("[data-framing=moyen]")).toHaveAttribute("aria-pressed", "true");
   const height = page.locator("[data-cam=height]");
@@ -504,9 +513,16 @@ test("six parts stay inside the screen at 390", async ({ page }) => {
   const sheet = await openSheet(page);
   await find(page, "Place d'essai");
   await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
-  const add = page.locator("[data-rep3d-new-shot]");
   await expect(page.locator("[data-shot]")).toHaveCount(0);
-  for (let n = 1; n <= 6; n += 1) {
+  await expect(page.locator("[data-rep3d-new-shot]")).toHaveCount(0);
+  await page.locator("[data-move=pan]").click();
+  await page.locator("[data-move-apply]").click();
+  await expect(page.locator("[data-shot]")).toHaveCount(1);
+  await expect(page.locator(".u-rv-tl-ruler")).toContainText("2,5");
+  const add = page.locator("[data-rep3d-new-shot]");
+  const addBox = await add.boundingBox();
+  expect(addBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  for (let n = 2; n <= 6; n += 1) {
     await add.click();
     await expect(page.locator("[data-shot]")).toHaveCount(n);
   }

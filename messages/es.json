@@ -1288,7 +1288,7 @@
       "title": "Elige tu vista",
       "hint": "Arrastra para girar",
       "presets": "Altura de la vista",
-      "go": "Quedarme esta vista"
+      "go": "Siguiente: crea el decorado"
     },
     "p": {
       "large": "Desde arriba",
@@ -1432,11 +1432,16 @@
     },
     "path": {
       "label": "Tu movimiento de cámara",
-      "add": "Guardar esta vista",
+      "add": "Añadir un punto de paso",
+      "addHint": "Un punto de paso es un momento guardado de esta parte. Dos puntos, o un movimiento aplicado, dan una vista previa.",
       "play": "Ver esta parte",
       "clear": "Vaciar esta parte",
-      "count": "{n, plural, one {# vista guardada en esta parte} other {# vistas guardadas en esta parte}}",
-      "need": "Aplica un movimiento, o guarda esta vista dos veces en la misma parte, y luego mírala.",
+      "count": "{n, plural, one {# punto de paso en esta parte} other {# puntos de paso en esta parte}}",
+      "need": "Aplica un movimiento, o añade dos puntos de paso en la misma parte, y luego mírala.",
+      "whyMove": "Aplica un movimiento primero.",
+      "whyPart": "Añade otro punto, o aplica un movimiento, para ver esta parte.",
+      "whyClear": "Esta parte está vacía. Aplica un movimiento o añade un punto.",
+      "next": "¿Te gusta? Sigue al siguiente paso. El precio se muestra antes de pagar.",
       "guide": "Tu vídeo guía está listo. Se queda en este aparato y no cuesta nada.",
       "fail": "Este navegador no pudo escribir el vídeo. Tus partes siguen aquí. Inténtalo de nuevo.",
       "moves": "Movimientos de cámara",
@@ -1475,10 +1480,10 @@
         "orbit": "Rodear",
         "push": "Acercar",
         "truck": "Deslizar",
-        "crane": "Subir encuadrando",
+        "crane": "Subir siguiendo",
         "pedestal": "Solo subir",
         "zoom": "Zoom",
-        "dollyZoom": "Zoom compensado",
+        "dollyZoom": "Zoom al acercar",
         "dutch": "Inclinar"
       },
       "hint": {
