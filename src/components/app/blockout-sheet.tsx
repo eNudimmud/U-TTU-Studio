@@ -11,7 +11,7 @@ import type { AssetRecord } from "@/lib/creation/assets";
 import { formatCredits, withCreditCounts } from "@/lib/credits";
 import { TYPICAL_WAIT_SEC } from "@/lib/creation/comfy-progress";
 import { pricePhrase } from "@/lib/outils/model-label";
-import { BLOCKOUT_LOOKS_MAX, BLOCKOUT_RESOLUTIONS, blockoutMusicGate, blockoutPrompt, blockoutRatio, blockoutReady, blockoutResolution, blockoutScrollBehavior, blockoutSeconds, type BlockoutResolution } from "@/lib/router/blockout";
+import { BLOCKOUT_LOOKS_MAX, BLOCKOUT_RESOLUTIONS, blockoutMusicGate, blockoutPrompt, blockoutRatio, blockoutReady, blockoutResolution, blockoutScrollBehavior, blockoutSeconds, shotsFromCapture, type BlockoutResolution, type BlockoutShot } from "@/lib/router/blockout";
 import { creditQuote } from "@/lib/router/catalog";
 import { blockoutFailure, blockoutSendStep, BlockoutReadError, loadBlockoutSend } from "@/lib/router/blockout-send";
 import { ROUTER_AUDIO_MAX } from "@/lib/router/run";
@@ -79,13 +79,20 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
       id: take.id, kind: "plan", name: take.line || take.id, at: take.at, prompt: take.prompt, geste: "prise-plan", template: "",
       refs: [], devis: take.announcedCredits, cout: take.costCredits, media: take.finalVideo || take.video, note: "", preview: take.poster, loose: false,
     }));
-    return [...loose, ...takes].flatMap(asset => {
+    const fromAssets = [...loose, ...takes].flatMap(asset => {
       const path = asset.media || asset.preview || "";
       const url = (asset.media && media[asset.media]) || (asset.preview && media[asset.preview]) || "";
       const kind = kindOf(path, asset.kind);
       return url && kind ? [{ id: asset.id, name: asset.name, url, kind }] : [];
     });
-  }, [loose, media, studio.takes]);
+    const guides = studio.scenes.flatMap(scene => scene.views.flatMap(path => {
+      if (!/\.guide\.mp4$/i.test(path)) return [];
+      const url = media[path];
+      if (!url || fromAssets.some(item => item.url === url)) return [];
+      return [{ id: path, name: scene.name, url, kind: "video" as const }];
+    }));
+    return [...fromAssets, ...guides];
+  }, [loose, media, studio.takes, studio.scenes]);
 
   async function useGuide(next: LocalFile) {
     const [seconds, size] = await Promise.all([videoSeconds(next.url), mediaSize(next.url, "video")]);
@@ -169,18 +176,21 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
       const step = await blockoutSendStep({
         load: () => loadBlockoutSend({ guide, looks, music: music ?? undefined, read: blobOf }),
         musicCheck: music ? { type: music.file?.type ?? "", name: music.name, seconds: music.seconds, bytes: music.file?.size } : undefined,
-        run: files => runBlockout({
-          confirmed: true,
-          prompt: blockoutPrompt({ keys: [], seconds: output, looks: looks.length, audio: Boolean(files.music) }),
-          seconds: output,
-          referenceSeconds: guide.seconds,
-          resolution,
-          ratio: guide.ratio,
-          guide: files.guide,
-          looks: files.looks,
-          music: files.music,
-          onStage: setStage,
-        }),
+        run: async files => {
+          const shots = await shotsBeside(studio.scenes, media, guide.url);
+          return runBlockout({
+            confirmed: true,
+            prompt: blockoutPrompt({ keys: [], seconds: output, looks: looks.length, audio: Boolean(files.music), ...(shots ? { shots } : {}) }),
+            seconds: output,
+            referenceSeconds: guide.seconds,
+            resolution,
+            ratio: guide.ratio,
+            guide: files.guide,
+            looks: files.looks,
+            music: files.music,
+            onStage: setStage,
+          });
+        },
       });
       if (step.kind === "unreadable") {
         setOutcome(stopped(t("blockout.fileUnreadable")));
@@ -292,6 +302,22 @@ export function BlockoutSheet({ onBack }: { onBack(): void }) {
       </div>
     </div>}
   </section>;
+}
+
+async function shotsBeside(scenes: { views: string[] }[], files: Record<string, string>, guideUrl: string): Promise<BlockoutShot[] | null> {
+  for (const scene of scenes) {
+    const guidePath = scene.views.find(path => /\.guide\.mp4$/i.test(path) && files[path] === guideUrl);
+    if (!guidePath) continue;
+    const metaPath = scene.views.find(path => /\.json$/i.test(path) && !/\.quartier\.json$/i.test(path) && files[path]);
+    if (!metaPath) return null;
+    try {
+      const text = await fetch(files[metaPath]).then(response => response.ok ? response.text() : "");
+      return shotsFromCapture(text ? JSON.parse(text) as unknown : null);
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 function Shelf({ items, empty, onPick }: { items: { id: string; name: string; url: string }[]; empty: string; onPick(item: LocalFile): void }) {

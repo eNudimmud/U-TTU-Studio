@@ -22,9 +22,15 @@ import { creationAllowed } from "@/lib/creation/quotes";
 import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DEFAULT_MODEL, CADRE_DETAIL_MAX, CADRE_MODELS, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
-import { buildCaptureMeta, captureNote, focalFor, type CaptureMeta } from "@/lib/repere3d/capture";
+import { CameraCraft } from "./camera-craft";
+import { buildCaptureMeta, captureNote, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
-import { numbersFrom, PATH_SECONDS, pushKey, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
+import {
+  MOVE_LIMITS, ORBIT_RISE, SHOT_SECONDS, applyPreset, chooseUttuMove, clearShot, deleteShot, exportWindow, insertShot, moveKeys, moveShot,
+  proposalShots, pushShotKey, sampleTimeline, setShotSeconds, shotWindow, timelineSeconds, uttuDecision,
+  type CameraTimeline, type EaseName, type MoveId,
+} from "@/lib/repere3d/camera-moves";
+import { numbersFrom, type CameraNumbers, type PathKey } from "@/lib/repere3d/pose";
 import { phaseFromLoad } from "@/lib/repere3d/pace";
 import { previsQuote, previsReady } from "@/lib/repere3d/previs";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
@@ -153,7 +159,17 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [capturing, setCapturing] = useState(false);
   const [captureFail, setCaptureFail] = useState("");
   const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; near: number; far: number; lines: Blob; json: string; url: string; block: number } | null>(null);
-  const [keys, setKeys] = useState<CameraKey[]>([]);
+  const [timeline, setTimeline] = useState<CameraTimeline>({ shots: [] });
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [preset, setPreset] = useState<MoveId | null>(null);
+  const [moveAmount, setMoveAmount] = useState(MOVE_LIMITS.pan.amount);
+  const [moveRise, setMoveRise] = useState(0);
+  const [moveEase, setMoveEase] = useState<EaseName>("easeInOut");
+  const [moveSeconds, setMoveSeconds] = useState(SHOT_SECONDS);
+  const [playhead, setPlayhead] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [uttu, setUttu] = useState<"open" | "closed">("open");
+  const [pathNote, setPathNote] = useState("");
   const [draft, setDraft] = useState<Partial<Record<CamField, string>>>({});
   const [blocked, setBlocked] = useState<ClearanceReason>("clear");
   const [guideBlob, setGuideBlob] = useState<Blob | null>(null);
@@ -191,6 +207,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const ficheText = useRef("");
   const fichePhotos = useRef("");
   const rueSeq = useRef(0);
+  const shotSeq = useRef(0);
+  const playRef = useRef(0);
+  const exportedSig = useRef("");
 
   // Escape: the open card first, then the sheet.
   const modalRef = useRef<Modal>(null);
@@ -208,6 +227,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      cancelAnimationFrame(playRef.current);
       engine.current?.dispose();
       engine.current = null;
     };
@@ -319,7 +339,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setFraming("moyen");
     setRoofs("off");
     setCaptureFail("");
-    setKeys([]);
+    setTimeline({ shots: [] });
+    setActiveId(null);
+    setPreset(null);
+    setPlayhead(0);
+    setUttu("open");
+    setPathNote("");
+    shotSeq.current = 0;
+    exportedSig.current = "";
+    cancelAnimationFrame(playRef.current);
     setDraft({});
     setBlocked("clear");
     setGuideBlob(null);
@@ -420,24 +448,154 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     e.setNumbers(next);
   }
 
-  function addKey() {
+  function nextShotId() {
+    shotSeq.current += 1;
+    return `shot-${shotSeq.current}`;
+  }
+
+  function framingNow(): PathKey | null {
     const e = engine.current;
-    if (!e) return;
+    if (!e) return null;
     const shot = e.view();
-    setKeys(list => pushKey(list, { lat: shot.lat, lon: shot.lon, heading: shot.heading, tilt: shot.pitch, fov: shot.fov, height: shot.height }));
+    const roll = e.roll();
+    return { lat: shot.lat, lon: shot.lon, heading: shot.heading, tilt: shot.pitch, fov: shot.fov, height: shot.height, ...(Math.abs(roll) > 0.05 ? { roll } : {}) };
+  }
+
+  function noteLimit(reason: "count" | "length") {
+    setPathNote(t(reason === "count" ? "rep3d.path.full" : "rep3d.path.long"));
+  }
+
+  function addKey() {
+    const pose = framingNow();
+    if (!pose) return;
+    const current = timeline.shots.find(shot => shot.id === activeId);
+    if (!current) {
+      const id = nextShotId();
+      const added = insertShot(timeline, activeId, { id, name: t("rep3d.path.shot", { n: timeline.shots.length + 1 }), seconds: SHOT_SECONDS, keys: [pose] });
+      if (!added.ok) { noteLimit(added.reason); return; }
+      setTimeline(added.timeline);
+      setActiveId(added.activeId);
+    } else {
+      setTimeline(pushShotKey(timeline, current.id, pose));
+    }
+    setPathNote("");
+    exportedSig.current = "";
+  }
+
+  function playSpan(from: number, to: number) {
+    const e = engine.current;
+    const span = to - from;
+    if (!e || span <= 0) { setGuideNote(t("rep3d.path.need")); return; }
+    cancelAnimationFrame(playRef.current);
+    const started = performance.now();
+    const snap = timeline;
+    const tick = (now: number) => {
+      const u = Math.min(1, (now - started) / (span * 1000));
+      const time = from + u * span;
+      setPlayhead(time);
+      try { e.setPose(sampleTimeline(snap, time)); } catch { /* a shot with no keys holds the last pose */ }
+      if (u < 1) playRef.current = requestAnimationFrame(tick);
+    };
+    playRef.current = requestAnimationFrame(tick);
   }
 
   function playPath() {
+    const shot = timeline.shots.find(item => item.id === activeId);
+    if (!shot || shot.keys.length < 2) { setGuideNote(t("rep3d.path.need")); return; }
+    const span = shotWindow(timeline, shot.id);
+    if (!span || span.to <= span.from) { setGuideNote(t("rep3d.path.need")); return; }
+    setGuideNote("");
+    playSpan(span.from, span.to);
+  }
+
+  function playAll() {
+    const total = timelineSeconds(timeline);
+    if (total <= 0) { setGuideNote(t("rep3d.path.need")); return; }
+    setGuideNote("");
+    playSpan(0, total);
+  }
+
+  function applyMove() {
+    if (!preset) return;
+    const pose = framingNow();
+    if (!pose) return;
+    const seconds = Math.max(0.5, moveSeconds);
+    const made = moveKeys(pose, preset, moveAmount, seconds, moveEase, preset === "orbit" ? moveRise : 0);
+    const existing = timeline.shots.find(shot => shot.id === activeId);
+    const id = existing ? existing.id : nextShotId();
+    const name = existing ? existing.name : t("rep3d.path.shot", { n: timeline.shots.length + 1 });
+    const result = applyPreset(timeline, existing ? existing.id : null, { id, name, seconds, keys: made });
+    if (!result.ok) { noteLimit(result.reason); return; }
+    setTimeline(result.timeline);
+    setActiveId(result.activeId);
+    setPathNote("");
+    exportedSig.current = "";
+  }
+
+  function addShot() {
+    const pose = framingNow();
+    if (!pose) return;
+    const id = nextShotId();
+    const added = insertShot(timeline, activeId, { id, name: t("rep3d.path.shot", { n: timeline.shots.length + 1 }), seconds: SHOT_SECONDS, keys: [pose] });
+    if (!added.ok) { noteLimit(added.reason); return; }
+    setTimeline(added.timeline);
+    setActiveId(added.activeId);
+    setPathNote("");
+    exportedSig.current = "";
+  }
+
+  function applyUttu() {
+    const pose = framingNow();
+    if (!pose) return;
+    const active = timeline.shots.find(shot => shot.id === activeId);
+    const picked = chooseUttuMove({ height: pose.height, tilt: pose.tilt, keys: active?.keys.length ?? 0 });
+    const count = timeline.shots.length;
+    const proposed = proposalShots(pose, picked, { first: nextShotId(), second: nextShotId() }, {
+      first: active ? active.name : t("rep3d.path.shot", { n: count + 1 }),
+      second: t("rep3d.path.shot", { n: count + (active ? 1 : 2) }),
+    });
+    const result = uttuDecision(timeline, "apply", proposed, active ? active.id : null);
+    if (!result.ok) { noteLimit(result.reason); return; }
+    setTimeline(result.timeline);
+    if (result.activeId) setActiveId(result.activeId);
+    setUttu("closed");
+    setPathNote("");
+    exportedSig.current = "";
+  }
+
+  async function writeGuide(snap: CameraTimeline, reuse: Blob | null): Promise<Blob | undefined> {
     const e = engine.current;
-    if (!e || keys.length < 2) { setGuideNote(t("rep3d.path.need")); return; }
-    const start = performance.now();
-    const tick = (now: number) => {
-      const u = Math.min(1, (now - start) / (PATH_SECONDS * 1000));
-      const pose = samplePath(keys, u);
-      e.setNumbers({ lat: pose.lat, lon: pose.lon, heading: pose.heading, tilt: pose.tilt, focal: focalFor(pose.fov), height: pose.height });
-      if (u < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    const total = timelineSeconds(snap);
+    const window = exportWindow(total);
+    if (!e || !window.ok || !snap.shots.some(shot => shot.keys.length)) return undefined;
+    const sig = JSON.stringify(snap);
+    if (reuse && exportedSig.current === sig) return reuse;
+    const aspect = stage.current && stage.current.clientHeight > stage.current.clientWidth ? "9:16" as const : "16:9" as const;
+    const blob = await e.guideVideo(snap.shots.flatMap(shot => shot.keys), {
+      aspect,
+      seconds: window.seconds,
+      at: time => sampleTimeline(snap, Math.min(time, total)),
+    });
+    exportedSig.current = sig;
+    setGuideBlob(blob);
+    setGuideUrl(current => { if (current) URL.revokeObjectURL(current); return URL.createObjectURL(blob); });
+    return blob;
+  }
+
+  async function exportGuide() {
+    const total = timelineSeconds(timeline);
+    if (!exportWindow(total).ok) { setGuideNote(t("rep3d.path.short")); return; }
+    if (!timeline.shots.some(shot => shot.keys.length)) { setGuideNote(t("rep3d.path.need")); return; }
+    setExporting(true);
+    setGuideNote("");
+    try {
+      const blob = await writeGuide(timeline, guideBlob);
+      if (blob) setGuideNote(t("rep3d.path.guide"));
+    } catch {
+      setGuideNote(t("rep3d.path.fail"));
+    } finally {
+      setExporting(false);
+    }
   }
 
   function saveBlob(blob: Blob, name: string) {
@@ -459,12 +617,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setCaptureFail("");
     try {
       let guide: Blob | undefined;
-      if (keys.length >= 2) {
+      if (exportWindow(timelineSeconds(timeline)).ok && timeline.shots.some(shot => shot.keys.length)) {
         try {
-          guide = await e.guideVideo(keys);
-          setGuideBlob(guide);
-          setGuideUrl(current => { if (current) URL.revokeObjectURL(current); return URL.createObjectURL(guide!); });
-          setGuideNote(t("rep3d.path.guide"));
+          guide = await writeGuide(timeline, guideBlob);
+          if (guide) setGuideNote(t("rep3d.path.guide"));
         } catch {
           setGuideNote(t("rep3d.path.fail"));
         }
@@ -496,6 +652,16 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             far: shot.far,
             sources: shot.sources,
             files,
+            path: timeline.shots.length ? {
+              shots: timeline.shots.map(shot => ({
+                name: shot.name,
+                seconds: shot.seconds,
+                keys: shot.keys.map(key => ({
+                  lat: key.lat, lon: key.lon, heading: key.heading, tilt: key.tilt, fov: key.fov, height: key.height,
+                  ...(typeof key.roll === "number" ? { roll: key.roll } : {}),
+                })),
+              })),
+            } : undefined,
           });
           return { json: JSON.stringify(metaOut, null, 2), note: captureNote(metaOut) };
         },
@@ -732,7 +898,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
 
   const cam = view ? numbersFrom(view, view.fov) : null;
   const filmed = previsQuote();
-  return <div className="u-rep3d u-rv" role="dialog" aria-modal="true" aria-label={t("rep3d.title")} data-rep3d-state={phase} data-rep3d-roofs={roofs} data-look="volumes" data-street={street ? "1" : "0"} data-rep3d-step={step} data-rep3d-heading={view ? Math.round(view.heading) : ""} data-rep3d-pitch={view ? Math.round(view.pitch) : ""} data-rep3d-height={view ? Math.round(view.height) : ""} data-rep3d-clearance={blocked} data-rep3d-keys={keys.length}>
+  const activeKeys = timeline.shots.find(shot => shot.id === activeId)?.keys ?? [];
+  const uttuChoice = chooseUttuMove({ height: view?.height ?? 2, tilt: view?.pitch ?? 0, keys: activeKeys.length });
+  return <div className="u-rep3d u-rv" role="dialog" aria-modal="true" aria-label={t("rep3d.title")} data-rep3d-state={phase} data-rep3d-roofs={roofs} data-look="volumes" data-street={street ? "1" : "0"} data-rep3d-step={step} data-rep3d-heading={view ? Math.round(view.heading) : ""} data-rep3d-pitch={view ? Math.round(view.pitch) : ""} data-rep3d-height={view ? Math.round(view.height) : ""} data-rep3d-clearance={blocked} data-rep3d-keys={activeKeys.length}>
     <header className="u-rv-top">
       <button type="button" className="u-rv-icon" data-rep3d-lead={leadIsBack ? "back" : "close"} aria-label={leadIsBack ? t("rep3d.back") : t("rep3d.close")} onClick={leadIsBack ? back : onClose}><span aria-hidden="true">{leadIsBack ? "←" : "×"}</span></button>
       <span className="u-rv-brand" aria-label="U*TTU Studio" role="img"><BrandMark /><BrandName /></span>
@@ -809,14 +977,54 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             <input data-cam={field} inputMode="decimal" value={draft[field] ?? String(cam[field])} onChange={event => editCam(field, event.target.value)} onBlur={() => setDraft(current => { const next = { ...current }; delete next[field]; return next; })} />
           </label>)}
         </fieldset>}
-        <div className="u-rv-path" role="group" aria-label={t("rep3d.path.label")}>
-          <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={addKey}>{t("rep3d.path.add")}</button>
-          <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keys.length < 2} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={playPath}>{t("rep3d.path.play")}</button>
-          <button type="button" className="u-rv-secondary" data-rep3d-path-clear="" disabled={keys.length === 0} onClick={() => setKeys([])}>{t("rep3d.path.clear")}</button>
-          {keys.length > 0 && <p className="u-rv-note" data-rep3d-key-count="">{t("rep3d.path.count", { n: keys.length })}</p>}
-        </div>
+        <CameraCraft
+          ready={ready}
+          preset={preset}
+          amount={moveAmount}
+          rise={moveRise}
+          ease={moveEase}
+          seconds={moveSeconds}
+          timeline={timeline}
+          activeId={activeId}
+          playhead={playhead}
+          exporting={exporting}
+          uttu={uttu}
+          choice={uttuChoice}
+          pathNote={pathNote}
+          guideUrl={step === 2 ? guideUrl : ""}
+          guideNote={guideNote}
+          onPreset={id => { setPreset(id); setMoveAmount(MOVE_LIMITS[id].amount); }}
+          onAmount={value => setMoveAmount(Math.max(MOVE_LIMITS[preset ?? "pan"].min, Math.min(MOVE_LIMITS[preset ?? "pan"].max, value)))}
+          onRise={value => setMoveRise(Math.max(ORBIT_RISE.min, Math.min(ORBIT_RISE.max, value)))}
+          onEase={setMoveEase}
+          onSeconds={value => setMoveSeconds(Math.max(0.5, Math.min(30, value)))}
+          onApply={applyMove}
+          onAddKey={addKey}
+          onPlay={playPath}
+          onPlayAll={playAll}
+          onClear={() => { if (!activeId) return; setTimeline(clearShot(timeline, activeId)); exportedSig.current = ""; }}
+          onNewShot={addShot}
+          onActivate={setActiveId}
+          onMove={(id, dir) => { setTimeline(moveShot(timeline, id, dir)); exportedSig.current = ""; }}
+          onDelete={id => {
+            const next = deleteShot(timeline, id);
+            setTimeline(next);
+            setActiveId(current => current === id ? (next.shots[0]?.id ?? null) : current);
+            exportedSig.current = "";
+          }}
+          onShotSeconds={(id, value) => {
+            const result = setShotSeconds(timeline, id, value);
+            if (!result.ok) { noteLimit(result.reason); return; }
+            setTimeline(result.timeline);
+            setPathNote("");
+            exportedSig.current = "";
+          }}
+          onExport={() => void exportGuide()}
+          onUttuApply={applyUttu}
+          onUttuLater={() => setUttu("closed")}
+          onUttuAsk={() => setUttu("open")}
+        />
         {blocked !== "clear" && <p className="u-rv-note" role="alert" data-rep3d-clear="">{t(`rep3d.clear.${blocked}`)}</p>}
-        {guideNote && <p className="u-rv-note" role="status">{guideNote}</p>}
         {captureFail && <p className="u-rv-note" role="alert">{captureFail}</p>}
       </section>
 

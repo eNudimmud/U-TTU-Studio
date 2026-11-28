@@ -88,10 +88,14 @@ se poser sous la gare de Lausanne.
 
 ## Trajet et guide
 
-« Ajouter une pose » garde jusqu'à 8 keyframes. « Aperçu du trajet » les joue dans le navigateur,
-sur la durée du trajet (5 s aujourd'hui). « Garder cette vue » écrit alors aussi un MP4 muet H.264 du cadre actuel,
-1280×720 en 16:9 (le même encodeur sort 720×1280 si on lui passe le 9:16), 24 images/s,
-de la durée du trajet bornée entre 2 et 30 s.
+« Ajouter une pose » garde jusqu'à 8 keyframes **par plan**. Dix mouvements (panoramique, tilt, orbite,
+poussée, latéral, grue, piédestal, zoom, dolly zoom, dutch) partent du cadrage courant, avec une accélération
+linéaire ou entrée-sortie. Plusieurs plans partagent le lieu déjà chargé (6 plans, 30 s au plus).
+« Aperçu du trajet » joue le plan actif ; « Tout lire » joue la timeline. « Exporter le guide », dès l'étape 2,
+écrit un MP4 muet H.264 dans le navigateur, sans devis : 1280×720 en 16:9 (720×1280 si le cadre est déjà en 9:16),
+24 images/s, durée de la timeline bornée entre 2 et 30 s. « Garder cette vue » reprend ce même fichier.
+Uttu propose un seul mouvement à partir du cadrage (orbite si la vue est haute, poussée au niveau de la rue) :
+« Appliquer ce mouvement » écrit les poses, « Pas maintenant » ferme la carte. Aucun appel de modèle.
 Le guide est le rendu Volumes (aplats colorés éclairés), pas le trait ni la profondeur. En Suisse,
 l'orthophoto SWISSIMAGE est drapée sur le sol (WMTS gratuit, « © swisstopo » dans la ligne de
 sources et dans le JSON de la capture, pas incrustée dans l'image que le modèle lirait comme une
