@@ -115,7 +115,9 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   // The six camera fields stay unit-less. Move amounts and Uttu's line may say 90°.
   await expect(sheet.locator("[data-rep3d-numbers]")).not.toContainText(/°|mm\b|bâtiments/);
   await expect(page.locator("[data-rep3d-hint]")).toBeVisible();
-  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]", "[data-move=pan]", "[data-move=dutch]", "[data-rep3d-export]", "[data-uttu-apply]", "[data-uttu-later]", "[data-rep3d-new-shot]", "[data-ease=easeInOut]"]);
+  await page.locator("[data-rep3d-advanced]").click();
+  await expect(page.locator("[data-rep3d-numbers]")).toBeVisible();
+  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]", "[data-move=pan]", "[data-move=dutch]", "[data-rep3d-export]", "[data-uttu-apply]", "[data-uttu-later]", "[data-rep3d-new-shot]", "[data-ease=easeInOut]", "[data-rep3d-advanced]", "[data-rep3d-intro-dismiss]"]);
   await expect(page.locator("[data-rep3d-numbers] input")).toHaveCount(6);
   await expect(page.locator("[data-framing=moyen]")).toHaveAttribute("aria-pressed", "true");
   const height = page.locator("[data-cam=height]");
@@ -494,4 +496,32 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await page.locator("[data-rep3d-to-prise]").click();
   await expect(sheet).toBeHidden();
   expect(outside.filter(url => !/\/api\//.test(url))).toEqual([]);
+});
+
+test("six parts stay inside the screen at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await offline(page);
+  const sheet = await openSheet(page);
+  await find(page, "Place d'essai");
+  await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+  const add = page.locator("[data-rep3d-new-shot]");
+  await expect(page.locator("[data-shot]")).toHaveCount(0);
+  for (let n = 1; n <= 6; n += 1) {
+    await add.click();
+    await expect(page.locator("[data-shot]")).toHaveCount(n);
+  }
+  await expect(add).toBeDisabled();
+  const fit = await page.evaluate(() => {
+    const main = document.querySelector("main.u-rv-body");
+    return {
+      doc: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+      mainScroll: main instanceof HTMLElement ? main.scrollWidth : 0,
+      mainClient: main instanceof HTMLElement ? main.clientWidth : 0,
+    };
+  });
+  expect(fit.doc).toBeLessThanOrEqual(fit.inner);
+  expect(fit.mainScroll).toBeLessThanOrEqual(fit.mainClient);
+  const segment = await page.locator("[data-shot]").first().boundingBox();
+  expect(segment?.height ?? 0).toBeGreaterThanOrEqual(44);
 });

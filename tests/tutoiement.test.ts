@@ -13,7 +13,7 @@ const flat = (node: unknown, path = ""): [string, string][] =>
 
 const VOUS = /(?<![\p{L}])(vous|votre|vôtre|vos)(?![\p{L}])/iu;
 // Mots en -ez qui ne sont pas des impératifs (et quelques mots espagnols).
-const WHITELIST = new Set(["chez", "assez", "nez", "rez", "fez", "raz", "diez", "vez", "nitidez", "rapidez", "pez", "jerez", "lopez", "lópez", "perez", "pérez", "gonzalez", "gonzález", "martinez", "martínez", "rodriguez", "rodríguez", "sanchez", "sánchez", "suez", "rotatez"]);
+const WHITELIST = new Set(["chez", "assez", "nez", "rez", "fez", "raz", "diez", "vez", "nitidez", "rapidez", "pez", "jerez", "lopez", "lópez", "perez", "pérez", "gonzalez", "gonzález", "martinez", "martínez", "rodriguez", "rodríguez", "sanchez", "sánchez", "suez"]);
 const EZ = /(?<![\p{L}])(\p{L}+ez)(?![\p{L}])/giu;
 
 function frHits(text: string): string[] {

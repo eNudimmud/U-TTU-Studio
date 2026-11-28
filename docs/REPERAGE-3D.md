@@ -88,10 +88,10 @@ se poser sous la gare de Lausanne.
 
 ## Trajet et guide
 
-« Ajouter une pose » garde jusqu'à 8 keyframes **par plan**. Dix mouvements (panoramique, tilt, orbite,
-poussée, latéral, grue, piédestal, zoom, dolly zoom, dutch) partent du cadrage courant, avec une accélération
-linéaire ou entrée-sortie. Plusieurs plans partagent le lieu déjà chargé (6 plans, 30 s au plus).
-« Aperçu du trajet » joue le plan actif ; « Tout lire » joue la timeline. « Exporter le guide », dès l'étape 2,
+« Garder cette vue » garde jusqu'à 8 poses **par partie**. Dix mouvements, chacun avec une phrase simple,
+partent du cadrage courant. Le départ est doux ou à vitesse constante. Plusieurs parties partagent le lieu
+déjà chargé (6 parties, 30 s au plus), sur une barre colorée avec une règle de temps. « Voir cette partie »
+joue la partie active ; « Tout voir » joue la barre. « Exporter la vidéo guide », dès l'étape 2,
 écrit un MP4 muet H.264 dans le navigateur, sans devis : 1280×720 en 16:9 (720×1280 si le cadre est déjà en 9:16),
 24 images/s, durée de la timeline bornée entre 2 et 30 s. « Garder cette vue » reprend ce même fichier.
 Uttu propose un seul mouvement à partir du cadrage (orbite si la vue est haute, poussée au niveau de la rue) :

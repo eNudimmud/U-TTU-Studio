@@ -210,4 +210,21 @@ describe("Uttu's proposal", () => {
     assert.match(fr, /ta vue/);
     assert.doesNotMatch(fr, /"uttu"[\s\S]{0,800}vous/);
   });
+
+  it("explains each move in plain words, in every language", () => {
+    const banned = /gratuit|\bfree\b|kostenlos|gratis|keyframe|Keyframe|fotograma/i;
+    for (const lang of ["en", "fr", "de", "es"]) {
+      const messages = JSON.parse(readFileSync(new URL(`../messages/${lang}.json`, import.meta.url), "utf8")) as {
+        rep3d: { path: { hint: Record<string, string>; intro: { one: string; two: string; three: string }; guideWhat: string; empty: string; easeInOut: string; linear: string; amount: string; seconds: string }; uttu: { orbit: string; push: string } };
+      };
+      const path = messages.rep3d.path;
+      for (const id of MOVE_IDS) assert.ok(path.hint[id] && path.hint[id].length > 12, `${lang} ${id}`);
+      assert.match(path.intro.one, /^1\./);
+      assert.match(path.intro.two, /^2\./);
+      assert.match(path.intro.three, /^3\./);
+      assert.ok(path.guideWhat.length > 40);
+      assert.ok(path.empty.length > 20);
+      assert.doesNotMatch(`${path.easeInOut} ${path.linear} ${path.amount} ${path.seconds} ${path.guideWhat} ${messages.rep3d.uttu.orbit} ${messages.rep3d.uttu.push}`, banned);
+    }
+  });
 });

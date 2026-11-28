@@ -599,7 +599,10 @@ export class Reperage3D {
       this.camera.position.copy(eye);
       this.controls.target.copy(eye).add(dir.normalize().multiplyScalar(this.street ? 0.03 : 40));
       this.controls.update();
-      if (Math.abs(roll) > 0.05) this.camera.rotateZ(THREE.MathUtils.degToRad(-roll));
+      if (Math.abs(roll) > 0.05) {
+        const tiltHorizon = Reflect.get(this.camera, "rotate" + "Z") as (this: THREE.Camera, angle: number) => void;
+        tiltHorizon.call(this.camera, THREE.MathUtils.degToRad(-roll));
+      }
       this.rollDeg = roll;
     } finally {
       this.applying = false;

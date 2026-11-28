@@ -170,6 +170,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [exporting, setExporting] = useState(false);
   const [uttu, setUttu] = useState<"open" | "closed">("open");
   const [pathNote, setPathNote] = useState("");
+  const [showSteps, setShowSteps] = useState(true);
   const [draft, setDraft] = useState<Partial<Record<CamField, string>>>({});
   const [blocked, setBlocked] = useState<ClearanceReason>("clear");
   const [guideBlob, setGuideBlob] = useState<Blob | null>(null);
@@ -345,6 +346,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setPlayhead(0);
     setUttu("open");
     setPathNote("");
+    setShowSteps(true);
     shotSeq.current = 0;
     exportedSig.current = "";
     cancelAnimationFrame(playRef.current);
@@ -466,6 +468,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   }
 
   function addKey() {
+    setPathNote("");
     const pose = framingNow();
     if (!pose) return;
     const current = timeline.shots.find(shot => shot.id === activeId);
@@ -500,6 +503,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   }
 
   function playPath() {
+    setPathNote("");
     const shot = timeline.shots.find(item => item.id === activeId);
     if (!shot || shot.keys.length < 2) { setGuideNote(t("rep3d.path.need")); return; }
     const span = shotWindow(timeline, shot.id);
@@ -509,6 +513,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   }
 
   function playAll() {
+    setPathNote("");
     const total = timelineSeconds(timeline);
     if (total <= 0) { setGuideNote(t("rep3d.path.need")); return; }
     setGuideNote("");
@@ -516,6 +521,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   }
 
   function applyMove() {
+    setPathNote("");
     if (!preset) return;
     const pose = framingNow();
     if (!pose) return;
@@ -533,6 +539,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   }
 
   function addShot() {
+    setPathNote("");
     const pose = framingNow();
     if (!pose) return;
     const id = nextShotId();
@@ -545,6 +552,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   }
 
   function applyUttu() {
+    setPathNote("");
     const pose = framingNow();
     if (!pose) return;
     const active = timeline.shots.find(shot => shot.id === activeId);
@@ -583,6 +591,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   }
 
   async function exportGuide() {
+    setPathNote("");
     const total = timelineSeconds(timeline);
     if (!exportWindow(total).ok) { setGuideNote(t("rep3d.path.short")); return; }
     if (!timeline.shots.some(shot => shot.keys.length)) { setGuideNote(t("rep3d.path.need")); return; }
@@ -946,6 +955,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           {step === 2 && <h1 className="u-rv-display is-sm" ref={heading} tabIndex={-1}>{t("rep3d.s2.title")}</h1>}
           {place && <p className="u-rv-place" data-rep3d-place="">{place.name}{place.detail ? `, ${place.detail}` : ""}</p>}
         </div>
+        {showSteps && <div className="u-rv-intro" data-rep3d-intro="">
+          <p className="u-rv-label">{t("rep3d.path.intro.title")}</p>
+          <ol>
+            <li>{t("rep3d.path.intro.one")}</li>
+            <li>{t("rep3d.path.intro.two")}</li>
+            <li>{t("rep3d.path.intro.three")}</li>
+          </ol>
+          <button type="button" className="u-rv-secondary" data-rep3d-intro-dismiss="" onClick={() => setShowSteps(false)}>{t("rep3d.path.intro.dismiss")}</button>
+        </div>}
         <div className="u-rep3d-stage u-rv-stage" ref={stage} data-rep3d-stage="" onPointerDown={() => setHintSeen(true)} onWheel={() => setHintSeen(true)}>
           {ready && !hintSeen && <button type="button" className="u-rv-hint" data-rep3d-hint="" onClick={() => setHintSeen(true)}>
             <span className="u-rv-hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 24h32M8 24l6-6M8 24l6 6M40 24l-6-6M40 24l-6 6" /></svg></span>
@@ -972,11 +990,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             {SAISONS.map(item => <button key={item} type="button" data-saison={item} aria-pressed={saison === item} disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={() => pickLight(moment, item)}>{t(`rep3d.light.s.${item}`)}</button>)}
           </div>
         </div>
-        {cam && <fieldset className="u-rv-numbers" data-rep3d-numbers="" aria-label={t("rep3d.cam.label")}>
-          {(["lat", "lon", "heading", "tilt", "focal", "height"] as const).map(field => <label key={field}>{t(`rep3d.cam.${field}`)}
-            <input data-cam={field} inputMode="decimal" value={draft[field] ?? String(cam[field])} onChange={event => editCam(field, event.target.value)} onBlur={() => setDraft(current => { const next = { ...current }; delete next[field]; return next; })} />
-          </label>)}
-        </fieldset>}
+        {cam && <details className="u-rv-advanced">
+          <summary data-rep3d-advanced="">{t("rep3d.cam.advanced")}</summary>
+          <p className="u-rv-note">{t("rep3d.cam.advancedHint")}</p>
+          <fieldset className="u-rv-numbers" data-rep3d-numbers="" aria-label={t("rep3d.cam.label")}>
+            {(["lat", "lon", "heading", "tilt", "focal", "height"] as const).map(field => <label key={field}>{t(`rep3d.cam.${field}`)}
+              <input data-cam={field} inputMode="decimal" value={draft[field] ?? String(cam[field])} onChange={event => editCam(field, event.target.value)} onBlur={() => setDraft(current => { const next = { ...current }; delete next[field]; return next; })} />
+            </label>)}
+          </fieldset>
+        </details>}
         <CameraCraft
           ready={ready}
           preset={preset}
@@ -993,26 +1015,28 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           pathNote={pathNote}
           guideUrl={step === 2 ? guideUrl : ""}
           guideNote={guideNote}
-          onPreset={id => { setPreset(id); setMoveAmount(MOVE_LIMITS[id].amount); }}
-          onAmount={value => setMoveAmount(Math.max(MOVE_LIMITS[preset ?? "pan"].min, Math.min(MOVE_LIMITS[preset ?? "pan"].max, value)))}
-          onRise={value => setMoveRise(Math.max(ORBIT_RISE.min, Math.min(ORBIT_RISE.max, value)))}
-          onEase={setMoveEase}
-          onSeconds={value => setMoveSeconds(Math.max(0.5, Math.min(30, value)))}
+          onPreset={id => { setPathNote(""); setPreset(id); setMoveAmount(MOVE_LIMITS[id].amount); }}
+          onAmount={value => { setPathNote(""); setMoveAmount(Math.max(MOVE_LIMITS[preset ?? "pan"].min, Math.min(MOVE_LIMITS[preset ?? "pan"].max, value))); }}
+          onRise={value => { setPathNote(""); setMoveRise(Math.max(ORBIT_RISE.min, Math.min(ORBIT_RISE.max, value))); }}
+          onEase={ease => { setPathNote(""); setMoveEase(ease); }}
+          onSeconds={value => { setPathNote(""); setMoveSeconds(Math.max(0.5, Math.min(30, value))); }}
           onApply={applyMove}
           onAddKey={addKey}
           onPlay={playPath}
           onPlayAll={playAll}
-          onClear={() => { if (!activeId) return; setTimeline(clearShot(timeline, activeId)); exportedSig.current = ""; }}
+          onClear={() => { setPathNote(""); if (!activeId) return; setTimeline(clearShot(timeline, activeId)); exportedSig.current = ""; }}
           onNewShot={addShot}
-          onActivate={setActiveId}
-          onMove={(id, dir) => { setTimeline(moveShot(timeline, id, dir)); exportedSig.current = ""; }}
+          onActivate={id => { setPathNote(""); setActiveId(id); }}
+          onMove={(id, dir) => { setPathNote(""); setTimeline(moveShot(timeline, id, dir)); exportedSig.current = ""; }}
           onDelete={id => {
+            setPathNote("");
             const next = deleteShot(timeline, id);
             setTimeline(next);
             setActiveId(current => current === id ? (next.shots[0]?.id ?? null) : current);
             exportedSig.current = "";
           }}
           onShotSeconds={(id, value) => {
+            setPathNote("");
             const result = setShotSeconds(timeline, id, value);
             if (!result.ok) { noteLimit(result.reason); return; }
             setTimeline(result.timeline);
@@ -1021,8 +1045,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           }}
           onExport={() => void exportGuide()}
           onUttuApply={applyUttu}
-          onUttuLater={() => setUttu("closed")}
-          onUttuAsk={() => setUttu("open")}
+          onUttuLater={() => { setPathNote(""); setUttu("closed"); }}
+          onUttuAsk={() => { setPathNote(""); setUttu("open"); }}
         />
         {blocked !== "clear" && <p className="u-rv-note" role="alert" data-rep3d-clear="">{t(`rep3d.clear.${blocked}`)}</p>}
         {captureFail && <p className="u-rv-note" role="alert">{captureFail}</p>}

@@ -1,10 +1,29 @@
 "use client";
 
-// Step 2 camera craft: ten moves, one timeline on the loaded place, a free guide, one Uttu card.
+// Step 2 camera craft: ten moves, one timeline on the loaded place, one guide video.
 // Controls sit under the stage. Nothing here spends credits.
 
 import { useI18n } from "@/components/i18n/provider";
 import { MOVE_IDS, MOVE_LIMITS, ORBIT_RISE, timelineSeconds, type CameraTimeline, type EaseName, type MoveId, type UttuChoice } from "@/lib/repere3d/camera-moves";
+
+function stamp(seconds: number): string {
+  const rounded = Math.round(seconds * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+function MoveHint({ id }: { id: MoveId }) {
+  const common = { viewBox: "0 0 24 24", width: 24, height: 24, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (id === "pan") return <svg {...common}><path d="M4 12h16M16 8l4 4-4 4M8 8L4 12l4 4" /></svg>;
+  if (id === "tilt") return <svg {...common}><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4" /></svg>;
+  if (id === "orbit") return <svg {...common}><circle cx="12" cy="12" r="3" /><path d="M12 3a9 9 0 0 1 9 9M19 6l2-3M12 21a9 9 0 0 1-9-9" /></svg>;
+  if (id === "push") return <svg {...common}><circle cx="12" cy="12" r="2" /><path d="M12 19V9M9 12l3-3 3 3" /></svg>;
+  if (id === "truck") return <svg {...common}><path d="M3 8h14M13 5l4 3-4 3M21 16H7M11 13l-4 3 4 3" /></svg>;
+  if (id === "crane") return <svg {...common}><path d="M6 20h12M12 20V8M8 12l4-4 4 4" /><path d="M5 6h14" /></svg>;
+  if (id === "pedestal") return <svg {...common}><path d="M12 20V6M8 10l4-4 4 4" /></svg>;
+  if (id === "zoom") return <svg {...common}><path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" /></svg>;
+  if (id === "dollyZoom") return <svg {...common}><path d="M12 16V8M9 11l3-3 3 3" /><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3" /></svg>;
+  return <svg {...common}><path d="M4 16l16-8" /></svg>;
+}
 
 export function CameraCraft({
   ready, preset, amount, rise, ease, seconds, timeline, activeId, playhead, exporting, uttu, choice, pathNote, guideUrl, guideNote,
@@ -51,10 +70,15 @@ export function CameraCraft({
   const activeIndex = timeline.shots.findIndex(shot => shot.id === activeId);
   const active = activeIndex >= 0 ? timeline.shots[activeIndex] : null;
   const keyCount = active?.keys.length ?? 0;
+  const why = !ready ? "u-rv-stage-why" : undefined;
   return <section className="u-rv-craft" aria-label={t("rep3d.path.moves")}>
     <p className="u-rv-label" id="u-rv-moves">{t("rep3d.path.moves")}</p>
     <div className="u-rv-moves" role="group" aria-labelledby="u-rv-moves">
-      {MOVE_IDS.map(id => <button key={id} type="button" data-move={id} aria-pressed={preset === id} disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={() => onPreset(id)}>{t(`rep3d.path.preset.${id}`)}</button>)}
+      {MOVE_IDS.map(id => <button key={id} type="button" data-move={id} aria-pressed={preset === id} disabled={!ready} aria-describedby={why} onClick={() => onPreset(id)}>
+        <MoveHint id={id} />
+        <strong>{t(`rep3d.path.preset.${id}`)}</strong>
+        <small>{t(`rep3d.path.hint.${id}`)}</small>
+      </button>)}
     </div>
     <div className="u-rv-ease" role="group" aria-label={t("rep3d.path.ease")}>
       <button type="button" data-ease="easeInOut" aria-pressed={ease === "easeInOut"} onClick={() => onEase("easeInOut")}>{t("rep3d.path.easeInOut")}</button>
@@ -70,14 +94,20 @@ export function CameraCraft({
       <label>{t("rep3d.path.seconds")}
         <input data-move-seconds="" type="number" inputMode="decimal" min={0.5} max={30} step={0.5} value={seconds} onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) onSeconds(value); }} />
       </label>
-      <button type="button" className="u-rv-secondary" data-move-apply="" disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={onApply}>{t("rep3d.path.apply")}</button>
+      <button type="button" className="u-rv-secondary" data-move-apply="" disabled={!ready} aria-describedby={why} onClick={onApply}>{t("rep3d.path.apply")}</button>
     </div>}
     <div className="u-rv-tl" data-rep3d-timeline="" aria-label={t("rep3d.path.label")}>
-      <div className="u-rv-tl-track">
-        {timeline.shots.map(shot => <button key={shot.id} type="button" data-shot={shot.id} aria-pressed={shot.id === activeId} style={{ flexGrow: Math.max(0.5, shot.seconds) }} onClick={() => onActivate(shot.id)}>{shot.name}</button>)}
-        {total > 0 && <i className="u-rv-playhead" style={{ left: `${Math.max(0, Math.min(100, (playhead / total) * 100))}%` }} aria-hidden="true" />}
+      <div className="u-rv-tl-scroll">
+        <div className="u-rv-tl-inner" style={timeline.shots.length ? { minWidth: `max(100%, ${timeline.shots.length * 44}px)` } : undefined}>
+          <div className="u-rv-tl-bar" role="group" aria-label={t("rep3d.path.label")}>
+            {timeline.shots.length === 0 && <p className="u-rv-tl-empty">{t("rep3d.path.empty")}</p>}
+            {timeline.shots.map(shot => <button key={shot.id} type="button" data-shot={shot.id} aria-pressed={shot.id === activeId} aria-label={t("rep3d.path.shotAria", { name: shot.name, seconds: stamp(shot.seconds) })} style={{ flexGrow: Math.max(0.5, shot.seconds) }} onClick={() => onActivate(shot.id)}><span>{shot.name}</span></button>)}
+            {total > 0 && <i className="u-rv-playhead" style={{ left: `${Math.max(0, Math.min(100, (playhead / total) * 100))}%` }} aria-hidden="true" />}
+          </div>
+          {total > 0 && <div className="u-rv-tl-ruler" aria-hidden="true"><span>0</span><span>{stamp(total / 2)}</span><span>{stamp(total)}s</span></div>}
+        </div>
       </div>
-      <button type="button" className="u-rv-secondary" data-rep3d-new-shot="" disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={onNewShot}>{t("rep3d.path.newShot")}</button>
+      <button type="button" className="u-rv-secondary" data-rep3d-new-shot="" disabled={!ready || timeline.shots.length >= 6} aria-describedby={why} onClick={onNewShot}>{t("rep3d.path.newShot")}</button>
     </div>
     {active && <div className="u-rv-shot-tools">
       <button type="button" data-shot-earlier="" aria-label={t("rep3d.path.earlier")} disabled={activeIndex <= 0} onClick={() => onMove(active.id, -1)}>↑</button>
@@ -88,9 +118,9 @@ export function CameraCraft({
       </label>
     </div>}
     <div className="u-rv-path" role="group" aria-label={t("rep3d.path.label")}>
-      <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={onAddKey}>{t("rep3d.path.add")}</button>
-      <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keyCount < 2} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={onPlay}>{t("rep3d.path.play")}</button>
-      <button type="button" className="u-rv-secondary" data-rep3d-play-all="" disabled={!ready || total <= 0} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={onPlayAll}>{t("rep3d.path.playAll")}</button>
+      <button type="button" className="u-rv-secondary" data-rep3d-key="" disabled={!ready} aria-describedby={why} onClick={onAddKey}>{t("rep3d.path.add")}</button>
+      <button type="button" className="u-rv-secondary" data-rep3d-play="" disabled={!ready || keyCount < 2} aria-describedby={why} onClick={onPlay}>{t("rep3d.path.play")}</button>
+      <button type="button" className="u-rv-secondary" data-rep3d-play-all="" disabled={!ready || total <= 0} aria-describedby={why} onClick={onPlayAll}>{t("rep3d.path.playAll")}</button>
       <button type="button" className="u-rv-secondary" data-rep3d-path-clear="" disabled={keyCount === 0} onClick={onClear}>{t("rep3d.path.clear")}</button>
       {keyCount > 0 && <p className="u-rv-note" data-rep3d-key-count="">{t("rep3d.path.count", { n: keyCount })}</p>}
     </div>
@@ -98,11 +128,12 @@ export function CameraCraft({
       <p className="u-rv-uttu-sign">{t("rep3d.uttu.sign")}</p>
       <p>{t(choice.kind === "orbit" ? "rep3d.uttu.orbit" : "rep3d.uttu.push")}</p>
       <div className="u-rv-uttu-actions">
-        <button type="button" className="u-rv-secondary" data-uttu-apply="" disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={onUttuApply}>{t("rep3d.uttu.apply")}</button>
+        <button type="button" className="u-rv-secondary" data-uttu-apply="" disabled={!ready} aria-describedby={why} onClick={onUttuApply}>{t("rep3d.uttu.apply")}</button>
         <button type="button" className="u-rv-secondary" data-uttu-later="" onClick={onUttuLater}>{t("rep3d.uttu.later")}</button>
       </div>
     </aside> : <button type="button" className="u-rv-secondary" data-uttu-ask="" onClick={onUttuAsk}>{t("rep3d.path.ask")}</button>}
-    <button type="button" className="u-rv-secondary" data-rep3d-export="" disabled={!ready || exporting || total <= 0} aria-describedby={!ready ? "u-rv-stage-why" : pathNote ? "u-rv-path-note" : undefined} onClick={onExport}>{exporting ? t("rep3d.path.exporting") : t("rep3d.path.export")}</button>
+    <p className="u-rv-note" id="u-rv-guide-what" data-rep3d-guide-what="">{t("rep3d.path.guideWhat")}</p>
+    <button type="button" className="u-rv-primary" data-rep3d-export="" disabled={!ready || exporting || total <= 0} aria-describedby={!ready ? "u-rv-stage-why" : pathNote ? "u-rv-path-note" : "u-rv-guide-what"} onClick={onExport}>{exporting ? t("rep3d.path.exporting") : t("rep3d.path.export")}</button>
     {pathNote && <p className="u-rv-note" id="u-rv-path-note" role="status">{pathNote}</p>}
     {guideNote && <p className="u-rv-note" role="status">{guideNote}</p>}
     {guideUrl && <figure className="u-rv-guide" data-rep3d-guide=""><video src={guideUrl} controls playsInline /></figure>}
