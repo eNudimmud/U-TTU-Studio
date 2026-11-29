@@ -23,7 +23,7 @@ import { FRAMING_POSES, type Framing, type Look } from "@/lib/repere3d/styles";
 import type { SourceId } from "@/lib/repere3d/sources";
 import { demiChamp, lireContexte, type Contexte } from "@/lib/repere3d/contexte";
 import { pace } from "@/lib/repere3d/pace";
-import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, type VolumeLike } from "./volume-meshes";
+import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, measureVolumes, type VolumeLike } from "./volume-meshes";
 
 export type LoadState = "idle" | "loading" | "ready" | "empty" | "offline" | "rate" | "fail";
 
@@ -471,9 +471,9 @@ export class Reperage3D {
     if (this.volumeMode) {
       this.hemi.color.set(this.volumeNight ? 0x243044 : 0xc5d0dc);
       this.hemi.groundColor.set(this.volumeNight ? 0x2a2118 : 0x6a645c);
-      this.hemi.intensity = this.volumeNight ? 0.5 : 0.85;
+      this.hemi.intensity = this.volumeNight ? 1.05 : 0.9;
       this.sunLight.color.set(this.volumeNight ? 0xffc48a : 0xfff4e4);
-      this.sunLight.intensity = this.volumeNight ? 1.15 : 1.45;
+      this.sunLight.intensity = this.volumeNight ? 2.4 : 1.7;
     } else {
       this.hemi.color.set(0xffffff);
       this.hemi.groundColor.set(0x888888);
@@ -483,8 +483,17 @@ export class Reperage3D {
   }
 
   private placeSun() {
-    const [x, y, z] = sunVector(this.sun);
     const t = this.controls.target;
+    if (this.volumeMode) {
+      this.sunLight.position.set(t.x - 4.2, t.y + (this.volumeNight ? 3.4 : 7.5), t.z + 2.4);
+      this.sunLight.target.position.copy(t);
+      const cam = this.sunLight.shadow.camera;
+      cam.left = -8; cam.right = 8; cam.top = 8; cam.bottom = -8;
+      cam.near = 0.2; cam.far = 24;
+      cam.updateProjectionMatrix();
+      return;
+    }
+    const [x, y, z] = sunVector(this.sun);
     const r = this.radius * 1.2;
     this.sunLight.position.set(t.x + x * r, t.y + y * r, t.z + z * r);
     this.sunLight.target.position.copy(t);
@@ -623,9 +632,14 @@ export class Reperage3D {
     if (this.volumeMode) {
       this.host.dataset.volumeFov = String(Math.round(this.camera.fov));
       this.host.dataset.volumeDist = String(Math.round(this.camera.position.distanceTo(this.controls.target)));
+      const measured = measureVolumes(this.camera, this.volumeVolumes, this.host.clientWidth, this.host.clientHeight);
+      this.host.dataset.span = String(measured.span);
+      this.host.dataset.personPx = String(measured.personPx);
+      this.host.dataset.sinkPx = String(measured.sinkPx);
+      this.host.dataset.tablePx = String(measured.tablePx);
     }
     this.updateClip(this.camera);
-    this.renderPasses(this.rtColor, this.rtNormal, null, MODE[this.look], this.camera, this.renderer.getPixelRatio());
+    this.renderPasses(this.rtColor, this.rtNormal, null, this.volumeMode ? 0 : MODE[this.look], this.camera, this.renderer.getPixelRatio());
   }
 
   private updateClip(camera: THREE.PerspectiveCamera) {

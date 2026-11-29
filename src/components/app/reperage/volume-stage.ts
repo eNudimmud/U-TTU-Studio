@@ -2,7 +2,7 @@
 // The gold mark is a cross on the floor, only while the object is moving.
 
 import * as THREE from "three";
-import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, projectBox, volumeBox, type VolumeLike } from "./volume-meshes";
+import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, measureVolumes, volumeBox, type VolumeLike } from "./volume-meshes";
 
 export type StageVolume = VolumeLike;
 
@@ -354,16 +354,7 @@ export class VolumeStage {
     const canvas = this.renderer.domElement;
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
-    const content = this.volumes.filter(volume => volume.kind !== "ground");
-    const box = new THREE.Box3();
-    for (const volume of (content.length ? content : this.volumes)) box.union(volumeBox(volume));
-    const projected = box.isEmpty() ? { w: 0, h: 0 } : projectBox(this.camera, box, width, height);
-    const piecePx = (kind: string) => {
-      const volume = this.volumes.find(item => item.kind === kind);
-      if (!volume) return 0;
-      const size = projectBox(this.camera, volumeBox(volume), width, height);
-      return Math.round(Math.max(size.w, size.h));
-    };
+    const measured = measureVolumes(this.camera, this.volumes, width, height);
     const selected = this.volumes.find(volume => volume.id === this.selected);
     let selX = 0;
     let selY = 0;
@@ -378,9 +369,10 @@ export class VolumeStage {
     const host = this.host;
     host.dataset.night = this.night ? "1" : "0";
     host.dataset.indoor = this.indoor ? "1" : "0";
-    host.dataset.span = String(Math.round((projected.w / width) * 100) / 100);
-    host.dataset.sinkPx = String(piecePx("sink"));
-    host.dataset.personPx = String(piecePx("person"));
+    host.dataset.span = String(measured.span);
+    host.dataset.sinkPx = String(measured.sinkPx);
+    host.dataset.personPx = String(measured.personPx);
+    host.dataset.tablePx = String(measured.tablePx);
     host.dataset.gizmo = this.dragging ? "cross" : "";
     host.dataset.gizmoY = this.dragging ? "0.02" : "";
     host.dataset.headY = String(Math.round(headY * 100) / 100);

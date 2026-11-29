@@ -24,7 +24,7 @@ import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DEFAULT_MODEL, CADRE_DETAIL_MAX, CADRE_MODELS, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { CameraCraft } from "./camera-craft";
-import { VolumeFree, VolumeWorkshop } from "./volume-workshop";
+import { VolumeWorkshop } from "./volume-workshop";
 import { buildCaptureMeta, captureNote, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
 import {
@@ -1126,7 +1126,6 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <p className="u-vol-or" aria-hidden="true">{t("rep3d.invent.or")}</p>
           <div className="u-vol-card">
             <h2 className="u-rv-q">{t("rep3d.invent.title")}</h2>
-            <VolumeFree />
             {inventNote && <p className="u-rv-note" role="alert" data-invent-note="">{inventNote}</p>}
             <textarea data-invent-text="" rows={3} maxLength={400} value={inventText} placeholder={t("rep3d.invent.ph")} aria-label={t("rep3d.invent.ph")} onChange={event => { setInventText(event.target.value); setInventChip(null); }} />
             <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.title")}>

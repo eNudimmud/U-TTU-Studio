@@ -22,7 +22,10 @@ export const sceneSchema = z.object({
 export type Volume = z.infer<typeof volumeSchema>;
 export type VolumeScene = z.infer<typeof sceneSchema>;
 
-/** This step spends nothing. A billed step would show only an estimate, never a model name. */
+/**
+ * The live text call is off. It would be billed on the visitor's account, and this
+ * step has no measured credit figure, so the screen claims neither "free" nor a price.
+ */
 export const VOLUME_STEP_BILLED = false;
 export const VOLUME_STEP_CREDITS = 0;
 

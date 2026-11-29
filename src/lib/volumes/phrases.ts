@@ -12,6 +12,8 @@ const GENDER: Record<string, Record<Locale, Gender>> = {
   sink: { fr: "m", en: "n", de: "f", es: "m" },
   plant: { fr: "f", en: "n", de: "f", es: "f" },
   lamp: { fr: "m", en: "n", de: "f", es: "f" },
+  oven: { fr: "m", en: "n", de: "m", es: "m" },
+  cat: { fr: "m", en: "n", de: "f", es: "m" },
   car: { fr: "f", en: "n", de: "n", es: "m" },
   sofa: { fr: "m", en: "n", de: "n", es: "m" },
   tree: { fr: "m", en: "n", de: "m", es: "m" },

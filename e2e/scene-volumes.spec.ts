@@ -1,7 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
-// Invented volumes. The text step is local: nothing is billed, Comfy is never called.
+// Invented volumes. The text client is stubbed (x-volume-fixture). Comfy is never called.
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } });
 
 const DIR = "docs/preuves/scene-volumes";
@@ -19,6 +19,84 @@ const SHEET: Record<string, string> = {
   es: "Un lugar real como decorado",
 };
 
+type Vol = { id: string; name: string; kind: string; shape: string; pos: [number, number, number]; size: [number, number, number]; rotY: number };
+type Scene = { label: string; night: boolean; volumes: Vol[] };
+const vol = (id: string, kind: string, shape: string, pos: [number, number, number], size: [number, number, number]): Vol => ({ id, name: kind, kind, shape, pos, size, rotY: 0 });
+
+const TERRACE_SCENE: Scene = {
+  label: "un toit en terrasse la nuit",
+  night: true,
+  volumes: [
+    vol("ground", "ground", "box", [0, -0.21, 0], [4.4, 0.42, 3.8]),
+    vol("parapet-n", "parapet", "box", [0, 0, 1.8], [4.4, 0.35, 0.16]),
+    vol("parapet-e", "parapet", "box", [2.1, 0, 0], [0.16, 0.35, 3.8]),
+    vol("parapet-w", "parapet", "box", [-2.1, 0, 0], [0.16, 0.35, 3.8]),
+    vol("rail-n", "railing", "box", [0, 0, 1.8], [4.2, 1.05, 0.06]),
+    vol("rail-e", "railing", "box", [2.1, 0, 0], [0.06, 1.05, 3.6]),
+    vol("rail-w", "railing", "box", [-2.1, 0, 0], [0.06, 1.05, 3.6]),
+    vol("table-1", "table", "table", [0, 0, -0.2], [1.35, 0.74, 1.35]),
+    vol("chair-1", "chair", "chair", [-1.05, 0, -0.2], [0.5, 0.9, 0.5]),
+    vol("chair-2", "chair", "chair", [1.05, 0, -0.2], [0.5, 0.9, 0.5]),
+    vol("person-1", "person", "person", [0.15, 0, 1.15], [0.5, 1.75, 0.4]),
+  ],
+};
+
+function kitchenScene(text: string): Scene {
+  const label = /Küche/.test(text) ? "Eine kleine Küche" : /cocina/.test(text) ? "Una cocina pequeña" : "a small kitchen";
+  return {
+    label,
+    night: false,
+    volumes: [
+      vol("ground", "ground", "box", [0, -0.04, 0], [4.2, 0.08, 3.6]),
+      vol("shell-wall-b", "wall", "box", [0, 0, 1.7], [4.2, 2.5, 0.12]),
+      vol("shell-wall-l", "wall", "box", [-2.05, 0, 0], [0.12, 2.5, 3.6]),
+      vol("shell-wall-r", "wall", "box", [2.05, 0, 0], [0.12, 2.5, 3.6]),
+      vol("fridge-1", "fridge", "box", [-1.3, 0, 0.85], [0.9, 1.9, 0.72]),
+      vol("sink-1", "sink", "box", [0.2, 0, 1.15], [1.4, 0.95, 0.65]),
+      vol("person-1", "person", "person", [0.2, 0, 0.15], [0.5, 1.75, 0.4]),
+    ],
+  };
+}
+
+const BAKERY: Scene = {
+  label: "a bakery at dawn",
+  night: false,
+  volumes: [
+    vol("ground", "ground", "box", [0, -0.04, 0], [4, 0.08, 3.2]),
+    vol("oven-1", "oven", "box", [-1.2, 0, 0.8], [0.9, 1.4, 0.8]),
+    vol("cat-1", "cat", "box", [0.7, 0, 0.7], [0.45, 0.35, 0.7]),
+  ],
+};
+
+function modelText(body: { text?: string; scene?: Scene }): string {
+  const text = body.text ?? "";
+  if (text.includes("diamant")) return JSON.stringify(body.scene ?? {});
+  if (/plante|plant|Pflanze|planta/i.test(text) && body.scene) {
+    const scene = structuredClone(body.scene);
+    scene.volumes.push(vol("plant-1", "plant", "box", [0.85, 0, -0.15], [0.4, 0.55, 0.4]));
+    return JSON.stringify(scene);
+  }
+  if (/rapproche|closer|näher|acerca|Move the person/i.test(text) && body.scene) {
+    const kind = /table|Tisch|mesa/i.test(text) ? "table" : "person";
+    const scene = structuredClone(body.scene);
+    for (const item of scene.volumes) if (item.kind === kind) item.pos = [item.pos[0], item.pos[1], item.pos[2] - 0.55];
+    return JSON.stringify(scene);
+  }
+  if (/bakery|boulangerie/i.test(text)) return JSON.stringify(BAKERY);
+  if (/toit|terrasse/i.test(text)) return JSON.stringify(TERRACE_SCENE);
+  if (/kitchen|Küche|cocina/i.test(text)) return JSON.stringify(kitchenScene(text));
+  if (text.includes("__invalid__")) return "{";
+  return "not-json";
+}
+
+async function installStub(page: Page) {
+  await page.route("**/api/volumes", async route => {
+    const body = route.request().postDataJSON() as { text?: string; scene?: Scene };
+    const headers = { ...route.request().headers(), "x-volume-fixture": Buffer.from(modelText(body), "utf8").toString("base64") };
+    await route.continue({ headers });
+  });
+}
+
 test.beforeAll(() => mkdirSync(DIR, { recursive: true }));
 test.beforeEach(({}, info) => {
   test.skip(info.project.name !== "desktop", "this file sets 390 and 1280 itself");
@@ -31,6 +109,7 @@ async function openTool(page: Page, locale: "fr" | "en" | "de" | "es") {
   page.on("request", request => {
     if (/fal\.ai|api\.fal\.run|openai\.com|anthropic\.com/i.test(request.url())) banned.push(request.url());
   });
+  await installStub(page);
   await page.goto("about:blank");
   await page.goto("/studio#outils/reperage");
   await page.locator("[data-rep3d-open]").click();
@@ -51,14 +130,76 @@ async function build(page: Page, text: string) {
   await expect(page.locator("[data-volume-stage]")).toHaveAttribute("data-volume-ready", "1", { timeout: 20_000 });
 }
 
+const TERRACE_WIDE = { person: 120, table: 100 };
+const TERRACE_NARROW = { person: 70, table: 55 };
+const KITCHEN_WIDE = { person: 120, sink: 90 };
+const KITCHEN_NARROW = { person: 70, sink: 48 };
+
+async function expectFrame(stage: Locator, floors: { person: number; sink?: number; table?: number }) {
+  await expect.poll(async () => Number(await stage.getAttribute("data-span"))).toBeGreaterThan(0.6);
+  expect(Number(await stage.getAttribute("data-span"))).toBeLessThan(0.88);
+  expect(Number(await stage.getAttribute("data-person-px"))).toBeGreaterThanOrEqual(floors.person);
+  if (floors.sink !== undefined) expect(Number(await stage.getAttribute("data-sink-px"))).toBeGreaterThanOrEqual(floors.sink);
+  if (floors.table !== undefined) expect(Number(await stage.getAttribute("data-table-px"))).toBeGreaterThanOrEqual(floors.table);
+}
+
+async function expectBadgeOneLine(page: Page) {
+  const lines = await page.locator("[data-comfy-badge] span").evaluate(node => node.getClientRects().length);
+  expect(lines).toBe(1);
+}
+
+async function expectClearOfFooter(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const scroller = document.querySelector(".u-rv-body")?.getBoundingClientRect();
+    if (!foot || !scroller) return "missing";
+    const nodes = [...document.querySelectorAll("[data-volume-piece], [data-volume-act], [data-volume-input], [data-volume-bubble='last']")];
+    for (const node of nodes) {
+      const box = node.getBoundingClientRect();
+      const top = Math.max(box.top, scroller.top);
+      const bottom = Math.min(box.bottom, scroller.bottom);
+      if (bottom - top < 2) continue;
+      const limit = Math.min(scroller.bottom, foot.top);
+      if (box.bottom > limit + 1) {
+        return node.getAttribute("data-volume-piece") || node.getAttribute("data-volume-act") || node.tagName;
+      }
+    }
+    return "";
+  });
+  expect(hit).toBe("");
+}
+
+async function expectUnderHeader(page: Page) {
+  const fit = await page.evaluate(() => {
+    const top = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const title = document.querySelector(".u-vol-head h1")?.getBoundingClientRect();
+    const stage = document.querySelector(".u-vol-stage")?.getBoundingClientRect();
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)")?.getBoundingClientRect();
+    const input = document.querySelector("[data-volume-input]")?.getBoundingClientRect();
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    if (!top || !title || !stage || !list || !input || !foot) return false;
+    return title.top >= top.bottom - 1 && stage.top >= top.bottom - 1 && list.top >= top.bottom - 1
+      && input.bottom <= foot.top + 1;
+  });
+  expect(fit).toBe(true);
+}
+
 test("a description outside the chips builds that scene, in French and English", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const { sheet, banned } = await openTool(page, "fr");
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un lieu, ou une idée, en décor");
-  await expect(sheet.locator("[data-invent-free='yes']")).toContainText("Gratuit");
+  await expect(sheet.locator("[data-invent-free]")).toHaveCount(0);
   await expect(sheet.locator("footer")).toHaveCount(0);
   await expect(sheet.locator("[data-rep3d-file]")).toHaveCount(1);
   await shot(page, "fr-1280-empty");
+
+  await build(page, "une boulangerie à l'aube, un four à gauche et un chat sur le comptoir");
+  await expect(sheet.locator("[data-volume-piece='oven']")).toHaveCount(1);
+  await expect(sheet.locator("[data-volume-piece='cat']")).toHaveCount(1);
+  await expect(sheet.locator("[data-volume-piece='car']")).toHaveCount(0);
+  await expect(sheet.locator("[data-volume-label]")).toHaveText("a bakery at dawn");
+  await sheet.locator("[data-rep3d-lead='back']").click();
+  await expect(sheet).toHaveAttribute("data-invent", "form");
 
   await sheet.locator("[data-invent-chip='alley']").click();
   await expect(sheet.locator("[data-invent-text]")).toHaveValue(/ruelle/);
@@ -80,9 +221,8 @@ test("a description outside the chips builds that scene, in French and English",
   const stage = sheet.locator("[data-volume-stage]");
   await expect(stage).toHaveAttribute("data-night", "1");
   await expect(stage).toHaveAttribute("data-indoor", "0");
-  const span = Number(await stage.getAttribute("data-span"));
-  expect(span).toBeGreaterThan(0.45);
-  expect(span).toBeLessThan(0.9);
+  await expectFrame(stage, TERRACE_WIDE);
+  await expectUnderHeader(page);
   await expect(sheet.locator("[data-volume-suggest]")).toHaveCount(2);
   const suggestions = await sheet.locator("[data-volume-suggest]").allTextContents();
   expect(suggestions.join(" | ")).not.toBe("Rapproche le personnage | Ajoute un lampadaire à droite");
@@ -169,6 +309,7 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1, { timeout: 15_000 });
   const next = (await sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
   expect(next).not.toBe(afterMove);
+  await expectUnderHeader(page);
   await shot(page, "fr-1280-corrected");
 
   const kept = await sheet.locator("[data-volume-piece]").allTextContents();
@@ -179,16 +320,11 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   expect(await sheet.locator("[data-volume-piece='plant']").count()).toBe(1);
   expect(before.join(",")).not.toBe((await sheet.locator("[data-volume-piece]").allTextContents()).join(","));
 
-  await page.route("**/api/volumes", route => route.fulfill({
-    status: 200,
-    contentType: "application/json",
-    body: JSON.stringify({ ok: true, scene: { label: "vide" }, billed: false, model: "hidden" }),
-  }));
-  await sheet.locator("[data-volume-input]").fill("rapproche la table");
+  await sheet.locator("[data-volume-input]").fill("__invalid__");
   await sheet.locator("[data-volume-send]").click();
   await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("pas pu lire", { timeout: 15_000 });
   await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1);
-  await expect(sheet).not.toContainText("hidden");
+  await expect(sheet.locator("[data-volume-label]")).not.toHaveText("vide");
   await expect(sheet).not.toContainText("fal");
   await expect(sheet).not.toContainText("Mira");
   await expect(sheet).not.toContainText("AAA");
@@ -207,13 +343,10 @@ test("the workshop fits at 390 and the last exchange stays above the footer", as
   }));
   expect(width.scroll).toBe(390);
   expect(width.inner).toBe(390);
-  const bubble = sheet.locator("[data-volume-bubble='last']");
-  const foot = sheet.locator(".u-rv-foot");
-  const first = await bubble.boundingBox();
-  const footBox = await foot.boundingBox();
-  expect(first && footBox).toBeTruthy();
-  const sliced = first!.y < footBox!.y && first!.y + first!.height > footBox!.y - 8;
-  expect(sliced).toBe(false);
+  await expectBadgeOneLine(page);
+  await expectFrame(sheet.locator("[data-volume-stage]"), TERRACE_NARROW);
+  await expectClearOfFooter(page);
+  await shot(page, "fr-390-built");
   await page.evaluate(() => {
     const scroller = document.querySelector(".u-rv-body");
     const bar = document.querySelector(".u-rv-foot");
@@ -232,7 +365,6 @@ test("the workshop fits at 390 and the last exchange stays above the footer", as
   });
   expect(pad).toBeGreaterThanOrEqual(16);
   await expectAboveFooter(page);
-  await shot(page, "fr-390-built");
 
   await sheet.locator("[data-volume-input]").fill("rapproche la table");
   await sheet.locator("[data-volume-send]").click();
@@ -253,6 +385,7 @@ test("the workshop fits at 390 and the last exchange stays above the footer", as
   await page.mouse.down();
   await page.mouse.move(host!.x + x * host!.width + 36, host!.y + y * host!.height + 16, { steps: 4 });
   await expect(stage).toHaveAttribute("data-gizmo", "cross");
+  await expectClearOfFooter(page);
   await shot(page, "fr-390-dragged");
   await page.mouse.up();
   await sheet.locator("[data-volume-next]").click();
@@ -260,6 +393,7 @@ test("the workshop fits at 390 and the last exchange stays above the footer", as
   await expect(sheet).toHaveAttribute("data-invent", "camera");
   const hint = sheet.locator("[data-rep3d-hint]");
   if (await hint.count()) await hint.click();
+  await expectFrame(sheet.locator("[data-rep3d-stage]"), TERRACE_NARROW);
   await shot(page, "fr-390-handoff");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
@@ -308,6 +442,7 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
   if (await hint.count()) await hint.click();
   const intro = sheet.locator("[data-rep3d-intro-dismiss]");
   if (await intro.count()) await intro.click();
+  await expectFrame(sheet.locator("[data-rep3d-stage]"), TERRACE_WIDE);
   await shot(page, "fr-1280-handoff");
 
   await sheet.locator("[data-rep3d-lead='back']").click();
@@ -330,11 +465,7 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   const stage = english.sheet.locator("[data-volume-stage]");
   await expect(stage).toHaveAttribute("data-indoor", "1");
   await expect(stage).toHaveAttribute("data-night", "0");
-  expect(Number(await stage.getAttribute("data-sink-px"))).toBeGreaterThan(16);
-  expect(Number(await stage.getAttribute("data-person-px"))).toBeGreaterThan(16);
-  const kitchenSpan = Number(await stage.getAttribute("data-span"));
-  expect(kitchenSpan).toBeGreaterThan(0.45);
-  expect(kitchenSpan).toBeLessThan(0.9);
+  await expectFrame(stage, KITCHEN_WIDE);
   await expect(english.sheet.locator("[data-volume-hint]")).toContainText("object");
   await expect(english.sheet.locator("[data-volume-label]")).toHaveText("a small kitchen");
   const ideas = (await english.sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
@@ -354,12 +485,14 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await english.sheet.locator("[data-volume-input]").fill("Move the person closer");
   await english.sheet.locator("[data-volume-send]").click();
   await expect(english.sheet.locator("[data-volume-bubble='last']")).toContainText("moved", { timeout: 15_000 });
+  await expectUnderHeader(page);
   await shot(page, "en-1280-corrected");
   await english.sheet.locator("[data-volume-next]").click();
   await expect(english.sheet).toHaveAttribute("data-rep3d-step", "2");
   await expect(english.sheet.locator("[data-rep3d-capture]")).toHaveText("Next: create the set");
   const hint = english.sheet.locator("[data-rep3d-hint]");
   if (await hint.count()) await hint.click();
+  await expectFrame(english.sheet.locator("[data-rep3d-stage]"), KITCHEN_WIDE);
   await shot(page, "en-1280-handoff");
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -369,6 +502,9 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await shot(page, "en-390-typed");
   await build(page, KITCHEN.en);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await expectBadgeOneLine(page);
+  await expectFrame(narrow.sheet.locator("[data-volume-stage]"), KITCHEN_NARROW);
+  await expectClearOfFooter(page);
   await expect(narrow.sheet.locator("[data-volume-hint]")).toContainText("object");
   await shot(page, "en-390-built");
   await narrow.sheet.locator("[data-volume-piece='person']").click();
@@ -382,6 +518,7 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(narrowHost!.x + nx * narrowHost!.width + 28, narrowHost!.y + ny * narrowHost!.height + 12, { steps: 4 });
   await expect(narrowStage).toHaveAttribute("data-gizmo", "cross");
+  await expectClearOfFooter(page);
   await shot(page, "en-390-dragged");
   await page.mouse.up();
   await narrow.sheet.locator("[data-volume-input]").fill("Move the person closer");
@@ -390,6 +527,7 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await shot(page, "en-390-corrected");
   await narrow.sheet.locator("[data-volume-next]").click();
   await expect(narrow.sheet).toHaveAttribute("data-rep3d-step", "2");
+  await expectFrame(narrow.sheet.locator("[data-rep3d-stage]"), KITCHEN_NARROW);
   await shot(page, "en-390-handoff");
 
   for (const locale of ["de", "es"] as const) {
@@ -402,7 +540,12 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
       await expect(opened.sheet.locator("[data-volume-piece='sink']")).toHaveCount(1);
       const hint = locale === "de" ? "Objekt" : "objeto";
       await expect(opened.sheet.locator("[data-volume-hint]")).toContainText(hint);
-      if (size.tag === "390") expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      if (size.tag === "390") {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+        await expectBadgeOneLine(page);
+        await expectClearOfFooter(page);
+      }
+      await expectFrame(opened.sheet.locator("[data-volume-stage]"), size.tag === "390" ? KITCHEN_NARROW : KITCHEN_WIDE);
       const html = await opened.sheet.locator(".u-vol-screen").evaluate(node => node.innerHTML);
       expect(html).not.toMatch(/\bfal\b|fal\.ai|model_provider|\bMira\b|\bAAA\b|\bmodel\b/i);
       await shot(page, `${locale}-${size.tag}-built`);

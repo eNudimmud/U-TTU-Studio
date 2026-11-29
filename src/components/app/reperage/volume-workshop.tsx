@@ -7,8 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject }
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { addKind, nudgePiece, type Nudge } from "@/lib/volumes/edit";
 import { definite, indefinite, nearPhrase, ofPhrase, withIndex } from "@/lib/volumes/phrases";
-import { acceptScene, listedVolumes, pieceIndex, VOLUME_STEP_BILLED, VOLUME_STEP_CREDITS, type Volume, type VolumeChange, type VolumeScene } from "@/lib/volumes/schema";
-import { formatEstimate } from "@/lib/credits";
+import { acceptScene, listedVolumes, pieceIndex, type Volume, type VolumeChange, type VolumeScene } from "@/lib/volumes/schema";
 import { suggestions, type Suggestion } from "@/lib/volumes/suggest";
 import { VolumeStage } from "./volume-stage";
 
@@ -132,14 +131,17 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
 
   useLayoutEffect(() => {
     if (!stick) return;
+    const log = logRef.current;
+    if (log && log.scrollHeight > log.clientHeight + 1) log.scrollTop = log.scrollHeight;
     const scroller = chatRef.current?.closest(".u-rv-body");
     const foot = document.querySelector(".u-rv-foot");
     const bubble = logRef.current?.querySelector("[data-volume-bubble='last']");
     const field = chatRef.current?.querySelector("[data-volume-input]");
-    if (!(scroller instanceof HTMLElement) || !(bubble instanceof HTMLElement) || !(field instanceof HTMLElement)) return;
-    const limit = (foot?.getBoundingClientRect().top ?? scroller.getBoundingClientRect().bottom) - 16;
-    const bottom = Math.max(bubble.getBoundingClientRect().bottom, field.getBoundingClientRect().bottom);
-    if (bottom > limit) scroller.scrollTop += bottom - limit + 1;
+    if (scroller instanceof HTMLElement && bubble instanceof HTMLElement && field instanceof HTMLElement) {
+      const limit = (foot?.getBoundingClientRect().top ?? scroller.getBoundingClientRect().bottom) - 16;
+      const bottom = Math.max(bubble.getBoundingClientRect().bottom, field.getBoundingClientRect().bottom);
+      if (bottom > limit) scroller.scrollTop += bottom - limit + 1;
+    }
     setStick(false);
   }, [stick, lines]);
 
@@ -204,7 +206,6 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       <div className="u-vol-head">
         <h1 className="u-rv-display is-sm" ref={headingRef} tabIndex={-1}>{t("rep3d.invent.workTitle")}</h1>
         <p className="u-rv-place" data-volume-label="">{scene.label}</p>
-        <VolumeFree />
       </div>
       <div className="u-vol-stage">
         <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")} />
@@ -249,15 +250,6 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       </section>
     </div>
   </section>;
-}
-
-export function VolumeFree() {
-  const { t } = useI18n();
-  const { locale } = useLocaleSwitch();
-  if (VOLUME_STEP_BILLED) {
-    return <p className="u-vol-free" data-invent-free="estimate">{t("rep3d.quote", { n: VOLUME_STEP_CREDITS, credits: formatEstimate(VOLUME_STEP_CREDITS, locale) })}</p>;
-  }
-  return <p className="u-vol-free" data-invent-free="yes"><b>{t("rep3d.invent.free")}</b><span>{t("rep3d.invent.freeLine")}</span></p>;
 }
 
 function structureOf(scene: VolumeScene): string {

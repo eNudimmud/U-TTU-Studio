@@ -1,5 +1,4 @@
-// Any description becomes a scene: a shell for the kind of place, then one volume
-// per named thing, sat where the words say. Nothing here is a finished example.
+// Not the product path. The text client returns the scene JSON; this file is unused by the route.
 
 import type { Volume, VolumeScene } from "./schema.ts";
 import {

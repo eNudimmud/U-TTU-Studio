@@ -183,55 +183,42 @@ export interface Frame {
   pitch: number;
 }
 
-function contentBox(volumes: readonly VolumeLike[]): THREE.Box3 {
+const SHELL = new Set(["ground", "wall", "railing", "parapet", "post"]);
+
+/** Furniture and people. Walls and rails stay in the picture, they do not set the frame. */
+export function subjectVolumes(volumes: readonly VolumeLike[]): VolumeLike[] {
+  const subject = volumes.filter(volume => !SHELL.has(volume.kind));
+  if (subject.length) return subject;
+  const standing = volumes.filter(volume => volume.kind !== "ground");
+  return standing.length ? standing : [...volumes];
+}
+
+function unionBox(volumes: readonly VolumeLike[]): THREE.Box3 {
   const box = new THREE.Box3();
-  const others = volumes.filter(volume => volume.kind !== "ground");
-  const ground = volumes.find(volume => volume.kind === "ground");
-  const source = others.length ? others : volumes;
-  for (const volume of source) {
-    const y = volume.kind === "ground" ? volume.pos[1] : 0;
-    const hy = volume.size[1] / 2;
-    box.expandByPoint(new THREE.Vector3(volume.pos[0] - volume.size[0] / 2, y, volume.pos[2] - volume.size[2] / 2));
-    box.expandByPoint(new THREE.Vector3(volume.pos[0] + volume.size[0] / 2, y + (volume.kind === "ground" ? volume.size[1] : volume.size[1]), volume.pos[2] + volume.size[2] / 2));
-    void hy;
-  }
-  if (ground && others.length) {
-    const span = Math.max(ground.size[0], ground.size[2]);
-    const size = box.getSize(new THREE.Vector3());
-    const content = Math.max(size.x, size.z, 0.5);
-    if (span < content * 1.85) {
-      box.expandByPoint(new THREE.Vector3(ground.pos[0] - ground.size[0] / 2, 0, ground.pos[2] - ground.size[2] / 2));
-      box.expandByPoint(new THREE.Vector3(ground.pos[0] + ground.size[0] / 2, 0.2, ground.pos[2] + ground.size[2] / 2));
-    }
-  }
+  for (const volume of volumes) box.union(volumeBox(volume));
   if (box.isEmpty()) box.set(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 1, 1));
   return box;
 }
 
-/** Place the camera so the pieces fill the view, with room around them. Indoors, stand at the opening. */
+/** Place the camera on the pieces, with about a fifth of the frame left clear. Indoors, stand at the opening. */
 export function frameVolumes(camera: THREE.PerspectiveCamera, volumes: readonly VolumeLike[], aspect: number): Frame {
   const indoor = volumes.some(volume => volume.kind === "wall");
-  const box = contentBox(volumes);
+  const box = unionBox(subjectVolumes(volumes));
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
-  const span = Math.max(size.x, size.z, size.y, 1.2);
   const fov = 42;
   camera.fov = fov;
   camera.aspect = aspect > 0 ? aspect : 1;
   camera.near = 0.05;
-  camera.far = 200;
-  const target = new THREE.Vector3(center.x, Math.min(1.05, Math.max(0.55, size.y * 0.32)), center.z);
-  let distance = (span * 0.5) / Math.tan(THREE.MathUtils.degToRad(fov) / 2) * 1.18;
-  let yaw = indoor ? 0.18 : 0.62;
-  let pitch = indoor ? 0.22 : 0.46;
+  camera.far = 80;
+  const target = new THREE.Vector3(center.x, Math.min(1.2, Math.max(0.72, size.y * 0.45)), center.z);
+  const widest = Math.max(size.x, size.y, size.z * 0.7, 1);
+  let distance = (widest * 0.5) / Math.tan(THREE.MathUtils.degToRad(fov) / 2) * 1.05;
+  let yaw = indoor ? 0.15 : 0.72;
+  let pitch = indoor ? 0.16 : 0.38;
   const place = () => {
     if (indoor) {
-      const stand = Math.max(distance, size.z * 0.9, 2.2);
-      camera.position.set(
-        center.x + stand * 0.14,
-        Math.max(1.28, Math.min(1.75, size.y * 0.46)),
-        box.min.z - stand * 0.62,
-      );
+      camera.position.set(center.x + size.x * 0.18, Math.max(1.4, Math.min(1.65, size.y * 0.62)), center.z - distance);
     } else {
       camera.position.set(
         target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
@@ -245,11 +232,11 @@ export function frameVolumes(camera: THREE.PerspectiveCamera, volumes: readonly 
   place();
   const width = 640;
   const height = width / camera.aspect;
-  for (let i = 0; i < 14; i += 1) {
+  for (let i = 0; i < 18; i += 1) {
     const projected = projectBox(camera, box, width, height);
     const fill = Math.max(projected.w / width, projected.h / height);
-    if (!Number.isFinite(fill) || fill > 0.8) distance *= Math.min(1.5, Math.max(1.1, (fill || 2) / 0.68));
-    else if (fill < 0.52) distance *= Math.max(0.7, Math.min(0.92, fill / 0.68));
+    if (!Number.isFinite(fill) || fill > 0.8) distance *= Math.min(1.35, Math.max(1.08, (fill || 2) / 0.72));
+    else if (fill < 0.64) distance *= Math.max(0.72, Math.min(0.9, fill / 0.72));
     else break;
     place();
   }
@@ -259,6 +246,32 @@ export function frameVolumes(camera: THREE.PerspectiveCamera, volumes: readonly 
   pitch = Math.PI / 2 - spherical.phi;
   distance = spherical.radius;
   return { indoor, target, distance, yaw, pitch };
+}
+
+export interface VolumeMeasure {
+  span: number;
+  personPx: number;
+  sinkPx: number;
+  tablePx: number;
+}
+
+/** How much of the frame the furniture takes, and how big the named pieces read. */
+export function measureVolumes(camera: THREE.Camera, volumes: readonly VolumeLike[], width: number, height: number): VolumeMeasure {
+  const box = unionBox(subjectVolumes(volumes));
+  const projected = projectBox(camera, box, Math.max(1, width), Math.max(1, height));
+  const piece = (kind: string) => {
+    const volume = volumes.find(item => item.kind === kind);
+    if (!volume) return 0;
+    const size = projectBox(camera, volumeBox(volume), Math.max(1, width), Math.max(1, height));
+    return Math.round(Math.max(size.w, size.h));
+  };
+  const span = Math.max(projected.w / Math.max(1, width), projected.h / Math.max(1, height));
+  return {
+    span: Math.round(span * 100) / 100,
+    personPx: piece("person"),
+    sinkPx: piece("sink"),
+    tablePx: piece("table"),
+  };
 }
 
 export function projectBox(camera: THREE.Camera, box: THREE.Box3, width: number, height: number): { w: number; h: number } {
