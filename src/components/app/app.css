@@ -1062,23 +1062,25 @@
 .u-vol-compose input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface-2); color: inherit; font: inherit; }
 .u-vol-compose button { flex: 0 0 auto; min-width: 44px; }
 .u-vol-foot-note { margin-right: auto; color: var(--fg-2); font-size: 14px; }
+.u-vol-side { display: contents; }
 @media (min-width: 1100px) {
   .u-vol-paths { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; }
   .u-vol-or { align-self: center; margin: 0; }
   .u-rv-body:has(.u-vol-work) { overflow: hidden; display: flex; flex-direction: column; }
   .u-rv-screen:has(.u-vol-work) { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; box-sizing: border-box; }
-  .u-rv-screen:has(.u-vol-work) { padding: 10px 16px 6px; }
-  .u-vol-work { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; gap: 10px; grid-template-columns: minmax(300px, 1fr) minmax(720px, 780px); grid-template-rows: auto minmax(0, 1fr) min-content; align-items: stretch; }
+  .u-vol-work { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; grid-template-columns: minmax(320px, 1fr) minmax(460px, 640px); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
   .u-vol-head { grid-column: 1 / -1; }
-  .u-vol-stage { grid-column: 1; grid-row: 2 / span 2; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; align-self: stretch; width: auto; }
-  .u-vol-panel:not(.u-vol-chat) { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 10px 12px; }
+  .u-vol-stage { grid-column: 1; grid-row: 2; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; align-self: stretch; width: auto; }
+  .u-vol-side { display: flex; flex-direction: column; gap: 8px; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: hidden; }
+  .u-vol-panel:not(.u-vol-chat) { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-panel-top,
   .u-vol-panel:not(.u-vol-chat) > .u-rv-note,
   .u-vol-panel:not(.u-vol-chat) .u-vol-chips,
   .u-vol-panel:not(.u-vol-chat) .u-vol-acts { flex: 0 0 auto; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-chips { min-width: 0; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-pieces { flex: 1 1 auto; min-height: 0; overflow: auto; align-content: start; }
-  .u-vol-chat { grid-column: 2; grid-row: 3; min-height: min-content; overflow: hidden; padding: 8px 12px; grid-template-rows: auto auto auto auto auto; }
+  .u-vol-chat { flex: 1 1 auto; min-height: 0; overflow: hidden; align-content: start; grid-template-rows: auto auto minmax(0, max-content) minmax(0, max-content) auto; }
+  .u-vol-chat > .u-vol-chips, .u-vol-chat > .u-rv-note { min-height: 0; overflow: hidden; }
   .u-vol-log { align-content: start; min-height: var(--u-vol-pair, 72px); max-height: var(--u-vol-pair, 72px); overflow: auto; }
   .u-vol-fold { display: none; }
   .u-vol-acts { flex-wrap: nowrap; }

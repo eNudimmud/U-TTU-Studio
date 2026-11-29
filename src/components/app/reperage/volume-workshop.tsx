@@ -127,7 +127,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     const fold = foldRef.current;
     const scroller = fold?.closest(".u-rv-body");
     if (!fold || !(scroller instanceof HTMLElement)) return;
-    if (lines.length > 1 || window.matchMedia("(min-width: 1100px)").matches) {
+    const wide = window.matchMedia("(min-width: 1100px)").matches;
+    if (wide || lines.length > 1 || adding) {
       fold.style.height = "0px";
       return;
     }
@@ -136,7 +137,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     const top = scroller.scrollTop + (foldBox.top - scrollerBox.top);
     const extra = Math.max(0, scroller.clientHeight - top);
     fold.style.height = `${extra}px`;
-  }, [lines.length, scene]);
+  }, [lines.length, scene, adding]);
 
   useLayoutEffect(() => {
     const log = logRef.current;
@@ -154,6 +155,24 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         log.style.removeProperty("--u-vol-pair");
       }
     }
+    const list = listRef.current;
+    const side = list?.parentElement;
+    if (wide && list && side && chatRef.current) {
+      const chat = chatRef.current;
+      const style = getComputedStyle(chat);
+      const pad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const rowGap = parseFloat(style.rowGap || style.gap) || 0;
+      const label = chat.querySelector(":scope > .u-rv-label")?.getBoundingClientRect().height ?? 0;
+      const compose = chat.querySelector(".u-vol-compose")?.getBoundingClientRect().height ?? 44;
+      const pair = Number.parseFloat(log?.style.getPropertyValue("--u-vol-pair") || "") || 72;
+      const chatMin = Math.ceil(pad + label + pair + compose + rowGap * 2);
+      const sideGap = parseFloat(getComputedStyle(side).rowGap || getComputedStyle(side).gap) || 0;
+      chat.style.minHeight = `${chatMin}px`;
+      list.style.maxHeight = `${Math.max(160, side.clientHeight - chatMin - sideGap)}px`;
+    } else if (list) {
+      list.style.maxHeight = "";
+      chatRef.current?.style.removeProperty("min-height");
+    }
     const pieces = piecesRef.current;
     const picked = pieces?.querySelector("[aria-pressed='true']");
     if (wide && pieces && picked instanceof HTMLElement) {
@@ -170,6 +189,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     if (!wide && scroller instanceof HTMLElement && foot) {
       const scrollerTop = () => scroller.getBoundingClientRect().top;
       const limit = () => foot.getBoundingClientRect().top - 8;
+      const footTop = () => foot.getBoundingClientRect().top;
       if (stick && uttu instanceof HTMLElement && field instanceof HTMLElement) {
         const lowest = Math.max(field.getBoundingClientRect().bottom, uttu.getBoundingClientRect().bottom, you instanceof HTMLElement ? you.getBoundingClientRect().bottom : 0);
         if (lowest > limit()) scroller.scrollTop += lowest - limit() + 1;
@@ -178,13 +198,21 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
           const spare = limit() - field.getBoundingClientRect().bottom;
           if (over > 1 && spare > 1) scroller.scrollTop -= Math.min(over, spare);
         }
-      } else if (listChanged && adding && listRef.current) {
-        const box = listRef.current.getBoundingClientRect();
-        const room = limit() - scrollerTop();
-        if (box.height <= room + 1) {
-          if (box.top < scrollerTop() - 1 || box.bottom > limit() + 1) scroller.scrollTop += box.top - scrollerTop();
-        } else if (box.top < scrollerTop() - 1) {
-          scroller.scrollTop += box.top - scrollerTop();
+      } else if (listChanged && adding && listRef.current && chatRef.current && foldRef.current) {
+        const fold = foldRef.current;
+        fold.style.height = "0px";
+        const shift = listRef.current.getBoundingClientRect().top - scrollerTop();
+        if (Math.abs(shift) > 1) scroller.scrollTop += shift;
+        const edge = footTop();
+        const chatTop = chatRef.current.getBoundingClientRect().top;
+        const listBottom = listRef.current.getBoundingClientRect().bottom;
+        const cut = [...chatRef.current.querySelectorAll("[data-volume-bubble]")].some(node => {
+          const bubble = node.getBoundingClientRect();
+          return bubble.height > 2 && bubble.top < edge - 1 && bubble.bottom > edge + 1;
+        });
+        if (listBottom <= edge + 1 && (cut || chatTop < edge - 1)) {
+          const gap = edge - chatRef.current.getBoundingClientRect().top;
+          if (gap > 1) fold.style.height = `${Math.ceil(gap)}px`;
         }
       }
     }
@@ -272,12 +300,13 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")} />
         <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
       </div>
+      <div className="u-vol-side">
       <section className="u-vol-panel" ref={listRef} aria-labelledby="u-vol-pieces">
         <div className="u-vol-panel-top">
           <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>
           <button type="button" className="u-rv-secondary u-vol-add" data-volume-add="" aria-expanded={adding} onClick={() => setAdding(open => !open)}>{t("rep3d.invent.add")}</button>
         </div>
-        <p className="u-rv-note">{t("rep3d.invent.addHint")}</p>
+        {!adding && <p className="u-rv-note">{t("rep3d.invent.addHint")}</p>}
         {adding && <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.add")}>
           {ADD_KINDS.map(kind => <button key={kind} type="button" data-volume-add-kind={kind} onClick={() => add(kind)}>{t(`rep3d.invent.kind.${kind}`)}</button>)}
         </div>}
@@ -310,6 +339,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
           {(busy || draft.trim().length < 2) && <p className="sr-only" id="u-vol-send-why">{busy ? t("rep3d.invent.busyWhy") : t("rep3d.invent.sendWhy")}</p>}
         </form>
       </section>
+      </div>
     </div>
   </section>;
 }

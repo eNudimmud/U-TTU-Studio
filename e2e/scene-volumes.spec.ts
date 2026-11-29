@@ -278,6 +278,7 @@ test("a description outside the chips builds that scene, in French and English",
   const suggestions = await sheet.locator("[data-volume-suggest]").allTextContents();
   expect(suggestions.join(" | ")).not.toBe("Rapproche le personnage | Ajoute un lampadaire à droite");
   await expect(sheet.locator("[data-volume-hint]")).toContainText("objet");
+  await expectDesktopFrame(page, "rest");
   await shot(page, "fr-1280-built");
   expect(banned).toEqual([]);
 });
@@ -481,7 +482,8 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
   expect(stageBox && listBox).toBeTruthy();
   expect(listBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width - 8);
   await sheet.locator("[data-volume-piece='table']").click();
-  await expectList(page, { pieces: "all", acts: "line" });
+  await expectList(page, { pieces: "all", acts: "line", maxCard: 640 });
+  await expectDesktopFrame(page, "acts");
   const acts = sheet.locator("[data-volume-act]");
   await expect(acts).toHaveCount(7);
   const boxes = await acts.evaluateAll(nodes => nodes.map(node => {
@@ -498,6 +500,9 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
   await sheet.locator("[data-volume-add]").click();
   await sheet.locator("[data-volume-add-kind='plant']").click();
   await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1);
+  await sheet.locator("[data-volume-piece='table']").click();
+  await expectDesktopFrame(page, "acts");
+  await shot(page, "fr-1280-selected");
   for (const kind of ["box", "lamp", "car"] as const) {
     await sheet.locator("[data-volume-add]").click();
     await sheet.locator(`[data-volume-add-kind='${kind}']`).click();
@@ -519,9 +524,10 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
     return "";
   });
   expect(row).toBe("");
-  await expectList(page, { chips: true, pieces: "rows", acts: "line" });
+  await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
+  await expectDesktopFrame(page, "acts");
   await sheet.locator("[data-volume-piece='car']").click();
-  await expectList(page, { chips: true, pieces: "rows", acts: "line" });
+  await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
   await sheet.locator("[data-volume-piece='table']").click();
   await shot(page, "fr-1280-crowded");
   for (const kind of ["box", "lamp", "car"] as const) {
@@ -573,6 +579,7 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await expect(stage).toHaveAttribute("data-night", "0");
   await expectFrame(stage, KITCHEN_WIDE);
   await expect(english.sheet.locator("[data-volume-hint]")).toContainText("object");
+  await expectDesktopFrame(page, "rest");
   await expect(english.sheet.locator("[data-volume-label]")).toHaveText("a small kitchen");
   const ideas = (await english.sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
   expect(ideas).not.toContain("lamp post");
@@ -681,6 +688,8 @@ test("Uttu’s lines follow the language and the typed line stays", async ({ pag
   await expect(page.locator("[data-volume-suggest]").first()).toContainText(/Move|Add/);
   await expect(page.locator("[data-volume-piece='chair']").first()).toContainText("Chair");
   await expect(page.locator("[data-volume-piece='plant']")).toContainText("Plant");
+  await page.locator("[data-volume-piece='table']").click();
+  await expectDesktopFrame(page, "acts");
   await shot(page, "fr-1280-lang-en");
   await langs.getByRole("button", { name: "FR" }).click();
   await expect(page.locator("[data-volume-bubble='last']")).toContainText("ajouté");
@@ -706,9 +715,11 @@ test("at 390 the open list stays below the header and the field stays above the 
   await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "true");
   await sheet.locator("[data-volume-piece='table']").click();
   await expectList(page, { chips: true, pieces: "all", viewport: true, acts: "wrap" });
+  await expectBubblesClear(page);
   await shot(page, "fr-390-add");
   await scrollExchange(page);
   await expectAboveFooter(page);
+  await shot(page, "fr-390-add-exchange");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -720,9 +731,11 @@ test("at 390 the open list stays below the header and the field stays above the 
   await english.sheet.locator("[data-volume-add]").click();
   await english.sheet.locator("[data-volume-piece='fridge']").click();
   await expectList(page, { chips: true, pieces: "all", viewport: true, acts: "wrap" });
+  await expectBubblesClear(page);
   await shot(page, "en-390-add");
   await scrollExchange(page);
   await expectAboveFooter(page);
+  await shot(page, "en-390-add-exchange");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
@@ -740,13 +753,57 @@ async function scrollExchange(page: Page) {
   });
 }
 
-async function expectList(page: Page, options: { chips?: boolean; pieces: "all" | "rows"; viewport?: boolean; acts?: "line" | "wrap" }) {
+async function expectDesktopFrame(page: Page, mode: "acts" | "rest") {
+  const hit = await page.evaluate(mode => {
+    const stage = document.querySelector(".u-vol-stage")?.getBoundingClientRect();
+    const card = document.querySelector(".u-vol-panel:not(.u-vol-chat)")?.getBoundingClientRect();
+    const pieces = [...document.querySelectorAll("[data-volume-piece]")].map(node => node.getBoundingClientRect());
+    const acts = document.querySelector(".u-vol-acts")?.getBoundingClientRect();
+    const hint = document.querySelector("[data-volume-hint]");
+    if (!stage || !card || !pieces.length || !hint) return "missing";
+    if (card.width > 640.5) return `wide-${Math.round(card.width)}`;
+    if (stage.width < 540) return `stage-w-${Math.round(stage.width)}`;
+    if (stage.height < 520 || stage.height > 620) return `stage-h-${Math.round(stage.height)}`;
+    const longHint = /tourner la vue|turn the view|Ansicht zu drehen|girar la vista/.test(hint.textContent ?? "");
+    if (longHint && hint.getClientRects().length !== 1) return `hint-${hint.getClientRects().length}`;
+    const pane = document.querySelector(".u-vol-pieces");
+    const paneBox = pane?.getBoundingClientRect();
+    const scrolling = pane instanceof HTMLElement && pane.scrollHeight > pane.clientHeight + 1;
+    const last = pieces.reduce((low, box) => box.bottom > low.bottom ? box : low);
+    if (mode === "acts") {
+      if (!acts || !paneBox) return "acts";
+      const gap = acts.top - (scrolling ? paneBox.bottom : last.bottom);
+      if (gap > 16) return `gap-acts-${Math.round(gap)}`;
+    } else if (card.bottom - last.bottom > 24) {
+      return `gap-card-${Math.round(card.bottom - last.bottom)}`;
+    }
+    return "";
+  }, mode);
+  expect(hit).toBe("");
+}
+
+async function expectBubblesClear(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    if (!foot) return "missing";
+    for (const node of document.querySelectorAll("[data-volume-bubble]")) {
+      const box = node.getBoundingClientRect();
+      if (box.height < 2) continue;
+      if (box.top < foot.top - 1 && box.bottom > foot.top + 1) return "cut";
+    }
+    return "";
+  });
+  expect(hit).toBe("");
+}
+
+async function expectList(page: Page, options: { chips?: boolean; pieces: "all" | "rows"; viewport?: boolean; acts?: "line" | "wrap"; maxCard?: number }) {
   const hit = await page.evaluate(options => {
     const card = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
     const pieces = document.querySelector(".u-vol-pieces");
     const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
     const body = document.querySelector(".u-rv-body")?.getBoundingClientRect();
     if (!(card instanceof HTMLElement) || !(pieces instanceof HTMLElement) || !foot || !body) return "missing";
+    if (options.maxCard && card.getBoundingClientRect().width > options.maxCard + 0.5) return `wide-${Math.round(card.getBoundingClientRect().width)}`;
     const shown = (node: Element, viewport: boolean) => {
       const box = node.getBoundingClientRect();
       const host = card.getBoundingClientRect();
