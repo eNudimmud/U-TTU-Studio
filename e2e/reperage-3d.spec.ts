@@ -64,6 +64,20 @@ async function find(page: Page, text: string) {
   await search.press("Enter");
 }
 
+async function uniqueButtonLabels(page: Page) {
+  const labels = await page.locator(".u-rep3d[data-rep3d-step='2'] button").evaluateAll(buttons => buttons.flatMap(button => {
+    const box = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    if (box.width < 1 || box.height < 1 || style.visibility === "hidden" || style.display === "none") return [];
+    const label = (button.textContent || "").replace(/\s+/g, " ").trim();
+    return label ? [label] : [];
+  }));
+  const counts = new Map<string, number>();
+  for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+  const dupes = [...counts.entries()].filter(([, count]) => count > 1).map(([label]) => label);
+  expect(dupes).toEqual([]);
+}
+
 async function tall(page: Page, selectors: string[]) {
   for (const sel of selectors) {
     const box = await page.locator(sel).first().boundingBox();
@@ -115,18 +129,30 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   // The six camera fields stay unit-less. Move amounts and Uttu's line may say 90°.
   await expect(sheet.locator("[data-rep3d-numbers]")).not.toContainText(/°|mm\b|bâtiments/);
   await expect(page.locator("[data-rep3d-hint]")).toBeVisible();
+  const moves = await page.locator(".u-rv-moves").boundingBox();
+  const stageBox = await page.locator(".u-rv-stage").boundingBox();
+  const moveBox = await page.locator("[data-move=pan]").boundingBox();
+  const foot = await page.locator(".u-rv-foot").boundingBox();
+  expect(moves && stageBox && moveBox && foot).toBeTruthy();
+  if (info.project.name === "desktop") {
+    expect(moves!.y).toBeGreaterThanOrEqual(0);
+    expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
+    expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
+    expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
+  } else {
+    expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
+  }
+  await page.locator("[data-move=pan]").click();
+  await expect(page.locator("[data-move-apply]")).toHaveText("Appliquer ce mouvement");
+  await expect(page.locator("[data-uttu-apply]")).toHaveText("Prendre l’idée d’Uttu");
+  await uniqueButtonLabels(page);
   await page.locator("[data-rep3d-advanced]").click();
   await expect(page.locator("[data-rep3d-numbers]")).toBeVisible();
   await expect(page.locator("[data-rep3d-new-shot]")).toHaveCount(0);
   await expect(page.locator("[data-rep3d-blocked]")).toBeVisible();
-  await expect(page.locator("[data-rep3d-key]")).toContainText("point de passage");
+  await expect(page.locator("[data-rep3d-key]")).toHaveText("Garder cette position de caméra");
   await expect(page.locator("[data-rep3d-capture]")).toHaveText("Ensuite : crée le décor");
   await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]", "[data-move=pan]", "[data-move=dutch]", "[data-rep3d-export]", "[data-uttu-apply]", "[data-uttu-later]", "[data-ease=easeInOut]", "[data-rep3d-advanced]", "[data-rep3d-intro-dismiss]"]);
-  const stageBox = await page.locator(".u-rv-stage").boundingBox();
-  const moveBox = await page.locator("[data-move=pan]").boundingBox();
-  expect(stageBox && moveBox).toBeTruthy();
-  if (info.project.name === "desktop") expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
-  else expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
   await expect(page.locator("[data-rep3d-numbers] input")).toHaveCount(6);
   await expect(page.locator("[data-framing=moyen]")).toHaveAttribute("aria-pressed", "true");
   const height = page.locator("[data-cam=height]");
@@ -540,4 +566,47 @@ test("six parts stay inside the screen at 390", async ({ page }) => {
   expect(fit.mainScroll).toBeLessThanOrEqual(fit.mainClient);
   const segment = await page.locator("[data-shot]").first().boundingBox();
   expect(segment?.height ?? 0).toBeGreaterThanOrEqual(44);
+});
+
+test.describe("english camera step", () => {
+  test.use({
+    locale: "en-GB",
+    storageState: {
+      cookies: [{ name: "u-ttu-locale", value: "en", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }],
+      origins: [{ origin: "http://127.0.0.1:3000", localStorage: [{ name: "u-ttu-locale", value: "en" }] }],
+    },
+  });
+
+  test("moves are on the first screen and no two buttons share a label", async ({ page }, info) => {
+    await offline(page);
+    await page.goto("/studio#outils/reperage");
+    await page.locator("[data-rep3d-open]").click();
+    const sheet = page.getByRole("dialog", { name: "A real place as your set" });
+    await expect(sheet).toBeVisible();
+    const search = sheet.getByRole("searchbox", { name: "An address, a square, a city" });
+    await search.fill("Place d'essai");
+    await search.press("Enter");
+    await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+    await expect(sheet).toHaveAttribute("data-rep3d-step", "2");
+    const moves = await page.locator(".u-rv-moves").boundingBox();
+    const stageBox = await page.locator(".u-rv-stage").boundingBox();
+    const moveBox = await page.locator("[data-move=pan]").boundingBox();
+    const foot = await page.locator(".u-rv-foot").boundingBox();
+    expect(moves && stageBox && moveBox && foot).toBeTruthy();
+    if (info.project.name === "desktop") {
+      expect(moves!.y).toBeGreaterThanOrEqual(0);
+      expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
+      expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
+      expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
+    } else {
+      expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+    await expect(page.locator("[data-rep3d-key]")).toHaveText("Save this camera spot");
+    await expect(page.locator("[data-rep3d-capture]")).toHaveText("Next: create the set");
+    await page.locator("[data-move=pan]").click();
+    await expect(page.locator("[data-move-apply]")).toHaveText("Apply this move");
+    await expect(page.locator("[data-uttu-apply]")).toHaveText("Use Uttu's idea");
+    await uniqueButtonLabels(page);
+  });
 });

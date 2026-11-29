@@ -88,14 +88,14 @@ se poser sous la gare de Lausanne.
 
 ## Trajet et guide
 
-« Ajouter un point de passage » garde jusqu'à 8 poses **par partie**. Dix mouvements, chacun avec une phrase simple,
+« Garder cette position de caméra » garde jusqu'à 8 poses **par partie**. Dix mouvements, chacun avec une phrase simple,
 partent du cadrage courant. Le départ est doux ou à vitesse constante. Plusieurs parties partagent le lieu
 déjà chargé (6 parties, 30 s au plus), sur une barre colorée avec une règle de temps. « Voir cette partie »
 joue la partie active ; « Tout voir » joue la barre. « Exporter la vidéo guide », dès l'étape 2,
 écrit un MP4 muet H.264 dans le navigateur, sans devis : 1280×720 en 16:9 (720×1280 si le cadre est déjà en 9:16),
 24 images/s, durée de la timeline bornée entre 2 et 30 s. « Ensuite : crée le décor » reprend ce même fichier.
 Uttu propose un seul mouvement à partir du cadrage (orbite si la vue est haute, poussée au niveau de la rue) :
-« Appliquer ce mouvement » écrit les poses, « Pas maintenant » ferme la carte. Aucun appel de modèle.
+« Prendre l’idée d’Uttu » écrit les poses, « Pas maintenant » ferme la carte. « Appliquer ce mouvement » reste le bouton du mouvement choisi. Aucun appel de modèle.
 Le guide est le rendu Volumes (aplats colorés éclairés), pas le trait ni la profondeur. En Suisse,
 l'orthophoto SWISSIMAGE est drapée sur le sol (WMTS gratuit, « © swisstopo » dans la ligne de
 sources et dans le JSON de la capture, pas incrustée dans l'image que le modèle lirait comme une
