@@ -9,7 +9,7 @@
 // → 4 the result, saved in the décor gallery, picked for a shot.
 // Open data only (OpenStreetMap, Terrain Tiles, swisstopo in Switzerland). Steps 1 and 2 spend nothing.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
 import { BrandMark, BrandName } from "@/components/brand";
 import { PoweredBy } from "@/components/powered-by";
@@ -176,9 +176,60 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [guideBlob, setGuideBlob] = useState<Blob | null>(null);
   const [guideUrl, setGuideUrl] = useState("");
   const [guideNote, setGuideNote] = useState("");
+  const bodyRef = useRef<HTMLElement>(null);
+  const footRef = useRef<HTMLElement>(null);
   const [previsPrompt, setPrevisPrompt] = useState("");
   const [previsNote, setPrevisNote] = useState("");
   const [step, setStep] = useState<Step>(1);
+
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    const foot = footRef.current;
+    if (!body) return;
+    const apply = () => {
+      if (!foot || foot.getClientRects().length === 0) {
+        body.style.paddingBottom = "";
+        body.style.scrollPaddingBottom = "";
+        return;
+      }
+      const height = Math.ceil(foot.getBoundingClientRect().height);
+      const pad = `calc(${height}px + env(safe-area-inset-bottom) + 16px)`;
+      body.style.paddingBottom = pad;
+      body.style.scrollPaddingBottom = pad;
+    };
+    apply();
+    if (!foot) return;
+    const observer = new ResizeObserver(apply);
+    observer.observe(foot);
+    return () => observer.disconnect();
+  }, [step]);
+
+  useEffect(() => {
+    if (step !== 2 || !guideUrl) return;
+    const scroller = bodyRef.current;
+    const foot = footRef.current;
+    const result = scroller?.querySelector("[data-rep3d-result]");
+    if (!scroller || !foot || !(result instanceof HTMLElement)) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reveal = () => {
+      const footTop = foot.getBoundingClientRect().top;
+      const viewTop = scroller.getBoundingClientRect().top;
+      const box = result.getBoundingClientRect();
+      const room = footTop - viewTop - 16;
+      let top = scroller.scrollTop;
+      if (box.height > room) top += box.top - viewTop;
+      else if (box.bottom > footTop - 16) top += box.bottom - (footTop - 16);
+      else return;
+      scroller.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    };
+    const frame = window.requestAnimationFrame(reveal);
+    const video = result.querySelector("video");
+    video?.addEventListener("loadedmetadata", reveal);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      video?.removeEventListener("loadedmetadata", reveal);
+    };
+  }, [guideUrl, step]);
   const [rue, setRue] = useState<{ state: RueState; photos: PhotoRue[]; pano: PhotoRue | null; mapillary: boolean }>({ state: "idle", photos: [], pano: null, mapillary: false });
   const [extra, setExtra] = useState<PoolItem[]>([]);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -921,7 +972,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       <PoweredBy className="u-rv-comfy" />
     </header>
 
-    <main className="u-rv-body">
+    <main className="u-rv-body" ref={bodyRef}>
       {step === 1 && <section className="u-rv-screen u-rv-s1" data-rv-screen="1">
         <h1 className="u-rv-display">{t("rep3d.s1.title")} <em>{t("rep3d.s1.titleEm")}</em></h1>
         <figure className="u-rv-eq" data-rep3d-example="">
@@ -1143,7 +1194,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       </section>}
     </main>
 
-    {step !== 1 && <footer className="u-rv-foot">
+    {step !== 1 && <footer className="u-rv-foot" ref={footRef}>
       {step === 2 && <button type="button" className={guideUrl ? "u-rv-primary" : "u-rv-secondary"} data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
       {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" disabled={queue === "checking"} onClick={() => { setPrevisNote(""); void openPaid("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
       {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} data-runs={quoted ? "cloud" : undefined} disabled={!quoted || making || queue === "checking"} onClick={() => void openPaid("ask")}>

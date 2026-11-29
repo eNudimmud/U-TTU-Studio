@@ -639,3 +639,103 @@ test.describe("english camera step", () => {
     await uniqueButtonLabels(page);
   });
 });
+
+async function controlsClearFooter(page: Page, label: string) {
+  const foot = page.locator(".u-rv-foot");
+  const targets = page.locator(".u-rv-body").locator("button, input, summary, video");
+  const count = await targets.count();
+  for (let i = 0; i < count; i += 1) {
+    const el = targets.nth(i);
+    if (!(await el.isVisible())) continue;
+    await el.evaluate(node => node.scrollIntoView({ block: "nearest", inline: "nearest" }));
+    const box = await el.boundingBox();
+    const footBox = await foot.boundingBox();
+    const name = await el.evaluate(node => (node.getAttribute("data-move") || node.getAttribute("data-moment") || node.getAttribute("data-saison") || node.getAttribute("data-rep3d-advanced") || `${node.tagName} ${(node.textContent || "").replace(/\s+/g, " ").trim()}`).slice(0, 60));
+    expect(box, `${label} ${name}`).toBeTruthy();
+    expect(footBox, `${label} ${name}`).toBeTruthy();
+    expect(box!.y + box!.height, `${label} ${name}`).toBeLessThanOrEqual((footBox!.y) + 0.5);
+  }
+}
+
+async function footerPad(page: Page) {
+  return page.evaluate(() => {
+    const body = document.querySelector(".u-rv-body");
+    const foot = document.querySelector(".u-rv-foot");
+    if (!(body instanceof HTMLElement) || !(foot instanceof HTMLElement)) return null;
+    return { pad: Number.parseFloat(getComputedStyle(body).paddingBottom), foot: foot.getBoundingClientRect().height };
+  });
+}
+
+function footerLocales() {
+  return [
+    { locale: "fr" as const, dialog: "Un vrai lieu en décor", search: "Une adresse, une place, une ville" },
+    { locale: "en" as const, dialog: "A real place as your set", search: "An address, a square, a city" },
+  ];
+}
+
+for (const copy of footerLocales()) {
+  test.describe(`footer clearance ${copy.locale}`, () => {
+    if (copy.locale === "en") {
+      test.use({
+        locale: "en-GB",
+        storageState: {
+          cookies: [{ name: "u-ttu-locale", value: "en", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }],
+          origins: [{ origin: "http://127.0.0.1:3000", localStorage: [{ name: "u-ttu-locale", value: "en" }] }],
+        },
+      });
+    }
+
+    test("controls and the guide stay above the footer", async ({ page }, info) => {
+      test.skip(info.project.name !== "desktop", "this test sets 390, 1024 and 1280 itself");
+      test.setTimeout(600_000);
+      await offline(page);
+      for (const width of [390, 1024, 1280]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+        await page.goto(`/studio?camera=${width}#outils/reperage`);
+        await page.locator("[data-rep3d-open]").click();
+        const sheet = page.getByRole("dialog", { name: copy.dialog });
+        await expect(sheet).toBeVisible();
+        const search = sheet.getByRole("searchbox", { name: copy.search });
+        await search.fill("Place d'essai");
+        await search.press("Enter");
+        await expect(sheet).toHaveAttribute("data-rep3d-step", "2", { timeout: 20_000 });
+        await page.locator(".u-rv-body").evaluate(el => { el.scrollTop = 0; });
+        const label = `${copy.locale} ${width}`;
+        const measured = await footerPad(page);
+        expect(measured, label).toBeTruthy();
+        expect(measured!.pad, label).toBeGreaterThanOrEqual(measured!.foot + 16 - 0.5);
+        await expect(page.locator("[data-rep3d-capture]")).toHaveClass(/u-rv-secondary/);
+        await controlsClearFooter(page, `${label} intro`);
+        if (width === 390) {
+          await page.locator("[data-saison]").last().evaluate(node => node.scrollIntoView({ block: "nearest" }));
+          await page.screenshot({ path: `docs/preuves/camera-craft-390-${copy.locale}-seasons.png`, animations: "disabled" });
+        }
+        await page.locator("[data-rep3d-intro-dismiss]").click();
+        await expect(page.locator("[data-rep3d-intro]")).toHaveCount(0);
+        await controlsClearFooter(page, `${label} dismissed`);
+        await page.locator("[data-move=pan]").click();
+        await expect(page.locator("[data-move-apply]")).toBeVisible();
+        await controlsClearFooter(page, `${label} move`);
+        if (width >= 1024) {
+          await page.locator("[data-rep3d-advanced]").evaluate(node => node.scrollIntoView({ block: "nearest" }));
+          await page.screenshot({ path: `docs/preuves/camera-craft-${width}-${copy.locale}-move-clear.png`, animations: "disabled" });
+        }
+        await page.locator("[data-move-apply]").click();
+        await page.locator("[data-rep3d-export]").click();
+        await page.locator("[data-rep3d-next]").waitFor({ timeout: 150_000 });
+        await expect.poll(async () => {
+          const video = await page.locator("[data-rep3d-guide] video").boundingBox();
+          const foot = await page.locator(".u-rv-foot").boundingBox();
+          return Boolean(video && foot && video.height >= 100 && video.y + video.height <= foot.y + 0.5);
+        }, { timeout: 8_000 }).toBe(true);
+        const result = await page.locator("[data-rep3d-result]").boundingBox();
+        expect(result, label).toBeTruthy();
+        if (width >= 1024) expect(result!.x, label).toBeLessThan(160);
+        await controlsClearFooter(page, `${label} exported`);
+        await expect(page.locator("[data-rep3d-capture]")).toHaveClass(/u-rv-primary/);
+        await page.locator("[data-rep3d-guide] video").evaluate(node => node.scrollIntoView({ block: "nearest" }));
+        await page.screenshot({ path: `docs/preuves/camera-craft-${width}-${copy.locale}-guide-clear.png`, animations: "disabled" });
+      }
+    });
+  });
+}

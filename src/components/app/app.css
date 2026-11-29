@@ -776,6 +776,7 @@
 .u-rv-path, .u-rv-exports { display: flex; flex-wrap: wrap; gap: 8px; width: min(100%, 640px); justify-self: center; }
 .u-rv-exports button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); cursor: pointer; }
 .u-rv-guide { width: min(100%, 640px); justify-self: center; scroll-margin-bottom: 16px; }
+.u-rv-result { display: grid; gap: 10px; min-width: 0; }
 .u-rv-guide video { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: contain; border-radius: 12px; background: #111; }
 .u-rv-intro { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
 .u-rv-intro ol { display: grid; gap: 4px; }
@@ -863,6 +864,9 @@
   .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-track,
   .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-advanced { grid-row: 4; }
   .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-after { grid-row: 5; }
+  /* The guide used to sit in the right column only, so scrolling to it left the left column empty. */
+  .u-rv-s2 .u-rv-after:has([data-rep3d-result]) { grid-column: 1 / -1; width: 100%; justify-self: stretch; }
+  .u-rv-s2 .u-rv-after:has([data-rep3d-result]) [data-rep3d-result] { width: min(100%, 720px); justify-self: start; }
 }
 
 /* 3 · Crée ton décor */

@@ -152,8 +152,10 @@ export function CameraCraft({
       <button type="button" className={guideUrl ? "u-rv-secondary" : "u-rv-primary"} data-rep3d-export="" disabled={!ready || exporting || total <= 0} aria-describedby={!ready ? "u-rv-stage-why" : total <= 0 && blocked ? "u-rv-blocked" : pathNote ? "u-rv-path-note" : "u-rv-guide-what"} onClick={onExport}>{exporting ? t("rep3d.path.exporting") : t("rep3d.path.export")}</button>
       {pathNote && <p className="u-rv-note" id="u-rv-path-note" role="status">{pathNote}</p>}
       {guideNote && <p className="u-rv-note" role="status">{guideNote}</p>}
-      {guideUrl && <p className="u-rv-note" data-rep3d-next="">{t("rep3d.path.next")}</p>}
-      {guideUrl && <figure className="u-rv-guide" data-rep3d-guide=""><video src={guideUrl} controls playsInline /></figure>}
+      {guideUrl && <div className="u-rv-result" data-rep3d-result="">
+        <p className="u-rv-note" data-rep3d-next="">{t("rep3d.path.next")}</p>
+        <figure className="u-rv-guide" data-rep3d-guide=""><video src={guideUrl} controls playsInline /></figure>
+      </div>}
     </section>
   </>;
 }
