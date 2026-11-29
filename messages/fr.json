@@ -1555,6 +1555,8 @@
       "ph": "Décris le lieu, les gens, les objets… par exemple une ruelle, quelqu’un au fond, une voiture sur le côté.",
       "free": "Gratuit",
       "freeLine": "Rien n’est facturé à cette étape.",
+      "account": "Relie ton compte Comfy pour qu’Uttu monte la scène. Cet appel est payé par ton compte.",
+      "closed": "Uttu ne peut pas monter une scène par ici pour l’instant.",
       "build": "Uttu monte la scène",
       "buildWhy": "Écris au moins quelques mots.",
       "sendWhy": "Écris le changement.",

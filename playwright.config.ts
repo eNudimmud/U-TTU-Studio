@@ -24,7 +24,7 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: ci ? "VOLUMES_TEXT_STUB=1 npm start -- --port 3000" : "VOLUMES_TEXT_STUB=1 npm run dev -- --hostname 127.0.0.1 --port 3000",
+    command: ci ? "npm start -- --port 3000" : "npm run dev -- --hostname 127.0.0.1 --port 3000",
     url: "http://127.0.0.1:3000/studio?demo=1",
     reuseExistingServer: !ci,
     timeout: 180_000,

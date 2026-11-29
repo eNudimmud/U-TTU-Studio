@@ -23,11 +23,9 @@ export type Volume = z.infer<typeof volumeSchema>;
 export type VolumeScene = z.infer<typeof sceneSchema>;
 
 /**
- * The live text call is off. It would be billed on the visitor's account, and this
- * step has no measured credit figure, so the screen claims neither "free" nor a price.
+ * The text call is billed on the visitor's Comfy account. The figure on screen is
+ * `volumeQuote`: `ceil1(estimateBody(volumeRouterBody(...)))` for this short body.
  */
-export const VOLUME_STEP_BILLED = false;
-export const VOLUME_STEP_CREDITS = 0;
 
 export type VolumeChange =
   | { type: "move"; kind: string; index: number; dir: "left" | "right" | "closer" | "farther" }

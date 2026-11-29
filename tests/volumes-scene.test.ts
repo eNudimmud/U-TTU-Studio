@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { ceil1, estimateBody, perMessageCeiling, ROUTER_URL } from "../src/lib/agent/uttu-comfy.ts";
 import { changeBetween, handleVolumes } from "../src/lib/volumes/handle.ts";
 import { nudgePiece } from "../src/lib/volumes/edit.ts";
 import { acceptScene, listedVolumes, type VolumeScene } from "../src/lib/volumes/schema.ts";
 import { suggestions } from "../src/lib/volumes/suggest.ts";
+import { volumeQuote, volumeRouterBody } from "../src/lib/volumes/text.ts";
 
 function piece(id: string, kind: string, pos: [number, number, number], size: [number, number, number] = [1, 1, 1]): VolumeScene["volumes"][number] {
   return { id, name: kind, kind, shape: kind === "person" ? "person" : "box", pos, size, rotY: 0 };
@@ -46,64 +48,112 @@ const KITCHEN: VolumeScene = {
   ],
 };
 
-function request(text: string, fixture: string | null, scene?: VolumeScene) {
+const KEY = "comfyui-test-key1";
+
+function request(text: string, scene?: VolumeScene, headers: Record<string, string> = { "x-api-key": KEY }) {
   return new Request("http://local/api/volumes", {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      ...(fixture === null ? {} : { "x-volume-fixture": Buffer.from(fixture, "utf8").toString("base64") }),
-    },
+    headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify({ text, ...(scene ? { scene } : {}) }),
   });
 }
 
+function routerText(text: string, status = 200): Response {
+  return new Response(JSON.stringify({
+    output: [{ type: "message", content: [{ type: "output_text", text }] }],
+  }), { status, headers: { "content-type": "application/json" } });
+}
+
+function mockFetch(text: string, calls: { url: string; body: string; key: string | null }[]) {
+  const fetchImpl: typeof fetch = async (input, init) => {
+    const headers = new Headers(init?.headers);
+    calls.push({ url: String(input), body: String(init?.body ?? ""), key: headers.get("x-api-key") });
+    return routerText(text);
+  };
+  return fetchImpl;
+}
+
 describe("scène en volumes", () => {
-  it("a description outside the catalogue becomes the stubbed JSON", async () => {
-    const previous = process.env.VOLUMES_TEXT_STUB;
-    process.env.VOLUMES_TEXT_STUB = "1";
-    const response = await handleVolumes(request("a bakery at dawn, an oven on the left and a cat on the counter", JSON.stringify(BAKERY)));
+  it("sends the visitor's words to the router and accepts the returned JSON", async () => {
+    const words = "a bakery at dawn, an oven on the left and a cat on the counter";
+    const calls: { url: string; body: string; key: string | null }[] = [];
+    const response = await handleVolumes(request(words), {
+      fetch: mockFetch(JSON.stringify(BAKERY), calls),
+      openWeightsMode: false,
+      uuid: () => "vol-1",
+    });
     const body = await response.json() as { ok: boolean; scene: VolumeScene };
     assert.equal(body.ok, true);
     assert.deepEqual(body.scene.volumes.map(volume => volume.kind).sort(), ["cat", "ground", "oven"]);
-    assert.equal(body.scene.label, "a bakery at dawn");
-    if (previous === undefined) delete process.env.VOLUMES_TEXT_STUB;
-    else process.env.VOLUMES_TEXT_STUB = previous;
-  });
-
-  it("invalid model JSON does not invent a scene", async () => {
-    const previous = process.env.VOLUMES_TEXT_STUB;
-    process.env.VOLUMES_TEXT_STUB = "1";
-    const response = await handleVolumes(request("a bakery at dawn, an oven on the left and a cat on the counter", "{"));
-    const body = await response.json() as { ok: boolean; scene?: unknown; change: { type: string } };
-    assert.equal(body.ok, false);
-    assert.equal(body.scene, undefined);
-    assert.equal(body.change.type, "invalid");
-    assert.equal(acceptScene("not json").ok, false);
-    if (previous === undefined) delete process.env.VOLUMES_TEXT_STUB;
-    else process.env.VOLUMES_TEXT_STUB = previous;
-  });
-
-  it("the live call stays off, and the route never names a model", async () => {
-    const previous = process.env.VOLUMES_TEXT_STUB;
-    delete process.env.VOLUMES_TEXT_STUB;
-    const silent = await handleVolumes(request("a bakery at dawn, an oven and a cat", JSON.stringify(BAKERY)));
-    const refused = await silent.json() as { ok: boolean; scene?: unknown };
-    assert.equal(refused.ok, false);
-    assert.equal(refused.scene, undefined);
-    process.env.VOLUMES_TEXT_STUB = "1";
-    const response = await handleVolumes(request("a bakery at dawn, an oven and a cat", JSON.stringify(BAKERY)));
-    const body = await response.json() as Record<string, unknown>;
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, ROUTER_URL);
+    assert.equal(calls[0].key, KEY);
+    const sent = JSON.parse(calls[0].body) as { instructions: string; input: { content: string }[] };
+    assert.match(sent.input[0].content, /bakery at dawn/);
+    assert.equal(sent.instructions.includes("TOOLS PAGE"), false);
+    assert.ok(sent.instructions.length < 2000);
+    assert.equal(JSON.stringify(body).includes(KEY), false);
     assert.equal("model" in body, false);
     assert.equal("fal" in body, false);
     assert.equal("model_provider" in body, false);
-    assert.equal("billed" in body, false);
+  });
+
+  it("invalid model JSON does not invent a scene", async () => {
+    const calls: { url: string; body: string; key: string | null }[] = [];
+    const response = await handleVolumes(request("a bakery at dawn, an oven and a cat"), {
+      fetch: mockFetch("{", calls),
+      openWeightsMode: false,
+      uuid: () => "vol-2",
+    });
+    const body = await response.json() as { ok: boolean; scene?: unknown; reason?: string; change: { type: string } };
+    assert.equal(body.ok, false);
+    assert.equal(body.reason, "invalid");
+    assert.equal(body.scene, undefined);
+    assert.equal(body.change.type, "invalid");
+    assert.equal(calls.length, 1);
+    assert.equal(acceptScene("not json").ok, false);
+    const noGround = { label: "empty", night: false, volumes: [piece("box-1", "box", [0, 0, 0])] };
+    const refused = await handleVolumes(request("a room"), {
+      fetch: mockFetch(JSON.stringify(noGround), []),
+      openWeightsMode: false,
+      uuid: () => "vol-3",
+    });
+    const again = await refused.json() as { ok: boolean; scene?: unknown };
+    assert.equal(again.ok, false);
+    assert.equal(again.scene, undefined);
+  });
+
+  it("does not call the router when it is closed or no credential was relayed", async () => {
+    let called = 0;
+    const fetchImpl: typeof fetch = async () => {
+      called += 1;
+      return routerText(JSON.stringify(BAKERY));
+    };
+    const closed = await handleVolumes(request("a bakery at dawn, an oven and a cat"), { fetch: fetchImpl, openWeightsMode: true });
+    const closedBody = await closed.json() as { ok: boolean; reason: string; scene?: unknown };
+    assert.equal(closedBody.ok, false);
+    assert.equal(closedBody.reason, "closed");
+    assert.equal(closedBody.scene, undefined);
+    const anonymous = await handleVolumes(request("a bakery at dawn, an oven and a cat", undefined, {}), { fetch: fetchImpl, openWeightsMode: false });
+    const authBody = await anonymous.json() as { ok: boolean; reason: string; scene?: unknown };
+    assert.equal(authBody.ok, false);
+    assert.equal(authBody.reason, "auth");
+    assert.equal(authBody.scene, undefined);
+    assert.equal(called, 0);
+    const quote = volumeQuote("a bakery at dawn, an oven and a cat", null);
+    assert.equal(quote, ceil1(estimateBody(volumeRouterBody("a bakery at dawn, an oven and a cat", null)).credits));
+    assert.ok(quote > 0);
+    assert.ok(quote < perMessageCeiling(null));
+    const corrected = volumeQuote("move the table closer", TERRACE);
+    assert.equal(corrected, ceil1(estimateBody(volumeRouterBody("move the table closer", TERRACE)).credits));
+    assert.ok(corrected >= quote);
     const source = readFileSync(new URL("../src/lib/volumes/handle.ts", import.meta.url), "utf8")
       + readFileSync(new URL("../src/lib/volumes/text.ts", import.meta.url), "utf8");
     assert.equal(source.includes("interpret("), false);
     assert.equal(source.includes("revise("), false);
-    assert.equal(source.includes("fetch("), false);
-    if (previous === undefined) delete process.env.VOLUMES_TEXT_STUB;
-    else process.env.VOLUMES_TEXT_STUB = previous;
+    assert.match(source, /fetchImpl\(ROUTER_URL/);
+    assert.equal(source.includes("VOLUMES_TEXT_STUB"), false);
+    assert.equal(source.includes("x-volume-fixture"), false);
   });
 
   it("a correction is the difference between two accepted scenes", () => {

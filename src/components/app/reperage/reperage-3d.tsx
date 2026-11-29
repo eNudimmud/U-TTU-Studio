@@ -7,7 +7,9 @@
 // auto-fills up to 3 open photos of the view (360° of the spot when available, else diversified
 // Panoramax / Commons / KartaView / Mapillary) — changeable; they colour the prompt only in v1.
 // → 4 the result, saved in the décor gallery, picked for a shot.
-// Open data only (OpenStreetMap, Terrain Tiles, swisstopo in Switzerland). Steps 1 and 2 spend nothing.
+// Open data only (OpenStreetMap, Terrain Tiles, swisstopo in Switzerland).
+// The place search and the camera step spend nothing. Describing an invented scene
+// asks the visitor's own Comfy Router account, and the screen shows that estimate.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
@@ -25,6 +27,7 @@ import { CADRE_AMBIANCES, CADRE_DEFAULT_MODEL, CADRE_DETAIL_MAX, CADRE_MODELS, C
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { CameraCraft } from "./camera-craft";
 import { VolumeWorkshop } from "./volume-workshop";
+import { volumeQuote } from "@/lib/volumes/text";
 import { buildCaptureMeta, captureNote, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
 import {
@@ -135,7 +138,7 @@ async function shownStage(host: HTMLElement | null): Promise<void> {
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
   const { locale, setLocale } = useLocaleSwitch();
-  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, readProjectFile, writeProjectFile, cloudQueue, outilsFiltre } = useStudio();
+  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, readProjectFile, writeProjectFile, cloudQueue, outilsFiltre, agentAuth } = useStudio();
   const enlargeable = outilsPublics(outilsFiltre).some(item => item.id === "ret-finaliser");
   // « Créer le décor » (FLUX.1 [dev]) and « Filmer ce mouvement » (LTX-2.3) run on Comfy Cloud GPUs:
   // Comfy queues them only for an active Cloud subscription. Asked before the confirm (one free GET),
@@ -197,7 +200,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     const foot = footRef.current;
     if (!body) return;
     const apply = () => {
-      if (!foot || foot.getClientRects().length === 0) {
+      const wideWork = invent === "work" && window.matchMedia("(min-width: 1100px)").matches;
+      if (!foot || foot.getClientRects().length === 0 || wideWork) {
         body.style.paddingBottom = "";
         body.style.scrollPaddingBottom = "";
         return;
@@ -208,10 +212,14 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       body.style.scrollPaddingBottom = pad;
     };
     apply();
-    if (!foot) return;
     const observer = new ResizeObserver(apply);
-    observer.observe(foot);
-    return () => observer.disconnect();
+    if (foot) observer.observe(foot);
+    const media = window.matchMedia("(min-width: 1100px)");
+    media.addEventListener("change", apply);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", apply);
+    };
   }, [step, invent]);
 
   useEffect(() => {
@@ -953,26 +961,33 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const queueClosed = connected && !demo && (queue === "closed" || queue === "retry");
   const queueLine = queue === "closed" ? <p data-rep3d-ask-why="cloud">{t("rep3d.ask.cloud")}</p> : queue === "retry" ? <p data-rep3d-ask-why="cloud-check">{t("rep3d.ask.cloudCheck")}</p> : null;
 
+  function inventReason(reason: string | undefined): string {
+    if (reason === "auth") return t("rep3d.invent.account");
+    if (reason === "closed") return t("rep3d.invent.closed");
+    return t("rep3d.invent.invalid");
+  }
+
   async function buildInvent() {
     const text = inventText.trim();
     if (text.length < 4 || invent === "reading") return;
     setInventNote("");
     setInvent("reading");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const auth = await agentAuth();
     try {
       const [response] = await Promise.all([
         fetch("/api/volumes", {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", ...(auth ?? {}) },
           body: JSON.stringify({ text }),
         }),
         reduced ? Promise.resolve() : new Promise<void>(resolve => setTimeout(resolve, 350)),
       ]);
-      const data = await response.json().catch(() => null) as { ok?: boolean; scene?: unknown } | null;
+      const data = await response.json().catch(() => null) as { ok?: boolean; reason?: string; scene?: unknown } | null;
       const accepted = data?.scene ? acceptScene(JSON.stringify(data.scene)) : { ok: false as const };
       if (!data?.ok || !accepted.ok) {
         setInvent("form");
-        setInventNote(t("rep3d.invent.invalid"));
+        setInventNote(inventReason(data?.reason));
         return;
       }
       setInventScene(accepted.scene);
@@ -1131,6 +1146,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.title")}>
               {(["alley", "salon", "forest", "station"] as const).map(id => <button key={id} type="button" data-invent-chip={id} aria-pressed={inventChip === id} onClick={() => { setInventChip(id); setInventText(t(`rep3d.invent.chip.${id}.text`)); }}>{t(`rep3d.invent.chip.${id}.label`)}</button>)}
             </div>
+            <p className="u-rv-note" data-volume-estimate="">{t("rep3d.quote", { n: volumeQuote(inventText, null), credits: formatEstimate(volumeQuote(inventText, null), locale) })}</p>
             <button type="button" className={inventReady ? "u-rv-primary" : "u-rv-secondary"} data-invent-build="" disabled={!inventReady} aria-describedby={!inventReady ? "u-vol-build-why" : undefined} onClick={() => void buildInvent()}>{t("rep3d.invent.build")}</button>
             {!inventReady && <p className="sr-only" id="u-vol-build-why">{t("rep3d.invent.buildWhy")}</p>}
           </div>

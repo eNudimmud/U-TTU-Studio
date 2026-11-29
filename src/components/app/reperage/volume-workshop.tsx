@@ -5,6 +5,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { formatEstimate } from "@/lib/credits";
+import { volumeQuote } from "@/lib/volumes/text";
+import { useStudio } from "../studio-session";
 import { addKind, nudgePiece, type Nudge } from "@/lib/volumes/edit";
 import { definite, indefinite, nearPhrase, ofPhrase, withIndex } from "@/lib/volumes/phrases";
 import { acceptScene, listedVolumes, pieceIndex, type Volume, type VolumeChange, type VolumeScene } from "@/lib/volumes/schema";
@@ -27,6 +30,7 @@ interface Props {
 export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
+  const { agentAuth } = useStudio();
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<VolumeStage | null>(null);
   const foldRef = useRef<HTMLDivElement>(null);
@@ -172,16 +176,18 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     setDraft("");
     setBusy(true);
     setStick(true);
+    const auth = await agentAuth();
     try {
       const response = await fetch("/api/volumes", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(auth ?? {}) },
         body: JSON.stringify({ text: line, scene }),
       });
-      const data = await response.json().catch(() => null) as { ok?: boolean; scene?: VolumeScene; change?: VolumeChange } | null;
+      const data = await response.json().catch(() => null) as { ok?: boolean; reason?: string; scene?: VolumeScene; change?: VolumeChange } | null;
       const accepted = data?.scene ? acceptScene(JSON.stringify(data.scene)) : { ok: false as const };
       if (!data?.ok || !accepted.ok) {
-        setLines(current => [...current, { who: "uttu", text: t("rep3d.invent.invalidKeep") }]);
+        const note = data?.reason === "auth" ? t("rep3d.invent.account") : data?.reason === "closed" ? t("rep3d.invent.closed") : t("rep3d.invent.invalidKeep");
+        setLines(current => [...current, { who: "uttu", text: note }]);
         return;
       }
       const change = data.change ?? { type: "none" as const };
@@ -242,6 +248,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.chat")}>
           {ideas.map(item => <button key={item.id} type="button" data-volume-suggest={item.type} disabled={busy} aria-describedby={busy ? "u-vol-send-why" : undefined} onClick={() => void send(ideaText(item))}>{ideaText(item)}</button>)}
         </div>
+        <p className="u-rv-note" data-volume-estimate="">{t("rep3d.quote", { n: volumeQuote(draft, scene), credits: formatEstimate(volumeQuote(draft, scene), locale) })}</p>
         <form className="u-vol-compose" onSubmit={event => { event.preventDefault(); void send(draft); }}>
           <input data-volume-input="" value={draft} maxLength={240} placeholder={t("rep3d.invent.chatPh")} aria-label={t("rep3d.invent.chatPh")} onChange={event => setDraft(event.target.value)} />
           <button type="submit" className="u-rv-secondary" data-volume-send="" disabled={busy || draft.trim().length < 2} aria-describedby={busy || draft.trim().length < 2 ? "u-vol-send-why" : undefined}>{t("rep3d.invent.send")}</button>

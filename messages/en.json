@@ -1555,6 +1555,8 @@
       "ph": "Describe the place, the people, the objects… for example an alley, someone at the back, a car on the side.",
       "free": "Free",
       "freeLine": "Nothing is charged at this step.",
+      "account": "Connect your Comfy account so Uttu can build the scene. This call is paid by your account.",
+      "closed": "Uttu cannot build a scene this way right now.",
       "build": "Uttu builds the scene",
       "buildWhy": "Write a few words first.",
       "sendWhy": "Write the change.",

@@ -1555,6 +1555,8 @@
       "ph": "Describe el lugar, la gente, los objetos… por ejemplo un callejón, alguien al fondo, un coche a un lado.",
       "free": "Gratis",
       "freeLine": "Nada se cobra en este paso.",
+      "account": "Vincula tu cuenta de Comfy para que Uttu monte la escena. Esta llamada la paga tu cuenta.",
+      "closed": "Uttu no puede montar una escena por aquí ahora mismo.",
       "build": "Uttu monta la escena",
       "buildWhy": "Escribe unas palabras primero.",
       "sendWhy": "Escribe el cambio.",

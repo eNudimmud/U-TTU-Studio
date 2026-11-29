@@ -2,10 +2,10 @@
 // and the scene already on screen stays. The response never names a model.
 
 import { acceptScene, sceneSchema, type Volume, type VolumeChange, type VolumeScene } from "./schema.ts";
-import { volumeModelText } from "./text.ts";
+import { askVolumeModel, type VolumeAskDeps } from "./text.ts";
 
-function refuse() {
-  return Response.json({ ok: false, change: { type: "invalid" } satisfies VolumeChange });
+function refuse(reason: "auth" | "closed" | "invalid" | "failed" = "invalid") {
+  return Response.json({ ok: false, reason, change: { type: "invalid" } satisfies VolumeChange });
 }
 
 function indexOf(volumes: readonly Volume[], volume: Volume): number {
@@ -38,7 +38,7 @@ export function changeBetween(before: VolumeScene, after: VolumeScene): VolumeCh
   return { type: "none" };
 }
 
-export async function handleVolumes(request: Request): Promise<Response> {
+export async function handleVolumes(request: Request, deps: VolumeAskDeps = {}): Promise<Response> {
   let body: { text?: unknown; scene?: unknown };
   try {
     body = await request.json() as { text?: unknown; scene?: unknown };
@@ -49,8 +49,10 @@ export async function handleVolumes(request: Request): Promise<Response> {
   if (text.length < 2) return refuse();
   const current = body.scene === undefined ? null : sceneSchema.safeParse(body.scene);
   if (current && !current.success) return refuse();
-  const accepted = acceptScene(volumeModelText(request));
-  if (!accepted.ok) return refuse();
+  const asked = await askVolumeModel(request, text, current ? current.data : null, deps);
+  if (!asked.ok) return refuse(asked.reason);
+  const accepted = acceptScene(asked.text);
+  if (!accepted.ok) return refuse("invalid");
   const change = current ? changeBetween(current.data, accepted.scene) : { type: "add" as const, kind: "ground", index: 1 };
   return Response.json({ ok: true, scene: accepted.scene, change });
 }

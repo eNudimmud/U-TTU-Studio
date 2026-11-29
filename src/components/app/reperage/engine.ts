@@ -611,9 +611,13 @@ export class Reperage3D {
     this.camera.fov = this.fov;
     this.camera.aspect = w / h;
     const framed = frameVolumes(this.camera, this.volumeVolumes, w / h);
+    const position = this.camera.position.clone();
     this.controls.target.copy(framed.target);
     this.controls.minDistance = 0.8;
     this.controls.maxDistance = 90;
+    this.controls.update();
+    this.camera.position.copy(position);
+    this.camera.lookAt(framed.target);
     this.controls.update();
   }
 
@@ -636,6 +640,7 @@ export class Reperage3D {
       this.host.dataset.span = String(measured.span);
       this.host.dataset.personPx = String(measured.personPx);
       this.host.dataset.sinkPx = String(measured.sinkPx);
+      this.host.dataset.fridgePx = String(measured.fridgePx);
       this.host.dataset.tablePx = String(measured.tablePx);
     }
     this.updateClip(this.camera);

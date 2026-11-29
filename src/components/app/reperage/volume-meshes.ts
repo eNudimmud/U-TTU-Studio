@@ -211,15 +211,16 @@ export function frameVolumes(camera: THREE.PerspectiveCamera, volumes: readonly 
   camera.aspect = aspect > 0 ? aspect : 1;
   camera.near = 0.05;
   camera.far = 80;
-  const target = new THREE.Vector3(center.x, Math.min(1.2, Math.max(0.72, size.y * 0.45)), center.z);
-  const widest = Math.max(size.x, size.y, size.z * 0.7, 1);
-  let distance = (widest * 0.5) / Math.tan(THREE.MathUtils.degToRad(fov) / 2) * 1.05;
-  let yaw = indoor ? 0.15 : 0.72;
-  let pitch = indoor ? 0.16 : 0.38;
+  const target = new THREE.Vector3(center.x, Math.min(1.15, Math.max(0.8, size.y * 0.42)), center.z);
+  const widest = Math.max(size.x, size.y, size.z * 0.85, 1);
+  let distance = (widest * 0.5) / Math.tan(THREE.MathUtils.degToRad(fov) / 2) * 1.35;
+  let yaw = indoor ? 0.05 : 0.62;
+  let pitch = indoor ? 0.22 : 0.42;
+  const subjects = subjectVolumes(volumes);
   const place = () => {
-    if (indoor) {
-      camera.position.set(center.x + size.x * 0.18, Math.max(1.4, Math.min(1.65, size.y * 0.62)), center.z - distance);
-    } else {
+    const eye = Math.max(1.25, Math.min(1.85, size.y * 0.7));
+    if (indoor) camera.position.set(center.x, eye, center.z - distance);
+    else {
       camera.position.set(
         target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
         target.y + Math.sin(pitch) * distance,
@@ -232,11 +233,31 @@ export function frameVolumes(camera: THREE.PerspectiveCamera, volumes: readonly 
   place();
   const width = 640;
   const height = width / camera.aspect;
-  for (let i = 0; i < 18; i += 1) {
+  const onScreen = (volume: VolumeLike) => {
+    const box = volumeBox(volume);
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (const x of [box.min.x, box.max.x]) {
+      for (const y of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) {
+          const point = new THREE.Vector3(x, y, z).project(camera);
+          if (point.z < -1 || point.z > 1) return false;
+          xs.push((point.x * 0.5 + 0.5) * width);
+          ys.push((-point.y * 0.5 + 0.5) * height);
+        }
+      }
+    }
+    const marginX = width * 0.03;
+    const marginY = height * 0.03;
+    return Math.min(...xs) >= marginX && Math.max(...xs) <= width - marginX
+      && Math.min(...ys) >= marginY && Math.max(...ys) <= height - marginY;
+  };
+  for (let i = 0; i < 24; i += 1) {
     const projected = projectBox(camera, box, width, height);
     const fill = Math.max(projected.w / width, projected.h / height);
-    if (!Number.isFinite(fill) || fill > 0.8) distance *= Math.min(1.35, Math.max(1.08, (fill || 2) / 0.72));
-    else if (fill < 0.64) distance *= Math.max(0.72, Math.min(0.9, fill / 0.72));
+    const missing = subjects.some(volume => !onScreen(volume));
+    if (missing || !Number.isFinite(fill) || fill > 0.8) distance *= missing ? 1.16 : Math.min(1.28, Math.max(1.06, (fill || 2) / 0.7));
+    else if (fill < 0.62) distance *= Math.max(0.78, Math.min(0.92, fill / 0.7));
     else break;
     place();
   }
@@ -253,6 +274,7 @@ export interface VolumeMeasure {
   personPx: number;
   sinkPx: number;
   tablePx: number;
+  fridgePx: number;
 }
 
 /** How much of the frame the furniture takes, and how big the named pieces read. */
@@ -271,22 +293,39 @@ export function measureVolumes(camera: THREE.Camera, volumes: readonly VolumeLik
     personPx: piece("person"),
     sinkPx: piece("sink"),
     tablePx: piece("table"),
+    fridgePx: piece("fridge"),
   };
 }
 
+/** Visible width and height inside the canvas. A piece entirely outside the frame measures 0. */
 export function projectBox(camera: THREE.Camera, box: THREE.Box3, width: number, height: number): { w: number; h: number } {
   const xs: number[] = [];
   const ys: number[] = [];
+  const view = (camera as THREE.PerspectiveCamera).matrixWorldInverse;
+  const proj = (camera as THREE.PerspectiveCamera).projectionMatrix;
   for (const x of [box.min.x, box.max.x]) {
     for (const y of [box.min.y, box.max.y]) {
       for (const z of [box.min.z, box.max.z]) {
-        const point = new THREE.Vector3(x, y, z).project(camera);
-        xs.push((point.x * 0.5 + 0.5) * width);
-        ys.push((-point.y * 0.5 + 0.5) * height);
+        const clip = new THREE.Vector4(x, y, z, 1).applyMatrix4(view).applyMatrix4(proj);
+        if (clip.w <= 0.001) continue;
+        const nx = clip.x / clip.w;
+        const ny = clip.y / clip.w;
+        const nz = clip.z / clip.w;
+        if (nz < -1 || nz > 1) continue;
+        xs.push((nx * 0.5 + 0.5) * width);
+        ys.push((-ny * 0.5 + 0.5) * height);
       }
     }
   }
-  return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  if (xs.length < 2) return { w: 0, h: 0 };
+  const minX = Math.max(0, Math.min(...xs));
+  const maxX = Math.min(width, Math.max(...xs));
+  const minY = Math.max(0, Math.min(...ys));
+  const maxY = Math.min(height, Math.max(...ys));
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w <= 0 || h <= 0) return { w: 0, h: 0 };
+  return { w, h };
 }
 
 export function volumeBox(volume: VolumeLike): THREE.Box3 {

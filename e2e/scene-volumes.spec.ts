@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
-// Invented volumes. The text client is stubbed (x-volume-fixture). Comfy is never called.
+// Invented volumes. The browser stub answers /api/volumes from the text the screen posts.
+// Nothing is sent to the Comfy Router, OpenAI, or fal.
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } });
 
 const DIR = "docs/preuves/scene-volumes";
@@ -89,11 +90,51 @@ function modelText(body: { text?: string; scene?: Scene }): string {
   return "not-json";
 }
 
-async function installStub(page: Page) {
+function changeOf(before: Scene | undefined, after: Scene): { type: string; kind?: string; index?: number; dir?: string } {
+  if (!before) return { type: "add", kind: "ground", index: 1 };
+  const previous = new Map(before.volumes.map(volume => [volume.id, volume]));
+  const next = new Map(after.volumes.map(volume => [volume.id, volume]));
+  const indexOf = (volumes: Vol[], volume: Vol) => volumes.filter(item => item.kind === volume.kind).findIndex(item => item.id === volume.id) + 1;
+  for (const volume of after.volumes) if (!previous.has(volume.id)) return { type: "add", kind: volume.kind, index: indexOf(after.volumes, volume) };
+  for (const volume of before.volumes) if (!next.has(volume.id)) return { type: "remove", kind: volume.kind, index: indexOf(before.volumes, volume) };
+  for (const volume of after.volumes) {
+    const was = previous.get(volume.id);
+    if (!was) continue;
+    const dx = volume.pos[0] - was.pos[0];
+    const dz = volume.pos[2] - was.pos[2];
+    if (Math.hypot(dx, dz) > 0.04) {
+      const dir = Math.abs(dx) > Math.abs(dz) ? (dx < 0 ? "left" : "right") : (dz < 0 ? "closer" : "farther");
+      return { type: "move", kind: volume.kind, index: indexOf(after.volumes, volume), dir };
+    }
+  }
+  return { type: "none" };
+}
+
+function accepted(raw: string): Scene | null {
+  try {
+    const scene = JSON.parse(raw) as Scene;
+    if (!scene?.label || typeof scene.night !== "boolean" || !scene.volumes?.some(volume => volume.kind === "ground")) return null;
+    return scene;
+  } catch {
+    return null;
+  }
+}
+
+async function installStub(page: Page, posted: { text?: string; scene?: Scene }[]) {
   await page.route("**/api/volumes", async route => {
+    if (route.request().headers()["x-volume-fixture"]) throw new Error("the screen must not send a fixture header");
     const body = route.request().postDataJSON() as { text?: string; scene?: Scene };
-    const headers = { ...route.request().headers(), "x-volume-fixture": Buffer.from(modelText(body), "utf8").toString("base64") };
-    await route.continue({ headers });
+    posted.push(body);
+    const scene = accepted(modelText(body));
+    if (!scene) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: false, reason: "invalid", change: { type: "invalid" } }) });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, scene, change: changeOf(body.scene, scene) }),
+    });
   });
 }
 
@@ -107,15 +148,16 @@ async function openTool(page: Page, locale: "fr" | "en" | "de" | "es") {
   await page.context().addCookies([{ name: "u-ttu-locale", value: locale, url: "http://127.0.0.1:3000" }]);
   const banned: string[] = [];
   page.on("request", request => {
-    if (/fal\.ai|api\.fal\.run|openai\.com|anthropic\.com/i.test(request.url())) banned.push(request.url());
+    if (/fal\.ai|api\.fal\.run|openai\.com|anthropic\.com|api\.comfy\.org/i.test(request.url())) banned.push(request.url());
   });
-  await installStub(page);
+  const posted: { text?: string; scene?: Scene }[] = [];
+  await installStub(page, posted);
   await page.goto("about:blank");
   await page.goto("/studio#outils/reperage");
   await page.locator("[data-rep3d-open]").click();
   const sheet = page.getByRole("dialog", { name: SHEET[locale] });
   await expect(sheet).toBeVisible();
-  return { sheet, banned };
+  return { sheet, banned, posted };
 }
 
 async function shot(page: Page, name: string) {
@@ -136,11 +178,16 @@ const KITCHEN_WIDE = { person: 120, sink: 90 };
 const KITCHEN_NARROW = { person: 70, sink: 48 };
 
 async function expectFrame(stage: Locator, floors: { person: number; sink?: number; table?: number }) {
-  await expect.poll(async () => Number(await stage.getAttribute("data-span"))).toBeGreaterThan(0.6);
-  expect(Number(await stage.getAttribute("data-span"))).toBeLessThan(0.88);
-  expect(Number(await stage.getAttribute("data-person-px"))).toBeGreaterThanOrEqual(floors.person);
-  if (floors.sink !== undefined) expect(Number(await stage.getAttribute("data-sink-px"))).toBeGreaterThanOrEqual(floors.sink);
-  if (floors.table !== undefined) expect(Number(await stage.getAttribute("data-table-px"))).toBeGreaterThanOrEqual(floors.table);
+  await expect.poll(async () => {
+    const span = Number(await stage.getAttribute("data-span"));
+    const person = Number(await stage.getAttribute("data-person-px"));
+    const sink = Number(await stage.getAttribute("data-sink-px"));
+    const fridge = Number(await stage.getAttribute("data-fridge-px"));
+    const table = Number(await stage.getAttribute("data-table-px"));
+    const sinkOk = floors.sink === undefined || (sink >= floors.sink && fridge >= floors.sink);
+    const tableOk = floors.table === undefined || table >= floors.table;
+    return span > 0.6 && span < 0.88 && person >= floors.person && sinkOk && tableOk;
+  }).toBe(true);
 }
 
 async function expectBadgeOneLine(page: Page) {
@@ -186,9 +233,11 @@ async function expectUnderHeader(page: Page) {
 
 test("a description outside the chips builds that scene, in French and English", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const { sheet, banned } = await openTool(page, "fr");
+  const { sheet, banned, posted } = await openTool(page, "fr");
   await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un lieu, ou une idée, en décor");
   await expect(sheet.locator("[data-invent-free]")).toHaveCount(0);
+  await expect(sheet.locator("[data-volume-estimate]").first()).toContainText(/crédit/);
+  await expect(sheet.getByText("Gratuit")).toHaveCount(0);
   await expect(sheet.locator("footer")).toHaveCount(0);
   await expect(sheet.locator("[data-rep3d-file]")).toHaveCount(1);
   await shot(page, "fr-1280-empty");
@@ -196,6 +245,7 @@ test("a description outside the chips builds that scene, in French and English",
   await build(page, "une boulangerie à l'aube, un four à gauche et un chat sur le comptoir");
   await expect(sheet.locator("[data-volume-piece='oven']")).toHaveCount(1);
   await expect(sheet.locator("[data-volume-piece='cat']")).toHaveCount(1);
+  expect(posted.some(item => (item.text ?? "").includes("boulangerie"))).toBe(true);
   await expect(sheet.locator("[data-volume-piece='car']")).toHaveCount(0);
   await expect(sheet.locator("[data-volume-label]")).toHaveText("a bakery at dawn");
   await sheet.locator("[data-rep3d-lead='back']").click();
@@ -206,6 +256,7 @@ test("a description outside the chips builds that scene, in French and English",
   await expect(sheet).toHaveAttribute("data-invent", "form");
 
   await sheet.locator("[data-invent-text]").fill(TERRACE);
+  await expect(sheet.locator("[data-volume-estimate]").first()).toContainText(/crédit/);
   await expect(sheet.locator("[data-invent-build]")).toHaveClass(/u-rv-primary/);
   await expect(sheet.locator("[data-invent-build]")).toBeEnabled();
   await shot(page, "fr-1280-typed");
@@ -296,7 +347,7 @@ test("drag moves the piece and the gold mark is a cross on the floor", async ({ 
 
 test("a correction updates the scene, and an unclear sentence does not", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const { sheet } = await openTool(page, "fr");
+  const { sheet, posted } = await openTool(page, "fr");
   await build(page, TERRACE);
   const before = await sheet.locator("[data-volume-piece]").allTextContents();
   await sheet.locator("[data-volume-suggest='closer']").click();
@@ -305,7 +356,9 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   const afterMove = (await sheet.locator("[data-volume-suggest]").allTextContents()).join(" ");
   expect(afterMove).not.toContain("lampadaire");
   await sheet.locator("[data-volume-input]").fill("Ajoute une plante près de la table");
+  await expect(sheet.locator("[data-volume-input]")).toHaveValue(/plante/);
   await sheet.locator("[data-volume-send]").click();
+  expect(posted.some(item => (item.text ?? "").includes("plante"))).toBe(true);
   await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1, { timeout: 15_000 });
   const next = (await sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
   expect(next).not.toBe(afterMove);
@@ -335,6 +388,7 @@ test("the workshop fits at 390 and the last exchange stays above the footer", as
   const { sheet } = await openTool(page, "fr");
   await shot(page, "fr-390-empty");
   await sheet.locator("[data-invent-text]").fill(TERRACE);
+  await sheet.locator("[data-volume-estimate]").first().scrollIntoViewIfNeeded();
   await shot(page, "fr-390-typed");
   await build(page, TERRACE);
   const width = await page.evaluate(() => ({
@@ -456,9 +510,12 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await expect(english.sheet.getByRole("heading", { level: 1 })).toHaveText("Turn a place, or an idea, into a set");
   await shot(page, "en-1280-empty");
   await english.sheet.locator("[data-invent-text]").fill(KITCHEN.en);
+  await expect(english.sheet.locator("[data-volume-estimate]").first()).toContainText(/credit/);
+  await expect(english.sheet.getByText("Free", { exact: true })).toHaveCount(0);
   await shot(page, "en-1280-typed");
   await build(page, KITCHEN.en);
   await expect(english.sheet.locator("[data-volume-piece='fridge']")).toHaveCount(1);
+  expect(english.posted.some(item => (item.text ?? "").includes("small kitchen"))).toBe(true);
   await expect(english.sheet.locator("[data-volume-piece='sink']")).toHaveCount(1);
   await expect(english.sheet.locator("[data-volume-piece='person']")).toHaveCount(1);
   await expect(english.sheet.locator("[data-volume-piece='car']")).toHaveCount(0);
@@ -499,6 +556,7 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   const narrow = await openTool(page, "en");
   await shot(page, "en-390-empty");
   await narrow.sheet.locator("[data-invent-text]").fill(KITCHEN.en);
+  await narrow.sheet.locator("[data-volume-estimate]").first().scrollIntoViewIfNeeded();
   await shot(page, "en-390-typed");
   await build(page, KITCHEN.en);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

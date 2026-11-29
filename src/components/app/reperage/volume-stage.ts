@@ -26,11 +26,16 @@ export class VolumeStage {
   private lastY = 0;
   private moved = 0;
   private dragging = false;
+  private grab: THREE.Vector3 | null = null;
+  private dragX = 0;
+  private dragY = 0;
   private gizmo: THREE.Group | null = null;
   private wire: THREE.LineSegments | null = null;
   private reveal = 0;
   private reduced = false;
   private framed = false;
+  private framedW = 0;
+  private framedH = 0;
   private observer: ResizeObserver | null = null;
   private raf = 0;
   private disposed = false;
@@ -85,14 +90,7 @@ export class VolumeStage {
     this.group = buildVolumeGroup(this.volumes, night);
     this.scene.add(this.group);
     this.applySky();
-    const frame = frameVolumes(this.camera, this.volumes, this.host.clientWidth / Math.max(1, this.host.clientHeight));
-    this.indoor = frame.indoor;
-    this.target.copy(frame.target);
-    this.yaw = frame.yaw;
-    this.pitch = frame.pitch;
-    this.distance = frame.distance;
-    this.applyCamera();
-    this.framed = this.host.clientWidth > 2;
+    this.placeFrame();
     this.selected = null;
     this.clearWire();
     this.reveal = reveal && !this.reduced ? 0 : this.volumes.length;
@@ -147,15 +145,21 @@ export class VolumeStage {
   private makeCross(): THREE.Group {
     const group = new THREE.Group();
     group.name = "gizmo-cross";
-    const material = new THREE.MeshBasicMaterial({ color: 0xe2c27a, fog: false, depthTest: false });
+    const material = new THREE.MeshBasicMaterial({
+      color: 0xe2c27a,
+      fog: false,
+      depthTest: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
     material.toneMapped = false;
-    const a = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.035, 0.07), material);
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 1.15), material);
-    a.position.y = 0.05;
-    b.position.y = 0.05;
-    a.renderOrder = 10;
-    b.renderOrder = 10;
-    group.renderOrder = 10;
+    const a = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.02, 0.06), material);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 1.15), material);
+    a.renderOrder = 2;
+    b.renderOrder = 2;
+    group.renderOrder = 2;
     group.add(a, b);
     return group;
   }
@@ -185,24 +189,35 @@ export class VolumeStage {
     this.sun.target.position.copy(this.target);
   }
 
+  private placeFrame(): void {
+    const width = this.host.clientWidth;
+    const height = this.host.clientHeight;
+    if (!this.volumes.length || width < 8 || height < 8) {
+      this.framed = false;
+      return;
+    }
+    const frame = frameVolumes(this.camera, this.volumes, width / height);
+    this.indoor = frame.indoor;
+    this.target.copy(frame.target);
+    this.yaw = frame.yaw;
+    this.pitch = frame.pitch;
+    this.distance = frame.distance;
+    this.applyCamera();
+    this.applySky();
+    this.framed = true;
+    this.framedW = width;
+    this.framedH = height;
+    this.publish();
+  }
+
   private resize(): void {
     const width = Math.max(2, this.host.clientWidth);
     const height = Math.max(2, this.host.clientHeight);
-    this.camera.aspect = width / height;
+    this.camera.aspect = width / Math.max(1, height);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
-    if (!this.framed && this.volumes.length && width > 2 && height > 2) {
-      const frame = frameVolumes(this.camera, this.volumes, width / height);
-      this.indoor = frame.indoor;
-      this.target.copy(frame.target);
-      this.yaw = frame.yaw;
-      this.pitch = frame.pitch;
-      this.distance = frame.distance;
-      this.applyCamera();
-      this.applySky();
-      this.framed = true;
-      this.publish();
-    }
+    const jumped = Math.abs(width - this.framedW) > 8 || Math.abs(height - this.framedH) > 8;
+    if (this.volumes.length && (!this.framed || (jumped && this.mode === "none" && !this.dragging))) this.placeFrame();
   }
 
   private loop = (): void => {
@@ -276,12 +291,19 @@ export class VolumeStage {
       if (!this.dragging && this.moved < 3) return;
       if (!this.dragging) this.clearWire();
       this.dragging = true;
-      this.ndc(event);
-      this.ray.setFromCamera(this.pointer, this.camera);
-      if (!this.ray.ray.intersectPlane(this.floor, this.hit)) return;
       const volume = this.volumes.find(item => item.id === this.selected);
       if (!volume || !this.group) return;
-      volume.pos = [Math.round(this.hit.x * 100) / 100, volume.kind === "ground" ? volume.pos[1] : 0, Math.round(this.hit.z * 100) / 100];
+      if (!this.grab) {
+        this.grab = new THREE.Vector3(volume.pos[0], volume.pos[1], volume.pos[2]);
+        this.dragX = event.clientX;
+        this.dragY = event.clientY;
+      }
+      const moved = this.groundDelta(event.clientX - this.dragX, event.clientY - this.dragY, volume);
+      volume.pos = [
+        Math.round((this.grab.x + moved.x) * 100) / 100,
+        volume.kind === "ground" ? volume.pos[1] : 0,
+        Math.round((this.grab.z + moved.z) * 100) / 100,
+      ];
       const node = this.group.children.find(child => child.userData.volumeId === volume.id);
       if (node) node.position.set(volume.pos[0], volume.kind === "ground" ? volume.pos[1] : 0, volume.pos[2]);
       this.placeGizmo(volume);
@@ -312,17 +334,33 @@ export class VolumeStage {
       if (volume) this.onPlace(volume.id, volume.pos[0], volume.pos[2]);
     }
     this.dragging = false;
+    this.grab = null;
     this.mode = "none";
     if (this.gizmo) this.gizmo.visible = false;
     this.host.dataset.pointer = "none";
     this.publish();
   }
 
+  private groundDelta(dx: number, dy: number, volume: StageVolume): THREE.Vector3 {
+    const distance = Math.max(1.5, Math.hypot(this.camera.position.x - volume.pos[0], this.camera.position.z - volume.pos[2]));
+    const height = Math.max(1, this.renderer.domElement.getBoundingClientRect().height);
+    const scale = (distance * 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2)) / height;
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
+    right.y = 0;
+    if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+    else right.normalize();
+    const toward = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 2);
+    toward.y = 0;
+    if (toward.lengthSq() < 1e-6) toward.set(0, 0, 1);
+    else toward.normalize();
+    return new THREE.Vector3().addScaledVector(right, dx * scale).addScaledVector(toward, dy * scale);
+  }
+
   private placeGizmo(volume: StageVolume): void {
     if (!this.gizmo) return;
     this.gizmo.visible = true;
-    this.gizmo.position.set(volume.pos[0], 0.02, volume.pos[2]);
-    const span = Math.max(1.1, Math.max(volume.size[0], volume.size[2]) * 1.35);
+    this.gizmo.position.set(volume.pos[0], 0.035, volume.pos[2]);
+    const span = Math.max(1.35, Math.max(volume.size[0], volume.size[2]) * 1.85);
     this.gizmo.scale.set(span, 1, span);
   }
 
@@ -372,9 +410,10 @@ export class VolumeStage {
     host.dataset.span = String(measured.span);
     host.dataset.sinkPx = String(measured.sinkPx);
     host.dataset.personPx = String(measured.personPx);
+    host.dataset.fridgePx = String(measured.fridgePx);
     host.dataset.tablePx = String(measured.tablePx);
     host.dataset.gizmo = this.dragging ? "cross" : "";
-    host.dataset.gizmoY = this.dragging ? "0.02" : "";
+    host.dataset.gizmoY = this.dragging && this.gizmo ? String(this.gizmo.position.y) : "";
     host.dataset.headY = String(Math.round(headY * 100) / 100);
     host.dataset.selX = String(Math.round(selX * 1000) / 1000);
     host.dataset.selY = String(Math.round(selY * 1000) / 1000);

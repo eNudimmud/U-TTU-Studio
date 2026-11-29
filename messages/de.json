@@ -1555,6 +1555,8 @@
       "ph": "Beschreib den Ort, die Leute, die Gegenstände… zum Beispiel eine Gasse, jemand hinten, ein Auto an der Seite.",
       "free": "Gratis",
       "freeLine": "Dieser Schritt wird nicht berechnet.",
+      "account": "Verbinde dein Comfy-Konto, damit Uttu die Szene aufbaut. Dieser Aufruf wird deinem Konto berechnet.",
+      "closed": "Uttu kann eine Szene hier gerade nicht aufbauen.",
       "build": "Uttu baut die Szene",
       "buildWhy": "Schreib erst ein paar Worte.",
       "sendWhy": "Schreib die Änderung.",
