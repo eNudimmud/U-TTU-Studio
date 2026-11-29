@@ -39,6 +39,8 @@ export interface CaptureMeta {
   attribution: string;
   credit: string;
   at: string;
+  /** Shots on this place, when the visitor built a camera timeline. Absent on a still. */
+  path?: { shots: { name: string; seconds: number; keys: { lat: number; lon: number; heading: number; tilt: number; fov: number; height: number; roll?: number }[] }[] };
 }
 
 export interface CaptureInput {
@@ -56,6 +58,7 @@ export interface CaptureInput {
   width?: number;
   height?: number;
   at?: Date;
+  path?: CaptureMeta["path"];
 }
 
 /** Vertical FOV to the focal length of a 36×24 mm frame (24 mm tall). */
@@ -105,6 +108,7 @@ export function buildCaptureMeta(input: CaptureInput): CaptureMeta {
     attribution: attributionFull(sources),
     credit: attributionLine(sources),
     at: (input.at ?? new Date()).toISOString(),
+    ...(input.path && input.path.shots.length ? { path: input.path } : {}),
   };
 }
 

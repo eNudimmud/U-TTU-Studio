@@ -64,6 +64,45 @@ async function find(page: Page, text: string) {
   await search.press("Enter");
 }
 
+async function uniqueButtonLabels(page: Page) {
+  const labels = await page.locator(".u-rep3d[data-rep3d-step='2'] button").evaluateAll(buttons => buttons.flatMap(button => {
+    const box = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    if (box.width < 1 || box.height < 1 || style.visibility === "hidden" || style.display === "none") return [];
+    const label = (button.textContent || "").replace(/\s+/g, " ").trim();
+    return label ? [label] : [];
+  }));
+  const counts = new Map<string, number>();
+  for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+  const dupes = [...counts.entries()].filter(([, count]) => count > 1).map(([label]) => label);
+  expect(dupes).toEqual([]);
+}
+
+async function chipsClearOfFooter(page: Page) {
+  const foot = await page.locator(".u-rv-foot").boundingBox();
+  const framing = await page.locator("[data-framing=large]").boundingBox();
+  const morning = await page.locator("[data-moment]").first().boundingBox();
+  const light = await page.locator(".u-rv-light").boundingBox();
+  expect(foot && framing && morning && light).toBeTruthy();
+  expect(framing!.y + framing!.height).toBeLessThanOrEqual(foot!.y);
+  expect(morning!.y + morning!.height).toBeLessThanOrEqual(foot!.y);
+  expect(light!.y + light!.height).toBeLessThanOrEqual(foot!.y);
+}
+
+async function stageMeetsMoves(page: Page) {
+  await page.locator("[data-rep3d-intro-dismiss]").click();
+  await expect(page.locator("[data-rep3d-intro]")).toHaveCount(0);
+  const stage = await page.locator(".u-rv-stage").boundingBox();
+  const craft = await page.locator(".u-rv-craft").boundingBox();
+  const moves = await page.locator(".u-rv-moves").boundingBox();
+  const foot = await page.locator(".u-rv-foot").boundingBox();
+  expect(stage && craft && moves && foot).toBeTruthy();
+  expect(Math.abs(stage!.y - craft!.y)).toBeLessThanOrEqual(24);
+  expect(moves!.y).toBeGreaterThanOrEqual(0);
+  expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
+  expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
+}
+
 async function tall(page: Page, selectors: string[]) {
   for (const sel of selectors) {
     const box = await page.locator(sel).first().boundingBox();
@@ -112,9 +151,35 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   // One base look, no style sliders. The camera is typed in the six number fields.
   await expect(sheet).toHaveAttribute("data-look", "volumes");
   await expect(sheet.locator("[data-look-pick], input[type=range], output, [data-sun]")).toHaveCount(0);
-  await expect(sheet.getByText(/°|mm\b|bâtiments/)).toHaveCount(0);
+  // The six camera fields stay unit-less. Move amounts and Uttu's line may say 90°.
+  await expect(sheet.locator("[data-rep3d-numbers]")).not.toContainText(/°|mm\b|bâtiments/);
   await expect(page.locator("[data-rep3d-hint]")).toBeVisible();
-  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]"]);
+  const moves = await page.locator(".u-rv-moves").boundingBox();
+  const stageBox = await page.locator(".u-rv-stage").boundingBox();
+  const moveBox = await page.locator("[data-move=pan]").boundingBox();
+  const foot = await page.locator(".u-rv-foot").boundingBox();
+  expect(moves && stageBox && moveBox && foot).toBeTruthy();
+  if (info.project.name === "desktop") {
+    expect(moves!.y).toBeGreaterThanOrEqual(0);
+    expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
+    expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
+    expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
+    await chipsClearOfFooter(page);
+  } else {
+    expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
+  }
+  await page.locator("[data-move=pan]").click();
+  await expect(page.locator("[data-move-apply]")).toHaveText("Appliquer ce mouvement");
+  await expect(page.locator("[data-uttu-apply]")).toHaveText("Prendre l’idée d’Uttu");
+  await uniqueButtonLabels(page);
+  await page.locator("[data-rep3d-advanced]").click();
+  await expect(page.locator("[data-rep3d-numbers]")).toBeVisible();
+  await expect(page.locator("[data-rep3d-new-shot]")).toHaveCount(0);
+  await expect(page.locator("[data-rep3d-blocked]")).toBeVisible();
+  await expect(page.locator("[data-rep3d-key]")).toHaveText("Garder cette position de caméra");
+  await expect(page.locator("[data-rep3d-capture]")).toHaveText("Ensuite : crée le décor");
+  await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]", "[data-move=pan]", "[data-move=dutch]", "[data-rep3d-export]", "[data-uttu-apply]", "[data-uttu-later]", "[data-ease=easeInOut]", "[data-rep3d-advanced]", "[data-rep3d-intro-dismiss]"]);
+  if (info.project.name === "desktop") await stageMeetsMoves(page);
   await expect(page.locator("[data-rep3d-numbers] input")).toHaveCount(6);
   await expect(page.locator("[data-framing=moyen]")).toHaveAttribute("aria-pressed", "true");
   const height = page.locator("[data-cam=height]");
@@ -494,3 +559,194 @@ test("affiner avec des photos et un texte : auto-sélection 360° + rues, devis 
   await expect(sheet).toBeHidden();
   expect(outside.filter(url => !/\/api\//.test(url))).toEqual([]);
 });
+
+test("six parts stay inside the screen at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await offline(page);
+  const sheet = await openSheet(page);
+  await find(page, "Place d'essai");
+  await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+  await expect(page.locator("[data-shot]")).toHaveCount(0);
+  await expect(page.locator("[data-rep3d-new-shot]")).toHaveCount(0);
+  await page.locator("[data-move=pan]").click();
+  await page.locator("[data-move-apply]").click();
+  await expect(page.locator("[data-shot]")).toHaveCount(1);
+  await expect(page.locator(".u-rv-tl-ruler")).toContainText("2,5");
+  const add = page.locator("[data-rep3d-new-shot]");
+  const addBox = await add.boundingBox();
+  expect(addBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  for (let n = 2; n <= 6; n += 1) {
+    await add.click();
+    await expect(page.locator("[data-shot]")).toHaveCount(n);
+  }
+  await expect(add).toBeDisabled();
+  const fit = await page.evaluate(() => {
+    const main = document.querySelector("main.u-rv-body");
+    return {
+      doc: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+      mainScroll: main instanceof HTMLElement ? main.scrollWidth : 0,
+      mainClient: main instanceof HTMLElement ? main.clientWidth : 0,
+    };
+  });
+  expect(fit.doc).toBeLessThanOrEqual(fit.inner);
+  expect(fit.mainScroll).toBeLessThanOrEqual(fit.mainClient);
+  const segment = await page.locator("[data-shot]").first().boundingBox();
+  expect(segment?.height ?? 0).toBeGreaterThanOrEqual(44);
+});
+
+test.describe("english camera step", () => {
+  test.use({
+    locale: "en-GB",
+    storageState: {
+      cookies: [{ name: "u-ttu-locale", value: "en", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }],
+      origins: [{ origin: "http://127.0.0.1:3000", localStorage: [{ name: "u-ttu-locale", value: "en" }] }],
+    },
+  });
+
+  test("moves are on the first screen and no two buttons share a label", async ({ page }, info) => {
+    await offline(page);
+    await page.goto("/studio#outils/reperage");
+    await page.locator("[data-rep3d-open]").click();
+    const sheet = page.getByRole("dialog", { name: "A real place as your set" });
+    await expect(sheet).toBeVisible();
+    const search = sheet.getByRole("searchbox", { name: "An address, a square, a city" });
+    await search.fill("Place d'essai");
+    await search.press("Enter");
+    await expect(sheet).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+    await expect(sheet).toHaveAttribute("data-rep3d-step", "2");
+    const moves = await page.locator(".u-rv-moves").boundingBox();
+    const stageBox = await page.locator(".u-rv-stage").boundingBox();
+    const moveBox = await page.locator("[data-move=pan]").boundingBox();
+    const foot = await page.locator(".u-rv-foot").boundingBox();
+    expect(moves && stageBox && moveBox && foot).toBeTruthy();
+    if (info.project.name === "desktop") {
+      expect(moves!.y).toBeGreaterThanOrEqual(0);
+      expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
+      expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
+      expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
+      await chipsClearOfFooter(page);
+      await stageMeetsMoves(page);
+    } else {
+      expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+    await expect(page.locator("[data-rep3d-key]")).toHaveText("Save this camera spot");
+    await expect(page.locator("[data-rep3d-capture]")).toHaveText("Next: create the set");
+    await page.locator("[data-move=pan]").click();
+    await expect(page.locator("[data-move-apply]")).toHaveText("Apply this move");
+    await expect(page.locator("[data-uttu-apply]")).toHaveText("Use Uttu's idea");
+    await uniqueButtonLabels(page);
+  });
+});
+
+async function controlsClearFooter(page: Page, label: string) {
+  const foot = page.locator(".u-rv-foot");
+  const targets = page.locator(".u-rv-body").locator("button, input, summary, video");
+  const count = await targets.count();
+  for (let i = 0; i < count; i += 1) {
+    const el = targets.nth(i);
+    if (!(await el.isVisible())) continue;
+    await el.evaluate(node => node.scrollIntoView({ block: "nearest", inline: "nearest" }));
+    const box = await el.boundingBox();
+    const footBox = await foot.boundingBox();
+    const name = await el.evaluate(node => (node.getAttribute("data-move") || node.getAttribute("data-moment") || node.getAttribute("data-saison") || node.getAttribute("data-rep3d-advanced") || `${node.tagName} ${(node.textContent || "").replace(/\s+/g, " ").trim()}`).slice(0, 60));
+    expect(box, `${label} ${name}`).toBeTruthy();
+    expect(footBox, `${label} ${name}`).toBeTruthy();
+    expect(box!.y + box!.height, `${label} ${name}`).toBeLessThanOrEqual((footBox!.y) + 0.5);
+  }
+}
+
+async function footerPad(page: Page) {
+  return page.evaluate(() => {
+    const body = document.querySelector(".u-rv-body");
+    const foot = document.querySelector(".u-rv-foot");
+    if (!(body instanceof HTMLElement) || !(foot instanceof HTMLElement)) return null;
+    return { pad: Number.parseFloat(getComputedStyle(body).paddingBottom), foot: foot.getBoundingClientRect().height };
+  });
+}
+
+function footerLocales() {
+  return [
+    { locale: "fr" as const, dialog: "Un vrai lieu en décor", search: "Une adresse, une place, une ville" },
+    { locale: "en" as const, dialog: "A real place as your set", search: "An address, a square, a city" },
+  ];
+}
+
+for (const copy of footerLocales()) {
+  test.describe(`footer clearance ${copy.locale}`, () => {
+    if (copy.locale === "en") {
+      test.use({
+        locale: "en-GB",
+        storageState: {
+          cookies: [{ name: "u-ttu-locale", value: "en", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }],
+          origins: [{ origin: "http://127.0.0.1:3000", localStorage: [{ name: "u-ttu-locale", value: "en" }] }],
+        },
+      });
+    }
+
+    test("controls and the guide stay above the footer", async ({ page }, info) => {
+      test.skip(info.project.name !== "desktop", "this test sets 390, 1024 and 1280 itself");
+      test.setTimeout(600_000);
+      await offline(page);
+      const viewports = [
+        { width: 360, height: 740 },
+        { width: 390, height: 844 },
+        { width: 1024, height: 800 },
+        { width: 1280, height: 800 },
+      ];
+      for (const { width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(`/studio?camera=${width}x${height}#outils/reperage`);
+        await page.locator("[data-rep3d-open]").click();
+        const sheet = page.getByRole("dialog", { name: copy.dialog });
+        await expect(sheet).toBeVisible();
+        const search = sheet.getByRole("searchbox", { name: copy.search });
+        await search.fill("Place d'essai");
+        await search.press("Enter");
+        await expect(sheet).toHaveAttribute("data-rep3d-step", "2", { timeout: 20_000 });
+        await page.locator(".u-rv-body").evaluate(el => { el.scrollTop = 0; });
+        const label = `${copy.locale} ${width}`;
+        const measured = await footerPad(page);
+        expect(measured, label).toBeTruthy();
+        expect(measured!.pad, label).toBeGreaterThanOrEqual(measured!.foot + 16 - 0.5);
+        await expect(page.locator("[data-rep3d-capture]")).toHaveClass(/u-rv-secondary/);
+        await controlsClearFooter(page, `${label} intro`);
+        if (width === 390) {
+          await page.locator("[data-saison]").last().evaluate(node => node.scrollIntoView({ block: "nearest" }));
+          await page.screenshot({ path: `docs/preuves/camera-craft-390-${copy.locale}-seasons.png`, animations: "disabled" });
+        }
+        await page.locator("[data-rep3d-intro-dismiss]").click();
+        await expect(page.locator("[data-rep3d-intro]")).toHaveCount(0);
+        await controlsClearFooter(page, `${label} dismissed`);
+        await page.locator("[data-move=pan]").click();
+        await expect(page.locator("[data-move-apply]")).toBeVisible();
+        if (width >= 1024) {
+          await expect.poll(async () => {
+            const apply = await page.locator("[data-move-apply]").boundingBox();
+            const foot = await page.locator(".u-rv-foot").boundingBox();
+            const scroller = await page.locator(".u-rv-body").boundingBox();
+            return Boolean(apply && foot && scroller && apply.y >= scroller.y && apply.y + apply.height < foot.y);
+          }, { timeout: 4_000 }).toBe(true);
+          await page.screenshot({ path: `docs/preuves/camera-craft-${width}-${copy.locale}-move-clear.png`, animations: "disabled" });
+        }
+        await controlsClearFooter(page, `${label} move`);
+        await page.locator("[data-move-apply]").click();
+        await page.locator("[data-rep3d-export]").click();
+        await page.locator("[data-rep3d-next]").waitFor({ timeout: 150_000 });
+        await expect.poll(async () => {
+          const video = await page.locator("[data-rep3d-guide] video").boundingBox();
+          const foot = await page.locator(".u-rv-foot").boundingBox();
+          const scroller = await page.locator(".u-rv-body").boundingBox();
+          return Boolean(video && foot && scroller && video.height >= 100 && video.y >= scroller.y && video.y + video.height < foot.y);
+        }, { timeout: 8_000 }).toBe(true);
+        const result = await page.locator("[data-rep3d-result]").boundingBox();
+        expect(result, label).toBeTruthy();
+        if (width >= 1024) expect(result!.x, label).toBeLessThan(160);
+        await page.screenshot({ path: `docs/preuves/camera-craft-${width}-${copy.locale}-guide-clear.png`, animations: "disabled" });
+        await controlsClearFooter(page, `${label} exported`);
+        await expect(page.locator("[data-rep3d-capture]")).toHaveClass(/u-rv-primary/);
+      }
+    });
+  });
+}

@@ -56,4 +56,18 @@ describe("guide export", () => {
   it("drapes the orthophoto by default", () => {
     assert.equal(GUIDE_PHOTO, true);
   });
+
+  it("keeps a timeline length at 24 fps inside 2–30 s", () => {
+    assert.equal(guideSeconds(10), 10);
+    assert.equal(guideFrameCount(10), 240);
+    assert.equal(guideFrameCount(10) / GUIDE_FPS, 10);
+    assert.equal(guideSeconds(12.5), 12.5);
+    assert.equal(guideFrameCount(12.5), 300);
+    assert.equal(guideSeconds(1), 2);
+    assert.equal(guideFrameCount(31), 720);
+    const engine = readFileSync(new URL("../src/components/app/reperage/engine.ts", import.meta.url), "utf8");
+    assert.match(engine, /guideFrameCount\(seconds\)/);
+    assert.match(engine, /options\?\.at/);
+    assert.match(engine, /pose\.roll/);
+  });
 });

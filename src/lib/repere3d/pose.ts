@@ -24,6 +24,14 @@ export interface CameraKey {
   height: number;
 }
 
+export type EaseName = "linear" | "easeIn" | "easeOut" | "easeInOut";
+
+/** A key on a shot. `roll` is degrees of horizon roll (0 when omitted). `ease` eases toward the next key. */
+export interface PathKey extends CameraKey {
+  roll?: number;
+  ease?: EaseName;
+}
+
 export const PATH_MAX = 8;
 /** How long « Aperçu du trajet » plays the keys. The free guide uses the same length. */
 export const PATH_SECONDS = 5;
@@ -44,16 +52,28 @@ export function numbersFrom(view: { lat: number; lon: number; heading: number; p
   };
 }
 
-export function pushKey(keys: readonly CameraKey[], key: CameraKey): CameraKey[] {
+const EASES: readonly EaseName[] = ["linear", "easeIn", "easeOut", "easeInOut"];
+
+function keptRoll(key: CameraKey): number | undefined {
+  const roll = (key as PathKey).roll;
+  return typeof roll === "number" && Number.isFinite(roll) ? roll : undefined;
+}
+
+export function pushKey(keys: readonly CameraKey[], key: CameraKey): PathKey[] {
   if (keys.length >= PATH_MAX) return [...keys];
-  return [...keys, {
+  const next: PathKey = {
     lat: key.lat,
     lon: key.lon,
     heading: wrap(key.heading),
     tilt: key.tilt,
     fov: key.fov,
     height: key.height,
-  }];
+  };
+  const roll = keptRoll(key);
+  if (roll !== undefined) next.roll = roll;
+  const ease = (key as PathKey).ease;
+  if (ease && EASES.includes(ease)) next.ease = ease;
+  return [...keys, next];
 }
 
 function lerpAngle(a: number, b: number, t: number): number {
@@ -61,8 +81,8 @@ function lerpAngle(a: number, b: number, t: number): number {
   return wrap(a + delta * t);
 }
 
-/** u is 0 at the first keyframe and 1 at the last. Heading takes the short way around. */
-export function samplePath(keys: readonly CameraKey[], u: number): CameraKey {
+/** u is 0 at the first keyframe and 1 at the last. Heading takes the short way around. Linear, by key index. */
+export function samplePath(keys: readonly CameraKey[], u: number): PathKey {
   if (keys.length === 0) throw new Error("empty");
   if (keys.length === 1) return keys[0];
   const span = Math.max(0, Math.min(1, u)) * (keys.length - 1);
@@ -70,7 +90,7 @@ export function samplePath(keys: readonly CameraKey[], u: number): CameraKey {
   const t = span - index;
   const a = keys[index];
   const b = keys[index + 1];
-  return {
+  const pose: PathKey = {
     lat: a.lat + (b.lat - a.lat) * t,
     lon: a.lon + (b.lon - a.lon) * t,
     heading: lerpAngle(a.heading, b.heading, t),
@@ -78,4 +98,8 @@ export function samplePath(keys: readonly CameraKey[], u: number): CameraKey {
     fov: a.fov + (b.fov - a.fov) * t,
     height: a.height + (b.height - a.height) * t,
   };
+  const rollA = keptRoll(a);
+  const rollB = keptRoll(b);
+  if (rollA !== undefined || rollB !== undefined) pose.roll = (rollA ?? 0) + ((rollB ?? 0) - (rollA ?? 0)) * t;
+  return pose;
 }

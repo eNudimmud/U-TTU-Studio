@@ -110,7 +110,22 @@ function travel(a: CameraKey, b: CameraKey): string {
   return bits.length ? ` ${bits[0].charAt(0).toUpperCase()}${bits[0].slice(1)}${bits.length > 1 ? `, ${bits.slice(1).join(", ")}` : ""}.` : "";
 }
 
-function beats(keys: readonly CameraKey[], seconds: number): string[] {
+function beats(keys: readonly CameraKey[], seconds: number, shots?: readonly BlockoutShot[]): string[] {
+  if (shots && shots.length > 0) {
+    const sum = shots.reduce((total, shot) => total + Math.max(0, shot.seconds), 0) || 1;
+    let cursor = 0;
+    return shots.map(shot => {
+      const dur = seconds * (Math.max(0, shot.seconds) / sum);
+      const end = cursor + dur;
+      const first = shot.keys[0];
+      const last = shot.keys[shot.keys.length - 1] ?? first;
+      const line = first
+        ? `${stamp(cursor)}–${stamp(end)} s: ${viewpoint(first)}.${travel(first, last)}`
+        : `${stamp(cursor)}–${stamp(end)} s: The same place, held.`;
+      cursor = end;
+      return line;
+    });
+  }
   if (keys.length === 0) return [`0–${stamp(seconds)} s: The same place, held.`];
   const span = Math.max(1, keys.length - 1);
   const lines: string[] = [];
@@ -122,9 +137,32 @@ function beats(keys: readonly CameraKey[], seconds: number): string[] {
   return lines;
 }
 
+/** One shot of a multi-shot guide. Dated as its own block in the prompt. */
+export interface BlockoutShot {
+  seconds: number;
+  keys: readonly CameraKey[];
+}
+
+export function shotsFromCapture(meta: unknown): BlockoutShot[] | null {
+  if (!meta || typeof meta !== "object") return null;
+  const path = (meta as { path?: { shots?: unknown } }).path;
+  if (!path || !Array.isArray(path.shots)) return null;
+  const shots: BlockoutShot[] = [];
+  for (const shot of path.shots) {
+    if (!shot || typeof shot !== "object") continue;
+    const seconds = (shot as { seconds?: unknown }).seconds;
+    const keys = (shot as { keys?: unknown }).keys;
+    if (!(typeof seconds === "number" && seconds > 0 && Array.isArray(keys) && keys.length > 0)) continue;
+    shots.push({ seconds, keys: keys as CameraKey[] });
+  }
+  return shots.length ? shots : null;
+}
+
 export interface BlockoutPromptInput {
   keys: readonly CameraKey[];
   seconds: number;
+  /** When present, one dated beat per shot. The flat `keys` path stays for a single move. */
+  shots?: readonly BlockoutShot[];
   /** Place name, when the view has one. */
   place?: string;
   /** Look references already chosen, 0–4. */
@@ -187,7 +225,7 @@ export function blockoutPrompt(input: BlockoutPromptInput): string {
     `References. ${references}`,
     `Summary. ${summary}`,
     `Subject. ${subject}`,
-    ...beats(input.keys, seconds),
+    ...beats(input.keys, seconds, input.shots),
     "Camera. Follow the @video_1 trajectory exactly.",
     `Style. ${style}`,
     `Consistency. ${consistency}`,

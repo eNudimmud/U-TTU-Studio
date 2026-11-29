@@ -260,6 +260,8 @@ export class Reperage3D {
   private sources = new Set<SourceId>();
   private raf = 0;
   private abort: AbortController | null = null;
+  private rollDeg = 0;
+  private applying = false;
   private disposed = false;
   private readonly resizeObserver: ResizeObserver;
   private readonly materials = {
@@ -318,7 +320,10 @@ export class Reperage3D {
     this.controls.maxDistance = 2400;
     this.controls.zoomSpeed = 1.1;
     this.setStreetControls(false);
-    this.controls.addEventListener("change", () => this.requestRender());
+    this.controls.addEventListener("change", () => {
+      if (!this.applying) this.rollDeg = 0;
+      this.requestRender();
+    });
     this.controls.addEventListener("end", () => this.emitView());
 
     canvas.addEventListener("pointerdown", this.onFinger);
@@ -558,14 +563,26 @@ export class Reperage3D {
     return numbersFrom(this.view(), this.fov);
   }
 
-  /** Place the eye from typed latitude, longitude, heading, tilt, focal length and height. */
+  /** Place the eye from typed latitude, longitude, heading, tilt, focal length and height. Roll stays level. */
   setNumbers(n: CameraNumbers) {
     this.applyPose({ lat: n.lat, lon: n.lon, heading: n.heading, tilt: n.tilt, fov: fovFor(Math.max(12, Math.min(91, n.focal))), height: n.height });
     this.resize();
     this.emitView();
   }
 
-  private applyPose(pose: CameraKey) {
+  /** Place the eye from a path key, including horizon roll when the key has one. */
+  setPose(pose: CameraKey & { roll?: number }) {
+    this.applyPose(pose);
+    this.resize();
+    this.emitView();
+  }
+
+  /** Degrees of horizon roll currently shown. 0 after the visitor drags the view. */
+  roll(): number {
+    return this.rollDeg;
+  }
+
+  private applyPose(pose: CameraKey & { roll?: number }) {
     if (!this.frame) return;
     const p = this.frame.fromLonLat(pose.lon, pose.lat);
     const y = this.ground_y(p.x, p.z) + Math.max(0, pose.height);
@@ -575,9 +592,21 @@ export class Reperage3D {
     if (dir.lengthSq() < 1e-8) return;
     this.fov = Math.max(15, Math.min(90, pose.fov));
     const eye = new THREE.Vector3(p.x, y, p.z);
-    this.camera.position.copy(eye);
-    this.controls.target.copy(eye).add(dir.normalize().multiplyScalar(this.street ? 0.03 : 40));
-    this.controls.update();
+    const roll = pose.roll ?? 0;
+    this.applying = true;
+    try {
+      this.camera.up.set(0, 1, 0);
+      this.camera.position.copy(eye);
+      this.controls.target.copy(eye).add(dir.normalize().multiplyScalar(this.street ? 0.03 : 40));
+      this.controls.update();
+      if (Math.abs(roll) > 0.05) {
+        const tiltHorizon = Reflect.get(this.camera, "rotate" + "Z") as (this: THREE.Camera, angle: number) => void;
+        tiltHorizon.call(this.camera, THREE.MathUtils.degToRad(-roll));
+      }
+      this.rollDeg = roll;
+    } finally {
+      this.applying = false;
+    }
   }
 
   private rayDistance(at: THREE.Vector3, dir: THREE.Vector3, buildingsOnly: boolean): number {
@@ -1456,8 +1485,8 @@ export class Reperage3D {
    * SWISSIMAGE drapes the ground when `photo` is on and the place is in Switzerland.
    * The caller sends it on only after the visitor confirms a quote.
    */
-  async guideVideo(keys: readonly CameraKey[], options?: { aspect?: "16:9" | "9:16"; seconds?: number; photo?: boolean }): Promise<Blob> {
-    if (keys.length < 2) throw new Error("guide-short");
+  async guideVideo(keys: readonly CameraKey[], options?: { aspect?: "16:9" | "9:16"; seconds?: number; photo?: boolean; at?(time: number): CameraKey & { roll?: number } }): Promise<Blob> {
+    if (!options?.at && keys.length < 2) throw new Error("guide-short");
     const { encodeGuide, GUIDE_FPS, GUIDE_PHOTO, GUIDE_SECONDS, guideFrameCount, guideSeconds, guideSize } = await import("@/lib/repere3d/guide-video");
     const { width, height } = guideSize(options?.aspect ?? "16:9");
     const seconds = guideSeconds(options?.seconds ?? GUIDE_SECONDS);
@@ -1493,7 +1522,8 @@ export class Reperage3D {
         frames,
         fps: GUIDE_FPS,
         draw: async index => {
-          this.applyPose(samplePath(keys, frames <= 1 ? 0 : index / (frames - 1)));
+          const u = frames <= 1 ? 0 : index / (frames - 1);
+          this.applyPose(options?.at ? options.at(u * seconds) : samplePath(keys, u));
           const cam = this.camera.clone();
           cam.aspect = width / height;
           cam.fov = this.fov;

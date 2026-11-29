@@ -73,6 +73,18 @@ test("the prompt is the timed reference brief, and the body is reference-only", 
   assert.equal(prompt.includes("16:9"), false);
   assert.equal(prompt.includes("720p"), false);
   assert.doesNotMatch(prompt, /\b(do not|don't|avoid|never|blockout|fps)\b/i);
+  const multi = blockoutPrompt({
+    keys: [],
+    seconds: 7,
+    shots: [
+      { seconds: 5, keys: keys.slice(0, 2) },
+      { seconds: 2, keys: keys.slice(1) },
+    ],
+  });
+  assert.match(multi, /0–5 s:/);
+  assert.match(multi, /5–7 s:/);
+  assert.equal(multi.split("\n").filter(line => /^\d/.test(line)).length, 2);
+  assert.equal(/model_provider|\bfal\b/.test(multi), false);
   const bare = blockoutPrompt({ keys: keys.slice(0, 2), seconds: 5, looks: 0 });
   assert.match(bare, /0–5 s:/);
   assert.equal(bare.includes("@image_"), false);
