@@ -279,6 +279,7 @@ test("a description outside the chips builds that scene, in French and English",
   expect(suggestions.join(" | ")).not.toBe("Rapproche le personnage | Ajoute un lampadaire à droite");
   await expect(sheet.locator("[data-volume-hint]")).toContainText("objet");
   await expectDesktopFrame(page, "rest");
+  await expectChatWhole(page);
   await shot(page, "fr-1280-built");
   expect(banned).toEqual([]);
 });
@@ -353,6 +354,9 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   const before = await sheet.locator("[data-volume-piece]").allTextContents();
   await sheet.locator("[data-volume-suggest='closer']").click();
   await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
+  await expectChatWhole(page);
+  await expectExchange(page);
+  await shot(page, "fr-1280-msg-1");
   await expect(sheet.locator("[data-volume-suggest]")).toHaveCount(2);
   const afterMove = (await sheet.locator("[data-volume-suggest]").allTextContents()).join(" ");
   expect(afterMove).not.toContain("lampadaire");
@@ -361,15 +365,25 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   await sheet.locator("[data-volume-send]").click();
   expect(posted.some(item => (item.text ?? "").includes("plante"))).toBe(true);
   await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1, { timeout: 15_000 });
+  await expectChatWhole(page);
+  await expectExchange(page);
+  await shot(page, "fr-1280-msg-2");
   await sheet.locator("[data-volume-input]").fill("rapproche la table");
   await sheet.locator("[data-volume-send]").click();
   await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
   await expect(sheet.locator("[data-volume-bubble='you-last']")).toHaveText(/rapproche la table/);
   await expectExchange(page);
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-msg-3");
   const next = (await sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
   expect(next).not.toBe(afterMove);
   await expectUnderHeader(page);
   await shot(page, "fr-1280-corrected");
+  await sheet.locator("[data-volume-piece='table']").click();
+  await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
+  await expectExchange(page);
+  await shot(page, "fr-1280-five");
 
   const kept = await sheet.locator("[data-volume-piece]").allTextContents();
   await sheet.locator("[data-volume-input]").fill("fais pleuvoir des diamants");
@@ -484,6 +498,14 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
   await sheet.locator("[data-volume-piece='table']").click();
   await expectList(page, { pieces: "all", acts: "line", maxCard: 640 });
   await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
+  await sheet.locator("[data-volume-add]").click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "true");
+  await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
+  await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-add-open");
+  await sheet.locator("[data-volume-add]").click();
   const acts = sheet.locator("[data-volume-act]");
   await expect(acts).toHaveCount(7);
   const boxes = await acts.evaluateAll(nodes => nodes.map(node => {
@@ -502,6 +524,7 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
   await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1);
   await sheet.locator("[data-volume-piece='table']").click();
   await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
   await shot(page, "fr-1280-selected");
   for (const kind of ["box", "lamp", "car"] as const) {
     await sheet.locator("[data-volume-add]").click();
@@ -526,9 +549,13 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
   expect(row).toBe("");
   await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
   await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
   await sheet.locator("[data-volume-piece='car']").click();
   await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-crowded-last");
   await sheet.locator("[data-volume-piece='table']").click();
+  await expectChatWhole(page);
   await shot(page, "fr-1280-crowded");
   for (const kind of ["box", "lamp", "car"] as const) {
     await sheet.locator(`[data-volume-piece='${kind}']`).click();
@@ -580,6 +607,7 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await expectFrame(stage, KITCHEN_WIDE);
   await expect(english.sheet.locator("[data-volume-hint]")).toContainText("object");
   await expectDesktopFrame(page, "rest");
+  await expectChatWhole(page);
   await expect(english.sheet.locator("[data-volume-label]")).toHaveText("a small kitchen");
   const ideas = (await english.sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
   expect(ideas).not.toContain("lamp post");
@@ -603,8 +631,29 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await expect(english.sheet.locator("[data-volume-piece='plant']")).toHaveCount(1, { timeout: 15_000 });
   await expect(english.sheet.locator("[data-volume-bubble='you-last']")).toContainText("Add a plant by the fridge");
   await expectExchange(page);
+  await expectChatWhole(page);
   await expectUnderHeader(page);
   await shot(page, "en-1280-corrected");
+  for (const kind of ["chair", "table", "lamp"] as const) {
+    await english.sheet.locator("[data-volume-add]").click();
+    await english.sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+    await expect(english.sheet.locator(`[data-volume-piece='${kind}']`)).toHaveCount(1);
+  }
+  await english.sheet.locator("[data-volume-add]").click();
+  await expect(english.sheet.locator("[data-volume-piece]")).toHaveCount(7);
+  await english.sheet.locator("[data-volume-piece='fridge']").click();
+  await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
+  await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
+  await english.sheet.locator("[data-volume-piece='lamp']").click();
+  await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
+  await expectChatWhole(page);
+  await shot(page, "en-1280-crowded");
+  for (const kind of ["lamp", "table", "chair"] as const) {
+    await english.sheet.locator(`[data-volume-piece='${kind}']`).click();
+    await english.sheet.locator("[data-volume-act='remove']").click();
+    await expect(english.sheet.locator(`[data-volume-piece='${kind}']`)).toHaveCount(0);
+  }
   await english.sheet.locator("[data-volume-next]").click();
   await expect(english.sheet).toHaveAttribute("data-rep3d-step", "2");
   await expect(english.sheet.locator("[data-rep3d-capture]")).toHaveText("Next: create the set");
@@ -690,9 +739,13 @@ test("Uttu’s lines follow the language and the typed line stays", async ({ pag
   await expect(page.locator("[data-volume-piece='plant']")).toContainText("Plant");
   await page.locator("[data-volume-piece='table']").click();
   await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
+  await expectExchange(page);
   await shot(page, "fr-1280-lang-en");
   await langs.getByRole("button", { name: "FR" }).click();
   await expect(page.locator("[data-volume-bubble='last']")).toContainText("ajouté");
+  await expectChatWhole(page);
+  await expectExchange(page);
   await expect(page.locator("[data-volume-bubble='you-last']")).toContainText("Ajoute une plante près de la table");
   await langs.getByRole("button", { name: "DE" }).click();
   await expect(page.locator("[data-volume-bubble='uttu']").first()).toContainText("Zieh ein Objekt");
@@ -708,6 +761,11 @@ test("at 390 the open list stays below the header and the field stays above the 
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "fr");
   await build(page, TERRACE);
+  await sheet.locator("[data-volume-add]").click();
+  await sheet.locator("[data-volume-piece='table']").click();
+  await expectOpenList(page);
+  await shot(page, "fr-390-add-first");
+  await sheet.locator("[data-volume-add]").click();
   await sheet.locator("[data-volume-input]").fill("rapproche la table");
   await sheet.locator("[data-volume-send]").click();
   await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
@@ -715,7 +773,7 @@ test("at 390 the open list stays below the header and the field stays above the 
   await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "true");
   await sheet.locator("[data-volume-piece='table']").click();
   await expectList(page, { chips: true, pieces: "all", viewport: true, acts: "wrap" });
-  await expectBubblesClear(page);
+  await expectOpenList(page);
   await shot(page, "fr-390-add");
   await scrollExchange(page);
   await expectAboveFooter(page);
@@ -725,13 +783,18 @@ test("at 390 the open list stays below the header and the field stays above the 
   await page.setViewportSize({ width: 390, height: 844 });
   const english = await openTool(page, "en");
   await build(page, KITCHEN.en);
+  await english.sheet.locator("[data-volume-add]").click();
+  await english.sheet.locator("[data-volume-piece='fridge']").click();
+  await expectOpenList(page);
+  await shot(page, "en-390-add-first");
+  await english.sheet.locator("[data-volume-add]").click();
   await english.sheet.locator("[data-volume-input]").fill("Move the person closer");
   await english.sheet.locator("[data-volume-send]").click();
   await expect(english.sheet.locator("[data-volume-bubble='last']")).toContainText("moved", { timeout: 15_000 });
   await english.sheet.locator("[data-volume-add]").click();
   await english.sheet.locator("[data-volume-piece='fridge']").click();
   await expectList(page, { chips: true, pieces: "all", viewport: true, acts: "wrap" });
-  await expectBubblesClear(page);
+  await expectOpenList(page);
   await shot(page, "en-390-add");
   await scrollExchange(page);
   await expectAboveFooter(page);
@@ -743,13 +806,15 @@ async function scrollExchange(page: Page) {
   await page.evaluate(() => {
     const scroller = document.querySelector(".u-rv-body");
     const bar = document.querySelector(".u-rv-foot");
-    const last = document.querySelector("[data-volume-bubble='last']");
-    const you = document.querySelector("[data-volume-bubble='you-last']");
-    const field = document.querySelector("[data-volume-input]");
-    if (!(scroller instanceof HTMLElement) || !bar || !last || !field) return;
-    const limit = bar.getBoundingClientRect().top - 16;
-    const bottom = Math.max(last.getBoundingClientRect().bottom, field.getBoundingClientRect().bottom, you?.getBoundingClientRect().bottom ?? 0);
-    if (bottom > limit) scroller.scrollTop += bottom - limit + 2;
+    const nodes = [...document.querySelectorAll("[data-volume-bubble='you-last'], [data-volume-bubble='last'], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")];
+    if (!(scroller instanceof HTMLElement) || !bar || !nodes.length) return;
+    const limit = bar.getBoundingClientRect().top - 8;
+    const top = scroller.getBoundingClientRect().top + 1;
+    const lowest = Math.max(...nodes.map(node => node.getBoundingClientRect().bottom));
+    if (lowest > limit) scroller.scrollTop += lowest - limit + 2;
+    const highest = Math.min(...nodes.map(node => node.getBoundingClientRect().top));
+    const spare = limit - Math.max(...nodes.map(node => node.getBoundingClientRect().bottom));
+    if (highest < top && spare > 1) scroller.scrollTop -= Math.min(top - highest, spare);
   });
 }
 
@@ -840,8 +905,13 @@ async function expectList(page: Page, options: { chips?: boolean; pieces: "all" 
     };
     if (visible.length === all.length) return actsOk();
     if (options.pieces === "all" || pieces.scrollHeight <= pieces.clientHeight + 1) return "pieces";
+    const chat = document.querySelector(".u-vol-chat")?.getBoundingClientRect();
+    const side = document.querySelector(".u-vol-side")?.getBoundingClientRect();
+    const host = card.getBoundingClientRect();
+    if (chat && side && chat.bottom < side.bottom - 24 && host.bottom < chat.top - 20) return "unused";
+    if (chat && Math.abs(chat.top - host.bottom) > 16) return "gap-chat";
     const rows = new Set(visible.map(node => Math.round(node.getBoundingClientRect().top)));
-    if (rows.size < 3) return `rows-${rows.size}`;
+    if (rows.size < 1) return "rows-0";
     const selected = card.querySelector("[data-volume-piece][aria-pressed='true']");
     if (!(selected instanceof HTMLElement) || !shown(selected, !!options.viewport)) return "selected";
     return actsOk();
@@ -853,20 +923,90 @@ async function expectAboveFooter(page: Page) {
   const fit = await page.evaluate(() => {
     const bar = document.querySelector(".u-rv-foot");
     const scroller = document.querySelector(".u-rv-body");
-    const last = document.querySelector("[data-volume-bubble='last']");
-    const you = document.querySelector("[data-volume-bubble='you-last']");
-    const field = document.querySelector("[data-volume-input]");
-    if (!bar || !scroller || !last || !field) return false;
+    const nodes = [...document.querySelectorAll("[data-volume-bubble='you-last'], [data-volume-bubble='last'], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")];
+    if (!bar || !scroller || nodes.length < 4) return false;
     const limit = bar.getBoundingClientRect().top - 1;
     const top = scroller.getBoundingClientRect().top - 1;
-    const lastBox = last.getBoundingClientRect();
-    const fieldBox = field.getBoundingClientRect();
-    if (lastBox.bottom > limit || fieldBox.bottom > limit) return false;
-    if (!(you instanceof HTMLElement)) return true;
-    const youBox = you.getBoundingClientRect();
-    return youBox.top >= top && youBox.bottom <= limit && lastBox.top >= top;
+    return nodes.every(node => {
+      const box = node.getBoundingClientRect();
+      return box.height >= 14 && box.top >= top && box.bottom <= limit;
+    });
   });
   expect(fit).toBe(true);
+}
+
+async function expectChatWhole(page: Page) {
+  const hit = await page.evaluate(() => {
+    const chat = document.querySelector(".u-vol-chat");
+    const chatBox = chat?.getBoundingClientRect();
+    if (!chatBox) return "missing";
+    const inside = (box: DOMRect) => box.top >= chatBox.top - 1 && box.bottom <= chatBox.bottom + 1 && box.left >= chatBox.left - 1 && box.right <= chatBox.right + 1;
+    const suggests = [...document.querySelectorAll("[data-volume-suggest]")];
+    if (suggests.length < 2) return "suggests";
+    for (const node of suggests) {
+      const box = node.getBoundingClientRect();
+      if (box.height < 44) return `suggest-${Math.round(box.height)}`;
+      if (!inside(box)) return "suggest-out";
+    }
+    const estimate = document.querySelector(".u-vol-chat [data-volume-estimate]")?.getBoundingClientRect();
+    if (!estimate || estimate.height < 14) return `estimate-${Math.round(estimate?.height ?? 0)}`;
+    if (!inside(estimate)) return "estimate-out";
+    const field = document.querySelector("[data-volume-input]")?.getBoundingClientRect();
+    const send = document.querySelector("[data-volume-send]")?.getBoundingClientRect();
+    if (!field || !send || field.height < 44 || send.height < 44) return "field";
+    if (!inside(field) || !inside(send)) return "field-out";
+    const slack = chatBox.bottom - Math.max(field.bottom, send.bottom);
+    if (slack > 28) return `hole-${Math.round(slack)}`;
+    const log = document.querySelector(".u-vol-log")?.getBoundingClientRect();
+    const you = document.querySelector("[data-volume-bubble='you-last']")?.getBoundingClientRect();
+    const uttu = document.querySelector("[data-volume-bubble='last']")?.getBoundingClientRect();
+    if (log && you && (you.top < log.top - 1 || you.bottom > log.bottom + 1)) return "you";
+    if (log && uttu && (uttu.top < log.top - 1 || uttu.bottom > log.bottom + 1)) return "uttu";
+    return "";
+  });
+  expect(hit).toBe("");
+}
+
+async function expectOpenList(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const head = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
+    const listBox = list?.getBoundingClientRect();
+    const fold = document.querySelector("[data-volume-fold]");
+    const stage = document.querySelector(".u-vol-stage")?.getBoundingClientRect();
+    const title = document.querySelector(".u-vol-head")?.getBoundingClientRect();
+    if (!foot || !head || !listBox || !(fold instanceof HTMLElement) || !stage || !title || !(list instanceof HTMLElement)) return "missing";
+    const foldBox = fold.getBoundingClientRect();
+    if (foldBox.height > 16) return `fold-${Math.round(foldBox.height)}`;
+    const band = foot.top - listBox.bottom;
+    if (band > 40) {
+      const filled = [...document.querySelectorAll(".u-vol-chat [data-volume-bubble], .u-vol-chat [data-volume-suggest], .u-vol-chat [data-volume-estimate], .u-vol-chat [data-volume-input], .u-vol-chat .u-rv-label")].some(node => {
+        const box = node.getBoundingClientRect();
+        return box.height > 4 && box.top < foot.top - 1 && box.bottom > listBox.bottom + 1;
+      });
+      if (!filled) return `band-${Math.round(band)}`;
+    }
+    if (listBox.top < head.bottom - 1) return "list-head";
+    if (listBox.bottom > foot.top + 1) return "list-foot";
+    const cuts = (box: DOMRect, edge: number) => box.height > 2 && box.top < edge - 1 && box.bottom > edge + 1;
+    for (const node of document.querySelectorAll("[data-volume-bubble], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")) {
+      const box = node.getBoundingClientRect();
+      if (cuts(box, foot.top) || cuts(box, head.bottom)) return "sliced";
+    }
+    for (const node of list.querySelectorAll("[data-volume-add-kind], [data-volume-piece], [data-volume-act]")) {
+      const box = node.getBoundingClientRect();
+      if (box.top < head.bottom - 1 || box.bottom > foot.top + 1 || box.bottom > listBox.bottom + 1 || box.top < listBox.top - 1) {
+        return `out-${node.getAttribute("data-volume-add-kind") || node.getAttribute("data-volume-piece") || node.getAttribute("data-volume-act")}`;
+      }
+    }
+    const available = foot.top - head.bottom;
+    const need = title.height + stage.height + listBox.height + 28;
+    if (need <= available + 8 && (title.top < head.bottom - 1 || stage.top < head.bottom - 1 || stage.bottom > foot.top + 1)) return "stage";
+    if (document.documentElement.scrollWidth !== 390) return `wide-${document.documentElement.scrollWidth}`;
+    return "";
+  });
+  expect(hit).toBe("");
 }
 
 async function expectExchange(page: Page) {

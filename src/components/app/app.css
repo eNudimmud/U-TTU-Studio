@@ -1071,7 +1071,7 @@
   .u-vol-work { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; grid-template-columns: minmax(320px, 1fr) minmax(460px, 640px); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
   .u-vol-head { grid-column: 1 / -1; }
   .u-vol-stage { grid-column: 1; grid-row: 2; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; align-self: stretch; width: auto; }
-  .u-vol-side { display: flex; flex-direction: column; gap: 8px; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: hidden; }
+  .u-vol-side { display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: hidden; }
   .u-vol-panel:not(.u-vol-chat) { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-panel-top,
   .u-vol-panel:not(.u-vol-chat) > .u-rv-note,
@@ -1079,8 +1079,7 @@
   .u-vol-panel:not(.u-vol-chat) .u-vol-acts { flex: 0 0 auto; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-chips { min-width: 0; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-pieces { flex: 1 1 auto; min-height: 0; overflow: auto; align-content: start; }
-  .u-vol-chat { flex: 1 1 auto; min-height: 0; overflow: hidden; align-content: start; grid-template-rows: auto auto minmax(0, max-content) minmax(0, max-content) auto; }
-  .u-vol-chat > .u-vol-chips, .u-vol-chat > .u-rv-note { min-height: 0; overflow: hidden; }
+  .u-vol-chat { flex: 0 0 auto; align-content: start; }
   .u-vol-log { align-content: start; min-height: var(--u-vol-pair, 72px); max-height: var(--u-vol-pair, 72px); overflow: auto; }
   .u-vol-fold { display: none; }
   .u-vol-acts { flex-wrap: nowrap; }

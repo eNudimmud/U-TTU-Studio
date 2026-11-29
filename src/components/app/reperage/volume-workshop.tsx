@@ -130,8 +130,11 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     const wide = window.matchMedia("(min-width: 1100px)").matches;
     if (wide || lines.length > 1 || adding) {
       fold.style.height = "0px";
+      // An empty row between the list and the chat is the dark band. Drop it while Ajouter is open.
+      fold.style.display = !wide && adding ? "none" : "";
       return;
     }
+    fold.style.display = "";
     const scrollerBox = scroller.getBoundingClientRect();
     const foldBox = fold.getBoundingClientRect();
     const top = scroller.scrollTop + (foldBox.top - scrollerBox.top);
@@ -159,16 +162,11 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     const side = list?.parentElement;
     if (wide && list && side && chatRef.current) {
       const chat = chatRef.current;
-      const style = getComputedStyle(chat);
-      const pad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      const rowGap = parseFloat(style.rowGap || style.gap) || 0;
-      const label = chat.querySelector(":scope > .u-rv-label")?.getBoundingClientRect().height ?? 0;
-      const compose = chat.querySelector(".u-vol-compose")?.getBoundingClientRect().height ?? 44;
-      const pair = Number.parseFloat(log?.style.getPropertyValue("--u-vol-pair") || "") || 72;
-      const chatMin = Math.ceil(pad + label + pair + compose + rowGap * 2);
+      chat.style.removeProperty("min-height");
       const sideGap = parseFloat(getComputedStyle(side).rowGap || getComputedStyle(side).gap) || 0;
-      chat.style.minHeight = `${chatMin}px`;
-      list.style.maxHeight = `${Math.max(160, side.clientHeight - chatMin - sideGap)}px`;
+      // The chat keeps its chips and the estimate. The list only gets the height that is left.
+      const room = side.clientHeight - chat.getBoundingClientRect().height - sideGap;
+      list.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
     } else if (list) {
       list.style.maxHeight = "";
       chatRef.current?.style.removeProperty("min-height");
@@ -190,29 +188,57 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       const scrollerTop = () => scroller.getBoundingClientRect().top;
       const limit = () => foot.getBoundingClientRect().top - 8;
       const footTop = () => foot.getBoundingClientRect().top;
-      if (stick && uttu instanceof HTMLElement && field instanceof HTMLElement) {
-        const lowest = Math.max(field.getBoundingClientRect().bottom, uttu.getBoundingClientRect().bottom, you instanceof HTMLElement ? you.getBoundingClientRect().bottom : 0);
+      if (stick && uttu instanceof HTMLElement && field instanceof HTMLElement && chatRef.current) {
+        const boxes = [field, uttu, ...(you instanceof HTMLElement ? [you] : []), ...chatRef.current.querySelectorAll("[data-volume-suggest], [data-volume-estimate]")];
+        const lowest = Math.max(...boxes.map(node => node.getBoundingClientRect().bottom));
         if (lowest > limit()) scroller.scrollTop += lowest - limit() + 1;
-        if (you instanceof HTMLElement) {
-          const over = scrollerTop() - you.getBoundingClientRect().top;
-          const spare = limit() - field.getBoundingClientRect().bottom;
-          if (over > 1 && spare > 1) scroller.scrollTop -= Math.min(over, spare);
-        }
+        const highest = Math.min(...boxes.map(node => node.getBoundingClientRect().top));
+        const over = scrollerTop() - highest;
+        const spare = limit() - Math.max(...boxes.map(node => node.getBoundingClientRect().bottom));
+        if (over > 1 && spare > 1) scroller.scrollTop -= Math.min(over, spare);
       } else if (listChanged && adding && listRef.current && chatRef.current && foldRef.current) {
         const fold = foldRef.current;
+        const listCard = listRef.current;
+        const chat = chatRef.current;
         fold.style.height = "0px";
-        const shift = listRef.current.getBoundingClientRect().top - scrollerTop();
-        if (Math.abs(shift) > 1) scroller.scrollTop += shift;
-        const edge = footTop();
-        const chatTop = chatRef.current.getBoundingClientRect().top;
-        const listBottom = listRef.current.getBoundingClientRect().bottom;
-        const cut = [...chatRef.current.querySelectorAll("[data-volume-bubble]")].some(node => {
-          const bubble = node.getBoundingClientRect();
-          return bubble.height > 2 && bubble.top < edge - 1 && bubble.bottom > edge + 1;
-        });
-        if (listBottom <= edge + 1 && (cut || chatTop < edge - 1)) {
-          const gap = edge - chatRef.current.getBoundingClientRect().top;
-          if (gap > 1) fold.style.height = `${Math.ceil(gap)}px`;
+        fold.style.display = "none";
+        const headBottom = () => document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? scrollerTop();
+        const pinList = () => {
+          const top = headBottom();
+          const edge = footTop();
+          const box = listCard.getBoundingClientRect();
+          if (box.height > edge - top + 1) return;
+          if (box.bottom > edge - 2) scroller.scrollTop += box.bottom - (edge - 2);
+          const next = listCard.getBoundingClientRect();
+          if (next.top < top - 1) scroller.scrollTop -= top - next.top;
+        };
+        pinList();
+        const marks = () => [...chat.querySelectorAll("[data-volume-bubble], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")];
+        for (let pass = 0; pass < 8; pass += 1) {
+          const node = marks().find(item => {
+            const box = item.getBoundingClientRect();
+            if (box.height < 2 || box.width < 2) return false;
+            const top = headBottom();
+            const edge = footTop();
+            return (box.top < edge - 1 && box.bottom > edge + 1) || (box.top < top - 1 && box.bottom > top + 1);
+          });
+          if (!node) break;
+          const box = node.getBoundingClientRect();
+          const top = headBottom();
+          const edge = footTop();
+          const cutsFoot = box.top < edge - 1 && box.bottom > edge + 1;
+          if (!cutsFoot) {
+            scroller.scrollTop -= top - box.top + 2;
+            continue;
+          }
+          const up = box.bottom - edge + 2;
+          const down = edge - box.top + 2;
+          const listBox = listCard.getBoundingClientRect();
+          const upKeepsList = listBox.top - up >= top - 1 && listBox.bottom - up <= edge + 1;
+          const downKeepsList = listBox.bottom + down <= edge + 1 && listBox.top + down >= top - 1;
+          if (upKeepsList && (!downKeepsList || up <= down)) scroller.scrollTop += up;
+          else if (downKeepsList) scroller.scrollTop -= down;
+          else break;
         }
       }
     }
