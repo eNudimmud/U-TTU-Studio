@@ -23,6 +23,7 @@ import { FRAMING_POSES, type Framing, type Look } from "@/lib/repere3d/styles";
 import type { SourceId } from "@/lib/repere3d/sources";
 import { demiChamp, lireContexte, type Contexte } from "@/lib/repere3d/contexte";
 import { pace } from "@/lib/repere3d/pace";
+import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, type VolumeLike } from "./volume-meshes";
 
 export type LoadState = "idle" | "loading" | "ready" | "empty" | "offline" | "rate" | "fail";
 
@@ -263,6 +264,11 @@ export class Reperage3D {
   private rollDeg = 0;
   private applying = false;
   private disposed = false;
+  private volumeRoot: THREE.Group | null = null;
+  private volumeVolumes: VolumeLike[] = [];
+  private volumeMode = false;
+  private volumeNight = false;
+  private volumeIndoor = false;
   private readonly resizeObserver: ResizeObserver;
   private readonly materials = {
     groundCarte: new THREE.MeshLambertMaterial({ color: 0xffffff }),
@@ -430,8 +436,9 @@ export class Reperage3D {
     this.rtColor.setSize(Math.round(w * pr), Math.round(h * pr));
     this.rtNormal.setSize(Math.round(w * pr), Math.round(h * pr));
     this.camera.aspect = w / h;
-    this.camera.fov = Math.min(120, this.viewFov());
+    this.camera.fov = this.volumeMode ? this.fov : Math.min(120, this.viewFov());
     this.camera.updateProjectionMatrix();
+    if (this.volumeMode) this.frameVolumeCamera();
     this.requestRender();
   }
 
@@ -461,6 +468,17 @@ export class Reperage3D {
     this.sunLight.castShadow = this.look !== "trait";
     this.hemi.intensity = this.look === "ombres" ? 0.55 : this.look === "volumes" ? 1.35 : 1.1;
     this.sunLight.intensity = this.look === "ombres" ? 2.6 : this.look === "volumes" ? 2.8 : 2.1;
+    if (this.volumeMode) {
+      this.hemi.color.set(this.volumeNight ? 0x243044 : 0xc5d0dc);
+      this.hemi.groundColor.set(this.volumeNight ? 0x2a2118 : 0x6a645c);
+      this.hemi.intensity = this.volumeNight ? 0.5 : 0.85;
+      this.sunLight.color.set(this.volumeNight ? 0xffc48a : 0xfff4e4);
+      this.sunLight.intensity = this.volumeNight ? 1.15 : 1.45;
+    } else {
+      this.hemi.color.set(0xffffff);
+      this.hemi.groundColor.set(0x888888);
+      this.sunLight.color.set(0xffffff);
+    }
     if (this.look === "carte" && this.swiss && this.photoState === "none") void this.loadSwissPhoto();
   }
 
@@ -481,7 +499,7 @@ export class Reperage3D {
     const r = this.renderer;
     this.placeSun();
     this.scene.background = null;
-    r.setClearColor(this.look === "carte" ? 0xdfe6ec : this.look === "volumes" ? 0xeeeeec : 0xffffff, 1);
+    r.setClearColor(this.skyHex(), 1);
     r.setRenderTarget(colorTarget);
     r.clear();
     r.render(this.scene, camera);
@@ -511,14 +529,90 @@ export class Reperage3D {
     const range = this.depthRange();
     u.depthNear.value = range.near;
     u.depthFar.value = range.far;
-    (u.sky.value as THREE.Color).set(this.look === "carte" ? 0xdfe6ec : this.look === "volumes" ? 0xeeeeec : 0xfbfaf8);
+    (u.sky.value as THREE.Color).set(this.volumeMode ? this.skyHex() : this.look === "carte" ? 0xdfe6ec : this.look === "volumes" ? 0xeeeeec : 0xfbfaf8);
     r.setRenderTarget(out);
     r.render(this.quadScene, this.quadCamera);
     r.setRenderTarget(null);
   }
 
   /** Depth map range in metres: tight around what the frame shows, so the greys carry shape. */
+  private skyHex(): number {
+    if (this.volumeMode) return this.volumeNight ? 0x121722 : this.volumeIndoor ? 0x2a303a : 0x3c4654;
+    if (this.look === "carte") return 0xdfe6ec;
+    if (this.look === "volumes") return 0xeeeeec;
+    return 0xffffff;
+  }
+
+  /** Show an invented scene in the camera step. City geometry stays out of the clearance rays. */
+  presentVolumes(volumes: readonly VolumeLike[], night: boolean): void {
+    this.abort?.abort();
+    if (this.volumeRoot) {
+      disposeVolumeGroup(this.volumeRoot);
+      this.volumeRoot = null;
+    }
+    this.volumeMode = true;
+    this.volumeNight = night;
+    this.volumeIndoor = volumes.some(volume => volume.kind === "wall");
+    if (this.ground) this.ground.removeFromParent();
+    if (this.buildings) this.buildings.removeFromParent();
+    this.footprints = [];
+    this.buildingCount = Math.max(1, volumes.filter(volume => volume.kind !== "ground").length);
+    this.frame = new LocalFrame(0, 0);
+    this.sample = () => 0;
+    this.base = 0;
+    this.radius = 28;
+    this.sources = new Set();
+    this.volumeVolumes = volumes.map(volume => ({ ...volume, pos: [...volume.pos] as [number, number, number], size: [...volume.size] as [number, number, number] }));
+    this.volumeRoot = buildVolumeGroup(volumes, night);
+    this.scene.add(this.volumeRoot);
+    this.setStreetControls(false);
+    this.fov = 42;
+    this.frameVolumeCamera();
+    this.applyLook();
+    this.requestRender();
+    this.emitView();
+  }
+
+  private leaveVolumes(): void {
+    if (this.volumeRoot) {
+      disposeVolumeGroup(this.volumeRoot);
+      this.volumeRoot = null;
+    }
+    if (this.ground) {
+      this.ground.visible = true;
+      if (!this.ground.parent) this.scene.add(this.ground);
+    }
+    if (this.buildings) {
+      this.buildings.visible = true;
+      if (!this.buildings.parent) this.scene.add(this.buildings);
+    }
+    if (!this.volumeMode) return;
+    this.volumeVolumes = [];
+    this.volumeMode = false;
+    this.volumeNight = false;
+    this.volumeIndoor = false;
+    this.setStreetControls(this.street);
+  }
+
+  /** The invented scene fills the real canvas. The city 16:9 widening stays off. */
+  private frameVolumeCamera(): void {
+    if (!this.volumeVolumes.length) return;
+    const w = Math.max(2, this.host.clientWidth);
+    const h = Math.max(2, this.host.clientHeight);
+    this.camera.fov = this.fov;
+    this.camera.aspect = w / h;
+    const framed = frameVolumes(this.camera, this.volumeVolumes, w / h);
+    this.controls.target.copy(framed.target);
+    this.controls.minDistance = 0.8;
+    this.controls.maxDistance = 90;
+    this.controls.update();
+  }
+
   private depthRange(): { near: number; far: number } {
+    if (this.volumeMode) {
+      const distance = this.camera.position.distanceTo(this.controls.target);
+      return { near: 0.2, far: Math.max(12, distance * 3) };
+    }
     if (this.street) return { near: 0.5, far: 260 };
     const d = this.camera.position.distanceTo(this.controls.target);
     return { near: Math.max(1, d * 0.3), far: Math.max(200, Math.min(4000, d * 2.4)) };
@@ -526,11 +620,21 @@ export class Reperage3D {
 
   private renderNow() {
     if (this.disposed) return;
+    if (this.volumeMode) {
+      this.host.dataset.volumeFov = String(Math.round(this.camera.fov));
+      this.host.dataset.volumeDist = String(Math.round(this.camera.position.distanceTo(this.controls.target)));
+    }
     this.updateClip(this.camera);
     this.renderPasses(this.rtColor, this.rtNormal, null, MODE[this.look], this.camera, this.renderer.getPixelRatio());
   }
 
   private updateClip(camera: THREE.PerspectiveCamera) {
+    if (this.volumeMode) {
+      camera.near = 0.08;
+      camera.far = 160;
+      camera.updateProjectionMatrix();
+      return;
+    }
     const d = camera.position.distanceTo(this.controls.target);
     camera.near = this.street ? 0.3 : Math.max(1, d / 200);
     camera.far = this.street ? 4000 : Math.max(3000, d * 8);
@@ -920,6 +1024,7 @@ export class Reperage3D {
   }
 
   async load(place: { lat: number; lon: number }, radius: number): Promise<LoadResult> {
+    this.leaveVolumes();
     this.abort?.abort();
     const abort = new AbortController();
     this.abort = abort;
@@ -1602,6 +1707,7 @@ export class Reperage3D {
     canvas.removeEventListener("pointermove", this.onFingerMove);
     for (const kind of ["pointerup", "pointercancel"] as const) canvas.removeEventListener(kind, this.onFingerUp);
     this.controls.dispose();
+    disposeVolumeGroup(this.volumeRoot);
     for (const mesh of [this.ground, this.buildings]) mesh?.geometry.dispose();
     for (const texture of Object.values(this.textures)) texture?.dispose();
     for (const material of Object.values(this.materials)) material.dispose();

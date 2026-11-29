@@ -1,0 +1,286 @@
+// Grey volumes for an invented scene. Shapes stay simple and recognisable.
+// The gold mark is never built here: the stage draws the ground cross while a piece is dragged.
+
+import * as THREE from "three";
+
+export interface VolumeLike {
+  id: string;
+  kind: string;
+  shape: string;
+  pos: [number, number, number];
+  size: [number, number, number];
+  rotY: number;
+}
+
+const COLOR: Record<string, number> = {
+  ground: 0x6a645c,
+  wall: 0x7c776f,
+  parapet: 0x756e66,
+  railing: 0xc4c8ce,
+  post: 0x9a9aa2,
+  chair: 0x8d7f72,
+  table: 0x8a735c,
+  person: 0xefeae2,
+  fridge: 0xd4d4dc,
+  sink: 0xc6c6ce,
+  car: 0x3c3e46,
+  lamp: 0x8e8e96,
+  tree: 0x5c564c,
+  plant: 0x4d5c46,
+  sofa: 0x6a6560,
+  building: 0x8e8e96,
+  box: 0x7a7a82,
+};
+
+function colorOf(kind: string, night: boolean): number {
+  if (kind === "ground" && night) return 0x4e4944;
+  return COLOR[kind] ?? 0x8a8a90;
+}
+
+function mat(color: number): THREE.MeshLambertMaterial {
+  return new THREE.MeshLambertMaterial({ color });
+}
+
+function box(w: number, h: number, d: number, y: number, color: number): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.04, w), Math.max(0.04, h), Math.max(0.04, d)), mat(color));
+  mesh.position.y = y;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** A piece standing on the floor, built in metres, origin at the bottom centre. */
+function standing(volume: VolumeLike): THREE.Group {
+  const [w, h, d] = volume.size;
+  const group = new THREE.Group();
+  const tone = colorOf(volume.kind, false);
+  const shape = volume.shape;
+  if (shape === "person" || volume.kind === "person") {
+    group.add(box(w * 0.34, h * 0.46, d * 0.55, h * 0.23, tone));
+    group.add(box(w * 0.72, h * 0.32, d * 0.7, h * 0.62, 0xe4ddd4));
+    group.add(box(w * 0.46, h * 0.2, d * 0.62, h * 0.88, tone));
+    return group;
+  }
+  if (shape === "chair" || volume.kind === "chair") {
+    const seat = h * 0.5;
+    group.add(box(w * 0.86, 0.07, d * 0.86, seat, tone));
+    group.add(box(w * 0.86, h - seat, 0.07, seat + (h - seat) / 2, 0x7a6e62));
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      group.add(box(0.06, seat, 0.06, seat / 2, 0x6e645c));
+      group.children[group.children.length - 1].position.x = sx * w * 0.36;
+      group.children[group.children.length - 1].position.z = sz * d * 0.36;
+    }
+    return group;
+  }
+  if (shape === "table" || volume.kind === "table") {
+    group.add(box(w, 0.08, d, h - 0.04, tone));
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      const leg = box(0.08, h - 0.08, 0.08, (h - 0.08) / 2, 0x6a5e52);
+      leg.position.x = sx * (w * 0.4);
+      leg.position.z = sz * (d * 0.4);
+      group.add(leg);
+    }
+    return group;
+  }
+  if (shape === "fridge" || volume.kind === "fridge") {
+    group.add(box(w, h, d, h / 2, tone));
+    group.add(box(w * 0.92, 0.03, 0.02, h * 0.62, 0x9a9aa4));
+    return group;
+  }
+  if (shape === "sink" || volume.kind === "sink") {
+    group.add(box(w, h * 0.86, d, h * 0.43, tone));
+    group.add(box(w * 0.62, 0.08, d * 0.48, h * 0.9, 0x9ea0a8));
+    return group;
+  }
+  if (shape === "railing" || volume.kind === "railing") {
+    const alongX = w >= d;
+    const length = alongX ? w : d;
+    const posts = Math.max(2, Math.round(length / 1.05));
+    for (let i = 0; i < posts; i += 1) {
+      const post = box(0.06, h, 0.06, h / 2, tone);
+      const t = posts === 1 ? 0 : (i / (posts - 1) - 0.5) * length;
+      if (alongX) post.position.x = t;
+      else post.position.z = t;
+      group.add(post);
+    }
+    for (const height of [h * 0.42, h * 0.92]) {
+      const rail = box(alongX ? length : 0.05, 0.04, alongX ? 0.05 : length, height, tone);
+      group.add(rail);
+    }
+    return group;
+  }
+  if (shape === "car" || volume.kind === "car") {
+    group.add(box(w, h * 0.42, d, h * 0.28, tone));
+    const cabin = box(w * 0.72, h * 0.4, d * 0.42, h * 0.68, 0x5a5c66);
+    cabin.position.z = -d * 0.06;
+    group.add(cabin);
+    return group;
+  }
+  if (shape === "lamp" || volume.kind === "lamp") {
+    group.add(box(0.08, h * 0.86, 0.08, h * 0.43, tone));
+    group.add(box(w, h * 0.1, d, h * 0.94, 0xd8d4c8));
+    return group;
+  }
+  if (shape === "tree" || volume.kind === "tree") {
+    group.add(box(w * 0.22, h * 0.42, d * 0.22, h * 0.21, 0x6a5a48));
+    group.add(box(w, h * 0.55, d, h * 0.7, tone));
+    return group;
+  }
+  if (shape === "plant" || volume.kind === "plant") {
+    group.add(box(w * 0.55, h * 0.28, d * 0.55, h * 0.14, 0x6a5a48));
+    group.add(box(w, h * 0.62, d, h * 0.62, tone));
+    return group;
+  }
+  group.add(box(w, h, d, h / 2, tone));
+  return group;
+}
+
+export function buildVolumeGroup(volumes: readonly VolumeLike[], night: boolean): THREE.Group {
+  const root = new THREE.Group();
+  root.name = "volumes";
+  for (const volume of volumes) {
+    const piece = new THREE.Group();
+    piece.name = volume.id;
+    piece.userData.volumeId = volume.id;
+    piece.userData.kind = volume.kind;
+    piece.userData.base = [...volume.size];
+    if (volume.kind === "ground") {
+      const mesh = box(volume.size[0], volume.size[1], volume.size[2], 0, colorOf("ground", night));
+      piece.add(mesh);
+      piece.position.set(volume.pos[0], volume.pos[1], volume.pos[2]);
+    } else {
+      const body = standing(volume);
+      for (const child of body.children) {
+        const material = (child as THREE.Mesh).material as THREE.MeshLambertMaterial;
+        if (night && volume.kind !== "person") material.color.offsetHSL(0, 0, -0.04);
+      }
+      piece.add(body);
+      piece.position.set(volume.pos[0], 0, volume.pos[2]);
+      piece.rotation.y = volume.rotY || 0;
+    }
+    root.add(piece);
+  }
+  return root;
+}
+
+export function disposeVolumeGroup(group: THREE.Object3D | null): void {
+  if (!group) return;
+  group.traverse(node => {
+    const mesh = node as THREE.Mesh;
+    if (mesh.geometry) mesh.geometry.dispose();
+    const material = mesh.material;
+    if (Array.isArray(material)) material.forEach(item => item.dispose());
+    else material?.dispose();
+  });
+  group.removeFromParent();
+}
+
+export interface Frame {
+  indoor: boolean;
+  target: THREE.Vector3;
+  distance: number;
+  yaw: number;
+  pitch: number;
+}
+
+function contentBox(volumes: readonly VolumeLike[]): THREE.Box3 {
+  const box = new THREE.Box3();
+  const others = volumes.filter(volume => volume.kind !== "ground");
+  const ground = volumes.find(volume => volume.kind === "ground");
+  const source = others.length ? others : volumes;
+  for (const volume of source) {
+    const y = volume.kind === "ground" ? volume.pos[1] : 0;
+    const hy = volume.size[1] / 2;
+    box.expandByPoint(new THREE.Vector3(volume.pos[0] - volume.size[0] / 2, y, volume.pos[2] - volume.size[2] / 2));
+    box.expandByPoint(new THREE.Vector3(volume.pos[0] + volume.size[0] / 2, y + (volume.kind === "ground" ? volume.size[1] : volume.size[1]), volume.pos[2] + volume.size[2] / 2));
+    void hy;
+  }
+  if (ground && others.length) {
+    const span = Math.max(ground.size[0], ground.size[2]);
+    const size = box.getSize(new THREE.Vector3());
+    const content = Math.max(size.x, size.z, 0.5);
+    if (span < content * 1.85) {
+      box.expandByPoint(new THREE.Vector3(ground.pos[0] - ground.size[0] / 2, 0, ground.pos[2] - ground.size[2] / 2));
+      box.expandByPoint(new THREE.Vector3(ground.pos[0] + ground.size[0] / 2, 0.2, ground.pos[2] + ground.size[2] / 2));
+    }
+  }
+  if (box.isEmpty()) box.set(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 1, 1));
+  return box;
+}
+
+/** Place the camera so the pieces fill the view, with room around them. Indoors, stand at the opening. */
+export function frameVolumes(camera: THREE.PerspectiveCamera, volumes: readonly VolumeLike[], aspect: number): Frame {
+  const indoor = volumes.some(volume => volume.kind === "wall");
+  const box = contentBox(volumes);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const span = Math.max(size.x, size.z, size.y, 1.2);
+  const fov = 42;
+  camera.fov = fov;
+  camera.aspect = aspect > 0 ? aspect : 1;
+  camera.near = 0.05;
+  camera.far = 200;
+  const target = new THREE.Vector3(center.x, Math.min(1.05, Math.max(0.55, size.y * 0.32)), center.z);
+  let distance = (span * 0.5) / Math.tan(THREE.MathUtils.degToRad(fov) / 2) * 1.18;
+  let yaw = indoor ? 0.18 : 0.62;
+  let pitch = indoor ? 0.22 : 0.46;
+  const place = () => {
+    if (indoor) {
+      const stand = Math.max(distance, size.z * 0.9, 2.2);
+      camera.position.set(
+        center.x + stand * 0.14,
+        Math.max(1.28, Math.min(1.75, size.y * 0.46)),
+        box.min.z - stand * 0.62,
+      );
+    } else {
+      camera.position.set(
+        target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
+        target.y + Math.sin(pitch) * distance,
+        target.z + Math.cos(yaw) * Math.cos(pitch) * distance,
+      );
+    }
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+  };
+  place();
+  const width = 640;
+  const height = width / camera.aspect;
+  for (let i = 0; i < 14; i += 1) {
+    const projected = projectBox(camera, box, width, height);
+    const fill = Math.max(projected.w / width, projected.h / height);
+    if (!Number.isFinite(fill) || fill > 0.8) distance *= Math.min(1.5, Math.max(1.1, (fill || 2) / 0.68));
+    else if (fill < 0.52) distance *= Math.max(0.7, Math.min(0.92, fill / 0.68));
+    else break;
+    place();
+  }
+  const offset = camera.position.clone().sub(target);
+  const spherical = new THREE.Spherical().setFromVector3(offset);
+  yaw = spherical.theta;
+  pitch = Math.PI / 2 - spherical.phi;
+  distance = spherical.radius;
+  return { indoor, target, distance, yaw, pitch };
+}
+
+export function projectBox(camera: THREE.Camera, box: THREE.Box3, width: number, height: number): { w: number; h: number } {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        const point = new THREE.Vector3(x, y, z).project(camera);
+        xs.push((point.x * 0.5 + 0.5) * width);
+        ys.push((-point.y * 0.5 + 0.5) * height);
+      }
+    }
+  }
+  return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+}
+
+export function volumeBox(volume: VolumeLike): THREE.Box3 {
+  const y0 = volume.kind === "ground" ? volume.pos[1] - volume.size[1] / 2 : 0;
+  const y1 = volume.kind === "ground" ? volume.pos[1] + volume.size[1] / 2 : volume.size[1];
+  return new THREE.Box3(
+    new THREE.Vector3(volume.pos[0] - volume.size[0] / 2, y0, volume.pos[2] - volume.size[2] / 2),
+    new THREE.Vector3(volume.pos[0] + volume.size[0] / 2, y1, volume.pos[2] + volume.size[2] / 2),
+  );
+}

@@ -17,6 +17,8 @@ export async function proxy(request: NextRequest) {
     return rememberStoryboard(request, response);
   }
   if (request.nextUrl.pathname.startsWith("/api/router")) return rememberStoryboard(request, await relayRouter(request));
+  // The invented-scene step is this studio, not a Comfy route. Every other /api path stays on Comfy.
+  if (request.nextUrl.pathname === "/api/volumes") return rememberStoryboard(request, NextResponse.next());
   // Comfy media is same-site only when the frame is this host.
   const comfy = await proxyComfy(request);
   return rememberStoryboard(request, comfy ?? NextResponse.next());

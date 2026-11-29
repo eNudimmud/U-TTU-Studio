@@ -1,0 +1,265 @@
+"use client";
+
+// The invented scene, once Uttu has placed it. Drag a piece, or tell her what to change.
+// The two suggestions are computed from the pieces that are here now.
+
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { addKind, nudgePiece, type Nudge } from "@/lib/volumes/edit";
+import { definite, indefinite, nearPhrase, ofPhrase, withIndex } from "@/lib/volumes/phrases";
+import { acceptScene, listedVolumes, pieceIndex, VOLUME_STEP_BILLED, VOLUME_STEP_CREDITS, type Volume, type VolumeChange, type VolumeScene } from "@/lib/volumes/schema";
+import { formatEstimate } from "@/lib/credits";
+import { suggestions, type Suggestion } from "@/lib/volumes/suggest";
+import { VolumeStage } from "./volume-stage";
+
+const ADD_KINDS = ["wall", "person", "chair", "table", "car", "lamp", "plant", "box"] as const;
+
+interface Line {
+  who: "uttu" | "you";
+  text: string;
+}
+
+interface Props {
+  scene: VolumeScene;
+  onScene(scene: VolumeScene): void;
+  headingRef?: RefObject<HTMLHeadingElement | null>;
+}
+
+export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
+  const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<VolumeStage | null>(null);
+  const foldRef = useRef<HTMLDivElement>(null);
+  const chatRef = useRef<HTMLElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [stick, setStick] = useState(false);
+  const [lines, setLines] = useState<Line[]>([{ who: "uttu", text: t("rep3d.invent.hello") }]);
+  const skip = useRef(true);
+  const sceneRef = useRef(scene);
+  const structureRef = useRef("");
+  sceneRef.current = scene;
+  const placed = listedVolumes(scene);
+  const ideas = useMemo(() => suggestions(scene), [scene]);
+
+  function nameOf(volume: Volume): string {
+    return withIndex(t(`rep3d.invent.kind.${volume.kind}`), pieceIndex(scene, volume));
+  }
+
+  function reply(change: VolumeChange): string {
+    if (change.type === "none" || change.type === "invalid" || !("kind" in change)) return t("rep3d.invent.need");
+    const label = withIndex(t(`rep3d.invent.kind.${change.kind}`), change.index);
+    if (change.type === "move") return t("rep3d.invent.didMove", { name: definite(label, change.kind, locale), where: t(`rep3d.invent.where.${change.dir}`) });
+    if (change.type === "resize") return t("rep3d.invent.didResize", { of: ofPhrase(label, change.kind, locale) });
+    if (change.type === "add") return t("rep3d.invent.didAdd", { name: indefinite(label, change.kind, locale) });
+    return t("rep3d.invent.didRemove", { name: definite(label, change.kind, locale) });
+  }
+
+  function ideaText(item: Suggestion): string {
+    if (item.type === "closer") {
+      const name = definite(withIndex(t(`rep3d.invent.kind.${item.kind}`), item.index), item.kind, locale);
+      return t("rep3d.invent.sugCloser", { name });
+    }
+    return t("rep3d.invent.sugAdd", {
+      object: indefinite(t(`rep3d.invent.kind.${item.kind}`), item.kind, locale),
+      near: nearPhrase(t(`rep3d.invent.kind.${item.near}`), item.near, locale),
+    });
+  }
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const stage = new VolumeStage(host);
+    stageRef.current = stage;
+    stage.onSelect = id => setSelected(id);
+    stage.onPlace = (id, x, z) => {
+      const current = sceneRef.current;
+      onScene({
+        ...current,
+        volumes: current.volumes.map(volume => volume.id === id
+          ? { ...volume, pos: [x, volume.kind === "ground" ? volume.pos[1] : 0, z] }
+          : volume),
+      });
+    };
+    stage.setScene(scene.volumes, scene.night, true);
+    structureRef.current = structureOf(scene);
+    return () => {
+      stage.dispose();
+      stageRef.current = null;
+    };
+    // The stage is created once. Later scene edits go through the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (skip.current) {
+      skip.current = false;
+      return;
+    }
+    const structure = structureOf(scene);
+    if (structureRef.current !== structure) {
+      structureRef.current = structure;
+      stage.setScene(scene.volumes, scene.night, false);
+      return;
+    }
+    stage.sync(scene.volumes);
+  }, [scene]);
+
+  useEffect(() => {
+    stageRef.current?.select(selected);
+  }, [selected]);
+
+  useLayoutEffect(() => {
+    const fold = foldRef.current;
+    const scroller = fold?.closest(".u-rv-body");
+    if (!fold || !(scroller instanceof HTMLElement)) return;
+    if (lines.length > 1 || window.matchMedia("(min-width: 1100px)").matches) {
+      fold.style.height = "0px";
+      return;
+    }
+    const scrollerBox = scroller.getBoundingClientRect();
+    const foldBox = fold.getBoundingClientRect();
+    const top = scroller.scrollTop + (foldBox.top - scrollerBox.top);
+    const extra = Math.max(0, scroller.clientHeight - top);
+    fold.style.height = `${extra}px`;
+  }, [lines.length, scene]);
+
+  useLayoutEffect(() => {
+    if (!stick) return;
+    const scroller = chatRef.current?.closest(".u-rv-body");
+    const foot = document.querySelector(".u-rv-foot");
+    const bubble = logRef.current?.querySelector("[data-volume-bubble='last']");
+    const field = chatRef.current?.querySelector("[data-volume-input]");
+    if (!(scroller instanceof HTMLElement) || !(bubble instanceof HTMLElement) || !(field instanceof HTMLElement)) return;
+    const limit = (foot?.getBoundingClientRect().top ?? scroller.getBoundingClientRect().bottom) - 16;
+    const bottom = Math.max(bubble.getBoundingClientRect().bottom, field.getBoundingClientRect().bottom);
+    if (bottom > limit) scroller.scrollTop += bottom - limit + 1;
+    setStick(false);
+  }, [stick, lines]);
+
+  function applyLocal(next: VolumeScene, keep: string | null) {
+    const accepted = acceptScene(JSON.stringify(next));
+    if (!accepted.ok) return;
+    setSelected(keep);
+    onScene(accepted.scene);
+  }
+
+  function nudge(act: Nudge) {
+    if (!selected) return;
+    const next = nudgePiece(scene, selected, act);
+    applyLocal(next, act === "remove" ? null : selected);
+  }
+
+  function add(kind: string) {
+    const next = addKind(scene, kind);
+    const added = next.volumes[next.volumes.length - 1];
+    applyLocal(next, added?.id ?? null);
+    setAdding(false);
+  }
+
+  async function send(text: string) {
+    const line = text.trim();
+    if (!line || busy) return;
+    setLines(current => [...current, { who: "you", text: line }]);
+    setDraft("");
+    setBusy(true);
+    setStick(true);
+    try {
+      const response = await fetch("/api/volumes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: line, scene }),
+      });
+      const data = await response.json().catch(() => null) as { ok?: boolean; scene?: VolumeScene; change?: VolumeChange } | null;
+      const accepted = data?.scene ? acceptScene(JSON.stringify(data.scene)) : { ok: false as const };
+      if (!data?.ok || !accepted.ok) {
+        setLines(current => [...current, { who: "uttu", text: t("rep3d.invent.invalidKeep") }]);
+        return;
+      }
+      const change = data.change ?? { type: "none" as const };
+      if (change.type === "none" || change.type === "invalid") {
+        setLines(current => [...current, { who: "uttu", text: t("rep3d.invent.need") }]);
+        return;
+      }
+      onScene(accepted.scene);
+      setLines(current => [...current, { who: "uttu", text: reply(change) }]);
+    } catch {
+      setLines(current => [...current, { who: "uttu", text: t("rep3d.invent.invalidKeep") }]);
+    } finally {
+      setBusy(false);
+      setStick(true);
+    }
+  }
+
+  const lastUttu = lines.reduce((at, line, index) => line.who === "uttu" ? index : at, -1);
+
+  return <section className="u-rv-screen u-vol-screen" data-rv-screen="1" data-invent="work">
+    <div className="u-vol-work">
+      <div className="u-vol-head">
+        <h1 className="u-rv-display is-sm" ref={headingRef} tabIndex={-1}>{t("rep3d.invent.workTitle")}</h1>
+        <p className="u-rv-place" data-volume-label="">{scene.label}</p>
+        <VolumeFree />
+      </div>
+      <div className="u-vol-stage">
+        <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")} />
+        <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
+      </div>
+      <section className="u-vol-panel" aria-labelledby="u-vol-pieces">
+        <div className="u-vol-panel-top">
+          <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>
+          <button type="button" className="u-rv-secondary u-vol-add" data-volume-add="" aria-expanded={adding} onClick={() => setAdding(open => !open)}>{t("rep3d.invent.add")}</button>
+        </div>
+        <p className="u-rv-note">{t("rep3d.invent.addHint")}</p>
+        {adding && <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.add")}>
+          {ADD_KINDS.map(kind => <button key={kind} type="button" data-volume-add-kind={kind} onClick={() => add(kind)}>{t(`rep3d.invent.kind.${kind}`)}</button>)}
+        </div>}
+        <div className="u-vol-pieces">
+          {placed.map(volume => <button key={volume.id} type="button" className="u-vol-piece" data-volume-piece={volume.kind} aria-pressed={selected === volume.id} onClick={() => setSelected(volume.id)}>
+            <i data-swatch={volume.kind} aria-hidden="true" />
+            <span>{nameOf(volume)}</span>
+          </button>)}
+        </div>
+        {selected && <div className="u-vol-acts" role="group" aria-label={t("rep3d.invent.pieces")}>
+          {(["left", "right", "near", "far", "bigger", "smaller", "remove"] as const).map(act => <button key={act} type="button" data-volume-act={act} onClick={() => nudge(act)}>{t(`rep3d.invent.act.${act}`)}</button>)}
+        </div>}
+      </section>
+      <div className="u-vol-fold" ref={foldRef} data-volume-fold="" />
+      <section className="u-vol-panel u-vol-chat" ref={chatRef} aria-labelledby="u-vol-chat">
+        <p className="u-rv-label" id="u-vol-chat">{t("rep3d.invent.chat")}</p>
+        <div className="u-vol-log" ref={logRef} data-volume-chat="">
+          {lines.map((line, index) => <p key={`${line.who}-${index}`} className={line.who === "you" ? "u-vol-bubble is-you" : "u-vol-bubble"} data-volume-bubble={line.who === "uttu" && index === lastUttu ? "last" : line.who}>
+            <b>{line.who === "you" ? t("rep3d.invent.you") : "Uttu"}</b>
+            <span>{line.text}</span>
+          </p>)}
+        </div>
+        <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.chat")}>
+          {ideas.map(item => <button key={item.id} type="button" data-volume-suggest={item.type} disabled={busy} aria-describedby={busy ? "u-vol-send-why" : undefined} onClick={() => void send(ideaText(item))}>{ideaText(item)}</button>)}
+        </div>
+        <form className="u-vol-compose" onSubmit={event => { event.preventDefault(); void send(draft); }}>
+          <input data-volume-input="" value={draft} maxLength={240} placeholder={t("rep3d.invent.chatPh")} aria-label={t("rep3d.invent.chatPh")} onChange={event => setDraft(event.target.value)} />
+          <button type="submit" className="u-rv-secondary" data-volume-send="" disabled={busy || draft.trim().length < 2} aria-describedby={busy || draft.trim().length < 2 ? "u-vol-send-why" : undefined}>{t("rep3d.invent.send")}</button>
+          {(busy || draft.trim().length < 2) && <p className="sr-only" id="u-vol-send-why">{busy ? t("rep3d.invent.busyWhy") : t("rep3d.invent.sendWhy")}</p>}
+        </form>
+      </section>
+    </div>
+  </section>;
+}
+
+export function VolumeFree() {
+  const { t } = useI18n();
+  const { locale } = useLocaleSwitch();
+  if (VOLUME_STEP_BILLED) {
+    return <p className="u-vol-free" data-invent-free="estimate">{t("rep3d.quote", { n: VOLUME_STEP_CREDITS, credits: formatEstimate(VOLUME_STEP_CREDITS, locale) })}</p>;
+  }
+  return <p className="u-vol-free" data-invent-free="yes"><b>{t("rep3d.invent.free")}</b><span>{t("rep3d.invent.freeLine")}</span></p>;
+}
+
+function structureOf(scene: VolumeScene): string {
+  return scene.volumes.map(volume => `${volume.id}:${volume.size.join(",")}:${volume.rotY}`).join("|") + (scene.night ? "n" : "d");
+}

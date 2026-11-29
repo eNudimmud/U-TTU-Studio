@@ -1259,9 +1259,10 @@
       "creer": "Créer"
     },
     "s1": {
-      "title": "Transforme un vrai lieu en",
+      "title": "Transforme un lieu, ou une idée, en",
       "titleEm": "décor",
-      "q": "Où ?"
+      "q": "Où ?",
+      "lead": "Un vrai endroit : une adresse, une place, une ville."
     },
     "eq": {
       "view": "Vue 3D",
@@ -1546,6 +1547,102 @@
         "ete": "Été",
         "automne": "Automne",
         "hiver": "Hiver"
+      }
+    },
+    "invent": {
+      "or": "ou",
+      "title": "Ou décris une scène inventée",
+      "ph": "Décris le lieu, les gens, les objets… par exemple une ruelle, quelqu’un au fond, une voiture sur le côté.",
+      "free": "Gratuit",
+      "freeLine": "Rien n’est facturé à cette étape.",
+      "build": "Uttu monte la scène",
+      "buildWhy": "Écris au moins quelques mots.",
+      "sendWhy": "Écris le changement.",
+      "busyWhy": "Uttu répond.",
+      "reading": "Uttu lit ta description…",
+      "workTitle": "Ta scène en volumes",
+      "hint": "Touche un objet pour le choisir",
+      "hintOn": "Fais glisser cet objet pour le déplacer. Glisse ailleurs pour tourner la vue.",
+      "pieces": "Ce que Uttu a placé",
+      "add": "Ajouter un objet",
+      "addHint": "Un mur, une personne, une table…",
+      "chat": "Dis à Uttu ce qu’il faut changer",
+      "chatPh": "Écris un changement…",
+      "send": "Envoyer",
+      "next": "Ensuite : choisis ta vue",
+      "foot": "Quand la scène te convient, tu passes à la caméra.",
+      "hello": "Fais glisser un objet pour le déplacer, ou dis-moi ce qu’il faut changer.",
+      "need": "Je n’ai pas compris ce changement. Utilise les boutons sous la pièce choisie, ou dis par exemple « rapproche la table ».",
+      "invalid": "Je n’ai pas pu lire ça. Aucune scène n’a été montée.",
+      "invalidKeep": "Je n’ai pas pu lire ça. La scène reste comme elle est.",
+      "you": "Toi",
+      "stage": "Vue de la scène en volumes. Touche un objet pour le choisir, puis fais-le glisser pour le déplacer.",
+      "sugCloser": "Rapproche {name}",
+      "sugAdd": "Ajoute {object} près {near}",
+      "didMove": "C’est fait. J’ai déplacé {name} {where}.",
+      "didResize": "C’est fait. J’ai changé la taille {of}.",
+      "didAdd": "C’est fait. J’ai ajouté {name}.",
+      "didRemove": "C’est fait. J’ai enlevé {name}.",
+      "where": {
+        "left": "à gauche",
+        "right": "à droite",
+        "closer": "plus près",
+        "farther": "plus loin"
+      },
+      "act": {
+        "left": "Gauche",
+        "right": "Droite",
+        "near": "Plus près",
+        "far": "Plus loin",
+        "bigger": "Plus grand",
+        "smaller": "Plus petit",
+        "remove": "Enlever"
+      },
+      "chip": {
+        "alley": {
+          "label": "Une ruelle sous la pluie",
+          "text": "Une ruelle étroite sous la pluie, un personnage au fond, une voiture garée à gauche."
+        },
+        "salon": {
+          "label": "Un salon le soir",
+          "text": "Un salon le soir, un canapé, une table, une personne près de la fenêtre."
+        },
+        "forest": {
+          "label": "Une clairière en forêt",
+          "text": "Une clairière en forêt, quelques arbres, un rocher, une personne au milieu."
+        },
+        "station": {
+          "label": "Un quai de gare",
+          "text": "Un quai de gare, un abri, un banc, une personne qui attend, un train sur la droite."
+        }
+      },
+      "kind": {
+        "person": "Personnage",
+        "table": "Table",
+        "chair": "Chaise",
+        "fridge": "Frigo",
+        "sink": "Évier",
+        "plant": "Plante",
+        "lamp": "Lampadaire",
+        "car": "Voiture",
+        "sofa": "Canapé",
+        "tree": "Arbre",
+        "rock": "Rocher",
+        "bench": "Banc",
+        "train": "Train",
+        "box": "Boîte",
+        "wall": "Mur",
+        "bed": "Lit",
+        "door": "Porte",
+        "window": "Fenêtre",
+        "counter": "Plan de travail",
+        "canopy": "Abri",
+        "building": "Immeuble",
+        "moto": "Moto",
+        "railing": "Garde-corps",
+        "parapet": "Muret",
+        "post": "Poteau",
+        "ground": "Sol"
       }
     }
   },

@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 // User-visible copy never promises « free » and always says « crédits » in full.
 const BANNED = /\bcr\.|gratuit|free\b|kostenlos|gratis/i;
 // Search keywords for Uttu's FAQ: matched against what the user types, never shown.
-const ALLOWED = /^uttu\.faq\.[^.]+\.k$/;
+// The invented-scene step is not billed, so its pill may say the word.
+const ALLOWED = /^(?:uttu\.faq\.[^.]+\.k|rep3d\.invent\.free)$/;
 
 function strings(node: unknown, path: string, out: [string, string][]) {
   if (typeof node === "string") out.push([path, node]);

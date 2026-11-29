@@ -1259,9 +1259,10 @@
       "creer": "Erstellen"
     },
     "s1": {
-      "title": "Mach aus einem echten Ort eine",
-      "titleEm": "Kulisse",
-      "q": "Wo?"
+      "title": "Mach aus einem Ort, oder einer Idee, ein",
+      "titleEm": "Dekor",
+      "q": "Wo?",
+      "lead": "Ein echter Ort: eine Adresse, ein Platz, eine Stadt."
     },
     "eq": {
       "view": "3D-Ansicht",
@@ -1546,6 +1547,102 @@
         "ete": "Sommer",
         "automne": "Herbst",
         "hiver": "Winter"
+      }
+    },
+    "invent": {
+      "or": "oder",
+      "title": "Oder beschreib eine erfundene Szene",
+      "ph": "Beschreib den Ort, die Leute, die Gegenstände… zum Beispiel eine Gasse, jemand hinten, ein Auto an der Seite.",
+      "free": "Gratis",
+      "freeLine": "Dieser Schritt wird nicht berechnet.",
+      "build": "Uttu baut die Szene",
+      "buildWhy": "Schreib erst ein paar Worte.",
+      "sendWhy": "Schreib die Änderung.",
+      "busyWhy": "Uttu antwortet.",
+      "reading": "Uttu liest deine Beschreibung…",
+      "workTitle": "Deine Szene in Volumen",
+      "hint": "Tippe ein Objekt an, um es zu wählen",
+      "hintOn": "Zieh dieses Objekt, um es zu verschieben. Zieh woanders, um die Ansicht zu drehen.",
+      "pieces": "Was Uttu platziert hat",
+      "add": "Objekt hinzufügen",
+      "addHint": "Eine Wand, eine Person, ein Tisch…",
+      "chat": "Sag Uttu, was sich ändern soll",
+      "chatPh": "Schreib eine Änderung…",
+      "send": "Senden",
+      "next": "Weiter: wähl deine Ansicht",
+      "foot": "Wenn die Szene passt, gehst du weiter zur Kamera.",
+      "hello": "Zieh ein Objekt, um es zu verschieben, oder sag mir, was sich ändern soll.",
+      "need": "Das habe ich nicht verstanden. Nutz die Knöpfe unter dem gewählten Stück, oder sag zum Beispiel « rück den Tisch näher ».",
+      "invalid": "Das konnte ich nicht lesen. Es wurde keine Szene gebaut.",
+      "invalidKeep": "Das konnte ich nicht lesen. Die Szene bleibt, wie sie ist.",
+      "you": "Du",
+      "stage": "Ansicht der Szene in Volumen. Tippe ein Objekt an, dann zieh es, um es zu verschieben.",
+      "sugCloser": "Rück {name} näher",
+      "sugAdd": "Füg {object} neben {near} hinzu",
+      "didMove": "Ist erledigt. Ich habe {name} {where}.",
+      "didResize": "Ist erledigt. Ich habe die Grösse von {of} geändert.",
+      "didAdd": "Ist erledigt. Ich habe {name} hinzugefügt.",
+      "didRemove": "Ist erledigt. Ich habe {name} entfernt.",
+      "where": {
+        "left": "nach links gerückt",
+        "right": "nach rechts gerückt",
+        "closer": "näher gerückt",
+        "farther": "weiter weggerückt"
+      },
+      "act": {
+        "left": "Links",
+        "right": "Rechts",
+        "near": "Näher",
+        "far": "Weiter weg",
+        "bigger": "Grösser",
+        "smaller": "Kleiner",
+        "remove": "Entfernen"
+      },
+      "chip": {
+        "alley": {
+          "label": "Eine Gasse im Regen",
+          "text": "Eine enge Gasse im Regen, eine Person hinten, ein Auto links geparkt."
+        },
+        "salon": {
+          "label": "Ein Wohnzimmer am Abend",
+          "text": "Ein Wohnzimmer am Abend, ein Sofa, ein Tisch, eine Person am Fenster."
+        },
+        "forest": {
+          "label": "Eine Waldlichtung",
+          "text": "Eine Waldlichtung, ein paar Bäume, ein Felsen, eine Person in der Mitte."
+        },
+        "station": {
+          "label": "Ein Bahnsteig",
+          "text": "Ein Bahnsteig, ein Unterstand, eine Bank, eine wartende Person, ein Zug rechts."
+        }
+      },
+      "kind": {
+        "person": "Person",
+        "table": "Tisch",
+        "chair": "Stuhl",
+        "fridge": "Kühlschrank",
+        "sink": "Spüle",
+        "plant": "Pflanze",
+        "lamp": "Laterne",
+        "car": "Auto",
+        "sofa": "Sofa",
+        "tree": "Baum",
+        "rock": "Felsen",
+        "bench": "Bank",
+        "train": "Zug",
+        "box": "Kiste",
+        "wall": "Wand",
+        "bed": "Bett",
+        "door": "Tür",
+        "window": "Fenster",
+        "counter": "Arbeitsplatte",
+        "canopy": "Unterstand",
+        "building": "Gebäude",
+        "moto": "Motorrad",
+        "railing": "Geländer",
+        "parapet": "Brüstung",
+        "post": "Pfosten",
+        "ground": "Boden"
       }
     }
   },
