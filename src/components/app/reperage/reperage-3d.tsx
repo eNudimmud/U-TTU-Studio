@@ -210,16 +210,18 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     const foot = footRef.current;
     const result = scroller?.querySelector("[data-rep3d-result]");
     if (!scroller || !foot || !(result instanceof HTMLElement)) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The next-step line can be taller than the opening, so pinning the result top
+    // hides the guide under the footer. Follow the video instead.
     const reveal = () => {
+      const node = result.querySelector("video");
+      const video = node instanceof HTMLElement ? node : result;
       const footTop = foot.getBoundingClientRect().top;
-      const viewTop = scroller.getBoundingClientRect().top;
-      const box = result.getBoundingClientRect();
-      const room = footTop - viewTop - 16;
-      let top = scroller.scrollTop;
-      if (box.height > room) top += box.top - viewTop;
-      else if (box.bottom > footTop - 16) top += box.bottom - (footTop - 16);
-      else return;
+      const box = video.getBoundingClientRect();
+      if (box.height < 2) return;
+      const limit = footTop - 16;
+      if (box.bottom <= limit) return;
+      const top = scroller.scrollTop + (box.bottom - limit);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       scroller.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
     };
     const frame = window.requestAnimationFrame(reveal);
@@ -230,6 +232,19 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       video?.removeEventListener("loadedmetadata", reveal);
     };
   }, [guideUrl, step]);
+
+  useLayoutEffect(() => {
+    if (step !== 2 || !preset) return;
+    const scroller = bodyRef.current;
+    const foot = footRef.current;
+    const row = scroller?.querySelector(".u-rv-amount");
+    if (!scroller || !foot || !(row instanceof HTMLElement)) return;
+    const footTop = foot.getBoundingClientRect().top;
+    const box = row.getBoundingClientRect();
+    if (box.bottom <= footTop) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [preset, step]);
   const [rue, setRue] = useState<{ state: RueState; photos: PhotoRue[]; pano: PhotoRue | null; mapillary: boolean }>({ state: "idle", photos: [], pano: null, mapillary: false });
   const [extra, setExtra] = useState<PoolItem[]>([]);
   const [chosen, setChosen] = useState<string[]>([]);
