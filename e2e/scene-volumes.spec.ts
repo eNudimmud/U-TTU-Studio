@@ -762,6 +762,8 @@ test("at 390 the open list stays below the header and the field stays above the 
   const { sheet } = await openTool(page, "fr");
   await build(page, TERRACE);
   await sheet.locator("[data-volume-add]").click();
+  await expectOpenList(page);
+  await shot(page, "fr-390-add-unselected");
   await sheet.locator("[data-volume-piece='table']").click();
   await expectOpenList(page);
   await shot(page, "fr-390-add-first");
@@ -784,6 +786,8 @@ test("at 390 the open list stays below the header and the field stays above the 
   const english = await openTool(page, "en");
   await build(page, KITCHEN.en);
   await english.sheet.locator("[data-volume-add]").click();
+  await expectOpenList(page);
+  await shot(page, "en-390-add-unselected");
   await english.sheet.locator("[data-volume-piece='fridge']").click();
   await expectOpenList(page);
   await shot(page, "en-390-add-first");
@@ -935,18 +939,52 @@ async function expectAboveFooter(page: Page) {
   expect(fit).toBe(true);
 }
 
+async function expectWholePieces(page: Page) {
+  const hit = await page.evaluate(() => {
+    if (!window.matchMedia("(min-width: 1100px)").matches) return "";
+    const pane = document.querySelector(".u-vol-pieces");
+    if (!(pane instanceof HTMLElement)) return "missing";
+    const host = pane.getBoundingClientRect();
+    const acts = document.querySelector(".u-vol-acts")?.getBoundingClientRect();
+    let lastFull = -1;
+    for (const node of pane.querySelectorAll("[data-volume-piece]")) {
+      const box = node.getBoundingClientRect();
+      const seen = Math.min(box.bottom, host.bottom) - Math.max(box.top, host.top);
+      if (seen <= 0.5) continue;
+      if (seen < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) return `sliver-${Math.round(seen)}`;
+      if (box.bottom > lastFull) lastFull = box.bottom;
+    }
+    if (pane.scrollHeight > pane.clientHeight + 1) {
+      if (getComputedStyle(pane).overflowY !== "scroll") return "scrollbar";
+      const selected = pane.querySelector("[aria-pressed='true']");
+      if (selected instanceof HTMLElement) {
+        const box = selected.getBoundingClientRect();
+        if (box.height < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) return "selected";
+      }
+    }
+    if (acts && lastFull > 0) {
+      const gap = acts.top - lastFull;
+      if (gap > 16) return `gap-${Math.round(gap)}`;
+    }
+    return "";
+  });
+  expect(hit).toBe("");
+}
+
 async function expectChatWhole(page: Page) {
   const hit = await page.evaluate(() => {
     const chat = document.querySelector(".u-vol-chat");
     const chatBox = chat?.getBoundingClientRect();
-    if (!chatBox) return "missing";
+    if (!(chat instanceof HTMLElement) || !chatBox) return "missing";
     const inside = (box: DOMRect) => box.top >= chatBox.top - 1 && box.bottom <= chatBox.bottom + 1 && box.left >= chatBox.left - 1 && box.right <= chatBox.right + 1;
+    const overlap = (box: DOMRect, host: DOMRect) => Math.min(box.bottom, host.bottom) - Math.max(box.top, host.top);
     const suggests = [...document.querySelectorAll("[data-volume-suggest]")];
     if (suggests.length < 2) return "suggests";
+    const wrap = chat.querySelector(".u-vol-chips")?.getBoundingClientRect();
     for (const node of suggests) {
       const box = node.getBoundingClientRect();
-      if (box.height < 44) return `suggest-${Math.round(box.height)}`;
-      if (!inside(box)) return "suggest-out";
+      const seen = Math.min(overlap(box, chatBox), wrap ? overlap(box, wrap) : box.height);
+      if (seen < 43.5) return `suggest-${Math.round(seen)}`;
     }
     const estimate = document.querySelector(".u-vol-chat [data-volume-estimate]")?.getBoundingClientRect();
     if (!estimate || estimate.height < 14) return `estimate-${Math.round(estimate?.height ?? 0)}`;
@@ -965,6 +1003,7 @@ async function expectChatWhole(page: Page) {
     return "";
   });
   expect(hit).toBe("");
+  await expectWholePieces(page);
 }
 
 async function expectOpenList(page: Page) {
@@ -977,6 +1016,7 @@ async function expectOpenList(page: Page) {
     const stage = document.querySelector(".u-vol-stage")?.getBoundingClientRect();
     const title = document.querySelector(".u-vol-head")?.getBoundingClientRect();
     if (!foot || !head || !listBox || !(fold instanceof HTMLElement) || !stage || !title || !(list instanceof HTMLElement)) return "missing";
+    if (getComputedStyle(fold).display !== "none") return "fold-shown";
     const foldBox = fold.getBoundingClientRect();
     if (foldBox.height > 16) return `fold-${Math.round(foldBox.height)}`;
     const band = foot.top - listBox.bottom;
@@ -990,9 +1030,13 @@ async function expectOpenList(page: Page) {
     if (listBox.top < head.bottom - 1) return "list-head";
     if (listBox.bottom > foot.top + 1) return "list-foot";
     const cuts = (box: DOMRect, edge: number) => box.height > 2 && box.top < edge - 1 && box.bottom > edge + 1;
+    if (cuts(title, head.bottom) || cuts(title, foot.top)) return "title";
+    if (cuts(stage, head.bottom) || cuts(stage, foot.top)) return "stage-cut";
     for (const node of document.querySelectorAll("[data-volume-bubble], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")) {
       const box = node.getBoundingClientRect();
-      if (cuts(box, foot.top) || cuts(box, head.bottom)) return "sliced";
+      if (cuts(box, foot.top) || cuts(box, head.bottom)) {
+        return "sliced";
+      }
     }
     for (const node of list.querySelectorAll("[data-volume-add-kind], [data-volume-piece], [data-volume-act]")) {
       const box = node.getBoundingClientRect();
@@ -1002,7 +1046,9 @@ async function expectOpenList(page: Page) {
     }
     const available = foot.top - head.bottom;
     const need = title.height + stage.height + listBox.height + 28;
-    if (need <= available + 8 && (title.top < head.bottom - 1 || stage.top < head.bottom - 1 || stage.bottom > foot.top + 1)) return "stage";
+    const picked = list.querySelector("[aria-pressed='true']");
+    if (!picked && need <= available + 8 && (title.top < head.bottom - 1 || title.bottom > foot.top + 1)) return "title-under";
+    if (need <= available + 8 && (stage.top < head.bottom - 1 || stage.bottom > foot.top + 1)) return "stage";
     if (document.documentElement.scrollWidth !== 390) return `wide-${document.documentElement.scrollWidth}`;
     return "";
   });

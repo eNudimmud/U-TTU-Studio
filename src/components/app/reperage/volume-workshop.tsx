@@ -16,6 +16,77 @@ import { VolumeStage } from "./volume-stage";
 
 const ADD_KINDS = ["wall", "person", "chair", "table", "car", "lamp", "plant", "box"] as const;
 
+function releaseListFit(list: HTMLElement, pieces: HTMLElement | null) {
+  list.style.paddingTop = "";
+  list.style.paddingBottom = "";
+  if (!pieces) return;
+  pieces.style.flex = "";
+  pieces.style.maxHeight = "";
+  pieces.style.overflowX = "";
+  pieces.style.overflowY = "";
+}
+
+// A partial row reads as a cut piece. Keep only whole rows, and take the pixels for one more row from the list's own padding.
+function snapPieceRows(list: HTMLElement, pieces: HTMLElement) {
+  releaseListFit(list, pieces);
+  const buttons = [...pieces.querySelectorAll<HTMLElement>("[data-volume-piece]")];
+  if (!buttons.length) return;
+  const first = buttons[0].getBoundingClientRect();
+  const row = first.height;
+  if (row < 20) return;
+  const below = buttons.find(button => button.getBoundingClientRect().top > first.top + row * 0.5);
+  const gap = parseFloat(getComputedStyle(pieces).rowGap || getComputedStyle(pieces).gap) || 0;
+  const pitch = below ? below.getBoundingClientRect().top - first.top : row + gap;
+  if (pitch < row) return;
+  const heightFor = (count: number) => (count <= 0 ? 0 : row + (count - 1) * pitch);
+  const rowsIn = (height: number) => {
+    if (height < row - 0.5) return 0;
+    let count = 1;
+    while (heightFor(count + 1) <= height + 0.5) count += 1;
+    return count;
+  };
+  if (pieces.scrollHeight <= pieces.clientHeight + 1) return;
+  const minPad = 4;
+  const padTop = parseFloat(getComputedStyle(list).paddingTop) || 0;
+  const padBottom = parseFloat(getComputedStyle(list).paddingBottom) || 0;
+  const recoverable = Math.max(0, padTop - minPad) + Math.max(0, padBottom - minPad);
+  let rows = rowsIn(pieces.clientHeight);
+  const need = heightFor(rows + 1) - pieces.clientHeight;
+  if (need > 0.5 && need <= recoverable + 0.5) {
+    let cut = need;
+    const fromBottom = Math.min(Math.max(0, padBottom - minPad), cut);
+    cut -= fromBottom;
+    const fromTop = Math.min(Math.max(0, padTop - minPad), cut);
+    list.style.paddingTop = `${padTop - fromTop}px`;
+    list.style.paddingBottom = `${padBottom - fromBottom}px`;
+    const grown = rowsIn(pieces.clientHeight);
+    if (grown > rows) rows = grown;
+    else {
+      list.style.paddingTop = "";
+      list.style.paddingBottom = "";
+    }
+  }
+  const snapped = heightFor(rows);
+  pieces.style.flex = `0 0 ${snapped}px`;
+  pieces.style.maxHeight = `${snapped}px`;
+  pieces.style.overflowX = "hidden";
+  const overflows = pieces.scrollHeight > pieces.clientHeight + 1;
+  pieces.style.overflowY = overflows ? "scroll" : "hidden";
+  if (!overflows) return;
+  const picked = pieces.querySelector<HTMLElement>("[aria-pressed='true']");
+  if (!picked) return;
+  const hostOf = () => pieces.getBoundingClientRect();
+  const boxOf = () => picked.getBoundingClientRect();
+  if (boxOf().top < hostOf().top - 1) pieces.scrollTop += boxOf().top - hostOf().top;
+  else if (boxOf().bottom > hostOf().bottom + 1) pieces.scrollTop += boxOf().bottom - hostOf().bottom;
+  const maxScroll = Math.max(0, pieces.scrollHeight - pieces.clientHeight);
+  pieces.scrollTop = Math.min(maxScroll, Math.max(0, Math.round(pieces.scrollTop / pitch) * pitch));
+  if (boxOf().top < hostOf().top - 1 || boxOf().bottom > hostOf().bottom + 1) {
+    const index = Math.max(0, Math.round((boxOf().top - hostOf().top + pieces.scrollTop) / pitch));
+    pieces.scrollTop = Math.min(maxScroll, index * pitch);
+  }
+}
+
 type UttuNote = "hello" | "need" | "account" | "closed" | "invalid" | "invalidKeep";
 
 type Line =
@@ -167,17 +238,12 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       // The chat keeps its chips and the estimate. The list only gets the height that is left.
       const room = side.clientHeight - chat.getBoundingClientRect().height - sideGap;
       list.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
+      const pieces = piecesRef.current;
+      if (pieces) snapPieceRows(list, pieces);
     } else if (list) {
       list.style.maxHeight = "";
+      releaseListFit(list, piecesRef.current);
       chatRef.current?.style.removeProperty("min-height");
-    }
-    const pieces = piecesRef.current;
-    const picked = pieces?.querySelector("[aria-pressed='true']");
-    if (wide && pieces && picked instanceof HTMLElement) {
-      const pane = pieces.getBoundingClientRect();
-      const box = picked.getBoundingClientRect();
-      if (box.top < pane.top - 1) pieces.scrollTop += box.top - pane.top;
-      else if (box.bottom > pane.bottom + 1) pieces.scrollTop += box.bottom - pane.bottom;
     }
     const scroller = (listRef.current ?? chatRef.current)?.closest(".u-rv-body");
     const foot = document.querySelector(".u-rv-foot");
@@ -196,6 +262,60 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         const over = scrollerTop() - highest;
         const spare = limit() - Math.max(...boxes.map(node => node.getBoundingClientRect().bottom));
         if (over > 1 && spare > 1) scroller.scrollTop -= Math.min(over, spare);
+      } else if (adding && !selected && listRef.current && foldRef.current) {
+        const fold = foldRef.current;
+        const listCard = listRef.current;
+        fold.style.height = "0px";
+        fold.style.display = "none";
+        const headBottom = () => document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? scrollerTop();
+        const title = document.querySelector(".u-vol-head");
+        listCard.style.paddingTop = "";
+        listCard.style.paddingBottom = "";
+        if (title instanceof HTMLElement) {
+          const header = headBottom();
+          const footer = footTop();
+          const titleBox = title.getBoundingClientRect();
+          const listBox = listCard.getBoundingClientRect();
+          const fits = listBox.bottom - titleBox.top <= footer - header + 24;
+          if (fits) {
+            const overflow = listBox.bottom - (footer - 1);
+            if (overflow > 0.5) {
+              const padTop = parseFloat(getComputedStyle(listCard).paddingTop) || 0;
+              const padBottom = parseFloat(getComputedStyle(listCard).paddingBottom) || 0;
+              let cut = overflow + 1;
+              const minPad = 4;
+              const fromBottom = Math.min(Math.max(0, padBottom - minPad), cut);
+              cut -= fromBottom;
+              const fromTop = Math.min(Math.max(0, padTop - minPad), cut);
+              if (fromTop + fromBottom > 0) {
+                listCard.style.paddingTop = `${padTop - fromTop}px`;
+                listCard.style.paddingBottom = `${padBottom - fromBottom}px`;
+              }
+            }
+            const under = headBottom() - title.getBoundingClientRect().top;
+            if (under > 0.5) scroller.scrollTop -= under;
+            const listNow = listCard.getBoundingClientRect();
+            const footerNow = footTop();
+            if (listNow.bottom > footerNow - 1) {
+              const spare = title.getBoundingClientRect().top - headBottom();
+              const want = listNow.bottom - (footerNow - 1);
+              if (spare > 1) scroller.scrollTop += Math.min(want, spare - 1);
+            }
+            const chat = chatRef.current;
+            if (chat) {
+              let past = 0;
+              const footerEdge = footTop();
+              for (const node of chat.querySelectorAll("[data-volume-bubble], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")) {
+                const box = node.getBoundingClientRect();
+                if (box.height < 2 || box.top >= footerEdge - 1 || box.bottom <= footerEdge + 1) continue;
+                past = Math.max(past, box.bottom - footerEdge + 1);
+              }
+              const spare = title.getBoundingClientRect().top - headBottom();
+              const shift = Math.min(past, Math.max(0, spare));
+              if (shift > 0.5) scroller.scrollTop += shift;
+            }
+          }
+        }
       } else if (listChanged && adding && listRef.current && chatRef.current && foldRef.current) {
         const fold = foldRef.current;
         const listCard = listRef.current;
@@ -213,6 +333,21 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
           if (next.top < top - 1) scroller.scrollTop -= top - next.top;
         };
         pinList();
+        const clearStraddle = (node: Element | null) => {
+          if (!node) return;
+          const top = headBottom();
+          const edge = footTop();
+          const box = node.getBoundingClientRect();
+          if (box.height < 2 || box.top >= top - 1 || box.bottom <= top + 1) return;
+          const listBox = listCard.getBoundingClientRect();
+          const out = box.bottom - top + 1;
+          if (listBox.top - out >= top - 1 && listBox.bottom - out <= edge + 1) {
+            scroller.scrollTop += out;
+            return;
+          }
+          const back = top - box.top + 1;
+          if (listBox.bottom + back <= edge + 1 && listBox.top + back >= top - 1) scroller.scrollTop -= back;
+        };
         const marks = () => [...chat.querySelectorAll("[data-volume-bubble], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")];
         for (let pass = 0; pass < 8; pass += 1) {
           const node = marks().find(item => {
@@ -240,6 +375,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
           else if (downKeepsList) scroller.scrollTop -= down;
           else break;
         }
+        clearStraddle(document.querySelector(".u-vol-head"));
+        clearStraddle(document.querySelector(".u-vol-stage"));
       }
     }
     if (stick) setStick(false);
