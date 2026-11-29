@@ -1259,9 +1259,10 @@
       "creer": "Crear"
     },
     "s1": {
-      "title": "Convierte un lugar real en un",
+      "title": "Convierte un lugar, o una idea, en un",
       "titleEm": "decorado",
-      "q": "¿Dónde?"
+      "q": "¿Dónde?",
+      "lead": "Un lugar real: una dirección, una plaza, una ciudad."
     },
     "eq": {
       "view": "Vista 3D",
@@ -1546,6 +1547,106 @@
         "ete": "Verano",
         "automne": "Otoño",
         "hiver": "Invierno"
+      }
+    },
+    "invent": {
+      "or": "o",
+      "title": "O describe una escena inventada",
+      "ph": "Describe el lugar, la gente, los objetos… por ejemplo un callejón, alguien al fondo, un coche a un lado.",
+      "free": "Gratis",
+      "freeLine": "Nada se cobra en este paso.",
+      "account": "Vincula tu cuenta de Comfy para que Uttu monte la escena. Esta llamada la paga tu cuenta.",
+      "closed": "Uttu no puede montar una escena por aquí ahora mismo.",
+      "build": "Uttu monta la escena",
+      "buildWhy": "Escribe unas palabras primero.",
+      "sendWhy": "Escribe el cambio.",
+      "busyWhy": "Uttu está respondiendo.",
+      "reading": "Uttu lee tu descripción…",
+      "workTitle": "Tu escena en volúmenes",
+      "hint": "Toca un objeto para elegirlo",
+      "hintOn": "Arrastra este objeto para moverlo. Arrastra en otro sitio para girar la vista.",
+      "pieces": "Lo que Uttu ha colocado",
+      "add": "Añadir un objeto",
+      "addHint": "Un muro, una persona, una mesa…",
+      "chat": "Dile a Uttu qué hay que cambiar",
+      "chatPh": "Escribe un cambio…",
+      "send": "Enviar",
+      "next": "Siguiente: elige tu vista",
+      "foot": "Cuando la escena te convenza, pasas a la cámara.",
+      "hello": "Arrastra un objeto para moverlo, o dime qué hay que cambiar.",
+      "need": "No he entendido ese cambio. Usa los botones bajo la pieza elegida, o di por ejemplo « acerca la mesa ».",
+      "invalid": "No he podido leer eso. No se ha montado ninguna escena.",
+      "invalidKeep": "No he podido leer eso. La escena se queda como está.",
+      "you": "Tú",
+      "stage": "Vista de la escena en volúmenes. Toca un objeto para elegirlo, luego arrástralo para moverlo.",
+      "sugCloser": "Acerca {name}",
+      "sugAdd": "Añade {object} junto {near}",
+      "didMove": "Listo. He movido {name} {where}.",
+      "didResize": "Listo. He cambiado el tamaño {of}.",
+      "didAdd": "Listo. He añadido {name}.",
+      "didRemove": "Listo. He quitado {name}.",
+      "where": {
+        "left": "a la izquierda",
+        "right": "a la derecha",
+        "closer": "más cerca",
+        "farther": "más lejos"
+      },
+      "act": {
+        "left": "Izquierda",
+        "right": "Derecha",
+        "near": "Más cerca",
+        "far": "Más lejos",
+        "bigger": "Más grande",
+        "smaller": "Más pequeño",
+        "remove": "Quitar"
+      },
+      "chip": {
+        "alley": {
+          "label": "Un callejón bajo la lluvia",
+          "text": "Un callejón estrecho bajo la lluvia, un personaje al fondo, un coche aparcado a la izquierda."
+        },
+        "salon": {
+          "label": "Un salón por la noche",
+          "text": "Un salón por la noche, un sofá, una mesa, una persona junto a la ventana."
+        },
+        "forest": {
+          "label": "Un claro en el bosque",
+          "text": "Un claro en el bosque, unos árboles, una roca, una persona en el centro."
+        },
+        "station": {
+          "label": "Un andén de estación",
+          "text": "Un andén de estación, una marquesina, un banco, una persona que espera, un tren a la derecha."
+        }
+      },
+      "kind": {
+        "person": "Personaje",
+        "table": "Mesa",
+        "chair": "Silla",
+        "fridge": "Nevera",
+        "sink": "Fregadero",
+        "plant": "Planta",
+        "lamp": "Farola",
+        "oven": "Horno",
+        "cat": "Gato",
+        "car": "Coche",
+        "sofa": "Sofá",
+        "tree": "Árbol",
+        "rock": "Roca",
+        "bench": "Banco",
+        "train": "Tren",
+        "box": "Caja",
+        "wall": "Muro",
+        "bed": "Cama",
+        "door": "Puerta",
+        "window": "Ventana",
+        "counter": "Encimera",
+        "canopy": "Marquesina",
+        "building": "Edificio",
+        "moto": "Moto",
+        "railing": "Barandilla",
+        "parapet": "Murete",
+        "post": "Poste",
+        "ground": "Suelo"
       }
     }
   },

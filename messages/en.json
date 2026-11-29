@@ -1259,9 +1259,10 @@
       "creer": "Create"
     },
     "s1": {
-      "title": "Turn a real place into a",
+      "title": "Turn a place, or an idea, into a",
       "titleEm": "set",
-      "q": "Where?"
+      "q": "Where?",
+      "lead": "A real place: an address, a square, a city."
     },
     "eq": {
       "view": "3D view",
@@ -1546,6 +1547,106 @@
         "ete": "Summer",
         "automne": "Autumn",
         "hiver": "Winter"
+      }
+    },
+    "invent": {
+      "or": "or",
+      "title": "Or describe an invented scene",
+      "ph": "Describe the place, the people, the objects… for example an alley, someone at the back, a car on the side.",
+      "free": "Free",
+      "freeLine": "Nothing is charged at this step.",
+      "account": "Connect your Comfy account so Uttu can build the scene. This call is paid by your account.",
+      "closed": "Uttu cannot build a scene this way right now.",
+      "build": "Uttu builds the scene",
+      "buildWhy": "Write a few words first.",
+      "sendWhy": "Write the change.",
+      "busyWhy": "Uttu is answering.",
+      "reading": "Uttu is reading your description…",
+      "workTitle": "Your scene in volumes",
+      "hint": "Tap an object to select it",
+      "hintOn": "Drag this object to move it. Drag elsewhere to turn the view.",
+      "pieces": "What Uttu placed",
+      "add": "Add an object",
+      "addHint": "A wall, a person, a table…",
+      "chat": "Tell Uttu what to change",
+      "chatPh": "Write a change…",
+      "send": "Send",
+      "next": "Next: pick your view",
+      "foot": "When the scene looks right, you move on to the camera.",
+      "hello": "Drag an object to move it, or tell me what to change.",
+      "need": "I didn’t catch that change. Use the buttons under the selected piece, or say for example “move the table closer”.",
+      "invalid": "I couldn’t read that. No scene was built.",
+      "invalidKeep": "I couldn’t read that. The scene stays as it is.",
+      "you": "You",
+      "stage": "Scene view in volumes. Tap an object to select it, then drag it to move it.",
+      "sugCloser": "Move {name} closer",
+      "sugAdd": "Add {object} by {near}",
+      "didMove": "Done. I moved {name} {where}.",
+      "didResize": "Done. I changed the size of {of}.",
+      "didAdd": "Done. I added {name}.",
+      "didRemove": "Done. I removed {name}.",
+      "where": {
+        "left": "to the left",
+        "right": "to the right",
+        "closer": "closer",
+        "farther": "farther"
+      },
+      "act": {
+        "left": "Left",
+        "right": "Right",
+        "near": "Closer",
+        "far": "Farther",
+        "bigger": "Bigger",
+        "smaller": "Smaller",
+        "remove": "Remove"
+      },
+      "chip": {
+        "alley": {
+          "label": "A rainy alley",
+          "text": "A narrow alley in the rain, a person at the back, a car parked on the left."
+        },
+        "salon": {
+          "label": "A living room in the evening",
+          "text": "A living room in the evening, a sofa, a table, a person near the window."
+        },
+        "forest": {
+          "label": "A forest clearing",
+          "text": "A forest clearing, a few trees, a rock, a person in the middle."
+        },
+        "station": {
+          "label": "A train platform",
+          "text": "A train platform, a shelter, a bench, a person waiting, a train on the right."
+        }
+      },
+      "kind": {
+        "person": "Person",
+        "table": "Table",
+        "chair": "Chair",
+        "fridge": "Fridge",
+        "sink": "Sink",
+        "plant": "Plant",
+        "lamp": "Lamp post",
+        "oven": "Oven",
+        "cat": "Cat",
+        "car": "Car",
+        "sofa": "Sofa",
+        "tree": "Tree",
+        "rock": "Rock",
+        "bench": "Bench",
+        "train": "Train",
+        "box": "Box",
+        "wall": "Wall",
+        "bed": "Bed",
+        "door": "Door",
+        "window": "Window",
+        "counter": "Counter",
+        "canopy": "Shelter",
+        "building": "Building",
+        "moto": "Motorcycle",
+        "railing": "Railing",
+        "parapet": "Low wall",
+        "post": "Post",
+        "ground": "Ground"
       }
     }
   },

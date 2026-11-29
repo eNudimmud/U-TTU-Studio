@@ -1,0 +1,624 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+
+// Invented volumes. The browser stub answers /api/volumes from the text the screen posts.
+// Nothing is sent to the Comfy Router, OpenAI, or fal.
+test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } });
+
+const DIR = "docs/preuves/scene-volumes";
+const TERRACE = "un toit en terrasse la nuit, deux chaises, une table, quelqu'un debout près du garde-corps";
+const KITCHEN = {
+  en: "a small kitchen, a fridge on the left, a person at the sink",
+  de: "Eine kleine Küche, ein Kühlschrank links, eine Person am Spülbecken",
+  es: "Una cocina pequeña, una nevera a la izquierda, una persona en el fregadero",
+} as const;
+
+const SHEET: Record<string, string> = {
+  fr: "Un vrai lieu en décor",
+  en: "A real place as your set",
+  de: "Ein echter Ort als Kulisse",
+  es: "Un lugar real como decorado",
+};
+
+type Vol = { id: string; name: string; kind: string; shape: string; pos: [number, number, number]; size: [number, number, number]; rotY: number };
+type Scene = { label: string; night: boolean; volumes: Vol[] };
+const vol = (id: string, kind: string, shape: string, pos: [number, number, number], size: [number, number, number]): Vol => ({ id, name: kind, kind, shape, pos, size, rotY: 0 });
+
+const TERRACE_SCENE: Scene = {
+  label: "un toit en terrasse la nuit",
+  night: true,
+  volumes: [
+    vol("ground", "ground", "box", [0, -0.21, 0], [4.4, 0.42, 3.8]),
+    vol("parapet-n", "parapet", "box", [0, 0, 1.8], [4.4, 0.35, 0.16]),
+    vol("parapet-e", "parapet", "box", [2.1, 0, 0], [0.16, 0.35, 3.8]),
+    vol("parapet-w", "parapet", "box", [-2.1, 0, 0], [0.16, 0.35, 3.8]),
+    vol("rail-n", "railing", "box", [0, 0, 1.8], [4.2, 1.05, 0.06]),
+    vol("rail-e", "railing", "box", [2.1, 0, 0], [0.06, 1.05, 3.6]),
+    vol("rail-w", "railing", "box", [-2.1, 0, 0], [0.06, 1.05, 3.6]),
+    vol("table-1", "table", "table", [0, 0, -0.2], [1.35, 0.74, 1.35]),
+    vol("chair-1", "chair", "chair", [-1.05, 0, -0.2], [0.5, 0.9, 0.5]),
+    vol("chair-2", "chair", "chair", [1.05, 0, -0.2], [0.5, 0.9, 0.5]),
+    vol("person-1", "person", "person", [0.15, 0, 1.15], [0.5, 1.75, 0.4]),
+  ],
+};
+
+function kitchenScene(text: string): Scene {
+  const label = /Küche/.test(text) ? "Eine kleine Küche" : /cocina/.test(text) ? "Una cocina pequeña" : "a small kitchen";
+  return {
+    label,
+    night: false,
+    volumes: [
+      vol("ground", "ground", "box", [0, -0.04, 0], [4.2, 0.08, 3.6]),
+      vol("shell-wall-b", "wall", "box", [0, 0, 1.7], [4.2, 2.5, 0.12]),
+      vol("shell-wall-l", "wall", "box", [-2.05, 0, 0], [0.12, 2.5, 3.6]),
+      vol("shell-wall-r", "wall", "box", [2.05, 0, 0], [0.12, 2.5, 3.6]),
+      vol("fridge-1", "fridge", "box", [-1.3, 0, 0.85], [0.9, 1.9, 0.72]),
+      vol("sink-1", "sink", "box", [0.2, 0, 1.15], [1.4, 0.95, 0.65]),
+      vol("person-1", "person", "person", [0.2, 0, 0.15], [0.5, 1.75, 0.4]),
+    ],
+  };
+}
+
+const BAKERY: Scene = {
+  label: "a bakery at dawn",
+  night: false,
+  volumes: [
+    vol("ground", "ground", "box", [0, -0.04, 0], [4, 0.08, 3.2]),
+    vol("oven-1", "oven", "box", [-1.2, 0, 0.8], [0.9, 1.4, 0.8]),
+    vol("cat-1", "cat", "box", [0.7, 0, 0.7], [0.45, 0.35, 0.7]),
+  ],
+};
+
+function modelText(body: { text?: string; scene?: Scene }): string {
+  const text = body.text ?? "";
+  if (text.includes("diamant")) return JSON.stringify(body.scene ?? {});
+  if (/plante|plant|Pflanze|planta/i.test(text) && body.scene) {
+    const scene = structuredClone(body.scene);
+    scene.volumes.push(vol("plant-1", "plant", "box", [0.85, 0, -0.15], [0.4, 0.55, 0.4]));
+    return JSON.stringify(scene);
+  }
+  if (/rapproche|closer|näher|acerca|Move the person/i.test(text) && body.scene) {
+    const kind = /table|Tisch|mesa/i.test(text) ? "table" : "person";
+    const scene = structuredClone(body.scene);
+    for (const item of scene.volumes) if (item.kind === kind) item.pos = [item.pos[0], item.pos[1], item.pos[2] - 0.55];
+    return JSON.stringify(scene);
+  }
+  if (/bakery|boulangerie/i.test(text)) return JSON.stringify(BAKERY);
+  if (/toit|terrasse/i.test(text)) return JSON.stringify(TERRACE_SCENE);
+  if (/kitchen|Küche|cocina/i.test(text)) return JSON.stringify(kitchenScene(text));
+  if (text.includes("__invalid__")) return "{";
+  return "not-json";
+}
+
+function changeOf(before: Scene | undefined, after: Scene): { type: string; kind?: string; index?: number; dir?: string } {
+  if (!before) return { type: "add", kind: "ground", index: 1 };
+  const previous = new Map(before.volumes.map(volume => [volume.id, volume]));
+  const next = new Map(after.volumes.map(volume => [volume.id, volume]));
+  const indexOf = (volumes: Vol[], volume: Vol) => volumes.filter(item => item.kind === volume.kind).findIndex(item => item.id === volume.id) + 1;
+  for (const volume of after.volumes) if (!previous.has(volume.id)) return { type: "add", kind: volume.kind, index: indexOf(after.volumes, volume) };
+  for (const volume of before.volumes) if (!next.has(volume.id)) return { type: "remove", kind: volume.kind, index: indexOf(before.volumes, volume) };
+  for (const volume of after.volumes) {
+    const was = previous.get(volume.id);
+    if (!was) continue;
+    const dx = volume.pos[0] - was.pos[0];
+    const dz = volume.pos[2] - was.pos[2];
+    if (Math.hypot(dx, dz) > 0.04) {
+      const dir = Math.abs(dx) > Math.abs(dz) ? (dx < 0 ? "left" : "right") : (dz < 0 ? "closer" : "farther");
+      return { type: "move", kind: volume.kind, index: indexOf(after.volumes, volume), dir };
+    }
+  }
+  return { type: "none" };
+}
+
+function accepted(raw: string): Scene | null {
+  try {
+    const scene = JSON.parse(raw) as Scene;
+    if (!scene?.label || typeof scene.night !== "boolean" || !scene.volumes?.some(volume => volume.kind === "ground")) return null;
+    return scene;
+  } catch {
+    return null;
+  }
+}
+
+async function installStub(page: Page, posted: { text?: string; scene?: Scene }[]) {
+  await page.route("**/api/volumes", async route => {
+    if (route.request().headers()["x-volume-fixture"]) throw new Error("the screen must not send a fixture header");
+    const body = route.request().postDataJSON() as { text?: string; scene?: Scene };
+    posted.push(body);
+    const scene = accepted(modelText(body));
+    if (!scene) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: false, reason: "invalid", change: { type: "invalid" } }) });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, scene, change: changeOf(body.scene, scene) }),
+    });
+  });
+}
+
+test.beforeAll(() => mkdirSync(DIR, { recursive: true }));
+test.beforeEach(({}, info) => {
+  test.skip(info.project.name !== "desktop", "this file sets 390 and 1280 itself");
+});
+
+async function openTool(page: Page, locale: "fr" | "en" | "de" | "es") {
+  await page.addInitScript(value => localStorage.setItem("u-ttu-locale", value), locale);
+  await page.context().addCookies([{ name: "u-ttu-locale", value: locale, url: "http://127.0.0.1:3000" }]);
+  const banned: string[] = [];
+  page.on("request", request => {
+    if (/fal\.ai|api\.fal\.run|openai\.com|anthropic\.com|api\.comfy\.org/i.test(request.url())) banned.push(request.url());
+  });
+  const posted: { text?: string; scene?: Scene }[] = [];
+  await installStub(page, posted);
+  await page.goto("about:blank");
+  await page.goto("/studio#outils/reperage");
+  await page.locator("[data-rep3d-open]").click();
+  const sheet = page.getByRole("dialog", { name: SHEET[locale] });
+  await expect(sheet).toBeVisible();
+  return { sheet, banned, posted };
+}
+
+async function shot(page: Page, name: string) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+  await page.screenshot({ path: `${DIR}/${name}.png` });
+}
+
+async function build(page: Page, text: string) {
+  await page.locator("[data-invent-text]").fill(text);
+  await page.locator("[data-invent-build]").click();
+  await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "work", { timeout: 20_000 });
+  await expect(page.locator("[data-volume-stage]")).toHaveAttribute("data-volume-ready", "1", { timeout: 20_000 });
+}
+
+const TERRACE_WIDE = { person: 120, table: 100 };
+const TERRACE_NARROW = { person: 70, table: 55 };
+const KITCHEN_WIDE = { person: 120, sink: 90 };
+const KITCHEN_NARROW = { person: 70, sink: 48 };
+
+async function expectFrame(stage: Locator, floors: { person: number; sink?: number; table?: number }) {
+  await expect.poll(async () => {
+    const span = Number(await stage.getAttribute("data-span"));
+    const person = Number(await stage.getAttribute("data-person-px"));
+    const sink = Number(await stage.getAttribute("data-sink-px"));
+    const fridge = Number(await stage.getAttribute("data-fridge-px"));
+    const table = Number(await stage.getAttribute("data-table-px"));
+    const sinkOk = floors.sink === undefined || (sink >= floors.sink && fridge >= floors.sink);
+    const tableOk = floors.table === undefined || table >= floors.table;
+    return span > 0.6 && span < 0.88 && person >= floors.person && sinkOk && tableOk;
+  }).toBe(true);
+}
+
+async function expectBadgeOneLine(page: Page) {
+  const lines = await page.locator("[data-comfy-badge] span").evaluate(node => node.getClientRects().length);
+  expect(lines).toBe(1);
+}
+
+async function expectClearOfFooter(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const scroller = document.querySelector(".u-rv-body")?.getBoundingClientRect();
+    if (!foot || !scroller) return "missing";
+    const nodes = [...document.querySelectorAll("[data-volume-piece], [data-volume-act], [data-volume-input], [data-volume-bubble='last']")];
+    for (const node of nodes) {
+      const box = node.getBoundingClientRect();
+      const top = Math.max(box.top, scroller.top);
+      const bottom = Math.min(box.bottom, scroller.bottom);
+      if (bottom - top < 2) continue;
+      const limit = Math.min(scroller.bottom, foot.top);
+      if (box.bottom > limit + 1) {
+        return node.getAttribute("data-volume-piece") || node.getAttribute("data-volume-act") || node.tagName;
+      }
+    }
+    return "";
+  });
+  expect(hit).toBe("");
+}
+
+async function expectUnderHeader(page: Page) {
+  const fit = await page.evaluate(() => {
+    const top = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const title = document.querySelector(".u-vol-head h1")?.getBoundingClientRect();
+    const stage = document.querySelector(".u-vol-stage")?.getBoundingClientRect();
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)")?.getBoundingClientRect();
+    const input = document.querySelector("[data-volume-input]")?.getBoundingClientRect();
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    if (!top || !title || !stage || !list || !input || !foot) return false;
+    return title.top >= top.bottom - 1 && stage.top >= top.bottom - 1 && list.top >= top.bottom - 1
+      && input.bottom <= foot.top + 1;
+  });
+  expect(fit).toBe(true);
+}
+
+test("a description outside the chips builds that scene, in French and English", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet, banned, posted } = await openTool(page, "fr");
+  await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un lieu, ou une idée, en décor");
+  await expect(sheet.locator("[data-invent-free]")).toHaveCount(0);
+  await expect(sheet.locator("[data-volume-estimate]").first()).toContainText(/crédit/);
+  await expect(sheet.getByText("Gratuit")).toHaveCount(0);
+  await expect(sheet.locator("footer")).toHaveCount(0);
+  await expect(sheet.locator("[data-rep3d-file]")).toHaveCount(1);
+  await shot(page, "fr-1280-empty");
+
+  await build(page, "une boulangerie à l'aube, un four à gauche et un chat sur le comptoir");
+  await expect(sheet.locator("[data-volume-piece='oven']")).toHaveCount(1);
+  await expect(sheet.locator("[data-volume-piece='cat']")).toHaveCount(1);
+  expect(posted.some(item => (item.text ?? "").includes("boulangerie"))).toBe(true);
+  await expect(sheet.locator("[data-volume-piece='car']")).toHaveCount(0);
+  await expect(sheet.locator("[data-volume-label]")).toHaveText("a bakery at dawn");
+  await sheet.locator("[data-rep3d-lead='back']").click();
+  await expect(sheet).toHaveAttribute("data-invent", "form");
+
+  await sheet.locator("[data-invent-chip='alley']").click();
+  await expect(sheet.locator("[data-invent-text]")).toHaveValue(/ruelle/);
+  await expect(sheet).toHaveAttribute("data-invent", "form");
+
+  await sheet.locator("[data-invent-text]").fill(TERRACE);
+  await expect(sheet.locator("[data-volume-estimate]").first()).toContainText(/crédit/);
+  await expect(sheet.locator("[data-invent-build]")).toHaveClass(/u-rv-primary/);
+  await expect(sheet.locator("[data-invent-build]")).toBeEnabled();
+  await shot(page, "fr-1280-typed");
+  await sheet.locator("[data-invent-build]").click();
+  await expect(sheet).toHaveAttribute("data-invent", "work");
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-volume-ready", "1", { timeout: 20_000 });
+  await expect(sheet.locator("[data-volume-piece='car']")).toHaveCount(0);
+  await expect(sheet.locator("[data-volume-piece='table']")).toHaveCount(1);
+  await expect(sheet.locator("[data-volume-piece='chair']")).toHaveCount(2);
+  await expect(sheet.locator("[data-volume-piece='person']")).toHaveCount(1);
+  await expect(sheet.locator("[data-volume-label]")).toHaveText("un toit en terrasse la nuit");
+  await expect(sheet.locator("[data-volume-label]")).not.toContainText("…");
+  const stage = sheet.locator("[data-volume-stage]");
+  await expect(stage).toHaveAttribute("data-night", "1");
+  await expect(stage).toHaveAttribute("data-indoor", "0");
+  await expectFrame(stage, TERRACE_WIDE);
+  await expectUnderHeader(page);
+  await expect(sheet.locator("[data-volume-suggest]")).toHaveCount(2);
+  const suggestions = await sheet.locator("[data-volume-suggest]").allTextContents();
+  expect(suggestions.join(" | ")).not.toBe("Rapproche le personnage | Ajoute un lampadaire à droite");
+  await expect(sheet.locator("[data-volume-hint]")).toContainText("objet");
+  await shot(page, "fr-1280-built");
+  expect(banned).toEqual([]);
+});
+
+test("drag moves the piece and the gold mark is a cross on the floor", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  const stage = sheet.locator("[data-volume-stage]");
+  await sheet.locator("[data-volume-piece='table']").click();
+  await expect.poll(async () => stage.getAttribute("data-pos")).not.toBe("");
+  const before = await stage.getAttribute("data-pos");
+  const box = await stage.boundingBox();
+  expect(box).toBeTruthy();
+  const selX = Number(await stage.getAttribute("data-sel-x"));
+  const selY = Number(await stage.getAttribute("data-sel-y"));
+  const startX = box!.x + selX * box!.width;
+  const startY = box!.y + selY * box!.height;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 70, startY + 24, { steps: 8 });
+  await expect(stage).toHaveAttribute("data-gizmo", "cross");
+  expect(Number(await stage.getAttribute("data-gizmo-y"))).toBeLessThan(0.2);
+  await shot(page, "fr-1280-dragged");
+  await page.mouse.up();
+  await expect(stage).toHaveAttribute("data-gizmo", "");
+  await expect.poll(async () => stage.getAttribute("data-pos")).not.toBe(before);
+
+  await sheet.locator("[data-volume-piece='person']").click();
+  await expect.poll(async () => stage.getAttribute("data-head-y")).not.toBe("0");
+  const person = await stage.boundingBox();
+  const px = Number(await stage.getAttribute("data-sel-x"));
+  const py = Number(await stage.getAttribute("data-sel-y"));
+  await page.mouse.move(person!.x + px * person!.width, person!.y + py * person!.height);
+  await page.mouse.down();
+  await page.mouse.move(person!.x + px * person!.width + 30, person!.y + py * person!.height + 16, { steps: 4 });
+  await expect(stage).toHaveAttribute("data-gizmo", "cross");
+  expect(Number(await stage.getAttribute("data-gizmo-y"))).toBeLessThan(0.2);
+  expect(Number(await stage.getAttribute("data-head-y"))).toBeGreaterThan(1);
+  await page.mouse.up();
+
+  for (const kind of ["chair", "fridge"] as const) {
+    if (await sheet.locator(`[data-volume-piece='${kind}']`).count()) {
+      await sheet.locator(`[data-volume-piece='${kind}']`).first().click();
+      const host = await stage.boundingBox();
+      const x = Number(await stage.getAttribute("data-sel-x"));
+      const y = Number(await stage.getAttribute("data-sel-y"));
+      await page.mouse.move(host!.x + x * host!.width, host!.y + y * host!.height);
+      await page.mouse.down();
+      await page.mouse.move(host!.x + x * host!.width + 24, host!.y + y * host!.height + 12, { steps: 3 });
+      await expect(stage).toHaveAttribute("data-gizmo", "cross");
+      expect(Number(await stage.getAttribute("data-head-y"))).toBeGreaterThan(0.4);
+      await page.mouse.up();
+    }
+  }
+
+  const cam = await stage.getAttribute("data-cam");
+  const cornerX = box!.x + 18;
+  const cornerY = box!.y + 18;
+  await page.mouse.move(cornerX, cornerY);
+  await page.mouse.down();
+  await page.mouse.move(cornerX + 90, cornerY + 20, { steps: 6 });
+  const pointer = await stage.getAttribute("data-pointer");
+  await page.mouse.up();
+  if (pointer === "orbit") expect(await stage.getAttribute("data-cam")).not.toBe(cam);
+});
+
+test("a correction updates the scene, and an unclear sentence does not", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet, posted } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  const before = await sheet.locator("[data-volume-piece]").allTextContents();
+  await sheet.locator("[data-volume-suggest='closer']").click();
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
+  await expect(sheet.locator("[data-volume-suggest]")).toHaveCount(2);
+  const afterMove = (await sheet.locator("[data-volume-suggest]").allTextContents()).join(" ");
+  expect(afterMove).not.toContain("lampadaire");
+  await sheet.locator("[data-volume-input]").fill("Ajoute une plante près de la table");
+  await expect(sheet.locator("[data-volume-input]")).toHaveValue(/plante/);
+  await sheet.locator("[data-volume-send]").click();
+  expect(posted.some(item => (item.text ?? "").includes("plante"))).toBe(true);
+  await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1, { timeout: 15_000 });
+  const next = (await sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
+  expect(next).not.toBe(afterMove);
+  await expectUnderHeader(page);
+  await shot(page, "fr-1280-corrected");
+
+  const kept = await sheet.locator("[data-volume-piece]").allTextContents();
+  await sheet.locator("[data-volume-input]").fill("fais pleuvoir des diamants");
+  await sheet.locator("[data-volume-send]").click();
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("pas compris", { timeout: 15_000 });
+  await expect(sheet.locator("[data-volume-piece]")).toHaveText(kept);
+  expect(await sheet.locator("[data-volume-piece='plant']").count()).toBe(1);
+  expect(before.join(",")).not.toBe((await sheet.locator("[data-volume-piece]").allTextContents()).join(","));
+
+  await sheet.locator("[data-volume-input]").fill("__invalid__");
+  await sheet.locator("[data-volume-send]").click();
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("pas pu lire", { timeout: 15_000 });
+  await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1);
+  await expect(sheet.locator("[data-volume-label]")).not.toHaveText("vide");
+  await expect(sheet).not.toContainText("fal");
+  await expect(sheet).not.toContainText("Mira");
+  await expect(sheet).not.toContainText("AAA");
+});
+
+test("the workshop fits at 390 and the last exchange stays above the footer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "fr");
+  await shot(page, "fr-390-empty");
+  await sheet.locator("[data-invent-text]").fill(TERRACE);
+  await sheet.locator("[data-volume-estimate]").first().scrollIntoViewIfNeeded();
+  await shot(page, "fr-390-typed");
+  await build(page, TERRACE);
+  const width = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    inner: window.innerWidth,
+  }));
+  expect(width.scroll).toBe(390);
+  expect(width.inner).toBe(390);
+  await expectBadgeOneLine(page);
+  await expectFrame(sheet.locator("[data-volume-stage]"), TERRACE_NARROW);
+  await expectClearOfFooter(page);
+  await shot(page, "fr-390-built");
+  await page.evaluate(() => {
+    const scroller = document.querySelector(".u-rv-body");
+    const bar = document.querySelector(".u-rv-foot");
+    const last = document.querySelector("[data-volume-bubble='last']");
+    const field = document.querySelector("[data-volume-input]");
+    if (!(scroller instanceof HTMLElement) || !bar || !last || !field) return;
+    const limit = bar.getBoundingClientRect().top - 16;
+    const bottom = Math.max(last.getBoundingClientRect().bottom, field.getBoundingClientRect().bottom);
+    if (bottom > limit) scroller.scrollTop += bottom - limit + 2;
+  });
+  const pad = await page.evaluate(() => {
+    const body = document.querySelector(".u-rv-body");
+    const bar = document.querySelector(".u-rv-foot");
+    if (!(body instanceof HTMLElement) || !bar) return 0;
+    return parseFloat(getComputedStyle(body).paddingBottom) - bar.getBoundingClientRect().height;
+  });
+  expect(pad).toBeGreaterThanOrEqual(16);
+  await expectAboveFooter(page);
+
+  await sheet.locator("[data-volume-input]").fill("rapproche la table");
+  await sheet.locator("[data-volume-send]").click();
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
+  await expectAboveFooter(page);
+  await shot(page, "fr-390-corrected");
+  const still = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(still).toBe(390);
+
+  await sheet.locator("[data-volume-piece='table']").click();
+  const stage = sheet.locator("[data-volume-stage]");
+  await stage.scrollIntoViewIfNeeded();
+  await expect.poll(async () => stage.getAttribute("data-pos")).not.toBe("");
+  const host = await stage.boundingBox();
+  const x = Number(await stage.getAttribute("data-sel-x"));
+  const y = Number(await stage.getAttribute("data-sel-y"));
+  await page.mouse.move(host!.x + x * host!.width, host!.y + y * host!.height);
+  await page.mouse.down();
+  await page.mouse.move(host!.x + x * host!.width + 36, host!.y + y * host!.height + 16, { steps: 4 });
+  await expect(stage).toHaveAttribute("data-gizmo", "cross");
+  await expectClearOfFooter(page);
+  await shot(page, "fr-390-dragged");
+  await page.mouse.up();
+  await sheet.locator("[data-volume-next]").click();
+  await expect(sheet).toHaveAttribute("data-rep3d-step", "2", { timeout: 20_000 });
+  await expect(sheet).toHaveAttribute("data-invent", "camera");
+  const hint = sheet.locator("[data-rep3d-hint]");
+  if (await hint.count()) await hint.click();
+  await expectFrame(sheet.locator("[data-rep3d-stage]"), TERRACE_NARROW);
+  await shot(page, "fr-390-handoff");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("at 1280 the actions stay on one line and the handoff opens the camera", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  const stageBox = await sheet.locator(".u-vol-stage").boundingBox();
+  const listBox = await sheet.locator("[data-volume-piece='table']").boundingBox();
+  expect(stageBox && listBox).toBeTruthy();
+  expect(listBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width - 8);
+  await sheet.locator("[data-volume-piece='table']").click();
+  const acts = sheet.locator("[data-volume-act]");
+  await expect(acts).toHaveCount(7);
+  const boxes = await acts.evaluateAll(nodes => nodes.map(node => {
+    const box = node.getBoundingClientRect();
+    return { y: Math.round(box.y), right: box.x + box.width, text: node.textContent || "" };
+  }));
+  const card = await sheet.locator(".u-vol-acts").boundingBox();
+  expect(card).toBeTruthy();
+  for (const item of boxes) {
+    expect(Math.abs(item.y - boxes[0].y)).toBeLessThanOrEqual(2);
+    expect(item.right).toBeLessThanOrEqual(card!.x + card!.width + 1);
+  }
+  expect(boxes.some(item => item.text.includes("Enlever"))).toBe(true);
+  await sheet.locator("[data-volume-add]").click();
+  await sheet.locator("[data-volume-add-kind='plant']").click();
+  await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1);
+  await sheet.locator("[data-volume-piece='plant']").click();
+  const again = await sheet.locator("[data-volume-act]").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().y));
+  expect(Math.max(...again) - Math.min(...again)).toBeLessThanOrEqual(2);
+
+  const foot = await sheet.locator(".u-rv-foot").boundingBox();
+  const input = await sheet.locator("[data-volume-input]").boundingBox();
+  expect(input!.y + input!.height).toBeLessThanOrEqual(foot!.y);
+
+  await sheet.locator("[data-volume-next]").click();
+  await expect(sheet).toHaveAttribute("data-rep3d-step", "2", { timeout: 20_000 });
+  await expect(sheet).toHaveAttribute("data-invent", "camera");
+  await expect(sheet).toHaveAttribute("data-rep3d-state", "ready");
+  await expect(sheet.locator("[data-rep3d-stage]")).toHaveAttribute("data-volume-dist", /^(?:[4-9]|1[0-4])$/, { timeout: 5_000 });
+  await expect(sheet.locator("[data-rep3d-place]")).toContainText("un toit en terrasse la nuit");
+  await expect(sheet.locator("[data-rep3d-capture]")).toBeVisible();
+  const hint = sheet.locator("[data-rep3d-hint]");
+  if (await hint.count()) await hint.click();
+  const intro = sheet.locator("[data-rep3d-intro-dismiss]");
+  if (await intro.count()) await intro.click();
+  await expectFrame(sheet.locator("[data-rep3d-stage]"), TERRACE_WIDE);
+  await shot(page, "fr-1280-handoff");
+
+  await sheet.locator("[data-rep3d-lead='back']").click();
+  await expect(sheet).toHaveAttribute("data-invent", "work");
+  await expect(sheet.locator("[data-volume-piece='table']")).toHaveCount(1);
+});
+
+test("English, German and Spanish use the same tool", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const english = await openTool(page, "en");
+  await expect(english.sheet.getByRole("heading", { level: 1 })).toHaveText("Turn a place, or an idea, into a set");
+  await shot(page, "en-1280-empty");
+  await english.sheet.locator("[data-invent-text]").fill(KITCHEN.en);
+  await expect(english.sheet.locator("[data-volume-estimate]").first()).toContainText(/credit/);
+  await expect(english.sheet.getByText("Free", { exact: true })).toHaveCount(0);
+  await shot(page, "en-1280-typed");
+  await build(page, KITCHEN.en);
+  await expect(english.sheet.locator("[data-volume-piece='fridge']")).toHaveCount(1);
+  expect(english.posted.some(item => (item.text ?? "").includes("small kitchen"))).toBe(true);
+  await expect(english.sheet.locator("[data-volume-piece='sink']")).toHaveCount(1);
+  await expect(english.sheet.locator("[data-volume-piece='person']")).toHaveCount(1);
+  await expect(english.sheet.locator("[data-volume-piece='car']")).toHaveCount(0);
+  const stage = english.sheet.locator("[data-volume-stage]");
+  await expect(stage).toHaveAttribute("data-indoor", "1");
+  await expect(stage).toHaveAttribute("data-night", "0");
+  await expectFrame(stage, KITCHEN_WIDE);
+  await expect(english.sheet.locator("[data-volume-hint]")).toContainText("object");
+  await expect(english.sheet.locator("[data-volume-label]")).toHaveText("a small kitchen");
+  const ideas = (await english.sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
+  expect(ideas).not.toContain("lamp post");
+  expect(ideas).toContain("fridge");
+  await shot(page, "en-1280-built");
+  await english.sheet.locator("[data-volume-piece='fridge']").click();
+  const host = await stage.boundingBox();
+  const x = Number(await stage.getAttribute("data-sel-x"));
+  const y = Number(await stage.getAttribute("data-sel-y"));
+  await page.mouse.move(host!.x + x * host!.width, host!.y + y * host!.height);
+  await page.mouse.down();
+  await page.mouse.move(host!.x + x * host!.width + 36, host!.y + y * host!.height + 12, { steps: 4 });
+  await expect(stage).toHaveAttribute("data-gizmo", "cross");
+  await shot(page, "en-1280-dragged");
+  await page.mouse.up();
+  await english.sheet.locator("[data-volume-input]").fill("Move the person closer");
+  await english.sheet.locator("[data-volume-send]").click();
+  await expect(english.sheet.locator("[data-volume-bubble='last']")).toContainText("moved", { timeout: 15_000 });
+  await expectUnderHeader(page);
+  await shot(page, "en-1280-corrected");
+  await english.sheet.locator("[data-volume-next]").click();
+  await expect(english.sheet).toHaveAttribute("data-rep3d-step", "2");
+  await expect(english.sheet.locator("[data-rep3d-capture]")).toHaveText("Next: create the set");
+  const hint = english.sheet.locator("[data-rep3d-hint]");
+  if (await hint.count()) await hint.click();
+  await expectFrame(english.sheet.locator("[data-rep3d-stage]"), KITCHEN_WIDE);
+  await shot(page, "en-1280-handoff");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrow = await openTool(page, "en");
+  await shot(page, "en-390-empty");
+  await narrow.sheet.locator("[data-invent-text]").fill(KITCHEN.en);
+  await narrow.sheet.locator("[data-volume-estimate]").first().scrollIntoViewIfNeeded();
+  await shot(page, "en-390-typed");
+  await build(page, KITCHEN.en);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await expectBadgeOneLine(page);
+  await expectFrame(narrow.sheet.locator("[data-volume-stage]"), KITCHEN_NARROW);
+  await expectClearOfFooter(page);
+  await expect(narrow.sheet.locator("[data-volume-hint]")).toContainText("object");
+  await shot(page, "en-390-built");
+  await narrow.sheet.locator("[data-volume-piece='person']").click();
+  const narrowStage = narrow.sheet.locator("[data-volume-stage]");
+  await narrowStage.scrollIntoViewIfNeeded();
+  await expect.poll(async () => narrowStage.getAttribute("data-pos")).not.toBe("");
+  const narrowHost = await narrowStage.boundingBox();
+  const nx = Number(await narrowStage.getAttribute("data-sel-x"));
+  const ny = Number(await narrowStage.getAttribute("data-sel-y"));
+  await page.mouse.move(narrowHost!.x + nx * narrowHost!.width, narrowHost!.y + ny * narrowHost!.height);
+  await page.mouse.down();
+  await page.mouse.move(narrowHost!.x + nx * narrowHost!.width + 28, narrowHost!.y + ny * narrowHost!.height + 12, { steps: 4 });
+  await expect(narrowStage).toHaveAttribute("data-gizmo", "cross");
+  await expectClearOfFooter(page);
+  await shot(page, "en-390-dragged");
+  await page.mouse.up();
+  await narrow.sheet.locator("[data-volume-input]").fill("Move the person closer");
+  await narrow.sheet.locator("[data-volume-send]").click();
+  await expect(narrow.sheet.locator("[data-volume-bubble='last']")).toContainText("moved", { timeout: 15_000 });
+  await shot(page, "en-390-corrected");
+  await narrow.sheet.locator("[data-volume-next]").click();
+  await expect(narrow.sheet).toHaveAttribute("data-rep3d-step", "2");
+  await expectFrame(narrow.sheet.locator("[data-rep3d-stage]"), KITCHEN_NARROW);
+  await shot(page, "en-390-handoff");
+
+  for (const locale of ["de", "es"] as const) {
+    for (const size of [{ width: 1280, height: 800, tag: "1280" }, { width: 390, height: 844, tag: "390" }] as const) {
+      await page.setViewportSize(size);
+      const opened = await openTool(page, locale);
+      await opened.sheet.locator("[data-invent-text]").fill(KITCHEN[locale]);
+      await build(page, KITCHEN[locale]);
+      await expect(opened.sheet.locator("[data-volume-piece='fridge']")).toHaveCount(1);
+      await expect(opened.sheet.locator("[data-volume-piece='sink']")).toHaveCount(1);
+      const hint = locale === "de" ? "Objekt" : "objeto";
+      await expect(opened.sheet.locator("[data-volume-hint]")).toContainText(hint);
+      if (size.tag === "390") {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+        await expectBadgeOneLine(page);
+        await expectClearOfFooter(page);
+      }
+      await expectFrame(opened.sheet.locator("[data-volume-stage]"), size.tag === "390" ? KITCHEN_NARROW : KITCHEN_WIDE);
+      const html = await opened.sheet.locator(".u-vol-screen").evaluate(node => node.innerHTML);
+      expect(html).not.toMatch(/\bfal\b|fal\.ai|model_provider|\bMira\b|\bAAA\b|\bmodel\b/i);
+      await shot(page, `${locale}-${size.tag}-built`);
+    }
+  }
+});
+
+async function expectAboveFooter(page: Page) {
+  const fit = await page.evaluate(() => {
+    const bar = document.querySelector(".u-rv-foot");
+    const last = document.querySelector("[data-volume-bubble='last']");
+    const field = document.querySelector("[data-volume-input]");
+    if (!bar || !last || !field) return false;
+    const limit = bar.getBoundingClientRect().top - 1;
+    return last.getBoundingClientRect().bottom <= limit && field.getBoundingClientRect().bottom <= limit;
+  });
+  expect(fit).toBe(true);
+}

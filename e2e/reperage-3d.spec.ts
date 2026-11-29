@@ -133,7 +133,7 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(sheet).toHaveAttribute("data-rep3d-state", "search");
   await expect(sheet).toHaveAttribute("data-rep3d-step", "1");
   // Screen 1: what guides the set (view + photos; no fake « result » tile), the question, one action.
-  await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un vrai lieu en décor");
+  await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("Transforme un lieu, ou une idée, en décor");
   await expect(sheet.locator("[data-rep3d-example] .u-rv-eq-tile")).toHaveCount(2);
   await expect(sheet.locator("[data-rep3d-example-note]")).toHaveText("Ta vue 3D et les photos du lieu guident le décor créé.");
   await expect(sheet.getByRole("searchbox", { name: SEARCH })).toBeFocused();

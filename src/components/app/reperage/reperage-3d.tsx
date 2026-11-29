@@ -7,10 +7,13 @@
 // auto-fills up to 3 open photos of the view (360° of the spot when available, else diversified
 // Panoramax / Commons / KartaView / Mapillary) — changeable; they colour the prompt only in v1.
 // → 4 the result, saved in the décor gallery, picked for a shot.
-// Open data only (OpenStreetMap, Terrain Tiles, swisstopo in Switzerland). Steps 1 and 2 spend nothing.
+// Open data only (OpenStreetMap, Terrain Tiles, swisstopo in Switzerland).
+// The place search and the camera step spend nothing. Describing an invented scene
+// asks the visitor's own Comfy Router account, and the screen shows that estimate.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n, useLocaleSwitch } from "@/components/i18n/provider";
+import { LOCALES, type Locale } from "@/lib/i18n/config";
 import { BrandMark, BrandName } from "@/components/brand";
 import { PoweredBy } from "@/components/powered-by";
 import { useStudio } from "../studio-session";
@@ -23,6 +26,8 @@ import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DEFAULT_MODEL, CADRE_DETAIL_MAX, CADRE_MODELS, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { CameraCraft } from "./camera-craft";
+import { VolumeWorkshop } from "./volume-workshop";
+import { volumeQuote } from "@/lib/volumes/text";
 import { buildCaptureMeta, captureNote, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
 import {
@@ -49,6 +54,7 @@ import { EtEnsuite } from "../et-ensuite";
 import { outilsPublics } from "@/lib/outils/catalogue";
 import { DECOR_3D_HEIGHT, DECOR_3D_WIDTH } from "@/lib/render/decor-3d";
 import type { CaptureResult, LoadState, Reperage3D as Engine, RoofState, ViewInfo } from "./engine";
+import { acceptScene, type VolumeScene } from "@/lib/volumes/schema";
 
 interface CaptureSaved {
   sceneId: string;
@@ -131,8 +137,8 @@ async function shownStage(host: HTMLElement | null): Promise<void> {
 
 export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto, onPrise }: Props) {
   const { t } = useI18n();
-  const { locale } = useLocaleSwitch();
-  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, readProjectFile, writeProjectFile, cloudQueue, outilsFiltre } = useStudio();
+  const { locale, setLocale } = useLocaleSwitch();
+  const { demo, connected, balance, creating, createDecor, setSheet, runVideoGeste, readProjectFile, writeProjectFile, cloudQueue, outilsFiltre, agentAuth } = useStudio();
   const enlargeable = outilsPublics(outilsFiltre).some(item => item.id === "ret-finaliser");
   // « Créer le décor » (FLUX.1 [dev]) and « Filmer ce mouvement » (LTX-2.3) run on Comfy Cloud GPUs:
   // Comfy queues them only for an active Cloud subscription. Asked before the confirm (one free GET),
@@ -181,13 +187,21 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [previsPrompt, setPrevisPrompt] = useState("");
   const [previsNote, setPrevisNote] = useState("");
   const [step, setStep] = useState<Step>(1);
+  const [inventText, setInventText] = useState("");
+  const [inventChip, setInventChip] = useState<string | null>(null);
+  const [invent, setInvent] = useState<"form" | "reading" | "work">("form");
+  const [inventScene, setInventScene] = useState<VolumeScene | null>(null);
+  const [inventNote, setInventNote] = useState("");
+  const [fromInvent, setFromInvent] = useState(false);
+  const inventReady = inventText.trim().length >= 4;
 
   useLayoutEffect(() => {
     const body = bodyRef.current;
     const foot = footRef.current;
     if (!body) return;
     const apply = () => {
-      if (!foot || foot.getClientRects().length === 0) {
+      const wideWork = invent === "work" && window.matchMedia("(min-width: 1100px)").matches;
+      if (!foot || foot.getClientRects().length === 0 || wideWork) {
         body.style.paddingBottom = "";
         body.style.scrollPaddingBottom = "";
         return;
@@ -198,11 +212,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       body.style.scrollPaddingBottom = pad;
     };
     apply();
-    if (!foot) return;
     const observer = new ResizeObserver(apply);
-    observer.observe(foot);
-    return () => observer.disconnect();
-  }, [step]);
+    if (foot) observer.observe(foot);
+    const media = window.matchMedia("(min-width: 1100px)");
+    media.addEventListener("change", apply);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", apply);
+    };
+  }, [step, invent]);
 
   useEffect(() => {
     if (step !== 2 || !guideUrl) return;
@@ -302,9 +320,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
 
   // Each new screen: the question takes focus (the search field on screen 1).
   useEffect(() => {
-    if (step === 1) input.current?.focus();
+    if (step === 1 && invent === "form") input.current?.focus();
     else heading.current?.focus();
-  }, [step]);
+  }, [step, invent]);
 
   useEffect(() => () => { if (captured) URL.revokeObjectURL(captured.url); }, [captured]);
   useEffect(() => () => { if (made) URL.revokeObjectURL(made.url); }, [made]);
@@ -394,6 +412,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
 
   const open = useCallback(async (next: Lieu3d) => {
     const seq = ++loadSeq.current;
+    setFromInvent(false);
+    setInvent("form");
     setPlace(next);
     setResults([]);
     setSearchNote("");
@@ -941,10 +961,109 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const queueClosed = connected && !demo && (queue === "closed" || queue === "retry");
   const queueLine = queue === "closed" ? <p data-rep3d-ask-why="cloud">{t("rep3d.ask.cloud")}</p> : queue === "retry" ? <p data-rep3d-ask-why="cloud-check">{t("rep3d.ask.cloudCheck")}</p> : null;
 
+  function inventReason(reason: string | undefined): string {
+    if (reason === "auth") return t("rep3d.invent.account");
+    if (reason === "closed") return t("rep3d.invent.closed");
+    return t("rep3d.invent.invalid");
+  }
+
+  async function buildInvent() {
+    const text = inventText.trim();
+    if (text.length < 4 || invent === "reading") return;
+    setInventNote("");
+    setInvent("reading");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const auth = await agentAuth();
+    try {
+      const [response] = await Promise.all([
+        fetch("/api/volumes", {
+          method: "POST",
+          headers: { "content-type": "application/json", ...(auth ?? {}) },
+          body: JSON.stringify({ text }),
+        }),
+        reduced ? Promise.resolve() : new Promise<void>(resolve => setTimeout(resolve, 350)),
+      ]);
+      const data = await response.json().catch(() => null) as { ok?: boolean; reason?: string; scene?: unknown } | null;
+      const accepted = data?.scene ? acceptScene(JSON.stringify(data.scene)) : { ok: false as const };
+      if (!data?.ok || !accepted.ok) {
+        setInvent("form");
+        setInventNote(inventReason(data?.reason));
+        return;
+      }
+      setInventScene(accepted.scene);
+      setInvent("work");
+    } catch {
+      setInvent("form");
+      setInventNote(t("rep3d.invent.invalid"));
+    }
+  }
+
+  async function openInvent() {
+    if (!inventScene) return;
+    const seq = ++loadSeq.current;
+    const scene = inventScene;
+    setFromInvent(true);
+    setPlace({ name: scene.label, detail: "", lat: 0, lon: 0 });
+    setResults([]);
+    setSearchNote("");
+    setCaptured(null);
+    setMade(null);
+    setModal(null);
+    setStep(2);
+    setPhase("loading");
+    setStreet(false);
+    setFraming("moyen");
+    setRoofs("off");
+    setCaptureFail("");
+    setTimeline({ shots: [] });
+    setActiveId(null);
+    setPreset(null);
+    setPlayhead(0);
+    setUttu("open");
+    setPathNote("");
+    setShowSteps(true);
+    shotSeq.current = 0;
+    exportedSig.current = "";
+    cancelAnimationFrame(playRef.current);
+    setDraft({});
+    setBlocked("clear");
+    setGuideBlob(null);
+    setGuideUrl("");
+    setGuideNote("");
+    setPrevisPrompt(scene.label.slice(0, 240));
+    setPrevisNote("");
+    setChosen([]);
+    setExtra([]);
+    setContexte(null);
+    rueSeq.current += 1;
+    setRue({ state: "idle", photos: [], pano: null, mapillary: false });
+    setDecorName(scene.label.slice(0, 40));
+    setHintSeen(false);
+    await shownStage(stage.current);
+    if (seq !== loadSeq.current) return;
+    const engineNow = await ensureEngine();
+    if (seq !== loadSeq.current) return;
+    if (!engineNow) { setPhase("nogl"); return; }
+    const host = stage.current;
+    if (host && !host.closest(".is-parked") && host.clientWidth >= 2 && host.clientHeight >= 2) engineNow.resize();
+    engineNow.setLook("volumes");
+    engineNow.setFov(42);
+    engineNow.presentVolumes(scene.volumes, scene.night);
+    const season = saisonDu(new Date(), 0);
+    setMoment("midi");
+    setSaison(season);
+    engineNow.setSun(scene.night ? { azimuth: 250, altitude: 6 } : sunFor("midi", season, 0));
+    setSources(engineNow.usedSources());
+    setPhase("ready");
+    setView(engineNow.view());
+    setBlocked(engineNow.clearance().reason);
+  }
+
   function back() {
     setModal(null);
     if (step === 3) setStep(2);
     else if (step === 2) setStep(1);
+    else if (invent !== "form") setInvent("form");
     else onClose();
   }
 
@@ -961,7 +1080,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const shownStep = step === 4 ? 3 : step;
   const rueCredits = [...new Set(picked.filter(item => item.photo).map(item => rueCredit(item.photo!)))];
   const tags = contexte ? tagsContexte(contexte) : [];
-  const leadIsBack = step === 2 || step === 3;
+  const leadIsBack = step === 2 || step === 3 || invent !== "form";
 
   const card = (id: string, title: string, body: ReactNode, foot: ReactNode, data: Record<string, string>) => <div className="u-rv-modal" onClick={event => { if (event.target === event.currentTarget) setModal(null); }}>
     <div className="u-rv-card" role="dialog" aria-modal="true" aria-labelledby={id} {...data}>
@@ -975,7 +1094,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const filmed = previsQuote();
   const activeKeys = timeline.shots.find(shot => shot.id === activeId)?.keys ?? [];
   const uttuChoice = chooseUttuMove({ height: view?.height ?? 2, tilt: view?.pitch ?? 0, keys: activeKeys.length });
-  return <div className="u-rep3d u-rv" role="dialog" aria-modal="true" aria-label={t("rep3d.title")} data-rep3d-state={phase} data-rep3d-roofs={roofs} data-look="volumes" data-street={street ? "1" : "0"} data-rep3d-step={step} data-rep3d-heading={view ? Math.round(view.heading) : ""} data-rep3d-pitch={view ? Math.round(view.pitch) : ""} data-rep3d-height={view ? Math.round(view.height) : ""} data-rep3d-clearance={blocked} data-rep3d-keys={activeKeys.length}>
+  return <div className="u-rep3d u-rv" role="dialog" aria-modal="true" aria-label={t("rep3d.title")} data-rep3d-state={phase} data-rep3d-roofs={roofs} data-look="volumes" data-street={street ? "1" : "0"} data-rep3d-step={step} data-invent={step === 1 ? invent : fromInvent ? "camera" : "place"} data-rep3d-heading={view ? Math.round(view.heading) : ""} data-rep3d-pitch={view ? Math.round(view.pitch) : ""} data-rep3d-height={view ? Math.round(view.height) : ""} data-rep3d-clearance={blocked} data-rep3d-keys={activeKeys.length}>
     <header className="u-rv-top">
       <button type="button" className="u-rv-icon" data-rep3d-lead={leadIsBack ? "back" : "close"} aria-label={leadIsBack ? t("rep3d.back") : t("rep3d.close")} onClick={leadIsBack ? back : onClose}><span aria-hidden="true">{leadIsBack ? "←" : "×"}</span></button>
       <span className="u-rv-brand" aria-label="U*TTU Studio" role="img"><BrandMark /><BrandName /></span>
@@ -984,11 +1103,14 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <i aria-hidden="true">{index + 1}</i><span>{t(`rep3d.steps.${key}`)}</span>
         </li>)}
       </ol>
+      <div className="u-rv-langs" role="group" aria-label={t("lang.label")}>
+        {LOCALES.map(code => <button key={code} type="button" aria-pressed={locale === code} onClick={() => setLocale(code as Locale)}>{code.toUpperCase()}</button>)}
+      </div>
       <PoweredBy className="u-rv-comfy" />
     </header>
 
     <main className="u-rv-body" ref={bodyRef}>
-      {step === 1 && <section className="u-rv-screen u-rv-s1" data-rv-screen="1">
+      {step === 1 && invent === "form" && <section className="u-rv-screen u-rv-s1" data-rv-screen="1" data-invent="form">
         <h1 className="u-rv-display">{t("rep3d.s1.title")} <em>{t("rep3d.s1.titleEm")}</em></h1>
         <figure className="u-rv-eq" data-rep3d-example="">
           <div className="u-rv-eq-tile"><img src={assetPath("/exemples/reperage/sf-vue3d.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.view")}</span></div>
@@ -996,25 +1118,46 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <div className="u-rv-eq-tile"><img src={assetPath("/exemples/reperage/sf-rue.webp")} alt="" width={960} height={540} decoding="async" /><span>{t("rep3d.eq.photos")}</span></div>
           <figcaption className="u-rv-eg" data-rep3d-example-note="">{t("rep3d.eq.note")}</figcaption>
         </figure>
-        <form className="u-rv-where" role="search" onSubmit={event => { event.preventDefault(); void search(); }}>
-          <label htmlFor="u-rv-q" className="u-rv-q">{t("rep3d.s1.q")}</label>
-          <div className="u-rv-q-row">
-            <input id="u-rv-q" ref={input} type="search" enterKeyHint="search" autoComplete="off" value={query} maxLength={200} aria-label={t("rep3d.searchLabel")} placeholder={t("rep3d.searchLabel")} aria-describedby={query.trim().length < 2 ? "u-rv-why" : undefined} onChange={event => setQuery(event.target.value)} />
-            <button type="submit" className="u-rv-primary" disabled={searching || query.trim().length < 2}>{searching ? t("rep3d.searching") : t("rep3d.search.go")}</button>
+        <div className="u-vol-paths">
+          <form className="u-rv-where u-vol-card" role="search" onSubmit={event => { event.preventDefault(); void search(); }}>
+            <label htmlFor="u-rv-q" className="u-rv-q">{t("rep3d.s1.q")}</label>
+            <p className="u-rv-note">{t("rep3d.s1.lead")}</p>
+            <div className="u-rv-q-row">
+              <input id="u-rv-q" ref={input} type="search" enterKeyHint="search" autoComplete="off" value={query} maxLength={200} aria-label={t("rep3d.searchLabel")} placeholder={t("rep3d.searchLabel")} aria-describedby={query.trim().length < 2 ? "u-rv-why" : undefined} onChange={event => setQuery(event.target.value)} />
+              <button type="submit" className={inventReady ? "u-rv-secondary" : "u-rv-primary"} disabled={searching || query.trim().length < 2}>{searching ? t("rep3d.searching") : t("rep3d.search.go")}</button>
+            </div>
+            {query.trim().length < 2 && <p className="sr-only" id="u-rv-why">{t("rep3d.searchWhy")}</p>}
+            <FilePick label={t("rep3d.file.open")} onFile={file => void openFile(file)} />
+            {(results.length > 0 || searchNote || fileNote) && <div className="u-rv-results" role="region" aria-label={t("rep3d.results")}>
+              {searchNote && <p className="u-rv-note" role="status" data-rep3d-search-note="">{searchNote}</p>}
+              {fileNote && <p className="u-rv-note" role="status">{fileNote}</p>}
+              {results.length > 0 && <ul>
+                {results.map(item => <li key={`${item.name}-${item.lat}-${item.lon}`}>
+                  <button type="button" onClick={() => void open(item)}><b>{item.name}</b>{item.detail && <span>{item.detail}</span>}</button>
+                </li>)}
+              </ul>}
+            </div>}
+          </form>
+          <p className="u-vol-or" aria-hidden="true">{t("rep3d.invent.or")}</p>
+          <div className="u-vol-card">
+            <h2 className="u-rv-q">{t("rep3d.invent.title")}</h2>
+            {inventNote && <p className="u-rv-note" role="alert" data-invent-note="">{inventNote}</p>}
+            <textarea data-invent-text="" rows={3} maxLength={400} value={inventText} placeholder={t("rep3d.invent.ph")} aria-label={t("rep3d.invent.ph")} onChange={event => { setInventText(event.target.value); setInventChip(null); }} />
+            <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.title")}>
+              {(["alley", "salon", "forest", "station"] as const).map(id => <button key={id} type="button" data-invent-chip={id} aria-pressed={inventChip === id} onClick={() => { setInventChip(id); setInventText(t(`rep3d.invent.chip.${id}.text`)); }}>{t(`rep3d.invent.chip.${id}.label`)}</button>)}
+            </div>
+            <p className="u-rv-note" data-volume-estimate="">{t("rep3d.quote", { n: volumeQuote(inventText, null), credits: formatEstimate(volumeQuote(inventText, null), locale) })}</p>
+            <button type="button" className={inventReady ? "u-rv-primary" : "u-rv-secondary"} data-invent-build="" disabled={!inventReady} aria-describedby={!inventReady ? "u-vol-build-why" : undefined} onClick={() => void buildInvent()}>{t("rep3d.invent.build")}</button>
+            {!inventReady && <p className="sr-only" id="u-vol-build-why">{t("rep3d.invent.buildWhy")}</p>}
           </div>
-          {query.trim().length < 2 && <p className="sr-only" id="u-rv-why">{t("rep3d.searchWhy")}</p>}
-        </form>
-        {(results.length > 0 || searchNote) && <div className="u-rv-results" role="region" aria-label={t("rep3d.results")}>
-          {searchNote && <p className="u-rv-note" role="status" data-rep3d-search-note="">{searchNote}</p>}
-          {searchNote && <FilePick label={t("rep3d.file.open")} onFile={file => void openFile(file)} />}
-          {fileNote && <p className="u-rv-note" role="status">{fileNote}</p>}
-          {results.length > 0 && <ul>
-            {results.map(item => <li key={`${item.name}-${item.lat}-${item.lon}`}>
-              <button type="button" onClick={() => void open(item)}><b>{item.name}</b>{item.detail && <span>{item.detail}</span>}</button>
-            </li>)}
-          </ul>}
-        </div>}
+        </div>
       </section>}
+
+      {step === 1 && invent === "reading" && <section className="u-rv-screen u-vol-reading" data-invent="reading">
+        <p role="status" data-volume-reading="">{t("rep3d.invent.reading")}</p>
+      </section>}
+
+      {step === 1 && invent === "work" && inventScene && <VolumeWorkshop scene={inventScene} onScene={setInventScene} headingRef={heading} />}
 
       <section className={step === 2 ? "u-rv-screen u-rv-s2" : "u-rv-screen u-rv-s2 is-parked"} data-rv-screen="2" aria-hidden={step !== 2 || undefined}>
         <div className="u-rv-head">
@@ -1209,7 +1352,11 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       </section>}
     </main>
 
-    {step !== 1 && <footer className="u-rv-foot" ref={footRef}>
+    {(step !== 1 || invent === "work") && <footer className="u-rv-foot" ref={footRef}>
+      {step === 1 && invent === "work" && <>
+        <p className="u-vol-foot-note">{t("rep3d.invent.foot")}</p>
+        <button type="button" className="u-rv-primary" data-volume-next="" onClick={() => void openInvent()}>{t("rep3d.invent.next")}</button>
+      </>}
       {step === 2 && <button type="button" className={guideUrl ? "u-rv-primary" : "u-rv-secondary"} data-rep3d-capture="" disabled={!ready || capturing || blocked !== "clear"} aria-describedby={!ready || capturing || blocked !== "clear" ? "u-rv-stage-why" : undefined} onClick={() => void capture()}>{capturing ? t("rep3d.capturing") : t("rep3d.s2.go")}</button>}
       {step === 3 && guideBlob && filmed && <button type="button" className="u-rv-secondary" data-rep3d-previs="" disabled={queue === "checking"} onClick={() => { setPrevisNote(""); void openPaid("previs"); }}>{t("rep3d.previs.go")} · {t("rep3d.quote", { n: filmed.credits, credits: formatEstimate(filmed.credits, locale) })}</button>}
       {step === 3 && <button type="button" className="u-rv-primary" data-rep3d-create="" data-rep3d-credits={quoted?.credits ?? ""} data-runs={quoted ? "cloud" : undefined} disabled={!quoted || making || queue === "checking"} onClick={() => void openPaid("ask")}>
