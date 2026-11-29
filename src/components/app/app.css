@@ -1067,15 +1067,19 @@
   .u-vol-or { align-self: center; margin: 0; }
   .u-rv-body:has(.u-vol-work) { overflow: hidden; display: flex; flex-direction: column; }
   .u-rv-screen:has(.u-vol-work) { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; box-sizing: border-box; }
-  .u-vol-work { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; grid-template-columns: minmax(320px, 1fr) minmax(460px, 640px); grid-template-rows: auto minmax(168px, 1fr) auto; align-items: stretch; }
+  .u-rv-screen:has(.u-vol-work) { padding: 10px 16px 6px; }
+  .u-vol-work { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; gap: 10px; grid-template-columns: minmax(300px, 1fr) minmax(720px, 780px); grid-template-rows: auto minmax(0, 1fr) min-content; align-items: stretch; }
   .u-vol-head { grid-column: 1 / -1; }
   .u-vol-stage { grid-column: 1; grid-row: 2 / span 2; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; align-self: stretch; width: auto; }
-  .u-vol-panel:not(.u-vol-chat) { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-  .u-vol-panel:not(.u-vol-chat) .u-vol-chips { flex: 0 0 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
-  .u-vol-panel:not(.u-vol-chat) .u-vol-pieces { flex: 1 1 auto; min-height: 44px; overflow: auto; align-content: start; }
+  .u-vol-panel:not(.u-vol-chat) { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 10px 12px; }
+  .u-vol-panel:not(.u-vol-chat) .u-vol-panel-top,
+  .u-vol-panel:not(.u-vol-chat) > .u-rv-note,
+  .u-vol-panel:not(.u-vol-chat) .u-vol-chips,
   .u-vol-panel:not(.u-vol-chat) .u-vol-acts { flex: 0 0 auto; }
-  .u-vol-chat { grid-column: 2; grid-row: 3; min-height: min-content; overflow: hidden; grid-template-rows: auto auto auto auto auto; }
-  .u-vol-log { min-height: var(--u-vol-pair, 96px); max-height: var(--u-vol-pair, 96px); overflow: auto; }
+  .u-vol-panel:not(.u-vol-chat) .u-vol-chips { min-width: 0; }
+  .u-vol-panel:not(.u-vol-chat) .u-vol-pieces { flex: 1 1 auto; min-height: 0; overflow: auto; align-content: start; }
+  .u-vol-chat { grid-column: 2; grid-row: 3; min-height: min-content; overflow: hidden; padding: 8px 12px; grid-template-rows: auto auto auto auto auto; }
+  .u-vol-log { align-content: start; min-height: var(--u-vol-pair, 72px); max-height: var(--u-vol-pair, 72px); overflow: auto; }
   .u-vol-fold { display: none; }
   .u-vol-acts { flex-wrap: nowrap; }
   .u-vol-acts button { padding: 0 8px; font-size: 13px; }

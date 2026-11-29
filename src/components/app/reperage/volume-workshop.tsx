@@ -38,6 +38,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const foldRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const piecesRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,6 +47,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const [stick, setStick] = useState(false);
   const [lines, setLines] = useState<Line[]>([{ who: "uttu", note: "hello" }]);
   const skip = useRef(true);
+  const listWatch = useRef({ adding: false, selected: null as string | null, ready: false });
   const sceneRef = useRef(scene);
   const structureRef = useRef("");
   sceneRef.current = scene;
@@ -151,22 +154,42 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         log.style.removeProperty("--u-vol-pair");
       }
     }
-    if (!stick) return;
-    const scroller = chatRef.current?.closest(".u-rv-body");
+    const pieces = piecesRef.current;
+    const picked = pieces?.querySelector("[aria-pressed='true']");
+    if (wide && pieces && picked instanceof HTMLElement) {
+      const pane = pieces.getBoundingClientRect();
+      const box = picked.getBoundingClientRect();
+      if (box.top < pane.top - 1) pieces.scrollTop += box.top - pane.top;
+      else if (box.bottom > pane.bottom + 1) pieces.scrollTop += box.bottom - pane.bottom;
+    }
+    const scroller = (listRef.current ?? chatRef.current)?.closest(".u-rv-body");
     const foot = document.querySelector(".u-rv-foot");
     const field = chatRef.current?.querySelector("[data-volume-input]");
-    if (!wide && scroller instanceof HTMLElement && uttu instanceof HTMLElement && field instanceof HTMLElement) {
-      const limit = (foot?.getBoundingClientRect().top ?? scroller.getBoundingClientRect().bottom) - 16;
-      const boxes = [uttu, field, you instanceof HTMLElement ? you : null].filter((node): node is HTMLElement => node instanceof HTMLElement);
-      const bottom = Math.max(...boxes.map(node => node.getBoundingClientRect().bottom));
-      if (bottom > limit) scroller.scrollTop += bottom - limit + 1;
-      if (you instanceof HTMLElement) {
-        const over = scroller.getBoundingClientRect().top - you.getBoundingClientRect().top;
-        if (over > 1) scroller.scrollTop -= over;
+    const listChanged = listWatch.current.ready && (listWatch.current.adding !== adding || listWatch.current.selected !== selected);
+    listWatch.current = { adding, selected, ready: true };
+    if (!wide && scroller instanceof HTMLElement && foot) {
+      const scrollerTop = () => scroller.getBoundingClientRect().top;
+      const limit = () => foot.getBoundingClientRect().top - 8;
+      if (stick && uttu instanceof HTMLElement && field instanceof HTMLElement) {
+        const lowest = Math.max(field.getBoundingClientRect().bottom, uttu.getBoundingClientRect().bottom, you instanceof HTMLElement ? you.getBoundingClientRect().bottom : 0);
+        if (lowest > limit()) scroller.scrollTop += lowest - limit() + 1;
+        if (you instanceof HTMLElement) {
+          const over = scrollerTop() - you.getBoundingClientRect().top;
+          const spare = limit() - field.getBoundingClientRect().bottom;
+          if (over > 1 && spare > 1) scroller.scrollTop -= Math.min(over, spare);
+        }
+      } else if (listChanged && adding && listRef.current) {
+        const box = listRef.current.getBoundingClientRect();
+        const room = limit() - scrollerTop();
+        if (box.height <= room + 1) {
+          if (box.top < scrollerTop() - 1 || box.bottom > limit() + 1) scroller.scrollTop += box.top - scrollerTop();
+        } else if (box.top < scrollerTop() - 1) {
+          scroller.scrollTop += box.top - scrollerTop();
+        }
       }
     }
-    setStick(false);
-  }, [stick, lines, locale]);
+    if (stick) setStick(false);
+  }, [stick, lines, locale, adding, selected, placed.length]);
 
   function applyLocal(next: VolumeScene, keep: string | null) {
     const accepted = acceptScene(JSON.stringify(next));
@@ -249,7 +272,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")} />
         <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
       </div>
-      <section className="u-vol-panel" aria-labelledby="u-vol-pieces">
+      <section className="u-vol-panel" ref={listRef} aria-labelledby="u-vol-pieces">
         <div className="u-vol-panel-top">
           <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>
           <button type="button" className="u-rv-secondary u-vol-add" data-volume-add="" aria-expanded={adding} onClick={() => setAdding(open => !open)}>{t("rep3d.invent.add")}</button>
@@ -258,7 +281,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         {adding && <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.add")}>
           {ADD_KINDS.map(kind => <button key={kind} type="button" data-volume-add-kind={kind} onClick={() => add(kind)}>{t(`rep3d.invent.kind.${kind}`)}</button>)}
         </div>}
-        <div className="u-vol-pieces">
+        <div className="u-vol-pieces" ref={piecesRef}>
           {placed.map(volume => <button key={volume.id} type="button" className="u-vol-piece" data-volume-piece={volume.kind} aria-pressed={selected === volume.id} onClick={() => setSelected(volume.id)}>
             <i data-swatch={volume.kind} aria-hidden="true" />
             <span>{nameOf(volume)}</span>
