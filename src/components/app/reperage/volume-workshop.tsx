@@ -16,10 +16,12 @@ import { VolumeStage } from "./volume-stage";
 
 const ADD_KINDS = ["wall", "person", "chair", "table", "car", "lamp", "plant", "box"] as const;
 
-interface Line {
-  who: "uttu" | "you";
-  text: string;
-}
+type UttuNote = "hello" | "need" | "account" | "closed" | "invalid" | "invalidKeep";
+
+type Line =
+  | { who: "you"; text: string }
+  | { who: "uttu"; note: UttuNote }
+  | { who: "uttu"; note: "change"; change: VolumeChange };
 
 interface Props {
   scene: VolumeScene;
@@ -41,7 +43,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [stick, setStick] = useState(false);
-  const [lines, setLines] = useState<Line[]>([{ who: "uttu", text: t("rep3d.invent.hello") }]);
+  const [lines, setLines] = useState<Line[]>([{ who: "uttu", note: "hello" }]);
   const skip = useRef(true);
   const sceneRef = useRef(scene);
   const structureRef = useRef("");
@@ -134,20 +136,37 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   }, [lines.length, scene]);
 
   useLayoutEffect(() => {
-    if (!stick) return;
     const log = logRef.current;
-    if (log && log.scrollHeight > log.clientHeight + 1) log.scrollTop = log.scrollHeight;
+    const you = log?.querySelector("[data-volume-bubble='you-last']");
+    const uttu = log?.querySelector("[data-volume-bubble='last']");
+    const wide = window.matchMedia("(min-width: 1100px)").matches;
+    if (log && uttu instanceof HTMLElement) {
+      const anchor = you instanceof HTMLElement && you.offsetTop <= uttu.offsetTop ? you : uttu;
+      const pair = uttu.offsetTop + uttu.offsetHeight - anchor.offsetTop;
+      if (wide) {
+        log.style.setProperty("--u-vol-pair", `${Math.ceil(pair + 2)}px`);
+        const next = anchor.getBoundingClientRect().top - log.getBoundingClientRect().top;
+        if (Math.abs(next) > 1) log.scrollTop += next;
+      } else {
+        log.style.removeProperty("--u-vol-pair");
+      }
+    }
+    if (!stick) return;
     const scroller = chatRef.current?.closest(".u-rv-body");
     const foot = document.querySelector(".u-rv-foot");
-    const bubble = logRef.current?.querySelector("[data-volume-bubble='last']");
     const field = chatRef.current?.querySelector("[data-volume-input]");
-    if (scroller instanceof HTMLElement && bubble instanceof HTMLElement && field instanceof HTMLElement) {
+    if (!wide && scroller instanceof HTMLElement && uttu instanceof HTMLElement && field instanceof HTMLElement) {
       const limit = (foot?.getBoundingClientRect().top ?? scroller.getBoundingClientRect().bottom) - 16;
-      const bottom = Math.max(bubble.getBoundingClientRect().bottom, field.getBoundingClientRect().bottom);
+      const boxes = [uttu, field, you instanceof HTMLElement ? you : null].filter((node): node is HTMLElement => node instanceof HTMLElement);
+      const bottom = Math.max(...boxes.map(node => node.getBoundingClientRect().bottom));
       if (bottom > limit) scroller.scrollTop += bottom - limit + 1;
+      if (you instanceof HTMLElement) {
+        const over = scroller.getBoundingClientRect().top - you.getBoundingClientRect().top;
+        if (over > 1) scroller.scrollTop -= over;
+      }
     }
     setStick(false);
-  }, [stick, lines]);
+  }, [stick, lines, locale]);
 
   function applyLocal(next: VolumeScene, keep: string | null) {
     const accepted = acceptScene(JSON.stringify(next));
@@ -186,19 +205,19 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       const data = await response.json().catch(() => null) as { ok?: boolean; reason?: string; scene?: VolumeScene; change?: VolumeChange } | null;
       const accepted = data?.scene ? acceptScene(JSON.stringify(data.scene)) : { ok: false as const };
       if (!data?.ok || !accepted.ok) {
-        const note = data?.reason === "auth" ? t("rep3d.invent.account") : data?.reason === "closed" ? t("rep3d.invent.closed") : t("rep3d.invent.invalidKeep");
-        setLines(current => [...current, { who: "uttu", text: note }]);
+        const note = data?.reason === "auth" ? "account" : data?.reason === "closed" ? "closed" : "invalidKeep";
+        setLines(current => [...current, { who: "uttu", note }]);
         return;
       }
       const change = data.change ?? { type: "none" as const };
       if (change.type === "none" || change.type === "invalid") {
-        setLines(current => [...current, { who: "uttu", text: t("rep3d.invent.need") }]);
+        setLines(current => [...current, { who: "uttu", note: "need" }]);
         return;
       }
       onScene(accepted.scene);
-      setLines(current => [...current, { who: "uttu", text: reply(change) }]);
+      setLines(current => [...current, { who: "uttu", note: "change", change }]);
     } catch {
-      setLines(current => [...current, { who: "uttu", text: t("rep3d.invent.invalidKeep") }]);
+      setLines(current => [...current, { who: "uttu", note: "invalidKeep" }]);
     } finally {
       setBusy(false);
       setStick(true);
@@ -206,6 +225,19 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   }
 
   const lastUttu = lines.reduce((at, line, index) => line.who === "uttu" ? index : at, -1);
+  const lastYou = lines.reduce((at, line, index) => line.who === "you" ? index : at, -1);
+
+  function uttuText(line: Extract<Line, { who: "uttu" }>): string {
+    switch (line.note) {
+      case "hello": return t("rep3d.invent.hello");
+      case "need": return t("rep3d.invent.need");
+      case "account": return t("rep3d.invent.account");
+      case "closed": return t("rep3d.invent.closed");
+      case "invalid": return t("rep3d.invent.invalid");
+      case "invalidKeep": return t("rep3d.invent.invalidKeep");
+      case "change": return reply(line.change);
+    }
+  }
 
   return <section className="u-rv-screen u-vol-screen" data-rv-screen="1" data-invent="work">
     <div className="u-vol-work">
@@ -240,9 +272,9 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       <section className="u-vol-panel u-vol-chat" ref={chatRef} aria-labelledby="u-vol-chat">
         <p className="u-rv-label" id="u-vol-chat">{t("rep3d.invent.chat")}</p>
         <div className="u-vol-log" ref={logRef} data-volume-chat="">
-          {lines.map((line, index) => <p key={`${line.who}-${index}`} className={line.who === "you" ? "u-vol-bubble is-you" : "u-vol-bubble"} data-volume-bubble={line.who === "uttu" && index === lastUttu ? "last" : line.who}>
+          {lines.map((line, index) => <p key={`${line.who}-${index}`} className={line.who === "you" ? "u-vol-bubble is-you" : "u-vol-bubble"} data-volume-bubble={line.who === "uttu" && index === lastUttu ? "last" : line.who === "you" && index === lastYou ? "you-last" : line.who}>
             <b>{line.who === "you" ? t("rep3d.invent.you") : "Uttu"}</b>
-            <span>{line.text}</span>
+            <span>{line.who === "you" ? line.text : uttuText(line)}</span>
           </p>)}
         </div>
         <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.chat")}>
