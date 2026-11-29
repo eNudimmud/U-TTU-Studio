@@ -842,9 +842,10 @@
   .u-rv-craft, .u-rv-track, .u-rv-after, .u-rv-guide { width: 100%; }
 }
 @media (min-width: 1024px) and (min-height: 700px) {
-  .u-rv-s2 { max-width: 1180px; grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr); column-gap: 22px; align-items: start; }
+  .u-rv-s2 { max-width: 1180px; grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr); column-gap: 22px; row-gap: 8px; align-items: start; padding-top: 4px; padding-bottom: 12px; }
   .u-rv-s2 .u-rv-head { grid-column: 1 / -1; grid-row: 1; }
-  .u-rv-s2 .u-rv-intro { grid-column: 1; grid-row: 2; }
+  .u-rv-s2 .u-rv-intro { grid-column: 1; grid-row: 2; padding: 8px 12px; gap: 6px; }
+  .u-rv-s2 .u-rv-intro .u-rv-secondary { min-height: 44px; }
   .u-rv-s2 .u-rv-stage { grid-column: 1; grid-row: 3; width: 100%; justify-self: stretch; align-self: start; }
   .u-rv-s2 .u-rv-craft { grid-column: 2; grid-row: 2 / span 2; width: 100%; justify-self: stretch; align-self: start; }
   .u-rv-s2 .u-rv-presets { grid-column: 1; grid-row: 4; width: 100%; }
@@ -854,6 +855,14 @@
   .u-rv-s2 .u-rv-after { grid-column: 2; grid-row: 6; width: 100%; justify-self: stretch; }
   .u-rv-s2 > .u-rv-note { grid-column: 1 / -1; }
   .u-rv-s2 .u-rv-moves button strong { white-space: nowrap; }
+  /* The intro owns row 2. Once it unmounts, that row would stay open under the spanning move list and leave an empty band above the view. */
+  .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-stage { grid-row: 2; }
+  .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-craft { grid-row: 2; }
+  .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-presets,
+  .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-light { grid-row: 3; }
+  .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-track,
+  .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-advanced { grid-row: 4; }
+  .u-rv-s2:not(:has(.u-rv-intro)) .u-rv-after { grid-row: 5; }
 }
 
 /* 3 · Crée ton décor */

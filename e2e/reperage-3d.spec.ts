@@ -78,6 +78,31 @@ async function uniqueButtonLabels(page: Page) {
   expect(dupes).toEqual([]);
 }
 
+async function chipsClearOfFooter(page: Page) {
+  const foot = await page.locator(".u-rv-foot").boundingBox();
+  const framing = await page.locator("[data-framing=large]").boundingBox();
+  const morning = await page.locator("[data-moment]").first().boundingBox();
+  const light = await page.locator(".u-rv-light").boundingBox();
+  expect(foot && framing && morning && light).toBeTruthy();
+  expect(framing!.y + framing!.height).toBeLessThanOrEqual(foot!.y);
+  expect(morning!.y + morning!.height).toBeLessThanOrEqual(foot!.y);
+  expect(light!.y + light!.height).toBeLessThanOrEqual(foot!.y);
+}
+
+async function stageMeetsMoves(page: Page) {
+  await page.locator("[data-rep3d-intro-dismiss]").click();
+  await expect(page.locator("[data-rep3d-intro]")).toHaveCount(0);
+  const stage = await page.locator(".u-rv-stage").boundingBox();
+  const craft = await page.locator(".u-rv-craft").boundingBox();
+  const moves = await page.locator(".u-rv-moves").boundingBox();
+  const foot = await page.locator(".u-rv-foot").boundingBox();
+  expect(stage && craft && moves && foot).toBeTruthy();
+  expect(Math.abs(stage!.y - craft!.y)).toBeLessThanOrEqual(24);
+  expect(moves!.y).toBeGreaterThanOrEqual(0);
+  expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
+  expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
+}
+
 async function tall(page: Page, selectors: string[]) {
   for (const sel of selectors) {
     const box = await page.locator(sel).first().boundingBox();
@@ -139,6 +164,7 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
     expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
     expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
     expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
+    await chipsClearOfFooter(page);
   } else {
     expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
   }
@@ -153,6 +179,7 @@ test("lieu réel → vue : une question par écran, une vue 3D, trois hauteurs, 
   await expect(page.locator("[data-rep3d-key]")).toHaveText("Garder cette position de caméra");
   await expect(page.locator("[data-rep3d-capture]")).toHaveText("Ensuite : crée le décor");
   await tall(page, ["[data-framing=large]", "[data-framing=moyen]", "[data-framing=sol]", "[data-rep3d-credits]", "[data-rep3d-capture]", "[data-rep3d-lead]", "[data-rep3d-key]", "[data-cam=heading]", "[data-move=pan]", "[data-move=dutch]", "[data-rep3d-export]", "[data-uttu-apply]", "[data-uttu-later]", "[data-ease=easeInOut]", "[data-rep3d-advanced]", "[data-rep3d-intro-dismiss]"]);
+  if (info.project.name === "desktop") await stageMeetsMoves(page);
   await expect(page.locator("[data-rep3d-numbers] input")).toHaveCount(6);
   await expect(page.locator("[data-framing=moyen]")).toHaveAttribute("aria-pressed", "true");
   const height = page.locator("[data-cam=height]");
@@ -598,6 +625,8 @@ test.describe("english camera step", () => {
       expect(moves!.y + moves!.height).toBeLessThanOrEqual(800);
       expect(moves!.y + moves!.height).toBeLessThanOrEqual(foot!.y);
       expect(moveBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width * 0.45);
+      await chipsClearOfFooter(page);
+      await stageMeetsMoves(page);
     } else {
       expect(moveBox!.y).toBeGreaterThan(stageBox!.y);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
