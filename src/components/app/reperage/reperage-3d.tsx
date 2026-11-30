@@ -42,6 +42,7 @@ import { numbersFrom, type CameraNumbers, type PathKey } from "@/lib/repere3d/po
 import { phaseFromLoad } from "@/lib/repere3d/pace";
 import { previsQuote, previsReady } from "@/lib/repere3d/previs";
 import { lignesContexte, tagsContexte, type Contexte } from "@/lib/repere3d/contexte";
+import { LocalFrame } from "@/lib/repere3d/geo";
 import { createGeocoder, type GeocodeResult, type Lieu3d } from "@/lib/repere3d/geocode";
 import { attributionLine, type SourceId } from "@/lib/repere3d/sources";
 import { DEFAULT_SETTINGS, FRAMINGS, loadRadius, pixelRatioCap, type Framing } from "@/lib/repere3d/styles";
@@ -860,6 +861,12 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       if (there.length > 0) setChosen(there);
     }
   }, [frameId, fiche, keepFiche, rueSettled, pool]);
+  const activeCameraId = inventShots.find(shot => shot.id === activeId)?.cameraId ?? "";
+  useEffect(() => {
+    if (!fromInvent || step !== 2 || phase !== "ready" || !activeCameraId) return;
+    const camera = inventCameras.find(item => item.id === activeCameraId);
+    if (camera) engine.current?.poseInvented(camera);
+  }, [fromInvent, step, phase, activeCameraId, inventCameras]);
 
   function toggle(key: string) {
     setPickNote("");
@@ -1050,26 +1057,30 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setFraming("moyen");
     setRoofs("off");
     setCaptureFail("");
+    const frame = new LocalFrame(0, 0);
+    const chosen = inventCameras.find(camera => camera.id === (cameraId ?? inventCamId)) ?? inventCameras[0] ?? null;
     setTimeline({
       shots: inventShots.map(shot => {
         const camera = inventCameras.find(item => item.id === shot.cameraId);
         const aspect = camera?.aspect ?? "16:9";
+        const at = camera ? frame.toLonLat(camera.pos[0], camera.pos[2]) : { lat: 0, lon: 0 };
         return {
           id: shot.id,
           name: shot.name,
           seconds: 5,
           keys: [{
-            lat: 0,
-            lon: 0,
+            lat: at.lat,
+            lon: at.lon,
             heading: camera ? (camera.yaw * 180) / Math.PI : 0,
             tilt: camera ? (camera.pitch * 180) / Math.PI : 0,
             fov: camera ? verticalFov(fovFor(camera.focalMm, camera.sensor, aspect), aspect) : 42,
             height: camera?.pos[1] ?? 1.6,
+            ...(camera && Math.abs(camera.roll) > 1e-4 ? { roll: (camera.roll * 180) / Math.PI } : {}),
           }],
         };
       }),
     });
-    setActiveId(inventShots[0]?.id ?? null);
+    setActiveId(inventShots.find(shot => shot.cameraId === chosen?.id)?.id ?? inventShots[0]?.id ?? null);
     setPreset(null);
     setPlayhead(0);
     setUttu("open");
@@ -1108,6 +1119,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     engineNow.setCinema(lens ? { focalMm: lens.focalMm, sensor: lens.sensor, aspect: lens.aspect } : null);
     if (!lens) engineNow.setFov(42);
     engineNow.presentVolumes(scene.volumes, scene.night);
+    if (lens) engineNow.poseInvented(lens);
     const season = saisonDu(new Date(), 0);
     setMoment("midi");
     setSaison(season);

@@ -1420,6 +1420,55 @@ test("a camera at 85 mm letterboxes 2.39 and the framing changes the picture", a
   await prove("fr", 390, 844, "fr-390-lens");
 });
 
+async function toneGrid(page: Page, locator: Locator): Promise<number[]> {
+  const png = await locator.screenshot();
+  return page.evaluate(async (bytes: number[]) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+    const canvas = document.createElement("canvas");
+    canvas.width = 24;
+    canvas.height = 16;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return [];
+    ctx.drawImage(bitmap, 0, 0, 24, 16);
+    const data = ctx.getImageData(0, 0, 24, 16).data;
+    const tones: number[] = [];
+    for (let i = 0; i < data.length; i += 4) tones.push((data[i] + data[i + 1] + data[i + 2]) / 765);
+    return tones;
+  }, Array.from(png));
+}
+
+function toneGap(a: number[], b: number[]): number {
+  const n = Math.min(a.length, b.length);
+  if (!n) return 1;
+  let gap = 0;
+  for (let i = 0; i < n; i += 1) gap += Math.abs(a[i] - b[i]);
+  return gap / n;
+}
+
+test("rendering a shot shows that camera, not the automatic frame", async ({ page }, info) => {
+  info.setTimeout(180_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet, banned } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-tab='cameras']").click();
+  await sheet.locator("[data-volume-add-camera]").click();
+  await sheet.locator("[data-volume-aspect]").selectOption("2.39");
+  await sheet.locator("[data-volume-look]").click();
+  await expect(sheet.locator("[data-volume-matte]")).toBeVisible();
+  const looked = await toneGrid(page, sheet.locator("[data-volume-stage]"));
+  await sheet.locator("[data-volume-tab='shots']").click();
+  await sheet.locator("[data-volume-render]").click();
+  await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "camera", { timeout: 20_000 });
+  await expect(page.locator("[data-rep3d-state]")).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+  const rendered = await toneGrid(page, page.locator("[data-rep3d-stage]"));
+  expect(toneGap(looked, rendered)).toBeLessThan(0.18);
+  await page.locator("[data-rep3d-capture]").click();
+  await expect(page.locator("[data-capture-done]")).toHaveAttribute("data-capture-h", "640", { timeout: 90_000 });
+  await expect(page.locator("[data-rep3d-create]")).toContainText(/crédit/i);
+  expect(banned).toEqual([]);
+});
+
 test("three shots stay after a round trip, and the board, the scene and the passes download", async ({ page }, info) => {
   info.setTimeout(240_000);
   const prove = async (locale: "en" | "fr", width: number, height: number, file: string, render: boolean) => {

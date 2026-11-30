@@ -270,6 +270,8 @@ export class Reperage3D {
   private volumeRoot: THREE.Group | null = null;
   private volumeVolumes: VolumeLike[] = [];
   private volumeMode = false;
+  /** Once a shot or a preset has placed the eye, a resize must not jump back to the automatic frame. */
+  private volumeHeld = false;
   private cinema: { focalMm: number; sensor: SensorId; aspect: AspectId } | null = null;
   private volumeNight = false;
   private volumeIndoor = false;
@@ -442,7 +444,7 @@ export class Reperage3D {
     this.camera.aspect = w / h;
     this.camera.fov = this.volumeMode ? this.fov : Math.min(120, this.viewFov());
     this.camera.updateProjectionMatrix();
-    if (this.volumeMode) this.frameVolumeCamera();
+    if (this.volumeMode && !this.volumeHeld) this.frameVolumeCamera();
     this.requestRender();
   }
 
@@ -564,6 +566,7 @@ export class Reperage3D {
       this.volumeRoot = null;
     }
     this.volumeMode = true;
+    this.volumeHeld = false;
     this.volumeNight = night;
     this.volumeIndoor = volumes.some(volume => volume.kind === "wall");
     if (this.ground) this.ground.removeFromParent();
@@ -709,6 +712,22 @@ export class Reperage3D {
     return this.rollDeg;
   }
 
+  /** Put the invented-scene camera on a cinema camera. City scenes keep the latitude path. */
+  poseInvented(camera: { pos: readonly [number, number, number]; yaw: number; pitch: number; roll: number; focalMm: number; sensor: SensorId; aspect: AspectId }): void {
+    const frame = new LocalFrame(0, 0);
+    const ll = frame.toLonLat(camera.pos[0], camera.pos[2]);
+    this.setCinema({ focalMm: camera.focalMm, sensor: camera.sensor, aspect: camera.aspect });
+    this.setPose({
+      lat: ll.lat,
+      lon: ll.lon,
+      heading: (camera.yaw * 180) / Math.PI,
+      tilt: (camera.pitch * 180) / Math.PI,
+      fov: verticalFov(lensFov(camera.focalMm, camera.sensor, camera.aspect), camera.aspect),
+      height: camera.pos[1],
+      ...(Math.abs(camera.roll) > 1e-4 ? { roll: (camera.roll * 180) / Math.PI } : {}),
+    });
+  }
+
   private applyPose(pose: CameraKey & { roll?: number }) {
     if (!this.frame) return;
     const p = this.frame.fromLonLat(pose.lon, pose.lat);
@@ -717,15 +736,26 @@ export class Reperage3D {
     const head = pose.heading * Math.PI / 180;
     const dir = new THREE.Vector3(Math.sin(head) * Math.cos(tilt), Math.sin(tilt), -Math.cos(head) * Math.cos(tilt));
     if (dir.lengthSq() < 1e-8) return;
-    this.fov = Math.max(15, Math.min(90, pose.fov));
+    this.fov = this.volumeMode ? Math.max(8, Math.min(120, pose.fov)) : Math.max(15, Math.min(90, pose.fov));
     const eye = new THREE.Vector3(p.x, y, p.z);
     const roll = pose.roll ?? 0;
+    if (this.volumeMode) {
+      this.volumeHeld = true;
+      this.controls.minPolarAngle = 0.01;
+      this.controls.maxPolarAngle = Math.PI - 0.01;
+      this.controls.minDistance = 0.2;
+      this.controls.maxDistance = 120;
+    }
     this.applying = true;
     try {
       this.camera.up.set(0, 1, 0);
       this.camera.position.copy(eye);
-      this.controls.target.copy(eye).add(dir.normalize().multiplyScalar(this.street ? 0.03 : 40));
+      this.controls.target.copy(eye).add(dir.normalize().multiplyScalar(this.street ? 0.03 : this.volumeMode ? 1 : 40));
       this.controls.update();
+      if (this.volumeMode) {
+        this.camera.position.copy(eye);
+        this.camera.lookAt(this.controls.target);
+      }
       if (Math.abs(roll) > 0.05) {
         const tiltHorizon = Reflect.get(this.camera, "rotate" + "Z") as (this: THREE.Camera, angle: number) => void;
         tiltHorizon.call(this.camera, THREE.MathUtils.degToRad(-roll));
