@@ -55,6 +55,7 @@ import { outilsPublics } from "@/lib/outils/catalogue";
 import { DECOR_3D_HEIGHT, DECOR_3D_WIDTH } from "@/lib/render/decor-3d";
 import type { CaptureResult, LoadState, Reperage3D as Engine, RoofState, ViewInfo } from "./engine";
 import { acceptScene, type VolumeScene } from "@/lib/volumes/schema";
+import { BLOCKOUT_KEY, clearBlockout, readBlockout } from "@/lib/volumes/store";
 
 interface CaptureSaved {
   sceneId: string;
@@ -192,6 +193,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [invent, setInvent] = useState<"form" | "reading" | "work">("form");
   const [inventScene, setInventScene] = useState<VolumeScene | null>(null);
   const [inventNote, setInventNote] = useState("");
+  const [resume, setResume] = useState<VolumeScene | null>(null);
+  useEffect(() => {
+    setResume(readBlockout(window.localStorage.getItem(BLOCKOUT_KEY))?.scene ?? null);
+  }, []);
   const [fromInvent, setFromInvent] = useState(false);
   const inventReady = inventText.trim().length >= 4;
 
@@ -1141,6 +1146,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <p className="u-vol-or" aria-hidden="true">{t("rep3d.invent.or")}</p>
           <div className="u-vol-card">
             <h2 className="u-rv-q">{t("rep3d.invent.title")}</h2>
+            {resume && <div className="u-vol-resume" role="group" aria-label={t("rep3d.invent.resume")}>
+              <button type="button" data-volume-resume="" onClick={() => { setInventScene(resume); setInvent("work"); }}>{t("rep3d.invent.resume")}</button>
+              <button type="button" data-volume-start="" onClick={() => { clearBlockout(window.localStorage); setResume(null); }}>{t("rep3d.invent.startOver")}</button>
+            </div>}
             {inventNote && <p className="u-rv-note" role="alert" data-invent-note="">{inventNote}</p>}
             <textarea data-invent-text="" rows={3} maxLength={400} value={inventText} placeholder={t("rep3d.invent.ph")} aria-label={t("rep3d.invent.ph")} onChange={event => { setInventText(event.target.value); setInventChip(null); }} />
             <div className="u-vol-chips" role="group" aria-label={t("rep3d.invent.title")}>

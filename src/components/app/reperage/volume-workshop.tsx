@@ -9,6 +9,8 @@ import { formatEstimate } from "@/lib/credits";
 import { volumeQuote } from "@/lib/volumes/text";
 import { useStudio } from "../studio-session";
 import { addKind, nudgePiece, type Nudge } from "@/lib/volumes/edit";
+import { historyOf, historyPush, historyRedo, historyUndo, type History } from "@/lib/volumes/history";
+import { writeBlockout } from "@/lib/volumes/store";
 import { definite, indefinite, nearPhrase, ofPhrase, withIndex } from "@/lib/volumes/phrases";
 import { acceptScene, listedVolumes, pieceIndex, type Volume, type VolumeChange, type VolumeScene } from "@/lib/volumes/schema";
 import { suggestions, type Suggestion } from "@/lib/volumes/suggest";
@@ -333,6 +335,12 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const [stick, setStick] = useState(false);
   const [pieceWindow, setPieceWindow] = useState<{ shown: number; total: number } | null>(null);
   const [lines, setLines] = useState<Line[]>([{ who: "uttu", note: "hello" }]);
+  const [pane, setPane] = useState<"objects" | "cameras" | "shots">("objects");
+  const [steps, setSteps] = useState({ undo: false, redo: false });
+  const historyRef = useRef<History<VolumeScene> | null>(null);
+  const commitRef = useRef<(next: VolumeScene, keep: string | null) => void>(() => {});
+  const undoRef = useRef<() => void>(() => {});
+  const redoRef = useRef<() => void>(() => {});
   const skip = useRef(true);
   const listWatch = useRef({ adding: false, selected: null as string | null, ready: false });
   const localeSeen = useRef(locale);
@@ -374,12 +382,12 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     stage.onSelect = id => setSelected(id);
     stage.onPlace = (id, x, z) => {
       const current = sceneRef.current;
-      onScene({
+      commitRef.current({
         ...current,
         volumes: current.volumes.map(volume => volume.id === id
           ? { ...volume, pos: [x, volume.kind === "ground" ? volume.pos[1] : 0, z] }
           : volume),
-      });
+      }, id);
     };
     stage.setScene(scene.volumes, scene.night, true);
     structureRef.current = structureOf(scene);
@@ -410,6 +418,31 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   useEffect(() => {
     stageRef.current?.select(selected);
   }, [selected]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (!(event.metaKey || event.ctrlKey)) return;
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undoRef.current();
+      } else if ((key === "z" && event.shiftKey) || key === "y") {
+        event.preventDefault();
+        redoRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      writeBlockout(window.localStorage, { version: 1, scene, cameras: [], shots: [] });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [scene]);
 
   useLayoutEffect(() => {
     const fold = foldRef.current;
@@ -695,11 +728,46 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     return () => observer.disconnect();
   }, [locale]);
 
-  function applyLocal(next: VolumeScene, keep: string | null) {
+  function remember(history: History<VolumeScene>) {
+    historyRef.current = history;
+    setSteps({ undo: history.past.length > 0, redo: history.future.length > 0 });
+  }
+
+  function applyHistory(history: History<VolumeScene>) {
+    remember(history);
+    setSelected(current => current && history.present.volumes.some(volume => volume.id === current) ? current : null);
+    onScene(history.present);
+  }
+
+  function commit(next: VolumeScene, keep: string | null) {
     const accepted = acceptScene(JSON.stringify(next));
     if (!accepted.ok) return;
+    const history = historyRef.current ?? historyOf(scene);
+    remember(historyPush(history, accepted.scene));
     setSelected(keep);
     onScene(accepted.scene);
+  }
+  commitRef.current = commit;
+
+  function undo() {
+    const history = historyRef.current;
+    if (!history) return;
+    const next = historyUndo(history);
+    if (next) applyHistory(next);
+  }
+  function redo() {
+    const history = historyRef.current;
+    if (!history) return;
+    const next = historyRedo(history);
+    if (next) applyHistory(next);
+  }
+  undoRef.current = undo;
+  redoRef.current = redo;
+
+  if (!historyRef.current) historyRef.current = historyOf(scene);
+
+  function applyLocal(next: VolumeScene, keep: string | null) {
+    commit(next, keep);
   }
 
   function nudge(act: Nudge) {
@@ -741,7 +809,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         setLines(current => [...current, { who: "uttu", note: "need" }]);
         return;
       }
-      onScene(accepted.scene);
+      commitRef.current(accepted.scene, selected);
       setLines(current => [...current, { who: "uttu", note: "change", change }]);
     } catch {
       setLines(current => [...current, { who: "uttu", note: "invalidKeep" }]);
@@ -774,10 +842,23 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       </div>
       <div className="u-vol-stage">
         <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")} />
+        <div className="u-vol-tools">
+          <div className="u-vol-tabs" role="tablist" aria-label={t("rep3d.invent.tabs")}>
+            {(["objects", "cameras", "shots"] as const).map(id => <button key={id} type="button" role="tab" data-volume-tab={id} aria-selected={pane === id} onMouseDown={event => event.preventDefault()} onClick={() => setPane(id)}>{t(`rep3d.invent.tab${id === "objects" ? "Objects" : id === "cameras" ? "Cameras" : "Shots"}`)}</button>)}
+          </div>
+          <div className="u-vol-history" role="group" aria-label={t("rep3d.invent.undo")}>
+            <button type="button" data-volume-undo="" disabled={!steps.undo} aria-describedby={!steps.undo ? "u-vol-undo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => undo()}>{t("rep3d.invent.undo")}</button>
+            <button type="button" data-volume-redo="" disabled={!steps.redo} aria-describedby={!steps.redo ? "u-vol-redo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => redo()}>{t("rep3d.invent.redo")}</button>
+            {!steps.undo && <p className="sr-only" id="u-vol-undo-why">{t("rep3d.invent.undoWhy")}</p>}
+            {!steps.redo && <p className="sr-only" id="u-vol-redo-why">{t("rep3d.invent.redoWhy")}</p>}
+          </div>
+        </div>
         <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
       </div>
       <div className="u-vol-side">
-      <section className="u-vol-panel" ref={listRef} aria-labelledby={pieceWindow ? "u-vol-pieces u-vol-more" : "u-vol-pieces"}>
+      {pane === "cameras" && <section className="u-vol-panel" data-volume-pane="cameras"><p className="u-rv-note">{t("rep3d.invent.camerasEmpty")}</p></section>}
+      {pane === "shots" && <section className="u-vol-panel" data-volume-pane="shots"><p className="u-rv-note">{t("rep3d.invent.shotsEmpty")}</p></section>}
+      {pane === "objects" && <section className="u-vol-panel" ref={listRef} aria-labelledby={pieceWindow ? "u-vol-pieces u-vol-more" : "u-vol-pieces"}>
         <div className="u-vol-panel-top">
           <div className="u-vol-head-copy">
             <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>
@@ -790,7 +871,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
           {ADD_KINDS.map(kind => <button key={kind} type="button" data-volume-add-kind={kind} onClick={() => add(kind)}>{t(`rep3d.invent.kind.${kind}`)}</button>)}
         </div>}
         <div className="u-vol-pieces" ref={piecesRef}>
-          {placed.map(volume => <button key={volume.id} type="button" className="u-vol-piece" data-volume-piece={volume.kind} aria-pressed={selected === volume.id} onClick={() => setSelected(volume.id)}>
+          {placed.map(volume => <button key={volume.id} type="button" className="u-vol-piece" data-volume-piece={volume.kind} data-pos={`${volume.pos[0]},${volume.pos[2]}`} data-rot={volume.rotY} data-size={volume.size.join(",")} aria-pressed={selected === volume.id} onClick={() => setSelected(volume.id)}>
             <i data-swatch={volume.kind} aria-hidden="true" />
             <span>{nameOf(volume)}</span>
           </button>)}
@@ -798,7 +879,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         {selected && <div className="u-vol-acts" role="group" aria-label={t("rep3d.invent.pieces")}>
           {(["left", "right", "near", "far", "bigger", "smaller", "remove"] as const).map(act => <button key={act} type="button" data-volume-act={act} onClick={() => nudge(act)}>{t(`rep3d.invent.act.${act}`)}</button>)}
         </div>}
-      </section>
+      </section>}
       <div className="u-vol-fold" ref={foldRef} data-volume-fold="" />
       <section className="u-vol-panel u-vol-chat" ref={chatRef} aria-labelledby="u-vol-chat">
         <p className="u-rv-label" id="u-vol-chat">{t("rep3d.invent.chat")}</p>

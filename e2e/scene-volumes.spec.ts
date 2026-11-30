@@ -1158,6 +1158,77 @@ test("a closed selected card keeps the normal gap under the list", async ({ page
   expect(gaps).toEqual([]);
 });
 
+test("undo and redo restore a drag, a nudge and an added piece, and resume keeps them", async ({ page }) => {
+  const positions = () => page.locator("[data-volume-piece]").evaluateAll(nodes => nodes.map(node => `${node.getAttribute("data-volume-piece")}:${node.getAttribute("data-pos")}`).sort().join("|"));
+  for (const [locale, width, height, tag] of [["fr", 390, 844, "390"], ["en", 1280, 800, "1280"], ["fr", 1280, 800, "1280"], ["en", 390, 844, "390"]] as const) {
+    await page.setViewportSize({ width, height });
+    const { sheet, banned, posted } = await openTool(page, locale);
+    await build(page, TERRACE);
+    const undo = sheet.locator("[data-volume-undo]");
+    const redo = sheet.locator("[data-volume-redo]");
+    await expect(undo).toBeDisabled();
+    await expect(redo).toBeDisabled();
+    const box = await undo.boundingBox();
+    expect(box && box.width >= 44 && box.height >= 44).toBe(true);
+    const original = await positions();
+    const sent = posted.length;
+    const stage = sheet.locator("[data-volume-stage]");
+    await sheet.locator("[data-volume-piece='table']").click();
+    const host = await stage.boundingBox();
+    const selX = Number(await stage.getAttribute("data-sel-x"));
+    const selY = Number(await stage.getAttribute("data-sel-y"));
+    await page.mouse.move(host!.x + selX * host!.width, host!.y + selY * host!.height);
+    await page.mouse.down();
+    await page.mouse.move(host!.x + selX * host!.width + 48, host!.y + selY * host!.height + 20, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(positions).not.toBe(original);
+    await sheet.locator("[data-volume-act='left']").click();
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator("[data-volume-add-kind='wall']").click();
+    await expect(sheet.locator("[data-volume-piece='wall']")).toHaveCount(1);
+    expect(posted.length).toBe(sent);
+    for (let step = 0; step < 3; step += 1) await undo.click();
+    await expect.poll(positions).toBe(original);
+    await expect(sheet.locator("[data-volume-piece='wall']")).toHaveCount(0);
+    await redo.click();
+    await expect.poll(positions).not.toBe(original);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("u-ttu-blockout-v1"))).toBeTruthy();
+    if (locale === "fr" || locale === "en") await shot(page, `${locale}-${tag}-undo`);
+    expect(banned).toEqual([]);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet, banned } = await openTool(page, "en");
+  await build(page, TERRACE);
+  const kept = await positions();
+  await sheet.locator("[data-volume-piece='table']").click();
+  await sheet.locator("[data-volume-act='right']").click();
+  await expect.poll(positions).not.toBe(kept);
+  const edited = await positions();
+  const tablePos = await page.locator("[data-volume-piece='table']").getAttribute("data-pos");
+  await expect.poll(() => page.evaluate(() => {
+    const raw = localStorage.getItem("u-ttu-blockout-v1");
+    if (!raw) return "";
+    const table = (JSON.parse(raw).scene.volumes as { kind: string; pos: number[] }[]).find(volume => volume.kind === "table");
+    return table ? `${table.pos[0]},${table.pos[2]}` : "";
+  })).toBe(tablePos);
+  await page.reload();
+  await page.locator("[data-rep3d-open]").click();
+  await expect(page.locator("[data-volume-resume]")).toBeVisible();
+  await shot(page, "en-390-resume-offer");
+  await page.locator("[data-volume-resume]").click();
+  await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "work");
+  await expect.poll(positions).toBe(edited);
+  await shot(page, "en-390-resume");
+  for (const [name, word] of [["FR", "Annuler"], ["DE", "Rückgängig"], ["ES", "Deshacer"]] as const) {
+    await page.locator(".u-rv-langs").getByRole("button", { name }).click();
+    const undo = page.locator("[data-volume-undo]");
+    await expect(undo).toHaveText(word);
+    const fit = await undo.evaluate(node => node.scrollWidth <= node.clientWidth + 1 && node.getBoundingClientRect().height >= 44);
+    expect(fit).toBe(true);
+  }
+  expect(banned).toEqual([]);
+});
+
 test("switching language after a send keeps the field above the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "en");
