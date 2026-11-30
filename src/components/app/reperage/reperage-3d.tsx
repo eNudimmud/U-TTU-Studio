@@ -26,7 +26,9 @@ import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DEFAULT_MODEL, CADRE_DETAIL_MAX, CADRE_MODELS, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { CameraCraft } from "./camera-craft";
-import { VolumeWorkshop } from "./volume-workshop";
+import { captureSize, ASPECT_RATIO } from "@/lib/volumes/lens";
+import type { CinemaCamera } from "@/lib/volumes/cameras";
+import { AspectMatte, VolumeWorkshop } from "./volume-workshop";
 import { volumeQuote } from "@/lib/volumes/text";
 import { buildCaptureMeta, captureNote, type CaptureMeta } from "@/lib/repere3d/capture";
 import { BlockedCamera, type ClearanceReason } from "@/lib/repere3d/clearance";
@@ -165,7 +167,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [hintSeen, setHintSeen] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [captureFail, setCaptureFail] = useState("");
-  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; near: number; far: number; lines: Blob; json: string; url: string; block: number } | null>(null);
+  const [captured, setCaptured] = useState<{ sceneId: string; name: string; frame: Blob; depth: Blob; near: number; far: number; lines: Blob; json: string; url: string; block: number; width: number; height: number } | null>(null);
   const [timeline, setTimeline] = useState<CameraTimeline>({ shots: [] });
   const [activeId, setActiveId] = useState<string | null>(null);
   const [preset, setPreset] = useState<MoveId | null>(null);
@@ -194,8 +196,13 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [inventScene, setInventScene] = useState<VolumeScene | null>(null);
   const [inventNote, setInventNote] = useState("");
   const [resume, setResume] = useState<VolumeScene | null>(null);
+  const [resumeCameras, setResumeCameras] = useState<CinemaCamera[]>([]);
+  const [inventCameras, setInventCameras] = useState<CinemaCamera[]>([]);
+  const [inventCamId, setInventCamId] = useState<string | null>(null);
   useEffect(() => {
-    setResume(readBlockout(window.localStorage.getItem(BLOCKOUT_KEY))?.scene ?? null);
+    const file = readBlockout(window.localStorage.getItem(BLOCKOUT_KEY));
+    setResume(file?.scene ?? null);
+    setResumeCameras(file?.cameras ?? []);
   }, []);
   const [fromInvent, setFromInvent] = useState(false);
   const inventReady = inventText.trim().length >= 4;
@@ -527,7 +534,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     const e = engine.current;
     if (!e) return;
     e.frameShot(next);
-    e.setFov(FOVS[next]);
+    if (!fromInvent) e.setFov(FOVS[next]);
     setStreet(e.isStreet());
   }
 
@@ -669,9 +676,11 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     if (!e || !window.ok || !snap.shots.some(shot => shot.keys.length)) return undefined;
     const sig = JSON.stringify(snap);
     if (reuse && exportedSig.current === sig) return reuse;
+    const lens = inventCameras.find(camera => camera.id === inventCamId) ?? inventCameras[0] ?? null;
     const aspect = stage.current && stage.current.clientHeight > stage.current.clientWidth ? "9:16" as const : "16:9" as const;
     const blob = await e.guideVideo(snap.shots.flatMap(shot => shot.keys), {
       aspect,
+      ...(fromInvent ? { size: captureSize(lens?.aspect ?? "16:9") } : {}),
       seconds: window.seconds,
       at: time => sampleTimeline(snap, Math.min(time, total)),
     });
@@ -752,6 +761,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             far: shot.far,
             sources: shot.sources,
             files,
+            width: shot.width,
+            height: shot.height,
             path: timeline.shots.length ? {
               shots: timeline.shots.map(shot => ({
                 name: shot.name,
@@ -768,12 +779,12 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       });
       const meta = metaOut as CaptureMeta | null;
       if (!saved || !meta) { setCaptureFail(t("rep3d.captureFail")); return; }
-      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, depth: shot.depth, near: shot.near, far: shot.far, lines: shot.lines, json: JSON.stringify(meta, null, 2), url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0 });
+      setCaptured({ sceneId: saved.sceneId, name, frame: shot.color, depth: shot.depth, near: shot.near, far: shot.far, lines: shot.lines, json: JSON.stringify(meta, null, 2), url: URL.createObjectURL(shot.color), block: block ? block.buildings.length + block.streets.length : 0, width: shot.width, height: shot.height });
       setContexte(read);
       // A new frame is a new question: photos picked for another view do not carry over.
       setChosen([]);
       setStep(3);
-      void findRue({ lat: shot.view.lat, lon: shot.view.lon, heading: shot.view.heading, fov }, { lat: place.lat, lon: place.lon });
+      if (!fromInvent) void findRue({ lat: shot.view.lat, lon: shot.view.lon, heading: shot.view.heading, fov }, { lat: place.lat, lon: place.lon });
       onCaptured({ sceneId: saved.sceneId, name, color: shot.color, credit: meta.credit });
     } catch (error) {
       if (error instanceof BlockedCamera) { setBlocked(error.reason); setCaptureFail(t(`rep3d.clear.${error.reason}`)); return; }
@@ -995,6 +1006,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         setInventNote(inventReason(data?.reason));
         return;
       }
+      setInventCameras([]);
+      setInventCamId(null);
       setInventScene(accepted.scene);
       setInvent("work");
     } catch {
@@ -1052,7 +1065,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     const host = stage.current;
     if (host && !host.closest(".is-parked") && host.clientWidth >= 2 && host.clientHeight >= 2) engineNow.resize();
     engineNow.setLook("volumes");
-    engineNow.setFov(42);
+    const lens = inventCameras.find(camera => camera.id === inventCamId) ?? inventCameras[0] ?? null;
+    engineNow.setCinema(lens ? { focalMm: lens.focalMm, sensor: lens.sensor, aspect: lens.aspect } : null);
+    if (!lens) engineNow.setFov(42);
     engineNow.presentVolumes(scene.volumes, scene.night);
     const season = saisonDu(new Date(), 0);
     setMoment("midi");
@@ -1147,7 +1162,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <div className="u-vol-card">
             <h2 className="u-rv-q">{t("rep3d.invent.title")}</h2>
             {resume && <div className="u-vol-resume" role="group" aria-label={t("rep3d.invent.resume")}>
-              <button type="button" data-volume-resume="" onClick={() => { setInventScene(resume); setInvent("work"); }}>{t("rep3d.invent.resume")}</button>
+              <button type="button" data-volume-resume="" onClick={() => { setInventScene(resume); setInventCameras(resumeCameras); setInventCamId(resumeCameras[0]?.id ?? null); setInvent("work"); }}>{t("rep3d.invent.resume")}</button>
               <button type="button" data-volume-start="" onClick={() => { clearBlockout(window.localStorage); setResume(null); }}>{t("rep3d.invent.startOver")}</button>
             </div>}
             {inventNote && <p className="u-rv-note" role="alert" data-invent-note="">{inventNote}</p>}
@@ -1166,7 +1181,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         <p role="status" data-volume-reading="">{t("rep3d.invent.reading")}</p>
       </section>}
 
-      {step === 1 && invent === "work" && inventScene && <VolumeWorkshop scene={inventScene} onScene={setInventScene} headingRef={heading} />}
+      {step === 1 && invent === "work" && inventScene && <VolumeWorkshop scene={inventScene} onScene={setInventScene} headingRef={heading} cameras={inventCameras} onCameras={setInventCameras} onActiveCamera={setInventCamId} />}
 
       <section className={step === 2 ? "u-rv-screen u-rv-s2" : "u-rv-screen u-rv-s2 is-parked"} data-rv-screen="2" aria-hidden={step !== 2 || undefined}>
         <div className="u-rv-head">
@@ -1193,11 +1208,12 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
             {phase !== "nogl" && place && <button type="button" className="u-rv-secondary" onClick={() => void open(place)}>{t("rep3d.retry")}</button>}
           </div>}
           {phase === "empty" && <p className="u-rv-flag" role="status">{t("rep3d.state.empty")}</p>}
-          {place && <button type="button" className="u-rv-copy" data-rep3d-credits="" aria-label={t("rep3d.creditsBtn")} onClick={() => setModal("credits")}><span aria-hidden="true">©</span></button>}
+          {fromInvent && inventCameras.length > 0 && <AspectMatte ratio={ASPECT_RATIO[(inventCameras.find(camera => camera.id === inventCamId) ?? inventCameras[0]).aspect]} thirds={true} />}
+          {place && !fromInvent && <button type="button" className="u-rv-copy" data-rep3d-credits="" aria-label={t("rep3d.creditsBtn")} onClick={() => setModal("credits")}><span aria-hidden="true">©</span></button>}
         </div>
         <div className="u-rv-presets" role="group" aria-label={t("rep3d.s2.presets")}>
           {FRAMINGS.map(item => <button key={item} type="button" data-framing={item} aria-pressed={framing === item} disabled={!ready} aria-describedby={!ready ? "u-rv-stage-why" : undefined} onClick={() => pickFraming(item)}>
-            <PresetIcon framing={item} /><span>{t(`rep3d.p.${item}`)}</span>
+            <PresetIcon framing={item} /><span>{t(fromInvent ? `rep3d.invent.frame.${item}` : `rep3d.p.${item}`)}</span>
           </button>)}
         </div>
         <div className="u-rv-light" data-rep3d-light="">
@@ -1212,7 +1228,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <summary data-rep3d-advanced="">{t("rep3d.cam.advanced")}</summary>
           <p className="u-rv-note">{t("rep3d.cam.advancedHint")}</p>
           <fieldset className="u-rv-numbers" data-rep3d-numbers="" aria-label={t("rep3d.cam.label")}>
-            {(["lat", "lon", "heading", "tilt", "focal", "height"] as const).map(field => <label key={field}>{t(`rep3d.cam.${field}`)}
+            {(["lat", "lon", "heading", "tilt", "focal", "height"] as const).filter(field => !fromInvent || (field !== "lat" && field !== "lon")).map(field => <label key={field}>{t(`rep3d.cam.${field}`)}
               <input data-cam={field} inputMode="decimal" value={draft[field] ?? String(cam[field])} onChange={event => editCam(field, event.target.value)} onBlur={() => setDraft(current => { const next = { ...current }; delete next[field]; return next; })} />
             </label>)}
           </fieldset>
@@ -1273,7 +1289,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       {step === 3 && captured && <section className="u-rv-screen u-rv-s3" data-rv-screen="3" data-rep3d-decor="">
         <div className="u-rv-head"><h1 className="u-rv-display is-sm" ref={heading} tabIndex={-1}>{t("rep3d.s3.title")}</h1></div>
         <div className="u-rv-mix">
-          <figure className="u-rv-mix-view" data-capture-done="" data-rep3d-block={captured.block}><img src={captured.url} alt="" /><figcaption>{t("rep3d.s3.view")}</figcaption></figure>
+          <figure className="u-rv-mix-view" data-capture-done="" data-capture-w={captured.width} data-capture-h={captured.height} data-rep3d-block={captured.block}><img src={captured.url} alt="" /><figcaption>{t("rep3d.s3.view")}</figcaption></figure>
           <div className="u-rv-exports" data-rep3d-exports="">
             <button type="button" onClick={() => saveBlob(captured.frame, "cadre.jpg")}>{t("rep3d.exports.color")}</button>
             <button type="button" onClick={() => saveBlob(captured.depth, "cadre.depth.png")}>{t("rep3d.exports.depth")}</button>

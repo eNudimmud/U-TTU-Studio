@@ -1081,6 +1081,18 @@
 .u-vol-metre { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 8px; border-radius: 999px; background: rgba(22, 22, 26, .92); }
 .u-vol-metre span { font: 600 13px var(--font-mono); color: #f4f1ea; }
 .u-vol-metre input { width: 72px; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: #f4f1ea; font: inherit; }
+.u-vol-matte { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.u-vol-matte [data-volume-matte] { position: relative; box-shadow: 0 0 0 100vmax rgba(6, 8, 12, 0.62); }
+.u-vol-matte [data-volume-thirds] { position: absolute; inset: 0; background: linear-gradient(to right, transparent 33.3%, rgba(255, 255, 255, 0.75) 33.3%, rgba(255, 255, 255, 0.75) calc(33.3% + 1px), transparent calc(33.3% + 1px), transparent 66.6%, rgba(255, 255, 255, 0.75) 66.6%, rgba(255, 255, 255, 0.75) calc(66.6% + 1px), transparent calc(66.6% + 1px)), linear-gradient(to bottom, transparent 33.3%, rgba(255, 255, 255, 0.75) 33.3%, rgba(255, 255, 255, 0.75) calc(33.3% + 1px), transparent calc(33.3% + 1px), transparent 66.6%, rgba(255, 255, 255, 0.75) 66.6%, rgba(255, 255, 255, 0.75) calc(66.6% + 1px), transparent calc(66.6% + 1px)); }
+.u-vol-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow: auto; }
+.u-vol-pane .u-vol-piece { width: 100%; }
+.u-vol-cam { display: flex; flex-direction: column; gap: 8px; }
+.u-vol-cam label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.u-vol-cam input, .u-vol-cam select, .u-vol-pane > button { min-height: 44px; min-width: 44px; }
+.u-vol-camrow { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.u-vol-camrow > button { flex: none; scroll-snap-align: start; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); color: inherit; }
+.u-vol-camrow > button[aria-pressed="true"] { border-color: var(--accent); }
+@media (max-width: 1099px) { .u-vol-pane { max-height: 220px; } }
 .u-vol-stage:has(.u-vol-precise) .u-vol-hint { bottom: 60px; }
 @media (max-width: 699px) {
   .u-vol-stage:has(.u-vol-precise) .u-vol-hint { visibility: hidden; }

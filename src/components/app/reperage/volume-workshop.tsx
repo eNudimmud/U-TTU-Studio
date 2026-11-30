@@ -11,6 +11,8 @@ import { useStudio } from "../studio-session";
 import { addKind, nudgePiece, type Nudge } from "@/lib/volumes/edit";
 import { historyOf, historyPush, historyRedo, historyUndo, type History } from "@/lib/volumes/history";
 import { degreesOf, duplicateVolume, formatMetres, parseMetres, setFacing, setMetres } from "@/lib/volumes/precision";
+import { addCamera, moveCamera, setCameraAspect, setCameraFocal, setCameraHeight, setCameraSensor, setCameraTilt, setCameraYaw, turnCamera, type CinemaCamera } from "@/lib/volumes/cameras";
+import { ASPECT_RATIO, ASPECTS, PRIMES, fovFor, verticalFov, type AspectId, type SensorId } from "@/lib/volumes/lens";
 import { PERSON_HEIGHTS, POSES, withPose, type Pose } from "@/lib/volumes/pose";
 import { writeBlockout } from "@/lib/volumes/store";
 import { definite, indefinite, nearPhrase, ofPhrase, withIndex } from "@/lib/volumes/phrases";
@@ -317,9 +319,12 @@ interface Props {
   scene: VolumeScene;
   onScene(scene: VolumeScene): void;
   headingRef?: RefObject<HTMLHeadingElement | null>;
+  cameras?: CinemaCamera[];
+  onCameras?(cameras: CinemaCamera[]): void;
+  onActiveCamera?(id: string | null): void;
 }
 
-export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
+export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCameras, onActiveCamera }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
   const { agentAuth } = useStudio();
@@ -342,6 +347,18 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const [turnOn, setTurnOn] = useState(true);
   const [gridOn, setGridOn] = useState(true);
   const [view, setView] = useState<"persp" | "top">("persp");
+  const [ownedCameras, setOwnedCameras] = useState<CinemaCamera[]>(cameras);
+  const cameraList = onCameras ? cameras : ownedCameras;
+  const camerasRef = useRef(cameraList);
+  camerasRef.current = cameraList;
+  const camerasSink = useRef<(next: CinemaCamera[]) => void>(() => {});
+  const [camId, setCamId] = useState<string | null>(null);
+  const camIdRef = useRef<string | null>(null);
+  camIdRef.current = camId;
+  const selectedRef = useRef<string | null>(null);
+  selectedRef.current = selected;
+  const [looking, setLooking] = useState(false);
+  const [thirds, setThirds] = useState(true);
   const historyRef = useRef<History<VolumeScene> | null>(null);
   const commitRef = useRef<(next: VolumeScene, keep: string | null) => void>(() => {});
   const undoRef = useRef<() => void>(() => {});
@@ -385,8 +402,22 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     if (!host) return;
     const stage = new VolumeStage(host);
     stageRef.current = stage;
-    stage.onSelect = id => setSelected(id);
+    stage.onSelect = id => {
+      if (id && camerasRef.current.some(camera => camera.id === id)) {
+        setCamId(id);
+        onActiveCamera?.(id);
+        return;
+      }
+      setCamId(null);
+      setLooking(false);
+      onActiveCamera?.(null);
+      setSelected(id);
+    };
     stage.onPlace = (id, x, z) => {
+      if (camerasRef.current.some(camera => camera.id === id)) {
+        camerasSink.current(moveCamera(camerasRef.current, id, x, z));
+        return;
+      }
       const current = sceneRef.current;
       commitRef.current({
         ...current,
@@ -396,6 +427,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       }, id);
     };
     stage.onRotate = (id, degrees) => {
+      if (camerasRef.current.some(camera => camera.id === id)) {
+        camerasSink.current(setCameraYaw(camerasRef.current, id, degrees));
+        return;
+      }
       commitRef.current(setFacing(sceneRef.current, id, degrees, stage.turnSnap), id);
     };
     stage.setScene(scene.volumes, scene.night, true);
@@ -419,14 +454,29 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     if (structureRef.current !== structure) {
       structureRef.current = structure;
       stage.setScene(scene.volumes, scene.night, false);
+      stage.setCameras(camerasRef.current);
+      stage.select(camIdRef.current ?? selectedRef.current);
       return;
     }
     stage.sync(scene.volumes);
   }, [scene]);
 
   useEffect(() => {
-    stageRef.current?.select(selected);
-  }, [selected]);
+    stageRef.current?.select(camId ?? selected);
+  }, [selected, camId]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.setCameras(cameraList);
+    const active = cameraList.find(camera => camera.id === camId) ?? null;
+    if (looking && active) stage.lookThrough(active, verticalFov(fovFor(active.focalMm, active.sensor, active.aspect), active.aspect));
+  }, [cameraList, camId, looking]);
+
+  useEffect(() => {
+    if (looking) return;
+    stageRef.current?.lookThrough(null, 42);
+  }, [looking]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -448,10 +498,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      writeBlockout(window.localStorage, { version: 1, scene, cameras: [], shots: [] });
+      writeBlockout(window.localStorage, { version: 1, scene, cameras: cameraList, shots: [] });
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [scene]);
+  }, [scene, cameraList]);
 
   useLayoutEffect(() => {
     const fold = foldRef.current;
@@ -800,6 +850,18 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     if (added) commit(next, added.id);
   }
 
+  function updateCameras(next: CinemaCamera[]) {
+    camerasRef.current = next;
+    setOwnedCameras(next);
+    onCameras?.(next);
+  }
+  camerasSink.current = updateCameras;
+
+  function chooseCamera(id: string | null) {
+    setCamId(id);
+    onActiveCamera?.(id);
+  }
+
   function choosePose(pose: Pose) {
     if (!selected) return;
     commit(withPose(scene, selected, pose), selected);
@@ -900,7 +962,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")} />
         <div className="u-vol-tools">
           <div className="u-vol-tabs" role="tablist" aria-label={t("rep3d.invent.tabs")}>
-            {(["objects", "cameras", "shots"] as const).map(id => <button key={id} type="button" role="tab" data-volume-tab={id} aria-selected={pane === id} onMouseDown={event => event.preventDefault()} onClick={() => setPane(id)}>{t(`rep3d.invent.tab${id === "objects" ? "Objects" : id === "cameras" ? "Cameras" : "Shots"}`)}</button>)}
+            {(["objects", "cameras", "shots"] as const).map(id => <button key={id} type="button" role="tab" data-volume-tab={id} aria-selected={pane === id} onMouseDown={event => event.preventDefault()} onClick={() => { setPane(id); if (id !== "cameras") { setLooking(false); chooseCamera(null); } }}>{t(`rep3d.invent.tab${id === "objects" ? "Objects" : id === "cameras" ? "Cameras" : "Shots"}`)}</button>)}
           </div>
           <div className="u-vol-history" role="group" aria-label={t("rep3d.invent.undo")}>
             <button type="button" data-volume-undo="" disabled={!steps.undo} aria-describedby={!steps.undo ? "u-vol-undo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => undo()}>{t("rep3d.invent.undo")}</button>
@@ -911,6 +973,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         </div>
         <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
         <p className="u-vol-scale" data-volume-scale="">{t("rep3d.invent.gridScale")}</p>
+        {looking && cameraList.some(camera => camera.id === camId) && <AspectMatte ratio={ASPECT_RATIO[cameraList.find(camera => camera.id === camId)!.aspect]} thirds={thirds} />}
         {view === "top" && selectedPiece && <p className="u-vol-planlabel" data-volume-plan="">{formatMetres(selectedPiece.size[0], locale)} × {formatMetres(selectedPiece.size[2], locale)} m</p>}
         <div className="u-vol-precise" data-volume-precise="">
           <button type="button" data-volume-frame="" onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.frameAll()}>{t("rep3d.invent.frameAll")}</button>
@@ -930,7 +993,27 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         </div>
       </div>
       <div className="u-vol-side">
-      {pane === "cameras" && <section className="u-vol-panel" data-volume-pane="cameras"><p className="u-rv-note">{t("rep3d.invent.camerasEmpty")}</p></section>}
+      {pane === "cameras" && <section className="u-vol-panel u-vol-pane" data-volume-pane="cameras">
+        <button type="button" className="u-rv-secondary" data-volume-add-camera="" onMouseDown={event => event.preventDefault()} onClick={() => { const next = addCamera(cameraList, scene.volumes); updateCameras(next); const added = next[next.length - 1]; if (added) chooseCamera(added.id); }}>{t("rep3d.invent.addCamera")}</button>
+        {cameraList.length === 0 && <p className="u-rv-note">{t("rep3d.invent.camerasEmpty")}</p>}
+        {cameraList.map(camera => <button key={camera.id} type="button" className="u-vol-piece" data-volume-camera={camera.id} data-focal={camera.focalMm} data-aspect={camera.aspect} aria-pressed={camera.id === camId} onClick={() => chooseCamera(camera.id)}>{t("rep3d.invent.cameraName", { n: camera.name })} — {camera.focalMm} mm — {camera.aspect} — h {formatMetres(camera.pos[1], locale)} m</button>)}
+        {cameraList.filter(camera => camera.id === camId).map(active => <div key={active.id} className="u-vol-cam">
+          <div className="u-vol-camrow" role="group" aria-label={t("rep3d.invent.focal")}>
+            {PRIMES.map(mm => <button key={mm} type="button" data-volume-focal={mm} aria-pressed={active.focalMm === mm} onMouseDown={event => event.preventDefault()} onClick={() => updateCameras(setCameraFocal(cameraList, active.id, mm))}>{mm}</button>)}
+          </div>
+          <label>{t("rep3d.invent.focal")}<input data-volume-focal-free="" inputMode="decimal" defaultValue={String(active.focalMm)} key={`${active.id}-f-${active.focalMm}`} onBlur={event => { const value = Number(event.target.value); if (Number.isFinite(value)) updateCameras(setCameraFocal(cameraList, active.id, value)); }} /></label>
+          <label>{t("rep3d.invent.sensorLabel")}<select data-volume-sensor="" value={active.sensor} onChange={event => updateCameras(setCameraSensor(cameraList, active.id, event.target.value as SensorId))}>{(["s35", "ff", "m43", "phone"] as const).map(id => <option key={id} value={id}>{t(`rep3d.invent.sensor.${id}`)}</option>)}</select></label>
+          <label>{t("rep3d.invent.aspect")}<select data-volume-aspect="" value={active.aspect} onChange={event => updateCameras(setCameraAspect(cameraList, active.id, event.target.value as AspectId))}>{ASPECTS.map(id => <option key={id} value={id}>{id}</option>)}</select></label>
+          <div className="u-vol-camrow">
+            <button type="button" data-volume-cam-turn="-15" onMouseDown={event => event.preventDefault()} onClick={() => updateCameras(turnCamera(cameraList, active.id, -15, turnOn))}>{t("rep3d.invent.turnLeft")}</button>
+            <button type="button" data-volume-cam-turn="15" onMouseDown={event => event.preventDefault()} onClick={() => updateCameras(turnCamera(cameraList, active.id, 15, turnOn))}>{t("rep3d.invent.turnRight")}</button>
+            <button type="button" data-volume-look="" aria-pressed={looking} onMouseDown={event => event.preventDefault()} onClick={() => setLooking(value => !value)}>{t("rep3d.invent.look")}</button>
+            <button type="button" data-volume-thirds-toggle="" aria-pressed={thirds} onMouseDown={event => event.preventDefault()} onClick={() => setThirds(value => !value)}>{t("rep3d.invent.thirds")}</button>
+          </div>
+          <label>{t("rep3d.invent.dim.h")}<input data-volume-cam-h="" inputMode="decimal" defaultValue={formatMetres(active.pos[1], locale)} key={`${active.id}-h-${active.pos[1]}`} onBlur={event => { const parsed = parseMetres(event.target.value); if (parsed != null) updateCameras(setCameraHeight(cameraList, active.id, parsed)); }} /></label>
+          <label>{t("rep3d.invent.tilt")}<input data-volume-tilt="" inputMode="decimal" value={String(Math.round((active.pitch * 180) / Math.PI))} onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) updateCameras(setCameraTilt(cameraList, active.id, value)); }} /></label>
+        </div>)}
+      </section>}
       {pane === "shots" && <section className="u-vol-panel" data-volume-pane="shots"><p className="u-rv-note">{t("rep3d.invent.shotsEmpty")}</p></section>}
       {pane === "objects" && <section className="u-vol-panel" ref={listRef} aria-labelledby={pieceWindow ? "u-vol-pieces u-vol-more" : "u-vol-pieces"}>
         <div className="u-vol-panel-top">
@@ -1004,4 +1087,27 @@ function MetreField({ field, metres, locale, label, onCommit }: { field: string;
       if (parsed != null) onCommit(parsed);
     }} />
   </label>;
+}
+
+/** Letterbox for one aspect, measured from the stage it sits in. */
+export function AspectMatte({ ratio, thirds }: { ratio: number; thirds: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const node = ref.current;
+    const host = node?.parentElement;
+    if (!node || !host) return;
+    const fit = () => {
+      const width = Math.min(host.clientWidth, host.clientHeight * ratio);
+      const height = width / ratio;
+      setBox(prev => Math.abs(prev.w - width) < 0.5 && Math.abs(prev.h - height) < 0.5 ? prev : { w: width, h: height });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [ratio]);
+  return <div ref={ref} className="u-vol-matte">
+    {box.w > 0 && <div data-volume-matte="" style={{ width: box.w, height: box.h }}>{thirds && <div data-volume-thirds="" />}</div>}
+  </div>;
 }

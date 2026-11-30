@@ -2,6 +2,8 @@
 // The gold mark is a cross on the floor, only while the object is moving.
 
 import * as THREE from "three";
+import type { CinemaCamera } from "@/lib/volumes/cameras";
+import { ASPECT_RATIO, fovFor } from "@/lib/volumes/lens";
 import { clampDistance, degreesOf, snapDegrees, snapPoint } from "@/lib/volumes/precision";
 import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, measureVolumes, volumeBox, type VolumeLike } from "./volume-meshes";
 
@@ -17,7 +19,11 @@ export class VolumeStage {
   private readonly floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private readonly hit = new THREE.Vector3();
   private group: THREE.Group | null = null;
+  private cameraGroup: THREE.Group | null = null;
   private volumes: StageVolume[] = [];
+  private cameras: CinemaCamera[] = [];
+  private looking = false;
+  private lookSaved: { target: THREE.Vector3; yaw: number; pitch: number; distance: number } | null = null;
   private selected: string | null = null;
   private target = new THREE.Vector3(0, 0.8, 0);
   private yaw = 0.6;
@@ -177,6 +183,46 @@ export class VolumeStage {
     this.publish();
   }
 
+  setCameras(cameras: readonly CinemaCamera[]): void {
+    this.cameras = cameras.map(camera => ({ ...camera, pos: [...camera.pos] as CinemaCamera["pos"] }));
+    this.rebuildCameras();
+    this.placeRing();
+    this.publish();
+  }
+
+  /** Look through one cinema camera, or return to the orbit when passed null. */
+  lookThrough(camera: CinemaCamera | null, vertical: number): void {
+    if (!camera) {
+      this.looking = false;
+      this.camera.fov = 42;
+      if (this.lookSaved) {
+        this.target.copy(this.lookSaved.target);
+        this.yaw = this.lookSaved.yaw;
+        this.pitch = this.lookSaved.pitch;
+        this.distance = this.lookSaved.distance;
+        this.lookSaved = null;
+      }
+      this.view = "persp";
+      this.applyCamera();
+      this.publish();
+      return;
+    }
+    if (!this.lookSaved) {
+      this.lookSaved = { target: this.target.clone(), yaw: this.yaw, pitch: this.pitch, distance: this.distance };
+    }
+    this.looking = true;
+    this.view = "persp";
+    const pitch = camera.pitch;
+    const dir = new THREE.Vector3(Math.sin(camera.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(camera.yaw) * Math.cos(pitch));
+    this.camera.up.set(0, 1, 0);
+    this.camera.position.set(camera.pos[0], camera.pos[1], camera.pos[2]);
+    this.camera.fov = vertical;
+    this.target.set(camera.pos[0] + dir.x, camera.pos[1] + dir.y, camera.pos[2] + dir.z);
+    this.camera.lookAt(this.target);
+    this.camera.updateProjectionMatrix();
+    this.publish();
+  }
+
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
@@ -189,6 +235,7 @@ export class VolumeStage {
     canvas.removeEventListener("contextmenu", this.onWheel);
     this.scaleBar?.remove();
     disposeVolumeGroup(this.group);
+    disposeVolumeGroup(this.cameraGroup);
     this.clearWire();
     this.clearRing();
     this.clearGrid();
@@ -304,7 +351,7 @@ export class VolumeStage {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
     const jumped = Math.abs(width - this.framedW) > 8 || Math.abs(height - this.framedH) > 8;
-    if (this.volumes.length && (!this.framed || (jumped && this.mode === "none" && !this.dragging))) this.placeFrame();
+    if (!this.looking && this.volumes.length && (!this.framed || (jumped && this.mode === "none" && !this.dragging))) this.placeFrame();
   }
 
   private loop = (): void => {
@@ -333,6 +380,49 @@ export class VolumeStage {
     this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
+  private selectedCamera(): CinemaCamera | undefined {
+    return this.cameras.find(camera => camera.id === this.selected);
+  }
+
+  private rebuildCameras(): void {
+    disposeVolumeGroup(this.cameraGroup);
+    const group = new THREE.Group();
+    group.name = "cinema-cameras";
+    const material = new THREE.MeshLambertMaterial({ color: 0xd7c48a });
+    const line = new THREE.LineBasicMaterial({ color: 0xe2c27a });
+    for (const camera of this.cameras) {
+      const prop = new THREE.Group();
+      prop.position.set(camera.pos[0], camera.pos[1], camera.pos[2]);
+      prop.rotation.order = "YXZ";
+      prop.rotation.y = camera.yaw;
+      prop.rotation.x = camera.pitch;
+      prop.userData.cameraId = camera.id;
+      prop.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.3), material));
+      const fov = (fovFor(camera.focalMm, camera.sensor, camera.aspect) * Math.PI) / 180;
+      const length = 0.9;
+      const halfW = Math.tan(fov / 2) * length;
+      const halfH = halfW / ASPECT_RATIO[camera.aspect];
+      const corners = [
+        [-halfW, -halfH, -length],
+        [halfW, -halfH, -length],
+        [halfW, halfH, -length],
+        [-halfW, halfH, -length],
+      ];
+      const points: number[] = [];
+      for (const corner of corners) points.push(0, 0, 0, corner[0], corner[1], corner[2]);
+      for (let i = 0; i < 4; i += 1) {
+        const a = corners[i];
+        const b = corners[(i + 1) % 4];
+        points.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      }
+      const frustum = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(points, 3)), line);
+      prop.add(frustum);
+      group.add(prop);
+    }
+    this.cameraGroup = group;
+    this.scene.add(group);
+  }
+
   private pick(event: PointerEvent): string | null {
     this.ndc(event);
     this.ray.setFromCamera(this.pointer, this.viewCamera());
@@ -341,6 +431,18 @@ export class VolumeStage {
     const clickY = event.clientY - rect.top;
     let best: { id: string; score: number } | null = null;
     const point = new THREE.Vector3();
+    for (const camera of this.cameras) {
+      const box = new THREE.Box3(
+        new THREE.Vector3(camera.pos[0] - 0.2, camera.pos[1] - 0.15, camera.pos[2] - 0.2),
+        new THREE.Vector3(camera.pos[0] + 0.2, camera.pos[1] + 0.15, camera.pos[2] + 0.2),
+      );
+      if (!this.ray.ray.intersectBox(box, point)) continue;
+      const center = new THREE.Vector3(camera.pos[0], camera.pos[1], camera.pos[2]).project(this.viewCamera());
+      const sx = (center.x * 0.5 + 0.5) * rect.width;
+      const sy = (-center.y * 0.5 + 0.5) * rect.height;
+      const score = (sx - clickX) ** 2 + (sy - clickY) ** 2;
+      if (!best || score < best.score) best = { id: camera.id, score };
+    }
     for (const volume of this.volumes) {
       if (volume.kind === "ground") continue;
       if (!this.ray.ray.intersectBox(volumeBox(volume), point)) continue;
@@ -401,6 +503,37 @@ export class VolumeStage {
       return;
     }
     if (this.mode === "tap") return;
+    const spun = this.selectedCamera();
+    if (this.mode === "spin" && spun) {
+      const hit = this.groundAt(event);
+      if (!hit) return;
+      const degrees = snapDegrees(THREE.MathUtils.radToDeg(Math.atan2(-(hit.z - spun.pos[2]), hit.x - spun.pos[0])), this.turnSnap);
+      spun.yaw = (degrees * Math.PI) / 180;
+      const node = this.cameraGroup?.children.find(child => child.userData.cameraId === spun.id);
+      if (node) node.rotation.y = spun.yaw;
+      this.publish();
+      this.renderer.render(this.scene, this.viewCamera());
+      return;
+    }
+    if (this.mode === "drag" && spun) {
+      if (!this.dragging && this.moved < 3) return;
+      this.dragging = true;
+      if (!this.grab) {
+        this.grab = new THREE.Vector3(spun.pos[0], spun.pos[1], spun.pos[2]);
+        this.dragX = event.clientX;
+        this.dragY = event.clientY;
+      }
+      const body: StageVolume = { id: spun.id, kind: "camera", shape: "box", pos: spun.pos, size: [0.3, 0.2, 0.3], rotY: spun.yaw };
+      const moved = this.view === "top" ? this.planDelta(event.clientX, event.clientY) : this.groundDelta(event.clientX - this.dragX, event.clientY - this.dragY, body);
+      const snapped = snapPoint(body, this.grab.x + moved.x, this.grab.z + moved.z, this.volumes, this.gridSnap);
+      spun.pos = [snapped.x, spun.pos[1], snapped.z];
+      const node = this.cameraGroup?.children.find(child => child.userData.cameraId === spun.id);
+      if (node) node.position.set(spun.pos[0], spun.pos[1], spun.pos[2]);
+      this.placeRing();
+      this.publish();
+      this.renderer.render(this.scene, this.viewCamera());
+      return;
+    }
     if (this.mode === "spin" && this.selected) {
       const volume = this.volumes.find(item => item.id === this.selected);
       const hit = this.groundAt(event);
@@ -459,11 +592,14 @@ export class VolumeStage {
         this.placeWire();
       }
     }
-    if (this.mode === "spin" && this.selected) {
+    const spun = this.selectedCamera();
+    if (this.mode === "spin" && spun) this.onRotate(spun.id, degreesOf(spun.yaw));
+    else if (this.mode === "spin" && this.selected) {
       const volume = this.volumes.find(item => item.id === this.selected);
       if (volume) this.onRotate(volume.id, degreesOf(volume.rotY));
     }
-    if (this.dragging && this.selected) {
+    if (this.dragging && spun) this.onPlace(spun.id, spun.pos[0], spun.pos[2]);
+    else if (this.dragging && this.selected) {
       const volume = this.volumes.find(item => item.id === this.selected);
       if (volume) this.onPlace(volume.id, volume.pos[0], volume.pos[2]);
     }
@@ -528,6 +664,7 @@ export class VolumeStage {
     const height = Math.max(1, canvas.clientHeight);
     const measured = measureVolumes(this.viewCamera(), this.volumes, width, height);
     const selected = this.volumes.find(volume => volume.id === this.selected);
+    const camera = this.selectedCamera();
     let selX = 0;
     let selY = 0;
     let headY = 0;
@@ -555,10 +692,14 @@ export class VolumeStage {
     host.dataset.view = this.view;
     host.dataset.up = view.up.toArray().map(value => String(Math.round(value))).join(",");
     host.dataset.cam = view.position.toArray().map(value => Math.round(value * 100) / 100).join(",");
-    host.dataset.pos = selected ? `${selected.pos[0]},${selected.pos[2]}` : "";
-    host.dataset.rot = selected && selected.kind !== "ground" ? String(degreesOf(selected.rotY)) : "";
+    host.dataset.pos = camera ? `${camera.pos[0]},${camera.pos[2]}` : selected ? `${selected.pos[0]},${selected.pos[2]}` : "";
+    host.dataset.rot = camera ? String(degreesOf(camera.yaw)) : selected && selected.kind !== "ground" ? String(degreesOf(selected.rotY)) : "";
+    if (camera) host.dataset.focal = String(camera.focalMm);
+    else delete host.dataset.focal;
     host.dataset.grid = "0.5";
-    this.publishRing(selected);
+    this.publishRing(camera
+      ? { id: camera.id, kind: "camera", shape: "box", pos: camera.pos, size: [0.4, 0.2, 0.4], rotY: camera.yaw }
+      : selected);
     host.dataset.volumeReady = this.reveal >= this.volumes.length ? "1" : "0";
   }
 
@@ -613,6 +754,13 @@ export class VolumeStage {
   }
 
   private onRing(event: PointerEvent): boolean {
+    const camera = this.selectedCamera();
+    if (camera) {
+      const hit = this.groundAt(event);
+      if (!hit) return false;
+      const dist = Math.hypot(hit.x - camera.pos[0], hit.z - camera.pos[2]);
+      return Math.abs(dist - 0.62) <= 0.18;
+    }
     const volume = this.volumes.find(item => item.id === this.selected);
     if (!volume || volume.kind === "ground") return false;
     const hit = this.groundAt(event);
@@ -652,12 +800,14 @@ export class VolumeStage {
   }
 
   private placeRing(): void {
-    const volume = this.volumes.find(item => item.id === this.selected && item.kind !== "ground");
-    if (!volume) {
+    const camera = this.selectedCamera();
+    const volume = camera ? null : this.volumes.find(item => item.id === this.selected && item.kind !== "ground");
+    if (!volume && !camera) {
       this.clearRing();
       return;
     }
-    const radius = this.ringRadius(volume);
+    const radius = camera ? 0.62 : this.ringRadius(volume!);
+    const at = camera ? camera.pos : volume!.pos;
     if (!this.ring || Math.abs(this.ringSpan - radius) > 0.001) {
       this.clearRing();
       const mesh = new THREE.Mesh(
@@ -671,7 +821,7 @@ export class VolumeStage {
       this.ringSpan = radius;
       this.scene.add(mesh);
     }
-    this.ring?.position.set(volume.pos[0], 0.04, volume.pos[2]);
+    this.ring?.position.set(at[0], 0.04, at[2]);
   }
 
   private publishRing(selected: StageVolume | undefined): void {

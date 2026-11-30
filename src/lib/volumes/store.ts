@@ -1,5 +1,6 @@
 // The invented scene, kept in the browser. Old scenes stay valid. A bad record is ignored.
 
+import { acceptCameras, type CinemaCamera } from "./cameras.ts";
 import { acceptScene, type VolumeScene } from "./schema.ts";
 
 export const BLOCKOUT_KEY = "u-ttu-blockout-v1";
@@ -7,7 +8,7 @@ export const BLOCKOUT_KEY = "u-ttu-blockout-v1";
 export interface BlockoutFile {
   version: 1;
   scene: VolumeScene;
-  cameras: unknown[];
+  cameras: CinemaCamera[];
   shots: unknown[];
 }
 
@@ -27,7 +28,7 @@ export function readBlockout(raw: string | null): BlockoutFile | null {
   return {
     version: 1,
     scene: scene.scene,
-    cameras: Array.isArray(record.cameras) ? record.cameras : [],
+    cameras: acceptCameras(record.cameras),
     shots: Array.isArray(record.shots) ? record.shots : [],
   };
 }

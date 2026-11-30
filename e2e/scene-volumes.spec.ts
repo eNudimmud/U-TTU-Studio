@@ -1366,6 +1366,56 @@ test("a person sits on a nearby chair and the face marker turns", async ({ page 
   await prove("fr", 390, 844, "fr-390-pose");
 });
 
+test("a camera at 85 mm letterboxes 2.39 and the framing changes the picture", async ({ page }) => {
+  const prove = async (locale: "en" | "fr", width: number, height: number, file: string) => {
+    await page.setViewportSize({ width, height });
+    const { sheet, posted, banned } = await openTool(page, locale);
+    await build(page, TERRACE);
+    const before = posted.length;
+    await sheet.locator("[data-volume-tab='cameras']").click();
+    await sheet.locator("[data-volume-add-camera]").click();
+    await sheet.locator("[data-volume-focal='85']").click();
+    await expect(sheet.locator("[data-volume-camera]")).toHaveAttribute("data-focal", "85");
+    await sheet.locator("[data-volume-aspect]").selectOption("2.39");
+    await sheet.locator("[data-volume-look]").click();
+    const matte = sheet.locator("[data-volume-matte]");
+    await expect(matte).toBeVisible();
+    await expect(sheet.locator("[data-volume-thirds]")).toBeVisible();
+    const box = await matte.boundingBox();
+    expect(box).toBeTruthy();
+    expect(Math.abs(box!.width / box!.height - 2.39)).toBeLessThanOrEqual(0.02);
+    expect(posted.length).toBe(before);
+    expect(banned).toEqual([]);
+    await shot(page, file);
+    await sheet.locator("[data-volume-next]").click();
+    await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "camera", { timeout: 20_000 });
+    await expect(page.locator("[data-rep3d-state]")).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+    const stage = page.locator("[data-rep3d-stage]");
+    const beforeShot = await stage.screenshot();
+    await expect(page.locator("[data-cam='lat']")).toHaveCount(0);
+    await expect(page.locator("[data-cam='lon']")).toHaveCount(0);
+    await expect(page.locator("[data-rep3d-credits]")).toHaveCount(0);
+    await expect(page.locator("[data-framing='sol']")).toContainText(locale === "fr" ? "Contre-plongée" : "Low angle");
+    await expect(page.locator("[data-framing='moyen']")).toContainText(locale === "fr" ? "À hauteur des yeux" : "Eye level");
+    await expect(page.locator("[data-framing='large']")).toContainText(locale === "fr" ? "Plongée" : "High angle");
+    await page.locator("[data-framing='large']").click();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+    const afterShot = await stage.screenshot();
+    let diff = 0;
+    const samples = Math.min(beforeShot.length, afterShot.length);
+    for (let i = 0; i < samples; i += 17) if (beforeShot[i] !== afterShot[i]) diff += 1;
+    expect(diff).toBeGreaterThan(40);
+    await page.locator("[data-rep3d-capture]").click();
+    await expect(page.locator("[data-capture-done]")).toHaveAttribute("data-capture-w", "1536", { timeout: 20_000 });
+    await expect(page.locator("[data-capture-done]")).toHaveAttribute("data-capture-h", "640");
+    expect(banned).toEqual([]);
+  };
+  await prove("en", 1280, 800, "en-1280-lens");
+  await prove("fr", 1280, 800, "fr-1280-lens");
+  await prove("en", 390, 844, "en-390-lens");
+  await prove("fr", 390, 844, "fr-390-lens");
+});
+
 test("switching language after a send keeps the field above the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "en");

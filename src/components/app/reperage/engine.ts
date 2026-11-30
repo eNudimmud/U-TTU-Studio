@@ -19,6 +19,7 @@ import { BlockedCamera, CLEARANCE_OVERHEAD, clearStreetSpot, judgeClearance, typ
 import { numbersFrom, samplePath, type CameraKey, type CameraNumbers } from "@/lib/repere3d/pose";
 import { sunVector, type Sun } from "@/lib/repere3d/sun";
 import { CAPTURE_H, CAPTURE_W, fovFor } from "@/lib/repere3d/capture";
+import { captureSize, fovFor as lensFov, verticalFov, type AspectId, type SensorId } from "@/lib/volumes/lens";
 import { FRAMING_POSES, type Framing, type Look } from "@/lib/repere3d/styles";
 import type { SourceId } from "@/lib/repere3d/sources";
 import { demiChamp, lireContexte, type Contexte } from "@/lib/repere3d/contexte";
@@ -54,6 +55,8 @@ export interface CaptureResult {
   near: number;
   far: number;
   sources: SourceId[];
+  width: number;
+  height: number;
 }
 
 export interface LoadResult {
@@ -267,6 +270,7 @@ export class Reperage3D {
   private volumeRoot: THREE.Group | null = null;
   private volumeVolumes: VolumeLike[] = [];
   private volumeMode = false;
+  private cinema: { focalMm: number; sensor: SensorId; aspect: AspectId } | null = null;
   private volumeNight = false;
   private volumeIndoor = false;
   private readonly resizeObserver: ResizeObserver;
@@ -575,7 +579,7 @@ export class Reperage3D {
     this.volumeRoot = buildVolumeGroup(volumes, night);
     this.scene.add(this.volumeRoot);
     this.setStreetControls(false);
-    this.fov = 42;
+    this.fov = this.cinema ? verticalFov(lensFov(this.cinema.focalMm, this.cinema.sensor, this.cinema.aspect), this.cinema.aspect) : 42;
     this.frameVolumeCamera();
     this.applyLook();
     this.requestRender();
@@ -914,7 +918,17 @@ export class Reperage3D {
     return at(Math.min(60, elevation + 24), 0, distance);
   }
 
+  /** The lens the invented scene captures with. City views ignore it. */
+  setCinema(spec: { focalMm: number; sensor: SensorId; aspect: AspectId } | null): void {
+    this.cinema = spec;
+    if (this.volumeMode && spec) this.fov = verticalFov(lensFov(spec.focalMm, spec.sensor, spec.aspect), spec.aspect);
+  }
+
   frameShot(framing: Framing) {
+    if (this.volumeMode) {
+      this.frameInvented(framing);
+      return;
+    }
     const pose = FRAMING_POSES[framing];
     const heading = this.heading();
     const t = this.street ? new THREE.Vector3(this.camera.position.x, 0, this.camera.position.z) : this.controls.target.clone();
@@ -952,6 +966,56 @@ export class Reperage3D {
       this.controls.update();
     }
     this.fov = pose.fov;
+    this.resize();
+    this.emitView();
+  }
+
+  /** High angle, eye level at 1.60 m, or low angle, measured on the invented scene. */
+  private frameInvented(framing: Framing): void {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    let top = 1;
+    for (const volume of this.volumeVolumes) {
+      if (volume.kind === "ground") continue;
+      minX = Math.min(minX, volume.pos[0] - volume.size[0] / 2);
+      maxX = Math.max(maxX, volume.pos[0] + volume.size[0] / 2);
+      minZ = Math.min(minZ, volume.pos[2] - volume.size[2] / 2);
+      maxZ = Math.max(maxZ, volume.pos[2] + volume.size[2] / 2);
+      top = Math.max(top, volume.size[1]);
+    }
+    if (!Number.isFinite(minX)) {
+      minX = -1;
+      maxX = 1;
+      minZ = -1;
+      maxZ = 1;
+    }
+    const cx = (minX + maxX) / 2;
+    const cz = (minZ + maxZ) / 2;
+    const span = Math.max(2, maxX - minX, maxZ - minZ);
+    const fit = 42 / Math.max(12, this.cinema ? this.fov : 42);
+    const back = span * 0.75 * fit;
+    const target = new THREE.Vector3(cx, Math.min(1.4, Math.max(0.9, top * 0.45)), cz);
+    const eye = framing === "large"
+      ? new THREE.Vector3(cx + span * 0.2, Math.max(3.2, span * 0.9) * fit, cz + back)
+      : framing === "sol"
+        ? new THREE.Vector3(cx, 0.4, cz + back)
+        : new THREE.Vector3(cx, 1.6, cz + back);
+    if (framing === "moyen") target.y = 1.2;
+    if (framing === "sol") target.y = Math.max(1.2, target.y);
+    this.street = false;
+    this.setStreetControls(false);
+    this.applying = true;
+    try {
+      this.camera.up.set(0, 1, 0);
+      this.camera.position.copy(eye);
+      this.controls.target.copy(target);
+      this.controls.update();
+    } finally {
+      this.applying = false;
+    }
+    if (!this.cinema) this.fov = framing === "sol" ? 50 : 42;
     this.resize();
     this.emitView();
   }
@@ -1609,10 +1673,10 @@ export class Reperage3D {
    * SWISSIMAGE drapes the ground when `photo` is on and the place is in Switzerland.
    * The caller sends it on only after the visitor confirms a quote.
    */
-  async guideVideo(keys: readonly CameraKey[], options?: { aspect?: "16:9" | "9:16"; seconds?: number; photo?: boolean; at?(time: number): CameraKey & { roll?: number } }): Promise<Blob> {
+  async guideVideo(keys: readonly CameraKey[], options?: { aspect?: "16:9" | "9:16"; size?: { width: number; height: number }; seconds?: number; photo?: boolean; at?(time: number): CameraKey & { roll?: number } }): Promise<Blob> {
     if (!options?.at && keys.length < 2) throw new Error("guide-short");
     const { encodeGuide, GUIDE_FPS, GUIDE_PHOTO, GUIDE_SECONDS, guideFrameCount, guideSeconds, guideSize } = await import("@/lib/repere3d/guide-video");
-    const { width, height } = guideSize(options?.aspect ?? "16:9");
+    const { width, height } = options?.size ?? guideSize(options?.aspect ?? "16:9");
     const seconds = guideSeconds(options?.seconds ?? GUIDE_SECONDS);
     const frames = guideFrameCount(seconds);
     const saved = this.numbers();
@@ -1677,8 +1741,9 @@ export class Reperage3D {
     if (!gate.ok) throw new BlockedCamera(gate.reason);
     // Real roofs on the way: wait a little, never forever.
     if (this.swissJob && this.swissRoofs === "loading") await Promise.race([this.swissJob, new Promise(resolve => setTimeout(resolve, 8000))]);
-    const w = CAPTURE_W;
-    const h = CAPTURE_H;
+    const size = this.volumeMode ? captureSize(this.cinema?.aspect ?? "16:9") : { width: CAPTURE_W, height: CAPTURE_H };
+    const w = size.width;
+    const h = size.height;
     const cam = this.camera.clone();
     cam.aspect = w / h;
     cam.fov = this.fov;
@@ -1706,7 +1771,7 @@ export class Reperage3D {
       const linesBlob = await read(4, "image/png");
       const depthBlob = await read(5, "image/png");
       const range = this.depthRange();
-      return { color: colorBlob, depth: depthBlob, lines: linesBlob, view: this.view(), fov: this.fov, near: range.near, far: range.far, sources: this.usedSources() };
+      return { color: colorBlob, depth: depthBlob, lines: linesBlob, view: this.view(), fov: this.fov, near: range.near, far: range.far, sources: this.usedSources(), width: w, height: h };
     } finally {
       color.depthTexture?.dispose();
       color.dispose();
