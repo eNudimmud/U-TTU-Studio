@@ -702,5 +702,21 @@
     "illustrationTreatment": "Flat areas of color bounded by a sure contour, like a printed sheet. Patterned surfaces, untouched paper as a flat area, and no modeled shading. Overlaps are hard edges. No gradients, no screentone and no photographic softness.",
     "illustrationPalette": "indigo, vermilion, mineral green, rice-paper cream",
     "illustrationAvoid": "soft shading, photographic blur, modeled volume, thick comic inking, gradients"
+  },
+  "nakamura-destruction": {
+    "section": "anime",
+    "setting": "a cracked pale plain under a dark dome of air, scattered angular rubble",
+    "movement": "A violent release, debris bursting into cubes, then a slow settle of crosshatched masses.",
+    "illustrationTreatment": "Hand-drawn effects animation at its most explosive. Breaking matter splits into faceted cubes and angular shards with flat graphic shading. Billowing masses are built from dense crosshatching with trembling contours. Rough radial and rotational speed lines follow only motion that already exists, and glowing arc trails follow fast gestures. Bright edges split into RGB fringes. One inverted black-and-white flash may mark the hardest impact. The motion is explosive but smooth and stays readable.",
+    "illustrationPalette": "blinding white, ink black, electric blue, thin rainbow fringe accents",
+    "illustrationAvoid": "soft painted gradients, mushy blur instead of drawn debris, glossy 3D particles, uniform clean vector lines"
+  },
+  "redline-black": {
+    "section": "anime",
+    "setting": "a sunbaked racing strip with chrome machines and a crowd of grandstands",
+    "movement": "A sudden acceleration, the drawing stretching forward, then a snap back to a held pose.",
+    "illustrationTreatment": "Graphic pure black shadows cut as hard angular shapes, with no grey transition. Angular silhouettes and deliberately exaggerated drawn perspective. Saturated hot color slams against the blacks. Rough hand-drawn speed lines and jittering, flickering construction lines stay visible in fast motion. Every effect is drawn, never simulated.",
+    "illustrationPalette": "hot red, chrome yellow, pure black, electric cyan",
+    "illustrationAvoid": "soft grey shading, timid perspective, clean digital gradients, generic anime faces"
   }
 }

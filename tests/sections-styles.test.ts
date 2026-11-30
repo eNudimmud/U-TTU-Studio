@@ -59,6 +59,8 @@ const required = [
   "VHS",
   "Y2K",
   "Argentique",
+  "Yutaka Nakamura",
+  "REDLINE",
 ];
 test("all requested reference names and media have a searchable original recipe", () => {
   const refs = new Set(STYLE_RECIPES.flatMap((s) => s.references));
@@ -100,7 +102,7 @@ const peopleLeak =
   /\b(figures?|persons?|people|characters?|couriers?|children|child|protagonists?)\b/i;
 
 test("every copyable prompt is style only and covers the whole catalogue", () => {
-  assert.equal(STYLE_RECIPES.length, 88);
+  assert.equal(STYLE_RECIPES.length, 90);
   const bodies = new Set<string>();
   const bannedScene = [
     "courier wearing a patched work jacket",
