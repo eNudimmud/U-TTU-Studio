@@ -1109,7 +1109,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         </li>)}
       </ol>
       <div className="u-rv-langs" role="group" aria-label={t("lang.label")}>
-        {LOCALES.map(code => <button key={code} type="button" aria-pressed={locale === code} onClick={() => setLocale(code as Locale)}>{code.toUpperCase()}</button>)}
+        {LOCALES.map(code => <button key={code} type="button" aria-pressed={locale === code} onMouseDown={event => event.preventDefault()} onClick={() => setLocale(code as Locale)}>{code.toUpperCase()}</button>)}
       </div>
       <PoweredBy className="u-rv-comfy" />
     </header>

@@ -2,6 +2,7 @@
 // The gold mark is a cross on the floor, only while the object is moving.
 
 import * as THREE from "three";
+import { degreesOf, snapDegrees, snapPoint } from "@/lib/volumes/precision";
 import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, measureVolumes, volumeBox, type VolumeLike } from "./volume-meshes";
 
 export type StageVolume = VolumeLike;
@@ -21,7 +22,7 @@ export class VolumeStage {
   private yaw = 0.6;
   private pitch = 0.4;
   private distance = 8;
-  private mode: "none" | "drag" | "orbit" | "tap" = "none";
+  private mode: "none" | "drag" | "orbit" | "tap" | "spin" = "none";
   private lastX = 0;
   private lastY = 0;
   private moved = 0;
@@ -31,6 +32,9 @@ export class VolumeStage {
   private dragY = 0;
   private gizmo: THREE.Group | null = null;
   private wire: THREE.LineSegments | null = null;
+  private ring: THREE.Mesh | null = null;
+  private grid: THREE.GridHelper | null = null;
+  private ringSpan = 0;
   private reveal = 0;
   private reduced = false;
   private framed = false;
@@ -50,6 +54,9 @@ export class VolumeStage {
 
   onSelect: (id: string | null) => void = () => {};
   onPlace: (id: string, x: number, z: number) => void = () => {};
+  onRotate: (id: string, degrees: number) => void = () => {};
+  gridSnap = true;
+  turnSnap = true;
 
   constructor(private readonly host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: true });
@@ -89,10 +96,12 @@ export class VolumeStage {
     disposeVolumeGroup(this.group);
     this.group = buildVolumeGroup(this.volumes, night);
     this.scene.add(this.group);
+    this.placeGrid();
     this.applySky();
     this.placeFrame();
     this.selected = null;
     this.clearWire();
+    this.clearRing();
     this.reveal = reveal && !this.reduced ? 0 : this.volumes.length;
     this.showRevealed();
     this.host.dataset.volumeReady = this.reveal >= this.volumes.length ? "1" : "0";
@@ -112,12 +121,14 @@ export class VolumeStage {
       node.rotation.y = volume.rotY || 0;
     }
     this.placeWire();
+    this.placeRing();
     this.publish();
   }
 
   select(id: string | null): void {
     this.selected = id;
     this.placeWire();
+    this.placeRing();
     this.publish();
   }
 
@@ -131,6 +142,8 @@ export class VolumeStage {
     canvas.removeEventListener("pointercancel", this.onUp);
     disposeVolumeGroup(this.group);
     this.clearWire();
+    this.clearRing();
+    this.clearGrid();
     this.gizmo?.traverse(node => {
       const mesh = node as THREE.Mesh;
       mesh.geometry?.dispose();
@@ -272,10 +285,13 @@ export class VolumeStage {
     this.lastX = event.clientX;
     this.lastY = event.clientY;
     this.moved = 0;
-    const id = this.pick(event);
-    if (id && id === this.selected) this.mode = "drag";
-    else if (id) this.mode = "tap";
-    else this.mode = "orbit";
+    if (this.onRing(event)) this.mode = "spin";
+    else {
+      const id = this.pick(event);
+      if (id && id === this.selected) this.mode = "drag";
+      else if (id) this.mode = "tap";
+      else this.mode = "orbit";
+    }
     this.host.dataset.pointer = this.mode;
   }
 
@@ -287,6 +303,19 @@ export class VolumeStage {
     this.lastY = event.clientY;
     this.moved += Math.abs(dx) + Math.abs(dy);
     if (this.mode === "tap") return;
+    if (this.mode === "spin" && this.selected) {
+      const volume = this.volumes.find(item => item.id === this.selected);
+      const hit = this.groundAt(event);
+      if (!volume || !hit || !this.group) return;
+      const degrees = snapDegrees(THREE.MathUtils.radToDeg(Math.atan2(-(hit.z - volume.pos[2]), hit.x - volume.pos[0])), this.turnSnap);
+      volume.rotY = (degrees * Math.PI) / 180;
+      const node = this.group.children.find(child => child.userData.volumeId === volume.id);
+      if (node) node.rotation.y = volume.rotY;
+      this.placeWire();
+      this.publish();
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
     if (this.mode === "drag" && this.selected) {
       if (!this.dragging && this.moved < 3) return;
       if (!this.dragging) this.clearWire();
@@ -299,14 +328,14 @@ export class VolumeStage {
         this.dragY = event.clientY;
       }
       const moved = this.groundDelta(event.clientX - this.dragX, event.clientY - this.dragY, volume);
-      volume.pos = [
-        Math.round((this.grab.x + moved.x) * 100) / 100,
-        volume.kind === "ground" ? volume.pos[1] : 0,
-        Math.round((this.grab.z + moved.z) * 100) / 100,
-      ];
+      const rawX = this.grab.x + moved.x;
+      const rawZ = this.grab.z + moved.z;
+      const snapped = volume.kind === "ground" ? { x: rawX, z: rawZ } : snapPoint(volume, rawX, rawZ, this.volumes, this.gridSnap);
+      volume.pos = [snapped.x, volume.kind === "ground" ? volume.pos[1] : 0, snapped.z];
       const node = this.group.children.find(child => child.userData.volumeId === volume.id);
       if (node) node.position.set(volume.pos[0], volume.kind === "ground" ? volume.pos[1] : 0, volume.pos[2]);
       this.placeGizmo(volume);
+      this.placeRing();
       this.placeWire();
       this.publish();
       this.renderer.render(this.scene, this.camera);
@@ -328,6 +357,10 @@ export class VolumeStage {
         this.onSelect(id);
         this.placeWire();
       }
+    }
+    if (this.mode === "spin" && this.selected) {
+      const volume = this.volumes.find(item => item.id === this.selected);
+      if (volume) this.onRotate(volume.id, degreesOf(volume.rotY));
     }
     if (this.dragging && this.selected) {
       const volume = this.volumes.find(item => item.id === this.selected);
@@ -419,6 +452,109 @@ export class VolumeStage {
     host.dataset.selY = String(Math.round(selY * 1000) / 1000);
     host.dataset.cam = this.camera.position.toArray().map(value => Math.round(value * 100) / 100).join(",");
     host.dataset.pos = selected ? `${selected.pos[0]},${selected.pos[2]}` : "";
+    host.dataset.rot = selected && selected.kind !== "ground" ? String(degreesOf(selected.rotY)) : "";
+    host.dataset.grid = "0.5";
+    this.publishRing(selected);
     host.dataset.volumeReady = this.reveal >= this.volumes.length ? "1" : "0";
+  }
+
+  private ringRadius(volume: StageVolume): number {
+    return Math.max(volume.size[0], volume.size[2]) * 0.5 + 0.32;
+  }
+
+  private groundAt(event: PointerEvent): THREE.Vector3 | null {
+    this.ndc(event);
+    this.ray.setFromCamera(this.pointer, this.camera);
+    const hit = new THREE.Vector3();
+    return this.ray.ray.intersectPlane(this.floor, hit) ? hit : null;
+  }
+
+  private onRing(event: PointerEvent): boolean {
+    const volume = this.volumes.find(item => item.id === this.selected);
+    if (!volume || volume.kind === "ground") return false;
+    const hit = this.groundAt(event);
+    if (!hit) return false;
+    const dist = Math.hypot(hit.x - volume.pos[0], hit.z - volume.pos[2]);
+    return Math.abs(dist - this.ringRadius(volume)) <= 0.18;
+  }
+
+  private placeGrid(): void {
+    this.clearGrid();
+    const ground = this.volumes.find(volume => volume.kind === "ground");
+    const span = Math.max(4, ground ? Math.max(ground.size[0], ground.size[2]) : 8);
+    const cells = Math.max(2, Math.round(span / 0.5));
+    const grid = new THREE.GridHelper(cells * 0.5, cells, 0xb7bdc6, 0x6d7480);
+    grid.position.set(ground?.pos[0] ?? 0, 0.012, ground?.pos[2] ?? 0);
+    this.grid = grid;
+    this.scene.add(grid);
+  }
+
+  private clearGrid(): void {
+    if (!this.grid) return;
+    this.scene.remove(this.grid);
+    this.grid.geometry.dispose();
+    const materials = this.grid.material;
+    if (Array.isArray(materials)) for (const material of materials) material.dispose();
+    else materials.dispose();
+    this.grid = null;
+  }
+
+  private clearRing(): void {
+    if (!this.ring) return;
+    this.scene.remove(this.ring);
+    this.ring.geometry.dispose();
+    (this.ring.material as THREE.Material).dispose();
+    this.ring = null;
+    this.ringSpan = 0;
+  }
+
+  private placeRing(): void {
+    const volume = this.volumes.find(item => item.id === this.selected && item.kind !== "ground");
+    if (!volume) {
+      this.clearRing();
+      return;
+    }
+    const radius = this.ringRadius(volume);
+    if (!this.ring || Math.abs(this.ringSpan - radius) > 0.001) {
+      this.clearRing();
+      const mesh = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, 0.035, 8, 48),
+        new THREE.MeshBasicMaterial({ color: 0xe2c27a, depthTest: false }),
+      );
+      mesh.rotation.x = Math.PI / 2;
+      mesh.renderOrder = 3;
+      mesh.name = "floor-ring";
+      this.ring = mesh;
+      this.ringSpan = radius;
+      this.scene.add(mesh);
+    }
+    this.ring?.position.set(volume.pos[0], 0.04, volume.pos[2]);
+  }
+
+  private publishRing(selected: StageVolume | undefined): void {
+    const host = this.host;
+    if (!selected || selected.kind === "ground") {
+      delete host.dataset.ringX;
+      delete host.dataset.ringY;
+      delete host.dataset.ring90X;
+      delete host.dataset.ring90Y;
+      return;
+    }
+    const radius = this.ringRadius(selected);
+    const project = (angle: number) => {
+      const point = new THREE.Vector3(
+        selected.pos[0] + Math.cos(angle) * radius,
+        0,
+        selected.pos[2] - Math.sin(angle) * radius,
+      ).project(this.camera);
+      return { x: point.x * 0.5 + 0.5, y: -point.y * 0.5 + 0.5 };
+    };
+    const handle = project(selected.rotY || 0);
+    const aim = project((selected.rotY || 0) + Math.PI / 2);
+    const round = (value: number) => String(Math.round(value * 1000) / 1000);
+    host.dataset.ringX = round(handle.x);
+    host.dataset.ringY = round(handle.y);
+    host.dataset.ring90X = round(aim.x);
+    host.dataset.ring90Y = round(aim.y);
   }
 }

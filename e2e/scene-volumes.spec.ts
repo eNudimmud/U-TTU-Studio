@@ -1229,6 +1229,58 @@ test("undo and redo restore a drag, a nudge and an added piece, and resume keeps
   expect(banned).toEqual([]);
 });
 
+test("a ring drag, a typed width and a duplicate stay on the device", async ({ page }) => {
+  const proof = async (locale: "fr" | "en", width: number, height: number, file: string) => {
+    await page.setViewportSize({ width, height });
+    const { sheet, posted, banned } = await openTool(page, locale);
+    await build(page, TERRACE);
+    const before = posted.length;
+    await sheet.locator("[data-volume-piece='table']").first().click();
+    const stage = page.locator("[data-volume-stage]");
+    await expect(stage).toHaveAttribute("data-volume-ready", "1");
+    await expect(stage).toHaveAttribute("data-grid", "0.5");
+    const host = await stage.boundingBox();
+    const hx = Number(await stage.getAttribute("data-ring-x"));
+    const hy = Number(await stage.getAttribute("data-ring-y"));
+    const ax = Number(await stage.getAttribute("data-ring90-x"));
+    const ay = Number(await stage.getAttribute("data-ring90-y"));
+    const ringOnCanvas = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y) instanceof HTMLCanvasElement, { x: host!.x + hx * host!.width, y: host!.y + hy * host!.height });
+    if (width >= 1100) {
+      expect(ringOnCanvas, `ring ${hx},${hy}`).toBe(true);
+      await page.mouse.move(host!.x + hx * host!.width, host!.y + hy * host!.height);
+      await page.mouse.down();
+      await page.mouse.move(host!.x + ax * host!.width, host!.y + ay * host!.height, { steps: 10 });
+      await page.mouse.up();
+      const rot = Number(await sheet.locator("[data-volume-piece='table']").first().getAttribute("data-rot"));
+      expect(Math.abs(rot - 90)).toBeLessThanOrEqual(0.5);
+    } else {
+      await sheet.locator("[data-volume-turn='15']").click();
+      await sheet.locator("[data-volume-turn='15']").click();
+      await sheet.locator("[data-volume-turn='15']").click();
+      await sheet.locator("[data-volume-turn='15']").click();
+      await sheet.locator("[data-volume-turn='15']").click();
+      await sheet.locator("[data-volume-turn='15']").click();
+      await expect(sheet.locator("[data-volume-piece='table']").first()).toHaveAttribute("data-rot", "90");
+    }
+    const widthField = sheet.locator("[data-volume-dim='w']");
+    await widthField.fill("2.40");
+    await expect(sheet.locator("[data-volume-piece='table']").first()).toHaveAttribute("data-size", /^2\.4,/);
+    const turn = sheet.locator("[data-volume-turn='15']");
+    const turnBox = await turn.boundingBox();
+    expect(turnBox!.width).toBeGreaterThanOrEqual(44);
+    expect(turnBox!.height).toBeGreaterThanOrEqual(44);
+    await sheet.locator("[data-volume-duplicate]").click();
+    await expect(sheet.locator("[data-volume-piece='table']")).toHaveCount(2);
+    expect(posted.length).toBe(before);
+    expect(banned).toEqual([]);
+    await shot(page, file);
+  };
+  await proof("en", 1280, 800, "en-1280-precise");
+  await proof("fr", 1280, 800, "fr-1280-precise");
+  await proof("en", 390, 844, "en-390-precise");
+  await proof("fr", 390, 844, "fr-390-precise");
+});
+
 test("switching language after a send keeps the field above the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "en");

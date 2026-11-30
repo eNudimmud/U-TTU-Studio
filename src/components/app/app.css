@@ -1037,6 +1037,7 @@
 .u-vol-host { position: absolute; inset: 0; }
 .u-vol-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .u-vol-hint { position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; border-radius: 999px; background: rgba(12, 12, 14, .72); color: #f4f1ea; font-size: 14px; pointer-events: none; }
+.u-vol-scale { position: absolute; top: 8px; right: 8px; z-index: 4; margin: 0; padding: 4px 8px; border-radius: 999px; background: rgba(12, 12, 14, .72); color: #f4f1ea; font: 600 12px var(--font-mono); pointer-events: none; }
 .u-vol-tools { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
 .u-vol-tools button, .u-vol-resume button { pointer-events: auto; flex: 0 0 auto; min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: rgba(22, 22, 26, .92); color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
 .u-vol-tools button[aria-selected="true"] { border-color: var(--accent); }
@@ -1070,6 +1071,17 @@
 .u-vol-piece i[data-swatch="car"] { background: #3c3e46; }
 .u-vol-acts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
 .u-vol-acts button { flex: 0 0 auto; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); color: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.u-vol-precise { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: flex; flex-wrap: nowrap; gap: 8px; max-width: calc(100% - 16px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; pointer-events: none; }
+.u-vol-precise > button, .u-vol-metre { scroll-snap-align: start; flex: 0 0 auto; pointer-events: auto; }
+.u-vol-precise > button { min-width: 44px; min-height: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(22, 22, 26, .92); color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.u-vol-precise > button[aria-pressed="true"] { border-color: var(--accent); }
+.u-vol-metre { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 8px; border-radius: 999px; background: rgba(22, 22, 26, .92); }
+.u-vol-metre span { font: 600 13px var(--font-mono); color: #f4f1ea; }
+.u-vol-metre input { width: 72px; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: #f4f1ea; font: inherit; }
+.u-vol-stage:has(.u-vol-precise) .u-vol-hint { bottom: 60px; }
+@media (max-width: 699px) {
+  .u-vol-stage:has(.u-vol-precise) .u-vol-hint { visibility: hidden; }
+}
 .u-vol-acts [data-volume-act="remove"] { color: #e07070; border-color: rgba(224, 112, 112, .45); }
 .u-vol-log { display: grid; gap: 8px; min-width: 0; }
 .u-vol-bubble { display: grid; gap: 2px; max-width: 100%; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); overflow-wrap: anywhere; }
