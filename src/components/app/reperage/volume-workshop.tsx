@@ -163,24 +163,47 @@ function capToFrame(list: HTMLElement, pieces: HTMLElement): void {
   snapPieceRows(list, pieces);
 }
 
-// A chat row that straddles the footer is pushed fully below it. The list stays where it is, so a shorter card does not leave half a bubble in the frame.
+function clearChatShift(chat: ParentNode): void {
+  for (const node of chat.querySelectorAll<HTMLElement>("[data-volume-shift]")) {
+    node.style.marginTop = "";
+    delete node.dataset.volumeShift;
+  }
+}
+
+// Whole chat rows only. A selected card keeps the normal gap under the list; the first row that would be
+// cut by the footer moves down inside the chat, and the rows above it stay where they are.
 function settleChat(): void {
-  if (document.querySelector("[data-volume-bubble='you-last']")) return;
-  if (window.matchMedia("(min-width: 1100px)").matches) return;
-  const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
   const chat = document.querySelector(".u-vol-chat");
   const fold = document.querySelector("[data-volume-fold]");
-  if (!(chat instanceof HTMLElement) || !(fold instanceof HTMLElement) || foot < 40) return;
-  const nodes = [...chat.querySelectorAll<HTMLElement>(":scope > .u-rv-label, [data-volume-bubble], [data-volume-suggest], [data-volume-estimate], [data-volume-input], [data-volume-send]")];
-  let need = 0;
-  for (const node of nodes) {
-    const box = node.getBoundingClientRect();
+  const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
+  if (!(chat instanceof HTMLElement) || !(fold instanceof HTMLElement) || !(list instanceof HTMLElement)) return;
+  clearChatShift(chat);
+  if (document.querySelector("[data-volume-bubble='you-last']")) return;
+  if (window.matchMedia("(min-width: 1100px)").matches) return;
+  if (!list.querySelector("[aria-pressed='true']")) return;
+  const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+  if (foot < 40) return;
+  fold.style.height = "0px";
+  fold.style.display = "none";
+  const rows: HTMLElement[] = [];
+  const label = chat.querySelector(":scope > .u-rv-label");
+  if (label instanceof HTMLElement) rows.push(label);
+  rows.push(...chat.querySelectorAll<HTMLElement>(":scope > .u-vol-log > [data-volume-bubble]"));
+  const chips = chat.querySelector(":scope > .u-vol-chips");
+  if (chips instanceof HTMLElement) rows.push(chips);
+  const estimate = chat.querySelector(":scope > [data-volume-estimate]");
+  if (estimate instanceof HTMLElement) rows.push(estimate);
+  const compose = chat.querySelector(":scope > .u-vol-compose");
+  if (compose instanceof HTMLElement) rows.push(compose);
+  for (const row of rows) {
+    const box = row.getBoundingClientRect();
     if (box.height < 8 || box.width < 8) continue;
-    if (box.top < foot - 1 && box.bottom > foot + 1) need = Math.max(need, foot - box.top + 1);
+    if (box.top < foot - 1 && box.bottom > foot + 1) {
+      row.style.marginTop = `${Math.ceil(foot - box.top + 1)}px`;
+      row.dataset.volumeShift = "1";
+      return;
+    }
   }
-  if (need <= 0.5) return;
-  const current = parseFloat(fold.style.height) || 0;
-  fold.style.height = `${Math.ceil(current + need)}px`;
 }
 
 // A new piece, or the cue under the label, can push the actions out of a card whose height stays put. Shrink the piece pane in place and leave the page scroll on the exchange.
@@ -240,6 +263,7 @@ function fitNarrowList(list: HTMLElement, pieces: HTMLElement | null, scroller: 
   const underHeader = listBox.top < frame.top - 1;
   if (!past && !taller && !straddles(title) && !straddles(stage) && !underHeader) {
     if (scroll > 0) pieces.scrollTop = scroll;
+    settleChat();
     return;
   }
   const stackTop = title?.top ?? stage?.top ?? listBox.top;
@@ -247,6 +271,7 @@ function fitNarrowList(list: HTMLElement, pieces: HTMLElement | null, scroller: 
   // A stack that still fits belongs to the existing scroll. A label that has scrolled under the header comes back with the title.
   if (fits && !underHeader) {
     if (scroll > 0) pieces.scrollTop = scroll;
+    settleChat();
     return;
   }
   if (fits && underHeader && scroller && title) {
@@ -395,6 +420,15 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       fold.style.height = "0px";
       // An empty row between the list and the chat is the dark band. Drop it while Ajouter is open.
       fold.style.display = !wide && adding ? "none" : "";
+      const chat = document.querySelector(".u-vol-chat");
+      if (chat) clearChatShift(chat);
+      return;
+    }
+    // A selected card keeps its own height. Filling the fold here is the black stripe under the last action.
+    if (selected) {
+      fold.style.height = "0px";
+      fold.style.display = "none";
+      settleChat();
       return;
     }
     fold.style.display = "";
@@ -403,7 +437,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     const top = scroller.scrollTop + (foldBox.top - scrollerBox.top);
     const extra = Math.max(0, scroller.clientHeight - top);
     fold.style.height = `${extra}px`;
-  }, [lines.length, scene, adding]);
+  }, [lines.length, scene, adding, selected]);
 
   useLayoutEffect(() => {
     const localeChanged = localeSeen.current !== locale;
