@@ -1803,6 +1803,46 @@ test("undo, redo and a tab leave every chat row whole at 390", async ({ page }) 
   }
 });
 
+test("top view selection hooks use the plan camera", async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    const { sheet } = await openTool(page, "en");
+    await build(page, TERRACE);
+    await sheet.locator("[data-volume-piece='table']").first().click();
+    await sheet.locator("[data-volume-view]").click();
+    await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-view", "top");
+    const stage = sheet.locator("[data-volume-stage]");
+    const y = Number(await stage.getAttribute("data-sel-y"));
+    const ring = Number(await stage.getAttribute("data-ring-y"));
+    expect(y).toBeGreaterThan(0);
+    expect(y).toBeLessThan(0.85);
+    expect(ring).toBeGreaterThan(0);
+    expect(ring).toBeLessThan(1);
+  }
+});
+
+test("a shot exports colour, depth, lines and its camera", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-tab='cameras']").click();
+  await sheet.locator("[data-volume-add-camera]").click();
+  await sheet.locator("[data-volume-aspect]").selectOption("2.39");
+  await sheet.locator("[data-volume-tab='shots']").click();
+  const grab = async (name: string) => {
+    const [download] = await Promise.all([page.waitForEvent("download"), sheet.locator(`[data-volume-export='${name}']`).click()]);
+    return readFileSync(await download.path());
+  };
+  for (const name of ["color", "depth", "lines"]) {
+    const png = await grab(name);
+    expect(png.readUInt32BE(16)).toBe(1536);
+    expect(png.readUInt32BE(20)).toBe(640);
+  }
+  const file = JSON.parse((await grab("camera")).toString()) as { focalMm: number; aspect: string };
+  expect(file.aspect).toBe("2.39");
+  expect(file.focalMm).toBe(35);
+});
+
 test("rows stay whole at a phone width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "fr");
