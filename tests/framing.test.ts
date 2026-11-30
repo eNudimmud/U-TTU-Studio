@@ -17,9 +17,9 @@ const catalogs = Object.fromEntries(LOCALES.map(code => [code, JSON.parse(read(`
 /** Words of the reference scene. A copy prompt must work for any subject, so none of these may appear. */
 const SCENE = /\b(woman|women|man|men|person|people|bag|cart|suitcases?|hall|arch|lake|mountains?|beams?|floor|floorboards|windows?|doorway|jacket|overalls|hand)\b/i;
 
-test("framing has 46 cards in six families, unique ids", () => {
-  assert.equal(FRAMING_CARDS.length, 46);
-  assert.equal(new Set(FRAMING_CARDS.map(card => card.id)).size, 46);
+test("framing has 47 cards in six families, unique ids", () => {
+  assert.equal(FRAMING_CARDS.length, 47);
+  assert.equal(new Set(FRAMING_CARDS.map(card => card.id)).size, 47);
   assert.deepEqual([...new Set(FRAMING_CARDS.map(card => card.family))].sort(), [...FRAMING_FAMILIES].sort());
   assert.equal(FRAMING_CARDS[0].family, "shot-size");
 });
@@ -54,7 +54,7 @@ test("every image exists, and no image is orphaned", () => {
 test("every card has an example; a camera move or a focus pull is a short muted loop, a framing a still", () => {
   const moving = FRAMING_CARDS.filter(card => card.image.kind === "clip").map(card => card.id).sort();
   assert.deepEqual(moving, [...FRAMING_CARDS.filter(card => card.family === "movement").map(card => card.id), "rack-focus"].sort());
-  assert.equal(moving.length, 10);
+  assert.equal(moving.length, 11);
   for (const card of FRAMING_CARDS) {
     if (card.image.kind !== "clip") continue;
     const { mp4, webm, poster } = card.image;
@@ -73,7 +73,7 @@ test("every card has an example; a camera move or a focus pull is a short muted 
 
 test("copy prompts describe only the camera, never the reference scene", () => {
   const texts = FRAMING_CARDS.flatMap(card => [card.prompt, framingInstruction(card), ...card.variants.flatMap(variant => [variant.prompt, framingInstruction(card, variant)])]);
-  assert.equal(texts.length, 2 * (46 + FRAMING_CARDS.reduce((n, card) => n + card.variants.length, 0)));
+  assert.equal(texts.length, 2 * (47 + FRAMING_CARDS.reduce((n, card) => n + card.variants.length, 0)));
   for (const text of texts) assert.doesNotMatch(text, SCENE, text);
   for (const card of FRAMING_CARDS) assert.ok(framingInstruction(card).endsWith(FRAMING_PRESERVE));
   assert.match(FRAMING_PRESERVE, /Change only the camera/);
@@ -104,6 +104,10 @@ test("search finds a card by its French, German or Spanish name or alias", () =>
   assert.equal(first("plano maestro") ?? first("Plano máster"), "wide-shot");
   assert.equal(first("plongee totale"), "overhead");
   assert.equal(first("Froschperspektive"), "worms-eye");
+  assert.equal(first("tire-bouchon"), "corkscrew");
+  assert.equal(first("point de fuite profond"), "leading-lines");
+  assert.equal(first("flare anamorphique"), "anamorphic");
+  assert.equal(first("zoom constant"), "push-in");
   assert.deepEqual(searchFraming("travelling", "movement").every(card => card.family === "movement"), true);
   assert.equal(searchFraming("", "lens-focus").length, FRAMING_CARDS.filter(card => card.family === "lens-focus").length);
   assert.equal(searchFraming("zzzz-nothing").length, 0);

@@ -227,6 +227,21 @@
           "note": "One unbroken 8 s move from the eye-level view, around the second subject and the cart, toward the arch; no cut. A loop cannot show length, so the card shows continuity instead."
         }
       ]
+    },
+    {
+      "card": "corkscrew",
+      "attempts": [
+        {
+          "attempt": "corkscrew-v1",
+          "mode": "image-to-video",
+          "first_frame": "public/promptotheque/framing/three-quarter.webp",
+          "duration_s": 5,
+          "resolution": "720p",
+          "prompt": "The camera circles continuously around the woman in the red jacket while rising steadily, a smooth spiral: it starts low at her side and ends high above her shoulder looking down, the stone wall and windows sweeping past behind her. She stands still holding the bag; the man and the cart stay in place. Same soft daylight, photorealistic, one continuous move, no cuts, no text.",
+          "verdict": "kept",
+          "note": "Orbits around her while rising, ending in a high view looking down at her head; not a flat arc at constant height."
+        }
+      ]
     }
   ],
   "stills_retried": [
@@ -259,5 +274,10 @@
     "videos": 3,
     "images": 3,
     "note": "9 Nov fix round: tracking v2-v4 rejected (Imagine video), then built from 2 Imagine stills; rack focus built from 2 Imagine stills (the all-sharp frame and its plate)."
+  },
+  "generations_corkscrew": {
+    "videos": 1,
+    "images": 0,
+    "note": "30 Nov 2026: one I2V take from three-quarter, kept."
   }
 }
