@@ -1038,10 +1038,17 @@
 .u-vol-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .u-vol-hint { position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; border-radius: 999px; background: rgba(12, 12, 14, .72); color: #f4f1ea; font-size: 14px; pointer-events: none; }
 .u-vol-panel { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); }
-.u-vol-panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.u-vol-panel-top .u-rv-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-vol-panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.u-vol-head-copy { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; flex: 1 1 auto; min-width: 0; min-height: 44px; }
+.u-vol-panel-top .u-rv-label { display: flex; align-items: center; flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
 .u-vol-more { flex: 0 0 auto; margin: 0; color: var(--fg); font: 600 13px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.u-vol-add { min-height: 44px; margin-left: auto; padding: 0 12px; white-space: nowrap; }
+.u-vol-add { flex: 0 0 auto; align-self: flex-start; min-height: 44px; padding: 0 12px; white-space: nowrap; }
+.u-vol-panel[data-volume-capped="1"] { display: flex; flex-direction: column; overflow: hidden; }
+.u-vol-panel[data-volume-capped="1"] > .u-vol-panel-top,
+.u-vol-panel[data-volume-capped="1"] > .u-rv-note,
+.u-vol-panel[data-volume-capped="1"] > .u-vol-chips,
+.u-vol-panel[data-volume-capped="1"] > .u-vol-acts { flex: 0 0 auto; }
+.u-vol-panel[data-volume-capped="1"] > .u-vol-pieces { flex: 1 1 auto; min-height: 0; overflow: hidden; align-content: start; }
 .u-vol-pieces { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
 .u-vol-piece { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface-2); color: inherit; text-align: left; cursor: pointer; }
 .u-vol-piece[aria-pressed="true"] { border-color: var(--accent); }

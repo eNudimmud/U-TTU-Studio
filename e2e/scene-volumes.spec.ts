@@ -863,6 +863,71 @@ test("at 390 the open list stays below the header and the field stays above the 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+test("a long open list at 390 keeps both action rows above the footer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet, banned, posted } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  for (const kind of ["wall", "car", "lamp", "plant", "box"] as const) {
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+    await expect(sheet.locator(`[data-volume-piece='${kind}']`)).toHaveCount(1);
+  }
+  await expect(sheet.locator("[data-volume-piece]")).toHaveCount(9);
+  await sheet.locator("[data-volume-add]").click();
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await expectLongList(page);
+  await shot(page, "fr-390-long-add");
+  for (const kind of ["chair", "person", "table"] as const) {
+    await sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+    await sheet.locator("[data-volume-add]").click();
+  }
+  await expect(sheet.locator("[data-volume-piece]")).toHaveCount(12);
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await expectLongList(page);
+  await shot(page, "fr-390-long-crowded");
+  await sheet.locator("[data-volume-piece]").last().click();
+  await expectLongList(page);
+  await shot(page, "fr-390-long-crowded-last");
+  await sheet.locator("[data-volume-add]").click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "false");
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await expectLongList(page);
+  await shot(page, "fr-390-long-closed");
+  await page.locator("[data-volume-add]").click();
+  for (const kind of ["chair", "person"] as const) {
+    await page.locator(`[data-volume-add-kind='${kind}']`).click();
+    await page.locator("[data-volume-add]").click();
+  }
+  await expect(page.locator("[data-volume-piece]")).toHaveCount(14);
+  await page.locator("[data-volume-piece]").first().click();
+  await expectLongList(page);
+  const langs = page.locator(".u-rv-langs");
+  const addButton = page.locator("[data-volume-add]");
+  for (const [name, file, word] of [["EN", "en", "object"], ["DE", "de", "Objekt"], ["ES", "es", "objeto"]] as const) {
+    await langs.getByRole("button", { name }).click();
+    if (await addButton.getAttribute("aria-expanded") !== "true") await addButton.click();
+    await expect(addButton).toHaveAttribute("aria-expanded", "true");
+    await page.locator("[data-volume-piece]").first().click();
+    await expectLongList(page);
+    const overflows = await page.evaluate(() => {
+      const pane = document.querySelector(".u-vol-pieces");
+      return pane instanceof HTMLElement && pane.scrollHeight > pane.clientHeight + 1;
+    });
+    if (overflows) await expect(page.locator("[data-volume-more]")).toContainText(new RegExp(word, "i"));
+    await shot(page, `${file}-390-long-add`);
+  }
+  await langs.getByRole("button", { name: "FR" }).click();
+  await sheet.locator("[data-volume-input]").fill("rapproche la table");
+  await sheet.locator("[data-volume-send]").click();
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
+  await scrollExchange(page);
+  await expectAboveFooter(page);
+  await shot(page, "fr-390-long-exchange");
+  expect(posted.filter(item => item.text && !/toit en terrasse|rapproche la table/.test(item.text)).length).toBe(0);
+  expect(banned).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 async function scrollExchange(page: Page) {
   await page.evaluate(() => {
     const scroller = document.querySelector(".u-rv-body");
@@ -1053,6 +1118,19 @@ async function expectWholePieces(page: Page) {
       const overlapY = Math.min(cueBox.bottom, visibleBottom) - Math.max(cueBox.top, visibleTop);
       if (overlapX > 1 && overlapY > 1) return "cue-cover";
     }
+    const label = document.getElementById("u-vol-pieces");
+    const add = document.querySelector("[data-volume-add]");
+    if (label instanceof HTMLElement && add instanceof HTMLElement && cue instanceof HTMLElement) {
+      const labelBox = label.getBoundingClientRect();
+      const addBox = add.getBoundingClientRect();
+      if (label.scrollWidth > label.clientWidth + 1) return "label-cut";
+      if (addBox.height < 43 || add.scrollWidth > add.clientWidth + 1) return "add-cut";
+      const sameLine = cueBox.top >= labelBox.top - 1 && cueBox.bottom <= labelBox.bottom + 1;
+      const row = cue.parentElement?.parentElement?.getBoundingClientRect().width ?? 0;
+      const need = label.scrollWidth + cue.scrollWidth + add.scrollWidth + 24;
+      if (need <= row + 1 && !sameLine) return "cue-wrap";
+      if (need > row + 1 && sameLine) return "cue-inline";
+    }
     return "";
   });
   expect(hit).toBe("");
@@ -1091,6 +1169,117 @@ async function expectChatWhole(page: Page) {
   });
   expect(hit).toBe("");
   await expectWholePieces(page);
+}
+
+async function expectLongList(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const head = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
+    const pane = document.querySelector(".u-vol-pieces");
+    const label = document.getElementById("u-vol-pieces");
+    const add = document.querySelector("[data-volume-add]");
+    if (!foot || !head || !(list instanceof HTMLElement) || !(pane instanceof HTMLElement) || !(label instanceof HTMLElement) || !(add instanceof HTMLElement)) return "missing";
+    const listBox = list.getBoundingClientRect();
+    const problems: string[] = [];
+    const frameTop = head.bottom;
+    const frameBottom = foot.top;
+    if (listBox.top < frameTop - 1) problems.push(`list-head-${listBox.top.toFixed(1)}`);
+    if (listBox.bottom > frameBottom + 1) problems.push(`list-foot-${listBox.bottom.toFixed(1)}`);
+    if (listBox.height > frameBottom - frameTop + 1) problems.push(`list-tall-${Math.round(listBox.height)}`);
+    if (frameBottom - listBox.bottom > 100) problems.push(`band-${Math.round(frameBottom - listBox.bottom)}`);
+    for (const node of document.querySelectorAll(".u-vol-chat .u-rv-label, .u-vol-chat [data-volume-bubble], .u-vol-chat [data-volume-suggest], .u-vol-chat [data-volume-estimate], .u-vol-chat [data-volume-input], .u-vol-chat [data-volume-send]")) {
+      const box = node.getBoundingClientRect();
+      if (box.height > 2 && box.top < frameBottom - 1 && box.bottom > frameBottom + 1) problems.push("chat-slice");
+    }
+    const cover = (box: DOMRect) => {
+      const seen = Math.min(box.bottom, frameBottom) - Math.max(box.top, frameTop);
+      return box.height < 1 ? 0 : Math.max(0, seen) / box.height;
+    };
+    const acts = [...list.querySelectorAll<HTMLElement>("[data-volume-act]")];
+    if (acts.length < 7) problems.push("acts-missing");
+    for (const node of acts) {
+      const box = node.getBoundingClientRect();
+      const ratio = cover(box);
+      if (ratio < 0.99 || box.bottom > listBox.bottom + 1 || box.top < listBox.top - 1) problems.push(`act-${node.getAttribute("data-volume-act")}-${ratio.toFixed(2)}`);
+    }
+    for (const node of list.querySelectorAll<HTMLElement>("[data-volume-add-kind]")) {
+      const box = node.getBoundingClientRect();
+      if (cover(box) < 0.99 || box.bottom > listBox.bottom + 1 || box.top < listBox.top - 1) problems.push(`chip-${node.getAttribute("data-volume-add-kind")}`);
+    }
+    const host = pane.getBoundingClientRect();
+    let lastFull = -1;
+    for (const node of pane.querySelectorAll<HTMLElement>("[data-volume-piece]")) {
+      const box = node.getBoundingClientRect();
+      const seen = Math.min(box.bottom, host.bottom) - Math.max(box.top, host.top);
+      if (seen <= 0.5) continue;
+      if (seen < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) problems.push(`sliver-${Math.round(seen)}`);
+      else if (box.bottom > lastFull) lastFull = box.bottom;
+    }
+    const selected = pane.querySelector<HTMLElement>("[aria-pressed='true']");
+    if (selected) {
+      const box = selected.getBoundingClientRect();
+      if (box.height < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) problems.push("selected");
+    }
+    const actBox = list.querySelector(".u-vol-acts")?.getBoundingClientRect();
+    if (actBox && lastFull > 0) {
+      const gap = actBox.top - lastFull;
+      if (gap > 16 || gap < 2) problems.push(`gap-${Math.round(gap)}`);
+    }
+    const addBox = add.getBoundingClientRect();
+    const labelBox = label.getBoundingClientRect();
+    if (label.scrollWidth > label.clientWidth + 1) problems.push(`label-cut-${label.scrollWidth}/${label.clientWidth}`);
+    if (addBox.height < 43 || add.scrollWidth > add.clientWidth + 1) problems.push(`add-${Math.round(addBox.height)}x${Math.round(addBox.width)}`);
+    const cue = document.querySelector<HTMLElement>("[data-volume-more]");
+    const overflows = pane.scrollHeight > pane.clientHeight + 1;
+    const cueBox = cue?.getBoundingClientRect();
+    const cueHit = cueBox ? document.elementFromPoint(cueBox.left + Math.min(16, cueBox.width / 2), cueBox.top + cueBox.height / 2) : null;
+    const cueVisible = Boolean(cue && cueBox && cueHit && (cueHit === cue || cue.contains(cueHit)));
+    if (!overflows && (listBox.bottom > frameBottom + 1 || [...pane.querySelectorAll("[data-volume-piece]")].some(node => node.getBoundingClientRect().bottom > frameBottom + 1))) problems.push("cue");
+    if (!overflows && cueVisible) problems.push("cue-extra");
+    if (overflows) {
+      if (!cueVisible || !cue || !cueBox) problems.push("cue");
+      else {
+        const cueStyle = getComputedStyle(cue);
+        if (cueStyle.display === "none" || cueStyle.visibility === "hidden" || Number(cueStyle.opacity) < 0.5) problems.push("cue-hidden");
+        if (getComputedStyle(pane).overflowY !== "scroll") problems.push("scrollbar");
+        const nums = (cue.textContent ?? "").match(/\d+/g)?.map(Number) ?? [];
+        const total = pane.querySelectorAll("[data-volume-piece]").length;
+        const shown = [...pane.querySelectorAll<HTMLElement>("[data-volume-piece]")].filter(node => {
+          const box = node.getBoundingClientRect();
+          return box.height >= 43 && box.top >= host.top - 1 && box.bottom <= host.bottom + 1;
+        }).length;
+        if (shown >= total || !nums.includes(shown) || !nums.includes(total)) problems.push(`cue-count-${(cue.textContent ?? "").trim()}-${shown}/${total}`);
+        const sameLine = cueBox.top >= labelBox.top - 1 && cueBox.bottom <= labelBox.bottom + 1;
+        const row = cue.parentElement?.parentElement?.getBoundingClientRect().width ?? listBox.width;
+        const need = label.scrollWidth + cue.scrollWidth + add.scrollWidth + 24;
+        if (need <= row + 1 && !sameLine) problems.push("cue-wrap");
+        if (need > row + 1 && sameLine) problems.push("cue-inline");
+        if (need > row + 1 && Math.abs(addBox.top - labelBox.top) > 2) problems.push("add-row");
+        if (cueBox.bottom > host.top + 1) problems.push("cue-place");
+      }
+    }
+    const actRows = acts.map(node => {
+      const box = node.getBoundingClientRect();
+      return `${node.getAttribute("data-volume-act")}:${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`;
+    }).join(",");
+    return JSON.stringify({
+      problems: problems.join(" "),
+      header: Number(frameTop.toFixed(1)),
+      footer: Number(frameBottom.toFixed(1)),
+      list: `${listBox.top.toFixed(1)}-${listBox.bottom.toFixed(1)} h${listBox.height.toFixed(1)}`,
+      acts: actRows,
+      pane: `${[...pane.querySelectorAll("[data-volume-piece]")].filter(node => {
+        const box = node.getBoundingClientRect();
+        return box.height >= 43 && box.top >= host.top - 1 && box.bottom <= host.bottom + 1;
+      }).length}/${pane.querySelectorAll("[data-volume-piece]").length} c${pane.clientHeight}/s${pane.scrollHeight}`,
+      cue: cue ? (cue.textContent ?? "").trim() : "",
+      label: `${label.scrollWidth}/${label.clientWidth}`,
+      add: `${Math.round(addBox.height)}x${Math.round(addBox.width)}`,
+    });
+  });
+  const parsed = JSON.parse(hit) as { problems: string };
+  expect(parsed.problems).toBe("");
 }
 
 async function expectOpenList(page: Page) {

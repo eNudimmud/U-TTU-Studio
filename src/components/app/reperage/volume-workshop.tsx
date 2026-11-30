@@ -101,6 +101,40 @@ function snapPieceRows(list: HTMLElement, pieces: HTMLElement) {
   }
 }
 
+function listFrame(): { top: number; bottom: number; height: number } {
+  const top = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+  const bottom = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+  return { top, bottom, height: Math.max(0, bottom - top - 2) };
+}
+
+// Below the desktop columns the list grows with its pieces. A list taller than the header-to-footer frame would slide its actions under the footer, so the card stops at that frame and the pieces scroll inside it.
+function fitNarrowList(list: HTMLElement, pieces: HTMLElement | null): void {
+  const scroll = pieces?.scrollTop ?? 0;
+  list.style.maxHeight = "";
+  list.style.height = "";
+  delete list.dataset.volumeCapped;
+  releaseListFit(list, pieces);
+  const frame = listFrame();
+  if (!pieces || frame.height < 120) return;
+  if (list.getBoundingClientRect().height <= frame.height + 0.5) {
+    if (scroll > 0) pieces.scrollTop = scroll;
+    return;
+  }
+  list.dataset.volumeCapped = "1";
+  const fitted = `${Math.floor(frame.height)}px`;
+  list.style.maxHeight = fitted;
+  list.style.height = fitted;
+  snapPieceRows(list, pieces);
+}
+
+function pinCappedList(list: HTMLElement, scroller: HTMLElement): void {
+  if (!list.dataset.volumeCapped) return;
+  const edge = () => document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+  const top = () => document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? scroller.getBoundingClientRect().top;
+  if (list.getBoundingClientRect().bottom > edge() - 1) scroller.scrollTop += list.getBoundingClientRect().bottom - (edge() - 2);
+  if (list.getBoundingClientRect().top < top() - 1) scroller.scrollTop -= top() - list.getBoundingClientRect().top;
+}
+
 type UttuNote = "hello" | "need" | "account" | "closed" | "invalid" | "invalidKeep";
 
 type Line =
@@ -256,9 +290,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       const pieces = piecesRef.current;
       if (pieces) snapPieceRows(list, pieces);
     } else if (list) {
-      list.style.maxHeight = "";
-      releaseListFit(list, piecesRef.current);
       chatRef.current?.style.removeProperty("min-height");
+      fitNarrowList(list, piecesRef.current);
     }
     const scroller = (listRef.current ?? chatRef.current)?.closest(".u-rv-body");
     const foot = document.querySelector(".u-rv-foot");
@@ -277,7 +310,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         const over = scrollerTop() - highest;
         const spare = limit() - Math.max(...boxes.map(node => node.getBoundingClientRect().bottom));
         if (over > 1 && spare > 1) scroller.scrollTop -= Math.min(over, spare);
-      } else if (adding && !selected && listRef.current && foldRef.current) {
+      } else if (adding && !selected && listRef.current && foldRef.current && !listRef.current.dataset.volumeCapped) {
         const fold = foldRef.current;
         const listCard = listRef.current;
         fold.style.height = "0px";
@@ -393,6 +426,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         clearStraddle(document.querySelector(".u-vol-head"));
         clearStraddle(document.querySelector(".u-vol-stage"));
       }
+      if (listRef.current?.dataset.volumeCapped) pinCappedList(listRef.current, scroller);
     }
     if (stick) setStick(false);
     const nextWindow = readPieceWindow(piecesRef.current);
@@ -402,6 +436,27 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       return nextWindow;
     });
   }, [stick, lines, locale, adding, selected, placed.length]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const pieces = piecesRef.current;
+    if (!list || !pieces || window.matchMedia("(min-width: 1100px)").matches) return;
+    if (!list.dataset.volumeCapped) return;
+    const frame = listFrame();
+    const box = list.getBoundingClientRect();
+    const acts = list.querySelector(".u-vol-acts")?.getBoundingClientRect();
+    const spills = box.bottom > frame.bottom + 1 || box.height > frame.height + 1.5 || (acts != null && (acts.bottom > frame.bottom + 1 || acts.bottom > box.bottom + 1));
+    if (!spills) return;
+    fitNarrowList(list, pieces);
+    const scroller = list.closest(".u-rv-body");
+    if (scroller instanceof HTMLElement) pinCappedList(list, scroller);
+    const nextWindow = readPieceWindow(pieces);
+    setPieceWindow(prev => {
+      if (!nextWindow && !prev) return prev;
+      if (nextWindow && prev && nextWindow.shown === prev.shown && nextWindow.total === prev.total) return prev;
+      return nextWindow;
+    });
+  }, [pieceWindow]);
 
   useEffect(() => {
     const pieces = piecesRef.current;
@@ -502,8 +557,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       <div className="u-vol-side">
       <section className="u-vol-panel" ref={listRef} aria-labelledby={pieceWindow ? "u-vol-pieces u-vol-more" : "u-vol-pieces"}>
         <div className="u-vol-panel-top">
-          <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>
-          {pieceWindow && <p className="u-vol-more" id="u-vol-more" data-volume-more="" data-shown={pieceWindow.shown} data-total={pieceWindow.total}>{t("rep3d.invent.more", { shown: pieceWindow.shown, total: pieceWindow.total })}</p>}
+          <div className="u-vol-head-copy">
+            <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>
+            {pieceWindow && <p className="u-vol-more" id="u-vol-more" data-volume-more="" data-shown={pieceWindow.shown} data-total={pieceWindow.total}>{t("rep3d.invent.more", { shown: pieceWindow.shown, total: pieceWindow.total })}</p>}
+          </div>
           <button type="button" className="u-rv-secondary u-vol-add" data-volume-add="" aria-expanded={adding} onClick={() => setAdding(open => !open)}>{t("rep3d.invent.add")}</button>
         </div>
         {!adding && <p className="u-rv-note">{t("rep3d.invent.addHint")}</p>}
