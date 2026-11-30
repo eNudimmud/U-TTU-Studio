@@ -212,6 +212,26 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setResumeShots(file?.shots ?? []);
     setResumeAt(file?.savedAt ?? "");
   }, []);
+  useLayoutEffect(() => {
+    if (!resume || step !== 1 || invent !== "form") return;
+    const body = bodyRef.current;
+    const offer = body?.querySelector("[data-volume-resume]");
+    const head = document.querySelector(".u-rv-top");
+    if (!body || !(offer instanceof HTMLElement) || !(head instanceof HTMLElement)) return;
+    const place = () => {
+      const screen = offer.closest("[data-rv-screen]");
+      if (screen instanceof HTMLElement) screen.style.paddingTop = "";
+      const gap = head.getBoundingClientRect().bottom + 8 - offer.getBoundingClientRect().top;
+      if (gap > 1 && body.scrollTop > 0) body.scrollTop = Math.max(0, body.scrollTop - gap);
+      const still = head.getBoundingClientRect().bottom + 8 - offer.getBoundingClientRect().top;
+      if (still > 1 && screen instanceof HTMLElement) screen.style.paddingTop = `${still}px`;
+      offer.dataset.resumeTop = String(Math.round(offer.getBoundingClientRect().top));
+      offer.dataset.resumeGap = String(Math.round(still));
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    return () => cancelAnimationFrame(frame);
+  }, [resume, step, invent, locale]);
   const [fromInvent, setFromInvent] = useState(false);
   const inventReady = inventText.trim().length >= 4;
 
@@ -320,7 +340,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const modalRef = useRef<Modal>(null);
   useEffect(() => { modalRef.current = modal; }, [modal]);
   useEffect(() => {
-    setTimeout(() => input.current?.focus(), 0);
+    setTimeout(() => {
+      input.current?.focus({ preventScroll: true });
+      const body = bodyRef.current;
+      const offer = body?.querySelector("[data-volume-resume]");
+      const head = document.querySelector(".u-rv-top");
+      if (!body || !(offer instanceof HTMLElement) || !(head instanceof HTMLElement)) return;
+      const gap = head.getBoundingClientRect().bottom + 8 - offer.getBoundingClientRect().top;
+      if (gap > 1) body.scrollTop = Math.max(0, body.scrollTop - gap);
+    }, 0);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
@@ -340,9 +368,21 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
 
   // Each new screen: the question takes focus (the search field on screen 1).
   useEffect(() => {
-    if (step === 1 && invent === "form") input.current?.focus();
-    else heading.current?.focus();
-  }, [step, invent]);
+    if (step === 1 && invent === "form") input.current?.focus({ preventScroll: true });
+    else heading.current?.focus({ preventScroll: true });
+    const body = bodyRef.current;
+    const offer = body?.querySelector("[data-volume-resume]");
+    const head = document.querySelector(".u-rv-top");
+    if (!body || !(offer instanceof HTMLElement) || !(head instanceof HTMLElement)) return;
+    const fix = () => {
+      const gap = head.getBoundingClientRect().bottom + 8 - offer.getBoundingClientRect().top;
+      if (gap > 1) body.scrollTop = Math.max(0, body.scrollTop - gap);
+      offer.dataset.resumeGap = String(Math.round(head.getBoundingClientRect().bottom + 8 - offer.getBoundingClientRect().top));
+    };
+    fix();
+    const timer = window.setTimeout(fix, 30);
+    return () => window.clearTimeout(timer);
+  }, [step, invent, resume]);
 
   useEffect(() => () => { if (captured) URL.revokeObjectURL(captured.url); }, [captured]);
   useEffect(() => () => { if (made) URL.revokeObjectURL(made.url); }, [made]);

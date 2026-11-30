@@ -1803,6 +1803,23 @@ test("undo, redo and a tab leave every chat row whole at 390", async ({ page }) 
   }
 });
 
+test("resume after a reload sits below the header", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTool(page, "fr");
+  await build(page, TERRACE);
+  await page.waitForFunction(() => localStorage.getItem("u-ttu-blockout-v1"));
+  await page.reload();
+  const { sheet } = await openTool(page, "fr");
+  const resume = sheet.locator("[data-volume-resume]");
+  await expect(resume).toBeVisible();
+  await page.waitForFunction(() => {
+    const offer = document.querySelector("[data-volume-resume]");
+    const head = document.querySelector(".u-rv-top");
+    if (!(offer instanceof HTMLElement) || !(head instanceof HTMLElement)) return false;
+    return offer.getBoundingClientRect().top >= head.getBoundingClientRect().bottom - 1;
+  });
+});
+
 test("a saved scene is offered whole, with its name, and a new build asks first", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "fr");
