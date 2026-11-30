@@ -1566,6 +1566,7 @@
       "hint": "Tap an object to select it",
       "hintOn": "Drag this object to move it. Drag elsewhere to turn the view.",
       "pieces": "What Uttu placed",
+      "more": "{shown} of {total, plural, one {# object} other {# objects}}",
       "add": "Add an object",
       "addHint": "A wall, a person, a table…",
       "chat": "Tell Uttu what to change",

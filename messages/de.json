@@ -1566,6 +1566,7 @@
       "hint": "Tippe ein Objekt an, um es zu wählen",
       "hintOn": "Zieh dieses Objekt, um es zu verschieben. Zieh woanders, um die Ansicht zu drehen.",
       "pieces": "Was Uttu platziert hat",
+      "more": "{shown} von {total, plural, one {# Objekt} other {# Objekten}}",
       "add": "Objekt hinzufügen",
       "addHint": "Eine Wand, eine Person, ein Tisch…",
       "chat": "Sag Uttu, was sich ändern soll",

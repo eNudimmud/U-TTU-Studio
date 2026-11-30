@@ -16,6 +16,20 @@ import { VolumeStage } from "./volume-stage";
 
 const ADD_KINDS = ["wall", "person", "chair", "table", "car", "lamp", "plant", "box"] as const;
 
+function readPieceWindow(pieces: HTMLElement | null): { shown: number; total: number } | null {
+  if (!pieces) return null;
+  const buttons = [...pieces.querySelectorAll<HTMLElement>("[data-volume-piece]")];
+  if (!buttons.length || pieces.scrollHeight <= pieces.clientHeight + 1) return null;
+  const host = pieces.getBoundingClientRect();
+  if (host.height < 20) return null;
+  let shown = 0;
+  for (const button of buttons) {
+    const box = button.getBoundingClientRect();
+    if (box.height >= 20 && box.top >= host.top - 1 && box.bottom <= host.bottom + 1) shown += 1;
+  }
+  return { shown, total: buttons.length };
+}
+
 function releaseListFit(list: HTMLElement, pieces: HTMLElement | null) {
   list.style.paddingTop = "";
   list.style.paddingBottom = "";
@@ -116,6 +130,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [stick, setStick] = useState(false);
+  const [pieceWindow, setPieceWindow] = useState<{ shown: number; total: number } | null>(null);
   const [lines, setLines] = useState<Line[]>([{ who: "uttu", note: "hello" }]);
   const skip = useRef(true);
   const listWatch = useRef({ adding: false, selected: null as string | null, ready: false });
@@ -380,7 +395,28 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       }
     }
     if (stick) setStick(false);
+    const nextWindow = readPieceWindow(piecesRef.current);
+    setPieceWindow(prev => {
+      if (!nextWindow && !prev) return prev;
+      if (nextWindow && prev && nextWindow.shown === prev.shown && nextWindow.total === prev.total) return prev;
+      return nextWindow;
+    });
   }, [stick, lines, locale, adding, selected, placed.length]);
+
+  useEffect(() => {
+    const pieces = piecesRef.current;
+    if (!pieces) return;
+    const onScroll = () => {
+      const nextWindow = readPieceWindow(pieces);
+      setPieceWindow(prev => {
+        if (!nextWindow && !prev) return prev;
+        if (nextWindow && prev && nextWindow.shown === prev.shown && nextWindow.total === prev.total) return prev;
+        return nextWindow;
+      });
+    };
+    pieces.addEventListener("scroll", onScroll, { passive: true });
+    return () => pieces.removeEventListener("scroll", onScroll);
+  }, [placed.length, adding, selected, lines.length]);
 
   function applyLocal(next: VolumeScene, keep: string | null) {
     const accepted = acceptScene(JSON.stringify(next));
@@ -464,9 +500,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
       </div>
       <div className="u-vol-side">
-      <section className="u-vol-panel" ref={listRef} aria-labelledby="u-vol-pieces">
+      <section className="u-vol-panel" ref={listRef} aria-labelledby={pieceWindow ? "u-vol-pieces u-vol-more" : "u-vol-pieces"}>
         <div className="u-vol-panel-top">
           <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>
+          {pieceWindow && <p className="u-vol-more" id="u-vol-more" data-volume-more="" data-shown={pieceWindow.shown} data-total={pieceWindow.total}>{t("rep3d.invent.more", { shown: pieceWindow.shown, total: pieceWindow.total })}</p>}
           <button type="button" className="u-rv-secondary u-vol-add" data-volume-add="" aria-expanded={adding} onClick={() => setAdding(open => !open)}>{t("rep3d.invent.add")}</button>
         </div>
         {!adding && <p className="u-rv-note">{t("rep3d.invent.addHint")}</p>}

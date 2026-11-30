@@ -1566,6 +1566,7 @@
       "hint": "Touche un objet pour le choisir",
       "hintOn": "Fais glisser cet objet pour le déplacer. Glisse ailleurs pour tourner la vue.",
       "pieces": "Ce que Uttu a placé",
+      "more": "{shown} sur {total, plural, one {# objet} other {# objets}}",
       "add": "Ajouter un objet",
       "addHint": "Un mur, une personne, une table…",
       "chat": "Dis à Uttu ce qu’il faut changer",

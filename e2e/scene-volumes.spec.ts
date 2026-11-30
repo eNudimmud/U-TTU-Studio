@@ -365,6 +365,7 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   await sheet.locator("[data-volume-send]").click();
   expect(posted.some(item => (item.text ?? "").includes("plante"))).toBe(true);
   await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(1, { timeout: 15_000 });
+  await sheet.locator("[data-volume-piece='table']").click();
   await expectChatWhole(page);
   await expectExchange(page);
   await shot(page, "fr-1280-msg-2");
@@ -372,6 +373,7 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   await sheet.locator("[data-volume-send]").click();
   await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
   await expect(sheet.locator("[data-volume-bubble='you-last']")).toHaveText(/rapproche la table/);
+  await sheet.locator("[data-volume-piece='table']").click();
   await expectExchange(page);
   await expectChatWhole(page);
   await shot(page, "fr-1280-msg-3");
@@ -401,6 +403,20 @@ test("a correction updates the scene, and an unclear sentence does not", async (
   await expect(sheet).not.toContainText("fal");
   await expect(sheet).not.toContainText("Mira");
   await expect(sheet).not.toContainText("AAA");
+
+  for (const kind of ["box", "lamp", "car"] as const) {
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+    await expect(sheet.locator(`[data-volume-piece='${kind}']`)).toHaveCount(1);
+  }
+  await sheet.locator("[data-volume-add]").click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "true");
+  await sheet.locator("[data-volume-piece='table']").click();
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-crowded-exchange");
+  await sheet.locator("[data-volume-piece='car']").click();
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-crowded-exchange-last");
 });
 
 test("the workshop fits at 390 and the last exchange stays above the footer", async ({ page }) => {
@@ -557,6 +573,17 @@ test("at 1280 the actions stay on one line and the handoff opens the camera", as
   await sheet.locator("[data-volume-piece='table']").click();
   await expectChatWhole(page);
   await shot(page, "fr-1280-crowded");
+  await sheet.locator("[data-volume-add]").click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "false");
+  await sheet.locator("[data-volume-piece='table']").click();
+  await expectList(page, { pieces: "rows", acts: "line", maxCard: 640 });
+  await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-crowded-closed");
+  await sheet.locator("[data-volume-piece='car']").click();
+  await expectList(page, { pieces: "rows", acts: "line", maxCard: 640 });
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-crowded-closed-last");
   for (const kind of ["box", "lamp", "car"] as const) {
     await sheet.locator(`[data-volume-piece='${kind}']`).click();
     await sheet.locator("[data-volume-act='remove']").click();
@@ -609,6 +636,29 @@ test("English, German and Spanish use the same tool", async ({ page }) => {
   await expectDesktopFrame(page, "rest");
   await expectChatWhole(page);
   await expect(english.sheet.locator("[data-volume-label]")).toHaveText("a small kitchen");
+  for (const kind of ["plant", "chair", "table", "lamp"] as const) {
+    await english.sheet.locator("[data-volume-add]").click();
+    await english.sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+    await expect(english.sheet.locator(`[data-volume-piece='${kind}']`)).toHaveCount(1);
+  }
+  await english.sheet.locator("[data-volume-add]").click();
+  await expect(english.sheet.locator("[data-volume-piece]")).toHaveCount(7);
+  await english.sheet.locator("[data-volume-piece='fridge']").click();
+  await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
+  await expectDesktopFrame(page, "acts");
+  await expectChatWhole(page);
+  await shot(page, "en-1280-crowded-quiet");
+  await english.sheet.locator("[data-volume-piece='lamp']").click();
+  await expectList(page, { chips: true, pieces: "rows", acts: "line", maxCard: 640 });
+  await expectChatWhole(page);
+  await shot(page, "en-1280-crowded-quiet-last");
+  for (const kind of ["lamp", "table", "chair", "plant"] as const) {
+    await english.sheet.locator(`[data-volume-piece='${kind}']`).click();
+    await english.sheet.locator("[data-volume-act='remove']").click();
+    await expect(english.sheet.locator(`[data-volume-piece='${kind}']`)).toHaveCount(0);
+  }
+  await english.sheet.locator("[data-volume-add]").click();
+  await expect(english.sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "false");
   const ideas = (await english.sheet.locator("[data-volume-suggest]").allTextContents()).join(" | ");
   expect(ideas).not.toContain("lamp post");
   expect(ideas).toContain("fridge");
@@ -729,6 +779,9 @@ test("Uttu’s lines follow the language and the typed line stays", async ({ pag
   await sheet.locator("[data-volume-send]").click();
   await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("ajouté", { timeout: 15_000 });
   await expect(sheet.locator("[data-volume-piece='chair']").first()).toContainText("Chaise");
+  await sheet.locator("[data-volume-piece='table']").click();
+  await expectChatWhole(page);
+  await shot(page, "fr-1280-five-msg");
   const langs = page.locator(".u-rv-langs");
   await langs.getByRole("button", { name: "EN" }).click();
   await expect(page.locator("[data-volume-bubble='last']")).toContainText("added");
@@ -737,6 +790,7 @@ test("Uttu’s lines follow the language and the typed line stays", async ({ pag
   await expect(page.locator("[data-volume-suggest]").first()).toContainText(/Move|Add/);
   await expect(page.locator("[data-volume-piece='chair']").first()).toContainText("Chair");
   await expect(page.locator("[data-volume-piece='plant']")).toContainText("Plant");
+  await expect(page.locator("[data-volume-more]")).toContainText(/object/i);
   await page.locator("[data-volume-piece='table']").click();
   await expectDesktopFrame(page, "acts");
   await expectChatWhole(page);
@@ -744,15 +798,18 @@ test("Uttu’s lines follow the language and the typed line stays", async ({ pag
   await shot(page, "fr-1280-lang-en");
   await langs.getByRole("button", { name: "FR" }).click();
   await expect(page.locator("[data-volume-bubble='last']")).toContainText("ajouté");
+  await expect(page.locator("[data-volume-more]")).toContainText(/objet/);
   await expectChatWhole(page);
   await expectExchange(page);
   await expect(page.locator("[data-volume-bubble='you-last']")).toContainText("Ajoute une plante près de la table");
   await langs.getByRole("button", { name: "DE" }).click();
   await expect(page.locator("[data-volume-bubble='uttu']").first()).toContainText("Zieh ein Objekt");
   await expect(page.locator("[data-volume-bubble='last']")).toContainText("hinzugefügt");
+  await expect(page.locator("[data-volume-more]")).toContainText(/Objekt/);
   await langs.getByRole("button", { name: "ES" }).click();
   await expect(page.locator("[data-volume-bubble='uttu']").first()).toContainText("Arrastra un objeto");
   await expect(page.locator("[data-volume-bubble='last']")).toContainText("añadido");
+  await expect(page.locator("[data-volume-more]")).toContainText(/objeto/);
   await expect(page.locator("[data-volume-bubble='you-last']")).toContainText("Ajoute une plante près de la table");
   expect(banned).toEqual([]);
 });
@@ -941,30 +998,60 @@ async function expectAboveFooter(page: Page) {
 
 async function expectWholePieces(page: Page) {
   const hit = await page.evaluate(() => {
-    if (!window.matchMedia("(min-width: 1100px)").matches) return "";
     const pane = document.querySelector(".u-vol-pieces");
     if (!(pane instanceof HTMLElement)) return "missing";
+    const wide = window.matchMedia("(min-width: 1100px)").matches;
     const host = pane.getBoundingClientRect();
-    const acts = document.querySelector(".u-vol-acts")?.getBoundingClientRect();
-    let lastFull = -1;
-    for (const node of pane.querySelectorAll("[data-volume-piece]")) {
-      const box = node.getBoundingClientRect();
-      const seen = Math.min(box.bottom, host.bottom) - Math.max(box.top, host.top);
-      if (seen <= 0.5) continue;
-      if (seen < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) return `sliver-${Math.round(seen)}`;
-      if (box.bottom > lastFull) lastFull = box.bottom;
-    }
-    if (pane.scrollHeight > pane.clientHeight + 1) {
-      if (getComputedStyle(pane).overflowY !== "scroll") return "scrollbar";
-      const selected = pane.querySelector("[aria-pressed='true']");
-      if (selected instanceof HTMLElement) {
-        const box = selected.getBoundingClientRect();
-        if (box.height < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) return "selected";
+    if (wide) {
+      const acts = document.querySelector(".u-vol-acts")?.getBoundingClientRect();
+      let lastFull = -1;
+      for (const node of pane.querySelectorAll("[data-volume-piece]")) {
+        const box = node.getBoundingClientRect();
+        const seen = Math.min(box.bottom, host.bottom) - Math.max(box.top, host.top);
+        if (seen <= 0.5) continue;
+        if (seen < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) return `sliver-${Math.round(seen)}`;
+        if (box.bottom > lastFull) lastFull = box.bottom;
+      }
+      if (pane.scrollHeight > pane.clientHeight + 1) {
+        if (getComputedStyle(pane).overflowY !== "scroll") return "scrollbar";
+        const selected = pane.querySelector("[aria-pressed='true']");
+        if (selected instanceof HTMLElement) {
+          const box = selected.getBoundingClientRect();
+          if (box.height < 43 || box.top < host.top - 1 || box.bottom > host.bottom + 1) return "selected";
+        }
+      }
+      if (acts && lastFull > 0) {
+        const gap = acts.top - lastFull;
+        if (gap > 16) return `gap-${Math.round(gap)}`;
       }
     }
-    if (acts && lastFull > 0) {
-      const gap = acts.top - lastFull;
-      if (gap > 16) return `gap-${Math.round(gap)}`;
+    const cue = document.querySelector("[data-volume-more]");
+    const overflows = pane.scrollHeight > pane.clientHeight + 1;
+    if (!overflows) return cue ? "cue-extra" : "";
+    if (!(cue instanceof HTMLElement)) return "cue";
+    const cueStyle = getComputedStyle(cue);
+    const cueBox = cue.getBoundingClientRect();
+    if (cueStyle.display === "none" || cueStyle.visibility === "hidden" || Number(cueStyle.opacity) < 0.5) return "cue-hidden";
+    if (cueBox.width < 24 || cueBox.height < 10) return "cue-box";
+    const card = document.querySelector(".u-vol-panel:not(.u-vol-chat)")?.getBoundingClientRect();
+    if (!card || cueBox.top < card.top - 1 || cueBox.left < card.left - 1 || cueBox.right > card.right + 1 || cueBox.bottom > host.top + 1) return "cue-place";
+    const probe = document.elementFromPoint(cueBox.left + Math.min(16, cueBox.width / 2), cueBox.top + cueBox.height / 2);
+    if (!probe || (probe !== cue && !cue.contains(probe))) return "cue-paint";
+    const nums = (cue.textContent ?? "").match(/\d+/g)?.map(Number) ?? [];
+    const total = pane.querySelectorAll("[data-volume-piece]").length;
+    const shown = [...pane.querySelectorAll("[data-volume-piece]")].filter(node => {
+      const box = node.getBoundingClientRect();
+      return box.height >= 43 && box.top >= host.top - 1 && box.bottom <= host.bottom + 1;
+    }).length;
+    if (shown >= total || !nums.includes(shown) || !nums.includes(total)) return `cue-count-${(cue.textContent ?? "").trim()}-${shown}/${total}`;
+    for (const node of pane.querySelectorAll("[data-volume-piece]")) {
+      const box = node.getBoundingClientRect();
+      const visibleTop = Math.max(box.top, host.top);
+      const visibleBottom = Math.min(box.bottom, host.bottom);
+      if (visibleBottom - visibleTop < 1) continue;
+      const overlapX = Math.min(cueBox.right, box.right) - Math.max(cueBox.left, box.left);
+      const overlapY = Math.min(cueBox.bottom, visibleBottom) - Math.max(cueBox.top, visibleTop);
+      if (overlapX > 1 && overlapY > 1) return "cue-cover";
     }
     return "";
   });
