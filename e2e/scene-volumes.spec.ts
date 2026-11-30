@@ -1445,6 +1445,36 @@ function toneGap(a: number[], b: number[]): number {
   return gap / n;
 }
 
+test("framing presets change the invented picture", async ({ page }) => {
+  const differ = async (withCamera: boolean) => {
+    const { sheet } = await openTool(page, "fr");
+    await build(page, TERRACE);
+    if (withCamera) {
+      await sheet.locator("[data-volume-tab='cameras']").click();
+      await sheet.locator("[data-volume-add-camera]").click();
+    }
+    await sheet.locator("[data-volume-next]").click();
+    await expect(page.locator("[data-rep3d-state]")).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+    const stage = page.locator("[data-rep3d-stage]");
+    const take = async (id: string) => {
+      await page.locator(`[data-framing='${id}']`).click();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+      return toneGrid(page, stage);
+    };
+    const high = await take("large");
+    const eye = await take("moyen");
+    const low = await take("sol");
+    expect(toneGap(high, eye)).toBeGreaterThan(0.05);
+    expect(toneGap(eye, low)).toBeGreaterThan(0.05);
+    expect(toneGap(high, low)).toBeGreaterThan(0.05);
+  };
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 800 : 844 });
+    await differ(false);
+    await differ(true);
+  }
+});
+
 test("rendering a shot shows that camera, not the automatic frame", async ({ page }, info) => {
   info.setTimeout(180_000);
   await page.setViewportSize({ width: 1280, height: 800 });

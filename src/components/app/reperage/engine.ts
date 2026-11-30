@@ -1028,20 +1028,27 @@ export class Reperage3D {
     const back = span * 0.75 * fit;
     const target = new THREE.Vector3(cx, Math.min(1.4, Math.max(0.9, top * 0.45)), cz);
     const eye = framing === "large"
-      ? new THREE.Vector3(cx + span * 0.2, Math.max(3.2, span * 0.9) * fit, cz + back)
+      ? new THREE.Vector3(cx + span * 0.45, Math.max(4.4, span * 1.25) * fit, cz + back * 0.45)
       : framing === "sol"
-        ? new THREE.Vector3(cx, 0.4, cz + back)
+        ? new THREE.Vector3(cx - span * 0.2, 0.32, cz + span * 0.22)
         : new THREE.Vector3(cx, 1.6, cz + back);
     if (framing === "moyen") target.y = 1.2;
     if (framing === "sol") target.y = Math.max(1.2, target.y);
     this.street = false;
     this.setStreetControls(false);
+    this.volumeHeld = true;
+    this.controls.minPolarAngle = 0.01;
+    this.controls.maxPolarAngle = Math.PI - 0.01;
+    this.controls.minDistance = 0.2;
+    this.controls.maxDistance = 120;
     this.applying = true;
     try {
       this.camera.up.set(0, 1, 0);
       this.camera.position.copy(eye);
       this.controls.target.copy(target);
       this.controls.update();
+      this.camera.position.copy(eye);
+      this.camera.lookAt(target);
     } finally {
       this.applying = false;
     }
