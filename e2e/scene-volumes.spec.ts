@@ -1484,6 +1484,54 @@ test("the tool dock leaves the whole stage clear", async ({ page }) => {
   }
 });
 
+test("a new camera looks at the set, and the next one stands somewhere else", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-tab='cameras']").click();
+  await sheet.locator("[data-volume-add-camera]").click();
+  const first = await sheet.locator("[data-volume-stage]").getAttribute("data-pos");
+  await sheet.locator("[data-volume-focal='85']").click();
+  await sheet.locator("[data-volume-aspect]").selectOption("2.39");
+  await sheet.locator("[data-volume-look]").click();
+  const tones = await toneGrid(page, sheet.locator("[data-volume-stage]"));
+  const sky = (tones[0] + tones[23] + tones[tones.length - 1]) / 3;
+  const set = tones.filter(tone => Math.abs(tone - sky) > 0.06).length / tones.length;
+  expect(set).toBeGreaterThan(0.08);
+  await sheet.locator("[data-volume-look]").click();
+  await sheet.locator("[data-volume-add-camera]").click();
+  const second = await sheet.locator("[data-volume-stage]").getAttribute("data-pos");
+  expect(second).not.toBe(first);
+});
+
+test("the board plan draws the set and the cameras", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-tab='shots']").click();
+  await sheet.locator("[data-volume-add-shot]").click();
+  const [download] = await Promise.all([page.waitForEvent("download"), sheet.locator("[data-volume-export='board']").click()]);
+  const bytes = Array.from(readFileSync(await download.path()));
+  const marks = await page.evaluate(async (raw: number[]) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(raw)]));
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return { footprints: 0, wedge: 0 };
+    ctx.drawImage(bitmap, 0, 0);
+    const data = ctx.getImageData(1040, 48, 456, 700).data;
+    let footprints = 0;
+    let wedge = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] === 42 && data[i + 1] === 49 && data[i + 2] === 64) footprints += 1;
+      if (data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200 && data[i + 3] < 200) wedge += 1;
+    }
+    return { footprints, wedge };
+  }, bytes);
+  expect(marks.footprints).toBeGreaterThan(400);
+});
+
 test("framing presets change the invented picture", async ({ page }) => {
   const differ = async (withCamera: boolean) => {
     const { sheet } = await openTool(page, "fr");

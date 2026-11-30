@@ -65,18 +65,38 @@ export function addCamera(cameras: readonly CinemaCamera[], volumes: readonly Pl
     maxZ = 1;
   }
   const span = Math.max(2, maxX - minX, maxZ - minZ);
+  let massX = 0;
+  let massY = 0;
+  let massZ = 0;
+  let count = 0;
+  for (const volume of volumes) {
+    if (volume.kind === "ground") continue;
+    massX += volume.pos[0];
+    massY += 0.9;
+    massZ += volume.pos[2];
+    count += 1;
+  }
+  const cx = count ? massX / count : (minX + maxX) / 2;
+  const cy = count ? massY / count : 0.9;
+  const cz = count ? massZ / count : (minZ + maxZ) / 2;
   let n = cameras.length + 1;
   let id = `cam-${n}`;
   while (cameras.some(camera => camera.id === id)) {
     n += 1;
     id = `cam-${n}`;
   }
+  const turn = cameras.length * (35 * Math.PI) / 180;
+  const dist = Math.max(span * 1.35, 7);
+  const x = Math.round((cx + Math.sin(turn) * dist) * 100) / 100;
+  const z = Math.round((cz + Math.cos(turn) * dist) * 100) / 100;
+  const dx = cx - x;
+  const dz = cz - z;
   const next: CinemaCamera = {
     id,
     name: String(n),
-    pos: [Math.round(((minX + maxX) / 2) * 100) / 100, 1.6, Math.round(((minZ + maxZ) / 2 + span * 0.65) * 100) / 100],
-    yaw: 0,
-    pitch: -0.12,
+    pos: [x, 1.6, z],
+    yaw: Math.atan2(dx, -dz),
+    pitch: Math.atan2(cy - 1.6, Math.hypot(dx, dz)),
     roll: 0,
     focalMm: 35,
     sensor: "s35",
