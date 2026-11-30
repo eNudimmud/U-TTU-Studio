@@ -1102,9 +1102,8 @@
 .u-vol-panel.u-vol-pane { overflow: auto; }
 .u-vol-panel.u-vol-pane > .u-vol-camrow { flex: 0 0 auto; }
 @media (max-width: 1099px) {
-  .u-vol-pane { max-height: 220px; }
-  .u-vol-pane[data-volume-pane="shots"] { max-height: none; }
-  .u-vol-pane > .u-vol-camrow { flex-wrap: wrap; overflow: visible; }
+  .u-vol-pane { max-height: none; }
+  .u-vol-pane .u-vol-camrow { flex-wrap: wrap; overflow: visible; }
 }
 .u-vol-hint { bottom: 12px; }
 .u-vol-acts [data-volume-act="remove"] { color: #e07070; border-color: rgba(224, 112, 112, .45); }

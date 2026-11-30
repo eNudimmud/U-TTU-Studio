@@ -1803,6 +1803,33 @@ test("undo, redo and a tab leave every chat row whole at 390", async ({ page }) 
   }
 });
 
+test("rows stay whole at a phone width", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  const whole = async (selector: string) => {
+    const box = await sheet.locator(selector).first().evaluate(node => {
+      const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+      const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? window.innerHeight;
+      const rect = node.getBoundingClientRect();
+      const cuts = rect.height > 8 && ((rect.top < foot - 1 && rect.bottom > foot + 1) || (rect.top < head - 1 && rect.bottom > head + 1));
+      return cuts;
+    });
+    expect(box).toBe(false);
+  };
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await whole(".u-vol-acts");
+  await sheet.locator("[data-volume-tab='cameras']").click();
+  await whole("[data-volume-add-camera]");
+  await sheet.locator("[data-volume-add-camera]").click();
+  await whole("[data-volume-thirds-toggle]");
+  await sheet.locator("[data-volume-tab='shots']").click();
+  await whole("[data-volume-add-shot]");
+  await sheet.locator("[data-volume-next]").click();
+  await expect(page.locator("[data-rep3d-state]")).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+  await whole("[data-framing='moyen']");
+});
+
 test("resume after a reload sits below the header", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openTool(page, "fr");

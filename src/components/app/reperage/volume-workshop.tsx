@@ -764,6 +764,29 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   }, [scene, pane, selected, lines, adding]);
 
   useLayoutEffect(() => {
+    const scroller = document.querySelector(".u-rv-body");
+    const head = document.querySelector(".u-rv-top");
+    const foot = document.querySelector(".u-rv-foot");
+    if (!(scroller instanceof HTMLElement) || !(head instanceof HTMLElement) || !(foot instanceof HTMLElement)) return;
+    const rows = scroller.querySelectorAll(".u-vol-acts, .u-vol-camrow, .u-vol-bubble, [data-volume-add-camera], [data-volume-add-shot], [data-volume-export], .u-vol-chat .u-rv-label");
+    for (let pass = 0; pass < 6; pass += 1) {
+      const top = head.getBoundingClientRect().bottom;
+      const edge = foot.getBoundingClientRect().top;
+      const cut = [...rows].find(node => {
+        const box = node.getBoundingClientRect();
+        if (box.height < 8 || box.width < 8) return false;
+        return (box.top < edge - 1 && box.bottom > edge + 1) || (box.top < top - 1 && box.bottom > top + 1);
+      });
+      if (!cut) return;
+      const box = cut.getBoundingClientRect();
+      const topNow = head.getBoundingClientRect().bottom;
+      const edgeNow = foot.getBoundingClientRect().top;
+      if (box.top < topNow - 1 && box.bottom > topNow + 1) scroller.scrollTop -= topNow + 4 - box.top;
+      else scroller.scrollTop += box.bottom - edgeNow + 4;
+    }
+  }, [scene, pane, selected, lines, adding, view]);
+
+  useLayoutEffect(() => {
     const list = listRef.current;
     const pieces = piecesRef.current;
     if (!list || !pieces || window.matchMedia("(min-width: 1100px)").matches) return;

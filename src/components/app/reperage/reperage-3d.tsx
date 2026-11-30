@@ -232,6 +232,26 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     const frame = requestAnimationFrame(place);
     return () => cancelAnimationFrame(frame);
   }, [resume, step, invent, locale]);
+  useLayoutEffect(() => {
+    if (step !== 2) return;
+    const scroller = bodyRef.current;
+    const head = document.querySelector(".u-rv-top");
+    const foot = footRef.current;
+    if (!scroller || !(head instanceof HTMLElement) || !foot) return;
+    const rows = scroller.querySelectorAll(".u-rv-presets, .u-rv-light, .u-rv-advanced, .u-rv-intro, .u-rv-track");
+    for (let pass = 0; pass < 5; pass += 1) {
+      const top = head.getBoundingClientRect().bottom;
+      const edge = foot.getBoundingClientRect().top;
+      const cut = [...rows].find(node => {
+        const box = node.getBoundingClientRect();
+        return box.height > 8 && ((box.top < edge - 1 && box.bottom > edge + 1) || (box.top < top - 1 && box.bottom > top + 1));
+      });
+      if (!cut) return;
+      const box = cut.getBoundingClientRect();
+      if (box.top < top - 1) scroller.scrollTop -= top + 4 - box.top;
+      else scroller.scrollTop += box.bottom - edge + 4;
+    }
+  }, [step, phase, locale, framing]);
   const [fromInvent, setFromInvent] = useState(false);
   const inventReady = inventText.trim().length >= 4;
 
