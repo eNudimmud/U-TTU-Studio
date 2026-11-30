@@ -1595,6 +1595,7 @@
       "zoomIn": "Zoom avant",
       "zoomOut": "Zoom arrière",
       "dim": { "w": "Largeur", "h": "Hauteur", "d": "Profondeur", "x": "X", "z": "Z" },
+      "pose": { "stand": "Debout", "sit": "Assis", "walk": "En marche", "point": "Bras tendu" },
       "next": "Ensuite : choisis ta vue",
       "foot": "Quand la scène te convient, tu passes à la caméra.",
       "hello": "Fais glisser un objet pour le déplacer, ou dis-moi ce qu’il faut changer.",

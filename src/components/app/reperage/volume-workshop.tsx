@@ -11,6 +11,7 @@ import { useStudio } from "../studio-session";
 import { addKind, nudgePiece, type Nudge } from "@/lib/volumes/edit";
 import { historyOf, historyPush, historyRedo, historyUndo, type History } from "@/lib/volumes/history";
 import { degreesOf, duplicateVolume, formatMetres, parseMetres, setFacing, setMetres } from "@/lib/volumes/precision";
+import { PERSON_HEIGHTS, POSES, withPose, type Pose } from "@/lib/volumes/pose";
 import { writeBlockout } from "@/lib/volumes/store";
 import { definite, indefinite, nearPhrase, ofPhrase, withIndex } from "@/lib/volumes/phrases";
 import { acceptScene, listedVolumes, pieceIndex, type Volume, type VolumeChange, type VolumeScene } from "@/lib/volumes/schema";
@@ -799,6 +800,11 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     if (added) commit(next, added.id);
   }
 
+  function choosePose(pose: Pose) {
+    if (!selected) return;
+    commit(withPose(scene, selected, pose), selected);
+  }
+
   function setDim(field: "w" | "h" | "d" | "x" | "z", metres: number) {
     if (!selected) return;
     commit(setMetres(scene, selected, field, metres), selected);
@@ -918,6 +924,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
             <button type="button" data-volume-snap="grid" aria-pressed={gridOn} onMouseDown={event => event.preventDefault()} onClick={() => setGridOn(value => !value)}>{t("rep3d.invent.snapGrid")}</button>
             <button type="button" data-volume-duplicate="" onMouseDown={event => event.preventDefault()} onClick={() => duplicate()}>{t("rep3d.invent.duplicate")}</button>
             {(["w", "h", "d", "x", "z"] as const).map(field => <MetreField key={field} field={field} metres={field === "w" ? selectedPiece.size[0] : field === "h" ? selectedPiece.size[1] : field === "d" ? selectedPiece.size[2] : field === "x" ? selectedPiece.pos[0] : selectedPiece.pos[2]} locale={locale} label={t(`rep3d.invent.dim.${field}`)} onCommit={value => setDim(field, value)} />)}
+            {selectedPiece.kind === "person" && POSES.map(pose => <button key={pose} type="button" data-volume-pose={pose} aria-pressed={(selectedPiece.pose ?? "stand") === pose} onMouseDown={event => event.preventDefault()} onClick={() => choosePose(pose)}>{t(`rep3d.invent.pose.${pose}`)}</button>)}
+            {selectedPiece.kind === "person" && PERSON_HEIGHTS.map(height => <button key={height} type="button" data-volume-height={height} aria-pressed={Math.abs(selectedPiece.size[1] - height) < 0.02} onMouseDown={event => event.preventDefault()} onClick={() => setDim("h", height)}>{formatMetres(height, locale)}</button>)}
           </>}
         </div>
       </div>
@@ -937,7 +945,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
           {ADD_KINDS.map(kind => <button key={kind} type="button" data-volume-add-kind={kind} onClick={() => add(kind)}>{t(`rep3d.invent.kind.${kind}`)}</button>)}
         </div>}
         <div className="u-vol-pieces" ref={piecesRef}>
-          {placed.map(volume => <button key={volume.id} type="button" className="u-vol-piece" data-volume-piece={volume.kind} data-pos={`${volume.pos[0]},${volume.pos[2]}`} data-rot={degreesOf(volume.rotY)} data-size={volume.size.join(",")} aria-pressed={selected === volume.id} onClick={() => setSelected(volume.id)}>
+          {placed.map(volume => <button key={volume.id} type="button" className="u-vol-piece" data-volume-piece={volume.kind} data-pos={`${volume.pos[0]},${volume.pos[2]}`} data-rot={degreesOf(volume.rotY)} data-size={volume.size.join(",")} data-pose={volume.kind === "person" ? volume.pose ?? "stand" : undefined} aria-pressed={selected === volume.id} onClick={() => setSelected(volume.id)}>
             <i data-swatch={volume.kind} aria-hidden="true" />
             <span>{nameOf(volume)}</span>
           </button>)}
@@ -971,7 +979,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
 }
 
 function structureOf(scene: VolumeScene): string {
-  return scene.volumes.map(volume => volume.id).join("|") + (scene.night ? "n" : "d");
+  return scene.volumes.map(volume => `${volume.id}:${volume.pose ?? ""}`).join("|") + (scene.night ? "n" : "d");
 }
 
 function MetreField({ field, metres, locale, label, onCommit }: { field: string; metres: number; locale: string; label: string; onCommit: (value: number) => void }) {

@@ -10,6 +10,7 @@ export interface VolumeLike {
   pos: [number, number, number];
   size: [number, number, number];
   rotY: number;
+  pose?: "stand" | "sit" | "walk" | "point";
 }
 
 const COLOR: Record<string, number> = {
@@ -49,6 +50,41 @@ function box(w: number, h: number, d: number, y: number, color: number): THREE.M
   return mesh;
 }
 
+function limb(w: number, h: number, d: number, x: number, y: number, z: number, color: number): THREE.Mesh {
+  const mesh = box(w, h, d, y, color);
+  mesh.position.x = x;
+  mesh.position.z = z;
+  return mesh;
+}
+
+/** Head, torso, arms and legs. The nose wedge is the face, so a turn is visible. */
+function mannequin(group: THREE.Group, w: number, h: number, d: number, pose: "stand" | "sit" | "walk" | "point", tone: number): void {
+  const skin = 0xe7e0d6;
+  const eye = pose === "sit" ? h * (1.2 / 1.8) : h * 0.93;
+  const hip = pose === "sit" ? 0.45 : h * 0.48;
+  const head = limb(w * 0.34, h * 0.14, d * 0.4, 0, eye, 0, skin);
+  group.add(head);
+  group.add(limb(w * 0.1, h * 0.06, d * 0.16, 0, eye, d * 0.28, 0xc4a574));
+  group.add(limb(w * 0.46, pose === "sit" ? h * 0.28 : h * 0.32, d * 0.34, 0, hip + (pose === "sit" ? h * 0.14 : h * 0.16), 0, tone));
+  if (pose === "sit") {
+    group.add(limb(w * 0.16, d * 0.7, h * 0.12, -w * 0.12, 0.45, d * 0.35, tone));
+    group.add(limb(w * 0.16, d * 0.7, h * 0.12, w * 0.12, 0.45, d * 0.35, tone));
+    group.add(limb(w * 0.1, h * 0.28, d * 0.12, -w * 0.34, hip + h * 0.1, 0, skin));
+    group.add(limb(w * 0.1, h * 0.28, d * 0.12, w * 0.34, hip + h * 0.1, 0, skin));
+    return;
+  }
+  const step = pose === "walk" ? d * 0.35 : 0;
+  group.add(limb(w * 0.14, hip, d * 0.16, -w * 0.12, hip / 2, step, tone));
+  group.add(limb(w * 0.14, hip, d * 0.16, w * 0.12, hip / 2, -step, tone));
+  if (pose === "point") {
+    group.add(limb(w * 0.1, h * 0.28, d * 0.12, -w * 0.34, hip + h * 0.12, 0, skin));
+    group.add(limb(d * 0.55, h * 0.1, d * 0.12, w * 0.2, hip + h * 0.2, d * 0.4, skin));
+    return;
+  }
+  group.add(limb(w * 0.1, h * 0.3, d * 0.12, -w * 0.34, hip + h * 0.08, pose === "walk" ? -step : 0, skin));
+  group.add(limb(w * 0.1, h * 0.3, d * 0.12, w * 0.34, hip + h * 0.08, pose === "walk" ? step : 0, skin));
+}
+
 /** A piece standing on the floor, built in metres, origin at the bottom centre. */
 function standing(volume: VolumeLike): THREE.Group {
   const [w, h, d] = volume.size;
@@ -56,9 +92,7 @@ function standing(volume: VolumeLike): THREE.Group {
   const tone = colorOf(volume.kind, false);
   const shape = volume.shape;
   if (shape === "person" || volume.kind === "person") {
-    group.add(box(w * 0.34, h * 0.46, d * 0.55, h * 0.23, tone));
-    group.add(box(w * 0.72, h * 0.32, d * 0.7, h * 0.62, 0xe4ddd4));
-    group.add(box(w * 0.46, h * 0.2, d * 0.62, h * 0.88, tone));
+    mannequin(group, w, h, d, volume.pose ?? "stand", tone);
     return group;
   }
   if (shape === "chair" || volume.kind === "chair") {

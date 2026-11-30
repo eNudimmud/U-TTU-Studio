@@ -11,6 +11,7 @@ export const volumeSchema = z.object({
   pos: z.tuple([z.number(), z.number(), z.number()]),
   size: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
   rotY: z.number(),
+  pose: z.enum(["stand", "sit", "walk", "point"]).optional(),
 }).strict();
 
 export const sceneSchema = z.object({

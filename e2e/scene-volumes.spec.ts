@@ -1335,6 +1335,37 @@ test("the wheel zooms and the top view drags a piece on the plan", async ({ page
   await prove("fr", 390, 844, "fr-390-top");
 });
 
+test("a person sits on a nearby chair and the face marker turns", async ({ page }) => {
+  const prove = async (locale: "en" | "fr", width: number, height: number, file: string) => {
+    await page.setViewportSize({ width, height });
+    const { sheet, posted, banned } = await openTool(page, locale);
+    await build(page, TERRACE);
+    const before = posted.length;
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator("[data-volume-add-kind='person']").click();
+    const person = sheet.locator("[data-volume-piece='person']").last();
+    await person.click();
+    await expect(person).toHaveAttribute("data-pose", "stand");
+    await sheet.locator("[data-volume-dim='x']").fill("1.05");
+    await sheet.locator("[data-volume-dim='z']").fill("-0.2");
+    await sheet.locator("[data-volume-pose='sit']").click();
+    await expect(person).toHaveAttribute("data-pose", "sit");
+    await expect(person).toHaveAttribute("data-pos", "1.05,-0.2");
+    await sheet.locator("[data-volume-turn='15']").click();
+    await sheet.locator("[data-volume-turn='15']").click();
+    const rot = Number(await person.getAttribute("data-rot"));
+    expect(rot).toBeGreaterThanOrEqual(29);
+    expect(rot).toBeLessThanOrEqual(31);
+    expect(posted.length).toBe(before);
+    expect(banned).toEqual([]);
+    await shot(page, file);
+  };
+  await prove("en", 1280, 800, "en-1280-pose");
+  await prove("fr", 1280, 800, "fr-1280-pose");
+  await prove("en", 390, 844, "en-390-pose");
+  await prove("fr", 390, 844, "fr-390-pose");
+});
+
 test("switching language after a send keeps the field above the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "en");

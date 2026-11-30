@@ -1595,6 +1595,7 @@
       "zoomIn": "Näher",
       "zoomOut": "Weiter",
       "dim": { "w": "Breite", "h": "Höhe", "d": "Tiefe", "x": "X", "z": "Z" },
+      "pose": { "stand": "Stehend", "sit": "Sitzend", "walk": "Gehend", "point": "Arm raus" },
       "next": "Weiter: wähl deine Ansicht",
       "foot": "Wenn die Szene passt, gehst du weiter zur Kamera.",
       "hello": "Zieh ein Objekt, um es zu verschieben, oder sag mir, was sich ändern soll.",

@@ -1595,6 +1595,7 @@
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
       "dim": { "w": "Ancho", "h": "Alto", "d": "Fondo", "x": "X", "z": "Z" },
+      "pose": { "stand": "De pie", "sit": "Sentado", "walk": "Caminando", "point": "Brazo fuera" },
       "next": "Siguiente: elige tu vista",
       "foot": "Cuando la escena te convenza, pasas a la cámara.",
       "hello": "Arrastra un objeto para moverlo, o dime qué hay que cambiar.",
