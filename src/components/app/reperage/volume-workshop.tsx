@@ -1023,7 +1023,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     if (blob) saveFile(blob, "scene.glb");
   }
 
-  function exportPass(camera: CinemaCamera, pass: "normal" | "mask") {
+  function exportPass(camera: CinemaCamera, pass: "color" | "normal" | "mask" | "depth" | "lines") {
     const blob = stageRef.current?.exportPass(camera, pass);
     if (blob) saveFile(blob, `${pass}.png`);
   }
@@ -1218,6 +1218,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
               {!camera && <p className="sr-only" id={`u-vol-shot-why-${shot.id}`}>{t("rep3d.invent.camerasEmpty")}</p>}
               <button type="button" data-volume-export="normal" disabled={!camera} aria-describedby={!camera ? `u-vol-shot-why-${shot.id}` : undefined} onMouseDown={event => event.preventDefault()} onClick={() => camera && exportPass(camera, "normal")}>{t("rep3d.invent.exportNormal")}</button>
               <button type="button" data-volume-export="mask" disabled={!camera} aria-describedby={!camera ? `u-vol-shot-why-${shot.id}` : undefined} onMouseDown={event => event.preventDefault()} onClick={() => camera && exportPass(camera, "mask")}>{t("rep3d.invent.exportMask")}</button>
+              <button type="button" data-volume-export="color" disabled={!camera} onMouseDown={event => event.preventDefault()} onClick={() => camera && exportPass(camera, "color")}>{t("rep3d.invent.exportColor")}</button>
+              <button type="button" data-volume-export="depth" disabled={!camera} onMouseDown={event => event.preventDefault()} onClick={() => camera && exportPass(camera, "depth")}>{t("rep3d.invent.exportDepth")}</button>
+              <button type="button" data-volume-export="lines" disabled={!camera} onMouseDown={event => event.preventDefault()} onClick={() => camera && exportPass(camera, "lines")}>{t("rep3d.invent.exportLines")}</button>
+              <button type="button" data-volume-export="camera" disabled={!camera} onMouseDown={event => event.preventDefault()} onClick={() => camera && saveFile(new Blob([JSON.stringify({ pos: camera.pos, yaw: camera.yaw, pitch: camera.pitch, roll: camera.roll, focalMm: camera.focalMm, sensor: camera.sensor, aspect: camera.aspect }, null, 2)], { type: "application/json" }), "camera.json")}>{t("rep3d.invent.exportCamera")}</button>
               <button type="button" data-volume-render="" disabled={!camera} aria-describedby={!camera ? `u-vol-shot-why-${shot.id}` : undefined} onMouseDown={event => event.preventDefault()} onClick={() => camera && onRender?.(camera.id)}>{t("rep3d.invent.renderShot")}</button>
             </div>
           </div>;

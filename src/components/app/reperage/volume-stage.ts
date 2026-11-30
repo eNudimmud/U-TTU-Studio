@@ -247,7 +247,7 @@ export class VolumeStage {
     return cam;
   }
 
-  private readCamera(camera: CinemaCamera, pass: "color" | "normal" | "mask", width: number, height: number): Uint8Array {
+  private readCamera(camera: CinemaCamera, pass: "color" | "normal" | "mask" | "depth" | "lines", width: number, height: number): Uint8Array {
     const target = new THREE.WebGLRenderTarget(width, height);
     const cam = this.poseCamera(camera, width, height);
     const prevMat = this.scene.overrideMaterial;
@@ -260,6 +260,19 @@ export class VolumeStage {
       if (this.cameraGroup) this.cameraGroup.visible = false;
     }
     if (pass === "normal") this.scene.overrideMaterial = this.normalMat;
+    const depthMat = pass === "depth" ? new THREE.MeshDepthMaterial() : null;
+    const lineMat = pass === "lines" ? new THREE.MeshBasicMaterial({ color: 0x111111, wireframe: true }) : null;
+    if (depthMat) {
+      this.scene.overrideMaterial = depthMat;
+      cam.near = 0.1;
+      cam.far = 40;
+      cam.updateProjectionMatrix();
+    }
+    if (lineMat) {
+      this.scene.overrideMaterial = lineMat;
+      this.scene.background = new THREE.Color(0xffffff);
+      this.scene.fog = null;
+    }
     if (pass === "mask") {
       this.scene.overrideMaterial = this.maskMat;
       this.scene.background = new THREE.Color(0x000000);
@@ -276,6 +289,8 @@ export class VolumeStage {
     if (this.grid) this.grid.visible = grid ?? true;
     if (this.cameraGroup) this.cameraGroup.visible = props ?? true;
     target.dispose();
+    depthMat?.dispose();
+    lineMat?.dispose();
     return pixels;
   }
 
@@ -299,7 +314,7 @@ export class VolumeStage {
     return canvas.toDataURL("image/jpeg", 0.7);
   }
 
-  exportPass(camera: CinemaCamera, pass: "normal" | "mask"): Blob {
+  exportPass(camera: CinemaCamera, pass: "color" | "normal" | "mask" | "depth" | "lines"): Blob {
     const size = captureSize(camera.aspect);
     const canvas = this.pixelsToCanvas(this.readCamera(camera, pass, size.width, size.height), size.width, size.height);
     const data = canvas.toDataURL("image/png").split(",")[1] ?? "";
@@ -311,8 +326,21 @@ export class VolumeStage {
 
   async exportGlb(): Promise<Blob> {
     const exporter = new GLTFExporter();
-    const root = this.group ?? new THREE.Group();
+    const root = new THREE.Group();
+    const parent = this.group?.parent ?? null;
+    if (this.group) root.add(this.group);
+    for (const camera of this.cameras) {
+      const node = new THREE.PerspectiveCamera(verticalFov(fovFor(camera.focalMm, camera.sensor, camera.aspect), camera.aspect), ASPECT_RATIO[camera.aspect], 0.1, 100);
+      node.name = camera.id;
+      const pitch = camera.pitch;
+      const dir = new THREE.Vector3(Math.sin(camera.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(camera.yaw) * Math.cos(pitch));
+      node.position.set(camera.pos[0], camera.pos[1], camera.pos[2]);
+      node.up.set(0, 1, 0);
+      node.lookAt(camera.pos[0] + dir.x, camera.pos[1] + dir.y, camera.pos[2] + dir.z);
+      root.add(node);
+    }
     const buffer = await exporter.parseAsync(root, { binary: true });
+    if (this.group && parent) parent.add(this.group);
     const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array(buffer as ArrayBuffer);
     return new Blob([bytes], { type: "model/gltf-binary" });
   }
@@ -381,6 +409,20 @@ export class VolumeStage {
     this.sun.intensity = night ? 1.15 : 1.35;
     this.sun.position.set(-5, night ? 2.4 : 8, 3);
     this.ambient.intensity = night ? 0.42 : indoor ? 0.4 : 0.28;
+  }
+
+  /** Screen position of a point. Top view maps the plan directly; the orbit uses the perspective camera. */
+  private planPoint(world: THREE.Vector3): { x: number; y: number } {
+    if (this.view === "top") {
+      const span = Math.max(0.2, this.distance);
+      const aspect = Math.max(0.2, this.host.clientWidth / Math.max(1, this.host.clientHeight));
+      return {
+        x: (world.x - this.target.x) / (span * aspect) + 0.5,
+        y: (world.z - this.target.z) / span + 0.5,
+      };
+    }
+    const projected = world.clone().project(this.camera);
+    return { x: projected.x * 0.5 + 0.5, y: -projected.y * 0.5 + 0.5 };
   }
 
   private viewCamera(): THREE.Camera {
@@ -780,9 +822,9 @@ export class VolumeStage {
     let headY = 0;
     if (selected) {
       const world = new THREE.Vector3(selected.pos[0], selected.kind === "person" ? selected.size[1] * 0.55 : selected.size[1] * 0.5, selected.pos[2]);
-      const projectedPoint = world.clone().project(this.viewCamera());
-      selX = projectedPoint.x * 0.5 + 0.5;
-      selY = -projectedPoint.y * 0.5 + 0.5;
+      const projectedPoint = this.planPoint(world);
+      selX = projectedPoint.x;
+      selY = projectedPoint.y;
       headY = selected.kind === "ground" ? 0 : selected.size[1];
     }
     const host = this.host;
@@ -799,6 +841,10 @@ export class VolumeStage {
     host.dataset.selX = String(Math.round(selX * 1000) / 1000);
     host.dataset.selY = String(Math.round(selY * 1000) / 1000);
     const view = this.viewCamera();
+    this.camera.updateMatrixWorld(true);
+    this.ortho.updateMatrixWorld(true);
+    this.camera.updateProjectionMatrix();
+    this.ortho.updateProjectionMatrix();
     host.dataset.view = this.view;
     host.dataset.up = view.up.toArray().map(value => String(Math.round(value))).join(",");
     host.dataset.cam = view.position.toArray().map(value => Math.round(value * 100) / 100).join(",");
@@ -944,14 +990,11 @@ export class VolumeStage {
       return;
     }
     const radius = this.ringRadius(selected);
-    const project = (angle: number) => {
-      const point = new THREE.Vector3(
-        selected.pos[0] + Math.cos(angle) * radius,
-        0,
-        selected.pos[2] - Math.sin(angle) * radius,
-      ).project(this.viewCamera());
-      return { x: point.x * 0.5 + 0.5, y: -point.y * 0.5 + 0.5 };
-    };
+    const project = (angle: number) => this.planPoint(new THREE.Vector3(
+      selected.pos[0] + Math.cos(angle) * radius,
+      0,
+      selected.pos[2] - Math.sin(angle) * radius,
+    ));
     const handle = project(selected.rotY || 0);
     const aim = project((selected.rotY || 0) + Math.PI / 2);
     const round = (value: number) => String(Math.round(value * 1000) / 1000);
