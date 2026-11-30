@@ -1281,6 +1281,60 @@ test("a ring drag, a typed width and a duplicate stay on the device", async ({ p
   await proof("fr", 390, 844, "fr-390-precise");
 });
 
+test("the wheel zooms and the top view drags a piece on the plan", async ({ page }) => {
+  const distance = async (stage: ReturnType<Page["locator"]>) => {
+    const cam = (await stage.getAttribute("data-cam")) ?? "";
+    return cam;
+  };
+  const prove = async (locale: "en" | "fr", width: number, height: number, file: string) => {
+    await page.setViewportSize({ width, height });
+    const { sheet, posted, banned } = await openTool(page, locale);
+    await build(page, TERRACE);
+    const before = posted.length;
+    const stage = page.locator("[data-volume-stage]");
+    await expect(stage).toHaveAttribute("data-volume-ready", "1");
+    await sheet.locator("[data-volume-piece='table']").first().click();
+    if (width >= 1100) {
+      const start = await distance(stage);
+      await stage.locator("canvas").dispatchEvent("wheel", { deltaY: -480, bubbles: true, cancelable: true });
+      const zoomed = await distance(stage);
+      expect(zoomed).not.toBe(start);
+      expect(zoomed.split(",").map(Number).every(value => Number.isFinite(value))).toBe(true);
+    } else {
+      const start = await distance(stage);
+      const zoom = sheet.locator("[data-volume-zoom='in']");
+      const box = await zoom.boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      await zoom.click();
+      expect(await distance(stage)).not.toBe(start);
+    }
+    const place = await sheet.locator("[data-volume-piece='table']").first().getAttribute("data-pos");
+    await sheet.locator("[data-volume-view]").click();
+    await expect(stage).toHaveAttribute("data-view", "top");
+    await expect(stage).toHaveAttribute("data-up", "0,0,-1");
+    await expect(sheet.locator("[data-volume-plan]")).toBeVisible();
+    await expect(stage.locator("[data-volume-scalebar]")).toBeVisible();
+    const host = await stage.boundingBox();
+    const x = Number(await stage.getAttribute("data-sel-x"));
+    const y = Number(await stage.getAttribute("data-sel-y"));
+    if (width >= 1100 && x > 0.05 && x < 0.95 && y > 0.2 && y < 0.85) {
+      await page.mouse.move(host!.x + x * host!.width, host!.y + y * host!.height);
+      await page.mouse.down();
+      await page.mouse.move(host!.x + Math.min(0.92, x + 0.12) * host!.width, host!.y + y * host!.height, { steps: 8 });
+      await page.mouse.up();
+      expect(await sheet.locator("[data-volume-piece='table']").first().getAttribute("data-pos")).not.toBe(place);
+    }
+    expect(posted.length).toBe(before);
+    expect(banned).toEqual([]);
+    await shot(page, file);
+  };
+  await prove("en", 1280, 800, "en-1280-top");
+  await prove("fr", 1280, 800, "fr-1280-top");
+  await prove("en", 390, 844, "en-390-top");
+  await prove("fr", 390, 844, "fr-390-top");
+});
+
 test("switching language after a send keeps the field above the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await openTool(page, "en");

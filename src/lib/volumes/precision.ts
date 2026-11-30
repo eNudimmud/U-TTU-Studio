@@ -8,6 +8,8 @@ export const GRID_STEP = 0.5;
 export const DRAG_STEP = 0.25;
 export const WALL_REACH = 0.15;
 export const TURN_STEP = 15;
+export const DISTANCE_MIN = 0.8;
+export const DISTANCE_MAX = 60;
 
 export interface SnapPoint {
   x: number;
@@ -20,6 +22,11 @@ interface Sized {
   pos: readonly [number, number, number];
   size: readonly [number, number, number];
   rotY: number;
+}
+
+export function clampDistance(distance: number): number {
+  if (!Number.isFinite(distance)) return 8;
+  return Math.min(DISTANCE_MAX, Math.max(DISTANCE_MIN, distance));
 }
 
 export function clampMetres(value: number): number {

@@ -2,7 +2,7 @@
 // The gold mark is a cross on the floor, only while the object is moving.
 
 import * as THREE from "three";
-import { degreesOf, snapDegrees, snapPoint } from "@/lib/volumes/precision";
+import { clampDistance, degreesOf, snapDegrees, snapPoint } from "@/lib/volumes/precision";
 import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, measureVolumes, volumeBox, type VolumeLike } from "./volume-meshes";
 
 export type StageVolume = VolumeLike;
@@ -11,6 +11,7 @@ export class VolumeStage {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(42, 1, 0.05, 200);
+  private readonly ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 400);
   private readonly ray = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
   private readonly floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -22,7 +23,11 @@ export class VolumeStage {
   private yaw = 0.6;
   private pitch = 0.4;
   private distance = 8;
-  private mode: "none" | "drag" | "orbit" | "tap" | "spin" = "none";
+  private mode: "none" | "drag" | "orbit" | "tap" | "spin" | "pan" | "pinch" = "none";
+  private view: "persp" | "top" = "persp";
+  private readonly fingers = new Map<number, { x: number; y: number }>();
+  private pinch = 0;
+  private scaleBar: HTMLElement | null = null;
   private lastX = 0;
   private lastY = 0;
   private moved = 0;
@@ -51,6 +56,7 @@ export class VolumeStage {
   private readonly onDown: (event: PointerEvent) => void;
   private readonly onMove: (event: PointerEvent) => void;
   private readonly onUp: (event: PointerEvent) => void;
+  private readonly onWheel: (event: Event) => void;
 
   onSelect: (id: string | null) => void = () => {};
   onPlace: (id: string, x: number, z: number) => void = () => {};
@@ -77,13 +83,20 @@ export class VolumeStage {
     this.gizmo.visible = false;
     this.scene.add(this.gizmo);
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.scaleBar = document.createElement("span");
+    this.scaleBar.className = "u-vol-scalebar";
+    this.scaleBar.dataset.volumeScalebar = "";
+    host.appendChild(this.scaleBar);
     this.onDown = event => this.down(event);
     this.onMove = event => this.move(event);
     this.onUp = event => this.up(event);
+    this.onWheel = event => this.wheel(event);
     canvas.addEventListener("pointerdown", this.onDown);
     canvas.addEventListener("pointermove", this.onMove);
     canvas.addEventListener("pointerup", this.onUp);
     canvas.addEventListener("pointercancel", this.onUp);
+    canvas.addEventListener("wheel", this.onWheel, { passive: false });
+    canvas.addEventListener("contextmenu", this.onWheel);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
     this.resize();
@@ -125,6 +138,38 @@ export class VolumeStage {
     this.publish();
   }
 
+  setView(view: "persp" | "top"): void {
+    this.view = view;
+    this.applyCamera();
+    this.publish();
+  }
+
+  zoomBy(factor: number): void {
+    this.distance = clampDistance(this.distance * factor);
+    this.applyCamera();
+    this.publish();
+  }
+
+  frameAll(): void {
+    if (!this.volumes.length) return;
+    const box = new THREE.Box3();
+    for (const volume of this.volumes) {
+      box.expandByPoint(new THREE.Vector3(volume.pos[0] - volume.size[0] / 2, volume.pos[1], volume.pos[2] - volume.size[2] / 2));
+      box.expandByPoint(new THREE.Vector3(volume.pos[0] + volume.size[0] / 2, volume.pos[1] + volume.size[1], volume.pos[2] + volume.size[2] / 2));
+    }
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    this.target.set(center.x, Math.min(1.2, Math.max(0.4, center.y)), center.z);
+    const aspect = Math.max(0.2, this.host.clientWidth / Math.max(1, this.host.clientHeight));
+    this.distance = clampDistance(Math.max(size.x / aspect, size.z, size.y) * 1.35);
+    if (this.view === "persp") {
+      this.yaw = 0.6;
+      this.pitch = 0.55;
+    }
+    this.applyCamera();
+    this.publish();
+  }
+
   select(id: string | null): void {
     this.selected = id;
     this.placeWire();
@@ -140,6 +185,9 @@ export class VolumeStage {
     canvas.removeEventListener("pointermove", this.onMove);
     canvas.removeEventListener("pointerup", this.onUp);
     canvas.removeEventListener("pointercancel", this.onUp);
+    canvas.removeEventListener("wheel", this.onWheel);
+    canvas.removeEventListener("contextmenu", this.onWheel);
+    this.scaleBar?.remove();
     disposeVolumeGroup(this.group);
     this.clearWire();
     this.clearRing();
@@ -191,15 +239,41 @@ export class VolumeStage {
     this.ambient.intensity = night ? 0.42 : indoor ? 0.4 : 0.28;
   }
 
+  private viewCamera(): THREE.Camera {
+    return this.view === "top" ? this.ortho : this.camera;
+  }
+
   private applyCamera(): void {
-    const cp = Math.cos(this.pitch);
-    this.camera.position.set(
-      this.target.x + Math.sin(this.yaw) * cp * this.distance,
-      this.target.y + Math.sin(this.pitch) * this.distance,
-      this.target.z + Math.cos(this.yaw) * cp * this.distance,
-    );
-    this.camera.lookAt(this.target);
+    const width = Math.max(1, this.host.clientWidth);
+    const height = Math.max(1, this.host.clientHeight);
+    this.distance = clampDistance(this.distance);
+    if (this.view === "top") {
+      const span = this.distance;
+      const aspect = width / height;
+      this.ortho.top = span / 2;
+      this.ortho.bottom = -span / 2;
+      this.ortho.left = (-span / 2) * aspect;
+      this.ortho.right = (span / 2) * aspect;
+      this.ortho.position.set(this.target.x, this.target.y + this.distance, this.target.z);
+      this.ortho.up.set(0, 0, -1);
+      this.ortho.lookAt(this.target);
+      this.ortho.updateProjectionMatrix();
+    } else {
+      const cp = Math.cos(this.pitch);
+      this.camera.position.set(
+        this.target.x + Math.sin(this.yaw) * cp * this.distance,
+        this.target.y + Math.sin(this.pitch) * this.distance,
+        this.target.z + Math.cos(this.yaw) * cp * this.distance,
+      );
+      this.camera.up.set(0, 1, 0);
+      this.camera.lookAt(this.target);
+    }
     this.sun.target.position.copy(this.target);
+    if (this.scaleBar) {
+      const px = this.view === "top" ? (0.5 * height) / this.distance : 0;
+      this.scaleBar.style.width = `${Math.max(8, Math.round(px))}px`;
+      this.scaleBar.style.display = this.view === "top" ? "block" : "none";
+    }
   }
 
   private placeFrame(): void {
@@ -214,7 +288,7 @@ export class VolumeStage {
     this.target.copy(frame.target);
     this.yaw = frame.yaw;
     this.pitch = frame.pitch;
-    this.distance = frame.distance;
+    this.distance = clampDistance(frame.distance);
     this.applyCamera();
     this.applySky();
     this.framed = true;
@@ -241,7 +315,7 @@ export class VolumeStage {
       this.showRevealed();
       if (this.reveal >= this.volumes.length) this.host.dataset.volumeReady = "1";
     }
-    this.renderer.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.viewCamera());
   };
 
   private showRevealed(): void {
@@ -261,7 +335,7 @@ export class VolumeStage {
 
   private pick(event: PointerEvent): string | null {
     this.ndc(event);
-    this.ray.setFromCamera(this.pointer, this.camera);
+    this.ray.setFromCamera(this.pointer, this.viewCamera());
     const rect = this.renderer.domElement.getBoundingClientRect();
     const clickX = event.clientX - rect.left;
     const clickY = event.clientY - rect.top;
@@ -270,7 +344,7 @@ export class VolumeStage {
     for (const volume of this.volumes) {
       if (volume.kind === "ground") continue;
       if (!this.ray.ray.intersectBox(volumeBox(volume), point)) continue;
-      const center = new THREE.Vector3(volume.pos[0], volume.size[1] * 0.5, volume.pos[2]).project(this.camera);
+      const center = new THREE.Vector3(volume.pos[0], volume.size[1] * 0.5, volume.pos[2]).project(this.viewCamera());
       const sx = (center.x * 0.5 + 0.5) * rect.width;
       const sy = (-center.y * 0.5 + 0.5) * rect.height;
       const score = (sx - clickX) ** 2 + (sy - clickY) ** 2;
@@ -282,10 +356,18 @@ export class VolumeStage {
   private down(event: PointerEvent): void {
     if (event.pointerType === "touch") event.preventDefault();
     this.renderer.domElement.setPointerCapture(event.pointerId);
+    this.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     this.lastX = event.clientX;
     this.lastY = event.clientY;
     this.moved = 0;
-    if (this.onRing(event)) this.mode = "spin";
+    if (this.fingers.size >= 2) {
+      this.mode = "pinch";
+      this.pinch = this.fingerSpan();
+      this.host.dataset.pointer = this.mode;
+      return;
+    }
+    if (event.button === 2 || event.shiftKey || this.view === "top" && !this.onRing(event) && !this.pick(event)) this.mode = "pan";
+    else if (this.onRing(event)) this.mode = "spin";
     else {
       const id = this.pick(event);
       if (id && id === this.selected) this.mode = "drag";
@@ -296,12 +378,28 @@ export class VolumeStage {
   }
 
   private move(event: PointerEvent): void {
+    if (this.fingers.has(event.pointerId)) this.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (this.mode === "none") return;
     const dx = event.clientX - this.lastX;
     const dy = event.clientY - this.lastY;
     this.lastX = event.clientX;
     this.lastY = event.clientY;
     this.moved += Math.abs(dx) + Math.abs(dy);
+    if (this.mode === "pinch") {
+      const span = this.fingerSpan();
+      if (this.pinch > 8 && span > 8) this.distance = clampDistance(this.distance * (this.pinch / span));
+      this.pinch = span;
+      this.panBy(dx, dy);
+      this.applyCamera();
+      this.publish();
+      return;
+    }
+    if (this.mode === "pan") {
+      this.panBy(dx, dy);
+      this.applyCamera();
+      this.publish();
+      return;
+    }
     if (this.mode === "tap") return;
     if (this.mode === "spin" && this.selected) {
       const volume = this.volumes.find(item => item.id === this.selected);
@@ -313,7 +411,7 @@ export class VolumeStage {
       if (node) node.rotation.y = volume.rotY;
       this.placeWire();
       this.publish();
-      this.renderer.render(this.scene, this.camera);
+      this.renderer.render(this.scene, this.viewCamera());
       return;
     }
     if (this.mode === "drag" && this.selected) {
@@ -327,7 +425,9 @@ export class VolumeStage {
         this.dragX = event.clientX;
         this.dragY = event.clientY;
       }
-      const moved = this.groundDelta(event.clientX - this.dragX, event.clientY - this.dragY, volume);
+      const moved = this.view === "top"
+        ? this.planDelta(event.clientX, event.clientY)
+        : this.groundDelta(event.clientX - this.dragX, event.clientY - this.dragY, volume);
       const rawX = this.grab.x + moved.x;
       const rawZ = this.grab.z + moved.z;
       const snapped = volume.kind === "ground" ? { x: rawX, z: rawZ } : snapPoint(volume, rawX, rawZ, this.volumes, this.gridSnap);
@@ -338,7 +438,7 @@ export class VolumeStage {
       this.placeRing();
       this.placeWire();
       this.publish();
-      this.renderer.render(this.scene, this.camera);
+      this.renderer.render(this.scene, this.viewCamera());
       return;
     }
     if (this.mode === "orbit") {
@@ -350,6 +450,7 @@ export class VolumeStage {
   }
 
   private up(event: PointerEvent): void {
+    this.fingers.delete(event.pointerId);
     if (this.mode === "tap" && this.moved < 8) {
       const id = this.pick(event);
       if (id) {
@@ -425,14 +526,14 @@ export class VolumeStage {
     const canvas = this.renderer.domElement;
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
-    const measured = measureVolumes(this.camera, this.volumes, width, height);
+    const measured = measureVolumes(this.viewCamera(), this.volumes, width, height);
     const selected = this.volumes.find(volume => volume.id === this.selected);
     let selX = 0;
     let selY = 0;
     let headY = 0;
     if (selected) {
       const world = new THREE.Vector3(selected.pos[0], selected.kind === "person" ? selected.size[1] * 0.55 : selected.size[1] * 0.5, selected.pos[2]);
-      const projectedPoint = world.clone().project(this.camera);
+      const projectedPoint = world.clone().project(this.viewCamera());
       selX = projectedPoint.x * 0.5 + 0.5;
       selY = -projectedPoint.y * 0.5 + 0.5;
       headY = selected.kind === "ground" ? 0 : selected.size[1];
@@ -450,7 +551,10 @@ export class VolumeStage {
     host.dataset.headY = String(Math.round(headY * 100) / 100);
     host.dataset.selX = String(Math.round(selX * 1000) / 1000);
     host.dataset.selY = String(Math.round(selY * 1000) / 1000);
-    host.dataset.cam = this.camera.position.toArray().map(value => Math.round(value * 100) / 100).join(",");
+    const view = this.viewCamera();
+    host.dataset.view = this.view;
+    host.dataset.up = view.up.toArray().map(value => String(Math.round(value))).join(",");
+    host.dataset.cam = view.position.toArray().map(value => Math.round(value * 100) / 100).join(",");
     host.dataset.pos = selected ? `${selected.pos[0]},${selected.pos[2]}` : "";
     host.dataset.rot = selected && selected.kind !== "ground" ? String(degreesOf(selected.rotY)) : "";
     host.dataset.grid = "0.5";
@@ -464,9 +568,48 @@ export class VolumeStage {
 
   private groundAt(event: PointerEvent): THREE.Vector3 | null {
     this.ndc(event);
-    this.ray.setFromCamera(this.pointer, this.camera);
+    this.ray.setFromCamera(this.pointer, this.viewCamera());
     const hit = new THREE.Vector3();
     return this.ray.ray.intersectPlane(this.floor, hit) ? hit : null;
+  }
+
+  private clientGround(x: number, y: number): THREE.Vector3 | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return null;
+    this.pointer.x = ((x - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((y - rect.top) / rect.height) * 2 + 1;
+    this.ray.setFromCamera(this.pointer, this.viewCamera());
+    const hit = new THREE.Vector3();
+    return this.ray.ray.intersectPlane(this.floor, hit) ? hit : null;
+  }
+
+  private planDelta(x: number, y: number): THREE.Vector3 {
+    const now = this.clientGround(x, y);
+    const start = this.clientGround(this.dragX, this.dragY);
+    if (!now || !start) return new THREE.Vector3();
+    return new THREE.Vector3(now.x - start.x, 0, now.z - start.z);
+  }
+
+  private panBy(dx: number, dy: number): void {
+    const next = this.clientGround(this.lastX, this.lastY);
+    const prev = this.clientGround(this.lastX - dx, this.lastY - dy);
+    if (!next || !prev) return;
+    this.target.x += prev.x - next.x;
+    this.target.z += prev.z - next.z;
+  }
+
+  private fingerSpan(): number {
+    const points = [...this.fingers.values()];
+    if (points.length < 2) return 0;
+    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+  }
+
+  private wheel(event: Event): void {
+    event.preventDefault();
+    if (!(event instanceof WheelEvent)) return;
+    this.distance = clampDistance(this.distance * Math.exp(event.deltaY * 0.0012));
+    this.applyCamera();
+    this.publish();
   }
 
   private onRing(event: PointerEvent): boolean {
@@ -546,7 +689,7 @@ export class VolumeStage {
         selected.pos[0] + Math.cos(angle) * radius,
         0,
         selected.pos[2] - Math.sin(angle) * radius,
-      ).project(this.camera);
+      ).project(this.viewCamera());
       return { x: point.x * 0.5 + 0.5, y: -point.y * 0.5 + 0.5 };
     };
     const handle = project(selected.rotY || 0);

@@ -1043,6 +1043,9 @@
 .u-vol-tools button[aria-selected="true"] { border-color: var(--accent); }
 .u-vol-tools button:disabled { opacity: .45; cursor: default; }
 .u-vol-tabs, .u-vol-history, .u-vol-resume { display: flex; flex-wrap: nowrap; gap: 8px; max-width: 100%; }
+.u-vol-history { overflow-x: auto; scrollbar-width: thin; }
+.u-vol-scalebar { position: absolute; left: 12px; bottom: 64px; height: 4px; background: #f4f1ea; pointer-events: none; }
+.u-vol-planlabel { position: absolute; left: 12px; bottom: 76px; z-index: 2; margin: 0; color: #f4f1ea; font: 600 12px var(--font-mono); pointer-events: none; }
 .u-vol-panel { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); }
 .u-vol-panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
 .u-vol-head-copy { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; flex: 1 1 auto; min-width: 0; min-height: 44px; }

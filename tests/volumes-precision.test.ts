@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { duplicateVolume, parseMetres, setFacing, setMetres, snapDegrees, snapPoint } from "../src/lib/volumes/precision.ts";
+import { clampDistance, duplicateVolume, parseMetres, setFacing, setMetres, snapDegrees, snapPoint } from "../src/lib/volumes/precision.ts";
 import type { Volume, VolumeScene } from "../src/lib/volumes/schema.ts";
 
 function piece(partial: Partial<Volume> & Pick<Volume, "id" | "kind">): Volume {
@@ -19,6 +19,12 @@ function scene(volumes: Volume[]): VolumeScene {
 }
 
 describe("precise edits", () => {
+  it("keeps the camera between 0.8 m and 60 m", () => {
+    assert.equal(clampDistance(0.2), 0.8);
+    assert.equal(clampDistance(12), 12);
+    assert.equal(clampDistance(80), 60);
+  });
+
   it("snaps a turn to 15 degrees and wraps", () => {
     assert.equal(snapDegrees(82, true), 75);
     assert.equal(snapDegrees(88, true), 90);

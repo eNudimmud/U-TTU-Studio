@@ -340,6 +340,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
   const [steps, setSteps] = useState({ undo: false, redo: false });
   const [turnOn, setTurnOn] = useState(true);
   const [gridOn, setGridOn] = useState(true);
+  const [view, setView] = useState<"persp" | "top">("persp");
   const historyRef = useRef<History<VolumeScene> | null>(null);
   const commitRef = useRef<(next: VolumeScene, keep: string | null) => void>(() => {});
   const undoRef = useRef<() => void>(() => {});
@@ -904,14 +905,21 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         </div>
         <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
         <p className="u-vol-scale" data-volume-scale="">{t("rep3d.invent.gridScale")}</p>
-        {selectedPiece && <div className="u-vol-precise" data-volume-precise="">
-          <button type="button" data-volume-turn="-15" onMouseDown={event => event.preventDefault()} onClick={() => turn(-15)}>{t("rep3d.invent.turnLeft")}</button>
-          <button type="button" data-volume-turn="15" onMouseDown={event => event.preventDefault()} onClick={() => turn(15)}>{t("rep3d.invent.turnRight")}</button>
-          <button type="button" data-volume-snap="turn" aria-pressed={turnOn} onMouseDown={event => event.preventDefault()} onClick={() => setTurnOn(value => !value)}>{t("rep3d.invent.snapTurn")}</button>
-          <button type="button" data-volume-snap="grid" aria-pressed={gridOn} onMouseDown={event => event.preventDefault()} onClick={() => setGridOn(value => !value)}>{t("rep3d.invent.snapGrid")}</button>
-          <button type="button" data-volume-duplicate="" onMouseDown={event => event.preventDefault()} onClick={() => duplicate()}>{t("rep3d.invent.duplicate")}</button>
-          {(["w", "h", "d", "x", "z"] as const).map(field => <MetreField key={field} field={field} metres={field === "w" ? selectedPiece.size[0] : field === "h" ? selectedPiece.size[1] : field === "d" ? selectedPiece.size[2] : field === "x" ? selectedPiece.pos[0] : selectedPiece.pos[2]} locale={locale} label={t(`rep3d.invent.dim.${field}`)} onCommit={value => setDim(field, value)} />)}
-        </div>}
+        {view === "top" && selectedPiece && <p className="u-vol-planlabel" data-volume-plan="">{formatMetres(selectedPiece.size[0], locale)} × {formatMetres(selectedPiece.size[2], locale)} m</p>}
+        <div className="u-vol-precise" data-volume-precise="">
+          <button type="button" data-volume-frame="" onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.frameAll()}>{t("rep3d.invent.frameAll")}</button>
+          <button type="button" data-volume-view="" aria-pressed={view === "top"} onMouseDown={event => event.preventDefault()} onClick={() => { const next = view === "top" ? "persp" : "top"; setView(next); stageRef.current?.setView(next); }}>{t("rep3d.invent.topView")}</button>
+          <button type="button" data-volume-zoom="in" aria-label={t("rep3d.invent.zoomIn")} onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.zoomBy(0.8)}>+</button>
+          <button type="button" data-volume-zoom="out" aria-label={t("rep3d.invent.zoomOut")} onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.zoomBy(1.25)}>−</button>
+          {selectedPiece && <>
+            <button type="button" data-volume-turn="-15" onMouseDown={event => event.preventDefault()} onClick={() => turn(-15)}>{t("rep3d.invent.turnLeft")}</button>
+            <button type="button" data-volume-turn="15" onMouseDown={event => event.preventDefault()} onClick={() => turn(15)}>{t("rep3d.invent.turnRight")}</button>
+            <button type="button" data-volume-snap="turn" aria-pressed={turnOn} onMouseDown={event => event.preventDefault()} onClick={() => setTurnOn(value => !value)}>{t("rep3d.invent.snapTurn")}</button>
+            <button type="button" data-volume-snap="grid" aria-pressed={gridOn} onMouseDown={event => event.preventDefault()} onClick={() => setGridOn(value => !value)}>{t("rep3d.invent.snapGrid")}</button>
+            <button type="button" data-volume-duplicate="" onMouseDown={event => event.preventDefault()} onClick={() => duplicate()}>{t("rep3d.invent.duplicate")}</button>
+            {(["w", "h", "d", "x", "z"] as const).map(field => <MetreField key={field} field={field} metres={field === "w" ? selectedPiece.size[0] : field === "h" ? selectedPiece.size[1] : field === "d" ? selectedPiece.size[2] : field === "x" ? selectedPiece.pos[0] : selectedPiece.pos[2]} locale={locale} label={t(`rep3d.invent.dim.${field}`)} onCommit={value => setDim(field, value)} />)}
+          </>}
+        </div>
       </div>
       <div className="u-vol-side">
       {pane === "cameras" && <section className="u-vol-panel" data-volume-pane="cameras"><p className="u-rv-note">{t("rep3d.invent.camerasEmpty")}</p></section>}
