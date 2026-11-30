@@ -9,9 +9,10 @@ import { formatEstimate } from "@/lib/credits";
 import { volumeQuote } from "@/lib/volumes/text";
 import { useStudio } from "../studio-session";
 import { addKind, nudgePiece, type Nudge } from "@/lib/volumes/edit";
-import { historyOf, historyPush, historyRedo, historyUndo, type History } from "@/lib/volumes/history";
+import { historyCoalesce, historyOf, historyPush, historyRedo, historyUndo, type History } from "@/lib/volumes/history";
 import { degreesOf, duplicateVolume, formatMetres, parseMetres, setFacing, setMetres } from "@/lib/volumes/precision";
 import { addCamera, moveCamera, setCameraAspect, setCameraFocal, setCameraHeight, setCameraSensor, setCameraTilt, setCameraYaw, turnCamera, type CinemaCamera } from "@/lib/volumes/cameras";
+import { moveShot, renderBoard, renameShot, type CinemaShot } from "@/lib/volumes/shots";
 import { ASPECT_RATIO, ASPECTS, PRIMES, fovFor, verticalFov, type AspectId, type SensorId } from "@/lib/volumes/lens";
 import { PERSON_HEIGHTS, POSES, withPose, type Pose } from "@/lib/volumes/pose";
 import { writeBlockout } from "@/lib/volumes/store";
@@ -184,9 +185,7 @@ function settleChat(): void {
   const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
   if (!(chat instanceof HTMLElement) || !(fold instanceof HTMLElement) || !(list instanceof HTMLElement)) return;
   clearChatShift(chat);
-  if (document.querySelector("[data-volume-bubble='you-last']")) return;
   if (window.matchMedia("(min-width: 1100px)").matches) return;
-  if (!list.querySelector("[aria-pressed='true']")) return;
   const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
   if (foot < 40) return;
   fold.style.height = "0px";
@@ -322,9 +321,12 @@ interface Props {
   cameras?: CinemaCamera[];
   onCameras?(cameras: CinemaCamera[]): void;
   onActiveCamera?(id: string | null): void;
+  shots?: CinemaShot[];
+  onShots?(shots: CinemaShot[]): void;
+  onRender?(cameraId: string): void;
 }
 
-export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCameras, onActiveCamera }: Props) {
+export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCameras, onActiveCamera, shots = [], onShots, onRender }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
   const { agentAuth } = useStudio();
@@ -352,6 +354,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   const camerasRef = useRef(cameraList);
   camerasRef.current = cameraList;
   const camerasSink = useRef<(next: CinemaCamera[]) => void>(() => {});
+  const [ownedShots, setOwnedShots] = useState<CinemaShot[]>(shots);
+  const shotList = onShots ? shots : ownedShots;
+  const shotsRef = useRef(shotList);
+  shotsRef.current = shotList;
   const [camId, setCamId] = useState<string | null>(null);
   const camIdRef = useRef<string | null>(null);
   camIdRef.current = camId;
@@ -360,7 +366,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   const [looking, setLooking] = useState(false);
   const [thirds, setThirds] = useState(true);
   const historyRef = useRef<History<VolumeScene> | null>(null);
-  const commitRef = useRef<(next: VolumeScene, keep: string | null) => void>(() => {});
+  const commitRef = useRef<(next: VolumeScene, keep: string | null, coalesce?: boolean) => void>(() => {});
   const undoRef = useRef<() => void>(() => {});
   const redoRef = useRef<() => void>(() => {});
   const skip = useRef(true);
@@ -413,18 +419,24 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       onActiveCamera?.(null);
       setSelected(id);
     };
-    stage.onPlace = (id, x, z) => {
+    stage.onPlace = (id, x, z, final) => {
       if (camerasRef.current.some(camera => camera.id === id)) {
         camerasSink.current(moveCamera(camerasRef.current, id, x, z));
         return;
       }
       const current = sceneRef.current;
-      commitRef.current({
+      const next = {
         ...current,
         volumes: current.volumes.map(volume => volume.id === id
-          ? { ...volume, pos: [x, volume.kind === "ground" ? volume.pos[1] : 0, z] }
+          ? { ...volume, pos: [x, volume.kind === "ground" ? volume.pos[1] : 0, z] as VolumeScene["volumes"][number]["pos"] }
           : volume),
-      }, id);
+      };
+      if (final !== true) {
+        const accepted = acceptScene(JSON.stringify(next));
+        if (accepted.ok) historyRef.current = historyPush(historyRef.current ?? historyOf(current), accepted.scene);
+        return;
+      }
+      commitRef.current(next, id, true);
     };
     stage.onRotate = (id, degrees) => {
       if (camerasRef.current.some(camera => camera.id === id)) {
@@ -498,10 +510,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      writeBlockout(window.localStorage, { version: 1, scene, cameras: cameraList, shots: [] });
+      writeBlockout(window.localStorage, { version: 1, scene, cameras: cameraList, shots: shotList, savedAt: new Date().toISOString() });
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [scene, cameraList]);
+  }, [scene, cameraList, shotList]);
 
   useLayoutEffect(() => {
     const fold = foldRef.current;
@@ -721,6 +733,25 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     });
   }, [stick, lines, locale, adding, selected, placed.length]);
 
+  // Undo, redo and a tab change do not always resize the list, so the chat is settled on its own.
+  useLayoutEffect(() => {
+    if (window.matchMedia("(min-width: 1100px)").matches) {
+      settleChat();
+      return;
+    }
+    const scroller = document.querySelector(".u-rv-body");
+    const add = document.querySelector("[data-volume-add]");
+    const head = document.querySelector(".u-rv-top");
+    if (scroller instanceof HTMLElement && add instanceof HTMLElement && head instanceof HTMLElement) {
+      const top = head.getBoundingClientRect().bottom;
+      const box = add.getBoundingClientRect();
+      const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+      const overlap = top - box.top;
+      if (overlap > 0.5 && overlap < 24 && box.bottom + overlap <= foot + 1) scroller.scrollTop -= overlap + 1;
+    }
+    settleChat();
+  }, [scene, pane, selected, lines, adding]);
+
   useLayoutEffect(() => {
     const list = listRef.current;
     const pieces = piecesRef.current;
@@ -805,11 +836,11 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     onScene(history.present);
   }
 
-  function commit(next: VolumeScene, keep: string | null) {
+  function commit(next: VolumeScene, keep: string | null, coalesce = false) {
     const accepted = acceptScene(JSON.stringify(next));
     if (!accepted.ok) return;
     const history = historyRef.current ?? historyOf(scene);
-    remember(historyPush(history, accepted.scene));
+    remember(coalesce ? historyCoalesce(history, accepted.scene) : historyPush(history, accepted.scene));
     setSelected(keep);
     onScene(accepted.scene);
   }
@@ -856,6 +887,63 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     onCameras?.(next);
   }
   camerasSink.current = updateCameras;
+
+  function updateShots(next: CinemaShot[]) {
+    shotsRef.current = next;
+    setOwnedShots(next);
+    onShots?.(next);
+  }
+
+  function saveFile(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function addCinemaShot() {
+    const next = addCamera(cameraList, scene.volumes);
+    const added = next[next.length - 1];
+    updateCameras(next);
+    if (!added) return;
+    chooseCamera(added.id);
+    let thumb = "";
+    try { thumb = stageRef.current?.thumbnail(added) ?? ""; } catch { thumb = ""; }
+    updateShots([...shotsRef.current, { id: `shot-${added.id}`, cameraId: added.id, name: added.name, thumb }]);
+  }
+
+  function shotLine(shot: CinemaShot, index: number): string {
+    const camera = cameraList.find(item => item.id === shot.cameraId);
+    return t("rep3d.invent.shotLine", { n: index + 1, focal: camera?.focalMm ?? 35, aspect: camera?.aspect ?? "16:9", height: formatMetres(camera?.pos[1] ?? 1.6, locale) });
+  }
+
+  function exportBoard() {
+    try {
+      const images = Array.from(document.querySelectorAll<HTMLImageElement>("[data-volume-pane='shots'] img"));
+      const rows = shotList.map((shot, index) => ({ line: shotLine(shot, index), image: images[index] ?? null }));
+      const plan = shotList.map((shot, index) => {
+        const camera = cameraList.find(item => item.id === shot.cameraId);
+        return { x: camera?.pos[0] ?? 0, z: camera?.pos[2] ?? 0, yaw: camera?.yaw ?? 0, n: index + 1 };
+      });
+      saveFile(renderBoard(rows, plan), "board.png");
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : "board");
+    }
+  }
+
+  async function exportGlb() {
+    const blob = await stageRef.current?.exportGlb();
+    if (blob) saveFile(blob, "scene.glb");
+  }
+
+  function exportPass(camera: CinemaCamera, pass: "normal" | "mask") {
+    const blob = stageRef.current?.exportPass(camera, pass);
+    if (blob) saveFile(blob, `${pass}.png`);
+  }
 
   function chooseCamera(id: string | null) {
     setCamId(id);
@@ -958,24 +1046,35 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
         <h1 className="u-rv-display is-sm" ref={headingRef} tabIndex={-1}>{t("rep3d.invent.workTitle")}</h1>
         <p className="u-rv-place" data-volume-label="">{scene.label}</p>
       </div>
+      <div className="u-vol-main">
       <div className="u-vol-stage">
-        <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")} />
-        <div className="u-vol-tools">
-          <div className="u-vol-tabs" role="tablist" aria-label={t("rep3d.invent.tabs")}>
-            {(["objects", "cameras", "shots"] as const).map(id => <button key={id} type="button" role="tab" data-volume-tab={id} aria-selected={pane === id} onMouseDown={event => event.preventDefault()} onClick={() => { setPane(id); if (id !== "cameras") { setLooking(false); chooseCamera(null); } }}>{t(`rep3d.invent.tab${id === "objects" ? "Objects" : id === "cameras" ? "Cameras" : "Shots"}`)}</button>)}
-          </div>
-          <div className="u-vol-history" role="group" aria-label={t("rep3d.invent.undo")}>
-            <button type="button" data-volume-undo="" disabled={!steps.undo} aria-describedby={!steps.undo ? "u-vol-undo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => undo()}>{t("rep3d.invent.undo")}</button>
-            <button type="button" data-volume-redo="" disabled={!steps.redo} aria-describedby={!steps.redo ? "u-vol-redo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => redo()}>{t("rep3d.invent.redo")}</button>
-            {!steps.undo && <p className="sr-only" id="u-vol-undo-why">{t("rep3d.invent.undoWhy")}</p>}
-            {!steps.redo && <p className="sr-only" id="u-vol-redo-why">{t("rep3d.invent.redoWhy")}</p>}
-          </div>
+        <div className="u-vol-host" ref={hostRef} data-volume-stage="" role="img" aria-label={t("rep3d.invent.stage")}>
+          {looking && cameraList.some(camera => camera.id === camId) && <AspectMatte ratio={ASPECT_RATIO[cameraList.find(camera => camera.id === camId)!.aspect]} thirds={thirds} />}
         </div>
         <p className="u-vol-hint" data-volume-hint="">{selected ? t("rep3d.invent.hintOn") : t("rep3d.invent.hint")}</p>
         <p className="u-vol-scale" data-volume-scale="">{t("rep3d.invent.gridScale")}</p>
-        {looking && cameraList.some(camera => camera.id === camId) && <AspectMatte ratio={ASPECT_RATIO[cameraList.find(camera => camera.id === camId)!.aspect]} thirds={thirds} />}
         {view === "top" && selectedPiece && <p className="u-vol-planlabel" data-volume-plan="">{formatMetres(selectedPiece.size[0], locale)} × {formatMetres(selectedPiece.size[2], locale)} m</p>}
-        <div className="u-vol-precise" data-volume-precise="">
+      </div>
+      <div className="u-vol-dock">
+      <div className="u-vol-history" role="group" aria-label={t("rep3d.invent.undo")}>
+        <button type="button" data-volume-undo="" disabled={!steps.undo} aria-describedby={!steps.undo ? "u-vol-undo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => undo()}>{t("rep3d.invent.undo")}</button>
+        <button type="button" data-volume-redo="" disabled={!steps.redo} aria-describedby={!steps.redo ? "u-vol-redo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => redo()}>{t("rep3d.invent.redo")}</button>
+        {!steps.undo && <p className="sr-only" id="u-vol-undo-why">{t("rep3d.invent.undoWhy")}</p>}
+        {!steps.redo && <p className="sr-only" id="u-vol-redo-why">{t("rep3d.invent.redoWhy")}</p>}
+      </div>
+      <div className="u-vol-tabs" role="tablist" aria-label={t("rep3d.invent.tabs")} onKeyDown={event => {
+        const order = ["objects", "cameras", "shots"] as const;
+        const index = order.indexOf(pane);
+        const next = event.key === "ArrowRight" || event.key === "ArrowDown" ? order[(index + 1) % 3] : event.key === "ArrowLeft" || event.key === "ArrowUp" ? order[(index + 2) % 3] : null;
+        if (!next) return;
+        event.preventDefault();
+        setPane(next);
+        if (next !== "cameras") { setLooking(false); chooseCamera(null); }
+        requestAnimationFrame(() => document.getElementById(`u-vol-tab-${next}`)?.focus());
+      }}>
+        {(["objects", "cameras", "shots"] as const).map(id => <button key={id} type="button" role="tab" id={`u-vol-tab-${id}`} aria-controls={`u-vol-panel-${id}`} data-volume-tab={id} aria-selected={pane === id} tabIndex={pane === id ? 0 : -1} onMouseDown={event => event.preventDefault()} onClick={() => { setPane(id); if (id !== "cameras") { setLooking(false); chooseCamera(null); } }}>{t(`rep3d.invent.tab${id === "objects" ? "Objects" : id === "cameras" ? "Cameras" : "Shots"}`)}</button>)}
+      </div>
+      <div className="u-vol-precise" data-volume-precise="">
           <button type="button" data-volume-frame="" onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.frameAll()}>{t("rep3d.invent.frameAll")}</button>
           <button type="button" data-volume-view="" aria-pressed={view === "top"} onMouseDown={event => event.preventDefault()} onClick={() => { const next = view === "top" ? "persp" : "top"; setView(next); stageRef.current?.setView(next); }}>{t("rep3d.invent.topView")}</button>
           <button type="button" data-volume-zoom="in" aria-label={t("rep3d.invent.zoomIn")} onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.zoomBy(0.8)}>+</button>
@@ -992,9 +1091,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
           </>}
         </div>
       </div>
+      </div>
       <div className="u-vol-side">
-      {pane === "cameras" && <section className="u-vol-panel u-vol-pane" data-volume-pane="cameras">
-        <button type="button" className="u-rv-secondary" data-volume-add-camera="" onMouseDown={event => event.preventDefault()} onClick={() => { const next = addCamera(cameraList, scene.volumes); updateCameras(next); const added = next[next.length - 1]; if (added) chooseCamera(added.id); }}>{t("rep3d.invent.addCamera")}</button>
+      {pane === "cameras" && <section className="u-vol-panel u-vol-pane" id="u-vol-panel-cameras" role="tabpanel" aria-labelledby="u-vol-tab-cameras" data-volume-pane="cameras">
+        <button type="button" className="u-rv-secondary" data-volume-add-camera="" onMouseDown={event => event.preventDefault()} onClick={() => addCinemaShot()}>{t("rep3d.invent.addCamera")}</button>
         {cameraList.length === 0 && <p className="u-rv-note">{t("rep3d.invent.camerasEmpty")}</p>}
         {cameraList.map(camera => <button key={camera.id} type="button" className="u-vol-piece" data-volume-camera={camera.id} data-focal={camera.focalMm} data-aspect={camera.aspect} aria-pressed={camera.id === camId} onClick={() => chooseCamera(camera.id)}>{t("rep3d.invent.cameraName", { n: camera.name })} — {camera.focalMm} mm — {camera.aspect} — h {formatMetres(camera.pos[1], locale)} m</button>)}
         {cameraList.filter(camera => camera.id === camId).map(active => <div key={active.id} className="u-vol-cam">
@@ -1014,8 +1114,34 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
           <label>{t("rep3d.invent.tilt")}<input data-volume-tilt="" inputMode="decimal" value={String(Math.round((active.pitch * 180) / Math.PI))} onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) updateCameras(setCameraTilt(cameraList, active.id, value)); }} /></label>
         </div>)}
       </section>}
-      {pane === "shots" && <section className="u-vol-panel" data-volume-pane="shots"><p className="u-rv-note">{t("rep3d.invent.shotsEmpty")}</p></section>}
-      {pane === "objects" && <section className="u-vol-panel" ref={listRef} aria-labelledby={pieceWindow ? "u-vol-pieces u-vol-more" : "u-vol-pieces"}>
+      {pane === "shots" && <section className="u-vol-panel u-vol-pane" id="u-vol-panel-shots" role="tabpanel" aria-labelledby="u-vol-tab-shots" data-volume-pane="shots">
+        <div className="u-vol-camrow">
+          <button type="button" data-volume-add-shot="" onMouseDown={event => event.preventDefault()} onClick={() => addCinemaShot()}>{t("rep3d.invent.addShot")}</button>
+          <button type="button" data-volume-export="board" onClick={() => exportBoard()}>{t("rep3d.invent.exportBoard")}</button>
+          <button type="button" data-volume-export="glb" onClick={() => void exportGlb()}>{t("rep3d.invent.exportGlb")}</button>
+        </div>
+        <div className="u-vol-shotlist">
+        {shotList.length === 0 && <p className="u-rv-note">{t("rep3d.invent.shotsEmpty")}</p>}
+        {shotList.map((shot, index) => {
+          const camera = cameraList.find(item => item.id === shot.cameraId);
+          const line = t("rep3d.invent.shotLine", { n: index + 1, focal: camera?.focalMm ?? 35, aspect: camera?.aspect ?? "16:9", height: formatMetres(camera?.pos[1] ?? 1.6, locale) });
+          return <div key={shot.id} className="u-vol-shot" data-volume-shot={shot.id} data-shot-line={line}>
+            {shot.thumb && <img src={shot.thumb} alt="" width={80} height={45} />}
+            <p>{line}</p>
+            <label>{t("rep3d.invent.rename")}<input data-volume-shot-name="" defaultValue={shot.name} key={`${shot.id}-${shot.name}`} onBlur={event => updateShots(renameShot(shotList, shot.id, event.target.value))} /></label>
+            <div className="u-vol-camrow">
+              <button type="button" data-volume-shot-move="up" aria-label={t("rep3d.invent.moveUp")} onMouseDown={event => event.preventDefault()} onClick={() => updateShots(moveShot(shotList, shot.id, -1))}>↑</button>
+              <button type="button" data-volume-shot-move="down" aria-label={t("rep3d.invent.moveDown")} onMouseDown={event => event.preventDefault()} onClick={() => updateShots(moveShot(shotList, shot.id, 1))}>↓</button>
+              {!camera && <p className="sr-only" id={`u-vol-shot-why-${shot.id}`}>{t("rep3d.invent.camerasEmpty")}</p>}
+              <button type="button" data-volume-export="normal" disabled={!camera} aria-describedby={!camera ? `u-vol-shot-why-${shot.id}` : undefined} onMouseDown={event => event.preventDefault()} onClick={() => camera && exportPass(camera, "normal")}>{t("rep3d.invent.exportNormal")}</button>
+              <button type="button" data-volume-export="mask" disabled={!camera} aria-describedby={!camera ? `u-vol-shot-why-${shot.id}` : undefined} onMouseDown={event => event.preventDefault()} onClick={() => camera && exportPass(camera, "mask")}>{t("rep3d.invent.exportMask")}</button>
+              <button type="button" data-volume-render="" disabled={!camera} aria-describedby={!camera ? `u-vol-shot-why-${shot.id}` : undefined} onMouseDown={event => event.preventDefault()} onClick={() => camera && onRender?.(camera.id)}>{t("rep3d.invent.renderShot")}</button>
+            </div>
+          </div>;
+        })}
+        </div>
+      </section>}
+      {pane === "objects" && <section className="u-vol-panel" id="u-vol-panel-objects" role="tabpanel" aria-labelledby="u-vol-tab-objects" ref={listRef}>
         <div className="u-vol-panel-top">
           <div className="u-vol-head-copy">
             <p className="u-rv-label" id="u-vol-pieces">{t("rep3d.invent.pieces")}</p>

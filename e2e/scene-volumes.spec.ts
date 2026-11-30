@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 // Invented volumes. The browser stub answers /api/volumes from the text the screen posts.
 // Nothing is sent to the Comfy Router, OpenAI, or fal.
@@ -168,6 +168,8 @@ async function shot(page: Page, name: string) {
 async function build(page: Page, text: string) {
   await page.locator("[data-invent-text]").fill(text);
   await page.locator("[data-invent-build]").click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+  if (await page.locator("[data-volume-replace]").count()) await page.locator("[data-volume-replace]").click();
   await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "work", { timeout: 20_000 });
   await expect(page.locator("[data-volume-stage]")).toHaveAttribute("data-volume-ready", "1", { timeout: 20_000 });
 }
@@ -261,6 +263,8 @@ test("a description outside the chips builds that scene, in French and English",
   await expect(sheet.locator("[data-invent-build]")).toBeEnabled();
   await shot(page, "fr-1280-typed");
   await sheet.locator("[data-invent-build]").click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+  if (await sheet.locator("[data-volume-replace]").count()) await sheet.locator("[data-volume-replace]").click();
   await expect(sheet).toHaveAttribute("data-invent", "work");
   await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-volume-ready", "1", { timeout: 20_000 });
   await expect(sheet.locator("[data-volume-piece='car']")).toHaveCount(0);
@@ -1414,6 +1418,181 @@ test("a camera at 85 mm letterboxes 2.39 and the framing changes the picture", a
   await prove("fr", 1280, 800, "fr-1280-lens");
   await prove("en", 390, 844, "en-390-lens");
   await prove("fr", 390, 844, "fr-390-lens");
+});
+
+test("three shots stay after a round trip, and the board, the scene and the passes download", async ({ page }, info) => {
+  info.setTimeout(240_000);
+  const prove = async (locale: "en" | "fr", width: number, height: number, file: string, render: boolean) => {
+    await page.setViewportSize({ width, height });
+    const { sheet, posted, banned } = await openTool(page, locale);
+    await build(page, TERRACE);
+    const before = posted.length;
+    await sheet.locator("[data-volume-tab='shots']").click();
+    await sheet.locator("[data-volume-add-shot]").click();
+    await sheet.locator("[data-volume-add-shot]").click();
+    await sheet.locator("[data-volume-add-shot]").click();
+    const shots = sheet.locator("[data-volume-shot]");
+    await expect(shots).toHaveCount(3);
+    await expect(shots.first()).toContainText(/35 mm/);
+    const first = await shots.first().getAttribute("data-volume-shot");
+    await shots.first().locator("[data-volume-shot-move='down']").click();
+    await expect(shots.nth(1)).toHaveAttribute("data-volume-shot", first ?? "");
+    const grab = async (locator: ReturnType<typeof sheet.locator>) => {
+      const [download] = await Promise.all([page.waitForEvent("download"), locator.click()]);
+      const path = info.outputPath(`${locale}-${width}-${download.suggestedFilename()}`);
+      await download.saveAs(path);
+      return readFileSync(path);
+    };
+    const board = await grab(sheet.locator("[data-volume-export='board']"));
+    expect(board.length).toBeGreaterThan(1000);
+    expect(board.readUInt32BE(16)).toBe(1536);
+    expect(board.readUInt32BE(20)).toBe(864);
+    const glb = await grab(sheet.locator("[data-volume-export='glb']"));
+    expect(glb.subarray(0, 4).toString()).toBe("glTF");
+    const normal = await grab(shots.nth(1).locator("[data-volume-export='normal']"));
+    const mask = await grab(shots.nth(1).locator("[data-volume-export='mask']"));
+    expect(normal.readUInt32BE(16)).toBe(1536);
+    expect(normal.readUInt32BE(20)).toBe(864);
+    expect(mask.readUInt32BE(16)).toBe(1536);
+    expect(mask.readUInt32BE(20)).toBe(864);
+    expect(posted.length).toBe(before);
+    expect(banned).toEqual([]);
+    await sheet.locator("[data-volume-pane='shots']").evaluate(node => {
+      node.scrollTop = 0;
+      node.querySelectorAll(".u-vol-camrow, .u-vol-shotlist").forEach(row => { row.scrollTop = 0; row.scrollLeft = 0; });
+      const scroller = node.closest(".u-rv-body") ?? document.scrollingElement;
+      if (scroller) scroller.scrollTop = 0;
+    });
+    await shot(page, file);
+    await sheet.locator("[data-volume-next]").click();
+    await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "camera", { timeout: 20_000 });
+    await page.locator("[data-rep3d-lead='back']").click();
+    await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "work");
+    await sheet.locator("[data-volume-tab='shots']").click();
+    await expect(sheet.locator("[data-volume-shot]")).toHaveCount(3);
+    if (render) {
+      await sheet.locator("[data-volume-shot]").nth(1).locator("[data-volume-render]").click();
+      await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "camera", { timeout: 20_000 });
+      const keep = page.locator("[data-rep3d-capture]");
+      await expect(keep).toBeEnabled({ timeout: 20_000 });
+      await keep.click();
+      await expect(page.locator("[data-capture-done]")).toBeVisible({ timeout: 90_000 });
+      await expect(page.locator("[data-rep3d-create]")).toContainText(/credit|crédit/i);
+    }
+    expect(banned).toEqual([]);
+  };
+  await prove("en", 1280, 800, "en-1280-shots", true);
+  await prove("fr", 1280, 800, "fr-1280-shots", false);
+  await prove("en", 390, 844, "en-390-shots", false);
+  await prove("fr", 390, 844, "fr-390-shots", false);
+});
+
+test("at 390 a drag starts on the canvas and one undo puts the piece back", async ({ page }) => {
+  for (const locale of ["en", "fr", "de", "es"] as const) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { sheet } = await openTool(page, locale);
+    await build(page, TERRACE);
+    await sheet.locator("[data-volume-piece='table']").click();
+    const host = sheet.locator("[data-volume-stage]");
+    await expect(host).not.toHaveAttribute("data-sel-x", "");
+    await host.evaluate(node => {
+      const scroller = node.closest(".u-rv-body");
+      const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+      if (scroller instanceof HTMLElement) scroller.scrollTop += node.getBoundingClientRect().top - (head + 8);
+    });
+    const point = await host.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      const x = rect.left + Number(node.getAttribute("data-sel-x")) * rect.width;
+      const y = rect.top + Number(node.getAttribute("data-sel-y")) * rect.height;
+      const hit = document.elementFromPoint(x, y);
+      return { x, y, canvas: hit instanceof HTMLCanvasElement };
+    });
+    expect(point.canvas).toBe(true);
+    if (locale === "en" || locale === "fr") await shot(page, `${locale}-390-canvas-clear`);
+    const before = await host.getAttribute("data-pos");
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down();
+    await page.mouse.move(point.x + 36, point.y + 16, { steps: 4 });
+    await page.mouse.up();
+    await expect(host).not.toHaveAttribute("data-pos", before ?? "");
+    await sheet.locator("[data-volume-undo]").click();
+    await expect(host).toHaveAttribute("data-pos", before ?? "");
+    await expect(sheet.locator("[data-volume-undo]")).toBeDisabled();
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const wide = await openTool(page, "en");
+  await build(page, TERRACE);
+  await wide.sheet.locator("[data-volume-piece='table']").click();
+  const left = await wide.sheet.locator("[data-volume-act='left']").boundingBox();
+  expect(left!.width).toBeGreaterThanOrEqual(44);
+  expect(left!.height).toBeGreaterThanOrEqual(44);
+  await shot(page, "en-1280-canvas-clear");
+  await page.getByRole("button", { name: "FR", exact: true }).click();
+  await shot(page, "fr-1280-canvas-clear");
+});
+
+test("undo, redo and a tab leave every chat row whole at 390", async ({ page }) => {
+  const whole = async () => {
+    const cut = await page.evaluate(() => {
+      const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+      const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+      const rows = [...document.querySelectorAll(".u-vol-chat .u-rv-label, .u-vol-chat [data-volume-bubble], .u-vol-chat .u-vol-chips, .u-vol-chat [data-volume-estimate], .u-vol-chat .u-vol-compose")];
+      const add = document.querySelector("[data-volume-add]")?.getBoundingClientRect();
+      return {
+        rows: rows.filter(node => {
+          const box = node.getBoundingClientRect();
+          return box.height > 8 && box.width > 8 && box.top < foot - 1 && box.bottom > foot + 1;
+        }).map(node => (node.textContent ?? "").slice(0, 48)),
+        addTop: add ? Math.round((add.top - head) * 10) / 10 : 0,
+      };
+    });
+    expect(cut.rows).toEqual([]);
+    if (cut.addTop !== 0) expect(cut.addTop).toBeGreaterThanOrEqual(0);
+  };
+  for (const locale of ["fr", "de", "es"] as const) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { sheet } = await openTool(page, locale);
+    await build(page, TERRACE);
+    await sheet.locator("[data-volume-piece='table']").click();
+    await sheet.locator("[data-volume-act='left']").click();
+    await whole();
+    await sheet.locator("[data-volume-undo]").click();
+    await whole();
+    await sheet.locator("[data-volume-redo]").click();
+    await whole();
+    await sheet.locator("[data-volume-tab='cameras']").click();
+    await whole();
+    await sheet.locator("[data-volume-tab='objects']").click();
+    await whole();
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator("[data-volume-add-kind='wall']").click();
+    await sheet.locator("[data-volume-undo]").click();
+    await whole();
+  }
+});
+
+test("a saved scene is offered whole, with its name, and a new build asks first", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  await sheet.locator("[data-rep3d-lead='back']").click();
+  await expect(sheet).toHaveAttribute("data-invent", "form");
+  const resume = sheet.locator("[data-volume-resume]");
+  await expect(resume).toBeVisible();
+  await expect(resume).toContainText("un toit en terrasse la nuit");
+  const box = await resume.boundingBox();
+  const text = await sheet.locator("[data-invent-text]").boundingBox();
+  expect(box).toBeTruthy();
+  expect(text).toBeTruthy();
+  expect(box!.y).toBeGreaterThan(40);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  expect(box!.y).toBeLessThan(text!.y);
+  await shot(page, "fr-390-resume-top");
+  await sheet.locator("[data-invent-build]").click();
+  await expect(sheet.locator("[data-volume-replace]")).toBeVisible();
+  await sheet.locator("[data-volume-keep]").click();
+  await expect(resume).toBeVisible();
+  await expect(sheet).toHaveAttribute("data-invent", "form");
 });
 
 test("switching language after a send keeps the field above the footer", async ({ page }) => {

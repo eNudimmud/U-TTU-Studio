@@ -1736,6 +1736,10 @@ export class Reperage3D {
     }
   }
 
+  contextLost(): boolean {
+    return this.renderer.getContext().isContextLost();
+  }
+
   async capture(): Promise<CaptureResult> {
     const gate = this.clearance();
     if (!gate.ok) throw new BlockedCamera(gate.reason);

@@ -3,7 +3,8 @@
 
 import * as THREE from "three";
 import type { CinemaCamera } from "@/lib/volumes/cameras";
-import { ASPECT_RATIO, fovFor } from "@/lib/volumes/lens";
+import { ASPECT_RATIO, captureSize, fovFor, verticalFov } from "@/lib/volumes/lens";
+import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { clampDistance, degreesOf, snapDegrees, snapPoint } from "@/lib/volumes/precision";
 import { buildVolumeGroup, disposeVolumeGroup, frameVolumes, measureVolumes, volumeBox, type VolumeLike } from "./volume-meshes";
 
@@ -23,6 +24,8 @@ export class VolumeStage {
   private volumes: StageVolume[] = [];
   private cameras: CinemaCamera[] = [];
   private looking = false;
+  private readonly normalMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+  private readonly maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   private lookSaved: { target: THREE.Vector3; yaw: number; pitch: number; distance: number } | null = null;
   private selected: string | null = null;
   private target = new THREE.Vector3(0, 0.8, 0);
@@ -65,7 +68,7 @@ export class VolumeStage {
   private readonly onWheel: (event: Event) => void;
 
   onSelect: (id: string | null) => void = () => {};
-  onPlace: (id: string, x: number, z: number) => void = () => {};
+  onPlace: (id: string, x: number, z: number, final?: boolean) => void = () => {};
   onRotate: (id: string, degrees: number) => void = () => {};
   gridSnap = true;
   turnSnap = true;
@@ -223,6 +226,89 @@ export class VolumeStage {
     this.publish();
   }
 
+  private poseCamera(camera: CinemaCamera, width: number, height: number): THREE.PerspectiveCamera {
+    const cam = this.camera.clone();
+    const pitch = camera.pitch;
+    const dir = new THREE.Vector3(Math.sin(camera.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(camera.yaw) * Math.cos(pitch));
+    cam.aspect = width / Math.max(1, height);
+    cam.fov = verticalFov(fovFor(camera.focalMm, camera.sensor, camera.aspect), camera.aspect);
+    cam.position.set(camera.pos[0], camera.pos[1], camera.pos[2]);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(camera.pos[0] + dir.x, camera.pos[1] + dir.y, camera.pos[2] + dir.z);
+    cam.updateProjectionMatrix();
+    return cam;
+  }
+
+  private readCamera(camera: CinemaCamera, pass: "color" | "normal" | "mask", width: number, height: number): Uint8Array {
+    const target = new THREE.WebGLRenderTarget(width, height);
+    const cam = this.poseCamera(camera, width, height);
+    const prevMat = this.scene.overrideMaterial;
+    const prevBg = this.scene.background;
+    const prevFog = this.scene.fog;
+    const grid = this.grid?.visible;
+    const props = this.cameraGroup?.visible;
+    if (pass !== "color") {
+      if (this.grid) this.grid.visible = false;
+      if (this.cameraGroup) this.cameraGroup.visible = false;
+    }
+    if (pass === "normal") this.scene.overrideMaterial = this.normalMat;
+    if (pass === "mask") {
+      this.scene.overrideMaterial = this.maskMat;
+      this.scene.background = new THREE.Color(0x000000);
+      this.scene.fog = null;
+    }
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(this.scene, cam);
+    const pixels = new Uint8Array(width * height * 4);
+    this.renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+    this.renderer.setRenderTarget(null);
+    this.scene.overrideMaterial = prevMat;
+    this.scene.background = prevBg;
+    this.scene.fog = prevFog;
+    if (this.grid) this.grid.visible = grid ?? true;
+    if (this.cameraGroup) this.cameraGroup.visible = props ?? true;
+    target.dispose();
+    return pixels;
+  }
+
+  private pixelsToCanvas(pixels: Uint8Array, width: number, height: number): HTMLCanvasElement {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return canvas;
+    const image = ctx.createImageData(width, height);
+    for (let y = 0; y < height; y += 1) image.data.set(pixels.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4);
+    ctx.putImageData(image, 0, 0);
+    return canvas;
+  }
+
+  thumbnail(camera: CinemaCamera): string {
+    const ratio = ASPECT_RATIO[camera.aspect];
+    const width = 320;
+    const height = Math.max(8, Math.round(width / ratio));
+    const canvas = this.pixelsToCanvas(this.readCamera(camera, "color", width, height), width, height);
+    return canvas.toDataURL("image/jpeg", 0.7);
+  }
+
+  exportPass(camera: CinemaCamera, pass: "normal" | "mask"): Blob {
+    const size = captureSize(camera.aspect);
+    const canvas = this.pixelsToCanvas(this.readCamera(camera, pass, size.width, size.height), size.width, size.height);
+    const data = canvas.toDataURL("image/png").split(",")[1] ?? "";
+    const binary = atob(data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: "image/png" });
+  }
+
+  async exportGlb(): Promise<Blob> {
+    const exporter = new GLTFExporter();
+    const root = this.group ?? new THREE.Group();
+    const buffer = await exporter.parseAsync(root, { binary: true });
+    const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array(buffer as ArrayBuffer);
+    return new Blob([bytes], { type: "model/gltf-binary" });
+  }
+
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
@@ -246,6 +332,9 @@ export class VolumeStage {
       material?.dispose();
     });
     this.observer?.disconnect();
+    this.normalMat.dispose();
+    this.maskMat.dispose();
+    this.renderer.forceContextLoss();
     this.renderer.dispose();
     canvas.remove();
   }
@@ -549,7 +638,8 @@ export class VolumeStage {
     }
     if (this.mode === "drag" && this.selected) {
       if (!this.dragging && this.moved < 3) return;
-      if (!this.dragging) this.clearWire();
+      const started = !this.dragging;
+      if (started) this.clearWire();
       this.dragging = true;
       const volume = this.volumes.find(item => item.id === this.selected);
       if (!volume || !this.group) return;
@@ -571,6 +661,7 @@ export class VolumeStage {
       this.placeRing();
       this.placeWire();
       this.publish();
+      if (started) this.onPlace(volume.id, volume.pos[0], volume.pos[2], false);
       this.renderer.render(this.scene, this.viewCamera());
       return;
     }
@@ -598,10 +689,10 @@ export class VolumeStage {
       const volume = this.volumes.find(item => item.id === this.selected);
       if (volume) this.onRotate(volume.id, degreesOf(volume.rotY));
     }
-    if (this.dragging && spun) this.onPlace(spun.id, spun.pos[0], spun.pos[2]);
+    if (this.dragging && spun) this.onPlace(spun.id, spun.pos[0], spun.pos[2], true);
     else if (this.dragging && this.selected) {
       const volume = this.volumes.find(item => item.id === this.selected);
-      if (volume) this.onPlace(volume.id, volume.pos[0], volume.pos[2]);
+      if (volume) this.onPlace(volume.id, volume.pos[0], volume.pos[2], true);
     }
     this.dragging = false;
     this.grab = null;

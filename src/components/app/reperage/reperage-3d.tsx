@@ -26,8 +26,9 @@ import { formatCredits, formatEstimate, withCreditCounts } from "@/lib/credits";
 import { CADRE_AMBIANCES, CADRE_DEFAULT_MODEL, CADRE_DETAIL_MAX, CADRE_MODELS, CADRE_PHOTOS_MAX, cadreImages, cadrePrompt, cadreQuote, type CadreAmbiance } from "@/lib/creation/decor-cadre";
 import { ComfyProgress, useComfyElapsed, typicalFor } from "../comfy-progress";
 import { CameraCraft } from "./camera-craft";
-import { captureSize, ASPECT_RATIO } from "@/lib/volumes/lens";
+import { captureSize, ASPECT_RATIO, fovFor, verticalFov } from "@/lib/volumes/lens";
 import type { CinemaCamera } from "@/lib/volumes/cameras";
+import type { CinemaShot } from "@/lib/volumes/shots";
 import { AspectMatte, VolumeWorkshop } from "./volume-workshop";
 import { volumeQuote } from "@/lib/volumes/text";
 import { buildCaptureMeta, captureNote, type CaptureMeta } from "@/lib/repere3d/capture";
@@ -199,10 +200,16 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
   const [resumeCameras, setResumeCameras] = useState<CinemaCamera[]>([]);
   const [inventCameras, setInventCameras] = useState<CinemaCamera[]>([]);
   const [inventCamId, setInventCamId] = useState<string | null>(null);
+  const [inventShots, setInventShots] = useState<CinemaShot[]>([]);
+  const [resumeShots, setResumeShots] = useState<CinemaShot[]>([]);
+  const [resumeAt, setResumeAt] = useState("");
+  const [replaceAsk, setReplaceAsk] = useState(false);
   useEffect(() => {
     const file = readBlockout(window.localStorage.getItem(BLOCKOUT_KEY));
     setResume(file?.scene ?? null);
     setResumeCameras(file?.cameras ?? []);
+    setResumeShots(file?.shots ?? []);
+    setResumeAt(file?.savedAt ?? "");
   }, []);
   const [fromInvent, setFromInvent] = useState(false);
   const inventReady = inventText.trim().length >= 4;
@@ -983,9 +990,18 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     return t("rep3d.invent.invalid");
   }
 
+  function offerResume(scene: VolumeScene) {
+    setResume(scene);
+    setResumeCameras(inventCameras);
+    setResumeShots(inventShots);
+    setResumeAt(readBlockout(window.localStorage.getItem(BLOCKOUT_KEY))?.savedAt ?? new Date().toISOString());
+  }
+
   async function buildInvent() {
     const text = inventText.trim();
     if (text.length < 4 || invent === "reading") return;
+    if (resume && !replaceAsk) { setReplaceAsk(true); return; }
+    setReplaceAsk(false);
     setInventNote("");
     setInvent("reading");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1008,6 +1024,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       }
       setInventCameras([]);
       setInventCamId(null);
+      setInventShots([]);
       setInventScene(accepted.scene);
       setInvent("work");
     } catch {
@@ -1016,7 +1033,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     }
   }
 
-  async function openInvent() {
+  async function openInvent(cameraId?: string) {
     if (!inventScene) return;
     const seq = ++loadSeq.current;
     const scene = inventScene;
@@ -1033,8 +1050,26 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setFraming("moyen");
     setRoofs("off");
     setCaptureFail("");
-    setTimeline({ shots: [] });
-    setActiveId(null);
+    setTimeline({
+      shots: inventShots.map(shot => {
+        const camera = inventCameras.find(item => item.id === shot.cameraId);
+        const aspect = camera?.aspect ?? "16:9";
+        return {
+          id: shot.id,
+          name: shot.name,
+          seconds: 5,
+          keys: [{
+            lat: 0,
+            lon: 0,
+            heading: camera ? (camera.yaw * 180) / Math.PI : 0,
+            tilt: camera ? (camera.pitch * 180) / Math.PI : 0,
+            fov: camera ? verticalFov(fovFor(camera.focalMm, camera.sensor, aspect), aspect) : 42,
+            height: camera?.pos[1] ?? 1.6,
+          }],
+        };
+      }),
+    });
+    setActiveId(inventShots[0]?.id ?? null);
     setPreset(null);
     setPlayhead(0);
     setUttu("open");
@@ -1059,13 +1094,17 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setHintSeen(false);
     await shownStage(stage.current);
     if (seq !== loadSeq.current) return;
+    if (engine.current?.contextLost()) {
+      engine.current.dispose();
+      engine.current = null;
+    }
     const engineNow = await ensureEngine();
     if (seq !== loadSeq.current) return;
     if (!engineNow) { setPhase("nogl"); return; }
     const host = stage.current;
     if (host && !host.closest(".is-parked") && host.clientWidth >= 2 && host.clientHeight >= 2) engineNow.resize();
     engineNow.setLook("volumes");
-    const lens = inventCameras.find(camera => camera.id === inventCamId) ?? inventCameras[0] ?? null;
+    const lens = inventCameras.find(camera => camera.id === (cameraId ?? inventCamId)) ?? inventCameras[0] ?? null;
     engineNow.setCinema(lens ? { focalMm: lens.focalMm, sensor: lens.sensor, aspect: lens.aspect } : null);
     if (!lens) engineNow.setFov(42);
     engineNow.presentVolumes(scene.volumes, scene.night);
@@ -1083,7 +1122,14 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setModal(null);
     if (step === 3) setStep(2);
     else if (step === 2) setStep(1);
-    else if (invent !== "form") setInvent("form");
+    else if (invent !== "form") {
+      if (inventScene) offerResume(inventScene);
+      setInvent("form");
+      requestAnimationFrame(() => {
+        const body = document.querySelector(".u-rv-body");
+        if (body instanceof HTMLElement) body.scrollTop = 0;
+      });
+    }
     else onClose();
   }
 
@@ -1162,8 +1208,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           <div className="u-vol-card">
             <h2 className="u-rv-q">{t("rep3d.invent.title")}</h2>
             {resume && <div className="u-vol-resume" role="group" aria-label={t("rep3d.invent.resume")}>
-              <button type="button" data-volume-resume="" onClick={() => { setInventScene(resume); setInventCameras(resumeCameras); setInventCamId(resumeCameras[0]?.id ?? null); setInvent("work"); }}>{t("rep3d.invent.resume")}</button>
-              <button type="button" data-volume-start="" onClick={() => { clearBlockout(window.localStorage); setResume(null); }}>{t("rep3d.invent.startOver")}</button>
+              <button type="button" data-volume-resume="" onClick={() => { setReplaceAsk(false); setInventScene(resume); setInventCameras(resumeCameras); setInventCamId(resumeCameras[0]?.id ?? null); setInventShots(resumeShots); setInvent("work"); }}>{t("rep3d.invent.resumeNamed", { name: resume.label, time: resumeAt ? new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(resumeAt)) : "" })}</button>
+              <button type="button" data-volume-start="" onClick={() => { clearBlockout(window.localStorage); setResume(null); setResumeAt(""); setReplaceAsk(false); }}>{t("rep3d.invent.startOver")}</button>
             </div>}
             {inventNote && <p className="u-rv-note" role="alert" data-invent-note="">{inventNote}</p>}
             <textarea data-invent-text="" rows={3} maxLength={400} value={inventText} placeholder={t("rep3d.invent.ph")} aria-label={t("rep3d.invent.ph")} onChange={event => { setInventText(event.target.value); setInventChip(null); }} />
@@ -1171,7 +1217,9 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
               {(["alley", "salon", "forest", "station"] as const).map(id => <button key={id} type="button" data-invent-chip={id} aria-pressed={inventChip === id} onClick={() => { setInventChip(id); setInventText(t(`rep3d.invent.chip.${id}.text`)); }}>{t(`rep3d.invent.chip.${id}.label`)}</button>)}
             </div>
             <p className="u-rv-note" data-volume-estimate="">{t("rep3d.quote", { n: volumeQuote(inventText, null), credits: formatEstimate(volumeQuote(inventText, null), locale) })}</p>
-            <button type="button" className={inventReady ? "u-rv-primary" : "u-rv-secondary"} data-invent-build="" disabled={!inventReady} aria-describedby={!inventReady ? "u-vol-build-why" : undefined} onClick={() => void buildInvent()}>{t("rep3d.invent.build")}</button>
+            {replaceAsk && <p className="u-rv-note" role="status">{t("rep3d.invent.replaceAsk")}</p>}
+            <button type="button" className={inventReady ? "u-rv-primary" : "u-rv-secondary"} data-invent-build="" data-volume-replace={replaceAsk ? "" : undefined} disabled={!inventReady} aria-describedby={!inventReady ? "u-vol-build-why" : undefined} onClick={() => void buildInvent()}>{replaceAsk ? t("rep3d.invent.replaceYes") : t("rep3d.invent.build")}</button>
+            {replaceAsk && <button type="button" className="u-rv-secondary" data-volume-keep="" onClick={() => setReplaceAsk(false)}>{t("rep3d.invent.replaceNo")}</button>}
             {!inventReady && <p className="sr-only" id="u-vol-build-why">{t("rep3d.invent.buildWhy")}</p>}
           </div>
         </div>
@@ -1181,7 +1229,7 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
         <p role="status" data-volume-reading="">{t("rep3d.invent.reading")}</p>
       </section>}
 
-      {step === 1 && invent === "work" && inventScene && <VolumeWorkshop scene={inventScene} onScene={setInventScene} headingRef={heading} cameras={inventCameras} onCameras={setInventCameras} onActiveCamera={setInventCamId} />}
+      {step === 1 && invent === "work" && inventScene && <VolumeWorkshop scene={inventScene} onScene={setInventScene} headingRef={heading} cameras={inventCameras} onCameras={setInventCameras} onActiveCamera={setInventCamId} shots={inventShots} onShots={setInventShots} onRender={id => void openInvent(id)} />}
 
       <section className={step === 2 ? "u-rv-screen u-rv-s2" : "u-rv-screen u-rv-s2 is-parked"} data-rv-screen="2" aria-hidden={step !== 2 || undefined}>
         <div className="u-rv-head">

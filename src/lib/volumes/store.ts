@@ -2,6 +2,7 @@
 
 import { acceptCameras, type CinemaCamera } from "./cameras.ts";
 import { acceptScene, type VolumeScene } from "./schema.ts";
+import { acceptShots, type CinemaShot } from "./shots.ts";
 
 export const BLOCKOUT_KEY = "u-ttu-blockout-v1";
 
@@ -9,7 +10,8 @@ export interface BlockoutFile {
   version: 1;
   scene: VolumeScene;
   cameras: CinemaCamera[];
-  shots: unknown[];
+  shots: CinemaShot[];
+  savedAt?: string;
 }
 
 export function readBlockout(raw: string | null): BlockoutFile | null {
@@ -21,7 +23,7 @@ export function readBlockout(raw: string | null): BlockoutFile | null {
     return null;
   }
   if (!data || typeof data !== "object") return null;
-  const record = data as { version?: unknown; scene?: unknown; cameras?: unknown; shots?: unknown };
+  const record = data as { version?: unknown; scene?: unknown; cameras?: unknown; shots?: unknown; savedAt?: unknown };
   if (record.version !== 1) return null;
   const scene = acceptScene(JSON.stringify(record.scene ?? null));
   if (!scene.ok) return null;
@@ -29,7 +31,8 @@ export function readBlockout(raw: string | null): BlockoutFile | null {
     version: 1,
     scene: scene.scene,
     cameras: acceptCameras(record.cameras),
-    shots: Array.isArray(record.shots) ? record.shots : [],
+    shots: acceptShots(record.shots),
+    ...(typeof record.savedAt === "string" ? { savedAt: record.savedAt } : {}),
   };
 }
 
