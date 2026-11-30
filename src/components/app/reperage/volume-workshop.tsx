@@ -616,6 +616,9 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
         if ((exchangeOnScreen() || exchangeNear()) && piecesRef.current) refitActsInCard(listRef.current, piecesRef.current, scroller);
         else pinCappedList(listRef.current, scroller);
       }
+      // The scroll above keeps the list in the frame. A short open list can still leave one chat row across
+      // the footer, and the page is already at the top, so that row moves fully below the footer on its own.
+      if (adding && listRef.current && !listRef.current.dataset.volumeCapped) settleChat();
     }
     if (stick) setStick(false);
     const nextWindow = readPieceWindow(piecesRef.current);

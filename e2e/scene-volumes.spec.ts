@@ -1084,6 +1084,29 @@ test("the German chat title stays clear of the footer when Add is open", async (
   await shot(page, "de-390-four-addopen-unsel");
 });
 
+test("selecting Table with Add open does not cut the chat", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const failures: string[] = [];
+  for (const [locale, name] of [["en", "EN"], ["es", "ES"], ["fr", "FR"], ["de", "DE"]] as const) {
+    const { sheet } = await openTool(page, locale);
+    await build(page, TERRACE);
+    await expect(sheet.locator("[data-volume-piece]")).toHaveCount(4);
+    const add = sheet.locator("[data-volume-add]");
+    await add.click();
+    await expect(add).toHaveAttribute("aria-expanded", "true");
+    await sheet.locator("[data-volume-piece='table']").first().click();
+    await expect(sheet.locator("[data-volume-piece='table']").first()).toHaveAttribute("aria-pressed", "true");
+    await expect(add).toHaveAttribute("aria-expanded", "true");
+    const cut = await chatCutReport(page);
+    const gap = await listChatGap(page);
+    const acts = await actsReport(page);
+    const place = await openSelectedReport(page);
+    if (cut || gap || acts) failures.push(`${name} cut=${cut || "-"} gap=${gap || "-"} acts=${acts || "-"} ${place}`);
+    else await shot(page, `${locale}-390-addopen-4-table`);
+  }
+  expect(failures).toEqual([]);
+});
+
 test("closing Add after a selection does not cut the chat", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const failures: string[] = [];
@@ -1306,6 +1329,24 @@ async function chatCutReport(page: Page) {
 
 async function expectChatUncut(page: Page) {
   expect(await chatCutReport(page)).toBe("");
+}
+
+async function openSelectedReport(page: Page) {
+  return page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const head = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
+    const chat = document.querySelector(".u-vol-chat");
+    const bubble = document.querySelector("[data-volume-bubble='uttu'], [data-volume-bubble='last']");
+    const label = document.querySelector(".u-vol-chat > .u-rv-label");
+    const name = bubble?.querySelector("b");
+    if (!foot || !head || !(list instanceof HTMLElement) || !(chat instanceof HTMLElement) || !(bubble instanceof HTMLElement) || !(label instanceof HTMLElement) || !(name instanceof HTMLElement)) return "missing";
+    const box = (node: Element) => {
+      const rect = node.getBoundingClientRect();
+      return `${rect.top.toFixed(1)}-${rect.bottom.toFixed(1)}`;
+    };
+    return `head-${head.bottom.toFixed(1)} foot-${foot.top.toFixed(1)} list-${box(list)} chat-${box(chat)} title-${box(label)} bubble-${box(bubble)} uttu-${box(name)}`;
+  });
 }
 
 async function expectActsInsideCard(page: Page) {
