@@ -1623,6 +1623,7 @@
       "exportDepth": "Profondeur",
       "exportLines": "Traits",
       "exportCamera": "Fichier caméra",
+      "lights": "Lumière",
       "sun": { "day": "Jour", "dusk": "Crépuscule", "night": "Nuit" },
       "sunDir": "Direction du soleil",
       "sunHeight": "Hauteur du soleil",

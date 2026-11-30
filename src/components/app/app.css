@@ -1031,7 +1031,9 @@
 .u-vol-screen { max-width: 1240px; }
 .u-vol-work { display: grid; gap: 14px; min-width: 0; }
 .u-vol-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; min-width: 0; }
-.u-vol-head .u-vol-free { margin-left: auto; }
+.u-vol-head .u-vol-free { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.u-vol-head .u-vol-free > button { min-width: 44px; min-height: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(22, 22, 26, .92); color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.u-vol-head .u-vol-free > button[aria-pressed="true"] { border-color: var(--accent); }
 .u-vol-head h1, .u-vol-head p { overflow-wrap: anywhere; }
 .u-vol-main { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .u-vol-stage { position: relative; min-height: 280px; height: min(52vh, 520px); border: 1px solid var(--line-strong); border-radius: var(--radius-card); overflow: hidden; background: #161a22; }
@@ -1075,7 +1077,13 @@
 .u-vol-piece i[data-swatch="car"] { background: #3c3e46; }
 .u-vol-acts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
 .u-vol-acts button { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); color: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
-.u-vol-dock { position: static; z-index: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; height: auto; min-width: 0; overflow: visible; }
+.u-vol-dock { position: relative; z-index: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; height: auto; min-width: 0; overflow: visible; }
+.u-vol-lightpop { position: absolute; z-index: 4; right: 0; left: auto; top: calc(100% + 8px); width: min(420px, calc(100vw - 24px)); display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
+@media (max-width: 1099px) {
+  .u-vol-lightpop { position: static; width: auto; }
+}
+.u-vol-lightpop button { min-width: 44px; min-height: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(22, 22, 26, .92); color: inherit; font: inherit; cursor: pointer; }
+.u-vol-lightpop .u-vol-metre { min-height: 44px; }
 .u-vol-dock .u-vol-history, .u-vol-dock .u-vol-tabs, .u-vol-dock .u-vol-precise { position: static; display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 8px; max-width: 100%; overflow: visible; pointer-events: auto; }
 .u-vol-precise { position: static; display: flex; flex-wrap: nowrap; gap: 8px; overflow: visible; pointer-events: auto; }
 .u-vol-precise > button, .u-vol-metre { scroll-snap-align: start; flex: 0 0 auto; pointer-events: auto; }
@@ -1120,24 +1128,25 @@
   .u-vol-paths { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; }
   .u-vol-or { align-self: center; margin: 0; }
   .u-rv-body:has(.u-vol-work) { overflow: hidden; display: flex; flex-direction: column; }
-  .u-rv-screen:has(.u-vol-work) { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; box-sizing: border-box; }
+  .u-rv-screen:has(.u-vol-work) { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; box-sizing: border-box; padding: 8px 16px 6px; gap: 8px; }
   .u-vol-work { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; grid-template-columns: minmax(320px, 1fr) minmax(460px, 640px); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
   .u-vol-head { grid-column: 1 / -1; }
   .u-vol-main { grid-column: 1; grid-row: 2; }
   .u-vol-stage { flex: 1 1 auto; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; align-self: stretch; width: auto; }
-  .u-vol-side { display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: hidden; }
-  .u-vol-dock { flex: 0 0 auto; }
-  .u-vol-panel:not(.u-vol-chat) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; max-height: none; overflow: auto; }
+  .u-vol-side { display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: visible; }
+  .u-vol-dock { flex: 0 0 auto; gap: 4px; }
+  .u-vol-panel:not(.u-vol-chat) { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; max-height: none; overflow: visible; padding: 8px; }
+  .u-vol-chat { padding: 8px; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-panel-top,
   .u-vol-panel:not(.u-vol-chat) > .u-rv-note,
   .u-vol-panel:not(.u-vol-chat) .u-vol-chips,
   .u-vol-panel:not(.u-vol-chat) .u-vol-acts { flex: 0 0 auto; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-chips { min-width: 0; }
-  .u-vol-panel:not(.u-vol-chat) .u-vol-pieces { flex: 1 1 auto; min-height: 0; overflow: auto; align-content: start; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .u-vol-panel:not(.u-vol-chat) .u-vol-pieces { flex: 0 0 auto; min-height: 44px; overflow: visible; align-content: start; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .u-vol-panel:not(.u-vol-chat) .u-vol-pieces::-webkit-scrollbar { width: 10px; height: 10px; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-pieces::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
-  .u-vol-chat { flex: 0 0 auto; align-content: start; }
-  .u-vol-log { align-content: start; min-height: var(--u-vol-pair, 72px); max-height: var(--u-vol-pair, 72px); overflow: auto; }
+  .u-vol-chat { flex: 0 0 auto; align-content: start; overflow: visible; }
+  .u-vol-log { align-content: start; min-height: 0; max-height: 64px; overflow: auto; }
   .u-vol-fold { display: none; }
   .u-vol-acts { flex-wrap: nowrap; }
   .u-vol-acts button { min-width: 44px; padding: 0 8px; font-size: 13px; }

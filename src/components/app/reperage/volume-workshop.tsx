@@ -356,6 +356,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   const [gridOn, setGridOn] = useState(true);
   const [view, setView] = useState<"persp" | "top">("persp");
   const [drawing, setDrawing] = useState(false);
+  const [lightsOpen, setLightsOpen] = useState(false);
   const [ownedCameras, setOwnedCameras] = useState<CinemaCamera[]>(cameras);
   const cameraList = onCameras ? cameras : ownedCameras;
   const camerasRef = useRef(cameraList);
@@ -1177,6 +1178,15 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       <div className="u-vol-head">
         <h1 className="u-rv-display is-sm" ref={headingRef} tabIndex={-1}>{t("rep3d.invent.workTitle")}</h1>
         <p className="u-rv-place" data-volume-label="">{scene.label}</p>
+        <div className="u-vol-free">
+          <button type="button" data-volume-lights="" aria-expanded={lightsOpen} onMouseDown={event => event.preventDefault()} onClick={() => setLightsOpen(value => !value)}>{t("rep3d.invent.lights")}</button>
+          <button type="button" data-volume-draw="wall" aria-pressed={drawing} onMouseDown={event => event.preventDefault()} onClick={() => { const next = !drawing; setDrawing(next); stageRef.current?.setView("top"); setView("top"); stageRef.current?.setDraw(next); }}>{t("rep3d.invent.drawWall")}</button>
+          {lightsOpen && <div className="u-vol-lightpop">
+            {(["day", "dusk", "night"] as const).map(preset => <button key={preset} type="button" data-volume-light={preset} aria-pressed={(scene.light?.preset ?? (scene.night ? "night" : "day")) === preset} onMouseDown={event => event.preventDefault()} onClick={() => chooseLight(preset)}>{t(`rep3d.invent.sun.${preset}`)}</button>)}
+            <label className="u-vol-metre">{t("rep3d.invent.sunDir")}<input data-volume-azimuth="" inputMode="decimal" defaultValue={String(scene.light?.azimuth ?? 140)} key={`az-${scene.light?.azimuth ?? 140}`} onBlur={event => setSun(Number(event.target.value), scene.light?.altitude ?? 55)} /></label>
+            <label className="u-vol-metre">{t("rep3d.invent.sunHeight")}<input data-volume-altitude="" inputMode="decimal" defaultValue={String(scene.light?.altitude ?? 55)} key={`al-${scene.light?.altitude ?? 55}`} onBlur={event => setSun(scene.light?.azimuth ?? 140, Number(event.target.value))} /></label>
+          </div>}
+        </div>
       </div>
       <div className="u-vol-main">
       <div className="u-vol-stage">
@@ -1213,10 +1223,6 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
           <button type="button" data-volume-view="" aria-pressed={view === "top"} onMouseDown={event => event.preventDefault()} onClick={() => { const next = view === "top" ? "persp" : "top"; setView(next); stageRef.current?.setView(next); }}>{t("rep3d.invent.topView")}</button>
           <button type="button" data-volume-zoom="in" aria-label={t("rep3d.invent.zoomIn")} onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.zoomBy(0.8)}>+</button>
           <button type="button" data-volume-zoom="out" aria-label={t("rep3d.invent.zoomOut")} onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.zoomBy(1.25)}>−</button>
-          {(["day", "dusk", "night"] as const).map(preset => <button key={preset} type="button" data-volume-light={preset} aria-pressed={(scene.light?.preset ?? (scene.night ? "night" : "day")) === preset} onMouseDown={event => event.preventDefault()} onClick={() => chooseLight(preset)}>{t(`rep3d.invent.sun.${preset}`)}</button>)}
-          <label className="u-vol-metre">{t("rep3d.invent.sunDir")}<input data-volume-azimuth="" inputMode="decimal" defaultValue={String(scene.light?.azimuth ?? 140)} key={`az-${scene.light?.azimuth ?? 140}`} onBlur={event => setSun(Number(event.target.value), scene.light?.altitude ?? 55)} /></label>
-          <label className="u-vol-metre">{t("rep3d.invent.sunHeight")}<input data-volume-altitude="" inputMode="decimal" defaultValue={String(scene.light?.altitude ?? 55)} key={`al-${scene.light?.altitude ?? 55}`} onBlur={event => setSun(scene.light?.azimuth ?? 140, Number(event.target.value))} /></label>
-          <button type="button" data-volume-draw="wall" aria-pressed={drawing} onMouseDown={event => event.preventDefault()} onClick={() => { const next = !drawing; setDrawing(next); stageRef.current?.setView("top"); setView("top"); stageRef.current?.setDraw(next); }}>{t("rep3d.invent.drawWall")}</button>
           {selectedPiece && <>
             <button type="button" data-volume-turn="-15" onMouseDown={event => event.preventDefault()} onClick={() => turn(-15)}>{t("rep3d.invent.turnLeft")}</button>
             <button type="button" data-volume-turn="15" onMouseDown={event => event.preventDefault()} onClick={() => turn(15)}>{t("rep3d.invent.turnRight")}</button>

@@ -1804,6 +1804,7 @@ test("day, dusk and night change the grey render and the export", async ({ page 
   const { sheet } = await openTool(page, "en");
   await build(page, TERRACE);
   const day = await toneGrid(page, sheet.locator("[data-volume-stage]"));
+  await sheet.locator("[data-volume-lights]").click();
   await sheet.locator("[data-volume-light='dusk']").click();
   await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-light", /dusk/);
   const dusk = await toneGrid(page, sheet.locator("[data-volume-stage]"));
@@ -1813,6 +1814,7 @@ test("day, dusk and night change the grey render and the export", async ({ page 
   await sheet.locator("[data-volume-azimuth]").fill("20");
   await sheet.locator("[data-volume-azimuth]").blur();
   await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-light", /night,20/);
+  await sheet.locator("[data-volume-lights]").click();
   await sheet.locator("[data-volume-tab='shots']").click();
   await sheet.locator("[data-volume-add-shot]").click();
   const [download] = await Promise.all([page.waitForEvent("download"), sheet.locator("[data-volume-export='color']").click()]);
