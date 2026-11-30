@@ -149,8 +149,11 @@ export class VolumeStage {
 
   setView(view: "persp" | "top"): void {
     this.view = view;
-    this.applyCamera();
-    this.publish();
+    if (view === "top") this.frameAll();
+    else {
+      this.applyCamera();
+      this.publish();
+    }
   }
 
   zoomBy(factor: number): void {
@@ -165,6 +168,10 @@ export class VolumeStage {
     for (const volume of this.volumes) {
       box.expandByPoint(new THREE.Vector3(volume.pos[0] - volume.size[0] / 2, volume.pos[1], volume.pos[2] - volume.size[2] / 2));
       box.expandByPoint(new THREE.Vector3(volume.pos[0] + volume.size[0] / 2, volume.pos[1] + volume.size[1], volume.pos[2] + volume.size[2] / 2));
+    }
+    for (const camera of this.cameras) {
+      box.expandByPoint(new THREE.Vector3(camera.pos[0], 0, camera.pos[2]));
+      box.expandByPoint(new THREE.Vector3(camera.pos[0] + Math.sin(camera.yaw) * 2.4, 0, camera.pos[2] - Math.cos(camera.yaw) * 2.4));
     }
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
@@ -190,7 +197,8 @@ export class VolumeStage {
     this.cameras = cameras.map(camera => ({ ...camera, pos: [...camera.pos] as CinemaCamera["pos"] }));
     this.rebuildCameras();
     this.placeRing();
-    this.publish();
+    if (this.view === "top") this.frameAll();
+    else this.publish();
   }
 
   /** Look through one cinema camera, or return to the orbit when passed null. */
@@ -425,6 +433,17 @@ export class VolumeStage {
     this.yaw = frame.yaw;
     this.pitch = frame.pitch;
     this.distance = clampDistance(frame.distance);
+    if (this.cameras.length) {
+      const box = new THREE.Box3().setFromCenterAndSize(this.target, new THREE.Vector3(2, 1, 2));
+      for (const camera of this.cameras) {
+        box.expandByPoint(new THREE.Vector3(camera.pos[0], 0, camera.pos[2]));
+        box.expandByPoint(new THREE.Vector3(camera.pos[0] + Math.sin(camera.yaw) * 2.4, 0, camera.pos[2] - Math.cos(camera.yaw) * 2.4));
+      }
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      this.target.set(center.x, this.target.y, center.z);
+      this.distance = clampDistance(Math.max(this.distance, Math.max(size.x / Math.max(0.2, width / height), size.z) * 0.72));
+    }
     this.applyCamera();
     this.applySky();
     this.framed = true;
@@ -488,7 +507,7 @@ export class VolumeStage {
       prop.userData.cameraId = camera.id;
       prop.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.3), material));
       const fov = (fovFor(camera.focalMm, camera.sensor, camera.aspect) * Math.PI) / 180;
-      const length = 0.9;
+      const length = 2.4;
       const halfW = Math.tan(fov / 2) * length;
       const halfH = halfW / ASPECT_RATIO[camera.aspect];
       const corners = [
