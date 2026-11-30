@@ -40,8 +40,15 @@ export function moveShot(shots: readonly CinemaShot[], id: string, dir: -1 | 1):
   return copy;
 }
 
-interface PlanCamera { x: number; z: number; yaw: number; n: number }
+interface PlanCamera { x: number; z: number; yaw: number; n: number; fov?: number }
+interface PlanPiece { x: number; z: number; w: number; d: number; rot: number }
 interface BoardRow { line: string; image: HTMLImageElement | null }
+
+function corners(piece: PlanPiece): [number, number][] {
+  const c = Math.cos(piece.rot);
+  const s = Math.sin(piece.rot);
+  return [[-piece.w / 2, -piece.d / 2], [piece.w / 2, -piece.d / 2], [piece.w / 2, piece.d / 2], [-piece.w / 2, piece.d / 2]].map(([x, z]) => [piece.x + x * c - z * s, piece.z + x * s + z * c]);
+}
 
 function pngBlob(canvas: HTMLCanvasElement): Blob {
   const data = canvas.toDataURL("image/png").split(",")[1] ?? "";
@@ -51,8 +58,8 @@ function pngBlob(canvas: HTMLCanvasElement): Blob {
   return new Blob([bytes], { type: "image/png" });
 }
 
-/** A contact sheet: one row per shot, and a top view with numbered cameras. 1536×864. */
-export function renderBoard(rows: readonly BoardRow[], cameras: readonly PlanCamera[]): Blob {
+/** A contact sheet: one row per shot, and a plan of the set with numbered cameras. 1536×864. */
+export function renderBoard(rows: readonly BoardRow[], cameras: readonly PlanCamera[], pieces: readonly PlanPiece[] = []): Blob {
   const width = 1536;
   const height = 864;
   const canvas = document.createElement("canvas");
@@ -84,25 +91,54 @@ export function renderBoard(rows: readonly BoardRow[], cameras: readonly PlanCam
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
-  for (const camera of cameras) {
-    minX = Math.min(minX, camera.x);
-    maxX = Math.max(maxX, camera.x);
-    minZ = Math.min(minZ, camera.z);
-    maxZ = Math.max(maxZ, camera.z);
-  }
+  const grow = (x: number, z: number) => {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minZ = Math.min(minZ, z);
+    maxZ = Math.max(maxZ, z);
+  };
+  for (const piece of pieces) for (const [x, z] of corners(piece)) grow(x, z);
+  for (const camera of cameras) grow(camera.x, camera.z);
   if (!Number.isFinite(minX)) {
     minX = -1;
     maxX = 1;
     minZ = -1;
     maxZ = 1;
   }
+  const pad = 0.6;
+  minX -= pad;
+  maxX += pad;
+  minZ -= pad;
+  maxZ += pad;
   const span = Math.max(1, maxX - minX, maxZ - minZ);
-  const scale = (Math.min(planW, planH) - 48) / span;
+  const scale = (Math.min(planW, planH) - 72) / span;
   const cx = (minX + maxX) / 2;
   const cz = (minZ + maxZ) / 2;
+  const at = (x: number, z: number) => [planX + planW / 2 + (x - cx) * scale, planY + planH / 2 + (z - cz) * scale] as const;
+  ctx.fillStyle = "#2a3140";
+  for (const piece of pieces) {
+    const pts = corners(piece).map(([x, z]) => at(x, z));
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (const [x, y] of pts.slice(1)) ctx.lineTo(x, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = "#f4f1ea";
   for (const camera of cameras) {
-    const x = planX + planW / 2 + (camera.x - cx) * scale;
-    const y = planY + planH / 2 + (camera.z - cz) * scale;
+    const [x, y] = at(camera.x, camera.z);
+    const reach = Math.max(28, scale * 1.4);
+    const half = ((camera.fov ?? 40) * Math.PI) / 360;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.sin(camera.yaw - half) * reach, y - Math.cos(camera.yaw - half) * reach);
+    ctx.lineTo(x + Math.sin(camera.yaw + half) * reach, y - Math.cos(camera.yaw + half) * reach);
+    ctx.closePath();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#f4f1ea";
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.stroke();
     ctx.beginPath();
     ctx.arc(x, y, 14, 0, Math.PI * 2);
     ctx.fill();
@@ -110,11 +146,15 @@ export function renderBoard(rows: readonly BoardRow[], cameras: readonly PlanCam
     ctx.font = "16px sans-serif";
     ctx.fillText(String(camera.n), x - 4, y + 5);
     ctx.fillStyle = "#f4f1ea";
-    const reach = 36;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.sin(camera.yaw) * reach, y - Math.cos(camera.yaw) * reach);
-    ctx.stroke();
   }
+  const bar = scale;
+  ctx.strokeStyle = "#f4f1ea";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(planX + 16, planY + planH - 28);
+  ctx.lineTo(planX + 16 + bar, planY + planH - 28);
+  ctx.stroke();
+  ctx.font = "16px sans-serif";
+  ctx.fillText("1 m", planX + 16, planY + planH - 36);
   return pngBlob(canvas);
 }

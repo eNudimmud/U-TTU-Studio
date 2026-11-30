@@ -927,9 +927,18 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       const rows = shotList.map((shot, index) => ({ line: shotLine(shot, index), image: images[index] ?? null }));
       const plan = shotList.map((shot, index) => {
         const camera = cameraList.find(item => item.id === shot.cameraId);
-        return { x: camera?.pos[0] ?? 0, z: camera?.pos[2] ?? 0, yaw: camera?.yaw ?? 0, n: index + 1 };
+        return {
+          x: camera?.pos[0] ?? 0,
+          z: camera?.pos[2] ?? 0,
+          yaw: camera?.yaw ?? 0,
+          n: index + 1,
+          fov: camera ? fovFor(camera.focalMm, camera.sensor, camera.aspect) : 40,
+        };
       });
-      saveFile(renderBoard(rows, plan), "board.png");
+      const pieces = scene.volumes.filter(volume => volume.kind !== "ground").map(volume => ({
+        x: volume.pos[0], z: volume.pos[2], w: volume.size[0], d: volume.size[2], rot: volume.rotY ?? 0,
+      }));
+      saveFile(renderBoard(rows, plan, pieces), "board.png");
     } catch (error) {
       console.error(error instanceof Error ? error.message : "board");
     }
