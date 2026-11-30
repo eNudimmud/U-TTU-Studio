@@ -907,11 +907,28 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     if (added) commit(next, added.id);
   }
 
+  function thumbsFor(cameras: CinemaCamera[], shots: CinemaShot[]): CinemaShot[] {
+    return shots.map(shot => {
+      const camera = cameras.find(item => item.id === shot.cameraId);
+      if (!camera) return shot;
+      try {
+        const thumb = stageRef.current?.thumbnail(camera) ?? shot.thumb;
+        return thumb === shot.thumb ? shot : { ...shot, thumb };
+      } catch {
+        return shot;
+      }
+    });
+  }
+
   function updateCameras(next: CinemaCamera[], coalesce = false) {
-    record(snapNow(sceneRef.current, next, shotsRef.current), coalesce);
+    const shots = thumbsFor(next, shotsRef.current);
+    record(snapNow(sceneRef.current, next, shots), coalesce);
     camerasRef.current = next;
+    shotsRef.current = shots;
     setOwnedCameras(next);
+    setOwnedShots(shots);
     onCameras?.(next);
+    onShots?.(shots);
   }
   camerasSink.current = updateCameras;
 

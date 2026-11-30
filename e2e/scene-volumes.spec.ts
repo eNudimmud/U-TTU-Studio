@@ -1484,6 +1484,22 @@ test("the tool dock leaves the whole stage clear", async ({ page }) => {
   }
 });
 
+test("a shot thumbnail follows its camera", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-tab='cameras']").click();
+  await sheet.locator("[data-volume-add-camera]").click();
+  await sheet.locator("[data-volume-aspect]").selectOption("2.39");
+  await sheet.locator("[data-volume-tab='shots']").click();
+  const size = await sheet.locator("[data-volume-shot] img").evaluate(node => {
+    const image = node as HTMLImageElement;
+    return { w: image.naturalWidth, h: image.naturalHeight };
+  });
+  expect(size.w).toBe(320);
+  expect(size.h).toBe(134);
+});
+
 test("undo puts a camera change back", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const { sheet } = await openTool(page, "en");
