@@ -355,6 +355,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   const [turnOn, setTurnOn] = useState(true);
   const [gridOn, setGridOn] = useState(true);
   const [view, setView] = useState<"persp" | "top">("persp");
+  const [drawing, setDrawing] = useState(false);
   const [ownedCameras, setOwnedCameras] = useState<CinemaCamera[]>(cameras);
   const cameraList = onCameras ? cameras : ownedCameras;
   const camerasRef = useRef(cameraList);
@@ -449,6 +450,32 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       }
       commitRef.current(next, id, true);
     };
+    stage.onWall = ({ x1, z1, x2, z2 }) => {
+      const snap = (value: number) => stage.gridSnap ? Math.round(value / 0.25) * 0.25 : value;
+      const ax = snap(x1);
+      const az = snap(z1);
+      const bx = snap(x2);
+      const bz = snap(z2);
+      const dx = bx - ax;
+      const dz = bz - az;
+      const length = Math.hypot(dx, dz);
+      if (length < 0.4) return;
+      const current = sceneRef.current;
+      let count = current.volumes.length + 1;
+      while (current.volumes.some(volume => volume.id === `wall-${count}`)) count += 1;
+      const id = `wall-${count}`;
+      const height = 2.4;
+      const wall: VolumeScene["volumes"][number] = {
+        id,
+        name: "Wall",
+        kind: "wall",
+        shape: "wall",
+        pos: [(ax + bx) / 2, 0, (az + bz) / 2],
+        size: [Math.round(length * 100) / 100, height, 0.2],
+        rotY: Math.atan2(dz, dx),
+      };
+      commitRef.current({ ...current, volumes: [...current.volumes, wall] }, id);
+    };
     stage.onRotate = (id, degrees) => {
       if (camerasRef.current.some(camera => camera.id === id)) {
         camerasSink.current(setCameraYaw(camerasRef.current, id, degrees));
@@ -457,6 +484,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       commitRef.current(setFacing(sceneRef.current, id, degrees, stage.turnSnap), id);
     };
     stage.setScene(scene.volumes, scene.night, true);
+    stage.setLight(scene.light ?? (scene.night ? { preset: "night", azimuth: 210, altitude: 28 } : { preset: "day", azimuth: 140, altitude: 55 }));
     structureRef.current = structureOf(scene);
     return () => {
       stage.dispose();
@@ -479,9 +507,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       stage.setScene(scene.volumes, scene.night, false);
       stage.setCameras(camerasRef.current);
       stage.select(camIdRef.current ?? selectedRef.current);
-      return;
-    }
-    stage.sync(scene.volumes);
+    } else stage.sync(scene.volumes);
+    stage.setLight(scene.light ?? (scene.night ? { preset: "night", azimuth: 210, altitude: 28 } : { preset: "day", azimuth: 140, altitude: 55 }));
   }, [scene]);
 
   useEffect(() => {
@@ -912,6 +939,28 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
 
   if (!historyRef.current) historyRef.current = historyOf(snapNow());
 
+  function addOpening(kind: "door" | "window") {
+    const piece = scene.volumes.find(volume => volume.id === selected);
+    if (!piece || piece.kind !== "wall") return;
+    const length = piece.size[0];
+    const opening = kind === "door"
+      ? { kind, at: Math.max(0.15, length * 0.28), width: Math.min(0.9, Math.max(0.6, length * 0.35)), height: Math.min(2.1, piece.size[1] - 0.15), sill: 0 }
+      : { kind, at: Math.max(0.15, length * 0.55), width: Math.min(1.2, Math.max(0.6, length * 0.3)), height: Math.min(1.1, piece.size[1] * 0.45), sill: Math.min(0.9, piece.size[1] * 0.35) };
+    const openings = [...(piece.openings ?? []).filter(item => item.kind !== kind), opening];
+    commit({ ...scene, volumes: scene.volumes.map(volume => volume.id === piece.id ? { ...volume, openings } : volume) }, piece.id);
+  }
+
+  function chooseLight(preset: "day" | "dusk" | "night") {
+    const base = { day: { azimuth: 140, altitude: 55 }, dusk: { azimuth: 255, altitude: 12 }, night: { azimuth: 210, altitude: 28 } }[preset];
+    commit({ ...scene, night: preset === "night", light: { preset, ...base } }, selected);
+  }
+
+  function setSun(azimuth: number, altitude: number) {
+    if (!Number.isFinite(azimuth) || !Number.isFinite(altitude)) return;
+    const preset = scene.light?.preset ?? (scene.night ? "night" : "day");
+    commit({ ...scene, night: preset === "night", light: { preset, azimuth, altitude } }, selected);
+  }
+
   function applyLocal(next: VolumeScene, keep: string | null) {
     commit(next, keep);
   }
@@ -1164,6 +1213,10 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
           <button type="button" data-volume-view="" aria-pressed={view === "top"} onMouseDown={event => event.preventDefault()} onClick={() => { const next = view === "top" ? "persp" : "top"; setView(next); stageRef.current?.setView(next); }}>{t("rep3d.invent.topView")}</button>
           <button type="button" data-volume-zoom="in" aria-label={t("rep3d.invent.zoomIn")} onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.zoomBy(0.8)}>+</button>
           <button type="button" data-volume-zoom="out" aria-label={t("rep3d.invent.zoomOut")} onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.zoomBy(1.25)}>−</button>
+          {(["day", "dusk", "night"] as const).map(preset => <button key={preset} type="button" data-volume-light={preset} aria-pressed={(scene.light?.preset ?? (scene.night ? "night" : "day")) === preset} onMouseDown={event => event.preventDefault()} onClick={() => chooseLight(preset)}>{t(`rep3d.invent.sun.${preset}`)}</button>)}
+          <label className="u-vol-metre">{t("rep3d.invent.sunDir")}<input data-volume-azimuth="" inputMode="decimal" defaultValue={String(scene.light?.azimuth ?? 140)} key={`az-${scene.light?.azimuth ?? 140}`} onBlur={event => setSun(Number(event.target.value), scene.light?.altitude ?? 55)} /></label>
+          <label className="u-vol-metre">{t("rep3d.invent.sunHeight")}<input data-volume-altitude="" inputMode="decimal" defaultValue={String(scene.light?.altitude ?? 55)} key={`al-${scene.light?.altitude ?? 55}`} onBlur={event => setSun(scene.light?.azimuth ?? 140, Number(event.target.value))} /></label>
+          <button type="button" data-volume-draw="wall" aria-pressed={drawing} onMouseDown={event => event.preventDefault()} onClick={() => { const next = !drawing; setDrawing(next); stageRef.current?.setView("top"); setView("top"); stageRef.current?.setDraw(next); }}>{t("rep3d.invent.drawWall")}</button>
           {selectedPiece && <>
             <button type="button" data-volume-turn="-15" onMouseDown={event => event.preventDefault()} onClick={() => turn(-15)}>{t("rep3d.invent.turnLeft")}</button>
             <button type="button" data-volume-turn="15" onMouseDown={event => event.preventDefault()} onClick={() => turn(15)}>{t("rep3d.invent.turnRight")}</button>
@@ -1248,6 +1301,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
         </div>
         {selected && <div className="u-vol-acts" role="group" aria-label={t("rep3d.invent.pieces")}>
           {(["left", "right", "near", "far", "bigger", "smaller", "remove"] as const).map(act => <button key={act} type="button" data-volume-act={act} onClick={() => nudge(act)}>{t(`rep3d.invent.act.${act}`)}</button>)}
+          {scene.volumes.find(volume => volume.id === selected)?.kind === "wall" && (["door", "window"] as const).map(kind => <button key={kind} type="button" data-volume-opening={kind} onClick={() => addOpening(kind)}>{t(`rep3d.invent.opening.${kind}`)}</button>)}
         </div>}
       </section>}
       <div className="u-vol-fold" ref={foldRef} data-volume-fold="" />
@@ -1275,7 +1329,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
 }
 
 function structureOf(scene: VolumeScene): string {
-  return scene.volumes.map(volume => `${volume.id}:${volume.pose ?? ""}`).join("|") + (scene.night ? "n" : "d");
+  return scene.volumes.map(volume => `${volume.id}:${volume.pose ?? ""}:${(volume.openings ?? []).map(opening => opening.kind).join(",")}`).join("|") + (scene.night ? "n" : "d");
 }
 
 function MetreField({ field, metres, locale, label, onCommit }: { field: string; metres: number; locale: string; label: string; onCommit: (value: number) => void }) {

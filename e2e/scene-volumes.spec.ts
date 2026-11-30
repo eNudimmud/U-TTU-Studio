@@ -139,10 +139,6 @@ async function installStub(page: Page, posted: { text?: string; scene?: Scene }[
 }
 
 test.beforeAll(() => mkdirSync(DIR, { recursive: true }));
-test.beforeEach(({}, info) => {
-  test.skip(info.project.name !== "desktop", "this file sets 390 and 1280 itself");
-});
-
 async function openTool(page: Page, locale: "fr" | "en" | "de" | "es") {
   await page.addInitScript(value => localStorage.setItem("u-ttu-locale", value), locale);
   await page.context().addCookies([{ name: "u-ttu-locale", value: locale, url: "http://127.0.0.1:3000" }]);
@@ -1801,6 +1797,52 @@ test("undo, redo and a tab leave every chat row whole at 390", async ({ page }) 
     await sheet.locator("[data-volume-undo]").click();
     await whole();
   }
+});
+
+test("day, dusk and night change the grey render and the export", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  const day = await toneGrid(page, sheet.locator("[data-volume-stage]"));
+  await sheet.locator("[data-volume-light='dusk']").click();
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-light", /dusk/);
+  const dusk = await toneGrid(page, sheet.locator("[data-volume-stage]"));
+  expect(toneGap(day, dusk)).toBeGreaterThan(0.02);
+  await sheet.locator("[data-volume-light='night']").click();
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-light", /night/);
+  await sheet.locator("[data-volume-azimuth]").fill("20");
+  await sheet.locator("[data-volume-azimuth]").blur();
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-light", /night,20/);
+  await sheet.locator("[data-volume-tab='shots']").click();
+  await sheet.locator("[data-volume-add-shot]").click();
+  const [download] = await Promise.all([page.waitForEvent("download"), sheet.locator("[data-volume-export='color']").click()]);
+  const png = readFileSync(await download.path());
+  expect(png.readUInt32BE(16)).toBe(1536);
+  expect(png.readUInt32BE(20)).toBe(864);
+});
+
+test("a wall drawn on the plan keeps its metres and its openings", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-draw='wall']").click();
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-view", "top");
+  const canvas = sheet.locator("[data-volume-canvas]");
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("no canvas");
+  await canvas.click({ position: { x: box.width * 0.2, y: box.height * 0.45 } });
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-draw", "wall-start");
+  await canvas.click({ position: { x: box.width * 0.8, y: box.height * 0.45 } });
+  const wall = sheet.locator("[data-volume-piece='wall']");
+  await expect(wall).toBeVisible();
+  const size = (await wall.getAttribute("data-size")) ?? "";
+  const length = Number(size.split(",")[0]);
+  expect(length).toBeGreaterThan(1);
+  expect(length).toBeLessThan(30);
+  await expect(wall).toHaveAttribute("aria-pressed", "true");
+  await sheet.locator("[data-volume-opening='door']").click();
+  await sheet.locator("[data-volume-opening='window']").click();
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-openings", "door,window");
 });
 
 test("top view selection hooks use the plan camera", async ({ page }) => {

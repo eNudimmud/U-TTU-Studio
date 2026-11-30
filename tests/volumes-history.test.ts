@@ -67,4 +67,22 @@ describe("volume history", () => {
     clearBlockout(store);
     assert.equal(readBlockout(store.getItem("u-ttu-blockout-v1")), null);
   });
+
+  it("keeps an old scene valid and accepts a light and a wall opening", () => {
+    const plain = acceptScene(JSON.stringify(scene(0)));
+    assert.equal(plain.ok, true);
+    const lit = acceptScene(JSON.stringify({
+      ...scene(0),
+      light: { preset: "dusk", azimuth: 255, altitude: 12 },
+      volumes: [
+        ...scene(0).volumes,
+        { id: "wall-1", name: "Wall", kind: "wall", shape: "wall", pos: [0, 0, 1], size: [3.5, 2.4, 0.2], rotY: 0, openings: [{ kind: "door", at: 0.4, width: 0.9, height: 2.1, sill: 0 }] },
+      ],
+    }));
+    assert.equal(lit.ok, true);
+    if (lit.ok) {
+      assert.equal(lit.scene.light?.preset, "dusk");
+      assert.equal(lit.scene.volumes[2].openings?.[0].kind, "door");
+    }
+  });
 });

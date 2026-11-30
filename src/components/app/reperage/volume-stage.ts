@@ -32,7 +32,7 @@ export class VolumeStage {
   private yaw = 0.6;
   private pitch = 0.4;
   private distance = 8;
-  private mode: "none" | "drag" | "orbit" | "tap" | "spin" | "pan" | "pinch" = "none";
+  private mode: "none" | "drag" | "orbit" | "tap" | "spin" | "pan" | "pinch" | "draw" = "none";
   private view: "persp" | "top" = "persp";
   private readonly fingers = new Map<number, { x: number; y: number }>();
   private pinch = 0;
@@ -61,7 +61,9 @@ export class VolumeStage {
   private indoor = false;
   private readonly hemi = new THREE.HemisphereLight(0xc5d0dc, 0x6a645c, 0.9);
   private readonly sun = new THREE.DirectionalLight(0xfff4e4, 1.3);
+  private readonly fill = new THREE.DirectionalLight(0xc5d4e8, 0.45);
   private readonly ambient = new THREE.AmbientLight(0x9098a0, 0.35);
+  private rig = { preset: "day" as "day" | "dusk" | "night", azimuth: 140, altitude: 55 };
   private readonly onDown: (event: PointerEvent) => void;
   private readonly onMove: (event: PointerEvent) => void;
   private readonly onUp: (event: PointerEvent) => void;
@@ -70,6 +72,9 @@ export class VolumeStage {
   onSelect: (id: string | null) => void = () => {};
   onPlace: (id: string, x: number, z: number, final?: boolean) => void = () => {};
   onRotate: (id: string, degrees: number) => void = () => {};
+  onWall: (ends: { x1: number; z1: number; x2: number; z2: number }) => void = () => {};
+  private drawing = false;
+  private drawStart: { x: number; z: number } | null = null;
   gridSnap = true;
   turnSnap = true;
 
@@ -84,7 +89,7 @@ export class VolumeStage {
     canvas.style.touchAction = "none";
     canvas.setAttribute("data-volume-canvas", "");
     host.appendChild(canvas);
-    this.scene.add(this.hemi, this.sun, this.ambient, this.sun.target);
+    this.scene.add(this.hemi, this.sun, this.fill, this.ambient, this.sun.target);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(1024, 1024);
     this.sun.shadow.bias = -0.0008;
@@ -145,6 +150,12 @@ export class VolumeStage {
     this.placeWire();
     this.placeRing();
     this.publish();
+  }
+
+  setDraw(on: boolean): void {
+    this.drawing = on;
+    this.drawStart = null;
+    this.host.dataset.draw = on ? "wall" : "";
   }
 
   setView(view: "persp" | "top"): void {
@@ -397,18 +408,38 @@ export class VolumeStage {
     return group;
   }
 
+  setLight(light: { preset: "day" | "dusk" | "night"; azimuth: number; altitude: number }): void {
+    this.rig = {
+      preset: light.preset,
+      azimuth: Math.max(0, Math.min(360, light.azimuth)),
+      altitude: Math.max(5, Math.min(85, light.altitude)),
+    };
+    this.night = light.preset === "night";
+    this.applySky();
+    this.publish();
+  }
+
   private applySky(): void {
-    const night = this.night;
+    const preset = this.rig.preset;
+    const night = preset === "night" || this.night;
     const indoor = this.indoor;
-    this.scene.background = new THREE.Color(night ? 0x121722 : indoor ? 0x2a303a : 0x3c4654);
-    this.scene.fog = new THREE.Fog(night ? 0x121722 : indoor ? 0x2a303a : 0x3c4654, night ? 8 : 14, night ? 32 : 48);
-    this.hemi.color.set(night ? 0x243044 : 0xc5d0dc);
+    const sky = preset === "dusk" ? 0x2a2438 : night ? 0x121722 : indoor ? 0x2a303a : 0x3c4654;
+    this.scene.background = new THREE.Color(sky);
+    this.scene.fog = new THREE.Fog(sky, night ? 8 : 14, night ? 32 : 48);
+    this.hemi.color.set(preset === "dusk" ? 0xffc4a2 : night ? 0x243044 : 0xc5d0dc);
     this.hemi.groundColor.set(night ? 0x2a2118 : 0x6a645c);
-    this.hemi.intensity = night ? 0.55 : 0.85;
-    this.sun.color.set(night ? 0xffc48a : 0xfff4e4);
-    this.sun.intensity = night ? 1.15 : 1.35;
-    this.sun.position.set(-5, night ? 2.4 : 8, 3);
-    this.ambient.intensity = night ? 0.42 : indoor ? 0.4 : 0.28;
+    this.hemi.intensity = night ? 0.4 : preset === "dusk" ? 0.55 : 0.85;
+    this.sun.color.set(preset === "dusk" ? 0xffb07a : night ? 0x9bb7ff : 0xfff4e4);
+    this.sun.intensity = preset === "night" ? 0.35 : preset === "dusk" ? 1.15 : 1.45;
+    const azimuth = this.rig.azimuth * Math.PI / 180;
+    const altitude = this.rig.altitude * Math.PI / 180;
+    const reach = 12;
+    this.sun.position.set(Math.sin(azimuth) * Math.cos(altitude) * reach, Math.sin(altitude) * reach, Math.cos(azimuth) * Math.cos(altitude) * reach);
+    this.fill.color.set(preset === "dusk" ? 0x6a5a78 : night ? 0x243044 : 0xc5d4e8);
+    this.fill.intensity = preset === "night" ? 0.18 : preset === "dusk" ? 0.28 : 0.5;
+    this.fill.position.set(-this.sun.position.x * 0.6, 4, -this.sun.position.z * 0.6);
+    this.ambient.intensity = night ? 0.22 : indoor ? 0.4 : 0.28;
+    this.host.dataset.light = `${preset},${Math.round(this.rig.azimuth)},${Math.round(this.rig.altitude)}`;
   }
 
   /** Screen position of a point. Top view maps the plan directly; the orbit uses the perspective camera. */
@@ -618,6 +649,11 @@ export class VolumeStage {
       this.host.dataset.pointer = this.mode;
       return;
     }
+    if (this.drawing) {
+      this.mode = "draw";
+      this.host.dataset.pointer = this.mode;
+      return;
+    }
     if (event.button === 2 || event.shiftKey || this.view === "top" && !this.onRing(event) && !this.pick(event)) this.mode = "pan";
     else if (this.onRing(event)) this.mode = "spin";
     else {
@@ -736,6 +772,7 @@ export class VolumeStage {
 
   private up(event: PointerEvent): void {
     this.fingers.delete(event.pointerId);
+    if (this.mode === "draw" && this.moved < 8) this.placeWallPoint(event);
     if (this.mode === "tap" && this.moved < 8) {
       const id = this.pick(event);
       if (id) {
@@ -853,6 +890,7 @@ export class VolumeStage {
     if (camera) host.dataset.focal = String(camera.focalMm);
     else delete host.dataset.focal;
     host.dataset.grid = "0.5";
+    host.dataset.openings = selected?.kind === "wall" ? (selected.openings ?? []).map(opening => opening.kind).join(",") : "";
     this.publishRing(camera
       ? { id: camera.id, kind: "camera", shape: "box", pos: camera.pos, size: [0.4, 0.2, 0.4], rotY: camera.yaw }
       : selected);
@@ -861,6 +899,19 @@ export class VolumeStage {
 
   private ringRadius(volume: StageVolume): number {
     return Math.max(volume.size[0], volume.size[2]) * 0.5 + 0.32;
+  }
+
+  private placeWallPoint(event: PointerEvent): void {
+    const hit = this.groundAt(event);
+    if (!hit) return;
+    if (!this.drawStart) {
+      this.drawStart = { x: hit.x, z: hit.z };
+      this.host.dataset.draw = "wall-start";
+      return;
+    }
+    this.onWall({ x1: this.drawStart.x, z1: this.drawStart.z, x2: hit.x, z2: hit.z });
+    this.drawStart = null;
+    this.host.dataset.draw = "wall";
   }
 
   private groundAt(event: PointerEvent): THREE.Vector3 | null {
