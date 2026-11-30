@@ -920,13 +920,194 @@ test("a long open list at 390 keeps both action rows above the footer", async ({
   await sheet.locator("[data-volume-input]").fill("rapproche la table");
   await sheet.locator("[data-volume-send]").click();
   await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
-  await scrollExchange(page);
-  await expectAboveFooter(page);
+  await expectSentAboveFooter(page);
   await shot(page, "fr-390-long-exchange");
   expect(posted.filter(item => item.text && !/toit en terrasse|rapproche la table/.test(item.text)).length).toBe(0);
   expect(banned).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+test("a closed long list at 390 keeps every action and the title out of the bars", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  for (const kind of ["wall", "car", "lamp", "plant", "box"] as const) {
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+  }
+  await expect(sheet.locator("[data-volume-piece]")).toHaveCount(9);
+  await page.locator(".u-rv-body").evaluate(node => { (node as HTMLElement).scrollTop = 0; });
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "false");
+  await expectClosedFrame(page);
+  await shot(page, "fr-390-closed-selected");
+  for (const kind of ["chair", "person", "table"] as const) {
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+  }
+  await expect(sheet.locator("[data-volume-piece]")).toHaveCount(12);
+  await page.locator(".u-rv-langs").getByRole("button", { name: "EN" }).click();
+  await page.locator(".u-rv-body").evaluate(node => { (node as HTMLElement).scrollTop = 0; });
+  await page.locator("[data-volume-piece='table']").first().click();
+  await expect(page.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "false");
+  await expectClosedFrame(page);
+  await shot(page, "en-390-closed-selected");
+});
+
+test("a real send on a capped 390 list keeps the exchange above the footer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet, banned, posted } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  for (const kind of ["wall", "car", "lamp", "plant", "box", "chair", "person", "table"] as const) {
+    await sheet.locator("[data-volume-add]").click();
+    await sheet.locator(`[data-volume-add-kind='${kind}']`).click();
+  }
+  await sheet.locator("[data-volume-add]").click();
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await sheet.locator("[data-volume-input]").fill("rapproche la table");
+  await sheet.locator("[data-volume-send]").click();
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText("déplacé", { timeout: 15_000 });
+  await expectSentAboveFooter(page);
+  await shot(page, "fr-390-real-send");
+  expect(posted.filter(item => item.text && !/toit en terrasse|rapproche la table/.test(item.text)).length).toBe(0);
+  expect(banned).toEqual([]);
+});
+
+test("the German and Spanish labels stay off Ajouter at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "de");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-add]").click();
+  await page.addStyleTag({ content: ".u-rv-body{overflow-y:scroll !important;scrollbar-gutter:stable !important;}" });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+  const gutter = await page.evaluate(() => {
+    const scroller = document.querySelector(".u-rv-body");
+    return scroller instanceof HTMLElement ? scroller.offsetWidth - scroller.clientWidth : 0;
+  });
+  expect(gutter).toBeGreaterThanOrEqual(12);
+  await expect(page.locator("#u-vol-pieces")).toContainText(/platziert/i);
+  await expectLabelBesideAdd(page);
+  await shot(page, "de-390-label-classic");
+  await page.locator(".u-rv-langs").getByRole("button", { name: "ES" }).click();
+  await expect(page.locator("#u-vol-pieces")).toContainText(/colocado/i);
+  if (await page.locator("[data-volume-add]").getAttribute("aria-expanded") !== "true") await page.locator("[data-volume-add]").click();
+  await expectLabelBesideAdd(page);
+  await shot(page, "es-390-label-classic");
+  await page.addStyleTag({ content: ".u-rv-body{overflow-y:auto !important;scrollbar-gutter:auto !important;}" });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+  await expect(page.locator("#u-vol-pieces")).toContainText(/colocado/i);
+  await expectLabelBesideAdd(page);
+  await shot(page, "es-390-label");
+  await page.locator(".u-rv-langs").getByRole("button", { name: "DE" }).click();
+  await expect(page.locator("#u-vol-pieces")).toContainText(/platziert/i);
+  await expectLabelBesideAdd(page);
+  await shot(page, "de-390-label");
+});
+
+async function expectSentAboveFooter(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const head = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const scroller = document.querySelector(".u-rv-body");
+    const send = document.querySelector("[data-volume-send]");
+    const nodes = [...document.querySelectorAll<HTMLElement>("[data-volume-bubble='you-last'], [data-volume-bubble='last'], [data-volume-suggest], [data-volume-estimate], [data-volume-input]")];
+    if (!foot || !head || !(scroller instanceof HTMLElement) || !(send instanceof HTMLElement) || nodes.length < 4) return JSON.stringify({ problems: "missing" });
+    const problems: string[] = [];
+    const chips = nodes.filter(node => node.hasAttribute("data-volume-suggest"));
+    if (chips.length < 2) problems.push("chips");
+    for (const node of [...nodes, send]) {
+      const box = node.getBoundingClientRect();
+      const name = node.hasAttribute("data-volume-bubble") ? node.getAttribute("data-volume-bubble") : node.hasAttribute("data-volume-suggest") ? node.getAttribute("data-volume-suggest") : node.hasAttribute("data-volume-estimate") ? "estimate" : node.hasAttribute("data-volume-input") ? "field" : "send";
+      if (box.height < (node.hasAttribute("data-volume-estimate") ? 14 : 43)) problems.push(`short-${name}`);
+      if (box.top < head.bottom - 1 || box.bottom > foot.top + 1) problems.push(`out-${name}-${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`);
+    }
+    return JSON.stringify({
+      problems: problems.join(" "),
+      scroll: Math.round(scroller.scrollTop),
+      footer: Number(foot.top.toFixed(1)),
+      boxes: [...nodes, send].map(node => {
+        const box = node.getBoundingClientRect();
+        const name = node.hasAttribute("data-volume-bubble") ? node.getAttribute("data-volume-bubble") : node.hasAttribute("data-volume-suggest") ? node.getAttribute("data-volume-suggest") : node.hasAttribute("data-volume-estimate") ? "estimate" : node.hasAttribute("data-volume-input") ? "field" : "send";
+        return `${name}:${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`;
+      }).join(","),
+    });
+  });
+  const parsed = JSON.parse(hit) as { problems: string };
+  expect(parsed.problems).toBe("");
+}
+
+async function expectClosedFrame(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const head = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
+    const title = document.querySelector(".u-rv-place");
+    const stage = document.querySelector(".u-vol-stage");
+    const add = document.querySelector("[data-volume-add]");
+    if (!foot || !head || !(list instanceof HTMLElement) || !(title instanceof HTMLElement) || !(stage instanceof HTMLElement) || !(add instanceof HTMLElement)) return JSON.stringify({ problems: "missing" });
+    const problems: string[] = [];
+    const straddles = (box: DOMRect, edge: number) => box.height > 2 && box.top < edge - 1 && box.bottom > edge + 1;
+    const titleBox = title.getBoundingClientRect();
+    const stageBox = stage.getBoundingClientRect();
+    const listBox = list.getBoundingClientRect();
+    if (straddles(titleBox, head.bottom)) problems.push(`title-${titleBox.top.toFixed(1)}-${titleBox.bottom.toFixed(1)}`);
+    if (straddles(stageBox, head.bottom)) problems.push(`stage-${stageBox.top.toFixed(1)}-${stageBox.bottom.toFixed(1)}`);
+    if (listBox.top < head.bottom - 1) problems.push(`list-head-${listBox.top.toFixed(1)}`);
+    if (listBox.bottom > foot.top + 1) problems.push(`list-foot-${listBox.bottom.toFixed(1)}`);
+    const acts = [...list.querySelectorAll<HTMLElement>("[data-volume-act]")];
+    if (acts.length < 7) problems.push("acts-missing");
+    for (const node of acts) {
+      const box = node.getBoundingClientRect();
+      const seen = Math.min(box.bottom, foot.top) - Math.max(box.top, head.bottom);
+      const ratio = box.height < 1 ? 0 : Math.max(0, seen) / box.height;
+      if (ratio < 0.99 || box.bottom > listBox.bottom + 1 || box.top < listBox.top - 1) problems.push(`act-${node.getAttribute("data-volume-act")}-${ratio.toFixed(2)}`);
+    }
+    const addBox = add.getBoundingClientRect();
+    if (addBox.height < 43 || add.scrollWidth > add.clientWidth + 1) problems.push(`add-${Math.round(addBox.height)}x${Math.round(addBox.width)}`);
+    return JSON.stringify({
+      problems: problems.join(" "),
+      header: Number(head.bottom.toFixed(1)),
+      footer: Number(foot.top.toFixed(1)),
+      title: `${titleBox.top.toFixed(1)}-${titleBox.bottom.toFixed(1)}`,
+      stage: `${stageBox.top.toFixed(1)}-${stageBox.bottom.toFixed(1)}`,
+      list: `${listBox.top.toFixed(1)}-${listBox.bottom.toFixed(1)}`,
+      acts: acts.map(node => {
+        const box = node.getBoundingClientRect();
+        return `${node.getAttribute("data-volume-act")}:${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`;
+      }).join(","),
+    });
+  });
+  const parsed = JSON.parse(hit) as { problems: string };
+  expect(parsed.problems).toBe("");
+}
+
+async function expectLabelBesideAdd(page: Page) {
+  const hit = await page.evaluate(() => {
+    const label = document.getElementById("u-vol-pieces");
+    const add = document.querySelector("[data-volume-add]");
+    if (!(label instanceof HTMLElement) || !(add instanceof HTMLElement)) return JSON.stringify({ problems: "missing" });
+    const problems: string[] = [];
+    const labelBox = label.getBoundingClientRect();
+    const addBox = add.getBoundingClientRect();
+    const title = document.querySelector(".u-rv-place")?.getBoundingClientRect();
+    const listBox = document.querySelector(".u-vol-panel:not(.u-vol-chat)")?.getBoundingClientRect();
+    if (label.scrollWidth > label.clientWidth + 1) problems.push(`label-cut-${label.scrollWidth}/${label.clientWidth}`);
+    if (addBox.height < 43 || add.scrollWidth > add.clientWidth + 1) problems.push(`add-${Math.round(addBox.height)}x${Math.round(addBox.width)}`);
+    const across = Math.min(labelBox.right, addBox.right) - Math.max(labelBox.left, addBox.left);
+    const down = Math.min(labelBox.bottom, addBox.bottom) - Math.max(labelBox.top, addBox.top);
+    if (across > 0.5 && down > 0.5) problems.push(`overlap-${across.toFixed(1)}`);
+    return JSON.stringify({
+      problems: problems.join(" "),
+      label: `${label.scrollWidth}/${label.clientWidth}`,
+      labelBox: `${labelBox.top.toFixed(1)}-${labelBox.bottom.toFixed(1)} ${labelBox.left.toFixed(1)}-${labelBox.right.toFixed(1)}`,
+      add: `${Math.round(addBox.height)}x${Math.round(addBox.width)} ${addBox.top.toFixed(1)}-${addBox.bottom.toFixed(1)} ${addBox.left.toFixed(1)}-${addBox.right.toFixed(1)}`,
+      title: title ? `${title.top.toFixed(1)}-${title.bottom.toFixed(1)}` : "",
+      list: listBox ? `${listBox.top.toFixed(1)}-${listBox.bottom.toFixed(1)}` : "",
+    });
+  });
+  const parsed = JSON.parse(hit) as { problems: string };
+  expect(parsed.problems).toBe("");
+}
 
 async function scrollExchange(page: Page) {
   await page.evaluate(() => {
@@ -1251,11 +1432,15 @@ async function expectLongList(page: Page) {
         }).length;
         if (shown >= total || !nums.includes(shown) || !nums.includes(total)) problems.push(`cue-count-${(cue.textContent ?? "").trim()}-${shown}/${total}`);
         const sameLine = cueBox.top >= labelBox.top - 1 && cueBox.bottom <= labelBox.bottom + 1;
-        const row = cue.parentElement?.parentElement?.getBoundingClientRect().width ?? listBox.width;
-        const need = label.scrollWidth + cue.scrollWidth + add.scrollWidth + 24;
-        if (need <= row + 1 && !sameLine) problems.push("cue-wrap");
-        if (need > row + 1 && sameLine) problems.push("cue-inline");
-        if (need > row + 1 && Math.abs(addBox.top - labelBox.top) > 2) problems.push("add-row");
+        const rowEl = cue.parentElement?.parentElement;
+        const row = rowEl instanceof HTMLElement ? rowEl.clientWidth : listBox.width;
+        const need = label.scrollWidth + cue.scrollWidth + add.offsetWidth + 24;
+        const labelBeside = label.scrollWidth + add.offsetWidth + 8 <= row + 0.5;
+        if (labelBeside && need <= row + 1 && !sameLine) problems.push("cue-wrap");
+        if (labelBeside && need > row + 1 && sameLine) problems.push("cue-inline");
+        if (labelBeside && need > row + 1 && Math.abs(addBox.top - labelBox.top) > 2) problems.push("add-row");
+        if (!labelBeside && addBox.bottom > labelBox.top + 1) problems.push("add-row");
+        if (!labelBeside && cueBox.top < labelBox.bottom - 1) problems.push("cue-under");
         if (cueBox.bottom > host.top + 1) problems.push("cue-place");
       }
     }

@@ -107,19 +107,42 @@ function listFrame(): { top: number; bottom: number; height: number } {
   return { top, bottom, height: Math.max(0, bottom - top - 2) };
 }
 
-// Below the desktop columns the list grows with its pieces. A list taller than the header-to-footer frame would slide its actions under the footer, so the card stops at that frame and the pieces scroll inside it.
-function fitNarrowList(list: HTMLElement, pieces: HTMLElement | null): void {
-  const scroll = pieces?.scrollTop ?? 0;
-  list.style.maxHeight = "";
-  list.style.height = "";
-  delete list.dataset.volumeCapped;
-  releaseListFit(list, pieces);
-  const frame = listFrame();
-  if (!pieces || frame.height < 120) return;
-  if (list.getBoundingClientRect().height <= frame.height + 0.5) {
-    if (scroll > 0) pieces.scrollTop = scroll;
+// A sent exchange already sits between the bars. Pulling the list back under the header would hide it.
+function exchangeOnScreen(): boolean {
+  const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+  const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+  const you = document.querySelector("[data-volume-bubble='you-last']");
+  const uttu = document.querySelector("[data-volume-bubble='last']");
+  const chips = [...document.querySelectorAll<HTMLElement>("[data-volume-suggest]")];
+  const estimate = document.querySelector("[data-volume-estimate]");
+  const field = document.querySelector("[data-volume-input]");
+  const send = document.querySelector("[data-volume-send]");
+  if (!(you instanceof HTMLElement) || !(uttu instanceof HTMLElement) || chips.length < 2 || !(estimate instanceof HTMLElement) || !(field instanceof HTMLElement) || !(send instanceof HTMLElement)) return false;
+  for (const node of [you, uttu, chips[0], chips[1], estimate, field, send]) {
+    const box = node.getBoundingClientRect();
+    if (box.height < (node === estimate ? 14 : 43) || box.top < head - 1 || box.bottom > foot + 1) return false;
+  }
+  return true;
+}
+
+// Add stays on the top row. A label that does not fit beside it takes the next line, whole, with the cue under it.
+function placeLabel(list: HTMLElement): void {
+  const row = list.querySelector(".u-vol-panel-top");
+  const label = row?.querySelector(".u-rv-label");
+  const add = row?.querySelector("[data-volume-add]");
+  if (!(row instanceof HTMLElement) || !(label instanceof HTMLElement) || !(add instanceof HTMLElement)) return;
+  if (window.matchMedia("(min-width: 1100px)").matches) {
+    delete row.dataset.volumeLabelWrap;
     return;
   }
+  const crowded = label.scrollWidth + add.offsetWidth + 8 > row.clientWidth + 0.5;
+  if (crowded) row.dataset.volumeLabelWrap = "1";
+  else delete row.dataset.volumeLabelWrap;
+}
+
+// Below the desktop columns the list grows with its pieces. When that card would pass the footer, or the title would straddle the header, the card parks under the header. A card taller than the frame caps and the pieces scroll inside it.
+function capToFrame(list: HTMLElement, pieces: HTMLElement): void {
+  const frame = listFrame();
   list.dataset.volumeCapped = "1";
   const fitted = `${Math.floor(frame.height)}px`;
   list.style.maxHeight = fitted;
@@ -127,8 +150,56 @@ function fitNarrowList(list: HTMLElement, pieces: HTMLElement | null): void {
   snapPieceRows(list, pieces);
 }
 
+function fitNarrowList(list: HTMLElement, pieces: HTMLElement | null, scroller: HTMLElement | null): void {
+  placeLabel(list);
+  const scroll = pieces?.scrollTop ?? 0;
+  list.style.maxHeight = "";
+  list.style.height = "";
+  delete list.dataset.volumeCapped;
+  releaseListFit(list, pieces);
+  const frame = listFrame();
+  if (!pieces || frame.height < 120) return;
+  const adding = list.querySelector("[data-volume-add]")?.getAttribute("aria-expanded") === "true";
+  const listBox = list.getBoundingClientRect();
+  const taller = listBox.height > frame.height + 0.5;
+  // Add open keeps the previous rule: only a card taller than the frame is capped, and the existing pin places it.
+  if (adding) {
+    if (!taller) {
+      if (scroll > 0) pieces.scrollTop = scroll;
+      return;
+    }
+    capToFrame(list, pieces);
+    return;
+  }
+  const title = document.querySelector(".u-vol-head")?.getBoundingClientRect();
+  const stage = document.querySelector(".u-vol-stage")?.getBoundingClientRect();
+  const straddles = (box: DOMRect | undefined) => !!box && box.height > 2 && box.top < frame.top - 1 && box.bottom > frame.top + 1;
+  const past = listBox.bottom > frame.bottom + 1;
+  if (!past && !taller && !straddles(title) && !straddles(stage)) {
+    if (scroll > 0) pieces.scrollTop = scroll;
+    return;
+  }
+  const stackTop = title?.top ?? stage?.top ?? listBox.top;
+  const fits = listBox.bottom - stackTop <= frame.height + 8;
+  // A stack that still fits belongs to the existing scroll. Only a stack that cannot fit parks the list.
+  if (fits) {
+    if (scroll > 0) pieces.scrollTop = scroll;
+    return;
+  }
+  if (scroller) {
+    const delta = list.getBoundingClientRect().top - frame.top;
+    if (Math.abs(delta) > 0.5) scroller.scrollTop += delta;
+  }
+  const parked = list.getBoundingClientRect();
+  const frameNow = listFrame();
+  if (parked.height > frameNow.height + 0.5 || parked.bottom > frameNow.bottom + 1 || parked.bottom < frameNow.bottom - 8) {
+    capToFrame(list, pieces);
+    if (pieces.style.overflowY !== "scroll") pieces.style.flex = "0 0 auto";
+  }
+}
+
 function pinCappedList(list: HTMLElement, scroller: HTMLElement): void {
-  if (!list.dataset.volumeCapped) return;
+  if (!list.dataset.volumeCapped || exchangeOnScreen()) return;
   const edge = () => document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
   const top = () => document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? scroller.getBoundingClientRect().top;
   if (list.getBoundingClientRect().bottom > edge() - 1) scroller.scrollTop += list.getBoundingClientRect().bottom - (edge() - 2);
@@ -286,12 +357,15 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       const sideGap = parseFloat(getComputedStyle(side).rowGap || getComputedStyle(side).gap) || 0;
       // The chat keeps its chips and the estimate. The list only gets the height that is left.
       const room = side.clientHeight - chat.getBoundingClientRect().height - sideGap;
+      placeLabel(list);
       list.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
       const pieces = piecesRef.current;
       if (pieces) snapPieceRows(list, pieces);
     } else if (list) {
       chatRef.current?.style.removeProperty("min-height");
-      fitNarrowList(list, piecesRef.current);
+      const body = list.closest(".u-rv-body");
+      if (body instanceof HTMLElement && exchangeOnScreen()) placeLabel(list);
+      else fitNarrowList(list, piecesRef.current, body instanceof HTMLElement ? body : null);
     }
     const scroller = (listRef.current ?? chatRef.current)?.closest(".u-rv-body");
     const foot = document.querySelector(".u-rv-foot");
@@ -303,7 +377,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
       const limit = () => foot.getBoundingClientRect().top - 8;
       const footTop = () => foot.getBoundingClientRect().top;
       if (stick && uttu instanceof HTMLElement && field instanceof HTMLElement && chatRef.current) {
-        const boxes = [field, uttu, ...(you instanceof HTMLElement ? [you] : []), ...chatRef.current.querySelectorAll("[data-volume-suggest], [data-volume-estimate]")];
+        const send = chatRef.current.querySelector("[data-volume-send]");
+        const boxes = [field, uttu, ...(you instanceof HTMLElement ? [you] : []), ...(send instanceof HTMLElement ? [send] : []), ...chatRef.current.querySelectorAll("[data-volume-suggest], [data-volume-estimate]")];
         const lowest = Math.max(...boxes.map(node => node.getBoundingClientRect().bottom));
         if (lowest > limit()) scroller.scrollTop += lowest - limit() + 1;
         const highest = Math.min(...boxes.map(node => node.getBoundingClientRect().top));
@@ -441,14 +516,15 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     const list = listRef.current;
     const pieces = piecesRef.current;
     if (!list || !pieces || window.matchMedia("(min-width: 1100px)").matches) return;
+    const scroller = list.closest(".u-rv-body");
+    if (scroller instanceof HTMLElement && exchangeOnScreen()) return;
     if (!list.dataset.volumeCapped) return;
     const frame = listFrame();
     const box = list.getBoundingClientRect();
     const acts = list.querySelector(".u-vol-acts")?.getBoundingClientRect();
     const spills = box.bottom > frame.bottom + 1 || box.height > frame.height + 1.5 || (acts != null && (acts.bottom > frame.bottom + 1 || acts.bottom > box.bottom + 1));
     if (!spills) return;
-    fitNarrowList(list, pieces);
-    const scroller = list.closest(".u-rv-body");
+    fitNarrowList(list, pieces, scroller instanceof HTMLElement ? scroller : null);
     if (scroller instanceof HTMLElement) pinCappedList(list, scroller);
     const nextWindow = readPieceWindow(pieces);
     setPieceWindow(prev => {
@@ -472,6 +548,26 @@ export function VolumeWorkshop({ scene, onScene, headingRef }: Props) {
     pieces.addEventListener("scroll", onScroll, { passive: true });
     return () => pieces.removeEventListener("scroll", onScroll);
   }, [placed.length, adding, selected, lines.length]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector(".u-vol-panel-top");
+    if (!list || !(row instanceof HTMLElement)) return;
+    const observer = new ResizeObserver(() => {
+      const before = row.dataset.volumeLabelWrap;
+      placeLabel(list);
+      if (before === row.dataset.volumeLabelWrap || window.matchMedia("(min-width: 1100px)").matches) return;
+      const scroller = list.closest(".u-rv-body");
+      if (scroller instanceof HTMLElement && exchangeOnScreen()) return;
+      const pieces = list.querySelector(".u-vol-pieces");
+      fitNarrowList(list, pieces instanceof HTMLElement ? pieces : null, scroller instanceof HTMLElement ? scroller : null);
+    });
+    observer.observe(row);
+    const scroller = list.closest(".u-rv-body");
+    if (scroller instanceof HTMLElement) observer.observe(scroller);
+    placeLabel(list);
+    return () => observer.disconnect();
+  }, [locale]);
 
   function applyLocal(next: VolumeScene, keep: string | null) {
     const accepted = acceptScene(JSON.stringify(next));
