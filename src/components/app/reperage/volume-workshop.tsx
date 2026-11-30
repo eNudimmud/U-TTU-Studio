@@ -1055,6 +1055,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
         <p className="u-vol-scale" data-volume-scale="">{t("rep3d.invent.gridScale")}</p>
         {view === "top" && selectedPiece && <p className="u-vol-planlabel" data-volume-plan="">{formatMetres(selectedPiece.size[0], locale)} × {formatMetres(selectedPiece.size[2], locale)} m</p>}
       </div>
+      </div>
+      <div className="u-vol-side">
       <div className="u-vol-dock">
       <div className="u-vol-history" role="group" aria-label={t("rep3d.invent.undo")}>
         <button type="button" data-volume-undo="" disabled={!steps.undo} aria-describedby={!steps.undo ? "u-vol-undo-why" : undefined} onMouseDown={event => event.preventDefault()} onClick={() => undo()}>{t("rep3d.invent.undo")}</button>
@@ -1091,8 +1093,6 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
           </>}
         </div>
       </div>
-      </div>
-      <div className="u-vol-side">
       {pane === "cameras" && <section className="u-vol-panel u-vol-pane" id="u-vol-panel-cameras" role="tabpanel" aria-labelledby="u-vol-tab-cameras" data-volume-pane="cameras">
         <button type="button" className="u-rv-secondary" data-volume-add-camera="" onMouseDown={event => event.preventDefault()} onClick={() => addCinemaShot()}>{t("rep3d.invent.addCamera")}</button>
         {cameraList.length === 0 && <p className="u-rv-note">{t("rep3d.invent.camerasEmpty")}</p>}

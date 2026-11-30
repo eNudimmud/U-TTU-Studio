@@ -1445,6 +1445,45 @@ function toneGap(a: number[], b: number[]): number {
   return gap / n;
 }
 
+test("the tool dock leaves the whole stage clear", async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    const { sheet } = await openTool(page, "fr");
+    await build(page, TERRACE);
+    await sheet.locator("[data-volume-piece='table']").first().click();
+    const canvas = page.locator("[data-volume-stage] canvas");
+    await canvas.evaluate(node => {
+      const scroller = document.querySelector(".u-rv-body");
+      const head = document.querySelector(".u-rv-top");
+      if (!(scroller instanceof HTMLElement) || !(head instanceof HTMLElement)) return;
+      const top = head.getBoundingClientRect().bottom - node.getBoundingClientRect().top;
+      scroller.scrollTop -= top - 8;
+    });
+    const hit = await canvas.evaluate(canvas => {
+      const box = canvas.getBoundingClientRect();
+      const bad: string[] = [];
+      for (let row = 0; row < 7; row += 1) {
+        for (let col = 0; col < 9; col += 1) {
+          const node = document.elementFromPoint(box.left + ((col + 0.5) / 9) * box.width, box.top + ((row + 0.5) / 7) * box.height);
+          if (node?.tagName !== "CANVAS") bad.push(`${col},${row}:${node?.tagName ?? "none"}`);
+        }
+      }
+      return { bad, stageH: box.height, top: box.top, left: box.left, width: box.width };
+    });
+    expect(hit.bad).toEqual([]);
+    if (width === 1280) expect(hit.stageH).toBeGreaterThanOrEqual(520);
+    const dock = sheet.locator(".u-vol-dock");
+    const cut = await dock.evaluate(node => {
+      const edge = node.getBoundingClientRect();
+      return [...node.querySelectorAll("button, input, label")].filter(item => {
+        const box = item.getBoundingClientRect();
+        return box.width > 0 && (box.left < edge.left - 1 || box.right > edge.right + 1 || box.bottom - box.top < 44);
+      }).length;
+    });
+    expect(cut).toBe(0);
+  }
+});
+
 test("framing presets change the invented picture", async ({ page }) => {
   const differ = async (withCamera: boolean) => {
     const { sheet } = await openTool(page, "fr");
