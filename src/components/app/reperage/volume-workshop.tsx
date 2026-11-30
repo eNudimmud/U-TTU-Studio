@@ -326,6 +326,12 @@ interface Props {
   onRender?(cameraId: string): void;
 }
 
+interface Snap {
+  scene: VolumeScene;
+  cameras: CinemaCamera[];
+  shots: CinemaShot[];
+}
+
 export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCameras, onActiveCamera, shots = [], onShots, onRender }: Props) {
   const { t } = useI18n();
   const { locale } = useLocaleSwitch();
@@ -353,7 +359,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   const cameraList = onCameras ? cameras : ownedCameras;
   const camerasRef = useRef(cameraList);
   camerasRef.current = cameraList;
-  const camerasSink = useRef<(next: CinemaCamera[]) => void>(() => {});
+  const camerasSink = useRef<(next: CinemaCamera[], coalesce?: boolean) => void>(() => {});
   const [ownedShots, setOwnedShots] = useState<CinemaShot[]>(shots);
   const shotList = onShots ? shots : ownedShots;
   const shotsRef = useRef(shotList);
@@ -365,7 +371,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   selectedRef.current = selected;
   const [looking, setLooking] = useState(false);
   const [thirds, setThirds] = useState(true);
-  const historyRef = useRef<History<VolumeScene> | null>(null);
+  const historyRef = useRef<History<Snap> | null>(null);
   const commitRef = useRef<(next: VolumeScene, keep: string | null, coalesce?: boolean) => void>(() => {});
   const undoRef = useRef<() => void>(() => {});
   const redoRef = useRef<() => void>(() => {});
@@ -421,7 +427,12 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     };
     stage.onPlace = (id, x, z, final) => {
       if (camerasRef.current.some(camera => camera.id === id)) {
-        camerasSink.current(moveCamera(camerasRef.current, id, x, z));
+        const moved = moveCamera(camerasRef.current, id, x, z);
+        if (final !== true) {
+          historyRef.current = historyPush(historyRef.current ?? historyOf(snapNow()), snapNow(sceneRef.current, moved));
+          return;
+        }
+        camerasSink.current(moved, true);
         return;
       }
       const current = sceneRef.current;
@@ -433,7 +444,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       };
       if (final !== true) {
         const accepted = acceptScene(JSON.stringify(next));
-        if (accepted.ok) historyRef.current = historyPush(historyRef.current ?? historyOf(current), accepted.scene);
+        if (accepted.ok) historyRef.current = historyPush(historyRef.current ?? historyOf(snapNow(current)), snapNow(accepted.scene));
         return;
       }
       commitRef.current(next, id, true);
@@ -825,22 +836,37 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     return () => observer.disconnect();
   }, [locale]);
 
-  function remember(history: History<VolumeScene>) {
+  function snapNow(sceneNow = sceneRef.current, camerasNow = camerasRef.current, shotsNow = shotsRef.current): Snap {
+    return { scene: sceneNow, cameras: camerasNow, shots: shotsNow };
+  }
+
+  function remember(history: History<Snap>) {
     historyRef.current = history;
     setSteps({ undo: history.past.length > 0, redo: history.future.length > 0 });
   }
 
-  function applyHistory(history: History<VolumeScene>) {
+  function applyHistory(history: History<Snap>) {
     remember(history);
-    setSelected(current => current && history.present.volumes.some(volume => volume.id === current) ? current : null);
-    onScene(history.present);
+    const present = history.present;
+    camerasRef.current = present.cameras;
+    shotsRef.current = present.shots;
+    setOwnedCameras(present.cameras);
+    setOwnedShots(present.shots);
+    onCameras?.(present.cameras);
+    onShots?.(present.shots);
+    setSelected(current => current && present.scene.volumes.some(volume => volume.id === current) ? current : null);
+    onScene(present.scene);
+  }
+
+  function record(next: Snap, coalesce = false) {
+    const history = historyRef.current ?? historyOf(snapNow());
+    remember(coalesce ? historyCoalesce(history, next) : historyPush(history, next));
   }
 
   function commit(next: VolumeScene, keep: string | null, coalesce = false) {
     const accepted = acceptScene(JSON.stringify(next));
     if (!accepted.ok) return;
-    const history = historyRef.current ?? historyOf(scene);
-    remember(coalesce ? historyCoalesce(history, accepted.scene) : historyPush(history, accepted.scene));
+    record(snapNow(accepted.scene), coalesce);
     setSelected(keep);
     onScene(accepted.scene);
   }
@@ -861,7 +887,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   undoRef.current = undo;
   redoRef.current = redo;
 
-  if (!historyRef.current) historyRef.current = historyOf(scene);
+  if (!historyRef.current) historyRef.current = historyOf(snapNow());
 
   function applyLocal(next: VolumeScene, keep: string | null) {
     commit(next, keep);
@@ -881,7 +907,8 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     if (added) commit(next, added.id);
   }
 
-  function updateCameras(next: CinemaCamera[]) {
+  function updateCameras(next: CinemaCamera[], coalesce = false) {
+    record(snapNow(sceneRef.current, next, shotsRef.current), coalesce);
     camerasRef.current = next;
     setOwnedCameras(next);
     onCameras?.(next);
@@ -889,6 +916,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   camerasSink.current = updateCameras;
 
   function updateShots(next: CinemaShot[]) {
+    record(snapNow(sceneRef.current, camerasRef.current, next));
     shotsRef.current = next;
     setOwnedShots(next);
     onShots?.(next);
@@ -908,12 +936,18 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
   function addCinemaShot() {
     const next = addCamera(cameraList, scene.volumes);
     const added = next[next.length - 1];
-    updateCameras(next);
     if (!added) return;
-    chooseCamera(added.id);
     let thumb = "";
     try { thumb = stageRef.current?.thumbnail(added) ?? ""; } catch { thumb = ""; }
-    updateShots([...shotsRef.current, { id: `shot-${added.id}`, cameraId: added.id, name: added.name, thumb }]);
+    const shots = [...shotsRef.current, { id: `shot-${added.id}`, cameraId: added.id, name: added.name, thumb }];
+    record(snapNow(sceneRef.current, next, shots));
+    camerasRef.current = next;
+    shotsRef.current = shots;
+    setOwnedCameras(next);
+    setOwnedShots(shots);
+    onCameras?.(next);
+    onShots?.(shots);
+    chooseCamera(added.id);
   }
 
   function shotLine(shot: CinemaShot, index: number): string {

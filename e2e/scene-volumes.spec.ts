@@ -1484,6 +1484,56 @@ test("the tool dock leaves the whole stage clear", async ({ page }) => {
   }
 });
 
+test("undo puts a camera change back", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-tab='cameras']").click();
+  await sheet.locator("[data-volume-add-camera]").click();
+  await expect(sheet.locator("[data-volume-shot], [data-volume-camera]").first()).toBeVisible();
+  await sheet.locator("[data-volume-focal='85']").click();
+  await expect(sheet.locator("[data-volume-camera]")).toHaveAttribute("data-focal", "85");
+  await sheet.locator("[data-volume-undo]").click();
+  await expect(sheet.locator("[data-volume-camera]")).toHaveAttribute("data-focal", "35");
+  await sheet.locator("[data-volume-focal='85']").click();
+  await page.keyboard.press("Control+z");
+  await expect(sheet.locator("[data-volume-camera]")).toHaveAttribute("data-focal", "35");
+  await sheet.locator("[data-volume-tab='shots']").click();
+  const name = sheet.locator("[data-volume-shot-name]");
+  await name.fill("Close");
+  await name.blur();
+  await expect(name).toHaveValue("Close");
+  await page.keyboard.press("Control+z");
+  await expect(name).not.toHaveValue("Close");
+});
+
+test("top view keeps the cameras and their wedges in frame", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-tab='cameras']").click();
+  await sheet.locator("[data-volume-add-camera]").click();
+  await sheet.locator("[data-volume-view]").click();
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-view", "top");
+  const png = await sheet.locator("[data-volume-stage] canvas").screenshot();
+  const gold = await page.evaluate(async (raw: number[]) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(raw)]));
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return 0;
+    ctx.drawImage(bitmap, 0, 0);
+    const data = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] > 170 && data[i + 1] > 140 && data[i] > data[i + 2] + 30) count += 1;
+    return count;
+  }, Array.from(png));
+  expect(gold).toBeGreaterThan(2);
+  await sheet.locator("[data-volume-frame]").click();
+  await expect(sheet.locator("[data-volume-stage]")).toHaveAttribute("data-view", "top");
+});
+
 test("a new camera looks at the set, and the next one stands somewhere else", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const { sheet } = await openTool(page, "en");
