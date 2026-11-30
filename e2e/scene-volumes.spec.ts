@@ -1004,6 +1004,234 @@ test("the German and Spanish labels stay off Ajouter at 390", async ({ page }) =
   await shot(page, "de-390-label");
 });
 
+test("a closed list that fits ends under the last action, with no empty band", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const english = await openTool(page, "en");
+  await build(page, TERRACE);
+  await addKinds(page, ["wall", "car", "lamp", "plant", "box"]);
+  await expect(page.locator("[data-volume-piece]")).toHaveCount(9);
+  await page.locator(".u-rv-body").evaluate(node => { (node as HTMLElement).scrollTop = 0; });
+  await english.sheet.locator("[data-volume-piece='table']").first().click();
+  await expect(page.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "false");
+  await expectCardEndsAtActs(page);
+  await shot(page, "en-390-closed-9-top0-table");
+  const spanish = await openTool(page, "es");
+  await build(page, TERRACE);
+  await page.locator(".u-rv-body").evaluate(node => { (node as HTMLElement).scrollTop = 0; });
+  await spanish.sheet.locator("[data-volume-piece='table']").first().click();
+  await expectCardEndsAtActs(page);
+  await shot(page, "es-390-closed-4-table");
+});
+
+test("choosing another piece on a closed list does not cut the chat", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "fr");
+  await build(page, TERRACE);
+  await addKinds(page, ["wall", "car", "lamp", "plant", "box"]);
+  await expect(sheet.locator("[data-volume-piece]")).toHaveCount(9);
+  await page.locator(".u-rv-body").evaluate(node => { (node as HTMLElement).scrollTop = 0; });
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await sheet.locator("[data-volume-piece='chair']").first().click();
+  await expect(sheet.locator("[data-volume-piece='chair']").first()).toHaveAttribute("aria-pressed", "true");
+  await expectChatUncut(page);
+  await expectCardEndsAtActs(page);
+  await shot(page, "fr-390-closed-9-reselect-chair");
+});
+
+test("selecting after a short scroll keeps the list header below the bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await addKinds(page, ["wall", "car", "lamp", "plant", "box", "chair", "person", "table"]);
+  await expect(sheet.locator("[data-volume-piece]")).toHaveCount(12);
+  const before = await wheelUntilLabelHides(page);
+  expect(before).toBeGreaterThan(160);
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "false");
+  await expectCardEndsAtActs(page);
+  await expectChatUncut(page);
+  await shot(page, "en-390-closed-12-wheel-table");
+});
+
+test("a send that adds a piece keeps the actions inside the card and the exchange above the footer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet, banned, posted } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await addKinds(page, ["wall", "car", "lamp", "plant", "box", "chair", "person", "table", "wall", "car"]);
+  await expect(sheet.locator("[data-volume-piece]")).toHaveCount(14);
+  await sheet.locator("[data-volume-add]").click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "true");
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await sheet.locator("[data-volume-input]").fill("Add a plant near the table");
+  await sheet.locator("[data-volume-send]").click();
+  await expect(sheet.locator("[data-volume-piece='plant']")).toHaveCount(2, { timeout: 15_000 });
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText(/added|plant/i, { timeout: 15_000 });
+  await expectSentAboveFooter(page);
+  await expectActsInsideCard(page);
+  await shot(page, "en-390-send-14-plant");
+  expect(posted.filter(item => item.text && !/toit en terrasse|Add a plant near the table/.test(item.text)).length).toBe(0);
+  expect(banned).toEqual([]);
+});
+
+test("the German chat title stays clear of the footer when Add is open", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "de");
+  await build(page, TERRACE);
+  await sheet.locator("[data-volume-add]").click();
+  await expect(sheet.locator("[data-volume-add]")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#u-vol-pieces")).toContainText(/platziert/i);
+  await expectChatTitleClear(page);
+  await shot(page, "de-390-four-addopen-unsel");
+});
+
+test("switching language after a send keeps the field above the footer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await openTool(page, "en");
+  await build(page, TERRACE);
+  await addKinds(page, ["wall", "car", "lamp", "plant", "box"]);
+  await sheet.locator("[data-volume-piece='table']").first().click();
+  await sheet.locator("[data-volume-input]").fill("Move the table closer");
+  await sheet.locator("[data-volume-send]").click();
+  await expect(sheet.locator("[data-volume-bubble='last']")).toContainText(/moved|closer/i, { timeout: 15_000 });
+  await expectSentAboveFooter(page);
+  await page.locator(".u-rv-langs").getByRole("button", { name: "FR" }).click();
+  await expect(page.locator("[data-volume-send]")).toHaveText(/Envoyer/);
+  await expectSentAboveFooter(page);
+  await shot(page, "fr-390-send-locale");
+});
+
+async function addKinds(page: Page, kinds: readonly string[]) {
+  for (const kind of kinds) {
+    const add = page.locator("[data-volume-add]");
+    if (await add.getAttribute("aria-expanded") !== "true") await add.click();
+    await page.locator(`[data-volume-add-kind='${kind}']`).click();
+    await expect(page.locator(`[data-volume-piece='${kind}']`).last()).toBeVisible();
+  }
+  const add = page.locator("[data-volume-add]");
+  if (await add.getAttribute("aria-expanded") === "true") await add.click();
+  await expect(add).toHaveAttribute("aria-expanded", "false");
+}
+
+async function wheelUntilLabelHides(page: Page) {
+  const body = page.locator(".u-rv-body");
+  const box = await body.boundingBox();
+  if (!box) return 0;
+  await page.mouse.move(box.x + box.width / 2, box.y + Math.min(box.height / 2, 360));
+  let top = 0;
+  for (let step = 0; step < 24; step += 1) {
+    const state = await page.evaluate(() => {
+      const label = document.getElementById("u-vol-pieces")?.getBoundingClientRect();
+      const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+      const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)")?.getBoundingClientRect();
+      const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+      const scroller = document.querySelector(".u-rv-body");
+      return {
+        scroll: scroller instanceof HTMLElement ? Math.round(scroller.scrollTop) : 0,
+        hidden: !!label && label.top < head - 4 && !!list && list.bottom < foot - 8,
+      };
+    });
+    top = state.scroll;
+    if (state.hidden) break;
+    await page.mouse.wheel(0, 70);
+  }
+  return top;
+}
+
+async function expectCardEndsAtActs(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const head = document.querySelector(".u-rv-top")?.getBoundingClientRect();
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
+    const label = document.getElementById("u-vol-pieces");
+    const add = document.querySelector("[data-volume-add]");
+    const title = document.querySelector(".u-rv-place");
+    const stage = document.querySelector(".u-vol-stage");
+    if (!foot || !head || !(list instanceof HTMLElement) || !(label instanceof HTMLElement) || !(add instanceof HTMLElement) || !(title instanceof HTMLElement) || !(stage instanceof HTMLElement)) return JSON.stringify({ problems: "missing" });
+    const problems: string[] = [];
+    const listBox = list.getBoundingClientRect();
+    const labelBox = label.getBoundingClientRect();
+    const addBox = add.getBoundingClientRect();
+    const titleBox = title.getBoundingClientRect();
+    const stageBox = stage.getBoundingClientRect();
+    const straddles = (box: DOMRect, edge: number) => box.height > 2 && box.top < edge - 1 && box.bottom > edge + 1;
+    if (straddles(titleBox, head.bottom)) problems.push(`title-${titleBox.top.toFixed(1)}-${titleBox.bottom.toFixed(1)}`);
+    if (straddles(stageBox, head.bottom)) problems.push(`stage-${stageBox.top.toFixed(1)}-${stageBox.bottom.toFixed(1)}`);
+    if (labelBox.top < head.bottom - 1 || labelBox.bottom > foot.top + 1) problems.push(`label-${labelBox.top.toFixed(1)}-${labelBox.bottom.toFixed(1)}`);
+    if (addBox.top < head.bottom - 1 || addBox.height < 43) problems.push(`add-${addBox.top.toFixed(1)}-${addBox.bottom.toFixed(1)}`);
+    const acts = [...list.querySelectorAll<HTMLElement>("[data-volume-act]")];
+    if (acts.length < 7) problems.push("acts-missing");
+    let last = 0;
+    for (const node of acts) {
+      const box = node.getBoundingClientRect();
+      last = Math.max(last, box.bottom);
+      const seenFoot = Math.min(box.bottom, foot.top) - Math.max(box.top, head.bottom);
+      const seenCard = Math.min(box.bottom, listBox.bottom) - Math.max(box.top, listBox.top);
+      const footRatio = box.height < 1 ? 0 : Math.max(0, seenFoot) / box.height;
+      const cardRatio = box.height < 1 ? 0 : Math.max(0, seenCard) / box.height;
+      if (footRatio < 0.99 || cardRatio < 0.99) problems.push(`act-${node.getAttribute("data-volume-act")}-${footRatio.toFixed(2)}-${cardRatio.toFixed(2)}`);
+    }
+    const band = listBox.bottom - last;
+    if (last > 0 && (band < 8 || band > 28)) problems.push(`band-${band.toFixed(1)}`);
+    if (listBox.bottom > foot.top + 1) problems.push(`list-foot-${listBox.bottom.toFixed(1)}`);
+    return JSON.stringify({ problems: problems.join(" "), band: Number(band.toFixed(1)), list: `${listBox.top.toFixed(1)}-${listBox.bottom.toFixed(1)}`, header: Number(head.bottom.toFixed(1)), footer: Number(foot.top.toFixed(1)) });
+  });
+  const parsed = JSON.parse(hit) as { problems: string };
+  expect(parsed.problems).toBe("");
+}
+
+async function expectChatUncut(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    if (!foot) return "missing";
+    const problems: string[] = [];
+    const nodes = [...document.querySelectorAll<HTMLElement>(".u-vol-chat > .u-rv-label, [data-volume-bubble], [data-volume-suggest], [data-volume-estimate], [data-volume-input], [data-volume-send]")];
+    for (const node of nodes) {
+      const box = node.getBoundingClientRect();
+      if (box.height < 8 || box.width < 8) continue;
+      if (box.top < foot.top - 1 && box.bottom > foot.top + 1) {
+        const name = node.id || node.getAttribute("data-volume-bubble") || node.getAttribute("data-volume-suggest") || node.getAttribute("data-volume-estimate") || node.getAttribute("data-volume-input") || "send";
+        problems.push(`cut-${name}-${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`);
+      }
+    }
+    return problems.join(" ");
+  });
+  expect(hit).toBe("");
+}
+
+async function expectActsInsideCard(page: Page) {
+  const hit = await page.evaluate(() => {
+    const list = document.querySelector(".u-vol-panel:not(.u-vol-chat)");
+    if (!(list instanceof HTMLElement)) return "missing";
+    const listBox = list.getBoundingClientRect();
+    const problems: string[] = [];
+    const acts = [...list.querySelectorAll<HTMLElement>("[data-volume-act]")];
+    if (acts.length < 7) problems.push("acts-missing");
+    for (const node of acts) {
+      const box = node.getBoundingClientRect();
+      const seen = Math.min(box.bottom, listBox.bottom) - Math.max(box.top, listBox.top);
+      const ratio = box.height < 1 ? 0 : Math.max(0, seen) / box.height;
+      if (ratio < 0.99 || box.bottom > listBox.bottom + 1) problems.push(`act-${node.getAttribute("data-volume-act")}-${ratio.toFixed(3)}-gap-${(listBox.bottom - box.bottom).toFixed(1)}`);
+    }
+    const pane = document.querySelector(".u-vol-pieces");
+    const paneNote = pane instanceof HTMLElement ? `pane-${Math.round(pane.clientHeight)}/${Math.round(pane.scrollHeight)}-${getComputedStyle(pane).overflowY}` : "pane-missing";
+    return problems.length ? `${problems.join(" ")} ${paneNote}` : "";
+  });
+  expect(hit).toBe("");
+}
+
+async function expectChatTitleClear(page: Page) {
+  const hit = await page.evaluate(() => {
+    const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
+    const title = document.getElementById("u-vol-chat");
+    if (!foot || !(title instanceof HTMLElement)) return "missing";
+    const box = title.getBoundingClientRect();
+    if (box.height < 8) return "short";
+    if (box.top < foot.top - 1 && box.bottom > foot.top + 1) return `cut-${box.top.toFixed(1)}-${box.bottom.toFixed(1)}-foot-${foot.top.toFixed(1)}`;
+    return "";
+  });
+  expect(hit).toBe("");
+}
+
 async function expectSentAboveFooter(page: Page) {
   const hit = await page.evaluate(() => {
     const foot = document.querySelector(".u-rv-foot")?.getBoundingClientRect();
