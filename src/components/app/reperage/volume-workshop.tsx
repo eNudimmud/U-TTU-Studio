@@ -37,6 +37,34 @@ function readPieceWindow(pieces: HTMLElement | null): { shown: number; total: nu
   return { shown, total: buttons.length };
 }
 
+function fitPiecesInCard(list: HTMLElement, pieces: HTMLElement) {
+  const buttons = [...pieces.querySelectorAll<HTMLElement>("[data-volume-piece]")];
+  if (!buttons.length) return;
+  const first = buttons[0].getBoundingClientRect();
+  const row = first.height;
+  if (row < 20) return;
+  const below = buttons.find(button => button.getBoundingClientRect().top > first.top + row * 0.5);
+  const pitch = below ? below.getBoundingClientRect().top - first.top : row;
+  if (pitch < row) return;
+  let used = 0;
+  for (const node of list.children) {
+    if (node === pieces || !(node instanceof HTMLElement)) continue;
+    used += node.getBoundingClientRect().height;
+  }
+  const style = getComputedStyle(list);
+  const pad = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+  const gap = parseFloat(style.rowGap || style.gap) || 0;
+  const available = list.clientHeight - used - pad - Math.max(0, list.children.length - 1) * gap;
+  let rows = 0;
+  while (row + rows * pitch <= available + 0.5) rows += 1;
+  if (rows < 1) rows = 1;
+  const height = Math.ceil(row + (rows - 1) * pitch);
+  pieces.style.flex = `0 0 ${height}px`;
+  pieces.style.maxHeight = `${height}px`;
+  pieces.style.overflowX = "hidden";
+  pieces.style.overflowY = pieces.scrollHeight > height + 1 ? "scroll" : "hidden";
+}
+
 function releaseListFit(list: HTMLElement, pieces: HTMLElement | null) {
   list.style.paddingTop = "";
   list.style.paddingBottom = "";
@@ -606,12 +634,16 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       const chat = chatRef.current;
       chat.style.removeProperty("min-height");
       const sideGap = parseFloat(getComputedStyle(side).rowGap || getComputedStyle(side).gap) || 0;
-      // The chat keeps its chips and the estimate. The list only gets the height that is left.
-      const room = side.clientHeight - chat.getBoundingClientRect().height - sideGap;
+      const dock = side.querySelector(".u-vol-dock");
+      const dockHeight = dock instanceof HTMLElement ? dock.getBoundingClientRect().height : 0;
+      // The chat keeps its chips and the estimate. The dock keeps its own rows. The list gets what is left.
+      const room = side.clientHeight - chat.getBoundingClientRect().height - dockHeight - sideGap * 2;
       placeLabel(list);
-      list.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
+      const minList = 132;
+      list.style.maxHeight = `${Math.max(minList, Math.floor(room))}px`;
+      list.style.overflow = "hidden";
       const pieces = piecesRef.current;
-      if (pieces) snapPieceRows(list, pieces);
+      if (pieces) fitPiecesInCard(list, pieces);
     } else if (list) {
       chatRef.current?.style.removeProperty("min-height");
       const body = list.closest(".u-rv-body");

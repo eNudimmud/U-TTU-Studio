@@ -1134,7 +1134,8 @@
   .u-vol-main { grid-column: 1; grid-row: 2; }
   .u-vol-stage { flex: 1 1 auto; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; align-self: stretch; width: auto; }
   .u-vol-side { display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: visible; }
-  .u-vol-dock { flex: 0 0 auto; gap: 4px; }
+  .u-vol-dock { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; overflow-x: auto; }
+  .u-vol-dock .u-vol-history, .u-vol-dock .u-vol-tabs, .u-vol-dock .u-vol-precise { flex-wrap: nowrap; }
   .u-vol-panel:not(.u-vol-chat) { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; max-height: none; overflow: visible; padding: 8px; }
   .u-vol-chat { padding: 8px; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-panel-top,
@@ -1146,7 +1147,7 @@
   .u-vol-panel:not(.u-vol-chat) .u-vol-pieces::-webkit-scrollbar { width: 10px; height: 10px; }
   .u-vol-panel:not(.u-vol-chat) .u-vol-pieces::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
   .u-vol-chat { flex: 0 0 auto; align-content: start; overflow: visible; }
-  .u-vol-log { align-content: start; min-height: 0; max-height: 64px; overflow: auto; }
+  .u-vol-log { align-content: start; min-height: var(--u-vol-pair, 72px); max-height: var(--u-vol-pair, 168px); overflow: auto; }
   .u-vol-fold { display: none; }
   .u-vol-acts { flex-wrap: nowrap; }
   .u-vol-acts button { min-width: 44px; padding: 0 8px; font-size: 13px; }
