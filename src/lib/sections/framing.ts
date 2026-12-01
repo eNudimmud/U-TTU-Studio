@@ -320,7 +320,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     id: "leading-lines",
     family: "composition",
     terms: T("Leading lines", "Lignes directrices · lignes de fuite", "Führungslinien", "Líneas guía · líneas de fuga"),
-    aliases: [{ id: "diagonal", terms: T("Diagonal composition", "Composition en diagonale", "Diagonalkomposition", "Composición diagonal") }],
+    aliases: [{ id: "diagonal", terms: T("Diagonal composition", "Composition en diagonale", "Diagonalkomposition", "Composición diagonal") }, { id: "vanishing-point", terms: T("Deep vanishing-point space", "Espace en point de fuite profond", "Tiefer Fluchtpunkt · tiefe Raumflucht", "Espacio en punto de fuga profundo") }],
     prompt: "Leading lines: camera placed on the axis of the strongest lines in view, so they converge on the main subject.",
     variants: [
       { id: "diagonal", label: T("Diagonal composition", "Composition en diagonale", "Diagonalkomposition", "Composición diagonal"), prompt: "Diagonal composition: the main subject and the main lines run from one corner of the frame to the opposite corner." },
@@ -374,7 +374,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     id: "anamorphic",
     family: "lens-focus",
     terms: T("Anamorphic lens", "Objectif anamorphique", "Anamorphot · anamorphotisches Objektiv", "Lente anamórfica"),
-    aliases: [],
+    aliases: [{ id: "anamorphic-flare", terms: T("Anamorphic flare · horizontal flare", "Flare anamorphique · flare horizontal", "Anamorphotischer Flare · horizontaler Lichtstreifen", "Destello anamórfico · flare horizontal") }],
     prompt: "Anamorphic lens look: 2.39:1 letterboxed frame, out-of-focus highlights stretched into vertical ovals, a thin horizontal flare streak across bright lights, slight barrel bend at the edges.",
     variants: [],
     uses: ["shoot", "motion"],
@@ -458,7 +458,7 @@ export const FRAMING_CARDS: FramingCard[] = [
     id: "push-in",
     family: "movement",
     terms: T("Push-in · dolly in", "Travelling avant", "Ranfahrt · Kamerafahrt nach vorn", "Travelling de acercamiento · dolly in"),
-    aliases: [{ id: "pull-back", terms: T("Pull-back · dolly out", "Travelling arrière", "Rückfahrt", "Travelling de alejamiento · dolly out") }, { id: "zoom", terms: T("Zoom in / zoom out", "Zoom avant / zoom arrière", "Zoom · Zoomfahrt", "Zoom in · zoom out") }, { id: "crash-zoom", terms: T("Crash zoom · snap zoom", "Zoom brusque · zoom éclair", "Crash-Zoom · Schnellzoom", "Zoom brusco") }],
+    aliases: [{ id: "pull-back", terms: T("Pull-back · dolly out", "Travelling arrière", "Rückfahrt", "Travelling de alejamiento · dolly out") }, { id: "zoom", terms: T("Zoom in / zoom out", "Zoom avant / zoom arrière", "Zoom · Zoomfahrt", "Zoom in · zoom out") }, { id: "constant-zoom", terms: T("Constant zoom · continuous zoom", "Zoom constant · zoom continu", "Konstanter Zoom · Dauerzoom", "Zoom constante · zoom continuo") }, { id: "crash-zoom", terms: T("Crash zoom · snap zoom", "Zoom brusque · zoom éclair", "Crash-Zoom · Schnellzoom", "Zoom brusco") }],
     prompt: "Push-in: the camera travels slowly forward toward the main subject, from a wide framing to a medium close-up, steady speed, no cut.",
     variants: [
       { id: "pull-back", label: T("Pull-back", "Travelling arrière", "Rückfahrt", "Travelling de alejamiento · dolly out"), prompt: "Pull-back: the camera travels slowly backward away from the main subject, revealing more of the surroundings.", arrow: "back" },
@@ -504,6 +504,17 @@ export const FRAMING_CARDS: FramingCard[] = [
     uses: ["motion", "shoot"],
     image: { kind: "clip", mp4: "/promptotheque/framing/arc.mp4", webm: "/promptotheque/framing/arc.webm", poster: "/promptotheque/framing/arc-poster.webp" },
   },
+  {
+    id: "corkscrew",
+    family: "movement",
+    terms: T("Corkscrew camera · spiral move", "Caméra en tire-bouchon · travelling hélicoïdal", "Korkenzieherfahrt · spiralförmige Kamerafahrt", "Cámara en sacacorchos · travelling helicoidal"),
+    aliases: [],
+    prompt: "Corkscrew camera: the camera travels in a continuous helix around the main subject, circling while rising or descending, the path a tightening or widening spiral, no cut.",
+    variants: [],
+    uses: ["motion", "shoot"],
+    image: { kind: "clip", mp4: "/promptotheque/framing/corkscrew.mp4", webm: "/promptotheque/framing/corkscrew.webm", poster: "/promptotheque/framing/corkscrew-poster.webp" },
+  },
+
   {
     id: "dolly-zoom",
     family: "movement",

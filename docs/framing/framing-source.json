@@ -788,6 +788,13 @@
           "fr": "Composition en diagonale",
           "de": "Diagonalkomposition",
           "es": "Composición diagonal"
+        },
+        {
+          "from": "vanishing-point",
+          "en": "Deep vanishing-point space",
+          "fr": "Espace en point de fuite profond",
+          "de": "Tiefer Fluchtpunkt · tiefe Raumflucht",
+          "es": "Espacio en punto de fuga profundo"
         }
       ],
       "definition": "Lines in the set (floorboards, beams, rails) lead the eye to the subject.",
@@ -897,7 +904,15 @@
         "de": "Anamorphot · anamorphotisches Objektiv",
         "es": "Lente anamórfica"
       },
-      "aliases": [],
+      "aliases": [
+        {
+          "from": "anamorphic-flare",
+          "en": "Anamorphic flare · horizontal flare",
+          "fr": "Flare anamorphique · flare horizontal",
+          "de": "Anamorphotischer Flare · horizontaler Lichtstreifen",
+          "es": "Destello anamórfico · flare horizontal"
+        }
+      ],
       "definition": "Widescreen lens with oval out-of-focus highlights and slight edge bending.",
       "prompt": "Anamorphic lens look: 2.39:1 letterboxed frame, out-of-focus highlights stretched into vertical ovals, a thin horizontal flare streak across bright lights, slight barrel bend at the edges.",
       "illustration": {
@@ -1109,6 +1124,13 @@
           "fr": "Zoom brusque · zoom éclair",
           "de": "Crash-Zoom · Schnellzoom",
           "es": "Zoom brusco"
+        },
+        {
+          "from": "constant-zoom",
+          "en": "Constant zoom · continuous zoom",
+          "fr": "Zoom constant · zoom continu",
+          "de": "Konstanter Zoom · Dauerzoom",
+          "es": "Zoom constante · zoom continuo"
         }
       ],
       "definition": "The camera physically moves toward the subject.",
@@ -1268,6 +1290,28 @@
           },
           "end": {
             "reuse": "profile"
+          }
+        },
+        "clip": "see motion-manifest.json"
+      }
+    },
+    {
+      "id": "corkscrew",
+      "family": "movement",
+      "terms": {
+        "en": "Corkscrew camera · spiral move",
+        "fr": "Caméra en tire-bouchon · travelling hélicoïdal",
+        "de": "Korkenzieherfahrt · spiralförmige Kamerafahrt",
+        "es": "Cámara en sacacorchos · travelling helicoidal"
+      },
+      "aliases": [],
+      "definition": "The camera spirals around the subject in a rising or descending helix.",
+      "prompt": "Corkscrew camera: the camera travels in a continuous helix around the main subject, circling while rising or descending, the path a tightening or widening spiral, no cut.",
+      "illustration": {
+        "mode": "clip",
+        "frames": {
+          "start": {
+            "reuse": "three-quarter"
           }
         },
         "clip": "see motion-manifest.json"
@@ -1534,10 +1578,10 @@
       "relational": 3,
       "composition": 6,
       "lens-focus": 9,
-      "movement": 9
+      "movement": 10
     },
     "cards_before": 76,
-    "cards_after": 46,
+    "cards_after": 47,
     "modes": {
       "generate": 32,
       "reuse-base": 2,
@@ -1552,5 +1596,10 @@
     "base_regeneration": 0,
     "estimated_attempts": 94
   },
-  "prompt_rules": "Copy prompts describe only camera, framing, lens or movement with generic subject words (the main subject, a second subject, the foreground element, the background). They never name the reference scene; scene wording lives only in illustration.prompt. Movement cards say what to do in video and, where useful, in a still."
+  "prompt_rules": "Copy prompts describe only camera, framing, lens or movement with generic subject words (the main subject, a second subject, the foreground element, the background). They never name the reference scene; scene wording lives only in illustration.prompt. Movement cards say what to do in video and, where useful, in a still.",
+  "alias_additions_2026-11-30": {
+    "constant-zoom": "alias of push-in (existing zoom variant already covers a continuous lens zoom)",
+    "vanishing-point": "alias of leading-lines (lignes de fuite); the deep recession is also the wide-angle look",
+    "anamorphic-flare": "alias of anamorphic (the card already shows a horizontal flare streak)"
+  }
 }

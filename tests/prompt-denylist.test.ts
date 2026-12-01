@@ -37,7 +37,7 @@ function hits(text: string, words: readonly string[]): string[] {
 }
 
 test("every style prompt shown, copied or put in the bar describes the style, never a scene", () => {
-  assert.equal(STYLE_RECIPES.length, 88);
+  assert.equal(STYLE_RECIPES.length, 90);
   for (const style of STYLE_RECIPES) {
     // What the card shows (blurb), what Copy and « Use in the bar » send (styleInstruction), and the palette.
     const shown = `${style.treatment}\n${style.palette}\n${style.avoid}`;

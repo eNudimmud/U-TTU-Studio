@@ -3099,6 +3099,7 @@
       "tracking": "The camera moves sideways, parallel to the action.",
       "crane": "The camera rises or descends through space on an arm.",
       "arc": "The camera circles around the subject.",
+      "corkscrew": "The camera spirals around the subject in a rising or descending helix.",
       "dolly-zoom": "Dolly and zoom in opposite directions: the subject keeps its size while the background stretches or shrinks.",
       "handheld": "Operated on the shoulder or in hand; a small organic shake.",
       "long-take": "A whole scene in one unbroken shot, no cut."

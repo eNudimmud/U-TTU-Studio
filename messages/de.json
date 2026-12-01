@@ -3099,6 +3099,7 @@
       "tracking": "Die Kamera fährt seitlich, parallel zur Handlung.",
       "crane": "Die Kamera steigt oder sinkt an einem Arm durch den Raum.",
       "arc": "Die Kamera kreist um das Motiv.",
+      "corkscrew": "Die Kamera steigt oder sinkt in einer Schraubenlinie um das Motiv.",
       "dolly-zoom": "Fahrt und Zoom gegenläufig: das Motiv behält seine Größe, der Hintergrund dehnt sich oder schrumpft.",
       "handheld": "Auf der Schulter oder in der Hand geführt; ein leichtes, organisches Wackeln.",
       "long-take": "Eine ganze Szene in einer ununterbrochenen Einstellung, ohne Schnitt."
