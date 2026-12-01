@@ -1416,6 +1416,40 @@ test("a camera at 85 mm letterboxes 2.39 and the framing changes the picture", a
   await prove("fr", 390, 844, "fr-390-lens");
 });
 
+function near(a: string | null, b: string | null): boolean {
+  const left = (a ?? "").split(",").map(Number);
+  const right = (b ?? "").split(",").map(Number);
+  if (left.length !== 3 || right.length !== 3 || left.some(value => !Number.isFinite(value)) || right.some(value => !Number.isFinite(value))) return false;
+  return left.every((value, index) => Math.abs(value - right[index]) < 0.2);
+}
+
+async function matteGrid(page: Page, stage: Locator): Promise<number[]> {
+  const matte = stage.locator("[data-volume-matte]");
+  const stageBox = await stage.boundingBox();
+  const matteBox = await matte.boundingBox();
+  if (!stageBox || !matteBox) return [];
+  const png = await stage.screenshot();
+  return page.evaluate(async ({ bytes, sw, sh, mx, my, mw, mh, sx, sy }) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+    const scaleX = bitmap.width / sw;
+    const scaleY = bitmap.height / sh;
+    const x = Math.max(0, Math.round((mx - sx) * scaleX));
+    const y = Math.max(0, Math.round((my - sy) * scaleY));
+    const w = Math.max(1, Math.min(bitmap.width - x, Math.round(mw * scaleX)));
+    const h = Math.max(1, Math.min(bitmap.height - y, Math.round(mh * scaleY)));
+    const canvas = document.createElement("canvas");
+    canvas.width = 48;
+    canvas.height = 20;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return [];
+    ctx.drawImage(bitmap, x, y, w, h, 0, 0, 48, 20);
+    const data = ctx.getImageData(0, 0, 48, 20).data;
+    const tones: number[] = [];
+    for (let i = 0; i < data.length; i += 4) tones.push((data[i] + data[i + 1] + data[i + 2]) / 765);
+    return tones;
+  }, { bytes: Array.from(png), sw: stageBox.width, sh: stageBox.height, mx: matteBox.x, my: matteBox.y, mw: matteBox.width, mh: matteBox.height, sx: stageBox.x, sy: stageBox.y });
+}
+
 async function toneGrid(page: Page, locator: Locator): Promise<number[]> {
   const png = await locator.screenshot();
   return page.evaluate(async (bytes: number[]) => {
@@ -1438,6 +1472,19 @@ function toneGap(a: number[], b: number[]): number {
   if (!n) return 1;
   let gap = 0;
   for (let i = 0; i < n; i += 1) gap += Math.abs(a[i] - b[i]);
+  return gap / n;
+}
+
+function toneShape(a: number[], b: number[]): number {
+  const n = Math.min(a.length, b.length);
+  if (!n) return 1;
+  let sumA = 0;
+  let sumB = 0;
+  for (let i = 0; i < n; i += 1) { sumA += a[i]; sumB += b[i]; }
+  const midA = sumA / n;
+  const midB = sumB / n;
+  let gap = 0;
+  for (let i = 0; i < n; i += 1) gap += Math.abs(a[i] - midA - (b[i] - midB));
   return gap / n;
 }
 
@@ -1629,22 +1676,50 @@ test("rendering a shot shows that camera, not the automatic frame", async ({ pag
   await page.setViewportSize({ width: 1280, height: 800 });
   const { sheet, banned } = await openTool(page, "fr");
   await build(page, TERRACE);
-  await sheet.locator("[data-volume-tab='cameras']").click();
-  await sheet.locator("[data-volume-add-camera]").click();
-  await sheet.locator("[data-volume-aspect]").selectOption("2.39");
-  await sheet.locator("[data-volume-look]").click();
-  await expect(sheet.locator("[data-volume-matte]")).toBeVisible();
-  const looked = await toneGrid(page, sheet.locator("[data-volume-stage]"));
-  await sheet.locator("[data-volume-tab='shots']").click();
-  await sheet.locator("[data-volume-render]").click();
-  await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "camera", { timeout: 20_000 });
-  await expect(page.locator("[data-rep3d-state]")).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
-  const rendered = await toneGrid(page, page.locator("[data-rep3d-stage]"));
-  expect(toneGap(looked, rendered)).toBeLessThan(0.18);
+  await sheet.locator("[data-volume-lights]").click();
+  await sheet.locator("[data-volume-light='dusk']").click();
+  await sheet.locator("[data-volume-lights]").click();
+  const shoot = async (focal: string, tilt: string) => {
+    await sheet.locator("[data-volume-tab='cameras']").click();
+    if (await sheet.locator("[data-volume-camera]").count() === 0) await sheet.locator("[data-volume-add-camera]").click();
+    else await sheet.locator("[data-volume-camera]").first().click();
+    await sheet.locator(`[data-volume-focal='${focal}']`).click();
+    await sheet.locator("[data-volume-aspect]").selectOption("2.39");
+    await sheet.locator("[data-volume-tilt]").fill(tilt);
+    await sheet.locator("[data-volume-tilt]").blur();
+    await sheet.locator("[data-volume-look]").click();
+    await expect(sheet.locator("[data-volume-stage] [data-volume-matte]")).toBeVisible();
+    const looked = await matteGrid(page, sheet.locator("[data-volume-stage]"));
+    const eye = await sheet.locator("[data-volume-stage]").getAttribute("data-cam");
+    await sheet.locator("[data-volume-tab='shots']").click();
+    await sheet.locator("[data-volume-render]").click();
+    await expect(page.locator(".u-rep3d")).toHaveAttribute("data-invent", "camera", { timeout: 20_000 });
+    await expect(page.locator("[data-rep3d-state]")).toHaveAttribute("data-rep3d-state", "ready", { timeout: 20_000 });
+    const hint = page.locator("[data-rep3d-hint]");
+    if (await hint.count()) await hint.click();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))));
+    const stage = page.locator("[data-rep3d-stage]");
+    const rendered = await matteGrid(page, stage);
+    return { looked, rendered, eye, shown: await stage.getAttribute("data-eye"), sun: await stage.getAttribute("data-sun"), fov: await stage.getAttribute("data-volume-fov") };
+  };
+  const wide = await shoot("24", "-18");
+  expect(wide.sun).toMatch(/^dusk,/);
+  expect(near(wide.eye, wide.shown)).toBe(true);
+  expect(toneShape(wide.looked, wide.rendered)).toBeLessThan(0.06);
+  expect(toneGap(wide.looked, wide.rendered)).toBeLessThan(0.16);
   await page.locator("[data-rep3d-capture]").click();
   await expect(page.locator("[data-capture-done]")).toHaveAttribute("data-capture-h", "640", { timeout: 90_000 });
   await expect(page.locator("[data-rep3d-create]")).toContainText(/crédit/i);
+  await page.locator("[data-rep3d-lead='back']").click();
+  await page.locator("[data-rep3d-lead='back']").click();
+  await expect(sheet.locator("[data-volume-stage]")).toBeVisible();
+  const tight = await shoot("85", "0");
+  expect(near(tight.eye, tight.shown)).toBe(true);
+  expect(toneShape(tight.looked, tight.rendered)).toBeLessThan(0.06);
+  expect(toneGap(tight.looked, tight.rendered)).toBeLessThan(0.16);
+  expect(Number(wide.fov)).toBeGreaterThan(Number(tight.fov) + 8);
+  expect(toneGap(wide.rendered, tight.rendered)).toBeGreaterThan(0.05);
+  expect(toneShape(wide.rendered, tight.rendered)).toBeGreaterThan(0.05);
   expect(banned).toEqual([]);
 });
 

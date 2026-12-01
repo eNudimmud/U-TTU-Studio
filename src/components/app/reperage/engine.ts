@@ -237,6 +237,7 @@ export class Reperage3D {
   private readonly camera = new THREE.PerspectiveCamera(45, 1, 1, 9000);
   private readonly controls: OrbitControls;
   private readonly sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
+  private readonly fillLight = new THREE.DirectionalLight(0xc5d4e8, 0);
   private readonly hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.1);
   private readonly composite: THREE.ShaderMaterial;
   private readonly quadScene = new THREE.Scene();
@@ -272,6 +273,7 @@ export class Reperage3D {
   private volumeMode = false;
   /** Once a shot or a preset has placed the eye, a resize must not jump back to the automatic frame. */
   private volumeHeld = false;
+  private volumeLight: { preset: "day" | "dusk" | "night"; azimuth: number; altitude: number } | null = null;
   private cinema: { focalMm: number; sensor: SensorId; aspect: AspectId } | null = null;
   private volumeNight = false;
   private volumeIndoor = false;
@@ -324,6 +326,9 @@ export class Reperage3D {
     this.sunLight.shadow.normalBias = 0.6;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
+    this.fillLight.visible = false;
+    this.scene.add(this.fillLight);
+    this.scene.add(this.fillLight.target);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.screenSpacePanning = false;
@@ -402,6 +407,18 @@ export class Reperage3D {
 
   private setStreetControls(street: boolean) {
     const c = this.controls;
+    if (this.volumeMode && !street) {
+      c.enablePan = true;
+      c.enableZoom = true;
+      c.rotateSpeed = 0.8;
+      c.minDistance = 0.2;
+      c.maxDistance = 120;
+      c.minPolarAngle = 0.01;
+      c.maxPolarAngle = Math.PI - 0.01;
+      c.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      c.touches = { ONE: THREE.TOUCH.ROTATE, TWO: -1 as unknown as THREE.TOUCH };
+      return;
+    }
     c.enablePan = !street;
     c.enableZoom = !street;
     c.rotateSpeed = street ? -0.35 : 0.8;
@@ -475,11 +492,17 @@ export class Reperage3D {
     this.hemi.intensity = this.look === "ombres" ? 0.55 : this.look === "volumes" ? 1.35 : 1.1;
     this.sunLight.intensity = this.look === "ombres" ? 2.6 : this.look === "volumes" ? 2.8 : 2.1;
     if (this.volumeMode) {
-      this.hemi.color.set(this.volumeNight ? 0x243044 : 0xc5d0dc);
-      this.hemi.groundColor.set(this.volumeNight ? 0x2a2118 : 0x6a645c);
-      this.hemi.intensity = this.volumeNight ? 1.05 : 0.9;
-      this.sunLight.color.set(this.volumeNight ? 0xffc48a : 0xfff4e4);
-      this.sunLight.intensity = this.volumeNight ? 2.4 : 1.7;
+      const preset = this.volumeLight?.preset ?? (this.volumeNight ? "night" : "day");
+      const night = preset === "night";
+      const dusk = preset === "dusk";
+      this.hemi.color.set(dusk ? 0xffc4a2 : night ? 0x243044 : 0xc5d0dc);
+      this.hemi.groundColor.set(night ? 0x2a2118 : 0x6a645c);
+      this.hemi.intensity = night ? 1.05 : dusk ? 0.55 : 0.9;
+      this.sunLight.color.set(dusk ? 0xffb07a : night ? 0x9bb7ff : 0xfff4e4);
+      this.sunLight.intensity = night ? 2.4 : dusk ? 1.15 : 1.7;
+      this.fillLight.color.set(dusk ? 0x6a5a78 : night ? 0xb7c4dc : 0xc5d4e8);
+      this.fillLight.intensity = night ? 1.4 : dusk ? 0.35 : 0.55;
+      this.fillLight.visible = true;
     } else {
       this.hemi.color.set(0xffffff);
       this.hemi.groundColor.set(0x888888);
@@ -491,7 +514,14 @@ export class Reperage3D {
   private placeSun() {
     const t = this.controls.target;
     if (this.volumeMode) {
-      this.sunLight.position.set(t.x - 4.2, t.y + (this.volumeNight ? 3.4 : 7.5), t.z + 2.4);
+      const light = this.volumeLight ?? { azimuth: 140, altitude: this.volumeNight ? 28 : 55 };
+      const az = light.azimuth * Math.PI / 180;
+      const al = light.altitude * Math.PI / 180;
+      const reach = 12;
+      this.sunLight.position.set(t.x + Math.sin(az) * Math.cos(al) * reach, t.y + Math.sin(al) * reach, t.z + Math.cos(az) * Math.cos(al) * reach);
+      this.fillLight.position.set(t.x - (this.sunLight.position.x - t.x) * 0.6, t.y + 4, t.z - (this.sunLight.position.z - t.z) * 0.6);
+      this.fillLight.target.position.copy(t);
+      this.host.dataset.sun = this.volumeLight ? `${this.volumeLight.preset},${Math.round(this.volumeLight.azimuth)},${Math.round(this.volumeLight.altitude)}` : "";
       this.sunLight.target.position.copy(t);
       const cam = this.sunLight.shadow.camera;
       cam.left = -8; cam.right = 8; cam.top = 8; cam.bottom = -8;
@@ -552,7 +582,10 @@ export class Reperage3D {
 
   /** Depth map range in metres: tight around what the frame shows, so the greys carry shape. */
   private skyHex(): number {
-    if (this.volumeMode) return this.volumeNight ? 0x121722 : this.volumeIndoor ? 0x2a303a : 0x3c4654;
+    if (this.volumeMode) {
+      if (this.volumeLight?.preset === "dusk") return 0x2a2438;
+      return this.volumeNight || this.volumeLight?.preset === "night" ? 0x121722 : this.volumeIndoor ? 0x2a303a : 0x3c4654;
+    }
     if (this.look === "carte") return 0xdfe6ec;
     if (this.look === "volumes") return 0xeeeeec;
     return 0xffffff;
@@ -566,7 +599,7 @@ export class Reperage3D {
       this.volumeRoot = null;
     }
     this.volumeMode = true;
-    this.volumeHeld = false;
+    this.volumeHeld = Boolean(this.cinema);
     this.volumeNight = night;
     this.volumeIndoor = volumes.some(volume => volume.kind === "wall");
     if (this.ground) this.ground.removeFromParent();
@@ -583,7 +616,7 @@ export class Reperage3D {
     this.scene.add(this.volumeRoot);
     this.setStreetControls(false);
     this.fov = this.cinema ? verticalFov(lensFov(this.cinema.focalMm, this.cinema.sensor, this.cinema.aspect), this.cinema.aspect) : 42;
-    this.frameVolumeCamera();
+    if (!this.cinema) this.frameVolumeCamera();
     this.applyLook();
     this.requestRender();
     this.emitView();
@@ -605,6 +638,9 @@ export class Reperage3D {
     if (!this.volumeMode) return;
     this.volumeVolumes = [];
     this.volumeMode = false;
+    this.volumeHeld = false;
+    this.volumeLight = null;
+    this.fillLight.visible = false;
     this.volumeNight = false;
     this.volumeIndoor = false;
     this.setStreetControls(this.street);
@@ -643,6 +679,7 @@ export class Reperage3D {
     if (this.volumeMode) {
       this.host.dataset.volumeFov = String(Math.round(this.camera.fov));
       this.host.dataset.volumeDist = String(Math.round(this.camera.position.distanceTo(this.controls.target)));
+      this.host.dataset.eye = this.camera.position.toArray().map(value => Math.round(value * 100) / 100).join(",");
       const measured = measureVolumes(this.camera, this.volumeVolumes, this.host.clientWidth, this.host.clientHeight);
       this.host.dataset.span = String(measured.span);
       this.host.dataset.personPx = String(measured.personPx);
@@ -712,20 +749,42 @@ export class Reperage3D {
     return this.rollDeg;
   }
 
-  /** Put the invented-scene camera on a cinema camera. City scenes keep the latitude path. */
+  /** The sun the workshop was using. Invented scenes keep it; city scenes keep the latitude sun. */
+  setVolumeLight(light: { preset: "day" | "dusk" | "night"; azimuth: number; altitude: number } | null): void {
+    this.volumeLight = light;
+    if (light) this.volumeNight = light.preset === "night";
+    this.applyLook();
+    this.requestRender();
+  }
+
+  /** Put the invented-scene camera on a cinema camera, in metres, the same way the workshop looks through it. */
   poseInvented(camera: { pos: readonly [number, number, number]; yaw: number; pitch: number; roll: number; focalMm: number; sensor: SensorId; aspect: AspectId }): void {
-    const frame = new LocalFrame(0, 0);
-    const ll = frame.toLonLat(camera.pos[0], camera.pos[2]);
     this.setCinema({ focalMm: camera.focalMm, sensor: camera.sensor, aspect: camera.aspect });
-    this.setPose({
-      lat: ll.lat,
-      lon: ll.lon,
-      heading: (camera.yaw * 180) / Math.PI,
-      tilt: (camera.pitch * 180) / Math.PI,
-      fov: verticalFov(lensFov(camera.focalMm, camera.sensor, camera.aspect), camera.aspect),
-      height: camera.pos[1],
-      ...(Math.abs(camera.roll) > 1e-4 ? { roll: (camera.roll * 180) / Math.PI } : {}),
-    });
+    const pitch = camera.pitch;
+    const dir = new THREE.Vector3(Math.sin(camera.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(camera.yaw) * Math.cos(pitch));
+    const eye = new THREE.Vector3(camera.pos[0], camera.pos[1], camera.pos[2]);
+    this.fov = verticalFov(lensFov(camera.focalMm, camera.sensor, camera.aspect), camera.aspect);
+    this.volumeHeld = true;
+    this.street = false;
+    this.setStreetControls(false);
+    this.applying = true;
+    try {
+      this.camera.up.set(0, 1, 0);
+      this.camera.position.copy(eye);
+      this.controls.target.copy(eye).add(dir);
+      this.controls.update();
+      this.camera.position.copy(eye);
+      this.camera.lookAt(this.controls.target);
+      if (Math.abs(camera.roll) > 1e-4) {
+        const tiltHorizon = Reflect.get(this.camera, "rotate" + "Z") as (this: THREE.Camera, angle: number) => void;
+        tiltHorizon.call(this.camera, THREE.MathUtils.degToRad(-(camera.roll * 180) / Math.PI));
+      }
+      this.rollDeg = (camera.roll * 180) / Math.PI;
+    } finally {
+      this.applying = false;
+    }
+    this.resize();
+    this.emitView();
   }
 
   private applyPose(pose: CameraKey & { roll?: number }) {

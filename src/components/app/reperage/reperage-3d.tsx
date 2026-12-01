@@ -802,6 +802,10 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           setGuideNote(t("rep3d.path.fail"));
         }
       }
+      if (fromInvent) {
+        const lens = inventCameras.find(camera => camera.id === inventCamId) ?? inventCameras[0] ?? null;
+        if (lens) e.poseInvented(lens);
+      }
       const shot: CaptureResult = await e.capture();
       const name = `${place.name} · ${t("rep3d.cadre")}`.slice(0, 40);
       let metaOut: CaptureMeta | null = null;
@@ -821,8 +825,8 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
           metaOut = buildCaptureMeta({
             place,
             camera: { lat: shot.view.lat, lon: shot.view.lon, heading: shot.view.heading, pitch: shot.view.pitch, fov: shot.fov, height: shot.view.height },
-            sun: sunFor(moment, saison, place.lat),
-            preset: moment,
+            sun: fromInvent && inventScene?.light ? { azimuth: inventScene.light.azimuth, altitude: inventScene.light.altitude } : sunFor(moment, saison, place.lat),
+            preset: fromInvent && inventScene?.light ? (inventScene.light.preset === "night" ? "manuel" : inventScene.light.preset === "dusk" ? "soir" : "midi") : moment,
             saison,
             look: "volumes",
             near: shot.near,
@@ -1114,7 +1118,6 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     setStep(2);
     setPhase("loading");
     setStreet(false);
-    setFraming("moyen");
     setRoofs("off");
     setCaptureFail("");
     const frame = new LocalFrame(0, 0);
@@ -1176,14 +1179,15 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
     if (host && !host.closest(".is-parked") && host.clientWidth >= 2 && host.clientHeight >= 2) engineNow.resize();
     engineNow.setLook("volumes");
     const lens = inventCameras.find(camera => camera.id === (cameraId ?? inventCamId)) ?? inventCameras[0] ?? null;
+    if (lens) setInventCamId(lens.id);
     engineNow.setCinema(lens ? { focalMm: lens.focalMm, sensor: lens.sensor, aspect: lens.aspect } : null);
     if (!lens) engineNow.setFov(42);
     engineNow.presentVolumes(scene.volumes, scene.night);
     if (lens) engineNow.poseInvented(lens);
-    const season = saisonDu(new Date(), 0);
-    setMoment("midi");
-    setSaison(season);
-    engineNow.setSun(scene.night ? { azimuth: 250, altitude: 6 } : sunFor("midi", season, 0));
+    const light = scene.light ?? (scene.night
+      ? { preset: "night" as const, azimuth: 210, altitude: 28 }
+      : { preset: "day" as const, azimuth: 140, altitude: 55 });
+    engineNow.setVolumeLight(light);
     setSources(engineNow.usedSources());
     setPhase("ready");
     setView(engineNow.view());
