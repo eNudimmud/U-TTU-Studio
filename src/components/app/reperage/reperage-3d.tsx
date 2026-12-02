@@ -400,8 +400,18 @@ export function Reperage3DSheet({ onClose, onCapture, onCaptured, onStreetPhoto,
       offer.dataset.resumeGap = String(Math.round(head.getBoundingClientRect().bottom + 8 - offer.getBoundingClientRect().top));
     };
     fix();
+    const started = performance.now();
+    let frame = 0;
+    const tick = () => {
+      fix();
+      if (performance.now() - started < 800) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
     const timer = window.setTimeout(fix, 30);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
   }, [step, invent, resume]);
 
   useEffect(() => () => { if (captured) URL.revokeObjectURL(captured.url); }, [captured]);

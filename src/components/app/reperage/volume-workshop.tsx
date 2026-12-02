@@ -228,13 +228,27 @@ function settleChat(): void {
   if (estimate instanceof HTMLElement) rows.push(estimate);
   const compose = chat.querySelector(":scope > .u-vol-compose");
   if (compose instanceof HTMLElement) rows.push(compose);
+  // A reply that has already parked the list under the header scrolls clear of the footer. While the list is in the band, the cut row moves below the footer instead, so the list stays put.
+  const scroller = chat.closest(".u-rv-body");
+  const listTop = document.querySelector(".u-vol-panel:not(.u-vol-chat)")?.getBoundingClientRect().top ?? 0;
+  const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+  const parked = listTop < head - 1;
+  if (parked && scroller instanceof HTMLElement) {
+    let drop = 0;
+    for (const row of rows) {
+      const box = row.getBoundingClientRect();
+      if (box.height < 8 || box.width < 8) continue;
+      if (box.top < foot - 1 && box.bottom > foot + 1) drop = Math.max(drop, box.bottom - (foot - 8));
+    }
+    if (drop > 0.5) scroller.scrollTop += drop;
+    return;
+  }
   for (const row of rows) {
     const box = row.getBoundingClientRect();
     if (box.height < 8 || box.width < 8) continue;
     if (box.top < foot - 1 && box.bottom > foot + 1) {
       row.style.marginTop = `${Math.ceil(foot - box.top + 1)}px`;
       row.dataset.volumeShift = "1";
-      return;
     }
   }
 }
@@ -325,6 +339,105 @@ function fitNarrowList(list: HTMLElement, pieces: HTMLElement | null, scroller: 
     if (pieces.style.overflowY !== "scroll") pieces.style.flex = "0 0 auto";
   } else if (scroll > 0) pieces.scrollTop = scroll;
   settleChat();
+}
+
+// The stage and a short piece card share one phone screen. Scroll the stage under the header, then give
+// height back from the stage and from extra piece rows until Add and the actions both sit inside the bars.
+function clearCompact(scroller: HTMLElement): void {
+  const work = scroller.querySelector(".u-vol-work");
+  if (!(work instanceof HTMLElement)) return;
+  delete work.dataset.volumeCompact;
+  const dock = work.querySelector(".u-vol-dock");
+  if (dock instanceof HTMLElement) {
+    dock.style.maxHeight = "";
+    dock.style.minHeight = "";
+    dock.style.overflowY = "";
+  }
+}
+
+function seatSelection(scroller: HTMLElement): void {
+  if (window.matchMedia("(min-width: 1100px)").matches) {
+    clearCompact(scroller);
+    return;
+  }
+  const stage = scroller.querySelector(".u-vol-stage");
+  const list = scroller.querySelector(".u-vol-panel:not(.u-vol-chat)");
+  const pieces = list?.querySelector(".u-vol-pieces");
+  const head = document.querySelector(".u-rv-top");
+  const foot = document.querySelector(".u-rv-foot");
+  const work = stage?.closest(".u-vol-work");
+  if (!(stage instanceof HTMLElement) || !(list instanceof HTMLElement) || !(pieces instanceof HTMLElement) || !(head instanceof HTMLElement) || !(foot instanceof HTMLElement) || !(work instanceof HTMLElement)) return;
+  if (list.querySelectorAll("[data-volume-piece]").length > 6) {
+    clearCompact(scroller);
+    return;
+  }
+  work.dataset.volumeCompact = "1";
+  delete list.dataset.volumeCapped;
+  list.style.maxHeight = "";
+  list.style.height = "";
+  releaseListFit(list, pieces);
+  stage.style.height = "";
+  stage.style.minHeight = "";
+  const dock = work.querySelector(".u-vol-dock");
+  if (dock instanceof HTMLElement) {
+    dock.style.maxHeight = "";
+    dock.style.minHeight = "";
+    dock.style.overflowY = "";
+  }
+  const header = () => head.getBoundingClientRect().bottom;
+  const footer = () => foot.getBoundingClientRect().top;
+  const align = () => {
+    const delta = stage.getBoundingClientRect().top - (header() + 8);
+    if (Math.abs(delta) > 0.5) scroller.scrollTop += delta;
+  };
+  const past = () => {
+    const lowest = [...list.querySelectorAll("[data-volume-act]")].reduce((end, node) => Math.max(end, node.getBoundingClientRect().bottom), list.getBoundingClientRect().bottom);
+    return lowest - footer();
+  };
+  align();
+  let over = past();
+  if (over > 1) {
+    const next = Math.max(120, Math.floor(stage.getBoundingClientRect().height - over - 1));
+    stage.style.height = `${next}px`;
+    stage.style.minHeight = `${next}px`;
+    align();
+    over = past();
+  }
+  if (over > 1) {
+    const buttons = [...pieces.querySelectorAll<HTMLElement>("[data-volume-piece]")];
+    const first = buttons[0];
+    if (first) {
+      const row = first.getBoundingClientRect().height;
+      const below = buttons.find(button => button.getBoundingClientRect().top > first.getBoundingClientRect().top + row * 0.5);
+      const pitch = below ? below.getBoundingClientRect().top - first.getBoundingClientRect().top : row;
+      if (pitch >= row && row >= 20) {
+        const rowsNow = Math.max(1, Math.round(pieces.getBoundingClientRect().height / pitch));
+        const rows = Math.max(1, rowsNow - Math.ceil(over / pitch));
+        const height = Math.ceil(row + (rows - 1) * pitch);
+        pieces.style.flex = `0 0 ${height}px`;
+        pieces.style.maxHeight = `${height}px`;
+        pieces.style.overflowX = "hidden";
+        pieces.style.overflowY = pieces.scrollHeight > height + 1 ? "scroll" : "hidden";
+        align();
+      }
+    }
+  }
+  align();
+  // Measured after the stage is parked. Shorten what is below that park, and do not align again:
+  // another align would push the piece row back through the footer.
+  let overflow = past();
+  if (overflow > 1 && dock instanceof HTMLElement) {
+    const next = Math.max(44 * 2, Math.floor(dock.getBoundingClientRect().height - overflow - 1));
+    dock.style.maxHeight = `${next}px`;
+    dock.style.minHeight = "0";
+    dock.style.overflowY = "auto";
+    overflow = past();
+  }
+  if (overflow > 1) {
+    const next = Math.max(90, Math.floor(stage.getBoundingClientRect().height - overflow - 1));
+    stage.style.height = `${next}px`;
+    stage.style.minHeight = `${next}px`;
+  }
 }
 
 function pinCappedList(list: HTMLElement, scroller: HTMLElement): void {
@@ -642,8 +755,28 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       const minList = 132;
       list.style.maxHeight = `${Math.max(minList, Math.floor(room))}px`;
       list.style.overflow = "hidden";
+      list.scrollTop = 0;
       const pieces = piecesRef.current;
-      if (pieces) fitPiecesInCard(list, pieces);
+      if (pieces) {
+        fitPiecesInCard(list, pieces);
+        const acts = list.querySelector(".u-vol-acts");
+        if (acts instanceof HTMLElement) {
+          const past = acts.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+          const field = chat.querySelector("[data-volume-input]");
+          const footTop = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+          const spare = field instanceof HTMLElement ? footTop - field.getBoundingClientRect().bottom : 0;
+          const open = list.querySelector("[data-volume-add]")?.getAttribute("aria-expanded") === "true";
+          const grow = open ? past + 2 : Math.min(past + 2, Math.max(0, spare - 1));
+          if (past > 0.5 && grow > 0.5) list.style.maxHeight = `${Math.ceil(list.getBoundingClientRect().height + grow)}px`;
+        }
+        const picked = pieces.querySelector<HTMLElement>("[aria-pressed='true']");
+        if (picked) {
+          const host = pieces.getBoundingClientRect();
+          const box = picked.getBoundingClientRect();
+          if (box.top < host.top - 1) pieces.scrollTop += box.top - host.top;
+          else if (box.bottom > host.bottom + 1) pieces.scrollTop += box.bottom - host.bottom;
+        }
+      }
     } else if (list) {
       chatRef.current?.style.removeProperty("min-height");
       const body = list.closest(".u-rv-body");
@@ -793,7 +926,32 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
       }
       // The scroll above keeps the list in the frame. A short open list can still leave one chat row across
       // the footer, and the page is already at the top, so that row moves fully below the footer on its own.
-      if (adding && listRef.current && !listRef.current.dataset.volumeCapped) settleChat();
+      // A selected piece used to scroll the stage above the header, so a drag from the selection mark missed the canvas.
+      // Bring the stage back under the header and keep the piece card, from Add through its actions, inside the same band.
+      if (selected && !adding) seatSelection(scroller);
+      else clearCompact(scroller);
+      const card = listRef.current;
+      const bar = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+      const edge = foot.getBoundingClientRect().top;
+      const fieldBox = chatRef.current?.querySelector("[data-volume-input]")?.getBoundingClientRect();
+      if (card) {
+        const over = bar + 1 - card.getBoundingClientRect().top;
+        const spare = edge - (fieldBox?.bottom ?? card.getBoundingClientRect().bottom);
+        // Pulling the list down after a send pushes the reply back through the footer. Leave the field a few pixels clear.
+        if (over > 1 && spare > 8) {
+          scroller.scrollTop = Math.max(0, scroller.scrollTop - Math.min(over, spare - 8));
+          const still = bar + 1 - card.getBoundingClientRect().top;
+          const room = edge - (chatRef.current?.querySelector("[data-volume-input]")?.getBoundingClientRect().bottom ?? card.getBoundingClientRect().bottom);
+          if (still > 1 && room > 1) card.style.marginTop = `${Math.min(Math.ceil(still), Math.floor(room - 1))}px`;
+          else card.style.marginTop = "";
+        } else card.style.marginTop = "";
+      }
+      if (listRef.current && !listRef.current.dataset.volumeCapped) settleChat();
+      if (stick && field instanceof HTMLElement) {
+        const edgeNow = foot.getBoundingClientRect().top;
+        const box = field.getBoundingClientRect();
+        if (box.height > 8 && box.bottom > edgeNow - 8) scroller.scrollTop += box.bottom - (edgeNow - 8);
+      }
     }
     if (stick) setStick(false);
     const nextWindow = readPieceWindow(piecesRef.current);
@@ -869,6 +1027,7 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     if (!spills) return;
     fitNarrowList(list, pieces, scroller instanceof HTMLElement ? scroller : null);
     if (scroller instanceof HTMLElement) pinCappedList(list, scroller);
+    settleChat();
     const nextWindow = readPieceWindow(pieces);
     setPieceWindow(prev => {
       if (!nextWindow && !prev) return prev;
@@ -877,12 +1036,208 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
     });
   }, [pieceWindow]);
 
+  // A short open list fits under the header. A chat row cut by the footer must not scroll that title away.
+  useLayoutEffect(() => {
+    const stage = document.querySelector(".u-vol-stage");
+    const resetStage = () => {
+      if (!(stage instanceof HTMLElement)) return;
+      stage.style.height = "";
+      stage.style.minHeight = "";
+    };
+    // A selected narrow stage keeps the height seatSelection just chose. Resetting it here pushes the card past the footer.
+    if (selected && !adding && !window.matchMedia("(min-width: 1100px)").matches) return;
+    // Choosing a piece while Add is open scrolls that row into view and can leave the card a few pixels past the footer.
+    // Move it back only while its top stays under the header. Shortening the stage here hides the action row.
+    if (selected && adding && !window.matchMedia("(min-width: 1100px)").matches) {
+      resetStage();
+      const card = listRef.current;
+      const scroller = card?.closest(".u-rv-body");
+      const head = document.querySelector(".u-rv-top");
+      const foot = document.querySelector(".u-rv-foot");
+      if (card instanceof HTMLElement && scroller instanceof HTMLElement && head instanceof HTMLElement && foot instanceof HTMLElement) {
+        const overflow = card.getBoundingClientRect().bottom - (foot.getBoundingClientRect().top - 1);
+        const room = card.getBoundingClientRect().top - (head.getBoundingClientRect().bottom + 1);
+        if (overflow > 0.5 && room > 1) scroller.scrollTop += Math.min(overflow, room);
+      }
+      return;
+    }
+    if (!adding || selected || window.matchMedia("(min-width: 1100px)").matches) {
+      resetStage();
+      return;
+    }
+    const list = listRef.current;
+    if (!list || list.dataset.volumeCapped || list.querySelector("[aria-pressed='true']")) {
+      resetStage();
+      return;
+    }
+    const scroller = list.closest(".u-rv-body");
+    const head = document.querySelector(".u-rv-top");
+    const foot = document.querySelector(".u-rv-foot");
+    const title = document.querySelector(".u-vol-head");
+    if (!(scroller instanceof HTMLElement) || !(head instanceof HTMLElement) || !(foot instanceof HTMLElement) || !(title instanceof HTMLElement)) return;
+    resetStage();
+    const header = head.getBoundingClientRect().bottom;
+    const footer = foot.getBoundingClientRect().top;
+    const measure = () => {
+      const titleBox = title.getBoundingClientRect();
+      const stageBox = stage instanceof HTMLElement ? stage.getBoundingClientRect() : undefined;
+      const listBox = list.getBoundingClientRect();
+      const need = titleBox.height + (stageBox?.height ?? 0) + listBox.height + 28;
+      const under = header - titleBox.top;
+      const spare = footer - listBox.bottom;
+      return { need, under, spare, stageHeight: stageBox?.height ?? 0 };
+    };
+    let box = measure();
+    if (box.need > footer - header + 8) {
+      const listTop = () => list.getBoundingClientRect().top;
+      if (stage instanceof HTMLElement && box.spare < -1) {
+        const next = Math.max(48, Math.floor(box.stageHeight + box.spare - 1));
+        stage.style.height = `${next}px`;
+        stage.style.minHeight = `${next}px`;
+        box = measure();
+      }
+      const above = header + 1 - listTop();
+      if (above > 1 && box.spare > above) scroller.scrollTop -= above;
+      return;
+    }
+    // The title can already sit clear of the header while the list still crosses the footer. The stage is
+    // between them, so shortening it lifts only the list.
+    if (stage instanceof HTMLElement && box.spare < -1) {
+      const next = Math.max(48, Math.floor(box.stageHeight + box.spare - 1));
+      stage.style.height = `${next}px`;
+      stage.style.minHeight = `${next}px`;
+      box = measure();
+    }
+    if (box.under <= 0.5 || box.under > box.spare + 1) return;
+    scroller.scrollTop -= box.under;
+  }, [adding, selected, placed.length, locale, lines]);
+
+  useEffect(() => {
+    if (adding || !selected || window.matchMedia("(min-width: 1100px)").matches) return;
+    const scroller = document.querySelector(".u-rv-body");
+    if (!(scroller instanceof HTMLElement)) return;
+    const fix = () => {
+      const list = scroller.querySelector(".u-vol-panel:not(.u-vol-chat)");
+      const dock = scroller.querySelector(".u-vol-dock");
+      const edge = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+      if (!(list instanceof HTMLElement) || !(dock instanceof HTMLElement) || edge < 40) return;
+      const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+      const field = document.querySelector("[data-volume-input]")?.getBoundingClientRect();
+      const fieldInBand = !!field && field.height > 8 && field.top >= head - 1 && field.bottom <= edge + 1;
+      const listOver = head + 1 - list.getBoundingClientRect().top;
+      const listSpare = edge - list.getBoundingClientRect().bottom;
+      if (!fieldInBand && listOver > 1 && listSpare > 1) {
+        scroller.scrollTop -= Math.min(listOver, listSpare - 1);
+        const edgeNow = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+        for (const node of scroller.querySelectorAll<HTMLElement>(".u-vol-chat > .u-rv-label, .u-vol-chat [data-volume-bubble], .u-vol-chat .u-vol-chips, .u-vol-chat [data-volume-estimate], .u-vol-chat .u-vol-compose")) {
+          const box = node.getBoundingClientRect();
+          if (box.height < 8 || box.top >= edgeNow - 1 || box.bottom <= edgeNow + 1) continue;
+          node.style.marginTop = `${Math.ceil(edgeNow - box.top + 1)}px`;
+        }
+      }
+      const lowest = [...list.querySelectorAll("[data-volume-act], [data-volume-piece]")].reduce((end, node) => Math.max(end, node.getBoundingClientRect().bottom), list.getBoundingClientRect().bottom);
+      const over = lowest - edge;
+      if (over <= 1) return;
+      const dockBox = dock.getBoundingClientRect();
+      const dockNext = Math.max(44 * 2, Math.floor(dockBox.height - over - 1));
+      dock.style.maxHeight = `${dockNext}px`;
+      dock.style.minHeight = "0";
+      dock.style.overflowY = "auto";
+      const bottomOver = list.getBoundingClientRect().bottom - edge;
+      const topRoom = list.getBoundingClientRect().top - (head + 1);
+      if (bottomOver > 1 && topRoom > 1) scroller.scrollTop += Math.min(bottomOver + 1, topRoom);
+    };
+    scroller.addEventListener("scroll", fix);
+    return () => scroller.removeEventListener("scroll", fix);
+  }, [adding, selected]);
+
+  useEffect(() => {
+    if (!adding) return;
+    const scroller = document.querySelector(".u-rv-body");
+    if (!(scroller instanceof HTMLElement)) return;
+    const fix = () => {
+      if (window.matchMedia("(min-width: 1100px)").matches) return;
+      const card = listRef.current;
+      const bar = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+      if (!(card instanceof HTMLElement)) return;
+      const edge = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+      const field = document.querySelector("[data-volume-input]")?.getBoundingClientRect();
+      const fieldInBand = !!field && field.height > 8 && field.top >= bar - 1 && field.bottom <= edge + 1;
+      const over = bar + 1 - card.getBoundingClientRect().top;
+      const spare = edge - card.getBoundingClientRect().bottom;
+      // A send that has the reply in the band stays put. A click that slid the list under the header comes back
+      // while the card still has room above the footer.
+      if (!fieldInBand && over > 1 && over < 96 && spare > 1) scroller.scrollTop = Math.max(0, scroller.scrollTop - Math.min(over, spare - 1));
+    };
+    scroller.addEventListener("scroll", fix);
+    return () => scroller.removeEventListener("scroll", fix);
+  }, [adding]);
+
+  useLayoutEffect(() => {
+    if (window.matchMedia("(min-width: 1100px)").matches) return;
+    const card = listRef.current;
+    const scroller = card?.closest(".u-rv-body");
+    const bar = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+    if (card instanceof HTMLElement && scroller instanceof HTMLElement) {
+      card.style.marginTop = "";
+      const edge = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+      const field = document.querySelector("[data-volume-input]")?.getBoundingClientRect();
+      const over = bar + 1 - card.getBoundingClientRect().top;
+      const spare = edge - (field?.bottom ?? card.getBoundingClientRect().bottom);
+      if (over > 1 && spare > 8) {
+        scroller.scrollTop = Math.max(0, scroller.scrollTop - Math.min(over, spare - 8));
+        const still = bar + 1 - card.getBoundingClientRect().top;
+        const room = edge - (document.querySelector("[data-volume-input]")?.getBoundingClientRect().bottom ?? card.getBoundingClientRect().bottom);
+        if (still > 1 && room > 1) card.style.marginTop = `${Math.min(Math.ceil(still), Math.floor(room - 1))}px`;
+      }
+      // A click can leave the closed card a few pixels past the footer while its title is still under the header.
+      if (selected && !adding) {
+        const edgeNow = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? 0;
+        const headNow = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? 0;
+        const box = card.getBoundingClientRect();
+        const bottomOver = box.bottom - (edgeNow - 1);
+        const topRoom = box.top - (headNow + 1);
+        if (bottomOver > 0.5 && topRoom > 1) scroller.scrollTop += Math.min(bottomOver, topRoom);
+        const stage = scroller.querySelector(".u-vol-stage");
+        if (stage instanceof HTMLElement) {
+          const stageBox = stage.getBoundingClientRect();
+          const head = document.querySelector(".u-rv-top")?.getBoundingClientRect().bottom ?? headNow;
+          const footEdge = document.querySelector(".u-rv-foot")?.getBoundingClientRect().top ?? edgeNow;
+          if (stageBox.height > 2 && stageBox.top < head - 1 && stageBox.bottom > head + 1) {
+            const listBox = card.getBoundingClientRect();
+            const down = head + 1 - stageBox.top;
+            const roomBelow = footEdge - 1 - listBox.bottom;
+            if (roomBelow >= down) scroller.scrollTop -= down;
+            else {
+              const up = stageBox.bottom - (head - 1);
+              const listRoom = listBox.top - (head + 1);
+              if (listRoom >= up) scroller.scrollTop += up;
+            }
+          }
+        }
+      }
+    }
+    settleChat();
+  }, [adding, selected, placed.length, locale, lines, pieceWindow]);
+
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     stage.gridSnap = gridOn;
     stage.turnSnap = turnOn;
   }, [gridOn, turnOn]);
+
+  useEffect(() => {
+    if (!lightsOpen) return;
+    const close = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".u-vol-lightpop, [data-volume-lights]")) return;
+      setLightsOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [lightsOpen]);
 
   useEffect(() => {
     const pieces = piecesRef.current;
@@ -1245,10 +1600,11 @@ export function VolumeWorkshop({ scene, onScene, headingRef, cameras = [], onCam
         if (!next) return;
         event.preventDefault();
         setPane(next);
+        setLightsOpen(false);
         if (next !== "cameras") { setLooking(false); chooseCamera(null); }
         requestAnimationFrame(() => document.getElementById(`u-vol-tab-${next}`)?.focus());
       }}>
-        {(["objects", "cameras", "shots"] as const).map(id => <button key={id} type="button" role="tab" id={`u-vol-tab-${id}`} aria-controls={`u-vol-panel-${id}`} data-volume-tab={id} aria-selected={pane === id} tabIndex={pane === id ? 0 : -1} onMouseDown={event => event.preventDefault()} onClick={() => { setPane(id); if (id !== "cameras") { setLooking(false); chooseCamera(null); } }}>{t(`rep3d.invent.tab${id === "objects" ? "Objects" : id === "cameras" ? "Cameras" : "Shots"}`)}</button>)}
+        {(["objects", "cameras", "shots"] as const).map(id => <button key={id} type="button" role="tab" id={`u-vol-tab-${id}`} aria-controls={`u-vol-panel-${id}`} data-volume-tab={id} aria-selected={pane === id} tabIndex={pane === id ? 0 : -1} onMouseDown={event => event.preventDefault()} onClick={() => { setPane(id); setLightsOpen(false); if (id !== "cameras") { setLooking(false); chooseCamera(null); } }}>{t(`rep3d.invent.tab${id === "objects" ? "Objects" : id === "cameras" ? "Cameras" : "Shots"}`)}</button>)}
       </div>
       <div className="u-vol-precise" data-volume-precise="">
           <button type="button" data-volume-frame="" onMouseDown={event => event.preventDefault()} onClick={() => stageRef.current?.frameAll()}>{t("rep3d.invent.frameAll")}</button>
