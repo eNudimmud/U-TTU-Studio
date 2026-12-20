@@ -20,7 +20,7 @@ import type { VolumeScene } from "./schema.ts";
 const INSTRUCTIONS = [
   "Place the scene the visitor describes. Reply with one JSON object and no other text.",
   'Shape: {"label":"short title","night":false,"volumes":[{"id":"table-1","name":"Table","kind":"table","shape":"box","pos":[0,0,0],"size":[1,1,1],"rotY":0}]}.',
-  "pos is the centre in metres. Things that stand on the floor use y 0. size is width, height, depth, all positive. rotY is radians; walls stay upright.",
+  "pos is the centre in metres. Things that stand on the floor use y 0. size is width, height, depth, all positive. rotY is radians; walls stay upright. Two people facing each other have rotY half a turn apart. A person may set pose to stand, sit, walk or point.",
   "Always include one ground volume. One volume for each named place, object, or person. Use the words they used for kind.",
   "A correction includes the current scene: change only what they ask, and return the whole scene.",
 ].join(" ");

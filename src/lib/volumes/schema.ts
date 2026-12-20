@@ -3,6 +3,14 @@
 
 import { z } from "zod";
 
+export const openingSchema = z.object({
+  kind: z.enum(["door", "window"]),
+  at: z.number(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  sill: z.number().nonnegative(),
+}).strict();
+
 export const volumeSchema = z.object({
   id: z.string().min(1).max(80),
   name: z.string().min(1).max(80),
@@ -11,12 +19,21 @@ export const volumeSchema = z.object({
   pos: z.tuple([z.number(), z.number(), z.number()]),
   size: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
   rotY: z.number(),
+  pose: z.enum(["stand", "sit", "walk", "point"]).optional(),
+  openings: z.array(openingSchema).max(8).optional(),
+}).strict();
+
+export const lightSchema = z.object({
+  preset: z.enum(["day", "dusk", "night"]),
+  azimuth: z.number(),
+  altitude: z.number(),
 }).strict();
 
 export const sceneSchema = z.object({
   label: z.string().min(1).max(160),
   night: z.boolean(),
   volumes: z.array(volumeSchema).min(1).max(80),
+  light: lightSchema.optional(),
 }).strict();
 
 export type Volume = z.infer<typeof volumeSchema>;
