@@ -1,3 +1,5 @@
+> **En pause (20 déc. 2026) :** cette liste précède le pivot produit validé dans [`docs/PIVOT-2026-12.md`](./PIVOT-2026-12.md).
+
 # U*TTU Studio — choses à faire (liste ouverte le 2 déc. 2026)
 
 Signalés par JD. Rien n'est encore audité ni lancé.
