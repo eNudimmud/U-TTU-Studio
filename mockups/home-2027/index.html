@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U*TTU Studio — What do you want to make?</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <a class="skip" href="#tools">Skip to tools</a>
+  <header class="top">
+    <a class="brand" href="#top" id="top">
+      <img src="../../public/brand/uttu-mark-h64.webp" alt="" width="49" height="44">
+      <b>U<em>*</em>TTU</b>
+    </a>
+    <a class="top-link" href="#path" data-i="cast">Cast</a>
+    <a class="top-link" href="#path" data-i="decor">Décor</a>
+    <a class="top-link" href="#shelf-video" data-i="prise">Prise</a>
+    <div class="lang">
+      <button type="button" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-menu">EN</button>
+      <div class="lang-menu" id="lang-menu" role="listbox" hidden>
+        <button type="button" role="option" data-lang="en">English</button>
+        <button type="button" role="option" data-lang="fr">Français</button>
+        <button type="button" role="option" data-lang="de">Deutsch</button>
+        <button type="button" role="option" data-lang="es">Español</button>
+      </div>
+    </div>
+    <button type="button" class="credits" id="credits-btn"><span id="credits-n">1,284</span> <small data-i="credits">credits</small></button>
+  </header>
+
+  <section class="hero" aria-labelledby="ask-title">
+    <div class="hero-media">
+      <img src="../../public/images/uttu-portrait-960.webp" alt="" width="960" height="1440">
+    </div>
+    <div class="hero-copy">
+      <h1 id="ask-title"></h1>
+      <p class="hero-lead" data-i="heroLead"></p>
+      <form class="ask" id="ask">
+        <label class="sr" for="prompt" data-i="promptLabel" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Prompt</label>
+        <textarea id="prompt" rows="1" data-i-ph="promptPh"></textarea>
+        <button type="submit" class="ask-go" data-i-label="send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <p class="uttu-line" data-i="uttuLine"></p>
+      <nav class="path" id="path" data-i-label="pathLabel"></nav>
+    </div>
+  </section>
+
+  <main class="tools" id="tools">
+    <div class="tools-bar">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-i="searchLabel">Search tools</span>
+        <input id="q" type="search" data-i-ph="searchPh" autocomplete="off">
+      </label>
+      <div class="chips" id="chips" role="toolbar"></div>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+    <div id="shelves"></div>
+  </main>
+
+  <section class="universes" id="universes" aria-labelledby="uni-title">
+    <p class="universes-kicker" data-i="uniKicker"></p>
+    <h2 id="uni-title" data-i="uniTitle"></h2>
+    <div class="universe-row">
+      <button type="button" class="universe cinema" id="open-cinema" data-universe="cinema">
+        <img src="../../public/studio/cinema-hero.webp" alt="" width="1600" height="900">
+        <span>
+          <i data-i="closedWord"></i>
+          <strong>CINEMA</strong>
+          <em data-i="cinemaLine"></em>
+        </span>
+      </button>
+      <button type="button" class="universe anime" id="open-anime" data-universe="anime">
+        <img src="../../public/studio/anime-hero.webp" alt="" width="1600" height="900">
+        <span>
+          <i data-i="closedWord"></i>
+          <strong>ANIME</strong>
+          <em data-i="animeLine"></em>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-dim" data-close="sheet"></div>
+    <div class="sheet-panel">
+      <img class="sheet-still" id="sheet-img" alt="" width="640" height="400">
+      <div class="sheet-top"><button type="button" class="sheet-x" data-close="sheet" data-i="close">Close</button></div>
+      <div class="sheet-body">
+        <h2 id="sheet-title"></h2>
+        <p class="sheet-meta"><span data-i="model">Model</span> · <b id="sheet-model"></b></p>
+        <p class="sheet-cost" id="sheet-cost"></p>
+        <p class="sheet-line" id="sheet-line"></p>
+        <p class="sheet-note" id="sheet-note"></p>
+        <button type="button" class="sheet-go" id="sheet-go"></button>
+      </div>
+    </div>
+  </div>
+
+  <section class="closed" id="closed" role="dialog" aria-modal="true" aria-labelledby="closed-title" hidden>
+    <img src="../../public/studio/cinema-hero.webp" alt="" width="1600" height="900">
+    <div class="closed-copy">
+      <p class="eyebrow" data-i="closedEyebrow"></p>
+      <h2 id="closed-title" data-i="closedTitle"></h2>
+      <p class="lead" data-i="closedLead"></p>
+      <p class="tools-line" data-i="closedTools"></p>
+      <button type="button" class="closed-back" data-close="closed" data-i="back"></button>
+    </div>
+  </section>
+
+  <script>
+    const V = "../../public/exemples/vignettes/";
+    const G = "../../public/guide/tools/";
+    const FAM = ["image", "edit", "video", "sound", "3d", "montage"];
+
+    /* 27 credits tiles + Uttu in the hero = the 28 credits tools.
+       20 soon tiles. Montage is the on-device bench. 48 tiles. */
+    const TOOLS = [
+      { id: "gpt-image-2", fam: "image", name: "Quick image", model: "GPT Image 2", cost: "1.5", img: V + "img-klein@2x.webp", lead: true, kind: "image", line: "A still from one sentence.", prompt: true },
+      { id: "seedream-55", fam: "image", name: "Photo image", model: "Seedream 5.5", cost: "6.03", img: V + "img-seedream@2x.webp", kind: "image", line: "A photographic still. Transparent output is PNG.", prompt: true },
+      { id: "qwen-image-3", fam: "image", name: "Detailed image", model: "Qwen Image 3", cost: "9.05", img: V + "img-qwen@2x.webp", kind: "image", line: "Follows a long prompt, readable text included.", prompt: true },
+      { id: "flux-3", fam: "image", name: "High-quality image", model: "FLUX 3 Image", cost: "14.48", img: V + "img-flux3@2x.webp", kind: "image", line: "A polished still from text.", prompt: true },
+      { id: "ideogram", fam: "image", name: "Image with lettering", model: "Ideogram 4.5", cost: "9.05", img: V + "img-ideogram@2x.webp", kind: "image", line: "Posters, titles and readable type.", prompt: true },
+      { id: "sketch", fam: "image", name: "Sketch to image", model: "Qwen", soon: true, img: V + "img-croquis@2x.webp", kind: "image", line: "Keeps the layout of a sketch or a pose." },
+      { id: "style", fam: "image", name: "Style transfer", model: "Soon", soon: true, img: V + "vid-transition-style@2x.webp", kind: "image", line: "The same picture, another look." },
+      { id: "describe", fam: "image", name: "Describe an image", model: "Soon", soon: true, img: V + "img-gpt@2x.webp", kind: "image", line: "Writes a prompt from a picture." },
+      { id: "restore", fam: "image", name: "Restore a photo", model: "Soon", soon: true, img: G + "seedvr2.webp", kind: "image", line: "Brings a damaged photograph back, without inventing a new scene." },
+
+      { id: "seedream-modify", fam: "edit", name: "Modify", model: "Seedream 5.5", cost: "8.44", img: V + "ret-modifier@2x.webp", lead: true, kind: "image", line: "Changes what you describe and keeps the rest of the frame.", prompt: true },
+      { id: "bria-widen", fam: "edit", name: "Widen", model: "Bria", cost: "6.03", img: V + "ret-elargir@2x.webp", kind: "image", line: "Extends a picture past its edges.", prompt: true },
+      { id: "bria-cutout", fam: "edit", name: "Cut out", model: "Bria", cost: "3.8", img: V + "ret-detourer@2x.webp", kind: "image", line: "Removes the background and leaves a transparent picture.", prompt: false },
+      { id: "bria-season", fam: "edit", name: "Change the season", model: "Bria", cost: "12.07", img: V + "dec-saison@2x.webp", kind: "image", line: "The same place, in another season.", prompt: true },
+      { id: "seedvr2", fam: "edit", name: "Finish a picture", model: "SeedVR2", cost: "2.11", img: V + "ret-finaliser@2x.webp", kind: "image", line: "Sharper and larger. Nothing is redrawn.", prompt: false },
+      { id: "bria-relight", fam: "edit", name: "Relight", model: "Bria", cost: "12.07", img: V + "ret-relight@2x.webp", kind: "image", line: "Changes the light: time of day and direction.", prompt: false },
+      { id: "bria-erase", fam: "edit", name: "Erase an object", model: "Bria", cost: "12.07", img: V + "ret-effacer-texte@2x.webp", kind: "image", line: "Name it, it disappears. No mask to draw.", prompt: true },
+      { id: "bria-replace", fam: "edit", name: "Replace background", model: "Bria", cost: "12.07", img: V + "dec-fond@2x.webp", kind: "image", line: "Keeps the subject, paints a new place behind it.", prompt: true },
+      { id: "bria-fill", fam: "edit", name: "Fill an area", model: "Bria", cost: "9.05", img: V + "ret-remplir@2x.webp", kind: "image", line: "Paint over a spot and say what goes there.", prompt: true },
+      { id: "stability-layout", fam: "edit", name: "Keep the layout", model: "Stability", cost: "10.55", img: V + "dec-structure@2x.webp", kind: "image", line: "Same streets and buildings, new season, hour or style.", prompt: true },
+      { id: "mask-erase", fam: "edit", name: "Mask erase", model: "Soon", soon: true, img: G + "klein-edit-light.webp", kind: "image", line: "Paint the area to erase." },
+      { id: "add-object", fam: "edit", name: "Add or replace an object", model: "Soon", soon: true, img: V + "img-refs@2x.webp", kind: "image", line: "Puts a new object in the frame, or swaps one." },
+      { id: "recolor", fam: "edit", name: "Recolor", model: "Soon", soon: true, img: V + "ret-eclairer@2x.webp", kind: "image", line: "Changes a colour and leaves the rest." },
+      { id: "try-on", fam: "edit", name: "Try on", model: "Soon", soon: true, img: V + "ret-angles-perso@2x.webp", kind: "image", line: "A garment or a look, on the person in the picture." },
+      { id: "vector-titles", fam: "edit", name: "Vector titles", model: "Soon", soon: true, img: V + "img-ideogram@2x.webp", kind: "image", line: "Titles drawn as clean vector type." },
+      { id: "angles", fam: "edit", name: "Eight character angles", model: "Soon", soon: true, img: V + "ret-angles-decor@2x.webp", kind: "image", line: "One portrait, eight views." },
+
+      { id: "pruna", fam: "video", name: "Video from text", model: "Pruna", cost: "22.65", img: V + "vid-texte@2x.webp", lead: true, kind: "video", line: "A short shot from one sentence. Veo 3.1 lite sits on the same card.", prompt: true },
+      { id: "wan-27", fam: "video", name: "Animate an image", model: "Wan 2.7", cost: "105.5", img: V + "vid-wan@2x.webp", kind: "video", line: "A picture comes alive.", prompt: true },
+      { id: "restyle", fam: "video", name: "Restyle a shot", model: "BFL video edit", cost: "45.25", img: V + "vid-restyle@2x.webp", kind: "video", line: "Same motion, another look.", prompt: true },
+      { id: "widen-video", fam: "video", name: "Extend a video frame", model: "Luma Ray 3.2", cost: "126.6", img: V + "vid-recadrer@2x.webp", kind: "video", line: "Generates the edges for 16:9, 9:16 or 1:1.", prompt: false },
+      { id: "flashvsr", fam: "video", name: "Finish a video", model: "FlashVSR", cost: "25.32", img: V + "vid-finaliser@2x.webp", kind: "video", line: "Makes a shot larger, without redrawing it.", prompt: false },
+      { id: "luma-continue", fam: "video", name: "Continue the shot", model: "Luma Ray 3.2", cost: "31.65", img: V + "vid-continuer@2x.webp", kind: "video", line: "Adds about 5 seconds after the end of the clip.", prompt: false },
+      { id: "lip-sync", fam: "video", name: "Lip sync", model: "Kling", cost: "14.77", img: V + "vid-levres@2x.webp", kind: "video", line: "Matches the mouth to a new voice.", prompt: false },
+      { id: "kling-avatar", fam: "video", name: "Talking portrait", model: "Kling", cost: "23.63", img: V + "vid-avatar@2x.webp", kind: "video", line: "A portrait speaks your voice track.", prompt: true },
+      { id: "multi-ref", fam: "video", name: "Multi-reference video", model: "Soon", soon: true, img: V + "vid-multi@2x.webp", kind: "video", line: "A shot that holds several pictures at once." },
+      { id: "first-last", fam: "video", name: "First to last frame", model: "Soon", soon: true, img: V + "vid-raccord@2x.webp", kind: "video", line: "Joins a first frame to a last frame." },
+      { id: "camera-moves", fam: "video", name: "Camera moves", model: "Soon", soon: true, img: V + "ret-camera@2x.webp", kind: "video", line: "The same shot, from another camera move." },
+      { id: "video-erase", fam: "video", name: "Erase from a video", model: "Soon", soon: true, img: V + "vid-effacer@2x.webp", kind: "video", line: "Removes what you name from a shot." },
+      { id: "video-bg-off", fam: "video", name: "Remove video background", model: "Soon", soon: true, img: V + "vid-detourer@2x.webp", kind: "video", line: "Lifts the background off a shot." },
+      { id: "video-bg-on", fam: "video", name: "Replace video background", model: "Soon", soon: true, img: V + "vid-h3-refs@2x.webp", kind: "video", line: "Keeps the subject, paints a new place behind the shot." },
+
+      { id: "heygen", fam: "sound", name: "Voice", model: "HeyGen", cost: "2.26", img: V + "son-voix-ouverte@2x.webp", lead: true, kind: "audio", line: "A voice-over from the text you write.", prompt: true },
+      { id: "dialogue", fam: "sound", name: "Dialogue", model: "ElevenLabs", cost: "24.14", img: V + "son-dialogue@2x.webp", kind: "audio", line: "Two voices answering each other. The quote follows the length of the text.", prompt: true },
+      { id: "sfx", fam: "sound", name: "Sound effect", model: "ElevenLabs", cost: "2.46", img: V + "son-bruitage-ouvert@2x.webp", kind: "audio", line: "An ambience or an effect from a description.", prompt: true },
+      { id: "music-video", fam: "sound", name: "Music for a video", model: "Soon", soon: true, img: V + "son-musique-video@2x.webp", kind: "audio", line: "Music that follows the shot." },
+      { id: "change-voice", fam: "sound", name: "Change voice", model: "Soon", soon: true, img: V + "son-clone@2x.webp", kind: "audio", line: "Says a clip again in another voice." },
+      { id: "transcribe", fam: "sound", name: "Transcribe", model: "Soon", soon: true, img: V + "son-separer@2x.webp", kind: "audio", line: "Writes down what is said." },
+
+      { id: "scout", fam: "3d", name: "Scout a location", model: "In the browser", cost: "free", img: V + "reperage@2x.webp", lead: true, kind: "local", line: "A real place becomes your set: a 3D view, plus street photos.", prompt: false },
+      { id: "image-3d", fam: "3d", name: "Image to 3D", model: "Soon", soon: true, img: V + "3d-ouvert@2x.webp", kind: "mesh", line: "An object or a character, as a volume." },
+
+      { id: "montage", fam: "montage", name: "Assemble a film", model: "On this device", cost: "free", img: G + "film-interpolation.webp", lead: true, kind: "local", line: "Cut, order and export here. No render.", prompt: false }
+    ];
+
+    const COPY = {
+      en: {
+        cast: "Cast", decor: "Décor", prise: "Prise", credits: "credits",
+        heroBefore: "What do you want to ", heroEm: "make", heroAfter: "?",
+        heroLead: "Start from a sentence, a picture, or a tool. Credits tools are below. Cinema and Anime stay apart.",
+        promptLabel: "What do you want to make?",
+        promptPh: "A night market, warm lamps…",
+        send: "Send",
+        uttuLine: "<em>Uttu</em> suggests. You launch. ≈ 0.3 credits estimated.",
+        pathLabel: "The film",
+        path: [["Cast", "who"], ["Décor", "where"], ["Prise", "the shot"], ["Montage", "the cut"]],
+        searchLabel: "Search tools",
+        searchPh: "Remove background, voice, motion…",
+        fam: { all: "All", image: "Image", edit: "Edit", video: "Video", sound: "Sound", "3d": "3D", montage: "Montage" },
+        seeAll: "See all", seeLess: "See less",
+        soon: "Soon", noCredits: "No credits",
+        est: "≈ {n} credits estimated",
+        count: "{n} tools",
+        none: "No tool matches.",
+        baseCount: "28 credits tools · 20 on the way",
+        uniKicker: "Subscription universes",
+        uniTitle: "Two rooms of their own.",
+        closedWord: "Closed",
+        cinemaLine: "Live-action models are selected for you.",
+        animeLine: "Animation models are selected for you.",
+        model: "Model", close: "Close",
+        note: "Nothing is sent until you confirm.",
+        soonNote: "Not in the studio yet. The other tools stay on credits.",
+        go: { image: "Create the image", video: "Create the video", audio: "Create the sound", mesh: "Create the 3D model", local: "Open", soon: "Back to the tools" },
+        closedEyebrow: "Cinema · Anime",
+        closedTitle: "Dedicated GPU models",
+        closedLead: "Cinema and Anime use dedicated GPU models reserved for a Comfy subscription.",
+        closedTools: "Every other studio tool works with credits only.",
+        back: "Back to the tools"
+      },
+      fr: {
+        cast: "Cast", decor: "Décor", prise: "Prise", credits: "crédits",
+        heroBefore: "Qu’est-ce que tu veux ", heroEm: "faire", heroAfter: " ?",
+        heroLead: "Pars d’une phrase, d’une image, ou d’un outil. Les outils à crédits sont dessous. Cinéma et Anime restent à part.",
+        promptLabel: "Qu’est-ce que tu veux faire ?",
+        promptPh: "Un marché de nuit, des lampes chaudes…",
+        send: "Envoyer",
+        uttuLine: "<em>Uttu</em> propose. Tu lances. ≈ 0,3 crédit estimé.",
+        pathLabel: "Le film",
+        path: [["Cast", "qui"], ["Décor", "où"], ["Prise", "le plan"], ["Montage", "la coupe"]],
+        searchLabel: "Chercher un outil",
+        searchPh: "Détourer, voix, mouvement…",
+        fam: { all: "Tout", image: "Image", edit: "Retouche", video: "Vidéo", sound: "Son", "3d": "3D", montage: "Montage" },
+        seeAll: "Tout voir", seeLess: "Réduire",
+        soon: "Bientôt", noCredits: "Aucun crédit",
+        est: "≈ {n} crédits estimés",
+        count: "{n} outils",
+        none: "Aucun outil.",
+        baseCount: "28 outils à crédits · 20 en approche",
+        uniKicker: "Univers sur abonnement",
+        uniTitle: "Deux salles à part.",
+        closedWord: "Fermé",
+        cinemaLine: "Les modèles de prise de vue réelle sont choisis pour toi.",
+        animeLine: "Les modèles d’animation sont choisis pour toi.",
+        model: "Modèle", close: "Fermer",
+        note: "Rien ne part avant ta confirmation.",
+        soonNote: "Pas encore dans le studio. Les autres outils restent aux crédits.",
+        go: { image: "Créer l’image", video: "Créer la vidéo", audio: "Créer le son", mesh: "Créer le volume", local: "Ouvrir", soon: "Retour aux outils" },
+        closedEyebrow: "Cinéma · Anime",
+        closedTitle: "Modèles GPU dédiés",
+        closedLead: "Cinéma et Anime utilisent des modèles GPU dédiés, réservés à un abonnement Comfy.",
+        closedTools: "Tous les autres outils du studio fonctionnent avec des crédits seulement.",
+        back: "Retour aux outils"
+      },
+      de: {
+        cast: "Cast", decor: "Décor", prise: "Prise", credits: "Credits",
+        heroBefore: "Was willst du ", heroEm: "machen", heroAfter: "?",
+        heroLead: "Beginn mit einem Satz, einem Bild oder einem Werkzeug. Credits-Werkzeuge stehen darunter. Cinema und Anime bleiben getrennt.",
+        promptLabel: "Was willst du machen?",
+        promptPh: "Ein Nachtmarkt, warme Lampen…",
+        send: "Senden",
+        uttuLine: "<em>Uttu</em> schlägt vor. Du startest. ≈ 0,3 Credits geschätzt.",
+        pathLabel: "Der Film",
+        path: [["Cast", "wer"], ["Décor", "wo"], ["Prise", "die Einstellung"], ["Montage", "der Schnitt"]],
+        searchLabel: "Werkzeuge suchen",
+        searchPh: "Freistellen, Stimme, Bewegung…",
+        fam: { all: "Alle", image: "Bild", edit: "Retusche", video: "Video", sound: "Ton", "3d": "3D", montage: "Montage" },
+        seeAll: "Alle", seeLess: "Weniger",
+        soon: "Bald", noCredits: "Keine Credits",
+        est: "≈ {n} Credits geschätzt",
+        count: "{n} Werkzeuge",
+        none: "Kein Werkzeug.",
+        baseCount: "28 Credits-Werkzeuge · 20 in Arbeit",
+        uniKicker: "Abo-Universen",
+        uniTitle: "Zwei eigene Räume.",
+        closedWord: "Geschlossen",
+        cinemaLine: "Realfilm-Modelle werden für dich gewählt.",
+        animeLine: "Animationsmodelle werden für dich gewählt.",
+        model: "Modell", close: "Schliessen",
+        note: "Es geht nichts raus, bevor du bestätigst.",
+        soonNote: "Noch nicht im Studio. Die anderen Werkzeuge bleiben bei Credits.",
+        go: { image: "Bild erstellen", video: "Video erstellen", audio: "Ton erstellen", mesh: "Volumen erstellen", local: "Öffnen", soon: "Zurück zu den Werkzeugen" },
+        closedEyebrow: "Cinema · Anime",
+        closedTitle: "Eigene GPU-Modelle",
+        closedLead: "Cinema und Anime nutzen eigene GPU-Modelle, einem Comfy-Abo vorbehalten.",
+        closedTools: "Jedes andere Werkzeug im Studio läuft nur über Credits.",
+        back: "Zurück zu den Werkzeugen"
+      },
+      es: {
+        cast: "Cast", decor: "Décor", prise: "Prise", credits: "créditos",
+        heroBefore: "¿Qué quieres ", heroEm: "hacer", heroAfter: "?",
+        heroLead: "Empieza por una frase, una imagen o una herramienta. Las herramientas de créditos están debajo. Cine y Anime quedan aparte.",
+        promptLabel: "¿Qué quieres hacer?",
+        promptPh: "Un mercado de noche, lámparas cálidas…",
+        send: "Enviar",
+        uttuLine: "<em>Uttu</em> propone. Tú lanzas. ≈ 0,3 créditos estimados.",
+        pathLabel: "La película",
+        path: [["Cast", "quién"], ["Décor", "dónde"], ["Prise", "el plano"], ["Montage", "el corte"]],
+        searchLabel: "Buscar herramientas",
+        searchPh: "Recortar, voz, movimiento…",
+        fam: { all: "Todo", image: "Imagen", edit: "Retoque", video: "Vídeo", sound: "Sonido", "3d": "3D", montage: "Montaje" },
+        seeAll: "Ver todo", seeLess: "Ver menos",
+        soon: "Pronto", noCredits: "Sin créditos",
+        est: "≈ {n} créditos estimados",
+        count: "{n} herramientas",
+        none: "Ninguna herramienta.",
+        baseCount: "28 herramientas de créditos · 20 en camino",
+        uniKicker: "Universos de suscripción",
+        uniTitle: "Dos salas propias.",
+        closedWord: "Cerrado",
+        cinemaLine: "Los modelos de imagen real se eligen por ti.",
+        animeLine: "Los modelos de animación se eligen por ti.",
+        model: "Modelo", close: "Cerrar",
+        note: "No se envía nada hasta que confirmes.",
+        soonNote: "Aún no está en el estudio. El resto sigue en créditos.",
+        go: { image: "Crear la imagen", video: "Crear el vídeo", audio: "Crear el sonido", mesh: "Crear el volumen", local: "Abrir", soon: "Volver a las herramientas" },
+        closedEyebrow: "Cine · Anime",
+        closedTitle: "Modelos GPU dedicados",
+        closedLead: "Cine y Anime usan modelos GPU dedicados, reservados a una suscripción de Comfy.",
+        closedTools: "El resto de herramientas del estudio funciona solo con créditos.",
+        back: "Volver a las herramientas"
+      }
+    };
+
+    const LANGS = ["en", "fr", "de", "es"];
+    let lang = "en";
+    let fam = "all";
+    let openShelf = null;
+    const t = () => COPY[lang];
+
+    function costOf(tool) {
+      const c = t();
+      if (tool.soon) return c.soon;
+      if (tool.cost === "free") return c.noCredits;
+      return c.est.replace("{n}", tool.cost);
+    }
+
+    /* Name is the label. Model and the estimate share the quieter line under it. */
+    function metaOf(tool) {
+      const c = t();
+      if (tool.soon) return c.soon;
+      const price = tool.cost === "free" ? c.noCredits : c.est.replace("{n}", tool.cost);
+      return `${tool.model} <span class="tile-cost">${price}</span>`;
+    }
+
+    function applyCopy() {
+      const c = t();
+      document.documentElement.lang = lang === "en" ? "en" : lang === "fr" ? "fr-CH" : lang;
+      document.getElementById("ask-title").innerHTML = `${c.heroBefore}<em>${c.heroEm}</em>${c.heroAfter}`;
+      document.querySelectorAll("[data-i]").forEach(node => {
+        const key = node.dataset.i;
+        if (c[key] != null && node.id !== "ask-title") node.innerHTML = c[key];
+      });
+      document.querySelectorAll("[data-i-ph]").forEach(node => { node.placeholder = c[node.dataset.iPh]; });
+      document.querySelectorAll("[data-i-label]").forEach(node => { node.setAttribute("aria-label", c[node.dataset.iLabel] || node.dataset.iLabel); });
+      document.getElementById("lang-btn").textContent = lang.toUpperCase();
+      document.querySelectorAll("#lang-menu button").forEach(btn => {
+        btn.setAttribute("aria-current", btn.dataset.lang === lang ? "true" : "false");
+      });
+      const path = document.getElementById("path");
+      path.innerHTML = c.path.map(([name, line], index) => {
+        const href = index === 2 ? "#shelf-video" : index === 3 ? "#shelf-montage" : "#tools";
+        return `<a href="${href}"><b>${name}</b><span>${line}</span></a>`;
+      }).join("");
+      renderChips();
+      renderShelves();
+    }
+
+    function renderChips() {
+      const c = t();
+      const host = document.getElementById("chips");
+      host.setAttribute("aria-label", c.searchLabel);
+      host.innerHTML = ["all", ...FAM].map(id => {
+        const pressed = fam === id ? "true" : "false";
+        return `<button type="button" data-fam="${id}" aria-pressed="${pressed}">${c.fam[id]}</button>`;
+      }).join("");
+    }
+
+    function renderShelves() {
+      const c = t();
+      const host = document.getElementById("shelves");
+      host.innerHTML = FAM.map(id => {
+        const items = TOOLS.filter(tool => tool.fam === id);
+        const tiles = items.map((tool, index) => {
+          const lead = index === 0 ? " is-lead" : "";
+          const soon = tool.soon ? " is-soon" : "";
+          return `<button type="button" class="tile${lead}${soon}" data-tool="${tool.id}" data-fam="${tool.fam}">
+            <span class="tile-still"><img src="${tool.img}" alt="" width="640" height="400"></span>
+            <span class="tile-copy">
+              <span class="tile-name">${tool.name}</span>
+              <span class="tile-meta">${metaOf(tool)}</span>
+            </span>
+          </button>`;
+        }).join("");
+        const opened = openShelf === id;
+        return `<section class="shelf${opened ? " is-open" : ""}" id="shelf-${id}" data-shelf="${id}" aria-labelledby="h-${id}">
+          <div class="shelf-head">
+            <h2 id="h-${id}">${c.fam[id]} <span>${items.length}</span></h2>
+            <button type="button" class="see-all" data-see="${id}" aria-expanded="${opened ? "true" : "false"}">${opened ? c.seeLess : c.seeAll}</button>
+          </div>
+          <div class="row">${tiles}</div>
+        </section>`;
+      }).join("");
+      applyFilter();
+    }
+
+    function hay(tool) {
+      const c = t();
+      return `${tool.name} ${tool.model} ${tool.line} ${c.fam[tool.fam]} ${tool.soon ? c.soon : ""}`.toLowerCase();
+    }
+
+    function applyFilter() {
+      const c = t();
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll(".shelf").forEach(shelf => {
+        const id = shelf.dataset.shelf;
+        let n = 0;
+        shelf.querySelectorAll(".tile").forEach(tile => {
+          const tool = TOOLS.find(item => item.id === tile.dataset.tool);
+          const ok = (fam === "all" || tool.fam === fam) && (!q || hay(tool).includes(q));
+          tile.hidden = !ok;
+          if (ok) n += 1;
+        });
+        shelf.hidden = n === 0 || (fam !== "all" && fam !== id);
+        shown += n;
+      });
+      const count = document.getElementById("count");
+      if (q || fam !== "all") count.textContent = shown ? c.count.replace("{n}", String(shown)) : c.none;
+      else count.textContent = c.baseCount;
+    }
+
+    function openSheet(tool) {
+      const c = t();
+      document.getElementById("sheet-img").src = tool.img;
+      document.getElementById("sheet-title").textContent = tool.name;
+      document.getElementById("sheet-model").textContent = tool.soon ? c.soon : tool.model;
+      document.getElementById("sheet-cost").textContent = costOf(tool);
+      document.getElementById("sheet-line").textContent = tool.line;
+      document.getElementById("sheet-note").textContent = tool.soon ? c.soonNote : c.note;
+      const go = document.getElementById("sheet-go");
+      go.textContent = tool.soon ? c.go.soon : c.go[tool.kind];
+      go.classList.toggle("is-quiet", !!tool.soon);
+      go.onclick = () => { if (tool.soon) closeLayer("sheet"); };
+      const sheet = document.getElementById("sheet");
+      sheet.hidden = false;
+      sheet.classList.add("is-on");
+      document.body.classList.add("is-locked");
+      if (!document.documentElement.classList.contains("is-shot")) document.querySelector(".sheet-x").focus();
+    }
+
+    function openClosed() {
+      const node = document.getElementById("closed");
+      node.hidden = false;
+      node.classList.add("is-on");
+      document.body.classList.add("is-locked");
+      if (!document.documentElement.classList.contains("is-shot")) document.querySelector(".closed-back").focus();
+    }
+
+    function closeLayer(which) {
+      const node = document.getElementById(which);
+      node.classList.remove("is-on");
+      node.hidden = true;
+      if (!document.querySelector(".sheet.is-on, .closed.is-on")) document.body.classList.remove("is-locked");
+    }
+
+    document.getElementById("chips").addEventListener("click", event => {
+      const btn = event.target.closest("[data-fam]");
+      if (!btn) return;
+      fam = btn.dataset.fam;
+      renderChips();
+      applyFilter();
+      if (fam !== "all") document.getElementById("shelf-" + fam)?.scrollIntoView({ block: "start" });
+    });
+
+    document.getElementById("shelves").addEventListener("click", event => {
+      const see = event.target.closest("[data-see]");
+      if (see) {
+        openShelf = openShelf === see.dataset.see ? null : see.dataset.see;
+        renderShelves();
+        return;
+      }
+      const tile = event.target.closest("[data-tool]");
+      if (!tile) return;
+      const tool = TOOLS.find(item => item.id === tile.dataset.tool);
+      openSheet(tool);
+    });
+
+    document.getElementById("q").addEventListener("input", applyFilter);
+
+    document.getElementById("open-cinema").addEventListener("click", openClosed);
+    document.getElementById("open-anime").addEventListener("click", openClosed);
+
+    document.body.addEventListener("click", event => {
+      const closer = event.target.closest("[data-close]");
+      if (closer) closeLayer(closer.dataset.close);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (document.getElementById("sheet").classList.contains("is-on")) closeLayer("sheet");
+        else if (document.getElementById("closed").classList.contains("is-on")) closeLayer("closed");
+        else document.querySelector(".lang")?.classList.remove("is-open");
+      }
+    });
+
+    const langWrap = document.querySelector(".lang");
+    const langBtn = document.getElementById("lang-btn");
+    const langMenu = document.getElementById("lang-menu");
+    langBtn.addEventListener("click", () => {
+      const open = langWrap.classList.toggle("is-open");
+      langMenu.hidden = !open;
+      langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    langMenu.addEventListener("click", event => {
+      const btn = event.target.closest("[data-lang]");
+      if (!btn) return;
+      lang = btn.dataset.lang;
+      langWrap.classList.remove("is-open");
+      langMenu.hidden = true;
+      langBtn.setAttribute("aria-expanded", "false");
+      applyCopy();
+    });
+
+    document.getElementById("ask").addEventListener("submit", event => {
+      event.preventDefault();
+      const tool = TOOLS.find(item => item.id === "gpt-image-2");
+      openSheet(tool);
+    });
+
+    document.getElementById("credits-btn").addEventListener("click", () => {
+      document.getElementById("tools").scrollIntoView({ block: "start" });
+    });
+
+    function bootShot() {
+      const shot = new URLSearchParams(location.search).get("shot");
+      if (!shot) return;
+      document.documentElement.classList.add("is-shot");
+      if (shot === "families") {
+        requestAnimationFrame(() => {
+          document.getElementById("shelf-edit").scrollIntoView({ block: "start" });
+        });
+      } else if (shot === "sheet") {
+        openSheet(TOOLS.find(item => item.id === "bria-cutout"));
+      } else if (shot === "cinema") {
+        openClosed();
+      }
+    }
+
+    applyCopy();
+    bootShot();
+  </script>
+</body>
+</html>
