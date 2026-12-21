@@ -1,4 +1,11 @@
-# U*TTU Studio
+# U*TTU Studio — nouvelle direction
+
+**Sovereign Creative Infrastructure — Native First.** La refonte cible est documentée ci-dessous ; le logiciel actuel reste Comfy-based jusqu'à migration validée. Les anciennes restrictions Comfy-only décrivent le legacy et ne sont plus des contraintes de la cible.
+
+Ordre de lecture : [Manifeste](MANIFESTO.md) · [Architecture](docs/sovereign/ARCHITECTURE.md) · [Roadmap](docs/sovereign/ROADMAP.md) · [Mises à jour](docs/sovereign/UPDATE_STRATEGY.md) · [Reprise agent](docs/sovereign/WORK_HANDOFF.md) · [Checkpoint](docs/sovereign/CHECKPOINT.json).
+
+## Documentation de l'implémentation historique (encore en service)
+
 
 Open-source AI film studio on ComfyUI. Cinema and Anime share one chain: Cast, Set, Shoot, Edit, Finish. You write the shot, keep named references for people and places, then stage, shoot and cut. Every render runs on **your** Comfy account and is paid with **your** Comfy credits. The app shows « ≈ X credits estimated » before it spends one.
 
