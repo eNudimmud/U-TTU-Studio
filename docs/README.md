@@ -1,4 +1,11 @@
-# Docs map
+# U*TTU Studio — nouvelle direction
+
+**Sovereign Creative Infrastructure — Native First.** La refonte cible est documentée ci-dessous ; le logiciel actuel reste Comfy-based jusqu'à migration validée. Les anciennes restrictions Comfy-only décrivent le legacy et ne sont plus des contraintes de la cible.
+
+Ordre de lecture : [Manifeste](../MANIFESTO.md) · [Architecture](../docs/sovereign/ARCHITECTURE.md) · [Roadmap](../docs/sovereign/ROADMAP.md) · [Mises à jour](../docs/sovereign/UPDATE_STRATEGY.md) · [Reprise agent](../docs/sovereign/WORK_HANDOFF.md) · [Checkpoint](../docs/sovereign/CHECKPOINT.json).
+
+## Documentation de l'implémentation historique (encore en service)
+
 
 The English description of the product, and how to run and test it, is the root [README](../README.md). This folder is the working archive: decision logs, measurements, contest notes, and screenshots. Many files are in French and describe an earlier screen. When a note and the app disagree, the app and the tests win.
 
