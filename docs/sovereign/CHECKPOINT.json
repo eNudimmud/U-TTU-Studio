@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "date": "2026-12-21",
+  "phase": "P0",
+  "status": "foundation_docs_pending_review",
+  "branch": "docs/sovereign-native-first",
+  "implemented_native_features": [],
+  "production_changed": false,
+  "next": "After JD approval of documentation PR, audit current main and open PRs; establish baseline and migration inventory.",
+  "blockers": [
+    "No upstream inventory or benchmark yet",
+    "Architecture implementation not audited",
+    "Provider selection and budget pending"
+  ],
+  "merge_policy": "explicit JD approval",
+  "paid_tests": "explicit budget approval"
+}
