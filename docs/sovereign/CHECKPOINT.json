@@ -62,6 +62,24 @@
         "npm run typecheck réussi après annotation du devis de test"
       ],
       "decision": "Aucun modèle opérationnel. Les devis n’ont aucun effet d’exécution. Les échecs de lecture conservent le relevé précédent."
+    },
+    {
+      "revision": "a0c5eab1ae9b6562e6dc4bb598a84ad36f2b35e8",
+      "work": "Révision 2026-12-26.2. Ajouter FLUX.1 Fill, préciser Qwen et le découpage Kling, refuser le mélange texte et image pour Hy3D 3.6. Vérifier les URL de veille et rejeter les pages vides.",
+      "sources": [
+        "../../registry/README.md",
+        "https://docs.bfl.ai/flux_1_fill",
+        "https://www-sg.tencentcloud.com/document/product/1300/86390",
+        "https://www.alibabacloud.com/help/en/model-studio/text-to-image",
+        "../../registry/watch.ts"
+      ],
+      "tests": [
+        "node registry/cli.ts check · 150 fiches et 165 liens sources",
+        "10 tests du registre, 7 contrôles de documentation et de comptage réussis",
+        "npm run typecheck réussi",
+        "Deux passages réels du lecteur public. Code 2 en couverture partielle."
+      ],
+      "decision": "Les deux changements d’empreinte de catalogues sans différence technique probante restent des signaux à examiner. Aucun changement automatique."
     }
   ],
   "production_changed": false,
@@ -72,5 +90,47 @@
     "CI historique et isolation des routes à traiter séparément",
     "Aucune génération autorisée"
   ],
-  "next": "Consolider le premier relevé public, les régressions, les résultats CI et les décisions d’architecture."
+  "next": "Terminer le relevé des régressions locales et CI puis publier l’architecture cible et la suite de P2a.",
+  "registry": {
+    "revision": "2026-12-26.2",
+    "counts": {
+      "P0": 62,
+      "P1": 52,
+      "specialists": 36
+    },
+    "evidence": {
+      "DISCOVERED": 4,
+      "DOCUMENTED": 138,
+      "DEPRECATED": 1,
+      "UNAVAILABLE": 7
+    },
+    "unresolvedVersion": 19
+  },
+  "watch": {
+    "date": "2026-12-26",
+    "mode": "local opt-in",
+    "first": {
+      "baseline": 24,
+      "errors": 13
+    },
+    "second": {
+      "baseline": 8,
+      "unchanged": 22,
+      "proposals": 2,
+      "errors": 5
+    },
+    "pendingReview": [
+      "https://huggingface.co/models",
+      "https://replicate.com/explore"
+    ],
+    "unreadable": [
+      "https://app.klingai.com/llms.txt"
+    ],
+    "http403": [
+      "https://docs.cloud.google.com/gemini/platform/models/model-versions?hl=fr",
+      "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+      "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "https://arena.ai/leaderboard/text-to-image"
+    ]
+  }
 }

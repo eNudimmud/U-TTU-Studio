@@ -64,9 +64,9 @@
     "sources": ["https://ir.kuaishou.com/news-releases/news-release-details/kling-ai-launches-30-model-ushering-era-where-everyone-can-be/"],
     "inputs": ["text", "image", "audio", "video"],
     "outputs": ["video", "audio"],
-    "capabilities": ["t2v", "i2v", "r2v", "video-edit", "native-audio", "character"],
+    "capabilities": ["t2v", "i2v", "r2v", "video-edit", "native-audio", "character", "multi-shot", "storyboard"],
     "apiId": null,
-    "notes": "Nom normalisé pour Kling Omni 3. Fonctions de la série à valider par route.",
+    "notes": "Kling Omni 3 dans le mandat. Le découpage multiplan personnalisé est présenté pour Video 3.0 Omni. Contrat API à confirmer.",
     "published": "2026-02-05"
   },
   {
@@ -436,7 +436,8 @@
     "parameters": ["content", "resolution", "duration", "ratio"],
     "maxReferences": 12,
     "resolutions": ["480p", "768p", "2K"],
-    "durations": "4–15 s"
+    "durations": "4–15 s",
+    "constraints": ["En 480p, le traitement est confié à RunningHub. Confirmer le destinataire avant tout envoi."]
   },
   {
     "id": "h3-max",
@@ -793,13 +794,23 @@
     "method": "api",
     "status": "DOCUMENTED",
     "checked": "2026-12-26",
-    "sources": ["https://www-sg.tencentcloud.com/announce/detail/101643", "https://www-sg.tencentcloud.com/jp/document/product/1300/78934"],
+    "sources": ["https://www-sg.tencentcloud.com/document/product/1300/86390", "https://www-sg.tencentcloud.com/announce/detail/101643", "https://www-sg.tencentcloud.com/jp/document/product/1300/78934"],
     "inputs": ["text", "image"],
     "outputs": ["mesh"],
     "capabilities": ["text-3d", "image-3d"],
     "apiId": "hy-3d-3.6",
-    "notes": "Contrôler la topologie, les textures et les exports.",
-    "specialties": ["3d"]
+    "notes": "Texte ou image, jamais les deux. Trois tâches simultanées par défaut.",
+    "specialties": ["3d"],
+    "concurrency": 3,
+    "parameters": ["prompt", "image_base64", "image_url"],
+    "incompatibilities": ["prompt et image_base64", "prompt et image_url"],
+    "constraints": ["Au moins une source requise. Prompt limité à 1 024 caractères UTF-8."],
+    "exclusiveInputs": [
+      [
+        "text",
+        "image"
+      ]
+    ]
   },
   {
     "id": "happywan",
@@ -1006,10 +1017,11 @@
     "sources": ["https://www.alibabacloud.com/help/en/model-studio/text-to-image", "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-1-pro"],
     "inputs": ["text", "image"],
     "outputs": ["image"],
-    "capabilities": ["t2i", "image-edit", "alpha"],
+    "capabilities": ["t2i", "image-edit", "alpha", "i2i", "multi-reference"],
     "apiId": "qwen-image-2.1-pro",
-    "notes": "Valider les options par variante et protocole.",
-    "changelog": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"
+    "notes": "Jusqu’à dix images en édition. La transparence peut découler de la consigne.",
+    "changelog": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "maxReferences": 10
   },
   {
     "id": "qwen21-turbo",
@@ -1023,10 +1035,11 @@
     "sources": ["https://www.alibabacloud.com/help/en/model-studio/text-to-image", "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-1-pro"],
     "inputs": ["text", "image"],
     "outputs": ["image"],
-    "capabilities": ["t2i", "image-edit"],
+    "capabilities": ["t2i", "image-edit", "i2i", "alpha", "multi-reference"],
     "apiId": "qwen-image-2.1-turbo",
-    "notes": "Valider les options par variante et protocole.",
-    "changelog": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"
+    "notes": "Jusqu’à dix images en édition. La transparence peut découler de la consigne.",
+    "changelog": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+    "maxReferences": 10
   },
   {
     "id": "qwen30",
@@ -1040,7 +1053,7 @@
     "sources": ["https://www.alibabacloud.com/help/en/model-studio/qwen-image-generation-and-editing-api-reference"],
     "inputs": ["text", "image"],
     "outputs": ["image"],
-    "capabilities": ["t2i", "image-edit"],
+    "capabilities": ["t2i", "image-edit", "i2i"],
     "apiId": "qwen-image-3.0",
     "notes": "Valider les options par variante et protocole.",
     "changelog": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"
@@ -1057,7 +1070,7 @@
     "sources": ["https://www.alibabacloud.com/help/en/model-studio/qwen-image-generation-and-editing-api-reference"],
     "inputs": ["text", "image"],
     "outputs": ["image"],
-    "capabilities": ["t2i", "image-edit"],
+    "capabilities": ["t2i", "image-edit", "i2i"],
     "apiId": "qwen-image-3.0-pro",
     "notes": "Valider les options par variante et protocole.",
     "changelog": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"

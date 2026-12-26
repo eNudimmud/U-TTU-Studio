@@ -49,6 +49,14 @@ test("frontier · routes do not inherit capabilities, availability or controls",
   assert.notDeepEqual(get("flux2-klein-api").parameters, get("flux31-mcp").parameters);
 });
 
+test("frontier · reject mutually exclusive inputs even when both are documented", () => {
+  const query = { project: "cgi", operation: "image-3d", output: "mesh", id: "hy3d-36" };
+  assert.equal(inspectIntent({ ...query, inputs: ["image"] }).candidates.length, 1);
+  const mixed = inspectIntent({ ...query, inputs: ["image", "text"] });
+  assert.equal(mixed.candidates.length, 0);
+  assert.ok(mixed.excluded[0].reasons.includes("entrées incompatibles"));
+});
+
 const request = { project: "advertising", operation: "layers", inputs: ["image"], output: "image" };
 test("frontier · exact operation, intent and provider lock with no automatic decision", () => {
   const sorted = inspectIntent({ ...request, art: ["segmentation"] });
@@ -140,7 +148,8 @@ test("frontier · failure, challenge and oversize preserve the last good observa
   const base = await observe(source, undefined, page(sample));
   for (const fetcher of [async () => new Response(null, { status: 503 }),
     async () => { throw Error("private diagnostic"); }, page("x".repeat(2_000_001)),
-    page("Verify you are human. " + sample), page("")]) {
+    page("Verify you are human. " + sample), page(""),
+    async () => new Response("<html><title>" + sample + "</title></html>", { headers: { "content-type": "text/html" } })]) {
     const failed = await observe(source, base.next, fetcher);
     assert.equal(failed.event?.kind, "source-error");
     assert.equal(failed.next, base.next);

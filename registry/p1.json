@@ -240,6 +240,22 @@
     "license": "flux-non-commercial-license"
   },
   {
+    "id": "flux-fill",
+    "priority": "P1",
+    "provider": "Black Forest Labs",
+    "name": "FLUX.1 Fill [pro]",
+    "version": "1.0",
+    "method": "api",
+    "status": "DOCUMENTED",
+    "checked": "2026-12-26",
+    "sources": ["https://docs.bfl.ai/flux_1_fill"],
+    "inputs": ["image", "mask", "text"],
+    "outputs": ["image"],
+    "capabilities": ["image-edit", "mask", "inpaint", "outpaint"],
+    "apiId": "/v1/flux-pro-1.0-fill",
+    "notes": "Le noir préserve, le blanc désigne la zone à modifier. Vérifier le sens du masque avant soumission."
+  },
+  {
     "id": "grok-image-20",
     "priority": "P1",
     "provider": "xAI",

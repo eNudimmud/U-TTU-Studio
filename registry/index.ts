@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 
 export const schemaVersion = 1;
-export const revision = "2026-12-26.1";
+export const revision = "2026-12-26.2";
 export const status = z.enum([
   "DISCOVERED", "DOCUMENTED", "API_VERIFIED", "TESTED", "PRODUCTION_READY",
   "DEGRADED", "DEPRECATED", "UNAVAILABLE",
@@ -49,6 +49,7 @@ export const profile = z.strictObject({
   inputs: z.array(modality), outputs: z.array(modality), capabilities: z.array(capability),
   specialties: z.array(specialties).default([]), method, sources: z.array(url).min(1),
   changelog: url.nullable().default(null), notes: unknownText, parameters: unknownList,
+  exclusiveInputs: z.array(z.tuple([modality, modality])).default([]),
   constraints: unknownList, incompatibilities: unknownList, maxReferences: z.int().positive().nullable().default(null),
   resolutions: unknownList, durations: unknownText, formats: unknownList,
   pricing: unknownText, refunds: unknownText, observedLatencyMs: z.int().nonnegative().nullable().default(null),
@@ -75,7 +76,7 @@ export const profile = z.strictObject({
   }
   if (!p.version || !p.inputs.length || !p.outputs.length || !p.capabilities.length) reject("contrat incomplet");
   if (p.method === "weights" ? !p.weights : !p.apiId) reject("identifiant de la voie manquant");
-  const passed = (kind: typeof proof._output.kind) => current.filter(t => t.kind === kind)
+  const passed = (kind: z.infer<typeof proof>["kind"]) => current.filter(t => t.kind === kind)
     .sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.result === "pass";
   if (!passed("contract")) reject("preuve du contrat manquante");
   if (p.status === "API_VERIFIED" && p.method === "weights") reject("les poids ne sont pas une API");

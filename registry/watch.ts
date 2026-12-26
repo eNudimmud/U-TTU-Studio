@@ -9,8 +9,8 @@ const pages = [
   ["Kuaishou", "catalogue", "https://app.klingai.com/llms.txt"],
   ["BytePlus", "versions", "https://docs.byteplus.com/en/docs/modelark/model-release-announcement"],
   ["Volcengine", "versions", "https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=en"],
-  ["Google", "versions", "https://ai.google.dev/gemini-api/docs/changelog"],
-  ["Google", "retraits", "https://ai.google.dev/gemini-api/docs/deprecations"],
+  ["Google", "versions", "https://aistudio.google.com/docs/changelog"],
+  ["Google", "retraits", "https://aistudio.google.com/docs/deprecations"],
   ["Google Cloud", "retraits", "https://docs.cloud.google.com/gemini/platform/models/model-versions?hl=fr"],
   ["MiniMax", "catalogue", "https://platform.minimax.io/docs/api-reference/api-overview"],
   ["MiniMax", "paramètres", "https://platform.minimax.io/docs/api-reference/video-generation-v2-create"],
@@ -18,14 +18,14 @@ const pages = [
   ["Tencent", "licence", "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/main/LICENSE"],
   ["Alibaba", "versions", "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"],
   ["Alibaba", "tarifs", "https://www.alibabacloud.com/help/en/model-studio/model-pricing"],
-  ["Meta", "catalogue", "https://ai.meta.com/media-generation"],
+  ["Meta", "catalogue", "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/amp/"],
   ["OpenAI", "retraits", "https://developers.openai.com/api/docs/deprecations"],
   ["OpenAI", "service", "https://status.openai.com/"],
   ["Black Forest Labs", "catalogue", "https://docs.bfl.ai/llms.txt"],
   ["Black Forest Labs", "tarifs", "https://docs.bfl.ai/quick_start/pricing"],
   ["Black Forest Labs", "MCP", "https://docs.bfl.ai/api_integration/mcp_integration"],
   ["Black Forest Labs", "poids et matériel", "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"],
-  ["xAI", "catalogue", "https://docs.x.ai/developers/models"],
+  ["xAI", "catalogue", "https://docs.grok.com/developers/models"],
   ["Runway", "tarifs", "https://docs.dev.runwayml.com/guides/pricing/"],
   ["Runway", "catalogue", "https://docs.dev.runwayml.com/guides/models/"],
   ["Luma", "workflow", "https://docs.agents.lumalabs.ai/guides/videos/"],
@@ -37,11 +37,11 @@ const pages = [
   ["Meshy", "versions", "https://docs.meshy.ai/en/api/changelog"],
   ["ElevenLabs", "catalogue", "https://elevenlabs.io/docs/overview/models"],
   ["Hermes", "SDK et MCP", "https://github.com/NousResearch/hermes-agent/releases"],
-  ["Hermes", "MCP", "https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp/"],
+  ["Hermes", "MCP", "https://hermesagent.com/docs/user-guide/features/mcp"],
   ["Hugging Face", "poids", "https://huggingface.co/models"],
   ["Artificial Analysis", "signal secondaire", "https://artificialanalysis.ai/"],
   ["Arena", "signal secondaire", "https://arena.ai/leaderboard/text-to-image"],
-  ["fal.ai", "signal secondaire", "https://fal.ai/models"],
+  ["fal.ai", "signal secondaire", "https://fal.ai/explore"],
   ["Replicate", "signal secondaire", "https://replicate.com/explore"],
 ] as const;
 
@@ -89,7 +89,7 @@ export async function observe(feed: typeof feeds[number], previous?: Snapshot, f
   let reason = "lecture impossible";
   try {
     const response = await fetcher(url, { method: "GET", redirect: "error", credentials: "omit",
-      signal: AbortSignal.timeout(12_000), headers });
+      signal: AbortSignal.timeout(20_000), headers });
     if (response.status === 304 && previous?.etag) return { next: { ...previous, checked }, event: null };
     if (!response.ok) {
       reason = "HTTP " + response.status;
@@ -103,7 +103,9 @@ export async function observe(feed: typeof feeds[number], previous?: Snapshot, f
     const raw = await boundedText(response);
     const plain = raw.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
       .replace(/<[^>]*>/g, "\n").replace(/[ \t\r]+/g, " ").replace(/ *\n\s*/g, "\n").trim();
-    if (plain.length < 40 || /just a moment\.\.\.|verify you are human|attention required!|enable javascript and cookies/i.test(plain)) {
+    if ((response.headers.get("content-type")?.startsWith("text/html") && plain.length < 200) ||
+      plain.length < 40 || /just a moment\.\.\.|verify you are human|attention required!|enable javascript and cookies/i.test(plain)) {
+      reason = "page vide, incomplète ou protégée";
       throw new Error("challenge");
     }
     const signals = [...new Set(plain.split("\n").filter(l => pattern.test(l)).map(l => l.slice(0, 180)))].slice(0, 80);
@@ -117,7 +119,12 @@ export async function observe(feed: typeof feeds[number], previous?: Snapshot, f
       previousCheck: previous.checked, added, removed, review: "required",
       action: "Lire la source primaire, qualifier la portée et les droits, tester le contrat et le retour arrière en PR.",
     } };
-  } catch {
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.name === "TimeoutError") reason = "délai dépassé";
+      if (error.message === "size") reason = "réponse trop grande";
+      if (error.message === "format") reason = "type de contenu inattendu";
+    }
     return { next: previous, event: { ...base, kind: "source-error", reason,
       action: "Recontrôler la source. Aucun changement de disponibilité déduit." } };
   }

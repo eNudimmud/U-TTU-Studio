@@ -52,6 +52,9 @@ export function inspectIntent(raw: unknown, profiles: Profile[] = registry, quot
     if (choice.commercial && p.commercialRights !== "permitted") reasons.push("droits commerciaux non établis");
     if (!p.outputs.includes(choice.output)) reasons.push("sortie non documentée");
     if (!choice.inputs.every(i => p.inputs.includes(i))) reasons.push("entrée non documentée");
+    if (p.exclusiveInputs.some(pair => pair.every(i => choice.inputs.includes(i)))) {
+      reasons.push("entrées incompatibles");
+    }
     for (const c of required) if (!p.capabilities.includes(c)) reasons.push("capacité non établie · " + c);
     if (choice.references > 0 && (p.maxReferences === null || choice.references > p.maxReferences)) {
       reasons.push("limite de références dépassée ou inconnue");
@@ -91,7 +94,7 @@ export function unchangedApproval(p: Profile, approved: unknown, current: unknow
 export function describeControls(p: Profile) {
   return {
     id: p.id, reviewed: p.checked, method: p.method, editable: false,
-    sources: p.sources, parameters: p.parameters, limits: { references: p.maxReferences,
+    sources: p.sources, parameters: p.parameters, exclusiveInputs: p.exclusiveInputs, limits: { references: p.maxReferences,
       duration: p.durations, sizes: p.resolutions, formats: p.formats },
     panels: [
       ["Références", ["r2v", "multi-reference", "object", "character"]],

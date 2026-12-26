@@ -49,7 +49,7 @@ node registry/cli.ts watch
 
 Choisir `scan` pour un passage ponctuel ou un ordonnanceur externe. `watch` exécute un premier passage puis attend 24 heures après chaque relevé. Arrêt par Ctrl+C. Un seul processus par dossier. Aucune planification sur le compte du propriétaire ou en production. Garder la veille sur une machine distincte d’un poste strictement déconnecté.
 
-Le lecteur interroge seulement les pages publiques de la liste revue dans `watch.ts`. Aucun lien de fiche ne devient une destination automatique. GET sans clé ni cookie, redirections refusées, 12 secondes et 2 Mo décodés au maximum par source. Le premier relevé lisible initialise une base. Les suivants comparent ETag si fourni et empreinte du texte normalisé. Les scripts et styles sont ignorés. Le journal et l’état restent dans `artifacts/frontier/`, ignoré par Git.
+Le lecteur interroge seulement les pages publiques de la liste revue dans `watch.ts`. Aucun lien de fiche ne devient une destination automatique. GET sans clé ni cookie, redirections refusées, 20 secondes et 2 Mo décodés au maximum par source. Le premier relevé lisible initialise une base. Les suivants comparent ETag si fourni et empreinte du texte normalisé. Les scripts et styles sont ignorés. Le journal et l’état restent dans `artifacts/frontier/`, ignoré par Git.
 
 | Événement | Traitement |
 |---|---|
