@@ -63,3 +63,11 @@ CI=1 NEXT_PUBLIC_GPU_QUEUE=on PLAYWRIGHT_CHANNEL=chrome npx playwright test e2e/
 | [#214](https://github.com/eNudimmud/U-TTU-Studio/issues/214) et [#216](https://github.com/eNudimmud/U-TTU-Studio/issues/216) | Distinguer écriture et approbation. Garder le fil de suivi et joindre les preuves dans la PR. |
 
 [Plan actif](ROADMAP.md) · [Dernier état et prochain lot](CHECKPOINT.json)
+
+## Contrôle après ajout du registre · 26 décembre
+
+Sur [a0c5eab](https://github.com/eNudimmud/U-TTU-Studio/commit/a0c5eab1ae9b6562e6dc4bb598a84ad36f2b35e8), les contrôles documentaires passent. [La CI](https://github.com/eNudimmud/U-TTU-Studio/actions/runs/51911824245) reproduit l’échec de la voix et les quatre cas de repérage et de direction sur Chrome ordinateur et mobile. Les suites crédits et fiabilité Firefox et WebKit passent. Sur [a762bac](https://github.com/eNudimmud/U-TTU-Studio/actions/runs/51970447935/job/160683901609), les dix tests du registre passent sur GitHub. L’échec vocal reste le seul échec unitaire à cette révision. Le job s’arrête avant le contrôle TypeScript.
+
+En local sous Node 24, la suite comprenant le [cas de comparaison des prises](../../tests/frontier-takes.test.ts) donne 1 613 réussites, deux contrôles ignorés et zéro échec. Les deux contrôles ignorés requièrent respectivement Blender et un bundle Next déjà construit. TypeScript et la synchronisation de la matrice passent. Ces résultats ne constituent pas un essai de rendu ni une validation visuelle de l’interface.
+
+Les deux relevés des pages publiques et les cinq sources encore illisibles sont consignés dans [CHECKPOINT.json](CHECKPOINT.json). Les deux changements de texte détectés sur les catalogues Hugging Face et Replicate ne fournissent aucune preuve suffisante de changement de modèle. Le registre n’a activé aucune voie.

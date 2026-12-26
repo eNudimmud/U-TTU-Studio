@@ -80,6 +80,30 @@
         "Deux passages réels du lecteur public. Code 2 en couverture partielle."
       ],
       "decision": "Les deux changements d’empreinte de catalogues sans différence technique probante restent des signaux à examiner. Aucun changement automatique."
+    },
+    {
+      "revision": "a762bac20b79a59ddaf5689f26256ce4c3d790db",
+      "work": "Architecture de la prise, revue des pages publiques Pollo et mise à jour des critères P2a et P5. Épreuve de montage avec trois plans de cinq secondes.",
+      "sources": [
+        "ARCHITECTURE.md",
+        "ROADMAP.md",
+        "AUDIT.md",
+        "../../tests/frontier-takes.test.ts",
+        "https://pollo.ai/pollo-director",
+        "https://pollo.ai/cinema",
+        "https://pollo.ai/agent",
+        "https://pollo.ai/mcp",
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/51911824245",
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/51970447935/job/160683901609"
+      ],
+      "tests": [
+        "npm ci et npm run typecheck réussis",
+        "npm test · 1 613 réussites, zéro échec, deux contrôles ignorés (Blender et bundle Next absents)",
+        "node registry/cli.ts check · révision 2026-12-26.2, 150 profils, 37 sources, 0 actif",
+        "Test A → B → A · 15 secondes, les deux prises consécutives donnent bien 20 secondes",
+        "CI a762bac · dix tests du registre réussis, échec du mastering vocal historique"
+      ],
+      "decision": "Pollo sert de référence UX. Conserver les variantes dans le projet et sélectionner une prise par occurrence sans transformer les anciennes séquences. Aucun connecteur Pollo."
     }
   ],
   "production_changed": false,
@@ -87,10 +111,11 @@
   "paid_tests": "explicit JD approval",
   "merge_policy": "explicit JD approval",
   "blockers": [
-    "CI historique et isolation des routes à traiter séparément",
-    "Aucune génération autorisée"
+    "CI historique de voix, repérage et StoryWeave à traiter séparément",
+    "Cinq lectures automatiques en échec. Voir watch pour le détail.",
+    "Aucune validation de génération réelle, de connexion, de maquette ou de fusion"
   ],
-  "next": "Terminer le relevé des régressions locales et CI puis publier l’architecture cible et la suite de P2a.",
+  "next": "P2a · écrire les tests de frontière du proxy et du service worker avec des requêtes factices. Maquetter la comparaison A/B sur le plan central du cas de la serre avant tout changement UI.",
   "registry": {
     "revision": "2026-12-26.2",
     "counts": {
@@ -132,5 +157,6 @@
       "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "https://arena.ai/leaderboard/text-to-image"
     ]
-  }
+  },
+  "phase": "P1 · registre de recherche en revue"
 }
