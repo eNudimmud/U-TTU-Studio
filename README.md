@@ -6,6 +6,21 @@
 
 [Manifeste](MANIFESTO.md) · [État du code](docs/sovereign/AUDIT.md) · [Architecture](docs/sovereign/ARCHITECTURE.md) · [Plan de livraison](docs/sovereign/ROADMAP.md) · [Veille](docs/sovereign/UPDATE_STRATEGY.md) · [Reprendre le travail](docs/sovereign/WORK_HANDOFF.md)
 
+## Explorer les modèles · branche de recherche
+
+[Consulter la matrice des capacités](registry/README.md) · [Lancer et comprendre la veille](docs/sovereign/UPDATE_STRATEGY.md)
+
+Les fiches distinguent la documentation, les vérifications et les essais. Avec Node 24, on peut comparer des voies sans clé ni achat. Pour chercher comment séparer les calques d’une image sur sa machine, depuis la racine du dépôt :
+
+~~~sh
+npm ci
+node registry/cli.ts check
+node registry/cli.ts explore '{"project":"advertising","operation":"layers","inputs":["image"],"output":"image","localOnly":true}'
+node registry/cli.ts show ming02-layer
+~~~
+
+Le sélecteur donne des pistes et explique ses exclusions. Les essais de rendu, l’installation guidée et l’interface native restent à réaliser.
+
 ## Current application · version actuelle
 
 Open-source AI film studio on ComfyUI. Cinema and Anime share one chain: Cast, Set, Shoot, Edit, Finish. You write the shot, keep named references for people and places, then stage, shoot and cut. Every render runs on **your** Comfy account and is paid with **your** Comfy credits. The app shows « ≈ X credits estimated » before it spends one.

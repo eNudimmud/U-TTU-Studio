@@ -45,6 +45,23 @@
         "JSON valide, identifiants uniques et URL HTTPS contrôlés sur les 149 fiches"
       ],
       "decision": "Réutiliser les profils transversaux par spécialité. Essai comparatif image proposé avant la vidéo."
+    },
+    {
+      "revision": "b749bde2bd8e4d369dec7c44102110d6498f8924",
+      "work": "Matrice générée, contrat typé, classement hors ligne, description des commandes et veille locale en lecture seule.",
+      "sources": [
+        "../../registry/index.ts",
+        "../../registry/README.md",
+        "../../registry/selection.ts",
+        "../../registry/watch.ts",
+        "UPDATE_STRATEGY.md"
+      ],
+      "tests": [
+        "node registry/cli.ts check · 149 fiches et 37 sources de veille",
+        "9 tests ciblés réussis",
+        "npm run typecheck réussi après annotation du devis de test"
+      ],
+      "decision": "Aucun modèle opérationnel. Les devis n’ont aucun effet d’exécution. Les échecs de lecture conservent le relevé précédent."
     }
   ],
   "production_changed": false,
@@ -55,5 +72,5 @@
     "CI historique et isolation des routes à traiter séparément",
     "Aucune génération autorisée"
   ],
-  "next": "Valider le registre typé et la matrice, tester les contraintes du sélecteur et la veille en mode proposition."
+  "next": "Consolider le premier relevé public, les régressions, les résultats CI et les décisions d’architecture."
 }

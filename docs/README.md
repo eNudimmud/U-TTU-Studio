@@ -4,6 +4,7 @@
 |---|---|
 | Comprendre le projet | [Manifeste](../MANIFESTO.md) et [plan](sovereign/ROADMAP.md) |
 | Comparer le code actuel et la cible | [Audit](sovereign/AUDIT.md) et [architecture](sovereign/ARCHITECTURE.md) |
+| Choisir une piste | [Registre des capacités et des sources](../registry/README.md) |
 | Qualifier une évolution | [Veille et validation](sovereign/UPDATE_STRATEGY.md) |
 | Continuer un lot | [Reprise](sovereign/WORK_HANDOFF.md) et [état daté](sovereign/CHECKPOINT.json) |
 
