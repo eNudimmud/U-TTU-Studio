@@ -31,6 +31,20 @@
         "62 identifiants uniques, sources HTTPS, JSON lisible"
       ],
       "decision": "Qualifier séparément chaque accès. Conserver la 4K et les calques comme capacités. Aucun appel facturé."
+    },
+    {
+      "revision": "1718eddf8a0329a961a841872e72eee35a66c0a5",
+      "work": "Recherche P1 et composants spécialisés. Plan des essais et ordre des lots actualisés.",
+      "sources": [
+        "../../registry/p0.json",
+        "../../registry/p1.json",
+        "../../registry/specialists.json",
+        "ROADMAP.md"
+      ],
+      "tests": [
+        "JSON valide, identifiants uniques et URL HTTPS contrôlés sur les 149 fiches"
+      ],
+      "decision": "Réutiliser les profils transversaux par spécialité. Essai comparatif image proposé avant la vidéo."
     }
   ],
   "production_changed": false,
@@ -41,5 +55,5 @@
     "CI historique et isolation des routes à traiter séparément",
     "Aucune génération autorisée"
   ],
-  "next": "Terminer P1 et les spécialistes puis publier la matrice et le plan de qualification."
+  "next": "Valider le registre typé et la matrice, tester les contraintes du sélecteur et la veille en mode proposition."
 }
