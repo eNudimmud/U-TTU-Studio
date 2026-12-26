@@ -1,0 +1,76 @@
+{
+  "schema": 2,
+  "date": "2026-12-26",
+  "branch": "docs/sovereign-native-first",
+  "pr": 433,
+  "base": "0a2df9d4e0e2b1e60041442aeb4f2415fcb39f14",
+  "history": [
+    {
+      "revision": "5fa183869a165f67e3e3f075bcd596bbe5f6d058",
+      "work": "Fondations du 21 décembre. Audit du 26 décembre sur cette révision et main.",
+      "sources": [
+        "AUDIT.md"
+      ],
+      "tests": [
+        "npm ci",
+        "typecheck OK",
+        "1601 réussites, deux ignorés, un échec documentaire avant correction",
+        "classification locale des routes"
+      ],
+      "decision": "Conserver les données, isoler le routage avant tout connecteur."
+    },
+    {
+      "revision": "0c73e1a92e5d5d0b0126ed3fa9090fc22efee4a5",
+      "work": "Audit publié. Recherche P0 du 26 décembre sur six fournisseurs et 62 voies ou fonctions.",
+      "sources": [
+        "AUDIT.md",
+        "../../registry/p0.json"
+      ],
+      "tests": [
+        "7 tests historiques de catalogue et de documentation réussis",
+        "62 identifiants uniques, sources HTTPS, JSON lisible"
+      ],
+      "decision": "Qualifier séparément chaque accès. Conserver la 4K et les calques comme capacités. Aucun appel facturé."
+    },
+    {
+      "revision": "1718eddf8a0329a961a841872e72eee35a66c0a5",
+      "work": "Recherche P1 et composants spécialisés. Plan des essais et ordre des lots actualisés.",
+      "sources": [
+        "../../registry/p0.json",
+        "../../registry/p1.json",
+        "../../registry/specialists.json",
+        "ROADMAP.md"
+      ],
+      "tests": [
+        "JSON valide, identifiants uniques et URL HTTPS contrôlés sur les 149 fiches"
+      ],
+      "decision": "Réutiliser les profils transversaux par spécialité. Essai comparatif image proposé avant la vidéo."
+    },
+    {
+      "revision": "b749bde2bd8e4d369dec7c44102110d6498f8924",
+      "work": "Matrice générée, contrat typé, classement hors ligne, description des commandes et veille locale en lecture seule.",
+      "sources": [
+        "../../registry/index.ts",
+        "../../registry/README.md",
+        "../../registry/selection.ts",
+        "../../registry/watch.ts",
+        "UPDATE_STRATEGY.md"
+      ],
+      "tests": [
+        "node registry/cli.ts check · 149 fiches et 37 sources de veille",
+        "9 tests ciblés réussis",
+        "npm run typecheck réussi après annotation du devis de test"
+      ],
+      "decision": "Aucun modèle opérationnel. Les devis n’ont aucun effet d’exécution. Les échecs de lecture conservent le relevé précédent."
+    }
+  ],
+  "production_changed": false,
+  "live_models": [],
+  "paid_tests": "explicit JD approval",
+  "merge_policy": "explicit JD approval",
+  "blockers": [
+    "CI historique et isolation des routes à traiter séparément",
+    "Aucune génération autorisée"
+  ],
+  "next": "Consolider le premier relevé public, les régressions, les résultats CI et les décisions d’architecture."
+}

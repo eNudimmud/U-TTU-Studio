@@ -1,4 +1,14 @@
-# Docs map
+# U*TTU Studio · Documentation
+
+| Besoin | Point d’entrée |
+|---|---|
+| Comprendre le projet | [Manifeste](../MANIFESTO.md) et [plan](sovereign/ROADMAP.md) |
+| Comparer le code actuel et la cible | [Audit](sovereign/AUDIT.md) et [architecture](sovereign/ARCHITECTURE.md) |
+| Choisir une piste | [Registre des capacités et des sources](../registry/README.md) |
+| Qualifier une évolution | [Veille et validation](sovereign/UPDATE_STRATEGY.md) |
+| Continuer un lot | [Reprise](sovereign/WORK_HANDOFF.md) et [état daté](sovereign/CHECKPOINT.json) |
+
+## Application actuelle et archives
 
 The English description of the product, and how to run and test it, is the root [README](../README.md). This folder is the working archive: decision logs, measurements, contest notes, and screenshots. Many files are in French and describe an earlier screen. When a note and the app disagree, the app and the tests win.
 

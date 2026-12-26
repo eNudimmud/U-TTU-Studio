@@ -1,5 +1,28 @@
 # U*TTU Studio
 
+**Préparer un plan, choisir son modèle et retrouver ses prises dans un seul studio.** Notre objectif est de rendre la création multimodale accessible sur sa machine, sur son serveur ou auprès du fournisseur choisi. Commencer par CINEMA, ANIME et 3D. L’agent Hermes reste facultatif. Les guides seront accessibles sans compte.
+
+**What works today** · The shipping app still uses Comfy for generation. This branch documents the migration to provider-native workflows and self-hosted models. Research entries are not live tools.
+
+[Manifeste](MANIFESTO.md) · [État du code](docs/sovereign/AUDIT.md) · [Architecture](docs/sovereign/ARCHITECTURE.md) · [Plan de livraison](docs/sovereign/ROADMAP.md) · [Veille](docs/sovereign/UPDATE_STRATEGY.md) · [Reprendre le travail](docs/sovereign/WORK_HANDOFF.md)
+
+## Explorer les modèles · branche de recherche
+
+[Consulter la matrice des capacités](registry/README.md) · [Lancer et comprendre la veille](docs/sovereign/UPDATE_STRATEGY.md)
+
+Les fiches distinguent la documentation, les vérifications et les essais. Avec Node 24, on peut comparer des voies sans clé ni achat. Pour chercher comment séparer les calques d’une image sur sa machine, depuis la racine du dépôt :
+
+~~~sh
+npm ci
+node registry/cli.ts check
+node registry/cli.ts explore '{"project":"advertising","operation":"layers","inputs":["image"],"output":"image","localOnly":true}'
+node registry/cli.ts show ming02-layer
+~~~
+
+Le sélecteur donne des pistes et explique ses exclusions. Les essais de rendu, l’installation guidée et l’interface native restent à réaliser.
+
+## Current application · version actuelle
+
 Open-source AI film studio on ComfyUI. Cinema and Anime share one chain: Cast, Set, Shoot, Edit, Finish. You write the shot, keep named references for people and places, then stage, shoot and cut. Every render runs on **your** Comfy account and is paid with **your** Comfy credits. The app shows « ≈ X credits estimated » before it spends one.
 
 StoryWeave Alpha is public at `/storyboard`: talk through the idea, lay out the board, then cut on a timeline.
@@ -25,7 +48,7 @@ Two doors, the same five steps. Cinema uses models tuned for live action. Anime 
 | Anime | `/studio/anime/cast` |
 | Guide | `/guide`, `/guide/cinema`, `/guide/anime` |
 
-The default catalogue is **48 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). The Tools cards also list imported Comfy Cloud workflows (`src/lib/workflow-import/`). Those are billed in credits, but Comfy queues them (`POST /api/prompt`) only for an account with an active Comfy Cloud subscription: without one, Comfy answers 402 `subscription_inactive`, partner nodes included. Each model says which kind it is: « Credits only » (Router) or « Cloud subscription + credits » (Cloud workflow); a card opens on its credits-only model when it has one, and a Cloud workflow checks the account (`GET /customers/cloud-subscription-status`) before anything is sent. Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that catalogue count. The landing page count is `NOMBRE_OUTILS`: the Tools cards of the build (one card per job, 60 on a credits build).
+The default catalogue is **48 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). The Tools cards also list imported Comfy Cloud workflows (`src/lib/workflow-import/`). Those are billed in credits, but Comfy queues them (`POST /api/prompt`) only for an account with an active Comfy Cloud subscription: without one, Comfy answers 402 `subscription_inactive`, partner nodes included. Each model says which kind it is: « Credits only » (Router) or « Cloud subscription + credits » (Cloud workflow); a card opens on its credits-only model when it has one, and a Cloud workflow checks the account (`GET /customers/cloud-subscription-status`) before anything is sent. Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that catalogue count. The landing page count is `NOMBRE_OUTILS`: the Tools cards of the build (one card per job, 61 on a credits build).
 
 Cast, Set, Shoot and Finish in the **ANIME** and **CINEMA** sections keep specialised GPU workflows and need a Comfy Cloud subscription:
 
