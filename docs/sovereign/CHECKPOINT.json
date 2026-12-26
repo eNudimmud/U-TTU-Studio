@@ -1,17 +1,32 @@
 {
-  "schema": 1,
-  "date": "2026-12-21",
-  "phase": "P0",
-  "status": "foundation_docs_pending_review",
+  "schema": 2,
+  "date": "2026-12-26",
   "branch": "docs/sovereign-native-first",
-  "implemented_native_features": [],
-  "production_changed": false,
-  "next": "After JD approval of documentation PR, audit current main and open PRs; establish baseline and migration inventory.",
-  "blockers": [
-    "No upstream inventory or benchmark yet",
-    "Architecture implementation not audited",
-    "Provider selection and budget pending"
+  "pr": 433,
+  "base": "0a2df9d4e0e2b1e60041442aeb4f2415fcb39f14",
+  "history": [
+    {
+      "revision": "5fa183869a165f67e3e3f075bcd596bbe5f6d058",
+      "work": "Fondations du 21 décembre. Audit du 26 décembre sur cette révision et main.",
+      "sources": [
+        "AUDIT.md"
+      ],
+      "tests": [
+        "npm ci",
+        "typecheck OK",
+        "1601 réussites, deux ignorés, un échec documentaire avant correction",
+        "classification locale des routes"
+      ],
+      "decision": "Conserver les données, isoler le routage avant tout connecteur."
+    }
   ],
+  "production_changed": false,
+  "live_models": [],
+  "paid_tests": "explicit JD approval",
   "merge_policy": "explicit JD approval",
-  "paid_tests": "explicit budget approval"
+  "blockers": [
+    "CI historique et isolation des routes à traiter séparément",
+    "Aucune génération autorisée"
+  ],
+  "next": "Comparer les publications des fournisseurs et documenter chaque voie d’accès."
 }

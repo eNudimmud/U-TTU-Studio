@@ -1,5 +1,5 @@
 # Roadmap séquentielle
-Chaque phase exige preuves, critères d'acceptation et mise à jour du checkpoint. Pas de développement dispersé. Statut initial : documentation fondatrice seulement.
+Chaque phase exige preuves, critères d'acceptation et mise à jour du checkpoint. Pas de développement dispersé. Audit initial consigné dans [AUDIT.md](AUDIT.md). Voir le [checkpoint](CHECKPOINT.json) pour le travail en cours.
 | Phase | Livrable | Porte de sortie |
 |---|---|---|
 | P0 | Audit du HEAD, PR ouvertes, architecture, UX, dépendances, données, tests, licence ; inventaire réutiliser/migrer/retirer | baseline reproductible, risques et décisions approuvés |

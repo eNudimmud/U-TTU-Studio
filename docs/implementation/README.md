@@ -27,7 +27,9 @@ Un lot tient dans une issue GitHub, ou dans un fichier `docs/implementation/LOT-
 6. Mettre à jour l'issue « Suivi Astra × Cursor ».
 7. **Pas de fusion sans le oui explicite de JD.**
 
-## 3. Règles qui ne bougent pas
+## 3. Règles du produit historique
+
+Le gel du concours et l’exclusivité Comfy concernent cette version. Pour la refonte du 26 décembre, appliquer le [manifeste](../../MANIFESTO.md) et la [procédure de reprise](../sovereign/WORK_HANDOFF.md). Garder les exigences de maquette, de preuves, de confidentialité et de validation.
 
 - Comfy / Comfy Cloud uniquement, aucun autre fournisseur ; aucun job annulé automatiquement.
 - Prix affichés « ≈ X crédits estimés ».
