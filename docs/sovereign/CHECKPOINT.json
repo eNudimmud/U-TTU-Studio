@@ -118,6 +118,23 @@
         "ROADMAP.md"
       ],
       "decision": "Retrait immédiat de Comfy. Un seul panneau et une première image en API FLUX 3.1 avant toute extension."
+    },
+    {
+      "revision": "231ef89c1e7137378bdba7a6b684e178ec6ff172",
+      "work": "Installation locale, promptothèque illustrée, panneau commun et envoi direct FLUX 3.1. Entrées historiques désactivées par la racine app/. Proxy retiré et ancien service worker désinscrit.",
+      "tests": [
+        "Compilation Next et typage OK sur les nouvelles routes",
+        "3 tests serveur hors ligne OK, coût et réglages vérifiés, envoi unique, suivi et téléchargement PNG",
+        "19 tests du relais historique et de la désinstallation OK après correction de l’attente de jeton"
+      ],
+      "sources": [
+        "https://docs.bfl.ai/flux_3_1/flux31_image_overview",
+        "https://docs.bfl.ai/api_integration/integration_guidelines",
+        "https://bfl.ai/blog/flux-3-1",
+        "https://docs.bfl.ai/api_integration/mcp_integration",
+        "https://hermesagent.com/docs/user-guide/features/mcp"
+      ],
+      "decision": "Serveur de boucle locale. Une image 1 MP par confirmation. Les projets historiques restent sur disque. Aucun appel payant."
     }
   ],
   "production_changed": false,
@@ -125,10 +142,10 @@
   "paid_tests": "explicit JD approval",
   "merge_policy": "explicit JD approval",
   "blockers": [
-    "Aucun rendu réel autorisé."
+    "Validation d’une génération réelle en attente d’autorisation et de clé locale."
   ],
-  "next": "Remplacer le point d’entrée historique par le parcours direct et tester avec un double BFL.",
-  "phase": "V1 · maquette proposée",
+  "next": "Vérifier le parcours en navigateur avec un double BFL, publier les captures et contrôler la PR.",
+  "phase": "V1 · premier parcours en essai",
   "archive": {
     "registry": {
       "revision": "2026-12-26.2",

@@ -109,9 +109,8 @@ describe("Comfy same-origin embed", () => {
     assert.equal(response?.headers.get("access-control-allow-origin"), STUDIO);
     assert.equal(response?.headers.get("access-control-allow-credentials"), "true");
     const worker = readFileSync("public/comfy-media-sw.js", "utf8");
-    assert.match(worker, /\/api\/view/);
-    assert.match(worker, /\/api\/assets\//);
-    assert.match(worker, /\/api\/s\//);
+    assert.match(worker, /self\.registration\.unregister\(\)/);
+    assert.doesNotMatch(worker, /fetch|\/api\/|indexedDB|caches\.delete/);
     assert.match(text, /comfy-token-ack/);
     assert.match(text, /firebaseLocalStorageDb/);
     assert.match(text, /__Host-uttu_media/);
@@ -136,7 +135,7 @@ describe("Comfy same-origin embed", () => {
     assert.match(text, /script\[data-comfy-main\]/);
     assert.match(text, /type="text\/plain" data-comfy-main crossorigin src="\/assets\/index-abc\.js"/);
     assert.doesNotMatch(text, /type="module" crossorigin src=/);
-    assert.match(worker, /Bearer /);
+    assert.doesNotMatch(worker, /Bearer /);
     assert.doesNotMatch(worker, /no-cors/);
     assert.doesNotMatch(worker, /x-comfy-media-redirect/);
     assert.doesNotMatch(worker, /https:\/\/cloud\.comfy\.org/);
