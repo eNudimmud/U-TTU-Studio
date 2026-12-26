@@ -1,9 +1,7 @@
-# Reprendre le travail sur U*TTU Studio
+# Reprendre la PR 433
 
-1. Lire le [dernier point enregistré](CHECKPOINT.json). Synchroniser origin, vérifier la branche, le SHA, le diff depuis main et les autres PR. Si un autre auteur a avancé, réconcilier les travaux. Ne pas écraser sa branche.
-2. Lire [README](../../README.md), [manifeste](../../MANIFESTO.md), [audit](AUDIT.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md) et [veille](UPDATE_STRATEGY.md). Le code et les tests décrivent l’application actuelle. La cible du 26 décembre remplace le passage obligatoire par Comfy et la liste fixe du 20 décembre.
-3. Reprendre uniquement l’action indiquée par `next`. Vérifier ce qui a changé depuis le relevé. Distinguer mandat de recherche, maquette, autorisation de branchement, de génération et de fusion.
-4. Lancer les contrôles adaptés, enregistrer résultat et limites. Ajouter dans `history` le SHA de départ, les sources, la décision et les tests. La révision de sortie est le commit qui contient cette entrée, retrouvable par `git log -- docs/sovereign/CHECKPOINT.json`. Elle devient le point de départ de l’entrée suivante.
-5. Mettre à jour la PR de travail avec une preuve vérifiable. Conserver les références aux [échanges de suivi](https://github.com/eNudimmud/U-TTU-Studio/issues/216) et au [protocole](../implementation/README.md). Préserver les fichiers d’autres auteurs et les versions utilisateur.
+Synchroniser `docs/sovereign-native-first`, contrôler le SHA distant et les changements parallèles. Lire [le point de reprise](CHECKPOINT.json), le [guide](../../README.md), le [manifeste](../../MANIFESTO.md) et la [roadmap](ROADMAP.md). Reprendre `next`. Les anciennes étapes P0 à P8 et les chiffres sous `archive` n’engagent plus la V1.
 
-Aucune clé, donnée de compte, URL de sortie signée ou création privée dans Git. Utiliser des doubles locaux. Soumettre la maquette à JD avant modification de l’interface. Accord explicite pour toute dépense, nouvelle connexion opérationnelle, dépendance sensible, modification de production ou fusion. Un fournisseur ajouté au registre de recherche ne reçoit aucun accès.
+Dans `history`, inscrire la révision de départ, le travail, les sources, les tests et la décision. La sortie est le commit qui contient l’entrée, visible avec `git log -- docs/sovereign/CHECKPOINT.json`. Conserver les preuves dans la [PR](https://github.com/eNudimmud/U-TTU-Studio/pull/433).
+
+La maquette du parcours direct a été proposée avant l’implémentation demandée. Aucune clé, sortie privée ou URL signée dans Git. Aucune génération payante, mise en production ou fusion sans accord explicite de JD.

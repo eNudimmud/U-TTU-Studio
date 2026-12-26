@@ -104,6 +104,20 @@
         "CI a762bac · dix tests du registre réussis, échec du mastering vocal historique"
       ],
       "decision": "Pollo sert de référence UX. Conserver les variantes dans le projet et sélectionner une prise par occurrence sans transformer les anciennes séquences. Aucun connecteur Pollo."
+    },
+    {
+      "revision": "6bfa8c074181f58bb7b5323bae5e109a021f6540",
+      "work": "Maquette du premier plan proposée, sélection V1 figée. Les 150 profils et les anciens relevés de veille passent en archive.",
+      "tests": [
+        "2 tests de sélection OK",
+        "Matrice 3d affichée hors ligne"
+      ],
+      "sources": [
+        "../../registry/README.md",
+        "../../README.md",
+        "ROADMAP.md"
+      ],
+      "decision": "Retrait immédiat de Comfy. Un seul panneau et une première image en API FLUX 3.1 avant toute extension."
     }
   ],
   "production_changed": false,
@@ -111,52 +125,52 @@
   "paid_tests": "explicit JD approval",
   "merge_policy": "explicit JD approval",
   "blockers": [
-    "CI historique de voix, repérage et StoryWeave à traiter séparément",
-    "Cinq lectures automatiques en échec. Voir watch pour le détail.",
-    "Aucune validation de génération réelle, de connexion, de maquette ou de fusion"
+    "Aucun rendu réel autorisé."
   ],
-  "next": "P2a · écrire les tests de frontière du proxy et du service worker avec des requêtes factices. Maquetter la comparaison A/B sur le plan central du cas de la serre avant tout changement UI.",
-  "registry": {
-    "revision": "2026-12-26.2",
-    "counts": {
-      "P0": 62,
-      "P1": 52,
-      "specialists": 36
+  "next": "Remplacer le point d’entrée historique par le parcours direct et tester avec un double BFL.",
+  "phase": "V1 · maquette proposée",
+  "archive": {
+    "registry": {
+      "revision": "2026-12-26.2",
+      "counts": {
+        "P0": 62,
+        "P1": 52,
+        "specialists": 36
+      },
+      "evidence": {
+        "DISCOVERED": 4,
+        "DOCUMENTED": 138,
+        "DEPRECATED": 1,
+        "UNAVAILABLE": 7
+      },
+      "unresolvedVersion": 19
     },
-    "evidence": {
-      "DISCOVERED": 4,
-      "DOCUMENTED": 138,
-      "DEPRECATED": 1,
-      "UNAVAILABLE": 7
-    },
-    "unresolvedVersion": 19
-  },
-  "watch": {
-    "date": "2026-12-26",
-    "mode": "local opt-in",
-    "first": {
-      "baseline": 24,
-      "errors": 13
-    },
-    "second": {
-      "baseline": 8,
-      "unchanged": 22,
-      "proposals": 2,
-      "errors": 5
-    },
-    "pendingReview": [
-      "https://huggingface.co/models",
-      "https://replicate.com/explore"
-    ],
-    "unreadable": [
-      "https://app.klingai.com/llms.txt"
-    ],
-    "http403": [
-      "https://docs.cloud.google.com/gemini/platform/models/model-versions?hl=fr",
-      "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
-      "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
-      "https://arena.ai/leaderboard/text-to-image"
-    ]
-  },
-  "phase": "P1 · registre de recherche en revue"
+    "watch": {
+      "date": "2026-12-26",
+      "mode": "local opt-in",
+      "first": {
+        "baseline": 24,
+        "errors": 13
+      },
+      "second": {
+        "baseline": 8,
+        "unchanged": 22,
+        "proposals": 2,
+        "errors": 5
+      },
+      "pendingReview": [
+        "https://huggingface.co/models",
+        "https://replicate.com/explore"
+      ],
+      "unreadable": [
+        "https://app.klingai.com/llms.txt"
+      ],
+      "http403": [
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions?hl=fr",
+        "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+        "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+        "https://arena.ai/leaderboard/text-to-image"
+      ]
+    }
+  }
 }

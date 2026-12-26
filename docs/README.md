@@ -8,22 +8,20 @@
 | Qualifier une évolution | [Veille et validation](sovereign/UPDATE_STRATEGY.md) |
 | Continuer un lot | [Reprise](sovereign/WORK_HANDOFF.md) et [état daté](sovereign/CHECKPOINT.json) |
 
-## Application actuelle et archives
+## Archives de la version précédente
 
-The English description of the product, and how to run and test it, is the root [README](../README.md). This folder is the working archive: decision logs, measurements, contest notes, and screenshots. Many files are in French and describe an earlier screen. When a note and the app disagree, the app and the tests win.
-
-## Current product
+Les liens qui suivent décrivent le studio historique, ses graphes et ses tests. Pour démarrer la V1, utiliser le [guide d’installation](../README.md).
 
 | Doc | What it is |
 | --- | --- |
 | [WORKFLOWS.md](WORKFLOWS.md) | How a studio gesture maps to an exported Comfy graph |
-| [COMFY-STACK.md](COMFY-STACK.md) | Comfy Cloud is the only render host |
+| [COMFY-STACK.md](COMFY-STACK.md) | Former render host |
 | [ANIME_STUDIO.md](ANIME_STUDIO.md) | Why the Anime look changes the prompt and does not invent a render |
 | [STORYBOARD.md](STORYBOARD.md) | The board, and how StoryWeave relates to it |
 | [storyweave/DIRECTOR-PARITY.md](storyweave/DIRECTOR-PARITY.md) | StoryWeave Alpha behaviour |
 | [GLOSSARY.md](GLOSSARY.md), [LEXIQUE.md](LEXIQUE.md) | Cinema and Anime words |
 | [QA.md](QA.md) | Dated delivery notes, not a live status page |
-| [implementation/README.md](implementation/README.md) | How a lot is specified and tested. Comfy stays mocked in CI |
+| [implementation/README.md](implementation/README.md) | Previous delivery process |
 
 ## Architecture
 
