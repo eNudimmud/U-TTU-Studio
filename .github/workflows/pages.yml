@@ -1,17 +1,5 @@
 name: Vérifier le build Next
 
-# GitHub Pages is not the target. The Comfy proxy (src/proxy.ts) cannot be a
-# static export. Auth and the rest of the app ship on Vercel.
-#
-# Wall clock used to be one job: apt on ubuntu-latest (Ubuntu 26.04) installed
-# Chrome, Firefox and WebKit system libraries (~19 min), then the browser suite
-# ran (~16 min). This file splits that work:
-# - unit tests and the typecheck need no browser
-# - desktop and mobile use the Chrome channel only
-# - Firefox and WebKit run the reliability spec in parallel
-# Runners stay on ubuntu-24.04, where those libraries install quickly.
-# A final `verify` job keeps the historical check name.
-
 on:
   push:
     branches: [main]
@@ -25,185 +13,65 @@ concurrency:
   group: next-verify-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
   unit:
     name: Unit and typecheck
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Test
-        run: npm test
-      - name: Typecheck
-        run: npm run typecheck
+      - run: npm ci
+      - name: Install FFmpeg for the local audio tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm run verify
 
   e2e:
-    name: Browser (Chrome ${{ matrix.shard }}/2)
+    name: Studio V1 (${{ matrix.browser }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      PLAYWRIGHT_CHANNEL: chrome
-      # The Chrome suite still drives the GPU tools. Production leaves this unset.
-      NEXT_PUBLIC_GPU_QUEUE: "on"
+        include:
+          - browser: chromium
+            projects: --project=desktop --project=mobile --project=tablet --project=landscape
+          - browser: firefox
+            projects: --project=firefox
+          - browser: webkit
+            projects: --project=webkit
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Cache Playwright Chrome
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chrome-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Chrome
-        run: npx playwright install --with-deps chrome
-      - name: Build, without Clerk keys
-        run: npm run build
-      - name: Desktop and mobile
-        run: npx playwright test --project=desktop --project=mobile --shard=${{ matrix.shard }}/2 --output=test-results/chrome
-      - name: Failure context
-        if: failure()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          for path in sorted(Path("test-results").rglob("error-context.md")):
-              print(f"::group::{path}")
-              print(path.read_text()[:18000])
-              print("::endgroup::")
-          PY
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - name: Local studio, simulated provider, no real key
+        run: npm run test:e2e -- ${{ matrix.projects }}
       - name: Browser traces
-        if: always()
-        continue-on-error: true
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-chrome-${{ matrix.shard }}
-          path: test-results/
-          retention-days: 7
-
-  browsers:
-    name: Firefox and WebKit reliability
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      NEXT_PUBLIC_GPU_QUEUE: "on"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Cache Playwright Firefox and WebKit
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-ff-wk-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Firefox and WebKit
-        run: npx playwright install --with-deps firefox webkit
-      - name: Build, without Clerk keys
-        run: npm run build
-      - name: Reliability spec
-        run: >-
-          npx playwright test e2e/reliability-ux.spec.ts
-          --project=firefox-desktop --project=firefox-mobile
-          --project=webkit-desktop --project=webkit-mobile
-          --output=test-results/reliability
-      - name: Failure context
-        if: failure()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          for path in sorted(Path("test-results").rglob("error-context.md")):
-              print(f"::group::{path}")
-              print(path.read_text()[:18000])
-              print("::endgroup::")
-          PY
-      - name: Browser traces
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-reliability
-          path: test-results/
-          retention-days: 7
-
-  credits:
-    name: Credits tools (Chrome desktop and mobile)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      PLAYWRIGHT_CHANNEL: chrome
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Chrome
-        run: npx playwright install --with-deps chrome
-      - name: Build the credits catalogue
-        run: npm run build
-      - name: Credits tools and local continuation assembly
-        run: npx playwright test e2e/credits-router-tools.spec.ts e2e/credits-nov15.spec.ts --project=desktop --project=mobile
-      - name: Failure context
-        if: failure()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          for path in sorted(Path("test-results").rglob("error-context.md")):
-              print(f"::group::{path}")
-              print(path.read_text()[:18000])
-              print("::endgroup::")
-          PY
-      - name: Browser traces
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-credits
+          name: playwright-${{ matrix.browser }}
           path: test-results/
           retention-days: 7
 
   verify:
     name: verify
-    needs: [unit, e2e, browsers, credits]
+    needs: [unit, e2e]
     if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
     steps:
       - name: Require every check
         run: |
-          echo "unit=${{ needs.unit.result }} e2e=${{ needs.e2e.result }} browsers=${{ needs.browsers.result }}"
           test "${{ needs.unit.result }}" = "success"
           test "${{ needs.e2e.result }}" = "success"
-          test "${{ needs.browsers.result }}" = "success"
-          test "${{ needs.credits.result }}" = "success"
