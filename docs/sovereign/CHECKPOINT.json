@@ -150,6 +150,23 @@
         "https://u-ttu-studio-git-docs-sov-5440be-jean-daniels-projects-f48ba4e8.vercel.app/"
       ],
       "decision": "BFL simulé uniquement dans le processus de test, aucun double dans le code du studio. Les spécifications navigateur historiques sont archivées."
+    },
+    {
+      "revision": "a30e2df002ef67ce7df91e3daa2c5218de9072d7",
+      "work": "CI de la V1 sur trois navigateurs, FFmpeg pour les tests audio. Démarrage selon le guide. Captures du studio de la branche et contrôle des anciennes URL.",
+      "tests": [
+        "npm run verify après compilation, 1 609 réussites et une épreuve ignorée faute de Blender. Typage OK.",
+        "CI GitHub a30e2df, 1 608 réussites, deux épreuves ignorées (Blender absent, test du bundle avant compilation). Compilation et 18 parcours navigateur réussis, Chromium 12, Firefox 3, WebKit 3.",
+        "npm run dev sur la boucle locale, / et /studio 200, /api/generate sans clé, /comfy-embed et /api/prompt 404.",
+        "150 fiches JSON inchangées depuis 6bfa8c0. Aucun appel de génération réel."
+      ],
+      "sources": [
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/52014351603",
+        "ROADMAP.md",
+        "../../.github/workflows/pages.yml",
+        "../../README.md"
+      ],
+      "decision": "Retenir le parcours direct en essai. Le paiement réel, le compte fournisseur et l’autorisation OAuth Hermes restent hors des tests. Aucune fusion."
     }
   ],
   "production_changed": false,
@@ -157,10 +174,11 @@
   "paid_tests": "explicit JD approval",
   "merge_policy": "explicit JD approval",
   "blockers": [
-    "Validation d’une génération réelle en attente d’autorisation et de clé locale."
+    "Clé locale BFL et autorisation de dépense requises pour l’essai réel.",
+    "Les autres fiches restent à connecter. La configuration Hermes MCP est documentée et non testée sur un compte."
   ],
-  "next": "Aligner la CI sur les parcours V1, vérifier le démarrage du guide et joindre les captures.",
-  "phase": "V1 · parcours testé avec fournisseur simulé",
+  "next": "Après accord de JD sur la dépense, effectuer une seule image FLUX 3.1 Fast, 1 MP, avec la clé BFL du serveur local. Vérifier le PNG et le débit réel avant toute qualification. Ne publier ni clé ni URL de livraison.",
+  "phase": "V1 · panneau et parcours direct validés en simulation",
   "archive": {
     "registry": {
       "revision": "2026-12-26.2",
