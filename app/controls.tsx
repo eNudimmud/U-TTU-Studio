@@ -83,7 +83,7 @@ export function Library({ scenario, add, prompt }: { scenario: Scenario; add: (i
           onClick={() => add(s)}><span><img src={s.image} alt="" loading="lazy" />
           <i><Icon name={added ? "check" : "plus"} /></i></span>{s.name}</button>;
       })}
-      {!items.length && <p>Aucune référence trouvée. Essaie « plan » ou « lumière ».</p>}
+      {!items.length && <p>Aucune référence trouvée. Essaie « plan » ou « 35mm ».</p>}
     </div>
   </>;
 }
@@ -108,8 +108,8 @@ export function Guide({ local, configured, refresh }: {local: boolean; configure
       <p>Demande à Hermes de lister les modèles avec <code>studio_models_list</code> sans lancer de rendu. Vérifie le compte et les crédits BFL Studio avant chaque commande.</p>
       <p>La session de l’agent est indépendante. Pour lancer depuis ce panneau, utilise l’onglet Clé directe.</p>
     </> : <>
-      <h3>Rendre avec FLUX 3.1</h3>
-      <ol><li>Crée une <a href="https://dashboard.bfl.ai/" target="_blank" rel="noreferrer">clé API chez Black Forest Labs ↗</a>.</li>
+      <h3>Créer avec FLUX 3.1</h3>
+      <ol><li>Crée une <a href="https://dashboard.bfl.ai/" target="_blank" rel="noreferrer">clé API chez Black Forest Labs <Icon name="arrow" /></a>.</li>
         <li>Dans le dossier du studio, ajoute cette ligne au fichier <code>.env.local</code> en remplaçant la valeur. Garde la clé sur ta machine.
         <pre>BFL_API_KEY=ta_clé_privée</pre></li>
         <li>Arrête le serveur avec Ctrl+C puis relance <code>npm run dev</code>. Reviens ici et vérifie la configuration.</li>

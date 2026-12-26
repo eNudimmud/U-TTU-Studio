@@ -120,7 +120,7 @@ export default function Studio() {
       <section className="workspace">
         <div className="row scene-heading"><h2>{rendered ? "Image reçue" : caption}</h2>
           <button className="open-library" onClick={() => open("library")}><Icon name="book" />Promptothèque</button>
-          <span className="scene-type">{spaces[space].label} / {card.medium}</span>
+          <span className="scene-type">{spaces[space].label} / {space === "3d" ? "Objet" : card.medium}</span>
         </div>
         <div className="stage" ref={preview}>
           <img src={image} alt={caption} className={rendered || space === "3d" ? "contain" : ""} />
@@ -134,7 +134,7 @@ export default function Studio() {
             <div className="tools"><button className="quiet" disabled={busy || !prompt} onClick={() => update("")}>Effacer</button><Copy value={prompt} /></div>
           </div>
           <textarea id="prompt" spellCheck={false} value={prompt} disabled={busy} rows={5} placeholder="Décris le plan que tu veux créer…" onChange={e => update(e.target.value)} />
-          <div className="row meta"><span>Seul le texte du prompt sera envoyé avec les réglages.</span><span className={prompt.length > 4000 ? "warn" : ""}>{prompt.length} / 4000</span></div>
+          <div className="row meta"><span>{adapter ? "Envoi du texte et des réglages après confirmation." : "Brouillon dans cet onglet · aucun envoi"}</span><span className={prompt.length > 4000 ? "warn" : ""}>{prompt.length} / 4000</span></div>
         </div>
       </section>
       <aside className="panel">
@@ -145,7 +145,7 @@ export default function Studio() {
         }}>{Array.from(new Set(cards.map(c => c.medium))).map(m => <optgroup key={m} label={m}>
           {cards.filter(c => c.medium === m).map(c => <option value={c.id} key={c.id}>{c.name}{c.optional ? " · option" : ""}{c.adapter ? "" : " · fiche"}</option>)}
         </optgroup>)}</select>
-        <div className="row source"><a href={card.source} target="_blank" rel="noreferrer">{card.provider} ↗</a><span>{card.access}</span></div>
+        <div className="row source"><a href={card.source} target="_blank" rel="noreferrer">{card.provider} <Icon name="arrow" /></a><span>{card.access}</span></div>
         {adapter && price !== undefined ? <>
           {adapter.controls.map(c => <fieldset key={c.key} disabled={busy}><legend>{c.label}</legend>
             <div className="segments">{c.options.map(o => <button key={o.value} aria-pressed={settings[c.key] === o.value}
@@ -153,12 +153,12 @@ export default function Studio() {
           </fieldset>)}
           <p className="detail">{card.detail}</p>
           <div className="cost">
-            <div className="row"><a target="_blank" href={adapter.pricing} rel="noreferrer">Estimation ↗</a><strong>{money(price)}</strong></div>
+            <div className="row"><a target="_blank" href={adapter.pricing} rel="noreferrer">Estimation <Icon name="arrow" /></a><strong>{money(price)}</strong></div>
             <p>1 image · facturée par {card.provider}</p>
           </div>
           <button className="primary" disabled={busy || (status.configured && (!prompt.trim() || prompt.length > 4000))}
             onClick={() => open(status.configured ? "confirm" : "guide")}>
-            {busy ? "Génération en cours…" : status.configured ? "Générer une image" : "Configurer la clé"}{!busy && <Icon name="arrow" />}
+            {busy ? "Génération en cours…" : status.configured ? "Générer une image" : status.local ? "Configurer la clé" : "Installer le studio"}{!busy && <Icon name="arrow" />}
           </button>
           <p className="footnote" role="status">{busy ? "Garde cet onglet ouvert." : status.configured ? "Confirmation avant chaque envoi" : "Tu peux préparer ton prompt sans clé."}</p>
           {error && <p className="warn" role="alert">{error}</p>}
@@ -169,17 +169,17 @@ export default function Studio() {
         </div>}
       </aside>
     </main>
-    <footer><span>U*TTU Studio · Gratuit et sans compte</span><a href="https://enudimmud.github.io/helvetic-vault/fr/" target="_blank" rel="noreferrer">Déléguer l’installation à HelveticVault ↗</a></footer>
+    <footer><span>U*TTU Studio · Gratuit et sans compte</span><a href="https://enudimmud.github.io/helvetic-vault/fr/" target="_blank" rel="noreferrer">Déléguer l’installation à HelveticVault <Icon name="arrow" /></a></footer>
     {modal === "guide" && <Modal title="Installation et connexion" close={close}><Guide {...status} refresh={refresh} /></Modal>}
     {modal === "image" && <Modal title={caption} close={close} large><img className="zoom" src={image} alt={caption} /></Modal>}
     {modal === "library" && <Modal title="Promptothèque" close={close}>{library}</Modal>}
     {modal === "confirm" && price !== undefined && <Modal title="Confirmer une image" close={close}>
       <p>Envoi direct à {card.provider} · {card.name} · {choices} · 1 MP · PNG</p>
       <pre className="review">{prompt}</pre>
-      <p>Le texte ci-dessus et les réglages quittent ta machine. Le fournisseur facture le rendu selon ton compte. La référence visuelle reste ici.</p>
+      <p>Le texte ci-dessus et les réglages quittent ta machine. Le prix affiché est une estimation. Le fournisseur facture le rendu selon ton compte. La référence visuelle reste ici.</p>
       {current && <p>Télécharge ton rendu précédent avant de le remplacer.</p>}
       <div className="actions"><button onClick={close}>Annuler</button>
-        <button className="primary" onClick={generate}>Confirmer · ≈ {money(price)}</button></div>
+        <button className="primary" onClick={generate}>Confirmer · {money(price)}</button></div>
     </Modal>}
   </>;
 }

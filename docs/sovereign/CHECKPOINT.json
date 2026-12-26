@@ -135,6 +135,21 @@
         "https://hermesagent.com/docs/user-guide/features/mcp"
       ],
       "decision": "Serveur de boucle locale. Une image 1 MP par confirmation. Les projets historiques restent sur disque. Aucun appel payant."
+    },
+    {
+      "revision": "6a072ee29c9ba869d02284bb6015b5f539b12418",
+      "work": "Guide d’installation, corrections d’affichage de la promptothèque et essais du parcours de bout en bout. La clé et l’image des essais sont fictives. Libellés de la 3D et des brouillons précisés après inspection.",
+      "tests": [
+        "npm run build OK",
+        "12/12 parcours Chromium, 390×844, 844×390, 1024×600 et 1280×800. Clé absente, changement d’espace, conservation du texte, annulation, double clic, téléchargement PNG, solde insuffisant, anciennes routes 404.",
+        "Aperçu Vercel de 6a072ee. / et /studio répondent 200, /api/prompt et /comfy-embed répondent 404. Aucune clé accessible."
+      ],
+      "sources": [
+        "../../e2e/sovereign.spec.ts",
+        "../../e2e/bfl-fixture.cjs",
+        "https://u-ttu-studio-git-docs-sov-5440be-jean-daniels-projects-f48ba4e8.vercel.app/"
+      ],
+      "decision": "BFL simulé uniquement dans le processus de test, aucun double dans le code du studio. Les spécifications navigateur historiques sont archivées."
     }
   ],
   "production_changed": false,
@@ -144,8 +159,8 @@
   "blockers": [
     "Validation d’une génération réelle en attente d’autorisation et de clé locale."
   ],
-  "next": "Vérifier le parcours en navigateur avec un double BFL, publier les captures et contrôler la PR.",
-  "phase": "V1 · premier parcours en essai",
+  "next": "Aligner la CI sur les parcours V1, vérifier le démarrage du guide et joindre les captures.",
+  "phase": "V1 · parcours testé avec fournisseur simulé",
   "archive": {
     "registry": {
       "revision": "2026-12-26.2",

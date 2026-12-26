@@ -1,4 +1,6 @@
-# P0 · Point de départ de la migration
+# Archive · Audit de départ de la migration
+
+État historique avant le retrait du relais. Pour la version actuelle, lire la [roadmap](ROADMAP.md) et le [point de reprise](CHECKPOINT.json).
 
 **26 décembre 2026.** [Code audité](https://github.com/eNudimmud/U-TTU-Studio/tree/0a2df9d4e0e2b1e60041442aeb4f2415fcb39f14) · [Première version de la PR 433](https://github.com/eNudimmud/U-TTU-Studio/tree/5fa183869a165f67e3e3f075bcd596bbe5f6d058). Le diff initial porte sur huit documents, sans changement du logiciel. Relevé du code, des tests et des PR. Aucun appel de génération, aucune mesure de qualité de modèle, aucun audit de compte utilisateur.
 

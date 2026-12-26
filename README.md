@@ -2,9 +2,11 @@
 
 **CINÉMA · ANIME · 3D** — un atelier gratuit à installer chez soi. Compose ton plan avec la promptothèque et choisis le modèle qui recevra ton texte. Aucun compte U*TTU, aucun abonnement au studio. Le calcul cloud se règle directement chez le fournisseur.
 
+[Ouvrir la prévisualisation de la PR](https://u-ttu-studio-git-docs-sov-5440be-jean-daniels-projects-f48ba4e8.vercel.app/) pour préparer un prompt. La génération nécessite une installation locale.
+
 ## Première image
 
-La PR [#433](https://github.com/eNudimmud/U-TTU-Studio/pull/433) porte la V1. Le premier parcours vise **FLUX 3.1** en API directe. Il reste à valider sur un compte BFL avant de le qualifier en production. Les [autres modèles](registry/README.md) sont des fiches consultables.
+La PR [#433](https://github.com/eNudimmud/U-TTU-Studio/pull/433) porte la V1. Le premier parcours utilise **FLUX 3.1** en API directe. Il reste à valider sur un compte BFL avant de le qualifier en production. Les [autres modèles](registry/README.md) sont des fiches consultables.
 
 1. Installe [Node.js 24](https://nodejs.org/) et Git. Dans un terminal, lance ces commandes.
 
@@ -30,6 +32,10 @@ hermes mcp list
 ```
 
 Termine l’autorisation dans le navigateur. Demande seulement la liste des modèles avec `studio_models_list`. L’agent utilise les crédits de l’organisation BFL Studio. Cette session OAuth reste indépendante de la clé API du bouton de génération. Garde la confirmation manuelle pour chaque dépense.
+
+## Vérifier sans dépenser
+
+Avec Node 24 et FFmpeg, lance `npm run verify` puis `npm run build`. Pour le test du navigateur, installe Chromium avec `npx playwright install chromium` et lance `npm run test:e2e -- --project=desktop --project=mobile`. Le processus de test charge une clé fictive, intercepte les appels au fournisseur et renvoie une icône locale. Les anciennes suites liées aux écrans retirés restent dans Git.
 
 [Manifeste](MANIFESTO.md) · [Roadmap et maquette](docs/sovereign/ROADMAP.md) · [Architecture](docs/sovereign/ARCHITECTURE.md) · [État de la PR](docs/sovereign/CHECKPOINT.json) · [Documentation](docs/README.md) · [Licence du code](LICENSE)
 
