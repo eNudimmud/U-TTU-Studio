@@ -18,6 +18,19 @@
         "classification locale des routes"
       ],
       "decision": "Conserver les données, isoler le routage avant tout connecteur."
+    },
+    {
+      "revision": "0c73e1a92e5d5d0b0126ed3fa9090fc22efee4a5",
+      "work": "Audit publié. Recherche P0 du 26 décembre sur six fournisseurs et 62 voies ou fonctions.",
+      "sources": [
+        "AUDIT.md",
+        "../../registry/p0.json"
+      ],
+      "tests": [
+        "7 tests historiques de catalogue et de documentation réussis",
+        "62 identifiants uniques, sources HTTPS, JSON lisible"
+      ],
+      "decision": "Qualifier séparément chaque accès. Conserver la 4K et les calques comme capacités. Aucun appel facturé."
     }
   ],
   "production_changed": false,
@@ -28,5 +41,5 @@
     "CI historique et isolation des routes à traiter séparément",
     "Aucune génération autorisée"
   ],
-  "next": "Comparer les publications des fournisseurs et documenter chaque voie d’accès."
+  "next": "Terminer P1 et les spécialistes puis publier la matrice et le plan de qualification."
 }
