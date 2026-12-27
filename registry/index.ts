@@ -11,15 +11,15 @@ export type Profile = {
   detail: string;
   optional?: boolean;
   // Only cards with a working adapter can offer a request. This is not a live validation.
-  adapter?: { path: string; pricing: string; controls: readonly Control[] };
+  adapter?: { edit?: boolean; path: string; pricing: string; controls: readonly Control[] };
 };
 
 export const flux = {
   id: "flux31", name: "FLUX 3.1", provider: "Black Forest Labs", medium: "Image",
   access: "API + MCP", source: "https://docs.bfl.ai/flux_3_1/flux31_image_overview",
-  detail: "Texte vers image · 1 MP · PNG. API directe en essai. MCP BFL via Hermes en option.",
+  detail: "Création et retouche · PNG jusqu’à 1 MP. API directe en essai.",
   adapter: {
-    path: "/v1/flux-3.1-image",
+    edit: true, path: "/v1/flux-3.1-image",
     pricing: "https://bfl.ai/blog/flux-3-1",
     controls: [
       { key: "mode", label: "Mode", options: [

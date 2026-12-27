@@ -2,12 +2,15 @@ import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { flux } from "../../../registry/index.ts";
 import { estimate } from "../../../registry/selection.ts";
+import { sourceRatio, maxPixels } from "../../../registry/edit.ts";
+import { editSchema, providerInputs } from "./pixels.ts";
 
 const order = z.strictObject({
   scenario: z.literal("cinema"),
   model: z.literal(flux.id),
   prompt: z.string().trim().min(1).max(4000),
   settings: z.record(z.string(), z.string()),
+  edit: editSchema.optional(),
   confirmedUsdMills: z.int().positive(),
 });
 const noStore = { "Cache-Control": "no-store" };
@@ -57,15 +60,25 @@ export async function handle(request: Request, key: string | undefined, send = f
   }
   if (!key) return fail("Configure ta clé BFL dans .env.local et redémarre le studio.", 503);
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return fail("JSON requis.", 415);
+  // Four color channels and at most one mask byte per working pixel, base64 encoded.
+  const limit = 32768 + Math.ceil(maxPixels * 5 / 3) * 4;
+  if (Number(request.headers.get("content-length")) > limit) return fail("Image trop volumineuse.", 413);
   let parsed;
   try {
-    parsed = order.safeParse(JSON.parse((await readBounded(request.body, 32768)).toString()));
+    parsed = order.safeParse(JSON.parse((await readBounded(request.body, limit)).toString()));
   } catch {
     return fail("Requête illisible ou trop longue.", 400);
   }
   if (!parsed.success) return fail("Vérifie le modèle, le prompt et les réglages.", 400);
-  const { prompt, settings, confirmedUsdMills } = parsed.data;
-  if (estimate(flux, settings) !== confirmedUsdMills) return fail("Options ou tarif modifiés. Vérifie ta sélection.", 409);
+  const { prompt, settings, confirmedUsdMills, edit } = parsed.data;
+  if (estimate(flux, settings, !!edit) !== confirmedUsdMills) return fail("Options ou tarif modifiés. Vérifie ta sélection.", 409);
+
+  let inputs;
+  try {
+    inputs = edit ? providerInputs(edit) : {};
+  } catch {
+    return fail("Photo ou zone invalide. Vérifie les dimensions et la sélection.", 400);
+  }
 
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(120_000)]);
   const options: RequestInit = { signal, redirect: "error", cache: "no-store" };
@@ -73,10 +86,11 @@ export async function handle(request: Request, key: string | undefined, send = f
   try {
     const submit = await send("https://api.bfl.ai" + flux.adapter.path, {
       ...options, method: "POST", headers: { ...auth, "content-type": "application/json" },
-      body: JSON.stringify({ prompt, ...settings, resolution: "1MP", grounding: "off", output_format: "png" }),
+      body: JSON.stringify({ prompt, ...settings, ...inputs, resolution: edit ? sourceRatio : "1MP", grounding: "off", output_format: "png" }),
     });
     if ([401, 403].includes(submit.status)) return fail("BFL refuse cet accès. Vérifie ta clé et ses droits.", 403);
     if (submit.status === 402) return fail("Solde BFL insuffisant. Vérifie ton compte.", 402);
+    if (submit.status === 422) return fail("BFL refuse ces paramètres. Vérifie les entrées avant de réessayer.", 422);
     if (submit.status === 429) return fail("Limite BFL atteinte. Aucun nouvel envoi automatique.", 429);
     if (!submit.ok) return fail(uncertain, 502);
     const task = await submit.json();

@@ -82,3 +82,83 @@ test("refuses unexpected hosts, mismatched IDs, failed jobs and unsafe output wi
     assert.doesNotMatch(await result.text(), /test-only|secret|https:/);
   }
 });
+
+const size = 512 * 512;
+const rgba = Buffer.alloc(size * 4, 102);
+const mask = Buffer.alloc(size);
+mask.fill(255, 0, 40);
+const photo = { width: 512, height: 512, rgba: rgba.toString("base64"), area: "whole" };
+const painted = { ...photo, area: "painted", mask: mask.toString("base64") };
+const editOptions = { mode: "fast", aspect_ratio: "match_first_image" };
+
+test("edits transmit exactly one fresh PNG, and only the explicitly selected mask", async () => {
+  const { inflateSync, crc32 } = await import("node:zlib");
+  function decodePng(value: string, channels: number) {
+    const png = Buffer.from(value, "base64");
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    const chunks = new Map<string, Buffer>();
+    for (let offset = 8; offset < png.length;) {
+      const end = offset + png.readUInt32BE(offset) + 8;
+      assert.equal(png.readUInt32BE(end), crc32(png.subarray(offset + 4, end)));
+      chunks.set(png.toString("ascii", offset + 4, offset + 8), png.subarray(offset + 8, end));
+      offset = end + 4;
+    }
+    assert.deepEqual([...chunks.keys()], ["IHDR", "IDAT", "IEND"]);
+    const header = chunks.get("IHDR")!;
+    assert.equal(header.readUInt32BE(0), 512);
+    assert.equal(header.readUInt32BE(4), 512);
+    assert.equal(header[9], channels === 1 ? 0 : 6);
+    const rows = inflateSync(chunks.get("IDAT")!);
+    return rows.filter((_, i) => i % (512 * channels + 1) !== 0);
+  }
+  for (const edit of [photo, painted]) {
+    const payloads: Record<string, unknown>[] = [];
+    const result = await handle(post({ settings: editOptions, edit }), key, async (_, options) => {
+      payloads.push(JSON.parse(String(options?.body)));
+      return new Response(null, { status: 402 });
+    });
+    assert.equal(result.status, 402);
+    assert.equal(payloads.length, 1);
+    const { images, mask: output, ...rest } = payloads[0];
+    assert.deepEqual(rest, { prompt: "Plan large", ...editOptions, resolution: "match_first_image", grounding: "off", output_format: "png" });
+    assert.ok(Array.isArray(images) && images.length === 1);
+    assert.deepEqual(decodePng(images[0], 4), rgba);
+    if (edit.area === "painted") assert.deepEqual(decodePng(String(output), 1), mask);
+    else assert.equal(output, undefined);
+  }
+});
+
+test("no submission with a stale, extra, empty or ill-sized edit, price or mask", async () => {
+  let calls = 0;
+  const blocked = async () => { calls++; throw new Error(); };
+  const invalid = [
+    { edit: painted }, { settings: editOptions },
+    { edit: photo, settings: editOptions, confirmedUsdMills: 30 },
+    { edit: photo, settings: editOptions, scenario: "anime" },
+    ...[
+      { ...painted, area: "whole" }, { ...photo, area: "painted" },
+      { ...photo, rgba: "https://example.test/private" }, { ...photo, width: 513 },
+      { ...photo, width: 1025, height: 1025 }, { ...photo, filename: "private.png" },
+      { ...painted, mask: "a" }, { ...painted, images: ["other"] },
+      ...[0, 127, 255].map(v => ({ ...painted, mask: Buffer.alloc(size, v).toString("base64") })),
+    ].map(edit => ({ edit, settings: editOptions })),
+  ];
+  for (const fields of invalid) {
+    const response = await handle(post(fields), key, blocked);
+    assert.ok(response.status === 400 || response.status === 409);
+  }
+  assert.equal((await handle(post({}, { "content-length": "7500000" }), key, blocked)).status, 413);
+  assert.equal(calls, 0);
+});
+
+test("working size stays inside the FLUX budget and preserves portrait and landscape framing", async () => {
+  const { workingSize, validSize } = await import("../registry/edit.ts");
+  for (const [w,h] of [[4000,3000], [600,1200], [120,120], [8,1], [989,1020], [5000,40000]]) {
+    const result = workingSize(w, h)!;
+    assert.ok(validSize(result.width, result.height));
+    assert.ok(Math.abs((result.width / result.height) / (w / h) - 1) < 0.01);
+  }
+  assert.deepEqual(workingSize(600, 1024), { width: 600, height: 1024 });
+  assert.equal(workingSize(100, 801), undefined);
+  assert.equal(workingSize(0, 0), undefined);
+});
