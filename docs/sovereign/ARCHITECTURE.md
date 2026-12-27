@@ -1,6 +1,8 @@
 # Architecture de la V1
 
-Le navigateur part d’un texte libre. L’utilisateur peut ajouter une suggestion issue des exemples locaux. Le [scénario](../../registry/selection.ts) filtre les [fiches](../../registry/index.ts). La fenêtre de réglages reprend les options de la fiche et calcule l’estimation. Seule une fiche reliée à un adaptateur propose un envoi. Changer d’espace ne déclenche rien.
+L’[outil choisi](../../app/directions.ts) filtre les [modèles de son espace](../../registry/selection.ts). Le sélecteur indique le modèle et sa variante. Le texte est libre. Les options de style sont ajoutées au texte après validation. Le navigateur conserve uniquement le texte des brouillons dans la session. Le modèle du rendu déjà reçu reste affiché sur le résultat.
+
+[Recadrage, palette et planche de vues](../../app/local-tools.tsx) travaillent en mémoire dans le navigateur. Aucun média ne passe de ces outils à une requête de génération. Changer d’outil retire les fichiers de travail. Le studio propose le téléchargement du PNG local.
 
 Le serveur local garde les secrets. Il refuse les requêtes externes et les combinaisons absentes de la fiche. Pour un rendu confirmé, il envoie une fois le texte, les paramètres et, uniquement en retouche, la photo de travail entière avec son masque éventuel à l’API officielle, suit la tâche puis renvoie l’image au navigateur. En cas d’incertitude, vérifier l’historique fournisseur avant une nouvelle commande. Aucune substitution d’outil, de compte ou de prix.
 

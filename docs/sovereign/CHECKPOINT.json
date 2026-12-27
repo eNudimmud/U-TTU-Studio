@@ -226,6 +226,24 @@
         "Inspection locale des sorties Save des 12 anciens graphes de retouche, dont cinq vidéos et trois modèles 3D. Contrôle des liens locaux et des dimensions des captures."
       ],
       "decision": "Conserver la sélection V1 et les archives en l’état. Aucun rendu facturé, aucune fusion et aucun changement de production."
+    },
+    {
+      "revision": "58fae244d25081ee19307fd1ce9850f334a035bb",
+      "work": "Après la nouvelle maquette, retirer le carrousel et les illustrations automatiques. Afficher les outils, le sélecteur de modèle, le format et le prix ou la disponibilité dans le plan de travail. Recadrage, palette et planche de vues exportent en PNG sur l’appareil.",
+      "sources": [
+        "../../app/directions.ts",
+        "../../app/local-tools.tsx",
+        "../../tests/sovereign-tools.test.ts",
+        "../../e2e/sovereign.spec.ts",
+        "ROADMAP.md",
+        "OUTILS.md"
+      ],
+      "tests": [
+        "Compilation et typage réussis. 1 619 tests locaux réussis, Blender absent.",
+        "24 parcours Chromium sur quatre formats. Sélection du modèle et du prix, brouillons séparés, contrôle des dimensions et du déplacement du recadrage, export palette et planche, annulation et confirmation simulée.",
+        "19 captures aux dimensions vérifiées. Aucun fichier joint ni paiement lors de l’ouverture ou du choix de modèle."
+      ],
+      "decision": "Garder les images de travail et les PNG des outils locaux dans le navigateur. FLUX 3.1 reste le seul connecteur de rendu en essai. Aucune dépense ni fusion."
     }
   ],
   "production_changed": false,
@@ -236,8 +254,8 @@
     "Clé locale BFL et autorisation de dépense requises pour l’essai réel.",
     "Les autres fiches restent à connecter. La configuration Hermes MCP est documentée et non testée sur un compte."
   ],
-  "next": "Recueillir le retour de JD sur l’aperçu. Après accord explicite sur la dépense, essayer une seule image FLUX 3.1 Fast, 1 MP, avec une clé BFL sur le serveur privé. Vérifier le PNG et le débit réel. Garder clé et URL de livraison hors du dépôt.",
-  "phase": "V1 · trois espaces, réglages repliés et retouche FLUX vérifiés avec fournisseur simulé",
+  "next": "Après accord explicite de JD sur la dépense et avec une clé BFL configurée sur un serveur privé, vérifier une image FLUX 3.1 Fast de 1 MP puis contrôler le PNG et le débit réel. Ne publier ni clé ni URL de livraison.",
+  "phase": "V1 · sélection visible par outil, trois exports locaux et parcours FLUX simulé",
   "archive": {
     "registry": {
       "revision": "2026-12-26.2",

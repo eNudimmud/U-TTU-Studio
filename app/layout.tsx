@@ -9,7 +9,7 @@ const geist = localFont({
 
 export const metadata: Metadata = {
   title: "U*TTU Studio — Atelier de création",
-  description: "Composer un plan, explorer la promptothèque et lancer une image depuis ton installation.",
+  description: "Choisir un outil, préparer ses images et créer depuis son installation.",
   icons: { icon: "/brand/icon-v3-192.png" },
 };
 

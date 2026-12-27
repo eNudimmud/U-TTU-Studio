@@ -1,10 +1,12 @@
 # Quels outils reprendre dans le studio ?
 
-**Décision du 27 décembre 2026.** Garder les gestes créatifs, le pinceau et les exemples dans le navigateur. Relier chaque opération à une fonction documentée du fournisseur ou à un moteur local. Le studio prépare les entrées, présente le prix et attend la confirmation. Aucun ancien graphe à exécuter.
+**Décision du 27 décembre 2026.** Garder le pinceau, les options de style et les exports PNG dans le navigateur. Relier chaque opération à une fonction documentée du fournisseur ou à un moteur local. Le studio prépare les entrées, présente le prix et attend la confirmation. Aucun ancien graphe à exécuter.
 
 ## Ce qui est disponible sur la PR
 
-Dans CINÉMA, le bouton **+** propose Cadrage, Optique, Lumière et Retouche. Les trois premières commandes ouvrent des exemples que l’on peut combiner librement. [Pollo Cinema](https://pollo.ai/cinema) a servi de repère pour ces choix visuels. Le studio ne joint aucune illustration à la demande. Les deux autres espaces ont [leurs propres raccourcis](../../app/directions.ts).
+Dans Cinéma, choisir **Image**, **Retouche**, **Recadrer** ou **Vidéo**. Le modèle et le format éventuel sont accessibles à côté du texte. [Pollo Cinema](https://pollo.ai/cinema) a servi de repère pour le cadrage, l’optique et la lumière. **Style** traduit ces choix en indications modifiables. Aucune image d’exemple à l’ouverture.
+
+[Les outils locaux](../../app/local-tools.tsx) sont disponibles sans installation sur la prévisualisation. Le recadrage prépare une copie de travail de 4 096 px maximum sur le grand côté. Palette et Vues travaillent sur des copies limitées à 1 024 px. Le nuancier inclut jusqu’à cinq codes couleur. La planche rassemble la face et une à trois vues supplémentaires. Chaque emplacement peut être remplacé ou vidé.
 
 **Retouche** prépare localement une photo ou une zone au pinceau. [FLUX 3.1](https://docs.bfl.ai/flux_3_1/flux31_image_edit) reçoit une seule photo de travail entière, la consigne et, si demandé, un masque de même taille. Blanc pour modifier, noir pour préserver. Vérifier la fidélité du résultat lors d’un essai autorisé. La [simulation](../../e2e/sovereign.spec.ts) vérifie le contenu de la requête et l’annulation.
 

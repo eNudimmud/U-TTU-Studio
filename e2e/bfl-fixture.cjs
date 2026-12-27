@@ -22,7 +22,7 @@ globalThis.fetch = async (input, init) => {
         body.mode === "fast" && body.grounding === "off" && body.output_format === "png";
       if (!valid) return new Response(null, { status: 400 });
     } else if (body.images || body.mask || body.mode !== "quality" || body.aspect_ratio !== "3:2" || body.grounding !== "off" ||
-        body.output_format !== "png" || body.resolution !== "1MP" || !body.prompt.includes("Wide shot:")) {
+        body.output_format !== "png" || body.resolution !== "1MP" || !body.prompt.includes("Plan large.")) {
       return new Response(null, { status: 400 });
     }
     return Response.json({ id: "local-test", polling_url: "https://api.us1.bfl.ai/v1/get_result?id=local-test" });
