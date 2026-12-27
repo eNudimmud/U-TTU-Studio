@@ -5,7 +5,7 @@ import { estimate, selection, shortlist, type Scenario } from "../registry/selec
 import { workflows } from "../registry/workflows";
 import type { ModelId } from "../registry/index";
 import { sourceRatio } from "../registry/edit";
-import { Copy, Examples, Guide, Icon, Library, Modal } from "./controls";
+import { Copy, Showcase, Guide, Icon, Library, Modal } from "./controls";
 import { spaces, type Example } from "./directions";
 import { Retouch, type Selection } from "./retouch";
 
@@ -13,7 +13,7 @@ const initialIds: Record<Scenario, ModelId> = { cinema: "flux31", anime: "seedre
 const initialPrompts = { cinema: "", anime: "", "3d": "", retouch: "" };
 const money = (mills: number) => (mills / 1000).toFixed(3).replace(".", ",") + " USD";
 const savedDrafts = "uttu.v1.free-drafts";
-type Dialog = "guide" | "confirm" | "library" | "image" | null;
+type Dialog = "settings" | "tools" | "guide" | "confirm" | "library" | "image" | null;
 
 export default function Studio() {
   const [space, setSpace] = useState<Scenario>("cinema");
@@ -24,9 +24,10 @@ export default function Studio() {
   const [modal, open] = useState<Dialog>(null);
   const [library, setLibrary] = useState<{ initial?: Example; filter?: string }>({});
   const [editing, setEditing] = useState(false);
+  const [showOutput, setShowOutput] = useState(false);
   const [photo, setPhoto] = useState<Selection>();
   const [result, setResult] = useState<{ url: string; space: Scenario; title: string }>();
-  const [status, setStatus] = useState({ configured: false, local: false });
+  const [status, setStatus] = useState({ ready: false, configured: false, local: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -47,6 +48,8 @@ export default function Studio() {
   const prompt = drafts[slot];
   const update = (text: string) => setDrafts(current => ({ ...current, [slot]: text }));
   const current = result?.space === space ? result : undefined;
+  const displayed = current && (!editing || showOutput);
+  const action = busy ? "En cours…" : editing ? "Retoucher" : "Créer";
   const valid = !!prompt.trim() && prompt.length <= 4000 && (!editing || !!photo);
   const dimensions = editing && photo ? photo.edit.width + " × " + photo.edit.height + " px" : "1 MP";
   const close = () => open(null);
@@ -55,8 +58,8 @@ export default function Studio() {
     try {
       const response = await fetch("/api/generate", { cache: "no-store" });
       if (!response.ok) throw new Error();
-      setStatus(await response.json());
-    } catch { setStatus({ configured: false, local: false }); }
+      setStatus({ ...await response.json(), ready: true });
+    } catch { setStatus({ ready: true, configured: false, local: false }); }
   }
 
   useEffect(() => {
@@ -92,6 +95,8 @@ export default function Studio() {
   }
 
   function toggleEdit() {
+    close();
+    setShowOutput(false);
     setEditing(!editing);
     setPhoto(undefined);
     setError("");
@@ -121,6 +126,7 @@ export default function Studio() {
       const check = new Image();
       check.src = url;
       try { await check.decode(); } catch { URL.revokeObjectURL(url); throw new Error(); }
+      setShowOutput(true);
       setResult({ url, space, title: [card.name, choices, dimensions].join(" · ") });
     } catch {
       setError("Réponse interrompue ou illisible. Vérifie ton historique BFL avant de renvoyer.");
@@ -133,48 +139,63 @@ export default function Studio() {
       <nav aria-label="Espaces">{(Object.keys(spaces) as Scenario[]).map(s =>
         <button key={s} disabled={busy} aria-pressed={space === s} onClick={() => {
           if (space !== s) {
-            setSpace(s); setError(""); setEditing(false); setPhoto(undefined);
+            setSpace(s); setError(""); setEditing(false); setPhoto(undefined); setShowOutput(false);
           }
-        }}><Icon name={s} />{spaces[s].label}</button>)}</nav>
-      <button className="connect" onClick={() => open("guide")}><Icon name="link" />{status.configured ? "Clé détectée" : "Connexion"}</button>
+        }}>{spaces[s].label}</button>)}</nav>
+      <button className="settings square" aria-label="Réglages" title="Réglages" onClick={() => open("settings")}>
+        <Icon name="sliders" />
+      </button>
     </header>
-    <main data-space={space}>
-      <section className="workspace">
-        <div className="row scene-heading">
-          <h2>{editing ? "Retoucher une photo" : spaceInfo.heading}</h2>
-          {editing ? <button className="quiet" disabled={busy} onClick={toggleEdit}><Icon name="back" />Quitter la retouche</button>
-            : <button className="open-library" disabled={busy} onClick={() => explore()}><Icon name="book" />Promptothèque</button>}
+    <main data-space={space} data-ready={status.ready} data-editing={editing}>
+      {editing && <div className="row edit-nav">
+        <button className="quiet" disabled={busy} onClick={toggleEdit}><Icon name="back" />Quitter la retouche</button>
+        {current && <button disabled={busy} onClick={() => setShowOutput(!showOutput)}>{showOutput ? "Voir la photo" : "Voir le rendu"}</button>}
+      </div>}
+      {editing && <div hidden={!!displayed}><Retouch disabled={busy} onChange={setPhoto} /></div>}
+      {displayed && current && <div ref={preview} className="stage result">
+        <button className="picture" aria-label="Agrandir l’image" onClick={() => open("image")}>
+          <img src={current.url} alt={current.title} />
+        </button>
+        <a className="overlay download" href={current.url} download="uttu-flux-3-1.png" aria-label="Télécharger le PNG" title="Télécharger le PNG">
+          <Icon name="save" />
+        </a>
+      </div>}
+      {!editing && !current && <Showcase key={space} space={space} show={explore} disabled={busy} />}
+      <div className="composer">
+        <textarea ref={field} id="prompt" aria-label={editing ? "Modification souhaitée" : spaceInfo.heading}
+          value={prompt} disabled={busy} rows={2}
+          placeholder={editing ? "Que veux-tu modifier ?" : spaceInfo.placeholder}
+          onChange={e => { update(e.target.value); setError(""); }} />
+        <div className="tools">
+          {(!editing || !!prompt.trim()) && <button className="square" disabled={busy} aria-label="Outils" title="Outils" onClick={() => open("tools")}><Icon name="plus" /></button>}
+          {!editing && <button className="open-library" disabled={busy} onClick={() => explore()}><Icon name="book" />Exemples</button>}
+          {adapter ? <button className="primary" disabled={!status.ready || busy || (status.configured && !valid)}
+            onClick={() => open(status.configured ? "confirm" : "guide")}>{action}{!busy && <Icon name="arrow" />}</button>
+            : <Copy value={prompt} primary />}
         </div>
-        {editing && <Retouch disabled={busy} onChange={setPhoto} />}
-        <div className="composer">
-          <div className="row"><label htmlFor="prompt">{editing ? "Modification souhaitée" : "Prompt"}</label>
-            <div className="tools"><button className="quiet" disabled={busy || !prompt} onClick={() => update("")}>Effacer</button><Copy value={prompt} /></div>
-          </div>
-          <textarea ref={field} id="prompt" spellCheck={false} value={prompt} disabled={busy} rows={3}
-            placeholder={editing ? "Décris ce que tu veux changer…" : spaceInfo.placeholder} onChange={e => update(e.target.value)} />
-          <div className="row meta"><span>{editing ? "Photo conservée jusqu’à la sortie de la retouche" : "Brouillon dans cet onglet"}</span><span className={prompt.length > 4000 ? "warn" : ""}>{prompt.length} / 4000</span></div>
-        </div>
-        {!editing && <div className="directions" aria-label="Outils">
-          {spaceInfo.tools.map(name => <button key={name} disabled={busy} onClick={() => {
-            if (name !== "Retouche") return explore(undefined, name);
-            if (!adapter?.edit) {
-              setError("Choisis FLUX 3.1 pour utiliser le pinceau de retouche.");
-              return;
-            }
-            toggleEdit();
-          }}><Icon name={name} />{name}</button>)}
-        </div>}
-        {current && <div ref={preview} className="result">
-          <div className="row downloads"><h2>Image reçue</h2>
-            <a href={current.url} download="uttu-flux-3-1.png"><Icon name="save" />Télécharger le PNG</a></div>
-          <div className="stage"><img src={current.url} alt={current.title} />
-            <button className="expand square" aria-label="Agrandir l’image" onClick={() => open("image")}><Icon name="frame" /></button>
-          </div>
-          <p className="meta">{current.title}</p>
-        </div>}
-      </section>
-      <aside className="panel">
-        <h2><Icon name="sliders" />Réglages</h2>
+        {prompt.length > 4000 && <p role="alert" className="warn">Raccourcis le texte de {prompt.length - 4000} caractères.</p>}
+        {error && <p className="warn" role="alert">{error}</p>}
+        {busy && <p className="working" role="status">Garde cet onglet ouvert pendant le rendu.</p>}
+      </div>
+    </main>
+    {modal === "tools" && <Modal title="Outils" close={close}>
+      {!editing && <div className="directions">
+        {spaceInfo.tools.map(name => <button key={name} onClick={() => {
+          if (name !== "Retouche") return explore(undefined, name);
+          if (!adapter?.edit) {
+            open("settings");
+            setError("Choisis FLUX 3.1 pour retoucher une photo.");
+            return;
+          }
+          toggleEdit();
+        }}><Icon name={name} />{name}</button>)}
+      </div>}
+      {!!prompt.trim() && <div className="row text-tools"><Copy value={prompt} label="Copier le texte" />
+        <button className="quiet" onClick={() => { update(""); close(); requestAnimationFrame(() => field.current?.focus()); }}>Effacer le texte</button>
+      </div>}
+    </Modal>}
+    {modal === "settings" && <Modal title="Réglages" close={close}>
+      <div className="panel">
         <label htmlFor="model">Modèle</label>
         <select id="model" value={card.id} disabled={busy || editing} onChange={e => {
           setIds({ ...ids, [space]: e.target.value as ModelId }); setError("");
@@ -192,41 +213,36 @@ export default function Studio() {
             <div className="row"><a target="_blank" href={adapter.pricing} rel="noreferrer">Estimation <Icon name="arrow" /></a><strong>{money(price)}</strong></div>
             <p>1 image · facturée par {card.provider}</p>
           </div>
-          <button className="primary" disabled={busy || (status.configured && !valid)}
-            onClick={() => open(status.configured ? "confirm" : "guide")}>
-            {busy ? "Génération en cours…" : status.configured ? editing ? "Vérifier la retouche" : "Générer une image" : status.local ? "Configurer la clé" : "Installer le studio"}{!busy && <Icon name="arrow" />}
-          </button>
-          <p className="footnote" role="status">{busy ? "Garde cet onglet ouvert." : status.configured ? "Confirmation avant chaque envoi" : "Tu peux préparer ton projet sans clé."}</p>
         </> : <div className="planned">
-          <h3>Fiche · à connecter</h3><p>{card.detail}</p>
-          <p>Prépare ton texte ici. L’envoi à ce modèle est indisponible.</p>
-          <Copy value={prompt} label="Copier le prompt" />
+          <h3>Brouillon uniquement</h3><p>{card.detail}</p>
+          <p>Tu peux copier ton texte. Ce modèle n’est pas encore connecté.</p>
         </div>}
         {error && <p className="warn" role="alert">{error}</p>}
-        {!editing && <details className="native-tools" key={card.id} open={!adapter}>
+        {!editing && <details className="native-tools" key={card.id}>
           <summary>{adapter ? "Outils de BFL" : "Préparer les entrées"}</summary>
           {guides.map(tool => <div key={tool.name}>
             <a href={tool.source} target="_blank" rel="noreferrer">{tool.name} <Icon name="arrow" /></a>
             <p>{tool.inputs}</p>
           </div>)}
         </details>}
-      </aside>
-      {!editing && <Examples space={space} show={explore} disabled={busy} />}
-    </main>
-    <footer><span>U*TTU Studio · Gratuit et sans compte</span><a href="https://enudimmud.github.io/helvetic-vault/fr/" target="_blank" rel="noreferrer">Déléguer l’installation à HelveticVault <Icon name="arrow" /></a></footer>
-    {modal === "guide" && <Modal title="Installation et connexion" close={close}><Guide {...status} refresh={refresh} /></Modal>}
+        <button className="guide-link" onClick={() => open("guide")}><Icon name="link" />Installation, clé et Hermes <Icon name="arrow" /></button>
+        <button className="primary" onClick={close}>Terminé</button>
+      </div>
+    </Modal>}
+    {modal === "guide" && <Modal title="Créer sur mon ordinateur" close={close}><Guide {...status} refresh={refresh} /></Modal>}
     {modal === "image" && current && <Modal title={current.title} close={close} large><img className="zoom" src={current.url} alt={current.title} /></Modal>}
-    {modal === "library" && <Modal title="Promptothèque" close={close} large>
+    {modal === "library" && <Modal title="Exemples" close={close} large>
       <Library scenario={space} prompt={prompt} add={add} {...library} />
     </Modal>}
-    {modal === "confirm" && price !== undefined && <Modal title={editing ? "Confirmer la retouche" : "Confirmer une image"} close={close}>
-      <p>Envoi direct à {card.provider} · {card.name} · {choices} · {dimensions} · PNG</p>
+    {modal === "confirm" && valid && price !== undefined && <Modal title={editing ? "Confirmer la retouche" : "Confirmer une image"} close={close}>
+      <div className="row confirm-model"><p>{card.name} · {choices} · {dimensions} · PNG</p>
+        <button className="quiet" onClick={() => open("settings")}>Modifier</button></div>
       {editing && photo && <div className="review-image">
         <img src={photo.preview} alt="Photo entière à envoyer" />
         {photo.overlay && <img src={photo.overlay} alt="Zone à modifier" />}
       </div>}
       <pre className="review">{prompt}</pre>
-      <p>{editing ? "La photo entière" + (photo?.overlay ? ", le masque de la zone orange," : ", sans masque,") + " le texte et les réglages seront envoyés." : "Seuls le texte et les réglages seront envoyés."} Le prix est estimé. BFL facture selon ton compte.</p>
+      <p>{card.provider} reçoit {editing ? "la photo entière" + (photo?.overlay ? ", le masque de la zone orange," : ", sans masque,") : "uniquement"} le texte et les réglages. Prix estimé pour une image.</p>
       {current && <p>Télécharge ton rendu précédent avant de le remplacer.</p>}
       <div className="actions"><button onClick={close}>Annuler</button>
         <button className="primary" onClick={generate}>Confirmer · {money(price)}</button></div>

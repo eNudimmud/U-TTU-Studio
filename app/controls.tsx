@@ -19,13 +19,9 @@ const lines = {
   back: "M20 12H4l6-6m-6 6 6 6",
   photo: "M3 4h18v16H3z M3 17l6-6 5 4 2-2 5 5M15 8h1",
   undo: "M9 5 3 11l6 6M3 11h11q7 0 7 8",
-  cinema: "M3 6h18v15H3z M3 11h18 M9 6l-4 5 M15 6l-4 5 M21 6l-4 5",
-  anime: "M4 20l5-1L21 7l-4-4L5 15l-1 5Zm1-5 4 4M14 6l4 4",
-  "3d": "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10",
   book: "M12 6v15M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2z",
   search: "M18 10A7.5 7.5 0 1 1 3 10a7.5 7.5 0 1 1 15 0 M16 16l5 5",
   sliders: "M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 0-4 0 2 2 0 1 0 4 0M17 17a2 2 0 1 0-4 0 2 2 0 1 0 4 0",
-  frame: "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",
   link: "M9 8H6a4 4 0 1 0 0 8h3m6 0h3a4 4 0 0 0 0-8h-3M8 12h8",
   plus: "M4 12h16M12 4v16", close: "M5 5l14 14M19 5 5 19",
   copy: "M9 9h11v12H9z M15 5V3H4v12h1",
@@ -55,14 +51,14 @@ export function Modal({ title, close, children, large = false }: { title: string
   </dialog>;
 }
 
-export function Copy({ value, label = "Copier" }: { value: string; label?: string }) {
+export function Copy({ value, label = "Copier", primary = false }: { value: string; label?: string; primary?: boolean }) {
   const [state, setState] = useState("");
   useEffect(() => {
     if (!state) return;
     const timer = setTimeout(() => setState(""), 2200);
     return () => clearTimeout(timer);
   }, [state]);
-  return <button className="quiet" disabled={!value} onClick={async () => {
+  return <button className={primary ? "primary" : "quiet"} disabled={!value.trim()} onClick={async () => {
     try { await navigator.clipboard.writeText(value); setState("Copié"); }
     catch { setState("Copie manuelle"); }
   }}><Icon name={state === "Copié" ? "check" : "copy"} />{state || label}</button>;
@@ -70,19 +66,27 @@ export function Copy({ value, label = "Copier" }: { value: string; label?: strin
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function Examples({ space, show, disabled }: { space: Scenario; show: (item?: Example) => void; disabled: boolean }) {
-  return <section className="inspiration" aria-label="Exemples">
-    <div className="row"><h2>Exemples</h2>
-      <button disabled={disabled} onClick={() => show()}>Tout explorer <Icon name="arrow" /></button>
+// This preview can only open a suggestion. It cannot supply pixels to Retouch.
+export function Showcase({ space, show, disabled }: { space: Scenario; show: (item: Example) => void; disabled: boolean }) {
+  const [index, setIndex] = useState(0);
+  const [hidden, setHidden] = useState(false);
+  const ids = spaces[space].picks;
+  const sample = examples[space].find(s => s.id === ids[index])!;
+  function advance(step: number) {
+    setIndex(i => (i + step + ids.length) % ids.length);
+  }
+  if (hidden) return <section className="empty"><button className="quiet" onClick={() => setHidden(false)}>
+    <Icon name="photo" />Afficher les exemples</button></section>;
+  return <section className="stage showcase" data-pick={sample.id} aria-label="Exemple illustré">
+    <button className="picture" disabled={disabled} onClick={() => show(sample)} aria-label={"Découvrir l’exemple · " + sample.name}>
+      <img src={sample.image} alt="" fetchPriority="high" />
+    </button>
+    <button className="overlay hide" aria-label="Masquer les exemples" onClick={() => setHidden(true)}><Icon name="close" /></button>
+    <div className="caption">
+      <button disabled={disabled} onClick={() => show(sample)}><span aria-live="polite">Exemple · {sample.name}</span></button>
+      <button aria-label="Exemple précédent" onClick={() => advance(-1)}><Icon name="back" /></button>
+      <button aria-label="Exemple suivant" onClick={() => advance(1)}><Icon name="arrow" /></button>
     </div>
-    <div className="picks">{spaces[space].picks.map(id => {
-      const item = examples[space].find(s => s.id === id)!;
-      return <button key={id} className="pick" disabled={disabled} onClick={() => show(item)}>
-        <img src={item.image} alt="" loading="lazy" />
-        <span><small>{item.group}</small>{item.name}</span>
-        {item.clip && <i><Icon name="play" /></i>}
-      </button>;
-    })}</div>
   </section>;
 }
 
@@ -115,7 +119,7 @@ export function Library({ scenario, add, prompt, initial, filter }: LibraryProps
       <p>{preview.text}</p>
       <div className="actions"><Copy value={preview.text} />
         <button className="primary" disabled={prompt.includes(preview.text)} onClick={() => add(preview)}>
-          {prompt.includes(preview.text) ? "Déjà ajouté" : "Ajouter au prompt"}<Icon name="plus" /></button>
+          {prompt.includes(preview.text) ? "Déjà ajouté" : "Ajouter au texte"}<Icon name="plus" /></button>
       </div>
     </div>}
     <div hidden={!!preview}>
@@ -127,8 +131,8 @@ export function Library({ scenario, add, prompt, initial, filter }: LibraryProps
         {items.map(s => <button key={s.id} className="tile" aria-label={"Aperçu · " + s.name}
           onClick={e => { selected.current = e.currentTarget; setPreview(s); }}>
           {s.image && <span><img src={s.image} alt="" loading="lazy" />
-            <i><Icon name={prompt.includes(s.text) ? "check" : s.clip ? "play" : "frame"} /></i></span>}
-          {s.name}{!s.image && <p>{s.text}</p>}
+            {s.clip && <i><Icon name="play" /></i>}</span>}
+          {s.name}{prompt.includes(s.text) && <small>Déjà ajouté</small>}{!s.image && <p>{s.text}</p>}
           {query && <small>{s.group}</small>}
         </button>)}
         {!items.length && <p>Aucun résultat. Essaie un autre terme ou sélectionne une catégorie.</p>}
@@ -143,8 +147,8 @@ export function Guide({ local, configured, refresh }: {local: boolean; configure
   const hermes = "hermes mcp add bfl --url https://mcp.bfl.ai --auth oauth\nhermes mcp list";
   const inspect = "Utilise uniquement studio_models_list et studio_tools_list du MCP BFL. Liste les outils disponibles, les fichiers requis, les réglages, les limites et le prix en crédits Studio. Aucun téléversement, aucune génération, aucun appel à studio_tools_run. Si une information manque, signale-le.";
   return <div className="guide">
-    <p>U*TTU Studio est gratuit et sans compte. Les rendus en ligne sont facturés par le fournisseur.</p>
-    <details open={!local}><summary>Installer sur mon ordinateur</summary>
+    <p>{local ? "La clé reste sur ton ordinateur." : "Tu peux préparer ton projet ici. Pour créer une image, installe le studio sur ton ordinateur."} Les rendus sont facturés par le fournisseur.</p>
+    <details><summary>Installer sur mon ordinateur</summary>
       <p>Installe <a href="https://nodejs.org/" target="_blank" rel="noreferrer">Node.js 24</a> et Git. Dans un terminal, exécute ces commandes.</p>
       <pre>{clone}</pre><Copy value={clone} label="Copier les commandes" />
       <p>Ouvre <a href="http://127.0.0.1:3000" target="_blank" rel="noreferrer">127.0.0.1:3000</a> sur cette machine. Garde ce serveur privé.</p>
@@ -168,5 +172,6 @@ export function Guide({ local, configured, refresh }: {local: boolean; configure
       <button className="primary" onClick={refresh}>Vérifier la configuration</button>
       <p role="status">{configured ? "Clé détectée. L’accès reste à vérifier lors de l’envoi." : local ? "Aucune clé détectée sur le serveur local." : "L’envoi est réservé à ton installation locale."}</p>
     </>}
+    <p className="support">Studio gratuit, sans compte · <a href="https://enudimmud.github.io/helvetic-vault/fr/" target="_blank" rel="noreferrer">Aide de HelveticVault</a></p>
   </div>;
 }

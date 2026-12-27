@@ -4,17 +4,17 @@ import type { Scenario } from "../registry/selection.ts";
 
 export const spaces = {
   cinema: {
-    label: "Cinéma", heading: "Composer un plan", placeholder: "Décris ton sujet, le lieu et ce qui se passe…",
+    label: "Cinéma", heading: "Composer un plan", placeholder: "Décris ton plan…",
     tools: ["Cadrage", "Optique", "Lumière", "Retouche"],
     picks: ["departs", "shallow-dof", "blade-rain", "tracking"],
   },
   anime: {
-    label: "Anime", heading: "Dessiner une scène", placeholder: "Imagine un personnage, son expression et le décor…",
+    label: "Anime", heading: "Dessiner une scène", placeholder: "Décris ta scène…",
     tools: ["Trait", "Palette", "Expression", "Mouvement"],
     picks: ["port", "manga-ink", "redline-black", "ghibli-gouache"],
   },
   "3d": {
-    label: "3D", heading: "Concevoir un objet", placeholder: "Décris la silhouette, les proportions et les matériaux…",
+    label: "3D", heading: "Concevoir un objet", placeholder: "Décris ton objet…",
     tools: ["Forme", "Matière", "Finition", "Vues"],
     picks: ["3d-ouvert", "views-to-mesh", "material-extract", "multiview-mesh"],
   },

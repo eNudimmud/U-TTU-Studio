@@ -176,7 +176,7 @@ export function Retouch({ disabled, onChange }: Props) {
           onClick={() => { setPaint(i === 0); setError(""); select(photo, i === 0, mask); }}>{name}</button>)}
       </div>
       <div className="canvas-wrap">
-        <div className="artboard" style={{ width: "min(100%, " + (46 * photo.width / photo.height) + "dvh)" }}>
+        <div className="artboard" style={{ width: "min(100%, calc(var(--canvas-height) * " + (photo.width / photo.height) + "))" }}>
           <img alt="Photo de travail" src={photo.preview} draggable={false} />
           <canvas ref={layer} aria-label="Peindre la zone à modifier" hidden={!paint} width={photo.width} height={photo.height}
             onPointerDown={e => draw(e, true)} onPointerMove={e => draw(e)} onPointerUp={finish}
