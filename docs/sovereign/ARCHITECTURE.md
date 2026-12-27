@@ -1,6 +1,6 @@
 # Architecture de la V1
 
-Le navigateur assemble un prompt à partir des ressources locales. Le [scénario](../../registry/selection.ts) filtre les [fiches](../../registry/index.ts). Le panneau commun dessine les réglages fournis par la fiche et calcule l’estimation. Seule une fiche reliée à un adaptateur propose un envoi. Changer d’espace ne déclenche rien.
+Le navigateur part d’un texte libre. L’utilisateur peut ajouter une suggestion issue des exemples locaux. Le [scénario](../../registry/selection.ts) filtre les [fiches](../../registry/index.ts). La fenêtre de réglages reprend les options de la fiche et calcule l’estimation. Seule une fiche reliée à un adaptateur propose un envoi. Changer d’espace ne déclenche rien.
 
 Le serveur local garde les secrets. Il refuse les requêtes externes et les combinaisons absentes de la fiche. Pour un rendu confirmé, il envoie une fois le texte, les paramètres et, uniquement en retouche, la photo de travail entière avec son masque éventuel à l’API officielle, suit la tâche puis renvoie l’image au navigateur. En cas d’incertitude, vérifier l’historique fournisseur avant une nouvelle commande. Aucune substitution d’outil, de compte ou de prix.
 
@@ -16,4 +16,4 @@ Le [contrat commun](../../registry/media.ts) réutilise le clip ou les images cl
 
 L’export local associe `reference.json` aux seuls fichiers sélectionnés. L’extraction vidéo, les connexions aux moteurs et l’exécution par un agent restent hors V1. [Tests du contrat](../../tests/sovereign-media.test.ts).
 
-[Audit historique](AUDIT.md) · [Ordre des travaux](ROADMAP.md)
+[Choix des outils](OUTILS.md) · [Audit historique](AUDIT.md) · [Ordre des travaux](ROADMAP.md)

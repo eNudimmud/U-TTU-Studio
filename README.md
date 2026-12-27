@@ -1,8 +1,8 @@
 # U*TTU Studio
 
-**CINÉMA · ANIME · 3D** — un atelier gratuit à installer chez soi. Compose ton plan avec la promptothèque et choisis le modèle qui recevra ton texte. Aucun compte U*TTU, aucun abonnement au studio. Le calcul cloud se règle directement chez le fournisseur.
+**CINÉMA · ANIME · 3D** — un atelier gratuit à installer chez soi. Décris ton idée ou retouche une photo. Les exemples restent facultatifs. Aucun compte U*TTU, aucun abonnement au studio. Le calcul cloud se règle directement chez le fournisseur.
 
-[Ouvrir la prévisualisation de la PR](https://u-ttu-studio-git-docs-sov-5440be-jean-daniels-projects-f48ba4e8.vercel.app/) pour préparer un prompt. La génération nécessite une installation locale.
+[Ouvrir la prévisualisation de la PR](https://u-ttu-studio-git-docs-sov-5440be-jean-daniels-projects-f48ba4e8.vercel.app/) pour écrire, parcourir les exemples et tester le pinceau. Vercel peut demander une connexion. Le rendu nécessite une installation locale.
 
 ## Première image
 
@@ -18,9 +18,16 @@ npm run dev
 ```
 
 2. Ouvre [le studio local](http://127.0.0.1:3000). Tu peux préparer ton texte sans clé. Pour le rendu, crée une [clé API BFL](https://dashboard.bfl.ai/), puis crée ou complète `.env.local` à la racine. Ajoute `BFL_API_KEY=` suivi de ta clé. Garde ce fichier privé sur ta machine et redémarre `npm run dev`. N’utilise jamais de préfixe `NEXT_PUBLIC_`.
-3. Dans CINÉMA, choisis une référence, modifie le prompt et choisis **Fast** ou **Quality**. Vérifie le texte, le format, le fournisseur et le [tarif](https://bfl.ai/blog/flux-3-1) avant de confirmer une seule image. Télécharge le résultat. Si l’envoi est incertain, vérifie d’abord ton compte BFL.
+3. Dans **Cinéma**, décris ton plan. Si tu veux essayer un cadrage, ouvre **+**. Seul **Ajouter au texte** insère une suggestion. L’icône en haut à droite donne accès au modèle, au format et aux modes Fast et Quality.
+4. Choisis **Créer** puis vérifie le texte, le fournisseur et le [prix estimé](https://bfl.ai/blog/flux-3-1) avant de confirmer une image. Télécharge le PNG avant de quitter. Si l’envoi est incertain, vérifie d’abord ton compte BFL.
 
-Le serveur écoute sur la boucle locale. Ne l’expose pas à Internet. En génération directe, le texte et les réglages quittent la machine pour BFL. La génération distante ne garantit ni traitement en Europe ni confidentialité absolue. [Conditions techniques](https://docs.bfl.ai/api_integration/integration_guidelines).
+## Retoucher une photo
+
+Dans **Cinéma**, garde FLUX 3.1 et ouvre **+ → Retouche**. Choisis une photo, peins la zone à modifier ou sélectionne **Image entière**. Décris le changement. Tu peux exporter le masque sur ta machine sans lancer de rendu. Après confirmation de la retouche, BFL reçoit la **photo de travail entière**, le masque éventuel, le texte et les réglages. Le masque indique où modifier l’image. Il ne cache aucune partie de la photo au fournisseur.
+
+**Anime** et **3D** permettent pour l’instant de préparer et copier un texte. Chaque espace conserve son brouillon pendant la session. [Écrans et état des fonctions](docs/sovereign/ROADMAP.md) · [Outils par fournisseur](docs/sovereign/OUTILS.md).
+
+Le serveur écoute sur la boucle locale. Ne l’expose pas à Internet. La génération distante ne garantit ni traitement en Europe ni confidentialité absolue. [Conditions techniques](https://docs.bfl.ai/api_integration/integration_guidelines).
 
 ## Avec Hermes
 
@@ -31,12 +38,12 @@ hermes mcp add bfl --url https://mcp.bfl.ai --auth oauth
 hermes mcp list
 ```
 
-Termine l’autorisation dans le navigateur. Demande seulement la liste des modèles avec `studio_models_list`. L’agent utilise les crédits de l’organisation BFL Studio. Cette session OAuth reste indépendante de la clé API du bouton de génération. Garde la confirmation manuelle pour chaque dépense.
+Termine l’autorisation dans le navigateur. Dans **Réglages → Installation, clé et Hermes → Hermes MCP**, copie la consigne de découverte. Elle demande uniquement `studio_models_list` et `studio_tools_list` avec les entrées et les tarifs disponibles. Les rendus via cet agent utilisent les crédits de l’organisation BFL Studio. Cette session OAuth reste indépendante de la clé API du bouton de génération. Garde la confirmation manuelle pour chaque dépense.
 
 ## Vérifier sans dépenser
 
 Avec Node 24 et FFmpeg, lance `npm run verify` puis `npm run build`. Pour le test du navigateur, installe Chromium avec `npx playwright install chromium` et lance `npm run test:e2e -- --project=desktop --project=mobile`. Le processus de test charge une clé fictive, intercepte les appels au fournisseur et renvoie une icône locale. Les anciennes suites liées aux écrans retirés restent dans Git.
 
-[Manifeste](MANIFESTO.md) · [Roadmap et maquette](docs/sovereign/ROADMAP.md) · [Architecture](docs/sovereign/ARCHITECTURE.md) · [État de la PR](docs/sovereign/CHECKPOINT.json) · [Documentation](docs/README.md) · [Licence du code](LICENSE)
+[Manifeste](MANIFESTO.md) · [Roadmap et captures](docs/sovereign/ROADMAP.md) · [Architecture](docs/sovereign/ARCHITECTURE.md) · [État de la PR](docs/sovereign/CHECKPOINT.json) · [Documentation](docs/README.md) · [Licence du code](LICENSE)
 
 Besoin d’aide pour l’installation ? [HelveticVault](https://enudimmud.github.io/helvetic-vault/fr/).
