@@ -1,3 +1,6 @@
+import type { ReferenceInputs } from "./media.ts";
+export type { VideoTake, Keyframe, TakeReference, ReferenceInputs } from "./media.ts";
+
 // The three JSON files in this directory are frozen research, never runtime input.
 export type Option = { value: string; label: string; usdMills?: number };
 export type Control = { key: string; label: string; options: readonly Option[] };
@@ -11,7 +14,13 @@ export type Profile = {
   detail: string;
   optional?: boolean;
   // Only cards with a working adapter can offer a request. This is not a live validation.
-  adapter?: { edit?: boolean; path: string; pricing: string; controls: readonly Control[] };
+  adapter?: {
+    edit?: boolean;
+    path: string;
+    pricing: string;
+    controls: readonly Control[];
+    referenceInputs?: ReferenceInputs;
+  };
 };
 
 export const flux = {
