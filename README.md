@@ -1,97 +1,58 @@
 # U*TTU Studio
 
-Open-source AI film studio on ComfyUI. Cinema and Anime share one chain: Cast, Set, Shoot, Edit, Finish. You write the shot, keep named references for people and places, then stage, shoot and cut. Every render runs on **your** Comfy account and is paid with **your** Comfy credits. The app shows « ≈ X credits estimated » before it spends one.
+**CINÉMA · ANIME · 3D** — un atelier gratuit à installer chez soi. Choisis ton outil, puis le modèle si la tâche en utilise un. Aucun compte U*TTU, aucun abonnement au studio. Le calcul cloud se règle directement chez le fournisseur.
 
-StoryWeave Alpha is public at `/storyboard`: talk through the idea, lay out the board, then cut on a timeline.
+[Ouvrir la prévisualisation de la PR](https://u-ttu-studio-git-docs-sov-5440be-jean-daniels-projects-f48ba4e8.vercel.app/) pour préparer le texte, tester le pinceau et exporter des images localement. Vercel peut demander une connexion. Le rendu nécessite une installation locale.
 
-Live: <https://uttu-studio.app> (landing) · studio: <https://uttu-studio.app/studio>, which opens on <https://u-ttu-studio.vercel.app/studio> because Comfy login is allowlisted there for now · source: [MIT](LICENSE) · languages: English (default), French, German, Spanish. A language chosen in the top bar is kept.
+## Utiliser le studio sans clé
 
-<p>
-<img src="docs/screenshots/readme-studio-1280.webp" width="49%" alt="Studio entry: the creation bar, Uttu and the tools">
-<img src="docs/screenshots/readme-outils-1280.webp" width="49%" alt="Tools by family">
-</p>
-<p>
-<img src="docs/screenshots/readme-cast-1280.webp" width="49%" alt="Cast">
-<img src="docs/screenshots/readme-prise-1280.webp" width="49%" alt="Shoot">
-</p>
+- **Recadrer** est disponible dans les trois espaces. Choisis une image, règle le format et le zoom, puis déplace l’image au doigt, à la souris ou avec les flèches. Vérifie les dimensions et exporte le PNG.
+- **Anime → Palette** extrait jusqu’à cinq couleurs. Copie leurs codes ou télécharge le nuancier.
+- **3D → Vues** assemble une planche PNG. Charge la face et au moins une autre vue du même objet. Garde les images originales pour la reconstruction 3D.
+- **Cinéma → Retouche** permet de peindre une zone et d’exporter le masque.
 
-## Cinema and Anime
+Ces opérations restent dans le navigateur. Enregistre ton résultat avant de changer d’outil. Les médias importés ne sont pas enregistrés dans le brouillon.
 
-Two doors, the same five steps. Cinema uses models tuned for live action. Anime uses models tuned for animation.
+## Première image avec FLUX
 
-| | Path |
-| --- | --- |
-| Cinema | `/studio/cinema/cast` |
-| Anime | `/studio/anime/cast` |
-| Guide | `/guide`, `/guide/cinema`, `/guide/anime` |
+La PR [#433](https://github.com/eNudimmud/U-TTU-Studio/pull/433) porte la V1. Le premier parcours utilise **FLUX 3.1** en API directe. Il reste à valider sur un compte BFL avant de le qualifier en production. Les [autres modèles](registry/README.md) sont des fiches consultables.
 
-The default catalogue is **48 tools** paid with credits (`NOMBRE_OUTILS_CREDITS` in `src/lib/outils/nombre.ts`: the Router cards, plus place scouting). The Tools cards also list imported Comfy Cloud workflows (`src/lib/workflow-import/`). Those are billed in credits, but Comfy queues them (`POST /api/prompt`) only for an account with an active Comfy Cloud subscription: without one, Comfy answers 402 `subscription_inactive`, partner nodes included. Each model says which kind it is: « Credits only » (Router) or « Cloud subscription + credits » (Cloud workflow); a card opens on its credits-only model when it has one, and a Cloud workflow checks the account (`GET /customers/cloud-subscription-status`) before anything is sent. Uttu’s knowledge pack and `tests/outils-nombre.test.ts` stay in lockstep with that catalogue count. The landing page count is `NOMBRE_OUTILS`: the Tools cards of the build (one card per job, 60 on a credits build).
+1. Installe [Node.js 24](https://nodejs.org/) et Git. Dans un terminal, lance ces commandes.
 
-Cast, Set, Shoot and Finish in the **ANIME** and **CINEMA** sections keep specialised GPU workflows and need a Comfy Cloud subscription:
-
-- Anime: Krea 2 Turbo plus a style LoRA, Wan 2.2 with AniSora, Real-ESRGAN anime.
-- Cinema: Klein and Qwen stills, LTX or MiniMax H3 takes, SeedVR2 finish.
-
-A visitor who is not signed in, or whose Comfy account has no active subscription, does not enter Cinema or Anime. The studio shows one calm screen: these universes use dedicated GPU models reserved for a Comfy subscription, and models marked « Credits only » in Tools work with credits alone. There is no standard-model fallback and no purchase button. A 402 from Comfy stays a server-side safety net and does not start another job.
-
-Everywhere else, Edit is a timeline in the browser (voice, music, MP4 export, no render). Finish upscales what you kept; it does not regenerate the shot.
-
-## StoryWeave Alpha
-
-`/storyboard` is StoryWeave Alpha (`STORYBOARD_CLOSED` is `false` in `src/app/storyboard/closed.ts`). The studio bar, the project chain and the landing page link here. The label in the interface is Alpha.
-
-- `?storyboard=legacy` opens the previous board.
-- `?storyboard=sw` is StoryWeave even if the gate is closed again.
-- Flip `STORYBOARD_CLOSED` to `true` to put the holding page back. Nothing already saved is deleted.
-
-## Comfy only
-
-There is no second render host and no key on the server. A visitor signs in with their Comfy account (the session goes out as `Authorization: Bearer`) or pastes a `comfyui-` key as fallback (`X-API-Key`). Both stay in the browser. `scripts/run-local.mjs` can point at a local ComfyUI. The same-origin relay (`src/lib/comfy-proxy.ts` for Cloud graphs, `src/lib/router/relay.ts` for Router) stores nothing.
-
-- Router tools (`src/lib/router/catalog.ts`) are paid with that visitor’s Comfy credits. They do not need a Comfy Cloud subscription.
-- Imported workflows run on the Comfy Cloud queue. They are paid in credits too, but that queue needs an active Comfy Cloud subscription. Tools marks them « Cloud subscription + credits ».
-- One gesture is one exported graph in [`workflows/`](workflows). `workflows/index.json` stays equal to the registry (`tests/workflows-export.test.ts`). Universe generations still send those graphs.
-- A paid button shows « ≈ X credits estimated » and waits for confirmation. The studio does not cancel a Comfy job it has started.
-- `NEXT_PUBLIC_GPU_QUEUE=on` is for a build that shows the open-weight GPU tools again. The production catalogue leaves it unset.
-- Regenerate the exports with `node --experimental-strip-types scripts/export-workflows.mjs`. Detail: [docs/WORKFLOWS.md](docs/WORKFLOWS.md), [docs/COMFY-STACK.md](docs/COMFY-STACK.md).
-
-Uttu, the studio agent, suggests a tool or a plan and launches nothing. Its knowledge pack (`public/agent/knowledge.json`) is generated at build time by `scripts/agent-knowledge.mjs` from the catalogue, the Router quotes and the guide. She says which models run on credits alone and which also need a Comfy Cloud subscription. With a linked Comfy account, a message is quoted before the first send and paid by that account.
-
-Projects stay on the device (export and import a ZIP; on a computer, Chrome or Edge can link an Obsidian folder).
-
-## Run and test
-
-Node 22 or newer. CI runs Node 24 (`.nvmrc`). Copy `.env.example` to `.env.local` only if you need a public URL, Mapillary, or the optional direct-send relay. The app runs with none of those set.
-
-```bash
+```sh
+git clone --branch docs/sovereign-native-first https://github.com/eNudimmud/U-TTU-Studio.git
+cd U-TTU-Studio
 npm ci
-npm run dev          # http://localhost:3000
-npm run verify       # unit tests, then TypeScript
-npm test             # unit tests only
-npm run typecheck
-npm run build        # writes public/agent/knowledge.json, then next build
-npm run test:e2e     # Playwright. Install a browser first (below)
+npm run dev
 ```
 
-Playwright projects `desktop` and `mobile` use Chrome when `PLAYWRIGHT_CHANNEL=chrome`, otherwise the Chromium channel. Firefox and WebKit run `e2e/reliability-ux.spec.ts` only.
+2. Ouvre [le studio local](http://127.0.0.1:3000). Tu peux préparer ton texte sans clé. Pour le rendu, crée une [clé API BFL](https://dashboard.bfl.ai/), puis crée ou complète `.env.local` à la racine. Ajoute `BFL_API_KEY=` suivi de ta clé. Garde ce fichier privé sur ta machine et redémarre `npm run dev`. N’utilise jamais de préfixe `NEXT_PUBLIC_`.
+3. Dans **Cinéma → Image**, décris ton plan. Touche **FLUX 3.1 Fast** pour changer le modèle ou choisir Quality. Le format et le prix estimé sont visibles près du texte. **Style** ajoute seulement les indications que tu choisis de valider.
+4. Choisis **Créer** puis vérifie le texte, le fournisseur et le [prix estimé](https://bfl.ai/blog/flux-3-1) avant de confirmer une image. Télécharge le PNG avant de quitter. Si l’envoi est incertain, vérifie d’abord ton compte BFL.
 
-```bash
-npx playwright install --with-deps chrome
-PLAYWRIGHT_CHANNEL=chrome npx playwright test --project=desktop --project=mobile
+## Retoucher une photo
+
+Dans **Cinéma**, ouvre **Retouche**. Choisis une photo, peins la zone à modifier ou sélectionne **Image entière**. Décris le changement. Tu peux exporter le masque sur ta machine sans lancer de rendu. Après confirmation de la retouche, BFL reçoit la **photo de travail entière**, le masque éventuel, le texte et les réglages. Le masque indique où modifier l’image. Il ne cache aucune partie de la photo au fournisseur.
+
+Les modèles marqués **Brouillon uniquement** permettent de préparer et copier le texte. Les descriptions restent séparées par espace et par outil pendant la session. [Écrans et état des fonctions](docs/sovereign/ROADMAP.md) · [Outils par fournisseur](docs/sovereign/OUTILS.md).
+
+Le serveur écoute sur la boucle locale. Ne l’expose pas à Internet. La génération distante ne garantit ni traitement en Europe ni confidentialité absolue. [Conditions techniques](https://docs.bfl.ai/api_integration/integration_guidelines).
+
+## Avec Hermes
+
+Si [Hermes](https://hermesagent.com/docs/user-guide/features/mcp) est installé, tu peux aussi lui donner accès au [MCP officiel BFL](https://docs.bfl.ai/api_integration/mcp_integration).
+
+```sh
+hermes mcp add bfl --url https://mcp.bfl.ai --auth oauth
+hermes mcp list
 ```
 
-Unit tests and the Playwright suite mock Comfy. They do not call Comfy Cloud and they do not spend credits. A real render is a manual check on your own account.
+Termine l’autorisation dans le navigateur. Dans **Réglages → Installation, clé et Hermes → Hermes MCP**, copie la consigne de découverte. Elle demande uniquement `studio_models_list` et `studio_tools_list` avec les entrées et les tarifs disponibles. Les rendus via cet agent utilisent les crédits de l’organisation BFL Studio. Cette session OAuth reste indépendante de la clé API du bouton de génération. Garde la confirmation manuelle pour chaque dépense.
 
-Local ComfyUI, open weights, no Cloud credits:
+## Vérifier sans dépenser
 
-```bash
-node scripts/run-local.mjs workflows/prise/prise-plan.api.json \
-  --text "Uttu walks along the quay at night" \
-  --image uttu-personnage.jpg=./uttu.png --image uttu-lieu.jpg=./quay.png
-```
+Avec Node 24 et FFmpeg, lance `npm run verify` puis `npm run build`. Pour le test du navigateur, installe Chromium avec `npx playwright install chromium` et lance `npm run test:e2e -- --project=desktop --project=mobile`. Le processus de test charge une clé fictive, intercepte les appels au fournisseur et renvoie une icône locale. Les anciennes suites liées aux écrans retirés restent dans Git.
 
-The script refuses graphs that contain partner nodes unless you pass `--allow-partner`. `COMFY_URL` defaults to `http://127.0.0.1:8188`.
+[Manifeste](MANIFESTO.md) · [Roadmap et captures](docs/sovereign/ROADMAP.md) · [Architecture](docs/sovereign/ARCHITECTURE.md) · [État de la PR](docs/sovereign/CHECKPOINT.json) · [Documentation](docs/README.md) · [Licence du code](LICENSE)
 
-## Docs and license
-
-[docs/README.md](docs/README.md) says which notes are current and which are history. License: [MIT](LICENSE).
+Besoin d’aide pour l’installation ? [HelveticVault](https://enudimmud.github.io/helvetic-vault/fr/).

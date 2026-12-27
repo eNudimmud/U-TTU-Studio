@@ -23,9 +23,10 @@ test("the catalogue entry counts match the catalogue", () => {
   assert.ok(NOMBRE_OUTILS_CREDITS < NOMBRE_OUTILS_TOUS);
 });
 
-test("the README names the credits catalogue", () => {
+test("the README describes the current studio instead of advertising retired tools", () => {
   const readme = readFileSync("README.md", "utf8");
-  assert.match(readme, new RegExp(`\\*\\*${NOMBRE_OUTILS_CREDITS} tools\\*\\*`));
+  assert.match(readme, /CINÉMA · ANIME · 3D/);
+  assert.doesNotMatch(readme, /\d+ tools/);
 });
 
 test("no message hard-codes the tool count: every language reads {n}", () => {

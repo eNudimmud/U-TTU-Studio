@@ -1,0 +1,303 @@
+{
+  "schema": 2,
+  "date": "2026-12-27",
+  "branch": "docs/sovereign-native-first",
+  "pr": 433,
+  "base": "0a2df9d4e0e2b1e60041442aeb4f2415fcb39f14",
+  "history": [
+    {
+      "revision": "5fa183869a165f67e3e3f075bcd596bbe5f6d058",
+      "work": "Fondations du 21 décembre. Audit du 26 décembre sur cette révision et main.",
+      "sources": [
+        "AUDIT.md"
+      ],
+      "tests": [
+        "npm ci",
+        "typecheck OK",
+        "1601 réussites, deux ignorés, un échec documentaire avant correction",
+        "classification locale des routes"
+      ],
+      "decision": "Conserver les données, isoler le routage avant tout connecteur."
+    },
+    {
+      "revision": "0c73e1a92e5d5d0b0126ed3fa9090fc22efee4a5",
+      "work": "Audit publié. Recherche P0 du 26 décembre sur six fournisseurs et 62 voies ou fonctions.",
+      "sources": [
+        "AUDIT.md",
+        "../../registry/p0.json"
+      ],
+      "tests": [
+        "7 tests historiques de catalogue et de documentation réussis",
+        "62 identifiants uniques, sources HTTPS, JSON lisible"
+      ],
+      "decision": "Qualifier séparément chaque accès. Conserver la 4K et les calques comme capacités. Aucun appel facturé."
+    },
+    {
+      "revision": "1718eddf8a0329a961a841872e72eee35a66c0a5",
+      "work": "Recherche P1 et composants spécialisés. Plan des essais et ordre des lots actualisés.",
+      "sources": [
+        "../../registry/p0.json",
+        "../../registry/p1.json",
+        "../../registry/specialists.json",
+        "ROADMAP.md"
+      ],
+      "tests": [
+        "JSON valide, identifiants uniques et URL HTTPS contrôlés sur les 149 fiches"
+      ],
+      "decision": "Réutiliser les profils transversaux par spécialité. Essai comparatif image proposé avant la vidéo."
+    },
+    {
+      "revision": "b749bde2bd8e4d369dec7c44102110d6498f8924",
+      "work": "Matrice générée, contrat typé, classement hors ligne, description des commandes et veille locale en lecture seule.",
+      "sources": [
+        "../../registry/index.ts",
+        "../../registry/README.md",
+        "../../registry/selection.ts",
+        "../../registry/watch.ts",
+        "UPDATE_STRATEGY.md"
+      ],
+      "tests": [
+        "node registry/cli.ts check · 149 fiches et 37 sources de veille",
+        "9 tests ciblés réussis",
+        "npm run typecheck réussi après annotation du devis de test"
+      ],
+      "decision": "Aucun modèle opérationnel. Les devis n’ont aucun effet d’exécution. Les échecs de lecture conservent le relevé précédent."
+    },
+    {
+      "revision": "a0c5eab1ae9b6562e6dc4bb598a84ad36f2b35e8",
+      "work": "Révision 2026-12-26.2. Ajouter FLUX.1 Fill, préciser Qwen et le découpage Kling, refuser le mélange texte et image pour Hy3D 3.6. Vérifier les URL de veille et rejeter les pages vides.",
+      "sources": [
+        "../../registry/README.md",
+        "https://docs.bfl.ai/flux_1_fill",
+        "https://www-sg.tencentcloud.com/document/product/1300/86390",
+        "https://www.alibabacloud.com/help/en/model-studio/text-to-image",
+        "../../registry/watch.ts"
+      ],
+      "tests": [
+        "node registry/cli.ts check · 150 fiches et 165 liens sources",
+        "10 tests du registre, 7 contrôles de documentation et de comptage réussis",
+        "npm run typecheck réussi",
+        "Deux passages réels du lecteur public. Code 2 en couverture partielle."
+      ],
+      "decision": "Les deux changements d’empreinte de catalogues sans différence technique probante restent des signaux à examiner. Aucun changement automatique."
+    },
+    {
+      "revision": "a762bac20b79a59ddaf5689f26256ce4c3d790db",
+      "work": "Architecture de la prise, revue des pages publiques Pollo et mise à jour des critères P2a et P5. Épreuve de montage avec trois plans de cinq secondes.",
+      "sources": [
+        "ARCHITECTURE.md",
+        "ROADMAP.md",
+        "AUDIT.md",
+        "../../tests/frontier-takes.test.ts",
+        "https://pollo.ai/pollo-director",
+        "https://pollo.ai/cinema",
+        "https://pollo.ai/agent",
+        "https://pollo.ai/mcp",
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/51911824245",
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/51970447935/job/160683901609"
+      ],
+      "tests": [
+        "npm ci et npm run typecheck réussis",
+        "npm test · 1 613 réussites, zéro échec, deux contrôles ignorés (Blender et bundle Next absents)",
+        "node registry/cli.ts check · révision 2026-12-26.2, 150 profils, 37 sources, 0 actif",
+        "Test A → B → A · 15 secondes, les deux prises consécutives donnent bien 20 secondes",
+        "CI a762bac · dix tests du registre réussis, échec du mastering vocal historique"
+      ],
+      "decision": "Pollo sert de référence UX. Conserver les variantes dans le projet et sélectionner une prise par occurrence sans transformer les anciennes séquences. Aucun connecteur Pollo."
+    },
+    {
+      "revision": "6bfa8c074181f58bb7b5323bae5e109a021f6540",
+      "work": "Maquette du premier plan proposée, sélection V1 figée. Les 150 profils et les anciens relevés de veille passent en archive.",
+      "tests": [
+        "2 tests de sélection OK",
+        "Matrice 3d affichée hors ligne"
+      ],
+      "sources": [
+        "../../registry/README.md",
+        "../../README.md",
+        "ROADMAP.md"
+      ],
+      "decision": "Retrait immédiat de Comfy. Un seul panneau et une première image en API FLUX 3.1 avant toute extension."
+    },
+    {
+      "revision": "231ef89c1e7137378bdba7a6b684e178ec6ff172",
+      "work": "Installation locale, promptothèque illustrée, panneau commun et envoi direct FLUX 3.1. Entrées historiques désactivées par la racine app/. Proxy retiré et ancien service worker désinscrit.",
+      "tests": [
+        "Compilation Next et typage OK sur les nouvelles routes",
+        "3 tests serveur hors ligne OK, coût et réglages vérifiés, envoi unique, suivi et téléchargement PNG",
+        "19 tests du relais historique et de la désinstallation OK après correction de l’attente de jeton"
+      ],
+      "sources": [
+        "https://docs.bfl.ai/flux_3_1/flux31_image_overview",
+        "https://docs.bfl.ai/api_integration/integration_guidelines",
+        "https://bfl.ai/blog/flux-3-1",
+        "https://docs.bfl.ai/api_integration/mcp_integration",
+        "https://hermesagent.com/docs/user-guide/features/mcp"
+      ],
+      "decision": "Serveur de boucle locale. Une image 1 MP par confirmation. Les projets historiques restent sur disque. Aucun appel payant."
+    },
+    {
+      "revision": "6a072ee29c9ba869d02284bb6015b5f539b12418",
+      "work": "Guide d’installation, corrections d’affichage de la promptothèque et essais du parcours de bout en bout. La clé et l’image des essais sont fictives. Libellés de la 3D et des brouillons précisés après inspection.",
+      "tests": [
+        "npm run build OK",
+        "12/12 parcours Chromium, 390×844, 844×390, 1024×600 et 1280×800. Clé absente, changement d’espace, conservation du texte, annulation, double clic, téléchargement PNG, solde insuffisant, anciennes routes 404.",
+        "Aperçu Vercel de 6a072ee. / et /studio répondent 200, /api/prompt et /comfy-embed répondent 404. Aucune clé accessible."
+      ],
+      "sources": [
+        "../../e2e/sovereign.spec.ts",
+        "../../e2e/bfl-fixture.cjs",
+        "https://u-ttu-studio-git-docs-sov-5440be-jean-daniels-projects-f48ba4e8.vercel.app/"
+      ],
+      "decision": "BFL simulé uniquement dans le processus de test, aucun double dans le code du studio. Les spécifications navigateur historiques sont archivées."
+    },
+    {
+      "revision": "a30e2df002ef67ce7df91e3daa2c5218de9072d7",
+      "work": "CI de la V1 sur trois navigateurs, FFmpeg pour les tests audio. Démarrage selon le guide. Captures du studio de la branche et contrôle des anciennes URL.",
+      "tests": [
+        "npm run verify après compilation, 1 609 réussites et une épreuve ignorée faute de Blender. Typage OK.",
+        "CI GitHub a30e2df, 1 608 réussites, deux épreuves ignorées (Blender absent, test du bundle avant compilation). Compilation et 18 parcours navigateur réussis, Chromium 12, Firefox 3, WebKit 3.",
+        "npm run dev sur la boucle locale, / et /studio 200, /api/generate sans clé, /comfy-embed et /api/prompt 404.",
+        "150 fiches JSON inchangées depuis 6bfa8c0. Aucun appel de génération réel."
+      ],
+      "sources": [
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/52014351603",
+        "ROADMAP.md",
+        "../../.github/workflows/pages.yml",
+        "../../README.md"
+      ],
+      "decision": "Retenir le parcours direct en essai. Le paiement réel, le compte fournisseur et l’autorisation OAuth Hermes restent hors des tests. Aucune fusion."
+    },
+    {
+      "revision": "69281ebb28ce177dd221f701afb2c5c64d53cb67",
+      "work": "Retouche FLUX 3.1 sur photo ou zone peinte. Texte libre et quatre raccourcis par espace. Conseils de préparation pour les quinze fiches et consigne de découverte BFL dans Hermes.",
+      "sources": [
+        "OUTILS.md",
+        "../../registry/workflows.ts",
+        "../../tests/sovereign-api.test.ts",
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/52041853545"
+      ],
+      "tests": [
+        "e9d4aae, 1 613 tests réussis en CI et 30 parcours sur trois navigateurs.",
+        "Sélection de la photo, masque, annulation, requête unique et contrôle des entrées simulées."
+      ],
+      "decision": "Ne joindre aucune illustration. Présenter les fichiers et le prix avant envoi. Aucun graphe Comfy réactivé."
+    },
+    {
+      "revision": "e9d4aaed685f6ff89a8124461ff56ddf6f9a5891",
+      "work": "Prévoir dans le contrat une prise vidéo ou une sélection d’images clés horodatées, avec contrôle des entrées acceptées et manifeste de fichiers pour un agent externe.",
+      "sources": [
+        "ARCHITECTURE.md",
+        "../../registry/media.ts",
+        "../../tests/sovereign-media.test.ts",
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/52070944121"
+      ],
+      "tests": [
+        "d065cb1, trois tests du contrat réussis. Vérification des temps, refus des prises mélangées et absence de clip dans un export d’images clés."
+      ],
+      "decision": "WORLDS reste au laboratoire. Aucune extraction, connexion 3D, exécution d’agent ou interface ajoutée à la V1."
+    },
+    {
+      "revision": "d065cb13c070e56b2532d0e9c0328a47118fc80b",
+      "work": "Après présentation de la maquette, image centrale, exemples facultatifs, un champ et une action principale. Réglages et guide repliés. Cadrage adapté au sujet et pinceau visible aux deux formats cibles.",
+      "sources": [
+        "ROADMAP.md",
+        "../../app/page.tsx",
+        "../../e2e/sovereign.spec.ts",
+        "https://github.com/eNudimmud/U-TTU-Studio/actions/runs/52071831673"
+      ],
+      "tests": [
+        "84fc640, compilation Next et typage réussis. Local après compilation, 1 617 réussites, un test ignoré faute de Blender.",
+        "CI, 1 616 réussites, deux tests ignorés (Blender et bundle avant compilation). Chromium 20/20, Firefox 5/5 et WebKit 5/5.",
+        "Captures Chromium à 390 × 844, 844 × 390, 1024 × 600 et 1280 × 800. Aperçu Vercel, / et /studio à 200, /api/generate sans clé et envoi désactivé, /api/prompt et /comfy-embed à 404."
+      ],
+      "decision": "Prévisualisation de branche uniquement. Le premier rendu réel attend une clé locale et un budget validé par JD."
+    },
+    {
+      "revision": "84fc640a6cf7a12e9405fe59add233f2bba71d24",
+      "work": "Actualiser les captures, le guide, le choix des outils natifs et le point de reprise.",
+      "sources": [
+        "../../README.md",
+        "ROADMAP.md",
+        "OUTILS.md",
+        "../../workflows/index.json"
+      ],
+      "tests": [
+        "Inspection locale des sorties Save des 12 anciens graphes de retouche, dont cinq vidéos et trois modèles 3D. Contrôle des liens locaux et des dimensions des captures."
+      ],
+      "decision": "Conserver la sélection V1 et les archives en l’état. Aucun rendu facturé, aucune fusion et aucun changement de production."
+    },
+    {
+      "revision": "58fae244d25081ee19307fd1ce9850f334a035bb",
+      "work": "Après la nouvelle maquette, retirer le carrousel et les illustrations automatiques. Afficher les outils, le sélecteur de modèle, le format et le prix ou la disponibilité dans le plan de travail. Recadrage, palette et planche de vues exportent en PNG sur l’appareil.",
+      "sources": [
+        "../../app/directions.ts",
+        "../../app/local-tools.tsx",
+        "../../tests/sovereign-tools.test.ts",
+        "../../e2e/sovereign.spec.ts",
+        "ROADMAP.md",
+        "OUTILS.md"
+      ],
+      "tests": [
+        "Compilation et typage réussis. 1 619 tests locaux réussis, Blender absent.",
+        "24 parcours Chromium sur quatre formats. Sélection du modèle et du prix, brouillons séparés, contrôle des dimensions et du déplacement du recadrage, export palette et planche, annulation et confirmation simulée.",
+        "19 captures aux dimensions vérifiées. Aucun fichier joint ni paiement lors de l’ouverture ou du choix de modèle."
+      ],
+      "decision": "Garder les images de travail et les PNG des outils locaux dans le navigateur. FLUX 3.1 reste le seul connecteur de rendu en essai. Aucune dépense ni fusion."
+    }
+  ],
+  "production_changed": false,
+  "live_models": [],
+  "paid_tests": "explicit JD approval",
+  "merge_policy": "explicit JD approval",
+  "blockers": [
+    "Clé locale BFL et autorisation de dépense requises pour l’essai réel.",
+    "Les autres fiches restent à connecter. La configuration Hermes MCP est documentée et non testée sur un compte."
+  ],
+  "next": "Après accord explicite de JD sur la dépense et avec une clé BFL configurée sur un serveur privé, vérifier une image FLUX 3.1 Fast de 1 MP puis contrôler le PNG et le débit réel. Ne publier ni clé ni URL de livraison.",
+  "phase": "V1 · sélection visible par outil, trois exports locaux et parcours FLUX simulé",
+  "archive": {
+    "registry": {
+      "revision": "2026-12-26.2",
+      "counts": {
+        "P0": 62,
+        "P1": 52,
+        "specialists": 36
+      },
+      "evidence": {
+        "DISCOVERED": 4,
+        "DOCUMENTED": 138,
+        "DEPRECATED": 1,
+        "UNAVAILABLE": 7
+      },
+      "unresolvedVersion": 19
+    },
+    "watch": {
+      "date": "2026-12-26",
+      "mode": "local opt-in",
+      "first": {
+        "baseline": 24,
+        "errors": 13
+      },
+      "second": {
+        "baseline": 8,
+        "unchanged": 22,
+        "proposals": 2,
+        "errors": 5
+      },
+      "pendingReview": [
+        "https://huggingface.co/models",
+        "https://replicate.com/explore"
+      ],
+      "unreadable": [
+        "https://app.klingai.com/llms.txt"
+      ],
+      "http403": [
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions?hl=fr",
+        "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+        "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+        "https://arena.ai/leaderboard/text-to-image"
+      ]
+    }
+  }
+}
