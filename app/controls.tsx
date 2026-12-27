@@ -1,9 +1,24 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FRAMING_CARDS } from "@/lib/sections/framing";
-import { STYLE_RECIPES } from "@/lib/sections/styles";
+import { examples, spaces, type Example } from "./directions";
 import type { Scenario } from "../registry/selection";
 
 const lines = {
+  "Cadrage": "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8h8v8H8z",
+  "Optique": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M10 11l1-1",
+  "Lumière": "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
+  "Retouche": "m10 13 9-10 2 2-10 10M4 16q1-5 6-2t-1 6H2q2-1 2-4Z",
+  "Trait": "M2 19q4-12 6-9t0 8q2-6 6-4M12 10l7-8 3 3-8 7-4 1z",
+  "Palette": "M21 11a9 9 0 1 0-12 10q5 1 4-3t4-3q4 0 4-4Z M7 11h1m2-4h1m4 1h1",
+  "Expression": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 15q4 4 8 0M8 9v1m8-1v1",
+  "Mouvement": "M2 7h7m-8 5h6m-5 5h7M22 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0",
+  "Forme": "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10",
+  "Matière": "M3 3h18v18H3z M3 9l6-6m-6 12L15 3M3 21 21 3M9 21 21 9m-6 12 6-6",
+  "Finition": "m10 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 2v6m-3-3h6m-4 12v4m-2-2h4",
+  "Vues": "M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z",
+  play: "M7 4v16l12-8Z",
+  back: "M20 12H4l6-6m-6 6 6 6",
+  photo: "M3 4h18v16H3z M3 17l6-6 5 4 2-2 5 5M15 8h1",
+  undo: "M9 5 3 11l6 6M3 11h11q7 0 7 8",
   cinema: "M3 6h18v15H3z M3 11h18 M9 6l-4 5 M15 6l-4 5 M21 6l-4 5",
   anime: "M4 20l5-1L21 7l-4-4L5 15l-1 5Zm1-5 4 4M14 6l4 4",
   "3d": "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10",
@@ -53,37 +68,71 @@ export function Copy({ value, label = "Copier" }: { value: string; label?: strin
   }}><Icon name={state === "Copié" ? "check" : "copy"} />{state || label}</button>;
 }
 
-export type Example = { name: string; image: string; text: string };
-const frames = FRAMING_CARDS.map(f => ({
-  name: f.terms.fr, image: f.image.kind === "single" ? f.image.src : f.image.poster, text: f.prompt,
-  group: f.family === "movement" ? "Mouvement" : "Cadrage",
-  tags: [f.terms.en, ...f.aliases.map(a => a.terms.fr)].join(" "),
-}));
-const styles = STYLE_RECIPES.map(s => ({
-  name: s.title, image: "/promptotheque/web/" + s.id + ".webp", text: s.palette + ". " + s.treatment,
-  group: "Style", tags: [s.family, ...s.references].join(" "), section: s.section,
-}));
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function Library({ scenario, add, prompt }: { scenario: Scenario; add: (item: Example) => void; prompt: string }) {
-  const [group, setGroup] = useState(scenario === "anime" ? "Style" : "Cadrage");
+export function Examples({ space, show, disabled }: { space: Scenario; show: (item?: Example) => void; disabled: boolean }) {
+  return <section className="inspiration" aria-label="Exemples">
+    <div className="row"><h2>Exemples</h2>
+      <button disabled={disabled} onClick={() => show()}>Tout explorer <Icon name="arrow" /></button>
+    </div>
+    <div className="picks">{spaces[space].picks.map(id => {
+      const item = examples[space].find(s => s.id === id)!;
+      return <button key={id} className="pick" disabled={disabled} onClick={() => show(item)}>
+        <img src={item.image} alt="" loading="lazy" />
+        <span><small>{item.group}</small>{item.name}</span>
+        {item.clip && <i><Icon name="play" /></i>}
+      </button>;
+    })}</div>
+  </section>;
+}
+
+type LibraryProps = {
+  scenario: Scenario; add: (item: Example) => void; prompt: string; initial?: Example; filter?: string;
+};
+
+export function Library({ scenario, add, prompt, initial, filter }: LibraryProps) {
+  const [group, setGroup] = useState(filter ?? (scenario === "anime" ? "Style" : scenario === "3d" ? "Forme" : "Cadrage"));
   const [search, setSearch] = useState("");
-  const all = [...frames, ...styles.filter(s => s.section === scenario || scenario === "3d")];
-  const items = all.filter(s => search.trim()
-    ? norm([s.name, s.tags, s.text, s.group].join(" ")).includes(norm(search.trim())) : s.group === group);
+  const [preview, setPreview] = useState(initial);
+  const all = examples[scenario];
+  const groups = [...new Set(all.map(s => s.group))];
+  const query = norm(search.trim());
+  const items = all.filter(s => query
+    ? norm([s.name, s.tags, s.text, s.group].join(" ")).includes(query) : s.group === group);
+  const back = useRef<HTMLButtonElement>(null);
+  const selected = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (preview) back.current?.focus();
+    else selected.current?.focus();
+  }, [preview]);
   return <>
-    <label className="search"><Icon name="search" /><input type="search" aria-label="Rechercher une référence"
-      placeholder="Chercher une référence" value={search} onChange={e => setSearch(e.target.value)} /></label>
-    <div className="kinds">{["Cadrage", "Style", "Mouvement"].map(g =>
-      <button key={g} aria-pressed={!search && group === g} onClick={() => { setGroup(g); setSearch(""); }}>{g}</button>)}</div>
-    <div className="grid" key={group + search}>
-      {items.map(s => {
-        const added = prompt.includes(s.text);
-        return <button key={s.image} className="tile" title={s.text} aria-label={(added ? "Déjà ajouté · " : "Ajouter · ") + s.name}
-          onClick={() => add(s)}><span><img src={s.image} alt="" loading="lazy" />
-          <i><Icon name={added ? "check" : "plus"} /></i></span>{s.name}</button>;
-      })}
-      {!items.length && <p>Aucune référence trouvée. Essaie « plan » ou « 35mm ».</p>}
+    {preview && <div className="preview">
+      <button className="quiet" ref={back} onClick={() => setPreview(undefined)}><Icon name="back" />Tous les exemples</button>
+      {preview.clip ? <video key={preview.id} controls muted playsInline loop preload="none" poster={preview.image} aria-label={preview.name}>
+        <source src={preview.clip.webm} type="video/webm" /><source src={preview.clip.mp4} type="video/mp4" />
+      </video> : preview.image && <img src={preview.image} alt={preview.name} />}
+      <h3>{preview.name}</h3>
+      <p>{preview.text}</p>
+      <div className="actions"><Copy value={preview.text} />
+        <button className="primary" disabled={prompt.includes(preview.text)} onClick={() => add(preview)}>
+          {prompt.includes(preview.text) ? "Déjà ajouté" : "Ajouter au prompt"}<Icon name="plus" /></button>
+      </div>
+    </div>}
+    <div hidden={!!preview}>
+      <label className="search"><Icon name="search" /><input type="search" aria-label="Rechercher une référence"
+        placeholder="Chercher un exemple" value={search} onChange={e => setSearch(e.target.value)} /></label>
+      <div className="kinds">{groups.map(g =>
+        <button key={g} aria-pressed={!query && group === g} onClick={() => { setGroup(g); setSearch(""); }}>{g}</button>)}</div>
+      <div className="grid" key={group + search}>
+        {items.map(s => <button key={s.id} className="tile" aria-label={"Aperçu · " + s.name}
+          onClick={e => { selected.current = e.currentTarget; setPreview(s); }}>
+          {s.image && <span><img src={s.image} alt="" loading="lazy" />
+            <i><Icon name={prompt.includes(s.text) ? "check" : s.clip ? "play" : "frame"} /></i></span>}
+          {s.name}{!s.image && <p>{s.text}</p>}
+          {query && <small>{s.group}</small>}
+        </button>)}
+        {!items.length && <p>Aucun résultat. Essaie un autre terme ou sélectionne une catégorie.</p>}
+      </div>
     </div>
   </>;
 }
@@ -92,6 +141,7 @@ export function Guide({ local, configured, refresh }: {local: boolean; configure
   const [agent, setAgent] = useState(false);
   const clone = "git clone --branch docs/sovereign-native-first https://github.com/eNudimmud/U-TTU-Studio.git\ncd U-TTU-Studio\nnpm ci\nnpm run dev";
   const hermes = "hermes mcp add bfl --url https://mcp.bfl.ai --auth oauth\nhermes mcp list";
+  const inspect = "Utilise uniquement studio_models_list et studio_tools_list du MCP BFL. Liste les outils disponibles, les fichiers requis, les réglages, les limites et le prix en crédits Studio. Aucun téléversement, aucune génération, aucun appel à studio_tools_run. Si une information manque, signale-le.";
   return <div className="guide">
     <p>U*TTU Studio est gratuit et sans compte. Les rendus en ligne sont facturés par le fournisseur.</p>
     <details open={!local}><summary>Installer sur mon ordinateur</summary>
@@ -105,7 +155,8 @@ export function Guide({ local, configured, refresh }: {local: boolean; configure
       <h3>Relier ton agent à BFL</h3>
       <p>Avec <a href="https://hermesagent.com/docs/user-guide/features/mcp" target="_blank" rel="noreferrer">Hermes installé</a>, ajoute le <a href="https://docs.bfl.ai/api_integration/mcp_integration" target="_blank" rel="noreferrer">serveur officiel BFL</a> et autorise la connexion dans le navigateur.</p>
       <pre>{hermes}</pre><Copy value={hermes} label="Copier les commandes" />
-      <p>Demande à Hermes de lister les modèles avec <code>studio_models_list</code> sans lancer de rendu. Vérifie le compte et les crédits BFL Studio avant chaque commande.</p>
+      <h3>Découvrir les outils sans lancer de rendu</h3>
+      <pre>{inspect}</pre><Copy value={inspect} label="Copier la consigne" />
       <p>La session de l’agent est indépendante. Pour lancer depuis ce panneau, utilise l’onglet Clé directe.</p>
     </> : <>
       <h3>Créer avec FLUX 3.1</h3>
@@ -113,7 +164,7 @@ export function Guide({ local, configured, refresh }: {local: boolean; configure
         <li>Dans le dossier du studio, ajoute cette ligne au fichier <code>.env.local</code> en remplaçant la valeur. Garde la clé sur ta machine.
         <pre>BFL_API_KEY=ta_clé_privée</pre></li>
         <li>Arrête le serveur avec Ctrl+C puis relance <code>npm run dev</code>. Reviens ici et vérifie la configuration.</li>
-        <li>Ajoute un cadrage au prompt et confirme une image. Seuls ton texte et tes réglages partent chez BFL. Télécharge ton image avant de quitter.</li></ol>
+        <li>Décris ton plan et vérifie l’envoi avant de confirmer. En retouche, la photo entière et le masque éventuel accompagnent le texte et les réglages. Télécharge le résultat avant de quitter.</li></ol>
       <button className="primary" onClick={refresh}>Vérifier la configuration</button>
       <p role="status">{configured ? "Clé détectée. L’accès reste à vérifier lors de l’envoi." : local ? "Aucune clé détectée sur le serveur local." : "L’envoi est réservé à ton installation locale."}</p>
     </>}

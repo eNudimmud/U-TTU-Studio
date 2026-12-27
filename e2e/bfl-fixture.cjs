@@ -14,7 +14,14 @@ globalThis.fetch = async (input, init) => {
   if (header === key && request.url === "https://api.bfl.ai/v1/flux-3.1-image" && request.method === "POST") {
     const body = await request.json();
     if (body.prompt === "refus de test") return new Response(null, { status: 402 });
-    if (body.mode !== "quality" || body.aspect_ratio !== "3:2" || body.grounding !== "off" ||
+    if (body.prompt === "Retoucher la zone" || body.prompt === "Retoucher la photo") {
+      const masked = body.prompt === "Retoucher la zone";
+      const valid = body.resolution === "match_first_image" && body.aspect_ratio === body.resolution &&
+        body.images?.length === 1 && body.images[0].startsWith("iVBORw0KGgo") &&
+        (masked ? body.mask?.startsWith("iVBORw0KGgo") : !("mask" in body)) &&
+        body.mode === "fast" && body.grounding === "off" && body.output_format === "png";
+      if (!valid) return new Response(null, { status: 400 });
+    } else if (body.images || body.mask || body.mode !== "quality" || body.aspect_ratio !== "3:2" || body.grounding !== "off" ||
         body.output_format !== "png" || body.resolution !== "1MP" || !body.prompt.includes("Wide shot:")) {
       return new Response(null, { status: 400 });
     }

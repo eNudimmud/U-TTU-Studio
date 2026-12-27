@@ -9,6 +9,8 @@ test("the guide works without a key and the retired service has no entry point",
   await expect(guide).toContainText("BFL_API_KEY");
   await guide.getByRole("button", { name: "Hermes MCP" }).click();
   await expect(guide).toContainText("hermes mcp add bfl");
+  await expect(guide).toContainText("studio_tools_list");
+  await expect(guide).toContainText("Aucun téléversement");
   await page.keyboard.press("Escape");
   await expect(guide).toHaveCount(0);
   for (const path of ["/comfy-embed", "/api/prompt", "/api/router", "/api/view", "/studio-agent/chat", "/storyboard", "/login"]) {
@@ -45,20 +47,26 @@ test("edit a library suggestion, cancel, confirm once and download the fixture t
   await expect(page.getByText("Clé détectée")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator("#prompt").fill("Un bateau sur le lac.");
-  if (await page.locator(".open-library").isVisible()) await page.locator(".open-library").click();
+  await page.locator(".open-library").click();
   const tiles = page.locator(".grid:visible .tile");
   await expect(tiles.first()).toBeVisible();
-  const rowGap = await tiles.evaluateAll(items => items[2].getBoundingClientRect().top - items[0].getBoundingClientRect().bottom);
+  const rowGap = await tiles.evaluateAll(items => {
+    const boxes = items.map(item => item.getBoundingClientRect());
+    const next = boxes.find(box => box.top > boxes[0].top)!;
+    return next.top - Math.max(...boxes.filter(box => box.top === boxes[0].top).map(box => box.bottom));
+  });
   expect(rowGap).toBeGreaterThanOrEqual(0);
   await page.getByRole("searchbox").fill("plan d'ensemble");
-  await page.getByRole("button", { name: "Ajouter · Plan d'ensemble", exact: true }).click();
+  await page.getByRole("button", { name: "Aperçu · Plan d'ensemble", exact: true }).click();
+  await expect(page.locator("#prompt")).toHaveValue("Un bateau sur le lac.");
+  await page.getByRole("button", { name: "Ajouter au prompt" }).click();
   await expect(page.locator("#prompt")).toHaveValue(/Un bateau sur le lac\.\nWide shot:/);
   await page.getByRole("button", { name: "Quality" }).click();
   await page.getByRole("button", { name: "3:2" }).click();
   const generate = page.getByRole("button", { name: "Générer une image" });
   await generate.click();
   await expect(page.getByRole("dialog")).toContainText("0,030 USD");
-  await page.getByRole("button", { name: "Annuler" }).click();
+  await page.getByRole("button", { name: "Annuler", exact: true }).click();
   expect(submissions).toBe(0);
   await generate.click();
   await page.getByRole("button", { name: /Confirmer ·/ }).dblclick();
@@ -76,4 +84,110 @@ test("edit a library suggestion, cancel, confirm once and download the fixture t
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Solde BFL insuffisant");
   expect(submissions).toBe(2);
   await expect(link).toBeVisible();
+});
+
+test("the three workspaces start empty, provide distinct directions and never attach a gallery image", async ({ page }) => {
+  const posts: string[] = [];
+  page.on("request", r => { if (r.method() === "POST") posts.push(r.url()); });
+  await page.goto("/");
+  await expect(page.getByText("Clé détectée")).toBeVisible();
+  for (const [name, tools] of [
+    ["Cinéma", ["Cadrage", "Optique", "Lumière", "Retouche"]],
+    ["Anime", ["Trait", "Palette", "Expression", "Mouvement"]],
+    ["3D", ["Forme", "Matière", "Finition", "Vues"]],
+  ] as const) {
+    await page.getByRole("button", { name, exact: true }).click();
+    const prompt = page.locator("#prompt");
+    await expect(prompt).toHaveValue("");
+    await expect(page.locator(".directions button")).toHaveText([...tools]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if ((page.viewportSize()?.width ?? 0) <= 760) {
+      expect((await page.locator(".inspiration").boundingBox())!.y).toBeGreaterThan((await page.locator(".panel").boundingBox())!.y);
+    }
+    await prompt.fill(name + " · libre");
+    const dialog = page.getByRole("dialog");
+    await page.locator(".pick").first().click();
+    await expect(dialog.getByText("Ajouter au prompt")).toBeVisible();
+    await dialog.getByRole("button", { name: "Fermer" }).click();
+    await expect(prompt).toHaveValue(name + " · libre");
+    const last = tools[2];
+    await page.locator(".directions").getByRole("button", { name: last }).click();
+    await expect(dialog.getByRole("button", { name: last, pressed: true })).toBeVisible();
+    await dialog.locator(".tile").first().click();
+    await expect(prompt).toHaveValue(name + " · libre");
+    await dialog.getByRole("button", { name: "Ajouter au prompt" }).click();
+    await expect(prompt).toHaveValue(new RegExp("^" + name + " · libre\\n.+"));
+  }
+  expect(posts).toEqual([]);
+});
+
+test("photo and mask stay local until confirmation, cancellation and changing context cannot leak either", async ({ page }) => {
+  const requests: string[] = [];
+  const external: string[] = [];
+  page.on("request", r => {
+    if (r.url().startsWith("http") && !r.url().startsWith("http://127.0.0.1:3108/")) external.push(r.url());
+    if (r.method() === "POST") requests.push(r.postData() || "");
+  });
+  await page.goto("/");
+  await expect(page.getByText("Clé détectée")).toBeVisible();
+  await page.locator("#prompt").fill("Mon film");
+  await page.getByRole("button", { name: "Retouche", exact: true }).click();
+  await expect(page.locator("#prompt")).toHaveValue("");
+  await page.locator("#prompt").fill("Retoucher la zone");
+  const check = page.getByRole("button", { name: "Vérifier la retouche" });
+  await expect(check).toBeDisabled();
+  const file = page.locator('input[type="file"]');
+  await file.setInputFiles({ name: "invalide.png", mimeType: "image/png", buffer: Buffer.from("invalid") });
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("illisible");
+  await file.setInputFiles("public/brand/icon-v3-512.png");
+  const layer = page.locator("canvas");
+  await expect(layer).toBeVisible();
+  await expect(check).toBeDisabled();
+  await layer.click();
+  await expect(check).toBeEnabled();
+  const undo = page.getByRole("button", { name: "Annuler le dernier trait" });
+  await undo.click();
+  await expect(check).toBeDisabled();
+  await layer.click();
+  await expect(page.getByRole("link", { name: "Exporter le masque" })).toBeVisible();
+  await check.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByAltText("Photo entière à envoyer")).toBeVisible();
+  await expect(dialog.getByAltText("Zone à modifier")).toBeVisible();
+  await expect(dialog).toContainText("0,015 USD");
+  await dialog.getByRole("button", { name: "Annuler", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(requests).toHaveLength(0);
+  await check.click();
+  await dialog.getByRole("button", { name: /Confirmer ·/ }).click();
+  await expect(page.getByRole("link", { name: "Télécharger le PNG" })).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).not.toContain("icon-v3");
+  const { edit } = JSON.parse(requests[0]);
+  expect(edit.area).toBe("painted");
+  expect(Buffer.from(edit.mask, "base64")[256 * 512 + 256]).toBe(255);
+  expect(Buffer.from(edit.mask, "base64")[0]).toBe(0);
+  await page.getByRole("button", { name: "Image entière" }).click();
+  await page.locator("#prompt").fill("Retoucher la photo");
+  await check.click();
+  await expect(dialog).toContainText("sans masque");
+  await expect(dialog.getByAltText("Zone à modifier")).toHaveCount(0);
+  await dialog.getByRole("button", { name: /Confirmer ·/ }).click();
+  await expect(check).toBeEnabled();
+  expect(requests).toHaveLength(2);
+  const whole = JSON.parse(requests[1]).edit;
+  expect(whole.area).toBe("whole");
+  expect(whole.mask).toBeUndefined();
+  expect(whole.rgba === edit.rgba).toBe(true);
+  await page.getByRole("button", { name: "Retirer la photo" }).click();
+  await expect(check).toBeDisabled();
+  await page.getByRole("button", { name: "Quitter la retouche" }).click();
+  await expect(page.locator("#prompt")).toHaveValue("Mon film");
+  await page.locator("#prompt").fill("refus de test");
+  await page.getByRole("button", { name: "Générer une image" }).click();
+  await dialog.getByRole("button", { name: /Confirmer ·/ }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Solde BFL insuffisant");
+  expect(JSON.parse(requests[2]).edit).toBeUndefined();
+  expect(await page.evaluate(() => JSON.stringify(sessionStorage).length)).toBeLessThan(1024);
+  expect(external).toEqual([]);
 });
